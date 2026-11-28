@@ -3448,13 +3448,13 @@ class _OgMd1RefreshIndicatorState extends State<OgMd1RefreshIndicator>
     try {
       await widget.onRefresh();
     } finally {
-      if (!mounted) {
-        return;
+      // 不在 finally 里 return——否则会吞掉 onRefresh 抛出的异常。
+      if (mounted) {
+        _controller.stop();
+        _controller.reset();
+        _pull.value = 0;
+        setState(() => _refreshing = false);
       }
-      _controller.stop();
-      _controller.reset();
-      _pull.value = 0;
-      setState(() => _refreshing = false);
     }
   }
 
