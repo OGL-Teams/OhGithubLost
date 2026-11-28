@@ -28,6 +28,8 @@ import 'package:flutter/widgets.dart'
     show
         Align,
         Alignment,
+        Curve,
+        Curves,
         AlignmentDirectional,
         AnimatedBuilder,
         Animation,
@@ -2893,7 +2895,7 @@ class _OgMd1NavigationRailState extends State<OgMd1NavigationRail> {
         onKey: _onKey,
         child: Focus(
           child: SizedBox(
-            width: _md1RailWidth,
+            width: 72,
             child: CustomPaint(
               painter: _OgMd1NavigationRailPainter(
                 color: palette.card,
@@ -3293,7 +3295,6 @@ class _OgMd1ProgressState extends State<OgMd1Progress>
       },
     );
     return Semantics(
-      progressBar: true,
       value: semanticValue,
       label: widget.label,
       child: visual,
@@ -5228,7 +5229,7 @@ class _OgMd1StepperPainter extends CustomPainter {
     if (index + 1 > current) {
       return 0;
     }
-    final double delta = current - previous;
+    final double delta = (current - previous).toDouble();
     final double raw = (progress * delta - (index - previous)).toDouble();
     return raw.clamp(0.0, 1.0);
   }
@@ -5467,7 +5468,7 @@ class _OgMd1StepperState extends State<OgMd1Stepper>
     final int count = widget.steps.length;
     final Widget dots = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: count == 0 ? null : _onTapUp,
+      onTapDown: count == 0 ? null : _onTapUp,
       child: SizedBox(
         key: _dotsKey,
         height: OgMd1Type.title,
