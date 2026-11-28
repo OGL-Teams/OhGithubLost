@@ -4310,6 +4310,7 @@ class _OgMd1TooltipPainter extends CustomPainter {
 
   final Color color;
   final Color pointerColor;
+  final double radius;
   final double pointerX;
   final bool below;
 
@@ -4786,6 +4787,7 @@ class _OgMd1FocusOutlinePainter extends CustomPainter {
   const _OgMd1FocusOutlinePainter({
     required this.color,
     required this.focused,
+    required this.radius,
   });
 
   final Color color;
