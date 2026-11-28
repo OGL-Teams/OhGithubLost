@@ -9,108 +9,17 @@
 /// ## 控件清单
 /// 批 4（导航）：`OgMd1BottomNav` / `OgMd1TabBar` / `OgMd1Drawer` /
 /// `OgMd1NavigationRail` / `OgMd1Toolbar`。
+// ignore_for_file: deprecated_member_use
 library;
 
-import 'dart:async' show Timer;
+import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show Image, Path;
+import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart'
-    show
-        LogicalKeyboardKey,
-        RawKeyDownEvent,
-        RawKeyEvent,
-        TextEditingValue,
-        TextSelection;
-import 'package:flutter/widgets.dart'
-    show
-        Align,
-        Alignment,
-        Curve,
-        Curves,
-        AlignmentDirectional,
-        AnimatedBuilder,
-        Animation,
-        AnimationController,
-        Listenable,
-        AnimationStatus,
-        BlendMode,
-        BuildContext,
-        Center,
-        Clip,
-        ClipRect,
-        Colors,
-        BoxConstraints,
-        Canvas,
-        Column,
-        ConstrainedBox,
-        CrossAxisAlignment,
-        CustomPaint,
-        CustomPainter,
-        Directionality,
-        DragStartDetails,
-        DragUpdateDetails,
-        Duration,
-        EdgeInsets,
-        EdgeInsetsDirectional,
-        Expanded,
-        FlutterError,
-        Focus,
-        FocusNode,
-        GestureDetector,
-        GlobalKey,
-        HitTestBehavior,
-        Icon,
-        IconData,
-        IgnorePointer,
-        Key,
-        MainAxisAlignment,
-        MainAxisSize,
-        MediaQuery,
-        Navigator,
-        NotificationListener,
-        Offset,
-        Padding,
-        Paint,
-        PaintingStyle,
-        PopupRoute,
-        Positioned,
-        PositionedDirectional,
-        Radius,
-        RawKeyboardListener,
-        Rect,
-        RRect,
-        RouteSettings,
-        Row,
-        ScrollController,
-        ScrollNotification,
-        Semantics,
-        SingleTickerProviderStateMixin,
-        Size,
-        SizedBox,
-        Stack,
-        State,
-        StatefulWidget,
-        StrokeCap,
-        StatelessWidget,
-        TapDownDetails,
-        Text,
-        TextAlign,
-        TextDirection,
-        TextEditingController,
-        TextOverflow,
-        TextPainter,
-        TextPosition,
-        TextSpan,
-        TextStyle,
-        TickerProvider,
-        ValueChanged,
-        ValueNotifier,
-        VoidCallback,
-        Widget,
-        withValues;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../app/animations.dart' show OgLAnim;
 import 'md1_tokens.dart'
