@@ -1017,10 +1017,9 @@ class OgMd1Switch extends StatelessWidget {
     final Color thumb =
         value ? palette.accent : (enabled ? palette.card : palette.divider);
     return Semantics(
-      switch_: true,
       checked: value,
       enabled: enabled,
-      label: widget.label,
+      label: label,
       child: GestureDetector(
         onTap: onChanged == null ? null : () => onChanged!(!value),
         behavior: HitTestBehavior.opaque,
@@ -1686,7 +1685,7 @@ class _OgMd1SnackbarActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: widget.label,
+      label: label,
       child: GestureDetector(
         onTap: onPressed,
         behavior: HitTestBehavior.opaque,
@@ -1933,7 +1932,7 @@ class OgMd1Chip extends StatelessWidget {
     );
     return Semantics(
       enabled: onTap != null || deletable,
-      label: widget.label,
+      label: label,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
