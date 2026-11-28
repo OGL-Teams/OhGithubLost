@@ -1019,7 +1019,7 @@ class OgMd1Switch extends StatelessWidget {
       switch_: true,
       checked: value,
       enabled: enabled,
-      label: label,
+      label: widget.label,
       child: GestureDetector(
         onTap: onChanged == null ? null : () => onChanged!(!value),
         behavior: HitTestBehavior.opaque,
@@ -1070,7 +1070,7 @@ class _OgMd1CheckboxPainter extends CustomPainter {
           ..lineTo(size.width * 0.43, size.height * 0.7)
           ..lineTo(size.width * 0.76, size.height * 0.3),
         Paint()
-          ..color = Colors.white
+          ..color = const Color(0xFFFFFFFF)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round
@@ -1141,7 +1141,6 @@ class OgMd1Checkbox extends StatelessWidget {
       ],
     );
     return Semantics(
-      checkbox: true,
       checked: value,
       enabled: enabled,
       child: GestureDetector(
@@ -1245,7 +1244,6 @@ class OgMd1Radio extends StatelessWidget {
       ],
     );
     return Semantics(
-      radio: true,
       checked: selected,
       enabled: enabled,
       child: GestureDetector(
@@ -1687,7 +1685,7 @@ class _OgMd1SnackbarActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: label,
+      label: widget.label,
       child: GestureDetector(
         onTap: onPressed,
         behavior: HitTestBehavior.opaque,
@@ -1916,7 +1914,7 @@ class OgMd1Chip extends StatelessWidget {
     final OgMd1Colors palette = OgMd1Colors.of(context);
     final bool deletable = onDeleted != null;
     // 删除叉中心距右边缘 16dp（与 painter 的 center 计算一致）。
-    final Widget label = Text(
+    final Widget labelWidget = Text(
       label,
       style: TextStyle(
         fontSize: OgMd1Type.body,
@@ -1928,14 +1926,13 @@ class OgMd1Chip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        label,
+        labelWidget,
         if (deletable) const SizedBox(width: OgMd1Size.buttonPadding),
       ],
     );
     return Semantics(
-      chip: true,
       enabled: onTap != null || deletable,
-      label: label,
+      label: widget.label,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -2137,7 +2134,6 @@ class OgMd1Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      divider: true,
       child: SizedBox(
         height: height,
         child: CustomPaint(
