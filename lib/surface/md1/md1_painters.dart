@@ -287,7 +287,7 @@ class _OgMd1ButtonState extends State<OgMd1Button>
   Widget build(BuildContext context) {
     final OgMd1Colors palette = OgMd1Colors.of(context);
     final bool raised = widget.style == OgMd1ButtonStyle.raised;
-    final Color background = raised ? palette.primary : Colors.transparent;
+    final Color background = raised ? palette.primary : const Color(0x00000000);
     final Color foreground = raised ? palette.onPrimary : palette.primary;
     final Color ripple = raised ? palette.onPrimary : palette.primary;
     final bool enabled = widget.onPressed != null;
@@ -862,10 +862,9 @@ class _OgMd1TextFieldState extends State<OgMd1TextField> {
       return;
     }
     final String character = event.character ?? '';
-    if (character.isNotEmpty &&
-        !event.isControlKey &&
-        !event.isMetaKey &&
-        !event.isAltKey) {
+    // Flutter 3.47 的 RawKeyDownEvent 无 is*Key getter；控制字符本身
+    // 不会出现在 character，直接过滤不可打印字符即可。
+    if (character.isNotEmpty && character.runes.every((int r) => r >= 32)) {
       _replaceText(
         text.substring(0, _caret) + character + text.substring(_caret),
         _caret + character.length,
@@ -4677,21 +4676,21 @@ class _OgMd1ScrollbarState extends State<OgMd1Scrollbar> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onDragStart: (_) => setState(() => _dragging = true),
-        onDragUpdate: (DragUpdateDetails details) {
+        onPanStart: (_) => setState(() => _dragging = true),
+        onPanUpdate: (DragUpdateDetails details) {
           final RenderBox? box = context.findRenderObject() as RenderBox?;
           if (box == null) {
             return;
           }
           _jump(details, widget.vertical ? box.size.height : box.size.width);
         },
-        onDragEnd: (_) => setState(() => _dragging = false),
+        onPanEnd: (_) => setState(() => _dragging = false),
         child: CustomPaint(
           painter: _OgMd1ScrollbarPainter(
             thumbColor: palette.textSecondary.withValues(
               alpha: _dragging ? 0.7 : 0.4,
             ),
-            trackColor: Colors.transparent,
+            trackColor: const Color(0x00000000),
             fraction: widget.fraction,
             offset: _progress,
             vertical: widget.vertical,
@@ -5230,7 +5229,7 @@ class _OgMd1StepperPainter extends CustomPainter {
       return 0;
     }
     final double delta = current - previous;
-    final double raw = progress * delta - (index - previous);
+    final double raw = (progress * delta - (index - previous)).toDouble();
     return raw.clamp(0.0, 1.0);
   }
 
@@ -5430,7 +5429,7 @@ class _OgMd1StepperState extends State<OgMd1Stepper>
     widget.onStepSelected?.call(index.clamp(0, count - 1).toInt());
   }
 
-  void _onTapUp(TapUpDetails details) {
+  void _onTapUp(TapDownDetails details) {
     _focusNode.requestFocus();
     _keyNode.requestFocus();
     final RenderBox? box =
@@ -5867,10 +5866,9 @@ class _OgMd1SearchBarState extends State<OgMd1SearchBar> {
       return;
     }
     final String character = event.character ?? '';
-    if (character.isNotEmpty &&
-        !event.isControlKey &&
-        !event.isMetaKey &&
-        !event.isAltKey) {
+    // Flutter 3.47 的 RawKeyDownEvent 无 is*Key getter；控制字符本身
+    // 不会出现在 character，直接过滤不可打印字符即可。
+    if (character.isNotEmpty && character.runes.every((int r) => r >= 32)) {
       _replaceText(
         text.substring(0, _caret) + character + text.substring(_caret),
         _caret + character.length,
