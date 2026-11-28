@@ -34,6 +34,7 @@ import 'package:flutter/widgets.dart'
         AnimatedBuilder,
         Animation,
         AnimationController,
+        Listenable,
         AnimationStatus,
         BlendMode,
         BuildContext,
