@@ -34,12 +34,10 @@ import 'md1_tokens.dart'
         md1ChipHeightMax,
         md1ChipHeightMin,
         md1ChipPadding,
-        md1ChipVisual,
         md1DialogActionGap,
         md1DialogGap,
         md1DialogPadding,
         md1DividerPx,
-        md1SnackbarGap,
         md1SnackbarHeight,
         md1SnackbarPadding;
 
@@ -4312,7 +4310,6 @@ class _OgMd1TooltipPainter extends CustomPainter {
 
   final Color color;
   final Color pointerColor;
-  final double radius;
   final double pointerX;
   final bool below;
 
@@ -4789,7 +4786,6 @@ class _OgMd1FocusOutlinePainter extends CustomPainter {
   const _OgMd1FocusOutlinePainter({
     required this.color,
     required this.focused,
-    this.radius = OgMd1Size.radius,
   });
 
   final Color color;
