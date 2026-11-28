@@ -15,6 +15,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -51,12 +52,10 @@ const double _md1BadgeSize = md1BadgeSize;
 const double _md1ChipHeightMax = md1ChipHeightMax;
 const double _md1ChipHeightMin = md1ChipHeightMin;
 const double _md1ChipPadding = md1ChipPadding;
-const double _md1ChipVisual = md1ChipVisual;
 const double _md1DialogActionGap = md1DialogActionGap;
 const double _md1DialogGap = md1DialogGap;
 const double _md1DialogPadding = md1DialogPadding;
 const double _md1DividerPx = md1DividerPx;
-const double _md1SnackbarGap = md1SnackbarGap;
 const double _md1SnackbarHeight = md1SnackbarHeight;
 const double _md1SnackbarPadding = md1SnackbarPadding;
 
@@ -4189,7 +4188,7 @@ class _OgMd1AvatarPainter extends CustomPainter {
   final Color borderColor;
   final Color placeholderColor;
   final bool circle;
-  final Image? image;
+  final ui.Image? image;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -4201,7 +4200,7 @@ class _OgMd1AvatarPainter extends CustomPainter {
           : const Radius.circular(OgMd1Size.radius),
     );
     canvas.drawRRect(shape, Paint()..color = backgroundColor);
-    final Image? avatar = image;
+    final ui.Image? avatar = image;
     if (avatar != null) {
       final double scale = math.max(
         size.width / avatar.width,
@@ -4269,7 +4268,7 @@ class OgMd1Avatar extends StatelessWidget {
   const OgMd1Avatar({this.image, this.label, this.circle = true, super.key});
 
   /// 已解码的头像位图；为 null 时画占位。
-  final Image? image;
+  final ui.Image? image;
 
   /// 无障碍标签（调用方本地化后传入）。
   final String? label;
