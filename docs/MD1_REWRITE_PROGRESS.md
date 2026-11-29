@@ -35,6 +35,11 @@
 - **MD1 控件层 41 个全部就位**，进入页面迁移阶段。
 - 全门禁绿（format/ui/perf/layer/contract/motion/gate/i18n）。
 
+## 批 7B-2（仓库页）✅
+- repo_page.dart 90 处 OgMd1 替换（AppBar 动作行/分支条 56dp/受控 TabBar/_pagedBody/各 tab 列表行+按钮+输入）/分页体/进度。 清零。
+- 遗留：对话框内 FilledButton 26 处、SegmentedButton、ExpansionTile（按决策保留）。
+- 门禁：i18n/gate/layer/format 全绿。
+
 ## 剩余批次（待执行）
 - 批 6-9：剩余 16 控件 + 逐页迁移（设置→关于→仓库→议题→内容页→其他）
 - 批 10：删除全部 Material 可见控件引用，切换 WidgetsApp，截图矩阵按 MD1 重录

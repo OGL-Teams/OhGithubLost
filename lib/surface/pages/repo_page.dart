@@ -29,6 +29,26 @@ import '../app/refresh_indicator.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show
+        OgMd1AppBar,
+        OgMd1Badge,
+        OgMd1Button,
+        OgMd1ButtonStyle,
+        OgMd1Card,
+        OgMd1Chip,
+        OgMd1Divider,
+        OgMd1Dropdown,
+        OgMd1IconButton,
+        OgMd1ListRow,
+        OgMd1Menu,
+        OgMd1MenuItem,
+        OgMd1Progress,
+        OgMd1ProgressKind,
+        OgMd1Switch,
+        OgMd1TabBar,
+        OgMd1TextField;
+import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
@@ -114,6 +134,184 @@ const int _kReadmeImageLeads = 2;
 /// README 图片地址的提取正则（形状与渲染层解析 `![alt](url "title")` 一致）。
 final RegExp _kReadmeImageSource =
     RegExp(r'!\[[^\]]*\]\(([^)\s]*)(?:\s+"[^"]*")?\)');
+
+/// 本页 MD1 列表行（对齐 settings_page 批 7A 的 `_Md1Row`）。
+///
+/// 行体走 [OgMd1ListRow]（56/72dp、40dp leading、16sp 主文 + 14sp 副文），
+/// 行尾控件贴在同一张 card 底色上；额外承载本页需要的长按与语义色标题。
+class _Md1Row extends StatelessWidget {
+  const _Md1Row({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.titleColor,
+    this.leadingColor,
+    this.enabled = true,
+    this.divider = true,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final LongPressCallback? onLongPress;
+  final Color? titleColor;
+  final Color? leadingColor;
+  final bool enabled;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final OgMd1Colors palette = OgMd1Colors.of(context);
+    final Color textColor =
+        enabled ? (titleColor ?? palette.textPrimary) : palette.textSecondary;
+    final Widget content = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: enabled ? onTap : null,
+      onLongPress: enabled ? onLongPress : null,
+      child: SizedBox(
+        height: subtitle == null
+            ? OgMd1Size.listRowSingle
+            : OgMd1Size.listRowDouble,
+        child: CustomPaint(
+          painter: _Md1RowPainter(
+            color: palette.card,
+            dividerColor: palette.divider,
+            divider: divider,
+          ),
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: OgMd1Size.buttonPadding),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                if (leading != null)
+                  SizedBox(
+                    width: OgMd1Size.listLeading,
+                    height: OgMd1Size.listLeading,
+                    child: leading,
+                  ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: OgMd1Type.subhead,
+                          color: textColor,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: TextStyle(
+                            fontSize: OgMd1Type.body,
+                            color: palette.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (trailing == null) {
+      return content;
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(child: content),
+          Container(
+            color: palette.card,
+            alignment: Alignment.centerRight,
+            padding:
+                const EdgeInsets.symmetric(horizontal: OgMd1Size.buttonPadding),
+            child: trailing,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [_Md1Row] 的底色 + 1px 分割线 painter（复刻 `OgMd1ListRow` 的外观规则）。
+class _Md1RowPainter extends CustomPainter {
+  const _Md1RowPainter({
+    required this.color,
+    required this.dividerColor,
+    required this.divider,
+  });
+
+  final Color color;
+  final Color dividerColor;
+  final bool divider;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    if (divider) {
+      canvas.drawLine(
+        Offset(0, size.height - 1),
+        Offset(size.width, size.height - 1),
+        Paint()..color = dividerColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Md1RowPainter old) =>
+      old.color != color ||
+      old.dividerColor != dividerColor ||
+      old.divider != divider;
+}
+
+/// 行尾「更多」动作：OgMd1Menu 的锚点 + 显隐状态（替代 PopupMenuButton）。
+class _Md1MenuAction extends StatefulWidget {
+  const _Md1MenuAction({
+    required this.items,
+    this.icon = Icons.more_vert,
+    this.tooltip,
+  });
+
+  /// 菜单项（label + onSelected；onSelected 为 null 表示禁用）。
+  final List<OgMd1MenuItem> items;
+  final IconData icon;
+  final String? tooltip;
+
+  @override
+  State<_Md1MenuAction> createState() => _Md1MenuActionState();
+}
+
+class _Md1MenuActionState extends State<_Md1MenuAction> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => OgMd1Menu(
+        anchor: OgMd1IconButton(
+          icon: widget.icon,
+          label: widget.tooltip ?? _t('more'),
+          onPressed: () => setState(() => _open = true),
+        ),
+        items: widget.items,
+        open: _open,
+        onDismiss: () => setState(() => _open = false),
+      );
+}
 
 /// 仓库详情页。
 class RepoPage extends StatefulWidget {
@@ -536,128 +734,111 @@ class _RepoPageState extends State<RepoPage> {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: OgLAppBar(
-          title: Text(_repo.fullName),
-          actions: <Widget>[
-            IconButton(
-              icon: const Icon(Icons.search),
-              tooltip: _t('searchInRepo'),
-              onPressed: () => unawaited(_openSearch()),
+        // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
+        // PreferredSizeWidget，改为 body 内 Column[SafeArea → 顶栏 + 动作, ...]。
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SafeArea(
+              bottom: false,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(
+                    child: OgMd1AppBar(title: _repo.fullName),
+                  ),
+                  OgMd1IconButton(
+                    icon: Icons.search,
+                    label: _t('searchInRepo'),
+                    onPressed: () => unawaited(_openSearch()),
+                  ),
+                  OgMd1Badge(
+                    // 星标态用角标提示当前仓库已收藏；0 = 不显示。
+                    count: _starred ? 1 : 0,
+                    child: OgMd1IconButton(
+                      icon: Icon(_starred ? Icons.star : Icons.star_border),
+                      label: _starred ? _t('unstar') : _t('star'),
+                      onPressed: _starBusy ? null : _toggleStar,
+                    ),
+                  ),
+                  _Md1MenuAction(
+                    items: <OgMd1MenuItem>[
+                      OgMd1MenuItem(
+                        label: _t('forkTitle'),
+                        onSelected: (_) => unawaited(_fork()),
+                      ),
+                      OgMd1MenuItem(
+                        label: _t('downloadZip'),
+                        onSelected: (_) => unawaited(_downloadZip()),
+                      ),
+                      OgMd1MenuItem(
+                        label: _t('copyCloneUrl'),
+                        onSelected: (_) => unawaited(_copyCloneUrl()),
+                      ),
+                      OgMd1MenuItem(
+                        label: _t('openInBrowser'),
+                        onSelected: (_) => _openInBrowser(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            IconButton(
-              icon: Icon(_starred ? Icons.star : Icons.star_border),
-              tooltip: _starred ? _t('unstar') : _t('star'),
-              onPressed: _starBusy ? null : _toggleStar,
-            ),
-            PopupMenuButton<String>(
-              tooltip: _t('more'),
-              onSelected: (String value) {
-                switch (value) {
-                  case 'fork':
-                    unawaited(_fork());
-                  case 'downloadZip':
-                    unawaited(_downloadZip());
-                  case 'browser':
-                    _openInBrowser();
-                  case 'clone':
-                    unawaited(_copyCloneUrl());
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'fork',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.call_split),
-                    title: Text(_t('forkTitle')),
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'downloadZip',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.download_outlined),
-                    title: Text(_t('downloadZip')),
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'clone',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(OgLIcons.copy),
-                    title: Text(_t('copyCloneUrl')),
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'browser',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(OgLIcons.openExternal),
-                    title: Text(_t('openInBrowser')),
-                  ),
-                ),
-              ],
-            ),
+            // 分支条（保持 56dp）：Material 的 ListTile 换成同高 MD1 行。
+            _branchBar(theme),
+            _tabBar(tabs),
+            Expanded(child: TabBarView(children: tabViews)),
           ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(96),
-            // ★ stretch：Column 默认 center 会让分支条按内容收缩（右侧留白
-            //   不满宽，同编辑器工具栏灰带问题）；拉伸到 AppBar 全宽。
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _branchBar(theme),
-                TabBar(
-                  isScrollable: true,
-                  tabs: tabs,
-                ),
-              ],
-            ),
-          ),
         ),
-        body: TabBarView(children: tabViews),
       ),
     );
   }
 
-  Widget _branchBar(ThemeData theme) => Material(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: Semantics(
-          // 分支选择条是「打开选择器」的按钮：屏幕阅读器需要可读标签，
-          // 否则用户只看到一行分支名，不知道可以点。
-          button: true,
-          label: _t('selectBranch'),
-          child: ListTile(
-            // 原生 ListTile 替代手写 InkWell+Container 行壳（行高 ≥56 为标准触控尺寸）。
-            leading:
-                const Icon(Icons.account_tree_outlined, size: OgLIconSize.md),
-            title: Text(
-              _branch.isEmpty ? _t('defaultBranch') : _branch,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge,
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (_branch == _repo.defaultBranch)
-                  Padding(
-                    padding: const EdgeInsets.only(right: OgLSpace.sm),
-                    child: Text(_t('defaultLabel'),
-                        style: theme.textTheme.bodySmall),
-                  ),
-                const Icon(Icons.expand_more),
-              ],
-            ),
-            onTap: _pickBranch,
-          ),
+  /// MD1 标签栏：selectedIndex 跟随 DefaultTabController，onTap 走 animateTo。
+  Widget _tabBar(List<Tab> tabs) => ListenableBuilder(
+        listenable: DefaultTabController.of(context),
+        builder: (BuildContext context, Widget? _) => OgMd1TabBar(
+          destinations: <OgMd1NavDestination>[
+            for (final Tab tab in tabs)
+              OgMd1NavDestination(label: tab.text ?? '', icon: Icons.label),
+          ],
+          selectedIndex: DefaultTabController.of(context).index,
+          onTap: (int index) =>
+              DefaultTabController.of(context).animateTo(index),
         ),
       );
+
+  Widget _branchBar(ThemeData theme) {
+    final OgMd1Colors palette = OgMd1Colors.of(context);
+    return Semantics(
+      // 分支选择条是「打开选择器」的按钮：屏幕阅读器需要可读标签，
+      // 否则用户只看到一行分支名，不知道可以点。
+      button: true,
+      label: _t('selectBranch'),
+      child: ColoredBox(
+        color: palette.card,
+        child: _Md1Row(
+          // 固定单行 56dp（副文为 null 时 `_Md1Row` 取 56dp）。
+          title: _branch.isEmpty ? _t('defaultBranch') : _branch,
+          leading:
+              const Icon(Icons.account_tree_outlined, size: OgLIconSize.md),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (_branch == _repo.defaultBranch)
+                Padding(
+                  padding: const EdgeInsets.only(right: OgLSpace.sm),
+                  child: Text(_t('defaultLabel'),
+                      style: theme.textTheme.bodySmall),
+                ),
+              const Icon(Icons.expand_more),
+            ],
+          ),
+          onTap: _pickBranch,
+        ),
+      ),
+    );
+  }
 
   /// 切换分支（surface 层决策；domain 的 404 语义不变）。
   ///
@@ -726,10 +907,17 @@ class _BranchSheet extends StatefulWidget {
 
 class _BranchSheetState extends State<_BranchSheet> {
   String _filter = '';
+  final TextEditingController _branchFilter = TextEditingController();
+
+  @override
+  void dispose() {
+    _branchFilter.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    final OgMd1Colors palette = OgMd1Colors.of(context);
     final List<GhBranch> shown = widget.branches
         .where((GhBranch b) =>
             _filter.isEmpty ||
@@ -746,14 +934,9 @@ class _BranchSheetState extends State<_BranchSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: TextField(
-                autofocus: false,
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.search),
-                  hintText: _t('searchBranch'),
-                ),
+              child: OgMd1TextField(
+                label: _t('searchBranch'),
+                controller: _branchFilter,
                 onChanged: (String value) => setState(() => _filter = value),
               ),
             ),
@@ -770,22 +953,18 @@ class _BranchSheetState extends State<_BranchSheet> {
                         final bool isCurrent = branch.name == widget.current;
                         final bool isDefault =
                             branch.name == widget.defaultBranch;
-                        return ListTile(
+                        return _Md1Row(
                           leading: Icon(
                             branch.isProtected
                                 ? Icons.lock_outline
                                 : Icons.account_tree_outlined,
                           ),
-                          title: Text(branch.name,
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
-                          subtitle: Text(
-                            '${ghShortSha(branch.sha)}'
-                            '${isDefault ? _t('defaultBranchTag') : ''}'
-                            '${branch.isProtected ? _t('protectedTag') : ''}',
-                          ),
+                          title: branch.name,
+                          subtitle: '${ghShortSha(branch.sha)}'
+                              '${isDefault ? _t('defaultBranchTag') : ''}'
+                              '${branch.isProtected ? _t('protectedTag') : ''}',
                           trailing: isCurrent
-                              ? Icon(Icons.check,
-                                  color: theme.colorScheme.primary)
+                              ? Icon(Icons.check, color: palette.primary)
                               : null,
                           onTap: () => Navigator.of(context).pop(branch.name),
                         );
@@ -851,14 +1030,14 @@ Widget _pagedBody<T>(
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: list.length + (paged.done ? 0 : 1),
       separatorBuilder: (BuildContext context, int index) =>
-          const Divider(height: 1),
+          const OgMd1Divider(),
       itemBuilder: (BuildContext context, int index) {
         if (index == list.length) {
           return Padding(
             padding: const EdgeInsets.all(OgLSpace.md),
             child: Center(
               child: paged.loading
-                  ? const CircularProgressIndicator()
+                  ? const OgMd1Progress(kind: OgMd1ProgressKind.circular)
                   : OutlinedButton(
                       onPressed: paged.loadMore,
                       child:
@@ -1317,7 +1496,6 @@ class _CodeTabState extends State<_CodeTab> {
   ///
   /// 默认项排在最前并标出 —— 图片默认就是渲染出来看，SVG 默认看源码。
   Future<void> _showOpenWith(GhContent entry) async {
-    final ThemeData theme = Theme.of(context);
     final OgLPreviewKind kind = ogLPreviewKindOf(entry.path);
     await ogLShowSheet<void>(
       context: context,
@@ -1326,30 +1504,21 @@ class _CodeTabState extends State<_CodeTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            ListTile(
+            _Md1Row(
               leading: const Icon(OgLIcons.openExternal),
-              title: Text(OgLI18n.instance.t('common', 'openWith')),
-              subtitle: Text(
-                ghPathName(entry.path),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: OgLI18n.instance.t('common', 'openWith'),
+              subtitle: ghPathName(entry.path),
             ),
-            const Divider(height: 1),
+            const OgMd1Divider(),
             // ① 内置预览（默认项）
-            ListTile(
+            _Md1Row(
               leading: Icon(
                 ogLCanRenderInline(kind)
                     ? Icons.image_outlined
                     : Icons.preview_outlined,
               ),
-              title:
-                  Text(OgLI18n.instance.t('common', ogLPreviewKindKey(kind))),
-              trailing: Chip(
-                label: Text(_t('defaultAction')),
-                visualDensity: VisualDensity.compact,
-                backgroundColor: theme.colorScheme.secondaryContainer,
-              ),
+              title: OgLI18n.instance.t('common', ogLPreviewKindKey(kind)),
+              trailing: OgMd1Chip(label: _t('defaultAction')),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 unawaited(_openPreview(entry, kind));
@@ -1358,12 +1527,11 @@ class _CodeTabState extends State<_CodeTab> {
             // ② 编辑器：**仅文本类**可进。位图 / 音频等二进制按文本解码
             //（`allowMalformed`）会产出乱码，保存后就是"用乱码覆盖原文件" ——
             // 这是数据损坏路径，必须拦在入口。
-            ListTile(
+            _Md1Row(
               enabled: ogLCanEditAsText(kind),
               leading: const Icon(Icons.edit_outlined),
-              title: Text(OgLI18n.instance.t('common', 'openInEditor')),
-              subtitle:
-                  ogLCanEditAsText(kind) ? null : Text(_t('binaryNoEdit')),
+              title: OgLI18n.instance.t('common', 'openInEditor'),
+              subtitle: ogLCanEditAsText(kind) ? null : _t('binaryNoEdit'),
               onTap: ogLCanEditAsText(kind)
                   ? () {
                       Navigator.of(sheetContext).pop();
@@ -1372,9 +1540,9 @@ class _CodeTabState extends State<_CodeTab> {
                   : null,
             ),
             // ③ 浏览器
-            ListTile(
+            _Md1Row(
               leading: const Icon(Icons.public),
-              title: Text(_t('openInBrowser')),
+              title: _t('openInBrowser'),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _openFileInBrowser(entry);
@@ -2307,9 +2475,9 @@ class _CodeTabState extends State<_CodeTab> {
       color: scheme.surfaceContainerHighest,
       child: Row(
         children: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: _t('backToDir'),
+          OgMd1IconButton(
+            icon: Icons.arrow_back,
+            label: _t('backToDir'),
             onPressed: () => setState(() => _file = null),
           ),
           Expanded(
@@ -2322,36 +2490,26 @@ class _CodeTabState extends State<_CodeTab> {
             ),
           ),
           if (!file.isTooLarge && widget.canWrite)
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: _t('edit'),
+            OgMd1IconButton(
+              icon: Icons.edit_outlined,
+              label: _t('edit'),
               onPressed: () => _openEditor(file),
             ),
-          PopupMenuButton<String>(
-            onSelected: (String value) {
-              switch (value) {
-                case 'delete':
-                  unawaited(_deleteFromFile(file));
-                case 'browser':
-                  _openFileInBrowser(file);
-                case 'copy':
-                  unawaited(_copyPath(file.path));
-              }
-            },
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-              PopupMenuItem<String>(
-                value: 'copy',
-                child: Text(_t('copyPath')),
+          _Md1MenuAction(
+            items: <OgMd1MenuItem>[
+              OgMd1MenuItem(
+                label: _t('copyPath'),
+                onSelected: (_) => unawaited(_copyPath(file.path)),
               ),
-              PopupMenuItem<String>(
-                value: 'browser',
-                child: Text(_t('openInBrowser')),
+              OgMd1MenuItem(
+                label: _t('openInBrowser'),
+                onSelected: (_) => _openFileInBrowser(file),
               ),
               // 删除属写操作：仅在有 push 权限时出现（R3）。
               if (widget.canWrite)
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  child: Text(_t('deleteFileAction')),
+                OgMd1MenuItem(
+                  label: _t('deleteFileAction'),
+                  onSelected: (_) => unawaited(_deleteFromFile(file)),
                 ),
             ],
           ),
@@ -2418,7 +2576,7 @@ class _CodeTabState extends State<_CodeTab> {
                     ? child
                     : const Padding(
                         padding: EdgeInsets.all(OgLSpace.xl),
-                        child: CircularProgressIndicator(),
+                        child: OgMd1Progress(kind: OgMd1ProgressKind.circular),
                       ),
             errorBuilder:
                 (BuildContext context, Object error, StackTrace? stack) =>
@@ -2434,9 +2592,10 @@ class _CodeTabState extends State<_CodeTab> {
       return OgLAsyncEmptyPane(
         icon: Icons.warning_amber_rounded,
         text: _t('fileTooLarge'),
-        action: FilledButton.tonal(
+        action: OgMd1Button(
+          label: _t('openInBrowser'),
+          style: OgMd1ButtonStyle.flat,
           onPressed: () => _openFileInBrowser(file),
-          child: Text(_t('openInBrowser')),
         ),
       );
     }
@@ -2445,9 +2604,10 @@ class _CodeTabState extends State<_CodeTab> {
       return OgLAsyncEmptyPane(
         icon: Icons.help_outline,
         text: _t('noTextContent'),
-        action: FilledButton.tonal(
+        action: OgMd1Button(
+          label: _t('openInBrowser'),
+          style: OgMd1ButtonStyle.flat,
           onPressed: () => _openFileInBrowser(file),
-          child: Text(_t('openInBrowser')),
         ),
       );
     }
@@ -2491,7 +2651,8 @@ class _CodeTabState extends State<_CodeTab> {
     if (_busy && _operationStatus.isEmpty) {
       // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
       // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+          child: OgMd1Progress(kind: OgMd1ProgressKind.circular));
     }
     if (file != null) {
       return Column(
@@ -2514,10 +2675,18 @@ class _CodeTabState extends State<_CodeTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FloatingActionButton(
-                tooltip: _t('newFileOrDir'),
-                onPressed: _createFile,
-                child: const Icon(Icons.add),
+              child: Container(
+                width: OgMd1Size.fab,
+                height: OgMd1Size.fab,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF4081),
+                  shape: BoxShape.circle,
+                ),
+                child: OgMd1Button(
+                  label: _t('newFileOrDir'),
+                  style: OgMd1ButtonStyle.raised,
+                  onPressed: _createFile,
+                ),
               ),
             )
           : null,
@@ -2540,14 +2709,9 @@ class _CodeTabState extends State<_CodeTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(
                 OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
-            child: TextField(
+            child: OgMd1TextField(
+              label: _t('filterCurrentDir'),
               controller: _filter,
-              decoration: InputDecoration(
-                isDense: true,
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.filter_alt_outlined),
-                hintText: _t('filterCurrentDir'),
-              ),
               onChanged: (String value) => setState(() {}),
             ),
           ),
@@ -2580,9 +2744,10 @@ class _CodeTabState extends State<_CodeTab> {
                     icon: Icons.folder_open,
                     text: _t('dirEmpty'),
                     action: widget.canWrite
-                        ? FilledButton.tonal(
+                        ? OgMd1Button(
+                            label: _t('newFile'),
+                            style: OgMd1ButtonStyle.flat,
                             onPressed: _createFile,
-                            child: Text(_t('newFile')),
                           )
                         : null,
                   );
@@ -2599,9 +2764,9 @@ class _CodeTabState extends State<_CodeTab> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             if (_path.isNotEmpty)
-                              ListTile(
+                              _Md1Row(
                                 leading: const Icon(Icons.arrow_upward),
-                                title: Text(_t('parentDir')),
+                                title: _t('parentDir'),
                                 onTap: () {
                                   final int cut = _path.lastIndexOf('/');
                                   unawaited(_goTo(
@@ -2624,7 +2789,7 @@ class _CodeTabState extends State<_CodeTab> {
                         itemBuilder: (BuildContext context, int index) =>
                             OgLReveal(
                           delay: OgLAnim.staggerOf(context, index),
-                          child: ListTile(
+                          child: _Md1Row(
                             leading: Icon(
                               ogLFileVisualFor(shown[index].path,
                                       isDirectory: shown[index].isDirectory)
@@ -2633,14 +2798,10 @@ class _CodeTabState extends State<_CodeTab> {
                                       isDirectory: shown[index].isDirectory)
                                   .color,
                             ),
-                            title: Text(
-                              ghPathName(shown[index].path),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            title: ghPathName(shown[index].path),
                             subtitle: shown[index].isDirectory
                                 ? null
-                                : Text(ghSizeText(shown[index].size)),
+                                : ghSizeText(shown[index].size),
                             trailing: shown[index].isDirectory
                                 ? const Icon(Icons.chevron_right)
                                 : null,
@@ -2807,10 +2968,10 @@ class _IssuesTabState extends State<_IssuesTab> {
       // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
-        child: FloatingActionButton.extended(
+        child: OgMd1Button(
+          label: _t('newIssue'),
+          style: OgMd1ButtonStyle.raised,
           onPressed: _create,
-          icon: const Icon(Icons.add_comment_outlined),
-          label: Text(_t('newIssue')),
         ),
       ),
       body: Column(
@@ -2845,26 +3006,18 @@ class _IssuesTabState extends State<_IssuesTab> {
                 _paged,
                 (BuildContext context, Map<String, dynamic> item, int index) {
                   final int number = ghInt(item, 'number');
-                  return ListTile(
+                  return _Md1Row(
                     leading: const Icon(Icons.bug_report_outlined),
-                    title: Text(
-                      '#$number ${ghStr(item, 'title')}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      _t('issueMeta', <String, Object?>{
-                        'author': ghLogin(item),
-                        'comments': ghInt(item, 'comments'),
-                        'date': ghDate(item, 'created_at')
-                      }),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    title: '#$number ${ghStr(item, 'title')}',
+                    subtitle: _t('issueMeta', <String, Object?>{
+                      'author': ghLogin(item),
+                      'comments': ghInt(item, 'comments'),
+                      'date': ghDate(item, 'created_at')
+                    }),
                     trailing: ghStr(item, 'state') == 'open' && widget.canWrite
-                        ? IconButton(
-                            icon: const Icon(Icons.task_alt),
-                            tooltip: _t('close'),
+                        ? OgMd1IconButton(
+                            icon: Icons.task_alt,
+                            label: _t('close'),
                             onPressed: () => _close(number),
                           )
                         : const Icon(Icons.chevron_right),
@@ -2875,9 +3028,10 @@ class _IssuesTabState extends State<_IssuesTab> {
                 emptyText:
                     _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
                 controller: _scroll,
-                emptyAction: FilledButton.tonal(
+                emptyAction: OgMd1Button(
+                  label: _t('newIssue'),
+                  style: OgMd1ButtonStyle.flat,
                   onPressed: _create,
-                  child: Text(_t('newIssue')),
                 ),
               ),
             ),
@@ -2973,18 +3127,10 @@ class _PullsTabState extends State<_PullsTab> {
               context,
               _paged,
               (BuildContext context, Map<String, dynamic> item, int index) =>
-                  ListTile(
+                  _Md1Row(
                 leading: const Icon(Icons.call_merge),
-                title: Text(
-                  '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  'by ${ghLogin(item)} · ${ghDate(item, 'created_at')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                subtitle: 'by ${ghLogin(item)} · ${ghDate(item, 'created_at')}',
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _openPull(item),
               ),
@@ -3113,10 +3259,10 @@ class _ReleasesTabState extends State<_ReleasesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FloatingActionButton.extended(
+              child: OgMd1Button(
+                label: _t('newRelease'),
+                style: OgMd1ButtonStyle.raised,
                 onPressed: _create,
-                icon: const Icon(Icons.new_releases_outlined),
-                label: Text(_t('newRelease')),
               ),
             )
           : null,
@@ -3130,31 +3276,21 @@ class _ReleasesTabState extends State<_ReleasesTab> {
               if (release.isDraft) _t('draft'),
               if (release.isPrerelease) _t('prerelease'),
             ];
-            return ListTile(
+            return _Md1Row(
               leading: const Icon(Icons.new_releases_outlined),
-              title: Text(
-                release.tagName +
-                    (release.name == null || release.name!.isEmpty
-                        ? ''
-                        : ' · ${release.name}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                <String>[
-                  if (release.publishedAt != null)
-                    _t('releasePublishedAt', {
-                      'date': release.publishedAt!
-                          .toIso8601String()
-                          .split('T')
-                          .first,
-                    }),
-                  if (marks.isNotEmpty) marks.join(' / '),
-                  _t('releaseAssetsCount', {'count': release.assets.length}),
-                ].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: release.tagName +
+                  (release.name == null || release.name!.isEmpty
+                      ? ''
+                      : ' · ${release.name}'),
+              subtitle: <String>[
+                if (release.publishedAt != null)
+                  _t('releasePublishedAt', {
+                    'date':
+                        release.publishedAt!.toIso8601String().split('T').first,
+                  }),
+                if (marks.isNotEmpty) marks.join(' / '),
+                _t('releaseAssetsCount', {'count': release.assets.length}),
+              ].join(' · '),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => unawaited(_openDetail(release)),
             );
@@ -3163,9 +3299,10 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           emptyText: _t('noReleases'),
           controller: _scroll,
           emptyAction: widget.canWrite
-              ? FilledButton.tonal(
+              ? OgMd1Button(
+                  label: _t('newRelease'),
+                  style: OgMd1ButtonStyle.flat,
                   onPressed: _create,
-                  child: Text(_t('newRelease')),
                 )
               : null,
         ),
@@ -3363,10 +3500,10 @@ class _BranchesTabState extends State<_BranchesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FloatingActionButton.extended(
+              child: OgMd1Button(
+                label: _t('newBranch'),
+                style: OgMd1ButtonStyle.raised,
                 onPressed: _create,
-                icon: const Icon(Icons.alt_route),
-                label: Text(_t('newBranch')),
               ),
             )
           : null,
@@ -3377,37 +3514,27 @@ class _BranchesTabState extends State<_BranchesTab> {
           _paged,
           (BuildContext context, GhBranch branch, int index) {
             final bool isDefault = branch.name == widget.defaultBranch;
-            return ListTile(
+            return _Md1Row(
               leading: Icon(
                 branch.isProtected
                     ? Icons.lock_outline
                     : Icons.account_tree_outlined,
               ),
-              title: Text(branch.name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(
-                '${ghShortSha(branch.sha)}'
-                '${isDefault ? _t('defaultBranchTag') : ''}'
-                '${branch.isProtected ? _t('protectedTag') : ''}',
-              ),
-              trailing: PopupMenuButton<String>(
-                onSelected: (String value) {
-                  if (value == 'rename') {
-                    unawaited(_rename(branch));
-                  } else if (value == 'delete') {
-                    unawaited(_delete(branch));
-                  }
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'rename',
-                    enabled: !isDefault,
-                    child: Text(_t('rename')),
+              title: branch.name,
+              subtitle: '${ghShortSha(branch.sha)}'
+                  '${isDefault ? _t('defaultBranchTag') : ''}'
+                  '${branch.isProtected ? _t('protectedTag') : ''}',
+              trailing: _Md1MenuAction(
+                items: <OgMd1MenuItem>[
+                  OgMd1MenuItem(
+                    label: _t('rename'),
+                    onSelected:
+                        isDefault ? null : (_) => unawaited(_rename(branch)),
                   ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    enabled: !isDefault,
-                    child: Text(_t('delete')),
+                  OgMd1MenuItem(
+                    label: _t('delete'),
+                    onSelected:
+                        isDefault ? null : (_) => unawaited(_delete(branch)),
                   ),
                 ],
               ),
@@ -3416,9 +3543,10 @@ class _BranchesTabState extends State<_BranchesTab> {
           emptyIcon: Icons.account_tree_outlined,
           emptyText: _t('noBranches'),
           controller: _scroll,
-          emptyAction: FilledButton.tonal(
+          emptyAction: OgMd1Button(
+            label: _t('newBranch'),
+            style: OgMd1ButtonStyle.flat,
             onPressed: _create,
-            child: Text(_t('newBranch')),
           ),
         ),
       ),
@@ -3478,17 +3606,12 @@ class _CommitsTabState extends State<_CommitsTab> {
       builder: (BuildContext context, Widget? _) => _pagedBody<GhCommit>(
         context,
         _paged,
-        (BuildContext context, GhCommit commit, int index) => ListTile(
+        (BuildContext context, GhCommit commit, int index) => _Md1Row(
           leading: const Icon(Icons.history),
-          title: Text(commit.subject,
-              maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(
-            '${ghCommitAuthor(commit)} · '
-            '${commit.date?.toIso8601String().split('T').first ?? ''} · '
-            '${ghShortSha(commit.sha)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: commit.subject,
+          subtitle: '${ghCommitAuthor(commit)} · '
+              '${commit.date?.toIso8601String().split('T').first ?? ''} · '
+              '${ghShortSha(commit.sha)}',
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
@@ -3625,10 +3748,10 @@ class _ActionsTabState extends State<_ActionsTab> {
                   OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
               child: Row(
                 children: <Widget>[
-                  FilledButton.tonalIcon(
+                  OgMd1Button(
+                    label: _t('manualTrigger'),
+                    style: OgMd1ButtonStyle.flat,
                     onPressed: _dispatch,
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(_t('manualTrigger')),
                   ),
                   const SizedBox(width: OgLSpace.md),
                   Expanded(
@@ -3676,7 +3799,7 @@ class _ActionsTabState extends State<_ActionsTab> {
                           int index) {
                         final String status = ghStr(run, 'status');
                         final String conclusion = ghStr(run, 'conclusion');
-                        return ListTile(
+                        return _Md1Row(
                           leading: Icon(
                             _iconFor(status, conclusion),
                             color: conclusion == 'success'
@@ -3689,20 +3812,13 @@ class _ActionsTabState extends State<_ActionsTab> {
                                     ? Theme.of(context).colorScheme.error
                                     : Theme.of(context).colorScheme.outline,
                           ),
-                          title: Text(
-                            ghStr(run, 'display_title').isEmpty
-                                ? ghStr(run, 'name')
-                                : ghStr(run, 'display_title'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
-                            '${status.isEmpty ? '—' : status}'
-                            '${conclusion.isEmpty ? '' : ' / $conclusion'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          title: ghStr(run, 'display_title').isEmpty
+                              ? ghStr(run, 'name')
+                              : ghStr(run, 'display_title'),
+                          subtitle:
+                              '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
+                              '${status.isEmpty ? '—' : status}'
+                              '${conclusion.isEmpty ? '' : ' / $conclusion'}',
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(context).push<void>(
                             MaterialPageRoute<void>(
@@ -4613,8 +4729,10 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                             ? const SizedBox(
                                 width: OgLIconSize.sm,
                                 height: OgLIconSize.sm,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: OgMd1Progress(
+                                  kind: OgMd1ProgressKind.circular,
+                                  size: OgLIconSize.sm,
+                                ),
                               )
                             : const Icon(OgLIcons.delete, size: OgLIconSize.md),
                         label: Text(_t('deleteRepo')),
