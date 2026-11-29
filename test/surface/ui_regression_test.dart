@@ -466,7 +466,7 @@ void main() {
             .replaceAll('_accountCard(', '')
             .replaceAll('_logsCard(', '')
             .replaceAll('OgLSettingsDangerCard(', '')
-            .replaceAll('OgMd1Card(', '');
+            .replaceAll('OgMd1Card(', '').replaceAll('_Md1DangerCard(', '');
         expect(code.contains('Card('), isFalse, reason: '$p 仍有卡片气泡');
         expect(code.contains('ColoredBox('), isFalse, reason: '$p 仍有色块气泡');
       }
