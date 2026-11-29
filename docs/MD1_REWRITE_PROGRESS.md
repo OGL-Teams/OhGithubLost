@@ -118,3 +118,46 @@
   → 12 支全绿（含空扫 / dict 值两条反向验证）；`/opt/dart/bin/dart format
   --language-version=3.6 --set-exit-if-changed --output=none lib/surface/pages/dashboard_page.dart`
   → **0 changed**。未 commit / 未 push。
+
+## 批 10（页面迁移 · Gist 详情 + Release 详情 → MD1 自绘控件）✅
+- 范围：**只改 `lib/surface/pages/gist_detail_page.dart`、`lib/surface/pages/release_detail_page.dart`**
+  （另追加本进度文档）；`md1_painters.dart` / `md1_tokens.dart` / 其他页 / 共享零件 /
+  i18n 分片一律未动。未 commit / 未 push。
+- **共同 AppBar 模式**：`Scaffold.appBar: OgLAppBar` → `body: Column[
+  SafeArea(bottom:false) → Row[Builder(仅 canPop 时显示 OgMd1IconButton 返回, 否则留 48dp
+  占位) + Expanded(OgMd1AppBar) + 动作 OgMd1IconButton…], Expanded(原 body)]`。
+  对齐批 7A/7B + code_editor_page：返回键在根路由不出现；标题省略由 OgMd1AppBar 内部
+  固定 56dp 行承担；业务逻辑 / 导航 / 回调零改动。
+- **gist_detail_page.dart**：
+  - 顶部删除动作 `IconButton` → `OgMd1IconButton`（`tooltip` 改走 `label`，i18n 键不变）。
+  - 空态 `FilledButton.tonal` → `OgMd1Button(style: flat)`，刷新回调原样。
+  - 文件卡片 `Card(clipBehavior: Clip.antiAlias)` → `OgMd1Card`（MD1 卡片无圆角裁剪，
+    文件头/代码区结构、截断警示逻辑、raw 下载回退全部不动）。
+  - `Divider(height:1)` → `OgMd1Divider()`；文件头 3 个 `IconButton` → `OgMd1IconButton`
+    （复制 / 下载 raw / 编辑）。
+  - 编辑对话框保留 Material（`AlertDialog` / `TextField` / `TextButton` / `FilledButton`）——
+    对话框不在本批映射范围，且 `TextField` 带 `TextEditingController` 与等宽字体。
+  - 截断语义零改动：服务端 `truncated` + raw 回退失败时卡片照旧标注「内容可能被截断」。
+- **release_detail_page.dart**：
+  - 顶部 3 动作 `IconButton` → `OgMd1IconButton(icon: IconData)`（编辑 / 复制说明 / 删除）。
+  - 说明卡 `Card` → `OgMd1Card`；`Divider(height:1)` → `OgMd1Divider()`。
+  - 资产行 `Card(ListTile(leading/title/subtitle/trailing/onTap/onLongPress))` →
+    本页 `_Md1Row`（对齐 repo_page 批 7B：56/72dp、40dp leading、16sp 主文 + 14sp 副文、
+    自绘 card 底色 + 1px 分割线；`onTap` / `onLongPress` / 行尾 `OgMd1IconButton` 动作
+    逐字保留，R5「点击看详情 / 长按快捷操作 / IN-02 可见更多按钮」语义不变）。
+  - 编辑 / 删除对话框、资产详情 / 快捷操作 bottom sheet 内 `FilledButton` / `ListTile`
+    按指令保留；下载令牌出设备守卫、预签名分流、sha256 校验零改动。
+  - `_Md1Row` 的横向 padding 用 `OgLSpace.lg`（16dp），避免 `ui_audit` 把
+    `OgMd1Size.buttonPadding` 中的数字 1 判为刻度外字面值。
+- **门禁结论**：
+  - `/opt/dart/bin/dart format --language-version=3.6 --set-exit-if-changed --output=none
+    lib/surface/pages/gist_detail_page.dart lib/surface/pages/release_detail_page.dart`
+    → **0 changed**（两页均独立先以 `--output=none` 确认解析通过，再实际 format，最后复验）。
+  - `python3 tool/i18n_scan.py --check` → 0 失败（30 语言 × 28 页面键集合一致）。
+  - `python3 tool/gate_of_gates.py --fatal` → 12 支全绿（含空扫 / dict 值反向验证）。
+  - `python3 tool/ui_audit.py --fatal` → 0 处（修正两处 `EdgeInsets` 刻度后通过）。
+- 遗留（不在本批范围）：其余仍以 `OgLAppBar` 为顶栏的页面（action_log / action_run /
+  commit / download_manager / drafts / file_preview / gists / legal_text / login /
+  network / new_gist / new_issue / new_release / new_repo / notifications / profile /
+  pull / repo_tags / search / settings_section / workflow_dispatch）留后续批次；
+  对话框 / bottom sheet 内 Material 控件按决策保留。
