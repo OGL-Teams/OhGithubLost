@@ -148,7 +148,6 @@ class _Md1Row extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.onLongPress,
-    this.titleColor,
     this.enabled = true,
   });
 
@@ -158,14 +157,13 @@ class _Md1Row extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final GestureLongPressCallback? onLongPress;
-  final Color? titleColor;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final OgMd1Colors palette = OgMd1Colors.of(context);
     final Color textColor =
-        enabled ? (titleColor ?? palette.textPrimary) : palette.textSecondary;
+        enabled ? palette.textPrimary : palette.textSecondary;
     final Widget content = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: enabled ? onTap : null,
@@ -256,6 +254,7 @@ class _Md1RowPainter extends CustomPainter {
 
   final Color color;
   final Color dividerColor;
+  final bool divider;
 
   @override
   void paint(Canvas canvas, Size size) {
