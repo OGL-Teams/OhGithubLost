@@ -22,7 +22,7 @@ import '../app/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+
 import '../app/overlays.dart';
 import '../app/paged_controller.dart';
 import '../app/refresh_indicator.dart';
@@ -35,10 +35,8 @@ import '../md1/md1_painters.dart'
         OgMd1Badge,
         OgMd1Button,
         OgMd1ButtonStyle,
-        OgMd1Card,
         OgMd1Chip,
         OgMd1Divider,
-        OgMd1Dropdown,
         OgMd1IconButton,
         OgMd1ListRow,
         OgMd1NavDestination,
@@ -46,7 +44,6 @@ import '../md1/md1_painters.dart'
         OgMd1MenuItem,
         OgMd1Progress,
         OgMd1ProgressKind,
-        OgMd1Switch,
         OgMd1TabBar,
         OgMd1TextField;
 import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
@@ -777,7 +774,7 @@ class _RepoPageState extends State<RepoPage> {
             ),
             // 分支条（保持 56dp）：Material 的 ListTile 换成同高 MD1 行。
             _branchBar(theme),
-            _tabBar(tabs),
+            _tabBar(context, tabs),
             Expanded(child: TabBarView(children: tabViews)),
           ],
         ),
@@ -786,7 +783,7 @@ class _RepoPageState extends State<RepoPage> {
   }
 
   /// MD1 标签栏：selectedIndex 跟随 DefaultTabController，onTap 走 animateTo。
-  Widget _tabBar(List<Tab> tabs) => ListenableBuilder(
+  Widget _tabBar(BuildContext context, List<Tab> tabs) => ListenableBuilder(
         listenable: DefaultTabController.of(context),
         builder: (BuildContext context, Widget? _) => OgMd1TabBar(
           destinations: <OgMd1NavDestination>[
