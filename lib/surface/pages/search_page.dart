@@ -21,6 +21,7 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/refresh_indicator.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/clipboard_x.dart';
@@ -816,9 +817,10 @@ class _DiscoverPageState extends State<DiscoverPage>
             children: <Widget>[
               Text('$_repoError', textAlign: TextAlign.center),
               const SizedBox(height: OgLSpace.md),
-              FilledButton.tonal(
+              OgMd1Button(
                 onPressed: () => unawaited(_loadMoreRepos()),
-                child: Text(_t('categoryRetry')),
+                label: _t('categoryRetry'),
+                style: OgMd1ButtonStyle.flat,
               ),
             ],
           ),
@@ -1393,11 +1395,11 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                     emptyText: _t('noResults', {'query': _query}),
                     // 批 1a：接真——重新执行搜索（模式切换控件里也是调
                     // `_run()`；清词重搜走同一条路径，无新增方法）。
-                    emptyAction: FilledButton.tonal(
+                    emptyAction: OgMd1Button(
                       onPressed: () => unawaited(_run()),
-                      child: Text(
-                        OgLI18n.instance.t('common', 'emptyActionGoDiscover'),
-                      ),
+                      label:
+                          OgLI18n.instance.t('common', 'emptyActionGoDiscover'),
+                      style: OgMd1ButtonStyle.flat,
                     ),
                     builder: (BuildContext context, List<_SearchHit> hits) =>
                         ListView.separated(

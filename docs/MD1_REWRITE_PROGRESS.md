@@ -49,6 +49,11 @@
 - code_editor_page.dart：AppBar→body 内 OgMd1AppBar+Builder，保存按钮→OgMd1Button，返回键→OgMd1IconButton；编辑区 re_editor/工具栏/状态栏保持不动。门禁全绿。
 - gist_detail_page 半成品（结构不完整）已回退，留批10 重做；release_detail_page 未改。
 
+## 批 11（补迁移 · 可见按钮清零）✅
+- 11-A：action_log/action_run/download_manager/drafts 9 按钮+1 进度圈；11-B：file_preview/notifications/search/profile 12 按钮+1 进度圈；11-C：async/boot_splash/workflow_dispatch/new_issue/new_gist 7 处。
+- 用户可见 Material 按钮/进度圈基本清零；对话框内部按决策保留。
+- 门禁：i18n/gate/layer/sort/format 全绿。
+
 ## 剩余批次（待执行）
 - 批 6-9：剩余 16 控件 + 逐页迁移（设置→关于→仓库→议题→内容页→其他）
 - 批 10：删除全部 Material 可见控件引用，切换 WidgetsApp，截图矩阵按 MD1 重录
@@ -161,3 +166,62 @@
   network / new_gist / new_issue / new_release / new_repo / notifications / profile /
   pull / repo_tags / search / settings_section / workflow_dispatch）留后续批次；
   对话框 / bottom sheet 内 Material 控件按决策保留。
+
+## 批 11-A（页面迁移 · 用户可见按钮 → MD1 自绘按钮）✅
+- 范围：**只改 `action_log_page.dart` / `action_run_page.dart` / `download_manager_page.dart` /
+  `drafts_page.dart`**（另追加本进度文档）；`md1_painters.dart` / `md1_tokens.dart` /
+  其他页 / i18n 分片一律未动。未 commit / 未 push。
+- **映射规则**：`FilledButton` / `FilledButton.tonal` / `FilledButton.tonalIcon` /
+  `TextButton(.icon)` / `OutlinedButton.icon` → `OgMd1Button(label: 文案, style: flat)`；
+  `CircularProgressIndicator` → `OgMd1Progress(kind: circular, size:)`。
+  `OgMd1Button` 无 icon 槽，原图标（refresh / retryAll / cancel / openExternal）
+  按文案语义删除，i18n 键与回调零改动。对话框（`AlertDialog` / `showDialog`）内按钮按决策保留。
+- **替换清单**：
+  - `action_log_page.dart`：空态 `FilledButton.tonal`（清筛选）→ `OgMd1Button(flat)`。
+  - `action_run_page.dart`：AppBar 下载日志 spinner `CircularProgressIndicator(strokeWidth: 2)`
+    → `OgMd1Progress(circular, size: 16)`；空态 `FilledButton.tonal`（刷新）
+    → `OgMd1Button(flat)`；Wrap 区 4 个按钮（`FilledButton.tonalIcon` × 2 /
+    `OutlinedButton.icon` / `TextButton.icon`）→ `OgMd1Button(flat)` × 4。
+    两处确认对话框内 `TextButton` + `FilledButton` 共 4 个按决策保留。
+  - `download_manager_page.dart`：撤销条 `TextButton`（撤销移除）→ `OgMd1Button(flat)`。
+  - `drafts_page.dart`：空态 `FilledButton.tonal`（刷新）→ `OgMd1Button(flat)`；
+    `_view` 对话框内 `TextButton` + `FilledButton.tonal` + `FilledButton` 共 3 个按决策保留。
+- **门禁结论**：
+  - `/opt/dart/bin/dart format --language-version=3.6 --set-exit-if-changed --output=none`
+    四页 → **0 changed**（先在未格式化状态确认解析通过，再实际 format 并复验）。
+  - `python3 tool/i18n_scan.py --check` → 0 失败（30 语言 × 28 页面键集合一致）。
+  - `python3 tool/gate_of_gates.py --fatal` → 12 支全绿（含空扫 / dict 值两条反向验证）。
+
+
+## 批 11-C（补迁移 · async + boot_splash + 三表单页按钮/进度）✅
+- 范围：**只改 `lib/surface/app/async.dart` / `lib/surface/app/boot_splash.dart` /
+  `lib/surface/pages/workflow_dispatch_page.dart` / `lib/surface/pages/new_issue_page.dart` /
+  `lib/surface/pages/new_gist_page.dart`**（另追加本进度文档）；`md1_painters.dart` /
+  `md1_tokens.dart` / 其他页 / i18n 分片一律未动。未 commit / 未 push。
+- **映射规则**：`FilledButton(.tonal)` / `TextButton` → `OgMd1Button(label: 文案,
+  style: flat/raised)`（主提交按钮用 raised，AppBar 动作 / 空态动作 / tonal 用 flat）；
+  `CircularProgressIndicator` → `OgMd1Progress(kind: circular, size:)`。
+  i18n 键、回调（`_submit` / `onRetry` / `unawaited(...load())`）、`_busy` 禁用态、
+  表单逻辑零改动；五个文件内 `FilledButton|TextButton|OutlinedButton|CircularProgressIndicator`
+  已全部清零（rg 无命中）。对话框（`AlertDialog` / `showDialog` 内控件）不在范围，本批五个文件
+  无内联对话框，确认丢弃仍走共享 `ogLConfirmDiscardChanges`（保持 Material）。
+- **替换清单**（共 7 处）：
+  - `async.dart`：`OgLAsyncErrorPane` 重试 `FilledButton.tonal(_t('retry'), onRetry 动态 Future)`
+    → `OgMd1Button(flat)`；`OgLAsyncEmptyPane` 的 `action` 为**外部传入 Widget**（调用方
+    `emptyAction:` 各自迁移），本页无按钮可改，两者均为全局共享零件。
+  - `boot_splash.dart`：冷启动首帧 spinner `CircularProgressIndicator(strokeWidth: 2.2, color: fg)`
+    → `OgMd1Progress(circular, size: 22)`；同步更新库文档「零依赖 / 零动效依赖」两条约束
+    （MD1 进度圈无作用域时按默认档位自转）；`fg` 仍用于图标/文字，未产生 unused 变量。
+  - `workflow_dispatch_page.dart`：AppBar「触发」`TextButton` → `OgMd1Button(flat)`；
+    空态「重试」`FilledButton.tonal` → `OgMd1Button(flat)`；表单读取中 spinner
+    `CircularProgressIndicator(strokeWidth: 2)` → `OgMd1Progress(circular, size: 16)`。
+  - `new_issue_page.dart`：底部「提交」`FilledButton` → `OgMd1Button(raised)`。
+  - `new_gist_page.dart`：AppBar「创建」`TextButton` → `OgMd1Button(flat)`。
+- **门禁结论**：
+  - `/opt/dart/bin/dart format --language-version=3.6 --set-exit-if-changed --output=none`
+    五文件 → 首次 boot_splash 1 changed（仅 import/文档折行），实际 format 后复验 **0 changed**。
+  - `python3 tool/i18n_scan.py --check` → 0 失败（30 语言 × 28 页面键集合一致）。
+  - `python3 tool/gate_of_gates.py --fatal` → 12 支全绿（含空扫 / dict 值两条反向验证）。
+- 遗留（不在本批范围）：其余仍以 `OgLAppBar` 为顶栏的页面（file_preview / gists /
+  legal_text / login / network / new_release / new_repo / notifications / profile / pull /
+  repo_tags / search / settings_section 等）与对话框内 Material 控件留后续批次。

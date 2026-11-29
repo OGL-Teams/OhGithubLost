@@ -12,6 +12,7 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../util/og_l_font.dart';
@@ -145,9 +146,10 @@ class _NewGistPageState extends State<NewGistPage> {
         appBar: OgLAppBar(
           title: Text(_t('title')),
           actions: <Widget>[
-            TextButton(
+            OgMd1Button(
+              label: _busy ? _t('creating') : _t('create'),
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? _t('creating') : _t('create')),
+              style: OgMd1ButtonStyle.flat,
             ),
           ],
         ),

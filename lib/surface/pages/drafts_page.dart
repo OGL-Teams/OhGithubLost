@@ -17,6 +17,7 @@ import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/refresh_indicator.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -200,11 +201,12 @@ class _DraftsPageState extends State<DraftsPage> {
         controller: _controller(),
         emptyIcon: Icons.edit_note,
         emptyText: _t('empty'),
-        emptyAction: FilledButton.tonal(
+        emptyAction: OgMd1Button(
           // 批 1a：接真——草稿页无「新建草稿」入口，改为刷新草稿列表
           // （复用下拉刷新同一逻辑）。
           onPressed: () => unawaited(_controller().load()),
-          child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+          label: OgLI18n.instance.t('common', 'emptyActionRefresh'),
+          style: OgMd1ButtonStyle.flat,
         ),
         builder: (BuildContext context, List<GhDraft> drafts) =>
             OgLRefreshIndicator(

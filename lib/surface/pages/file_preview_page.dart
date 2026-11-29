@@ -24,6 +24,8 @@ import '../app/og_l_app_bar.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show OgMd1Button, OgMd1ButtonStyle, OgMd1Progress, OgMd1ProgressKind;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/accel.dart';
@@ -406,16 +408,16 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               ),
             ),
             const SizedBox(height: OgLSpace.xl),
-            FilledButton.icon(
+            OgMd1Button(
               onPressed: () => setState(() => _useRaw = true),
-              icon: const Icon(OgLIcons.openExternal),
-              label: Text(_t('useRawLink')),
+              label: _t('useRawLink'),
+              style: OgMd1ButtonStyle.raised,
             ),
             const SizedBox(height: OgLSpace.sm),
-            OutlinedButton.icon(
+            OgMd1Button(
               onPressed: () => unawaited(_openSettings()),
-              icon: const Icon(Icons.settings_outlined),
-              label: Text(_t('goToSettings')),
+              label: _t('goToSettings'),
+              style: OgMd1ButtonStyle.flat,
             ),
           ],
         ),
@@ -495,7 +497,12 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                   ) =>
                       progress == null
                           ? child
-                          : const Center(child: CircularProgressIndicator()),
+                          : const Center(
+                              child: OgMd1Progress(
+                                kind: OgMd1ProgressKind.circular,
+                                size: 36,
+                              ),
+                            ),
                   errorBuilder: (
                     BuildContext context,
                     Object error,
@@ -564,19 +571,19 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               //  Contents API 的 1 MB 上限，内置播放本就不成立）。
               // ★ 私有仓库不给：系统播放器没有本应用的令牌，点了必然 404。
               if (rawUrl != null && rawUrl.isNotEmpty && !widget.repoPrivate)
-                FilledButton.icon(
+                OgMd1Button(
                   onPressed: () =>
                       unawaited(openLinkOrCopy(context, rawUrl, tag: 'Audio')),
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(_t('previewAudioPlay')),
+                  label: _t('previewAudioPlay'),
+                  style: OgMd1ButtonStyle.raised,
                 ),
               if (rawUrl != null && rawUrl.isNotEmpty && !widget.repoPrivate)
                 const SizedBox(height: OgLSpace.sm),
-              OutlinedButton.icon(
+              OgMd1Button(
                 onPressed:
                     (_busy || _queued) ? null : () => unawaited(_enqueueFile()),
-                icon: const Icon(Icons.download_outlined),
-                label: Text(_t('download')),
+                label: _t('download'),
+                style: OgMd1ButtonStyle.flat,
               ),
             ],
           ),

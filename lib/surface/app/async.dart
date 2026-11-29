@@ -21,6 +21,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../theme.dart';
 import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
@@ -590,7 +591,11 @@ class OgLAsyncErrorPane extends StatelessWidget {
                 style: TextStyle(color: scheme.error),
               ),
               const SizedBox(height: OgLSpace.lg),
-              FilledButton.tonal(onPressed: onRetry, child: Text(_t('retry'))),
+              OgMd1Button(
+                label: _t('retry'),
+                onPressed: onRetry,
+                style: OgMd1ButtonStyle.flat,
+              ),
             ],
           ),
         ),

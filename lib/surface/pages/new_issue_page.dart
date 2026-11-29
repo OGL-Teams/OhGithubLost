@@ -11,6 +11,7 @@ import '../app/error_surface.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../util/og_l_space.dart';
 
@@ -173,9 +174,10 @@ class _NewIssuePageState extends State<NewIssuePage> {
                   ),
                 ],
                 const SizedBox(height: OgLSpace.lg),
-                FilledButton(
+                OgMd1Button(
+                  label: _busy ? _t('submitting') : _t('submit'),
                   onPressed: _busy ? null : _submit,
-                  child: Text(_busy ? _t('submitting') : _t('submit')),
+                  style: OgMd1ButtonStyle.raised,
                 ),
               ],
             )),

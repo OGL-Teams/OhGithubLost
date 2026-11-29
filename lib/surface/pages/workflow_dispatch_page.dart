@@ -18,6 +18,8 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show OgMd1Button, OgMd1ButtonStyle, OgMd1Progress, OgMd1ProgressKind;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../util/gh_format.dart';
@@ -414,9 +416,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         appBar: OgLAppBar(
           title: Text(_t('manualTrigger')),
           actions: <Widget>[
-            TextButton(
+            OgMd1Button(
+              label: _busy ? _t('triggering') : _t('trigger'),
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? _t('triggering') : _t('trigger')),
+              style: OgMd1ButtonStyle.flat,
             ),
           ],
         ),
@@ -424,9 +427,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           controller: _workflowsC(),
           emptyIcon: Icons.play_circle_outline,
           emptyText: _t('noWorkflows'),
-          emptyAction: FilledButton.tonal(
+          emptyAction: OgMd1Button(
+            label: OgLI18n.instance.t('common', 'emptyActionRetry'),
             onPressed: () => unawaited(_workflowsC().load()),
-            child: Text(OgLI18n.instance.t('common', 'emptyActionRetry')),
+            style: OgMd1ButtonStyle.flat,
           ),
           builder:
               (BuildContext context, List<Map<String, dynamic>> workflows) {
@@ -490,7 +494,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                       const SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: OgMd1Progress(
+                          kind: OgMd1ProgressKind.circular,
+                          size: 16,
+                        ),
                       ),
                   ],
                 ),

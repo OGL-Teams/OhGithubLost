@@ -19,6 +19,7 @@ import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/refresh_indicator.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/og_l_icons.dart';
@@ -265,11 +266,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   icon: Icons.key_outlined,
                   text: _t('notLoggedIn'),
                   topAligned: true,
-                  action: FilledButton.tonal(
+                  action: OgMd1Button(
                     onPressed: _addAccount,
-                    child: Text(
-                      OgLI18n.instance.t('common', 'emptyActionAddAccount'),
-                    ),
+                    label:
+                        OgLI18n.instance.t('common', 'emptyActionAddAccount'),
+                    style: OgMd1ButtonStyle.flat,
                   ),
                 ),
               )

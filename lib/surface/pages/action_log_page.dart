@@ -24,6 +24,7 @@ import '../app/error_surface.dart';
 import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../util/clipboard_x.dart';
@@ -374,12 +375,12 @@ class _ActionLogPageState extends State<ActionLogPage> {
                   return OgLAsyncEmptyPane(
                     icon: Icons.filter_alt_off_outlined,
                     text: _t('noMatchingJob'),
-                    action: FilledButton.tonal(
+                    action: OgMd1Button(
                       // 复用本页 _filter 字段（空串 = 全部），无新路由。
                       onPressed: () => setState(() => _filter = ''),
-                      child: Text(
-                        OgLI18n.instance.t('common', 'emptyActionClearFilter'),
-                      ),
+                      label: OgLI18n.instance
+                          .t('common', 'emptyActionClearFilter'),
+                      style: OgMd1ButtonStyle.flat,
                     ),
                   );
                 }

@@ -17,6 +17,8 @@ import '../app/refresh_indicator.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show OgMd1Button, OgMd1ButtonStyle, OgMd1Progress, OgMd1ProgressKind;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -539,7 +541,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: OgMd1Progress(
+                      kind: OgMd1ProgressKind.circular,
+                      size: 16,
+                    ),
                   )
                 : const Icon(Icons.download_outlined),
             tooltip: _t('downloadLog'),
@@ -565,9 +570,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
       body: AsyncView<_RunDetail>(
         controller: _detailC(),
         emptyText: _t('noRunDetail'),
-        emptyAction: FilledButton.tonal(
+        emptyAction: OgMd1Button(
           onPressed: () => unawaited(_detailC().load()),
-          child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+          label: OgLI18n.instance.t('common', 'emptyActionRefresh'),
+          style: OgMd1ButtonStyle.flat,
         ),
         builder: (BuildContext context, _RunDetail detail) {
           final Map<String, dynamic> run = detail.run;
@@ -623,29 +629,29 @@ class _ActionRunPageState extends State<ActionRunPage> {
                           runSpacing: 8,
                           children: <Widget>[
                             if (!running) ...<Widget>[
-                              FilledButton.tonalIcon(
+                              OgMd1Button(
                                 onPressed: _busy ? null : _rerun,
-                                icon: const Icon(OgLIcons.refresh),
-                                label: Text(_t('rerun')),
+                                label: _t('rerun'),
+                                style: OgMd1ButtonStyle.flat,
                               ),
                               // 只重跑失败的 job：有失败 job 才显示（有权限判定
                               // 见下——无 `actions: write` 时 GitHub 会 403，
                               // 与整跑重跑同一暴露面，不本地猜权限）。
                               if (_hasFailedJobs(detail))
-                                FilledButton.tonalIcon(
+                                OgMd1Button(
                                   onPressed: _busy ? null : _rerunFailed,
-                                  icon: const Icon(OgLIcons.retryAll),
-                                  label: Text(_t('rerunFailedJobs')),
+                                  label: _t('rerunFailedJobs'),
+                                  style: OgMd1ButtonStyle.flat,
                                 ),
                             ],
                             if (running)
-                              OutlinedButton.icon(
+                              OgMd1Button(
                                 onPressed: _busy ? null : _cancel,
-                                icon: const Icon(Icons.cancel_outlined),
-                                label: Text(_t('cancelRun')),
+                                label: _t('cancelRun'),
+                                style: OgMd1ButtonStyle.flat,
                               ),
                             if (htmlUrl.isNotEmpty)
-                              TextButton.icon(
+                              OgMd1Button(
                                 onPressed: () {
                                   unawaited(
                                     openLinkOrCopy(
@@ -655,8 +661,8 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                     ),
                                   );
                                 },
-                                icon: const Icon(OgLIcons.openExternal),
-                                label: Text(_t('openInBrowser')),
+                                label: _t('openInBrowser'),
+                                style: OgMd1ButtonStyle.flat,
                               ),
                           ],
                         ),

@@ -21,10 +21,10 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../theme.dart';
 import '../util/clipboard_x.dart';
 import '../util/og_l_font.dart';
-import '../util/og_l_icons.dart';
 import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/anim/anim_preload.dart';
@@ -213,12 +213,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ? Icons.mark_email_read_outlined
                         : Icons.notifications_none,
                     text: _filter == 1 ? _t('emptyUnread') : _t('empty'),
-                    action: FilledButton.tonal(
+                    action: OgMd1Button(
                       // 复用本页已有的筛选状态：非空筛选才给「清除筛选」。
                       onPressed: () => setState(() => _filter = 0),
-                      child: Text(
-                        OgLI18n.instance.t('common', 'emptyActionClearFilter'),
-                      ),
+                      label: OgLI18n.instance
+                          .t('common', 'emptyActionClearFilter'),
+                      style: OgMd1ButtonStyle.flat,
                     ),
                   );
                 }
@@ -377,7 +377,7 @@ class _NotificationTile extends StatelessWidget {
                                 const SizedBox(height: OgLSpace.sm),
                                 Row(
                                   children: <Widget>[
-                                    TextButton.icon(
+                                    OgMd1Button(
                                       onPressed: () {
                                         unawaited(ogLCopyText(
                                           entry.toDisplay(),
@@ -389,9 +389,8 @@ class _NotificationTile extends StatelessWidget {
                                           );
                                         }
                                       },
-                                      icon: const Icon(OgLIcons.copy,
-                                          size: OgLIconSize.sm),
-                                      label: Text(_t('copy')),
+                                      label: _t('copy'),
+                                      style: OgMd1ButtonStyle.flat,
                                     ),
                                   ],
                                 ),
