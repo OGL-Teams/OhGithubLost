@@ -18,6 +18,18 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show
+        OgMd1AppBar,
+        OgMd1Button,
+        OgMd1ButtonStyle,
+        OgMd1Card,
+        OgMd1Divider,
+        OgMd1IconButton,
+        OgMd1ListRow,
+        OgMd1Progress,
+        OgMd1ProgressKind;
+import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
 import '../surface_bridge.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
@@ -39,6 +51,141 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
 /// GitHub 对正文有长度限制，这里取一个留有余量的本地阈值：
 /// 超限时本地即可给出清晰提示，而不是把请求打出去再被服务端拒绝。
 const int _kMaxCommentChars = 60000;
+
+/// 议题页 MD1 列表行（对齐 settings_page 批 7A / repo_page 批 7B 的 `_Md1Row`）。
+///
+/// 文本部分走 [OgMd1ListRow]（56dp 单行 / 72dp 双行、40dp leading、
+/// 16sp 主文 + 14sp 副文）；行尾控件（图标按钮等）贴在**同一张 card 底色**上。
+/// 额外支持长按（评论操作入口）与整行禁用态。
+class _Md1Row extends StatelessWidget {
+  const _Md1Row({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.enabled = true,
+  });
+
+  /// 主文。
+  final String title;
+
+  /// 副文（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 行尾控件（可空）。
+  final Widget? trailing;
+
+  /// 整行点击（可空）。
+  final VoidCallback? onTap;
+
+  /// 整行长按（可空）。
+  final GestureLongPressCallback? onLongPress;
+
+  /// 是否可交互。
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final OgMd1Colors palette = OgMd1Colors.of(context);
+    final Color textColor =
+        enabled ? palette.textPrimary : palette.textSecondary;
+    final Widget content = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: enabled ? onTap : null,
+      onLongPress: enabled ? onLongPress : null,
+      child: SizedBox(
+        height: subtitle == null
+            ? OgMd1Size.listRowSingle
+            : OgMd1Size.listRowDouble,
+        child: CustomPaint(
+          painter: _Md1RowPainter(color: palette.card),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: OgMd1Size.buttonPadding,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                if (leading != null)
+                  SizedBox(
+                    width: OgMd1Size.listLeading,
+                    height: OgMd1Size.listLeading,
+                    child: leading,
+                  ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: OgMd1Type.subhead,
+                          color: textColor,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: TextStyle(
+                            fontSize: OgMd1Type.body,
+                            color: palette.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (trailing == null) {
+      return content;
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(child: content),
+          Container(
+            color: palette.card,
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.symmetric(
+              horizontal: OgMd1Size.buttonPadding,
+            ),
+            child: trailing,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [_Md1Row] 的 card 底色 painter（无分割线，行间由 `OgMd1Divider` 统一画）。
+class _Md1RowPainter extends CustomPainter {
+  const _Md1RowPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Md1RowPainter old) => old.color != color;
+}
 
 /// 议题详情页。
 class IssuePage extends StatefulWidget {
@@ -449,14 +596,14 @@ class _IssuePageState extends State<IssuePage> {
                     ),
                   ),
                 ),
-                ListTile(
+                _Md1Row(
+                  title: _t('commentEdit'),
                   leading: const Icon(Icons.edit_outlined),
-                  title: Text(_t('commentEdit')),
                   onTap: () => Navigator.of(sheetContext).pop('edit'),
                 ),
-                ListTile(
+                _Md1Row(
+                  title: _t('delete'),
                   leading: const Icon(OgLIcons.delete),
-                  title: Text(_t('delete')),
                   onTap: () => Navigator.of(sheetContext).pop('delete'),
                 ),
                 const SizedBox(height: OgLSpace.sm),
@@ -791,218 +938,244 @@ class _IssuePageState extends State<IssuePage> {
     final bool open = _state == 'open';
     final bool canWrite = _canWrite == true;
     return Scaffold(
-      appBar: OgLAppBar(
-        title: Text('#$_number', maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: <Widget>[
-          // 写操作异步期的页面级进度（锁/删评/开关等确认型写用；
-          // 编辑/标签/指派/编评四类还在对话框内原地显示 spinner，F-01）。
-          if (_busy)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: OgLSpace.md),
-              child: SizedBox(
-                width: OgLIconSize.sm,
-                height: OgLIconSize.sm,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          if (canWrite)
-            IconButton(
-              icon: const Icon(Icons.more_vert),
-              tooltip: _t('menu'),
-              onPressed: _busy ? null : _showOverflow,
-            ),
-        ],
-      ),
-      body: OgLReveal(
-        delay: Duration.zero,
-        child: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: <Widget>[
-            // 头部（常量级）：标题 / 状态 / 标签 / 指派人 / 正文 / 操作按钮。
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg,
-                OgLSpace.lg,
-                OgLSpace.lg,
-                0,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(_title, style: theme.textTheme.titleLarge),
-                    const SizedBox(height: OgLSpace.sm),
-                    Text(
-                      'by ${ghLogin(widget.issue)} · '
-                      '${ghDate(widget.issue, 'created_at')} · '
-                      '${open ? _t('openNow') : _t('closed')}'
-                      '${_locked ? ' · ${_t('locked')}' : ''}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: OgLSpace.sm),
-                    // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar
-                    // 更多操作里，头部只留一行摘要，评论更早进入首屏。
-                    _metaSummaryRow(theme, open),
-                    const SizedBox(height: OgLSpace.md),
-                    if (body.trim().isNotEmpty)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 160),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(OgLSpace.sm),
-                            child: SingleChildScrollView(
-                              child: ReadmeView(
-                                markdown: body,
-                                onOpenLink: (Uri uri) {
-                                  // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
-                                  unawaited(openExternalLink(uri, tag: '议题'));
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
+      // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
+      // PreferredSizeWidget，改为 body 内 Column[SafeArea → 顶栏+动作, body]。
+      // 用 Builder 包一层拿到 Scaffold 下方的新 context，避免动作按钮与
+      // 祖先控件（OgLShortcutHandler 等）的 controller 查找冲突。
+      body: Builder(
+        builder: (BuildContext pageContext) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SafeArea(
+              bottom: false,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(child: OgMd1AppBar(title: '#$_number')),
+                  // 写操作异步期的页面级进度（锁/删评/开关等确认型写用；
+                  // 编辑/标签/指派/编评四类还在对话框内原地显示 spinner，F-01）。
+                  if (_busy)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: OgLSpace.sm),
+                      child: OgMd1Progress(
+                        kind: OgMd1ProgressKind.circular,
+                        size: OgLIconSize.sm,
                       ),
-                    const SizedBox(height: OgLSpace.sm),
-                    const Divider(height: 1),
-                    Text(_t('comments'), style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OgLSpace.sm),
-                  ],
-                ),
+                    ),
+                  if (canWrite)
+                    OgMd1IconButton(
+                      icon: Icons.more_vert,
+                      label: _t('menu'),
+                      onPressed: _busy ? null : _showOverflow,
+                    ),
+                ],
               ),
             ),
-            // 评论：按需构建（评论可以很多）。
-            OgLAsyncSliver<List<Map<String, dynamic>>>(
-              controller: _commentsC(),
-              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-              emptyIcon: Icons.chat_bubble_outline,
-              emptyText: _t('noComments'),
-              // 批 1a：接真——滚动到评论输入区并聚焦。评论列表很长时
-              // 输入框在视口外，需先确保可见再请求焦点。
-              emptyAction: FilledButton.tonal(
-                onPressed: () {
-                  Scrollable.ensureVisible(
-                    _commentFocus.context ?? context,
-                    duration: OgLAnim.fast(context),
-                    curve: Curves.easeOutCubic,
-                  );
-                  _commentFocus.requestFocus();
-                },
-                child: Text(
-                  OgLI18n.instance.t('common', 'emptyActionWriteComment'),
-                ),
-              ),
-              itemCountOf: (List<Map<String, dynamic>> comments) =>
-                  comments.length,
-              itemBuilder: (
-                BuildContext context,
-                List<Map<String, dynamic>> comments,
-                int index,
-              ) {
-                final Map<String, dynamic> comment = comments[index];
-                return Card(
-                  key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        padding: const EdgeInsets.fromLTRB(
-                          OgLSpace.md,
-                          OgLSpace.sm,
-                          OgLSpace.md,
-                          OgLSpace.sm,
-                        ),
-                        child: Row(
+            Expanded(
+              child: OgLReveal(
+                delay: Duration.zero,
+                child: CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: <Widget>[
+                    // 头部（常量级）：标题 / 状态 / 标签 / 指派人 / 正文 / 操作按钮。
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        OgLSpace.lg,
+                        OgLSpace.lg,
+                        OgLSpace.lg,
+                        0,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            CircleAvatar(
-                              radius: 13,
-                              child: Text(
-                                _initialOf(ghLogin(comment)),
-                                style: theme.textTheme.labelSmall,
-                              ),
+                            Text(_title, style: theme.textTheme.titleLarge),
+                            const SizedBox(height: OgLSpace.sm),
+                            Text(
+                              'by ${ghLogin(widget.issue)} · '
+                              '${ghDate(widget.issue, 'created_at')} · '
+                              '${open ? _t('openNow') : _t('closed')}'
+                              '${_locked ? ' · ${_t('locked')}' : ''}',
+                              style: theme.textTheme.bodySmall,
                             ),
-                            const SizedBox(width: OgLSpace.sm),
-                            Expanded(
-                              child: Text(
-                                '${ghLogin(comment).isEmpty ? OgLI18n.instance.t('common', 'unknown') : ghLogin(comment)} · '
-                                '${ghDate(comment, 'created_at')}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ),
-                            // 评论操作入口：仅登录用户长按 / 点击图标出现，
-                            // 服务端决定能不能改删（客户端不猜权限，
-                            // 失败如实提示——这是 GitHub 语义的最小可行）。
-                            if (canWrite || ghLogin(comment) == _viewerLogin)
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.more_horiz,
-                                  size: OgLIconSize.md,
+                            const SizedBox(height: OgLSpace.sm),
+                            // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar
+                            // 更多操作里，头部只留一行摘要，评论更早进入首屏。
+                            _metaSummaryRow(theme, open),
+                            const SizedBox(height: OgLSpace.md),
+                            if (body.trim().isNotEmpty)
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxHeight: 160),
+                                child: OgMd1Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(OgLSpace.sm),
+                                    child: SingleChildScrollView(
+                                      child: ReadmeView(
+                                        markdown: body,
+                                        onOpenLink: (Uri uri) {
+                                          // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
+                                          unawaited(
+                                              openExternalLink(uri, tag: '议题'));
+                                        },
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                                tooltip: _t('commentMenu'),
-                                onPressed: () =>
-                                    unawaited(_showCommentActions(comment)),
                               ),
+                            const SizedBox(height: OgLSpace.sm),
+                            const OgMd1Divider(),
+                            Text(_t('comments'),
+                                style: theme.textTheme.titleMedium),
+                            const SizedBox(height: OgLSpace.sm),
                           ],
                         ),
                       ),
-                      const Divider(height: 1),
-                      Padding(
-                        padding: const EdgeInsets.all(OgLSpace.md),
-                        child: ReadmeView(
-                          markdown: ghStr(comment, 'body'),
-                          onOpenLink: (Uri uri) {
-                            unawaited(
-                              openExternalLink(uri, tag: _t('comments')),
-                            );
-                          },
+                    ),
+                    // 评论：按需构建（评论可以很多）。
+                    OgLAsyncSliver<List<Map<String, dynamic>>>(
+                      controller: _commentsC(),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+                      emptyIcon: Icons.chat_bubble_outline,
+                      emptyText: _t('noComments'),
+                      // 批 1a：接真——滚动到评论输入区并聚焦。评论列表很长时
+                      // 输入框在视口外，需先确保可见再请求焦点。
+                      emptyAction: OgMd1Button(
+                        onPressed: () {
+                          Scrollable.ensureVisible(
+                            _commentFocus.context ?? context,
+                            duration: OgLAnim.fast(context),
+                            curve: Curves.easeOutCubic,
+                          );
+                          _commentFocus.requestFocus();
+                        },
+                        label: OgLI18n.instance
+                            .t('common', 'emptyActionWriteComment'),
+                        style: OgMd1ButtonStyle.flat,
+                      ),
+                      itemCountOf: (List<Map<String, dynamic>> comments) =>
+                          comments.length,
+                      itemBuilder: (
+                        BuildContext context,
+                        List<Map<String, dynamic>> comments,
+                        int index,
+                      ) {
+                        final Map<String, dynamic> comment = comments[index];
+                        return KeyedSubtree(
+                          key: ValueKey<String>(
+                              'comment-${ghInt(comment, 'id')}'),
+                          child: OgMd1Card(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Container(
+                                  color:
+                                      theme.colorScheme.surfaceContainerHighest,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    OgLSpace.md,
+                                    OgLSpace.sm,
+                                    OgLSpace.md,
+                                    OgLSpace.sm,
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      CircleAvatar(
+                                        radius: 13,
+                                        child: Text(
+                                          _initialOf(ghLogin(comment)),
+                                          style: theme.textTheme.labelSmall,
+                                        ),
+                                      ),
+                                      const SizedBox(width: OgLSpace.sm),
+                                      Expanded(
+                                        child: Text(
+                                          '${ghLogin(comment).isEmpty ? OgLI18n.instance.t('common', 'unknown') : ghLogin(comment)} · '
+                                          '${ghDate(comment, 'created_at')}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                      ),
+                                      // 评论操作入口：仅登录用户长按 / 点击图标出现，
+                                      // 服务端决定能不能改删（客户端不猜权限，
+                                      // 失败如实提示——这是 GitHub 语义的最小可行）。
+                                      if (canWrite ||
+                                          ghLogin(comment) == _viewerLogin)
+                                        OgMd1IconButton(
+                                          icon: Icons.more_horiz,
+                                          label: _t('commentMenu'),
+                                          onPressed: () => unawaited(
+                                              _showCommentActions(comment)),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const OgMd1Divider(),
+                                Padding(
+                                  padding: const EdgeInsets.all(OgLSpace.md),
+                                  child: ReadmeView(
+                                    markdown: ghStr(comment, 'body'),
+                                    onOpenLink: (Uri uri) {
+                                      unawaited(
+                                        openExternalLink(uri,
+                                            tag: _t('comments')),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    // 发表评论（尾部）：输入框 + 提交按钮。
+                    SliverPadding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            const SizedBox(height: OgLSpace.lg),
+                            const OgMd1Divider(),
+                            Text(_t('postComment'),
+                                style: theme.textTheme.titleMedium),
+                            const SizedBox(height: OgLSpace.sm),
+                            TextField(
+                              controller: _comment,
+                              focusNode: _commentFocus,
+                              minLines: 3,
+                              maxLines: 8,
+                              enabled: !_posting,
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                hintText: _t('commentHint'),
+                              ),
+                            ),
+                            const SizedBox(height: OgLSpace.sm),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OgMd1Button(
+                                onPressed: _posting ? null : _postComment,
+                                label: _posting
+                                    ? _t('posting')
+                                    : _t('postComment'),
+                                style: OgMd1ButtonStyle.raised,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            // 发表评论（尾部）：输入框 + 提交按钮。
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const SizedBox(height: OgLSpace.lg),
-                    const Divider(height: 1),
-                    Text(_t('postComment'), style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OgLSpace.sm),
-                    TextField(
-                      controller: _comment,
-                      focusNode: _commentFocus,
-                      minLines: 3,
-                      maxLines: 8,
-                      enabled: !_posting,
-                      decoration: InputDecoration(
-                        border: const OutlineInputBorder(),
-                        hintText: _t('commentHint'),
-                      ),
                     ),
-                    const SizedBox(height: OgLSpace.sm),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton.icon(
-                        onPressed: _posting ? null : _postComment,
-                        icon: const Icon(Icons.send),
-                        label: Text(
-                          _posting ? _t('posting') : _t('postComment'),
-                        ),
-                      ),
-                    ),
+                    const SliverToBoxAdapter(
+                        child: SizedBox(height: OgLSpace.xl)),
                   ],
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
           ],
         ),
       ),

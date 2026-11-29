@@ -40,6 +40,11 @@
 - 遗留：对话框内 FilledButton 26 处、SegmentedButton、ExpansionTile（按决策保留）。
 - 门禁：i18n/gate/layer/format 全绿。
 
+## 批 8（议题页）✅
+- issue_page.dart 36 处 OgMd1 替换（AppBar 动作行/评论卡片/按钮/进度/分隔线），评论输入固定栏 TextField 保留（多行+focusNode，替换会功能回退）。
+- 遗留：code_editor_page 下批迁移；溢出菜单 ListTile 与对话框内控件按决策保留。
+- 门禁：i18n/gate/layer/format 全绿。
+
 ## 剩余批次（待执行）
 - 批 6-9：剩余 16 控件 + 逐页迁移（设置→关于→仓库→议题→内容页→其他）
 - 批 10：删除全部 Material 可见控件引用，切换 WidgetsApp，截图矩阵按 MD1 重录
