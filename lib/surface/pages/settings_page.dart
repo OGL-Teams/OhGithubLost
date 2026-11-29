@@ -35,11 +35,23 @@ import '../app/error_surface.dart';
 import '../app/font_loader.dart';
 import '../app/font_pick.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/permissions.dart';
 import '../app/project_info.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show
+        OgMd1AppBar,
+        OgMd1Button,
+        OgMd1Card,
+        OgMd1Checkbox,
+        OgMd1Divider,
+        OgMd1IconButton,
+        OgMd1ListRow,
+        OgMd1Progress,
+        OgMd1ProgressKind,
+        OgMd1Switch;
+import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
@@ -288,15 +300,19 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// 设置页文案取用（统一 `settings` 分片）。
   String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-      'settings', key,
-      args: args
-          ?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+        'settings',
+        key,
+        args: args
+            ?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+      );
 
   /// `common` 分片文案（加速协议 / 通用按钮等）。
   String _tc(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-      'common', key,
-      args: args
-          ?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+        'common',
+        key,
+        args: args
+            ?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+      );
 
   /// 切换界面语言（选择行回调；i18n 立刻重载，提示带回新语言的自称）。
   Future<void> _setLanguage(String code) async {
@@ -369,16 +385,19 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     try {
-      final bool already = await widget.surface.domain.api
-          .isRepoStarred(OgLProjectInfo.repoFullName);
+      final bool already = await widget.surface.domain.api.isRepoStarred(
+        OgLProjectInfo.repoFullName,
+      );
       if (already) {
         if (mounted) {
           _notifier.info(_t('alreadyStarred'));
         }
         return;
       }
-      await widget.surface.domain.api
-          .setStarred(OgLProjectInfo.repoFullName, true);
+      await widget.surface.domain.api.setStarred(
+        OgLProjectInfo.repoFullName,
+        true,
+      );
       if (mounted) {
         _notifier.success(_t('starredThanks'));
       }
@@ -410,24 +429,35 @@ class _SettingsPageState extends State<SettingsPage> {
         final OgLSettings value = _settings.settings;
         final String? saveError = _settings.lastError;
         return Scaffold(
-          appBar: OgLAppBar(title: Text(_t('title'))),
+          // MD1 自绘应用栏：56dp 纯色 primary + 4dp 投影；返回键只在"确实能
+          // pop"时出现（根路由上不摆会把整个应用退掉的箭头）。
           body: Column(
             children: <Widget>[
+              SafeArea(
+                bottom: false,
+                child: OgMd1AppBar(
+                  title: _t('title'),
+                  leading: _backButton(context),
+                ),
+              ),
               if (saveError != null)
-                ListTile(
-                  contentPadding: kOgLFlatRowPadding,
-                  leading:
-                      Icon(Icons.error_outline, color: theme.colorScheme.error),
-                  title: Text(
-                    saveError,
-                    style: TextStyle(color: theme.colorScheme.error),
+                _Md1Row(
+                  title: saveError,
+                  titleColor: theme.colorScheme.error,
+                  leading: Icon(
+                    Icons.error_outline,
+                    color: theme.colorScheme.error,
                   ),
                 ),
-              const Divider(height: 1),
+              const OgMd1Divider(),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(
-                      OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xl),
+                    OgLSpace.lg,
+                    OgLSpace.md,
+                    OgLSpace.lg,
+                    OgLSpace.xl,
+                  ),
                   children: OgLRevealList.of(context, <Widget>[
                     _entry(
                       context,
@@ -455,14 +485,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.storage,
                       title: _t('groupStorageNetwork'),
                       subtitle: _storageSummary(value),
-                      sections: <Widget>[_storageGroup(theme, value)],
+                      sections: <Widget>[_storageGroup(value)],
                     ),
                     _entry(
                       context,
                       icon: Icons.help_outline,
                       title: _t('groupAboutHelp'),
                       subtitle: _aboutSummary(),
-                      sections: <Widget>[_aboutGroup(theme)],
+                      sections: <Widget>[_aboutGroup()],
                     ),
                     _entry(
                       context,
@@ -471,7 +501,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: _logsSummary(),
                       sections: <Widget>[_logsGroup(theme)],
                     ),
-                    const Divider(height: 28),
+                    const OgMd1Divider(height: 28),
                     _entry(
                       context,
                       icon: Icons.warning_amber_outlined,
@@ -479,7 +509,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: _t('resetSettings'),
                       danger: true,
                       sections: <Widget>[
-                        OgLSettingsDangerCard(
+                        _Md1DangerCard(
                           title: _t('dangerZone'),
                           actionTitle: _t('resetSettings'),
                           actionSubtitle: _t('restoreDefaults'),
@@ -514,21 +544,21 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ListTile(
-          contentPadding: kOgLSettingsRowPadding,
+        _Md1Row(
+          title: title,
+          // 只有危险区换语义色；普通入口行走标准 MD1 行（OgMd1ListRow）。
+          titleColor: danger ? fg : null,
+          subtitle: subtitle,
           leading: Icon(icon, color: fg),
-          title: Text(title, style: TextStyle(color: fg)),
-          subtitle:
-              Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: const Icon(Icons.chevron_right, size: OgLIconSize.md),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (BuildContext _) => SettingsSectionPage(
-              title: title,
-              sections: sections,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext _) =>
+                  SettingsSectionPage(title: title, sections: sections),
             ),
-          )),
+          ),
         ),
-        Divider(height: 1, color: theme.colorScheme.outlineVariant),
+        const OgMd1Divider(),
       ],
     );
   }
@@ -554,7 +584,7 @@ class _SettingsPageState extends State<SettingsPage> {
         value.motionLevel.clamp(0, _motionShort.length - 1).toInt();
     return OgLSettingsGroup(
       children: <Widget>[
-        OgLSettingsChoiceTile<OgLThemeMode>(
+        _Md1ChoiceRow<OgLThemeMode>(
           title: _t('themeMode'),
           valueLabel: _modeLabel(value),
           current: value.mode,
@@ -574,14 +604,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
           onSelected: (OgLThemeMode mode) => unawaited(_settings.setMode(mode)),
         ),
-        const Divider(height: 1),
-        OgLSettingsChoiceTile<String>(
+        const OgMd1Divider(),
+        _Md1ChoiceRow<String>(
           title: _t('themeColor'),
           // 色点本身就是最强的选中线索（沿用原色板的取舍：不用勾号）。
-          leading: CircleAvatar(
-            backgroundColor: ogLSeedColorOf(value.seedColorId),
-            radius: 10,
-          ),
+          leading: _Md1ColorDot(color: ogLSeedColorOf(value.seedColorId)),
           valueLabel: ogLSeedColorLabel(value.seedColorId),
           current: value.seedColorId,
           options: <OgLSettingsChoice<String>>[
@@ -589,13 +616,13 @@ class _SettingsPageState extends State<SettingsPage> {
               OgLSettingsChoice<String>(
                 value: entry.key,
                 label: ogLSeedColorLabel(entry.key),
-                leading: CircleAvatar(backgroundColor: entry.value, radius: 10),
+                leading: _Md1ColorDot(color: entry.value),
               ),
           ],
           onSelected: (String id) => unawaited(_settings.setSeedColor(id)),
         ),
-        const Divider(height: 1),
-        OgLSettingsChoiceTile<String>(
+        const OgMd1Divider(),
+        _Md1ChoiceRow<String>(
           title: _t('density'),
           valueLabel:
               value.density == 'compact' ? _t('compact') : _t('comfortable'),
@@ -609,7 +636,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
           onSelected: (String id) => unawaited(_settings.setDensity(id)),
         ),
-        const Divider(height: 1),
+        const OgMd1Divider(),
         OgLSettingsSliderRow(
           title: _t('fontScale'),
           value: value.fontScale,
@@ -619,8 +646,8 @@ class _SettingsPageState extends State<SettingsPage> {
           display: (double v) => '${(100 * v).round()}%',
           onCommit: _settings.setFontScale,
         ),
-        const Divider(height: 1),
-        OgLSettingsChoiceTile<int>(
+        const OgMd1Divider(),
+        _Md1ChoiceRow<int>(
           title: _t('motionLevel'),
           valueLabel: _motionShort[motion],
           current: motion,
@@ -628,22 +655,19 @@ class _SettingsPageState extends State<SettingsPage> {
           // 平铺时这四行说明是页面变长最大的来源之一。
           options: <OgLSettingsChoice<int>>[
             for (int i = 0; i < _motionShort.length; i++)
-              OgLSettingsChoice<int>(
-                value: i,
-                label: _motionShort[i],
-              ),
+              OgLSettingsChoice<int>(value: i, label: _motionShort[i]),
           ],
           onSelected: (int level) => unawaited(_settings.setMotionLevel(level)),
         ),
-        const Divider(height: 1),
-        const Divider(height: 1),
-        OgLSettingsSwitchRow(
+        const OgMd1Divider(),
+        const OgMd1Divider(),
+        _Md1SwitchRow(
           title: _t('reduceMotionA11y'),
           value: value.reduceMotion,
           onChanged: (bool on) => unawaited(_settings.setReduceMotion(on)),
         ),
-        const Divider(height: 1),
-        OgLSettingsChoiceTile<String>(
+        const OgMd1Divider(),
+        _Md1ChoiceRow<String>(
           title: _t('language'),
           leading: const Icon(Icons.translate),
           valueLabel: OgLI18n.instance.localeLabel,
@@ -654,8 +678,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
           onSelected: (String code) => unawaited(_setLanguage(code)),
         ),
-        const Divider(height: 1),
-        OgLSettingsChoiceTile<String>(
+        const OgMd1Divider(),
+        _Md1ChoiceRow<String>(
           title: _t('uiFont'),
           valueLabel: _uiFontLabel(value),
           current: value.uiFontId,
@@ -680,8 +704,8 @@ class _SettingsPageState extends State<SettingsPage> {
         // ★ 字体管理子项：仅当字体为思源宋体（需下载）或已添加私有字体时
         //   展开——层级跟随父项（OgLSettingsIndent.step），归属一眼可见。
         if (value.uiFontId == OgLBuiltinFonts.notoSerifSc) ...<Widget>[
-          const Divider(height: 1),
-          OgLSettingsActionRow(
+          const OgMd1Divider(),
+          _Md1ActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontDownload'),
             icon: Icons.download,
@@ -689,12 +713,12 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
         if (value.customFonts.isNotEmpty) ...<Widget>[
-          const Divider(height: 1),
-          OgLSettingsActionRow(
+          const OgMd1Divider(),
+          _Md1ActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontManage'),
             icon: Icons.folder_special_outlined,
-            onTap: () => _manageCustomFonts(theme, value),
+            onTap: () => _manageCustomFonts(value),
           ),
         ],
       ],
@@ -753,7 +777,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 私有字体管理：添加（本地文件 / 链接）与删除。
-  Future<void> _manageCustomFonts(ThemeData theme, OgLSettings value) async {
+  Future<void> _manageCustomFonts(OgLSettings value) async {
     final String? action = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) => SimpleDialog(
@@ -761,31 +785,26 @@ class _SettingsPageState extends State<SettingsPage> {
         children: <Widget>[
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('file'),
-            child: ListTile(
+            child: _Md1Row(
               leading: const Icon(Icons.file_open_outlined),
-              title: Text(_t('uiFontAddLocal')),
+              title: _t('uiFontAddLocal'),
             ),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('url'),
-            child: ListTile(
+            child: _Md1Row(
               leading: const Icon(Icons.link),
-              title: Text(_t('uiFontAddUrl')),
+              title: _t('uiFontAddUrl'),
             ),
           ),
           for (final OgLCustomFont font in value.customFonts)
             SimpleDialogOption(
               onPressed: () =>
                   Navigator.of(dialogContext).pop('del:${font.id}'),
-              child: ListTile(
+              child: _Md1Row(
                 leading: const Icon(OgLIcons.delete),
-                title: Text(font.name),
-                subtitle: Text(
-                  font.source,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
+                title: font.name,
+                subtitle: font.source,
               ),
             ),
         ],
@@ -868,8 +887,10 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 注册：落盘 → 设置清单 → FontLoader 加载 → 提示。
-  Future<void> _registerPickedFont(Uint8List bytes,
-      {required String source}) async {
+  Future<void> _registerPickedFont(
+    Uint8List bytes, {
+    required String source,
+  }) async {
     final String id =
         sha1.convert(utf8.encode(source)).toString().substring(0, 16);
     final Directory dir = await OgLFontLoader.instance.privateFontsDirectory();
@@ -894,25 +915,12 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 层级：**依赖主题的子项紧跟父项并缩进** —— 选到"自定义"高亮主题时，
   /// 7 个色值行才出现在父项（高亮主题）正下方，缩进一级
   /// （[OgLSettingsIndent.step]）并用紧凑行，归属一眼可见。
-  Widget _codeGroup(
-    BuildContext context,
-    ThemeData theme,
-    OgLSettings value,
-  ) =>
+  Widget _codeGroup(BuildContext context, ThemeData theme, OgLSettings value) =>
       OgLSettingsGroup(
         children: <Widget>[
           // 分组说明：展开后给一行解释（与日志组同一写法）。
-          ListTile(
-            dense: true,
-            contentPadding: kOgLSettingsRowPadding,
-            title: Text(
-              _t('codeDesc'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          OgLSettingsChoiceTile<String>(
+          _Md1Row(title: _t('codeDesc')),
+          _Md1ChoiceRow<String>(
             title: _t('tagSort'),
             valueLabel: value.tagSort == 'updated'
                 ? _t('tagSortUpdated')
@@ -920,14 +928,18 @@ class _SettingsPageState extends State<SettingsPage> {
             current: value.tagSort,
             options: <OgLSettingsChoice<String>>[
               OgLSettingsChoice<String>(
-                  value: 'name', label: _t('tagSortName')),
+                value: 'name',
+                label: _t('tagSortName'),
+              ),
               OgLSettingsChoice<String>(
-                  value: 'updated', label: _t('tagSortUpdated')),
+                value: 'updated',
+                label: _t('tagSortUpdated'),
+              ),
             ],
             onSelected: (String v) => unawaited(_settings.setTagSort(v)),
           ),
-          const Divider(height: 1),
-          OgLSettingsChoiceTile<int>(
+          const OgMd1Divider(),
+          _Md1ChoiceRow<int>(
             title: _t('tagsPerPage'),
             valueLabel: '${value.tagsPerPage}',
             current: value.tagsPerPage,
@@ -937,22 +949,22 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
             onSelected: (int v) => unawaited(_settings.setTagsPerPage(v)),
           ),
-          const Divider(height: 1),
-          OgLSettingsSwitchRow(
+          const OgMd1Divider(),
+          _Md1SwitchRow(
             title: _t('tagDeleteConfirm'),
             subtitle: _t('tagDeleteConfirmDesc'),
             value: value.tagDeleteConfirm,
             onChanged: (bool on) =>
                 unawaited(_settings.setTagDeleteConfirm(on)),
           ),
-          const Divider(height: 1),
-          OgLSettingsSwitchRow(
+          const OgMd1Divider(),
+          _Md1SwitchRow(
             title: _t('syntaxHighlight'),
             value: value.codeHighlight,
             onChanged: (bool on) => unawaited(_settings.setCodeHighlight(on)),
           ),
-          const Divider(height: 1),
-          OgLSettingsChoiceTile<String>(
+          const OgMd1Divider(),
+          _Md1ChoiceRow<String>(
             title: _t('highlightTheme'),
             valueLabel: ogLCodePresetLabel(value.codeThemePreset),
             current: value.codeThemePreset,
@@ -1022,13 +1034,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   )
                 : const SizedBox(width: double.infinity),
           ),
-          const Divider(height: 1),
-          OgLSettingsSwitchRow(
+          const OgMd1Divider(),
+          _Md1SwitchRow(
             title: _t('codeWrap'),
             value: value.codeWrap,
             onChanged: (bool on) => unawaited(_settings.setCodeWrap(on)),
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           OgLSettingsSliderRow(
             title: _t('codeFontSize'),
             value: value.codeFontSize,
@@ -1038,8 +1050,8 @@ class _SettingsPageState extends State<SettingsPage> {
             display: (double v) => '${v.round()}',
             onCommit: _settings.setCodeFontSize,
           ),
-          const Divider(height: 1),
-          OgLSettingsSwitchRow(
+          const OgMd1Divider(),
+          _Md1SwitchRow(
             title: _t('foldersFirst'),
             value: value.foldersFirst,
             onChanged: (bool on) => unawaited(_settings.setFoldersFirst(on)),
@@ -1058,9 +1070,12 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 不一致），也不再各自手写选择弹窗（选 DNS 的弹窗与设置页的选择行
   /// 是同一个 [ogLShowSettingsChoice]）。
   List<Widget> _networkTiles(
-          BuildContext context, ThemeData theme, OgLSettings value) =>
+    BuildContext context,
+    ThemeData theme,
+    OgLSettings value,
+  ) =>
       <Widget>[
-        OgLSettingsSwitchRow(
+        _Md1SwitchRow(
           title: _t('customDns'),
           value: value.dnsMode == 'custom',
           onChanged: (bool on) {
@@ -1076,13 +1091,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    OgLSettingsChoiceTile<String>(
+                    _Md1ChoiceRow<String>(
                       title: _t('dnsServer'),
                       dialogTitle: _t('selectDns'),
                       leading: const Icon(Icons.dns_outlined),
                       // 父项（自定义 DNS 开关）的子项：缩进一级，归属一眼可见。
                       indent: OgLSettingsIndent.step,
-                      dense: true,
                       valueLabel:
                           widget.surface.dnsServerChoices[value.dnsServerId] ??
                               value.dnsServerId,
@@ -1102,7 +1116,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           : null,
                       onSelected: (String id) => unawaited(_applyDnsServer(id)),
                     ),
-                    OgLSettingsSwitchRow(
+                    _Md1SwitchRow(
                       title: _t('doh'),
                       indent: OgLSettingsIndent.step,
                       value: value.dnsPreferDoh,
@@ -1113,21 +1127,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     //   内置五家覆盖不了所有网络（企业内网 / 自建解析器），
                     //   这里把"用什么解析"完全交给用户——与内置选择平级，
                     //   不新增设置层级。
-                    ListTile(
-                      contentPadding: kOgLSettingsRowPadding,
-                      leading: const Padding(
-                        padding: EdgeInsets.only(left: OgLSpace.lg),
-                        child: Icon(Icons.edit_location_alt_outlined),
-                      ),
-                      title: Text(_t('dnsCustom')),
-                      subtitle: Text(
-                        value.dnsCustomIp.isEmpty
-                            ? _t('dnsCustomHint')
-                            : '${value.dnsCustomIp}'
-                                '${value.dnsCustomDohUrl.isEmpty ? '' : ' · DoH'}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    _Md1Row(
+                      title: _t('dnsCustom'),
+                      subtitle: value.dnsCustomIp.isEmpty
+                          ? _t('dnsCustomHint')
+                          : '${value.dnsCustomIp}'
+                              '${value.dnsCustomDohUrl.isEmpty ? '' : ' · DoH'}',
+                      leading: const Icon(Icons.edit_location_alt_outlined),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => unawaited(_editCustomDns(value)),
                     ),
@@ -1135,7 +1141,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 )
               : const SizedBox(width: double.infinity),
         ),
-        const Divider(height: 1),
+        const OgMd1Divider(),
         ..._downloadTiles(value),
         ..._accelTiles(context, theme, value),
       ];
@@ -1153,10 +1159,12 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 约束与底座一致：IP 走明文 UDP；DoH 端点必须是 `https://`（明文 HTTP 的
   /// DoH 等于不设防）。清空 IP = 取消自定义。
   Future<void> _editCustomDns(OgLSettings value) async {
-    final TextEditingController ip =
-        TextEditingController(text: value.dnsCustomIp);
-    final TextEditingController doh =
-        TextEditingController(text: value.dnsCustomDohUrl);
+    final TextEditingController ip = TextEditingController(
+      text: value.dnsCustomIp,
+    );
+    final TextEditingController doh = TextEditingController(
+      text: value.dnsCustomDohUrl,
+    );
     final bool? ok = await _showOgLDialog<bool>(
       barrierDismissible: false,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -1241,18 +1249,16 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 两项各自是"独立设置面"：一个决定文件落到哪里，一个决定请求怎么出去。
   /// 网络那页内容多（DNS / 下载并发 / 加速通道），仍是**独立子页面**，
   /// 这里只留入口，组内不再重复它的条目。
-  Widget _storageGroup(ThemeData theme, OgLSettings value) => OgLSettingsGroup(
+  Widget _storageGroup(OgLSettings value) => OgLSettingsGroup(
         children: <Widget>[
           _navTile(
-            theme,
             icon: Icons.folder_outlined,
             title: OgLI18n.instance.t('shell', 'storageAccess'),
             subtitle: OgLI18n.instance.t('shell', 'storageGrantDesc1'),
             onTap: _showStorage,
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           _navTile(
-            theme,
             icon: Icons.dns_outlined,
             title: _t('network'),
             subtitle: _t('dnsMode'),
@@ -1265,25 +1271,16 @@ class _SettingsPageState extends State<SettingsPage> {
   ///
   /// 说明一律限一行并省略：长说明文字不该把条目挤出屏幕
   /// （要读全文的点进去看，弹窗 / 子页面里是完整的）。
-  Widget _navTile(
-    ThemeData theme, {
+  Widget _navTile({
     required IconData icon,
     required String title,
     String? subtitle,
     required VoidCallback onTap,
   }) =>
-      ListTile(
-        contentPadding: kOgLSettingsRowPadding,
+      _Md1Row(
+        title: title,
+        subtitle: subtitle,
         leading: Icon(icon),
-        title: Text(title),
-        subtitle: subtitle == null
-            ? null
-            : Text(
-                subtitle,
-                style: theme.textTheme.bodySmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
         trailing: const Icon(Icons.chevron_right, size: OgLIconSize.md),
         onTap: onTap,
       );
@@ -1313,11 +1310,14 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(modeText,
-                    style: Theme.of(dialogContext).textTheme.titleSmall),
+                Text(
+                  modeText,
+                  style: Theme.of(dialogContext).textTheme.titleSmall,
+                ),
                 const SizedBox(height: OgLSpace.sm),
                 Text(
-                    '${OgLI18n.instance.t('shell', 'storageWhere')}：${info.path}'),
+                  '${OgLI18n.instance.t('shell', 'storageWhere')}：${info.path}',
+                ),
                 if (!info.visible) ...<Widget>[
                   const SizedBox(height: OgLSpace.sm),
                   Text(OgLI18n.instance.t('shell', 'storageHintModern')),
@@ -1366,8 +1366,9 @@ class _SettingsPageState extends State<SettingsPage> {
       storageProbe: widget.surface.ensureStorage,
       storageLocation: widget.surface.appStoragePath,
     );
-    final OgLPermissionStatus status =
-        await gateway.request(OgLPermission.storage);
+    final OgLPermissionStatus status = await gateway.request(
+      OgLPermission.storage,
+    );
     if (!mounted) {
       return;
     }
@@ -1401,6 +1402,19 @@ class _SettingsPageState extends State<SettingsPage> {
       // 授权被撤销 = 下载落点重新受限，属"被拦下"，用告警语气（不是成功）。
       _notifier.warning(_t('storageClearFolder'));
     }
+  }
+
+  /// MD1 应用栏的返回键：只在"确实能 pop"时出现 —— 根路由上摆一个会把整个
+  /// 应用退掉的箭头是错的。
+  Widget? _backButton(BuildContext context) {
+    if (!Navigator.of(context).canPop()) {
+      return null;
+    }
+    return OgMd1IconButton(
+      icon: Icons.arrow_back,
+      label: _tc('close'),
+      onPressed: () => Navigator.of(context).maybePop(),
+    );
   }
 
   /// 统一提示入口（Phase 5 后半收敛）：**提示长什么样、什么语气只有一处定义**
@@ -1437,7 +1451,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 行型用共享的 [OgLSettingsChoiceTile]（原来自己搭 ListTile + 自己写弹窗，
   /// 与设置页的选择行是两套外观）。
   List<Widget> _downloadTiles(OgLSettings value) => <Widget>[
-        OgLSettingsChoiceTile<int>(
+        _Md1ChoiceRow<int>(
           title: _t('downloadConnections'),
           leading: const Icon(Icons.download_outlined),
           valueLabel: _t('connectionsCount', <String, Object?>{
@@ -1448,9 +1462,8 @@ class _SettingsPageState extends State<SettingsPage> {
             for (final int choice in OgLSettings.downloadConnectionChoices)
               OgLSettingsChoice<int>(
                 value: choice,
-                label: _t('connectionsCount', <String, Object?>{
-                  'count': choice,
-                }),
+                label:
+                    _t('connectionsCount', <String, Object?>{'count': choice}),
               ),
           ],
           onSelected: (int picked) =>
@@ -1475,9 +1488,12 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 开启总开关前若尚未同意当前版本协议，会先弹出协议并要求勾选同意
   /// （同意版本与时间会落盘，作为凭据）。
   List<Widget> _accelTiles(
-      BuildContext context, ThemeData theme, OgLSettings value) {
+    BuildContext context,
+    ThemeData theme,
+    OgLSettings value,
+  ) {
     final List<Widget> tiles = <Widget>[
-      OgLSettingsSwitchRow(
+      _Md1SwitchRow(
         title: _t('accelTitle'),
         value: value.releaseProxyEnabled,
         onChanged: (bool on) => unawaited(_toggleAccel(on)),
@@ -1503,9 +1519,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            Icon(Icons.warning_amber_rounded,
-                                size: OgLIconSize.md,
-                                color: theme.colorScheme.onErrorContainer),
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              size: OgLIconSize.md,
+                              color: theme.colorScheme.onErrorContainer,
+                            ),
                             const SizedBox(width: OgLSpace.sm),
                             Expanded(
                               child: Text(
@@ -1531,38 +1549,21 @@ class _SettingsPageState extends State<SettingsPage> {
                   // 前缀式代理开放的端点有限（有的能转 Release 附件却转不了仓库图片），
                   // 写死"哪些加速"必然有人用不了，所以逐项可关。
                   _subTitle(theme, _t('accelScopes')),
-                  ListTile(
-                    dense: true,
-                    contentPadding: kOgLSettingsRowPadding,
-                    title: Text(
-                      _t('accelScopesHint'),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
+                  _Md1Row(title: _t('accelScopesHint')),
                   for (final OgLAccelScope scope in OgLAccelScope.values)
-                    OgLSettingsSwitchRow(
-                      dense: true,
+                    _Md1SwitchRow(
                       title: _t(scope.labelKey),
                       value: value.accelScopeEnabled(scope),
                       onChanged: (bool on) =>
                           unawaited(widget.surface.setAccelScope(scope, on)),
                     ),
-                  const Divider(height: 24),
+                  const OgMd1Divider(height: 24),
                   _subTitle(theme, _t('accelChannels')),
                   // 说明一行：通道由用户自备，本应用不预置任何通道。
-                  ListTile(
-                    dense: true,
-                    contentPadding: kOgLSettingsRowPadding,
-                    title: Text(
-                      _tc('accelSelfProvided'),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
+                  _Md1Row(title: _tc('accelSelfProvided')),
                   // 私有仓库加速 = 把令牌交给第三方代理。这里给一个**永久开关**：
                   // 关掉 = 不再询问**且**不再加速（而不是"别问了但照旧送令牌"）。
-                  OgLSettingsSwitchRow(
+                  _Md1SwitchRow(
                     leading: const Icon(Icons.privacy_tip_outlined),
                     title: _t('accelPrivateRepo'),
                     value: value.accelPrivateRepoAccepted,
@@ -1574,17 +1575,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   // 高度变化由它平滑过渡（档位 0 → 零时长 = 立即变化）。
                   if (value.allAccelChannels.isEmpty)
                     // 空态必须说清楚：**本应用不提供通道**，想加速得自己填一个。
-                    ListTile(
-                      contentPadding: kOgLSettingsRowPadding,
+                    _Md1Row(
+                      title: _tc('accelNoChannelTitle'),
+                      subtitle: _tc('accelNoChannelBody'),
                       leading: const Icon(Icons.info_outline),
-                      title: Text(_tc('accelNoChannelTitle')),
-                      subtitle: Text(_tc('accelNoChannelBody')),
-                      isThreeLine: true,
                     ),
                   for (final OgLAccelChannel channel in value.allAccelChannels)
-                    ListTile(
-                      // 内边距与设置页同一常量（原来走默认 16/16）。
-                      contentPadding: kOgLSettingsRowPadding,
+                    _Md1Row(
+                      title: channel.name,
+                      subtitle: channel.baseUrl,
                       // 单选状态进无障碍语义：屏幕阅读器能念出"已选中"，
                       // 而不是只报一个图标（写法对照色板的 Semantics）；
                       // `inMutuallyExclusiveGroup` 声明通道是一组互斥单选。
@@ -1598,48 +1597,40 @@ class _SettingsPageState extends State<SettingsPage> {
                               : Icons.radio_button_unchecked,
                         ),
                       ),
-                      title: Text(channel.name),
-                      subtitle: Text(
-                        channel.baseUrl,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: IconButton(
-                        tooltip: _t('removeChannel'),
-                        icon: const Icon(OgLIcons.delete),
+                      trailing: OgMd1IconButton(
+                        icon: OgLIcons.delete,
+                        label: _t('removeChannel'),
                         onPressed: () => unawaited(
-                            widget.surface.removeAccelChannel(channel.id)),
+                          widget.surface.removeAccelChannel(channel.id),
+                        ),
                       ),
                       onTap: () => unawaited(
-                          widget.surface.setReleaseProxySelected(channel.id)),
+                        widget.surface.setReleaseProxySelected(channel.id),
+                      ),
                     ),
-                  ListTile(
-                    contentPadding: kOgLSettingsRowPadding,
-                    leading: const Icon(Icons.add),
-                    title: Text(_t('addCustomChannel')),
+                  _Md1Row(
+                    title: _t('addCustomChannel'),
                     // 说明**不截断**（"需自行确认可信"是安全提示，
                     // 被省略号吃掉就等于没写）。
-                    subtitle: Text(_t('accelAddHint')),
+                    subtitle: _t('accelAddHint'),
+                    leading: const Icon(Icons.add),
                     onTap: _addAccelChannel,
                   ),
-                  ListTile(
-                    contentPadding: kOgLSettingsRowPadding,
+                  _Md1Row(
+                    title: _t('viewAccelAgreement'),
+                    subtitle: value.accelConsentCurrent
+                        ? (value.releaseProxyConsentAt == null
+                            ? _t('consented', {
+                                'version':
+                                    '${value.releaseProxyConsentVersion}',
+                              })
+                            : _t('consentedAt', {
+                                'version':
+                                    '${value.releaseProxyConsentVersion}',
+                                'at': '${value.releaseProxyConsentAt}',
+                              }))
+                        : _t('notConsented'),
                     leading: const Icon(Icons.gavel_outlined),
-                    title: Text(_t('viewAccelAgreement')),
-                    subtitle: Text(
-                      value.accelConsentCurrent
-                          ? (value.releaseProxyConsentAt == null
-                              ? _t('consented', {
-                                  'version':
-                                      '${value.releaseProxyConsentVersion}',
-                                })
-                              : _t('consentedAt', {
-                                  'version':
-                                      '${value.releaseProxyConsentVersion}',
-                                  'at': '${value.releaseProxyConsentAt}',
-                                }))
-                          : _t('notConsented'),
-                    ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () =>
                         unawaited(_showAccelAgreement(requireConsent: true)),
@@ -1807,19 +1798,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: <Widget>[
                   // 先定性：本文不产生法律效力，唯一生效的是 Apache-2.0。
                   Text(
-                    OgLI18n.instance
-                        .t('onboarding', 'licenseAuthoritativeLine'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                    OgLI18n.instance.t(
+                      'onboarding',
+                      'licenseAuthoritativeLine',
+                    ),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.error),
                   ),
-                  const Divider(height: 24),
+                  const OgMd1Divider(height: 24),
                   MarkdownBody(
                     data: ogLAccelAgreement(),
                     selectable: true,
                     shrinkWrap: true,
                   ),
-                  const Divider(height: 28),
+                  const OgMd1Divider(height: 28),
                   // 语言效力：以中文文本为准。放在正文最后、勾选之前。
                   MarkdownBody(
                     data: _tc('accelLangNote'),
@@ -1838,14 +1832,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   // 原来塞在 `actions` 里，屏幕阅读器与视觉顺序都是倒的。
                   if (requireConsent) ...<Widget>[
                     const SizedBox(height: OgLSpace.md),
-                    CheckboxListTile(
-                      value: agreed,
-                      onChanged: (bool? v) =>
-                          setLocal(() => agreed = v ?? false),
-                      title: Text(_t('agreeRead')),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
+                    _Md1Row(
+                      title: _t('agreeRead'),
+                      leading: OgMd1Checkbox(
+                        value: agreed,
+                        onChanged: (bool v) => setLocal(() => agreed = v),
+                      ),
                     ),
                   ],
                 ],
@@ -1900,7 +1892,7 @@ class _SettingsPageState extends State<SettingsPage> {
               selectable: true,
               shrinkWrap: true,
             ),
-            const Divider(height: 20),
+            const OgMd1Divider(height: 20),
             TextField(
               controller: name,
               decoration: InputDecoration(
@@ -1948,7 +1940,8 @@ class _SettingsPageState extends State<SettingsPage> {
         name.text.trim().isEmpty ? _t('customChannel') : name.text.trim();
     final String id = 'custom-${DateTime.now().millisecondsSinceEpoch}';
     await widget.surface.upsertAccelChannel(
-        OgLAccelChannel(id: id, name: label, baseUrl: url.text));
+      OgLAccelChannel(id: id, name: label, baseUrl: url.text),
+    );
     name.dispose();
     url.dispose();
     if (mounted) {
@@ -1967,7 +1960,11 @@ class _SettingsPageState extends State<SettingsPage> {
           // 否则那只是一个带钥匙图标的 @名字，新用户不知道它指谁。
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, 0),
+              OgLSpace.lg,
+              OgLSpace.md,
+              OgLSpace.lg,
+              0,
+            ),
             child: Text(
               _t('account'),
               style: theme.textTheme.labelLarge?.copyWith(
@@ -1983,49 +1980,45 @@ class _SettingsPageState extends State<SettingsPage> {
             // 用常驻 AnimatedSize 承载这次换挡（档位 0 → 零时长 = 立即跳变）。
             child: FutureBuilder<GhAccount?>(
               future: _accountFuture,
-              builder: (
-                BuildContext context,
-                AsyncSnapshot<GhAccount?> snapshot,
-              ) {
+              builder:
+                  (BuildContext context, AsyncSnapshot<GhAccount?> snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return ListTile(
-                    contentPadding: kOgLSettingsRowPadding,
+                  return _Md1Row(
+                    title: _t('readingAccount'),
                     leading: const Icon(Icons.key),
-                    title: Text(_t('readingAccount')),
+                    // 读取中：MD1 自绘环形进度（不确定态）。
+                    trailing: OgMd1Progress(
+                      kind: OgMd1ProgressKind.circular,
+                      size: OgLIconSize.md,
+                      label: _t('readingAccount'),
+                    ),
                   );
                 }
                 final GhAccount? account = snapshot.data;
                 if (account == null) {
-                  return ListTile(
-                    contentPadding: kOgLSettingsRowPadding,
+                  return _Md1Row(
+                    title: _t('notLoggedIn'),
+                    subtitle: _t('notLoggedInHint'),
                     leading: const Icon(Icons.key),
-                    title: Text(_t('notLoggedIn')),
-                    subtitle: Text(
-                      _t('notLoggedInHint'),
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   );
                 }
-                return ListTile(
-                  contentPadding: kOgLSettingsRowPadding,
+                return _Md1Row(
+                  title: '@${account.login}',
+                  subtitle:
+                      _t('accountId', <String, Object?>{'id': account.id}),
                   leading: const Icon(Icons.key),
-                  title: Text('@${account.login}'),
-                  subtitle: Text(
-                    _t('accountId', <String, Object?>{'id': account.id}),
-                    style: theme.textTheme.bodySmall,
-                  ),
                   // 账户管理（切换 / 移除 / 退出）在「个人」页——
                   // 此前这条不可点、也无跳转，用户找不到退出登录入口。
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => unawaited(
-                    Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (BuildContext context) => ProfilePage(
-                        surface: widget.surface,
-                        onAccountsChanged: () async {},
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => ProfilePage(
+                          surface: widget.surface,
+                          onAccountsChanged: () async {},
+                        ),
                       ),
-                    )),
+                    ),
                   ),
                 );
               },
@@ -2040,24 +2033,21 @@ class _SettingsPageState extends State<SettingsPage> {
   /// "许可"卡片）。它们同属"看说明 / 找人帮忙"，合并后根级少三个卡片；
   /// 顺带把危险动作（重置）从"维护"里摘出去 —— 它现在单独在危险区，
   /// 不再和"权限与引导"当邻居。
-  Widget _aboutGroup(ThemeData theme) => OgLSettingsGroup(
+  Widget _aboutGroup() => OgLSettingsGroup(
         children: <Widget>[
           _navTile(
-            theme,
             icon: Icons.privacy_tip_outlined,
             title: _t('permissionsGuide'),
             onTap: _openOnboarding,
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           _navTile(
-            theme,
             icon: Icons.info_outline,
             title: OgLI18n.instance.t('shell', 'about'),
             onTap: _openAbout,
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           _navTile(
-            theme,
             icon: Icons.favorite_outline,
             title: _t('donateHeart'),
             // 捐赠入口：README 一直承诺此项，实现早已写好却没接线，
@@ -2067,19 +2057,17 @@ class _SettingsPageState extends State<SettingsPage> {
             }),
             onTap: () => unawaited(_donateStar()),
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           _navTile(
-            theme,
             icon: Icons.gavel_outlined,
             title: _t('licenses'),
             onTap: () => unawaited(_showLicenses()),
           ),
-          const Divider(height: 1),
+          const OgMd1Divider(),
           // 法律文本：**逐语言对照查看**。引导页那份面向首次阅读（重点 +
           // 折叠全文），这里面向查阅 —— 可以把全部可用语言逐个调出来。
           // 效力以中文为准的声明在该页顶部常驻。
           _navTile(
-            theme,
             icon: Icons.translate,
             title: _t('legalText'),
             onTap: () => unawaited(
@@ -2116,8 +2104,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     await _showOgLDialog<void>(
       builder: (BuildContext dialogContext) => AlertDialog(
-        title:
-            Text('${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}'),
+        title: Text(
+          '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
+        ),
         content: ConstrainedBox(
           // ★ 不写死 `height: 460`：小屏（如 480×800 的设备、被系统放大
           //   字体、或横屏）上 460 会超出 AlertDialog 可用高度，直接溢出。
@@ -2163,34 +2152,29 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
+                _Md1Row(
+                  title: _t('licenseSelf', {'name': OgLProjectInfo.name}),
+                  subtitle:
+                      '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
                   leading: const Icon(Icons.gavel_outlined),
-                  title: Text(_t('licenseSelf', {'name': OgLProjectInfo.name})),
-                  subtitle: Text(
-                    '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-                  ),
                   trailing: const Icon(Icons.chevron_right),
                   // ★ 提供**全文**，而不是只给标识：Apache-2.0 第 4 条要求
                   //   向接收者提供许可副本。此时 `LICENSE` 已打进资源，
                   //   随构建产物一起分发。
                   onTap: () => unawaited(_showFullLicense()),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
+                const OgMd1Divider(),
+                _Md1Row(
+                  title: _t('thirdPartyDeps'),
+                  subtitle: _t('depsCount', {
+                    'count': kOgLDependencyLicenses.length,
+                  }),
                   leading: const Icon(Icons.inventory_2_outlined),
-                  title: Text(_t('thirdPartyDeps')),
-                  subtitle: Text(
-                    _t('depsCount', {'count': kOgLDependencyLicenses.length}),
-                  ),
                 ),
                 for (final OgLDependencyLicense dep in kOgLDependencyLicenses)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(dep.name),
-                    subtitle: Text('${dep.license} · ${dep.purpose}'),
+                  _Md1Row(
+                    title: dep.name,
+                    subtitle: '${dep.license} · ${dep.purpose}',
                   ),
               ],
             ),
@@ -2222,16 +2206,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _logsCard(ThemeData theme) => OgLSettingsGroup(
         children: <Widget>[
           // 分组说明：收起时标题下是**当前值**摘要，展开后才给这段解释。
-          ListTile(
-            dense: true,
-            contentPadding: kOgLSettingsRowPadding,
-            title: Text(
-              _t('logs'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
+          _Md1Row(title: _t('logs')),
           ListenableBuilder(
             listenable: OgLAppLog.instance,
             builder: (BuildContext context, Widget? _) {
@@ -2246,30 +2221,18 @@ class _SettingsPageState extends State<SettingsPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  ListTile(
-                    contentPadding: kOgLSettingsRowPadding,
+                  _Md1Row(
+                    title: _t('currentLogFile'),
+                    subtitle: OgLLogFile.filePath ?? _t('logDisabled'),
                     leading: const Icon(Icons.description_outlined),
-                    title: Text(_t('currentLogFile')),
-                    subtitle: Text(
-                      OgLLogFile.filePath ?? _t('logDisabled'),
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   ),
                   if (!OgLLogFile.isEnabled)
-                    ListTile(
-                      contentPadding: kOgLSettingsRowPadding,
+                    _Md1Row(
+                      title: _t('logDisabledReason'),
+                      subtitle: OgLLogFile.lastError ?? _t('unknown'),
                       leading: Icon(
                         Icons.error_outline,
                         color: theme.colorScheme.error,
-                      ),
-                      title: Text(_t('logDisabledReason')),
-                      subtitle: Text(
-                        OgLLogFile.lastError ?? _t('unknown'),
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   // 空态 ↔ 正文的切换由常驻 `AnimatedSize` 承载：
@@ -2279,13 +2242,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     curve: OgLAnim.curve(context),
                     alignment: Alignment.topCenter,
                     child: tail.isEmpty
-                        ? ListTile(
-                            contentPadding: kOgLSettingsRowPadding,
-                            title: Text(_t('noLogs')),
-                          )
+                        ? _Md1Row(title: _t('noLogs'))
                         : Padding(
-                            padding: const EdgeInsets.fromLTRB(OgLSpace.lg,
-                                OgLSpace.sm, OgLSpace.lg, OgLSpace.sm),
+                            padding: const EdgeInsets.fromLTRB(
+                              OgLSpace.lg,
+                              OgLSpace.sm,
+                              OgLSpace.lg,
+                              OgLSpace.sm,
+                            ),
                             child: SelectableText(
                               tail.join('\n'),
                               style: const TextStyle(
@@ -2299,11 +2263,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     alignment: Alignment.centerRight,
                     child: Padding(
                       padding: const EdgeInsets.only(
-                          right: OgLSpace.sm, bottom: OgLSpace.sm),
-                      child: TextButton.icon(
+                        right: OgLSpace.sm,
+                        bottom: OgLSpace.sm,
+                      ),
+                      child: OgMd1Button(
+                        label: _t('copyAllLogs'),
                         onPressed: () => _copyLogs(allLines),
-                        icon: const Icon(OgLIcons.copy, size: OgLIconSize.sm),
-                        label: Text(_t('copyAllLogs')),
                       ),
                     ),
                   ),
@@ -2318,7 +2283,11 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 分组内的二级小标题。
   Widget _subTitle(ThemeData theme, String text) => Padding(
         padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg, OgLSpace.xxs, OgLSpace.lg, 0),
+          OgLSpace.lg,
+          OgLSpace.xxs,
+          OgLSpace.lg,
+          0,
+        ),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(text, style: theme.textTheme.labelLarge),
@@ -2332,13 +2301,10 @@ class _SettingsPageState extends State<SettingsPage> {
     String field,
     int argb,
   ) =>
-      ListTile(
-        dense: true,
+      _Md1Row(
+        title: label,
         // 父项（高亮主题）的子项：缩进一级，归属一眼可见。
-        contentPadding: kOgLSettingsRowPadding.copyWith(
-          start: kOgLSettingsRowPadding.start + OgLSettingsIndent.step,
-        ),
-        title: Text(label),
+        indent: OgLSettingsIndent.step,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -2350,8 +2316,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
               }),
               child: Container(
-                width: 24,
-                height: 24,
+                width: OgLSpace.lg,
+                height: OgLSpace.lg,
                 decoration: BoxDecoration(
                   color: Color(argb),
                   borderRadius: BorderRadius.circular(OgLRadius.sm),
@@ -2365,5 +2331,362 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         onTap: () =>
             _pickCodeColor(field, argb, _t('chooseColor', {'label': label})),
+      );
+}
+
+// ───────────────────────── MD1 自绘行型 ─────────────────────────
+
+/// MD1 列表行（设置页本地行型）。
+///
+/// 文本部分走 [OgMd1ListRow]（56dp 单行 / 72dp 双行、leading 40dp、
+/// 16sp 主文 + 14sp 副文）；行尾控件（开关 / 当前值 + 箭头 / 删除按钮）
+/// 贴在**同一张 card 底色**上。`titleColor` 非空时（危险区）主文换语义色，
+/// 其余版式与普通行一致。
+class _Md1Row extends StatelessWidget {
+  /// 创建。
+  const _Md1Row({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.titleColor,
+    this.indent = 0,
+  });
+
+  /// 主文。
+  final String title;
+
+  /// 副文（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 行尾控件（可空）。
+  final Widget? trailing;
+
+  /// 整行点击（可空）。
+  final VoidCallback? onTap;
+
+  /// 主文语义色（可空；给危险区用）。
+  final Color? titleColor;
+
+  /// 缩进台阶（子项用）。
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) {
+    final OgMd1Colors palette = OgMd1Colors.of(context);
+    final Widget content;
+    if (titleColor == null) {
+      content = OgMd1ListRow(
+        title: title,
+        subtitle: subtitle,
+        leading: leading,
+        onTap: onTap,
+        divider: false,
+      );
+    } else {
+      content = GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          color: palette.card,
+          height: subtitle == null
+              ? OgMd1Size.listRowSingle
+              : OgMd1Size.listRowDouble,
+          padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+          child: Row(
+            children: <Widget>[
+              if (leading != null) ...<Widget>[
+                SizedBox(width: OgMd1Size.listLeading, child: leading),
+                const SizedBox(width: OgLSpace.sm),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: OgMd1Type.subhead,
+                        color: titleColor,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: TextStyle(
+                          fontSize: OgMd1Type.body,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    Widget row = content;
+    if (trailing != null) {
+      row = IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(child: content),
+            Container(
+              color: palette.card,
+              alignment: Alignment.centerRight,
+              child: trailing,
+            ),
+          ],
+        ),
+      );
+    }
+    if (indent != 0) {
+      row = Padding(
+        padding: EdgeInsetsDirectional.only(start: indent),
+        child: row,
+      );
+    }
+    return row;
+  }
+}
+
+/// MD1 选择行：标题 + 当前值 + 箭头；点开仍走共享的选择弹窗
+/// [ogLShowSettingsChoice]（弹窗文案与行为不变，只换行的外观）。
+class _Md1ChoiceRow<T> extends StatelessWidget {
+  /// 创建。
+  const _Md1ChoiceRow({
+    required this.title,
+    required this.options,
+    required this.current,
+    required this.onSelected,
+    this.subtitle,
+    this.leading,
+    this.valueLabel,
+    this.indent = 0,
+    this.dialogTitle,
+    this.onTap,
+  });
+
+  /// 行标题（同时作为弹窗标题）。
+  final String title;
+
+  /// 说明（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 可选值。
+  final List<OgLSettingsChoice<T>> options;
+
+  /// 当前值。
+  final T current;
+
+  /// 当前值的展示文本（右对齐）。
+  final String? valueLabel;
+
+  /// 选中回调（值未变化时不触发）。
+  final ValueChanged<T> onSelected;
+
+  /// 缩进台阶（子项用）。
+  final double indent;
+
+  /// 选择弹窗的标题（默认与 [title] 相同）。
+  final String? dialogTitle;
+
+  /// 覆盖默认的点开行为（默认：弹出选择列表）。
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return _Md1Row(
+      title: title,
+      subtitle: subtitle,
+      leading: leading,
+      indent: indent,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (valueLabel != null)
+            Text(
+              valueLabel!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          const SizedBox(width: OgLSpace.xxs),
+          const Icon(Icons.chevron_right, size: OgLIconSize.md),
+        ],
+      ),
+      onTap: onTap ??
+          () async {
+            final T? picked = await ogLShowSettingsChoice<T>(
+              context: context,
+              title: dialogTitle ?? title,
+              options: options,
+              current: current,
+            );
+            if (!context.mounted || picked == null || picked == current) {
+              return;
+            }
+            onSelected(picked);
+          },
+    );
+  }
+}
+
+/// MD1 开关行：标题 + 说明 + MD1 自绘开关。
+class _Md1SwitchRow extends StatelessWidget {
+  /// 创建。
+  const _Md1SwitchRow({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.leading,
+    this.indent = 0,
+  });
+
+  /// 行标题。
+  final String title;
+
+  /// 说明（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 当前值。
+  final bool value;
+
+  /// 变更回调。
+  final ValueChanged<bool> onChanged;
+
+  /// 缩进台阶（子项用）。
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) => _Md1Row(
+        title: title,
+        subtitle: subtitle,
+        leading: leading,
+        indent: indent,
+        trailing: OgMd1Switch(value: value, onChanged: onChanged, label: title),
+      );
+}
+
+/// MD1 动作行：图标 + 标题 + 箭头（点一下做一件事）。
+class _Md1ActionRow extends StatelessWidget {
+  /// 创建。
+  const _Md1ActionRow({
+    required this.title,
+    required this.onTap,
+    this.icon,
+    this.indent = 0,
+  });
+
+  /// 标题。
+  final String title;
+
+  /// 点击回调。
+  final VoidCallback onTap;
+
+  /// 前置图标（可空）。
+  final IconData? icon;
+
+  /// 缩进台阶（子项用）。
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) => _Md1Row(
+        title: title,
+        leading: icon == null ? null : Icon(icon),
+        indent: indent,
+        trailing: const Icon(Icons.chevron_right, size: OgLIconSize.lg),
+        onTap: onTap,
+      );
+}
+
+/// MD1 危险区卡片：MD1 卡片（2dp 圆角 + 2dp 投影）+ 语义色标题与动作行。
+class _Md1DangerCard extends StatelessWidget {
+  /// 创建。
+  const _Md1DangerCard({
+    required this.title,
+    required this.actionTitle,
+    required this.actionSubtitle,
+    required this.onTap,
+    this.actionIcon = Icons.settings_backup_restore,
+  });
+
+  /// 卡片内标题（"危险区"）。
+  final String title;
+
+  /// 危险条目标题。
+  final String actionTitle;
+
+  /// 危险条目说明。
+  final String actionSubtitle;
+
+  /// 危险条目前置图标。
+  final IconData actionIcon;
+
+  /// 点击回调（二次确认由调用方负责）。
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return OgMd1Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              OgLSpace.md,
+              OgLSpace.lg,
+              OgLSpace.xxs,
+            ),
+            child: Text(
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
+          _Md1Row(
+            title: actionTitle,
+            titleColor: theme.colorScheme.error,
+            subtitle: actionSubtitle,
+            leading: Icon(actionIcon, color: theme.colorScheme.error),
+            onTap: onTap,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 主题色色点（自绘圆点，替代 Material 的 CircleAvatar）。
+class _Md1ColorDot extends StatelessWidget {
+  /// 创建。
+  const _Md1ColorDot({required this.color});
+
+  /// 色点颜色。
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: OgLSpace.lg,
+        height: OgLSpace.lg,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       );
 }

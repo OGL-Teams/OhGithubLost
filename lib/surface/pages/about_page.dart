@@ -17,11 +17,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../kernel/kernel.dart';
 import '../app/animations.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
 import '../app/permission_selftest.dart';
 import '../app/permissions.dart';
 import '../app/project_info.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show
+        OgMd1AppBar,
+        OgMd1Divider,
+        OgMd1ExpansionTile,
+        OgMd1IconButton,
+        OgMd1ListRow;
+import '../md1/md1_tokens.dart' show OgMd1Colors;
 import '../theme.dart';
 import '../util/clipboard_x.dart';
 import '../util/og_l_font.dart';
@@ -32,9 +39,11 @@ import '../widgets/flat_list.dart';
 
 /// 取 `about_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'about_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+      'about_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 关于页。
 class AboutPage extends StatelessWidget {
@@ -63,16 +72,12 @@ class AboutPage extends StatelessWidget {
       return;
     }
     try {
-      await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (error) {
       await ogLCopyText(url, tag: 'link');
       if (context.mounted) {
-        _notifier(context).warning(
-          _t('copied', {'label': Uri.decodeFull(url)}),
-        );
+        _notifier(context)
+            .warning(_t('copied', {'label': Uri.decodeFull(url)}));
       }
     }
   }
@@ -88,9 +93,8 @@ class AboutPage extends StatelessWidget {
       // —— 此前只弹提示不复制，属于谎报成功。
       await ogLCopyText(url, tag: '链接');
       if (context.mounted) {
-        _notifier(context).warning(
-          _t('copied', {'label': Uri.decodeFull(url)}),
-        );
+        _notifier(context)
+            .warning(_t('copied', {'label': Uri.decodeFull(url)}));
       }
     }
   }
@@ -103,176 +107,209 @@ class AboutPage extends StatelessWidget {
     _notifier(context).success(_t('copied', {'label': label}));
   }
 
+  /// MD1 应用栏的返回键：只在"确实能 pop"时出现 —— 根路由上摆一个会把整个
+  /// 应用退掉的箭头是错的。
+  Widget? _backButton(BuildContext context) {
+    if (!Navigator.of(context).canPop()) {
+      return null;
+    }
+    return OgMd1IconButton(
+      icon: Icons.arrow_back,
+      label: OgLI18n.instance.t('common', 'close'),
+      onPressed: () => Navigator.of(context).maybePop(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final KernelReport? snapshot = report;
     return Scaffold(
-      appBar: OgLAppBar(title: Text(_t('title'))),
       // 根级子项逐个挂入场动画（[OgLRevealList] 自动错峰）；不再用整页
       // `OgLReveal` 包住整个列表 —— 那会与路由过渡叠加成双重动画。
-      body: ListView(
-        padding: const EdgeInsets.all(OgLSpace.lg),
-        children: OgLRevealList.of(context, <Widget>[
-          Column(
-            children: <Widget>[
-              ListTile(
-                contentPadding: kOgLFlatRowPadding,
-                leading: const Icon(Icons.apps),
-                title: Text(
-                  '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
-                  style: theme.textTheme.titleMedium,
-                ),
-                subtitle: Text(_t('version', {
-                  'version': snapshot?.appVersion ??
-                      OgLI18n.instance.t('common', 'unknown'),
-                })),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                contentPadding: kOgLFlatRowPadding,
-                leading: const Icon(Icons.person_outline),
-                title: Text(_t('developer')),
-                subtitle: Text(OgLProjectInfo.mainDeveloper),
-              ),
-              ListTile(
-                contentPadding: kOgLFlatRowPadding,
-                leading: const Icon(OgLIcons.openExternal),
-                title: Text(_t('repo')),
-                subtitle: Text(OgLProjectInfo.repositoryUrl),
-                // 整行可点：仓库地址是"想去看一眼"的东西，只能复制太别扭。
-                onTap: () => _openUrl(context, OgLProjectInfo.repositoryUrl),
-                trailing: IconButton(
-                  icon: const Icon(OgLIcons.copy, size: OgLIconSize.md),
-                  tooltip: _t('copyRepoUrl'),
-                  onPressed: () => _copy(
-                    context,
-                    OgLProjectInfo.repositoryUrl,
-                    _t('repoUrl'),
-                  ),
-                ),
-              ),
-              ListTile(
-                contentPadding: kOgLFlatRowPadding,
-                leading: const Icon(Icons.gavel_outlined),
-                title: Text(_t('license')),
-                subtitle: Text(
-                  '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-                ),
-                // 许可全文有链接却没给出口：点开即看官方原文。
-                onTap: OgLProjectInfo.licenseUrl.isEmpty
-                    ? null
-                    : () => _openUrl(context, OgLProjectInfo.licenseUrl),
-                trailing: OgLProjectInfo.licenseUrl.isEmpty
-                    ? null
-                    : const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
-              ),
-            ],
-          ),
-          const Divider(height: 1),
-          // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
-          ListTile(
-            contentPadding: kOgLFlatRowPadding,
-            leading: Icon(Icons.favorite, color: theme.colorScheme.error),
-            title: Text(OgLI18n.instance.t('settings', 'donateHeart')),
-            subtitle: Text(
-              OgLI18n.instance
-                  .t('settings', 'donateTileDesc', args: <String, String>{
-                'repo': OgLProjectInfo.repoFullName,
-              }),
+      // MD1 自绘应用栏：56dp 纯色 primary + 4dp 投影；返回键只在"确实能
+      // pop"时出现（根路由上不摆会把整个应用退掉的箭头）。
+      body: Column(
+        children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: OgMd1AppBar(
+              title: _t('title'),
+              leading: _backButton(context),
             ),
-            trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
-            onTap: () => _openSponsor(context),
           ),
-          const Divider(height: 1),
-          // ★ 真实内容（替代此前删掉的占位卡片）：致谢 / 协议说明 / 贡献者。
-          //   依赖列表取自 project_info.dart 的 kOgLDependencyLicenses
-          //   （设置页「开源许可」同一份事实源），不手写第二份。
-          ..._creditsRows(theme),
-          ..._licenseCareRows(context),
-          ..._contributorsRows(),
-          if (snapshot != null) ...<Widget>[
-            const SizedBox(height: OgLSpace.lg),
-            Text(_t('bootDiagnostics'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            _diagnosticTile(
-              title: _t('bootReport'),
-              subtitle: snapshot.bootSummary,
-              children: <Widget>[
-                for (final MapEntry<String, String> entry
-                    in snapshot.moduleStates.entries)
-                  _KeyValueRow(label: entry.key, value: entry.value),
-                _KeyValueRow(
-                  label: _t('layerBridges'),
-                  value: snapshot.bridges.join('、'),
-                ),
-                _KeyValueRow(
-                  label: _t('services'),
-                  value:
-                      _t('servicesCount', {'count': snapshot.services.length}),
-                ),
-              ],
-            ),
-            _diagnosticTile(
-              title: _t('trustWarnings'),
-              subtitle: snapshot.trustWarnings.isEmpty
-                  ? _t('trustOk')
-                  : _t('trustCount', {'count': snapshot.trustWarnings.length}),
-              children: <Widget>[
-                if (snapshot.trustWarnings.isEmpty)
-                  ListTile(
-                    contentPadding: kOgLFlatRowPadding,
-                    leading: Icon(Icons.verified_outlined),
-                    title: Text(_t('trustChainOk')),
-                  )
-                else
-                  for (final Object warning in snapshot.trustWarnings)
-                    ListTile(
-                      contentPadding: kOgLFlatRowPadding,
-                      leading: Icon(
-                        Icons.warning_amber_rounded,
-                        color: theme.colorScheme.error,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(OgLSpace.lg),
+              children: OgLRevealList.of(context, <Widget>[
+                Column(
+                  children: <Widget>[
+                    _Md1Row(
+                      title:
+                          '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
+                      subtitle: _t('version', {
+                        'version': snapshot?.appVersion ??
+                            OgLI18n.instance.t('common', 'unknown'),
+                      }),
+                      leading: const Icon(Icons.apps),
+                    ),
+                    const OgMd1Divider(),
+                    _Md1Row(
+                      title: _t('developer'),
+                      subtitle: OgLProjectInfo.mainDeveloper,
+                      leading: const Icon(Icons.person_outline),
+                    ),
+                    _Md1Row(
+                      title: _t('repo'),
+                      subtitle: OgLProjectInfo.repositoryUrl,
+                      leading: const Icon(OgLIcons.openExternal),
+                      // 整行可点：仓库地址是"想去看一眼"的东西，只能复制太别扭。
+                      onTap: () =>
+                          _openUrl(context, OgLProjectInfo.repositoryUrl),
+                      trailing: OgMd1IconButton(
+                        icon: OgLIcons.copy,
+                        label: _t('copyRepoUrl'),
+                        onPressed: () => _copy(
+                          context,
+                          OgLProjectInfo.repositoryUrl,
+                          _t('repoUrl'),
+                        ),
                       ),
-                      title: Text(warning.toString()),
                     ),
-              ],
-            ),
-            _diagnosticTile(
-              title: _t('dependencyGraph'),
-              subtitle: _t('dependencyGraphDesc'),
-              children: <Widget>[
-                SelectableText(
-                  snapshot.moduleGraph,
-                  style: const TextStyle(
-                      fontFamily: kOglMonoFamily, fontSize: OgLFont.monoSm),
+                    _Md1Row(
+                      title: _t('license'),
+                      subtitle:
+                          '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
+                      leading: const Icon(Icons.gavel_outlined),
+                      // 许可全文有链接却没给出口：点开即看官方原文。
+                      onTap: OgLProjectInfo.licenseUrl.isEmpty
+                          ? null
+                          : () => _openUrl(context, OgLProjectInfo.licenseUrl),
+                      trailing: OgLProjectInfo.licenseUrl.isEmpty
+                          ? null
+                          : const Icon(
+                              OgLIcons.openExternal,
+                              size: OgLIconSize.md,
+                            ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            _diagnosticTile(
-              title: _t('bootStages'),
-              subtitle: _t('stagesCount', {'count': snapshot.stages.length}),
-              children: <Widget>[
-                for (final Object stage in snapshot.stages)
-                  SelectableText(
-                    stage.toString(),
-                    style: const TextStyle(
-                      fontFamily: kOglMonoFamily,
-                      fontSize: OgLFont.monoSm,
-                    ),
+                const OgMd1Divider(),
+                // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
+                _Md1Row(
+                  title: OgLI18n.instance.t('settings', 'donateHeart'),
+                  subtitle: OgLI18n.instance.t(
+                    'settings',
+                    'donateTileDesc',
+                    args: <String, String>{'repo': OgLProjectInfo.repoFullName},
                   ),
-              ],
+                  leading: Icon(Icons.favorite, color: theme.colorScheme.error),
+                  trailing: const Icon(
+                    OgLIcons.openExternal,
+                    size: OgLIconSize.md,
+                  ),
+                  onTap: () => _openSponsor(context),
+                ),
+                const OgMd1Divider(),
+                // ★ 真实内容（替代此前删掉的占位卡片）：致谢 / 协议说明 / 贡献者。
+                //   依赖列表取自 project_info.dart 的 kOgLDependencyLicenses
+                //   （设置页「开源许可」同一份事实源），不手写第二份。
+                ..._creditsRows(theme),
+                ..._licenseCareRows(context),
+                ..._contributorsRows(),
+                if (snapshot != null) ...<Widget>[
+                  const SizedBox(height: OgLSpace.lg),
+                  Text(
+                    _t('bootDiagnostics'),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: OgLSpace.sm),
+                  _diagnosticTile(
+                    title: _t('bootReport'),
+                    subtitle: snapshot.bootSummary,
+                    children: <Widget>[
+                      for (final MapEntry<String, String> entry
+                          in snapshot.moduleStates.entries)
+                        _KeyValueRow(label: entry.key, value: entry.value),
+                      _KeyValueRow(
+                        label: _t('layerBridges'),
+                        value: snapshot.bridges.join('、'),
+                      ),
+                      _KeyValueRow(
+                        label: _t('services'),
+                        value: _t('servicesCount', {
+                          'count': snapshot.services.length,
+                        }),
+                      ),
+                    ],
+                  ),
+                  _diagnosticTile(
+                    title: _t('trustWarnings'),
+                    subtitle: snapshot.trustWarnings.isEmpty
+                        ? _t('trustOk')
+                        : _t('trustCount', {
+                            'count': snapshot.trustWarnings.length,
+                          }),
+                    children: <Widget>[
+                      if (snapshot.trustWarnings.isEmpty)
+                        _Md1Row(
+                          title: _t('trustChainOk'),
+                          leading: const Icon(Icons.verified_outlined),
+                        )
+                      else
+                        for (final Object warning in snapshot.trustWarnings)
+                          _Md1Row(
+                            title: warning.toString(),
+                            leading: Icon(
+                              Icons.warning_amber_rounded,
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                    ],
+                  ),
+                  _diagnosticTile(
+                    title: _t('dependencyGraph'),
+                    subtitle: _t('dependencyGraphDesc'),
+                    children: <Widget>[
+                      SelectableText(
+                        snapshot.moduleGraph,
+                        style: const TextStyle(
+                          fontFamily: kOglMonoFamily,
+                          fontSize: OgLFont.monoSm,
+                        ),
+                      ),
+                    ],
+                  ),
+                  _diagnosticTile(
+                    title: _t('bootStages'),
+                    subtitle: _t('stagesCount', {
+                      'count': snapshot.stages.length,
+                    }),
+                    children: <Widget>[
+                      for (final Object stage in snapshot.stages)
+                        SelectableText(
+                          stage.toString(),
+                          style: const TextStyle(
+                            fontFamily: kOglMonoFamily,
+                            fontSize: OgLFont.monoSm,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (runtimeGate != null && runtimeGate!.isNotEmpty)
+                    _runtimeGateTile(theme),
+                  _permissionSelfTestTile(theme),
+                ],
+                const SizedBox(height: OgLSpace.xl),
+                Text(
+                  _t('logsAndLicenseHint'),
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: OgLSpace.xl),
+              ]),
             ),
-            if (runtimeGate != null && runtimeGate!.isNotEmpty)
-              _runtimeGateTile(theme),
-            _permissionSelfTestTile(theme),
-          ],
-          const SizedBox(height: OgLSpace.xl),
-          Text(
-            _t('logsAndLicenseHint'),
-            style: theme.textTheme.bodySmall,
           ),
-          const SizedBox(height: OgLSpace.xl),
-        ]),
+        ],
       ),
     );
   }
@@ -294,22 +331,28 @@ class AboutPage extends StatelessWidget {
     }
     final List<Widget> rows = <Widget>[
       OgLFlatSectionLabel(
-          '${_t('credits')} · ${kOgLDependencyLicenses.length}'),
+        '${_t('credits')} · ${kOgLDependencyLicenses.length}',
+      ),
     ];
     for (final MapEntry<String, List<OgLDependencyLicense>> group
         in byLicense.entries) {
-      rows.add(Padding(
-        padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
-        child: Text('${_t('licenseSection')} · ${group.key}',
-            style: theme.textTheme.labelMedium),
-      ));
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg,
+            OgLSpace.md,
+            OgLSpace.lg,
+            OgLSpace.xxs,
+          ),
+          child: Text(
+            '${_t('licenseSection')} · ${group.key}',
+            style: theme.textTheme.labelMedium,
+          ),
+        ),
+      );
       for (final OgLDependencyLicense dep in group.value) {
-        rows.add(OgLFlatTile(
-          title: Text(dep.name),
-          subtitle: Text(dep.purpose),
-        ));
-        rows.add(const Divider(height: 1));
+        rows.add(_Md1Row(title: dep.name, subtitle: dep.purpose));
+        rows.add(const OgMd1Divider());
       }
       if (rows.isNotEmpty) {
         rows.removeLast(); // 组尾不留分隔线（下组标题自带间距）
@@ -321,53 +364,53 @@ class AboutPage extends StatelessWidget {
   /// 协议说明：平铺行，与致谢同一套间距。
   List<Widget> _licenseCareRows(BuildContext context) => <Widget>[
         OgLFlatSectionLabel(_t('licenseCare')),
-        OgLFlatTile(
+        _Md1Row(
+          title: _t('licenseWhyApache'),
           leading: const Icon(Icons.gavel_outlined),
-          title: Text(_t('licenseWhyApache')),
         ),
-        const Divider(height: 1),
-        OgLFlatTile(
+        const OgMd1Divider(),
+        _Md1Row(
+          title: _t('licenseWhyOthers'),
           leading: const Icon(Icons.description_outlined),
-          title: Text(_t('licenseWhyOthers')),
         ),
-        const Divider(height: 1),
-        OgLFlatTile(
+        const OgMd1Divider(),
+        _Md1Row(
+          title: _t('licenseWhyNoCopyleft'),
           leading: const Icon(Icons.verified_outlined),
-          title: Text(_t('licenseWhyNoCopyleft')),
         ),
-        const Divider(height: 1),
-        OgLFlatTile(
+        const OgMd1Divider(),
+        _Md1Row(
+          title: 'Ubuntu Mono · UFL 1.0',
+          subtitle: _t('viewLicenses'),
           leading: const Icon(Icons.font_download_outlined),
-          title: const Text('Ubuntu Mono · UFL 1.0'),
-          subtitle: Text(_t('viewLicenses')),
           trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
           onTap: () =>
               unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
         ),
-        const Divider(height: 1),
+        const OgMd1Divider(),
       ];
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
         OgLFlatSectionLabel(_t('contributors')),
-        OgLFlatTile(
+        _Md1Row(
+          title: OgLProjectInfo.mainDeveloper,
+          subtitle: _t('developer'),
           leading: const Icon(Icons.manage_accounts_outlined),
-          title: const Text(OgLProjectInfo.mainDeveloper),
-          subtitle: Text(_t('developer')),
         ),
-        const Divider(height: 1),
-        OgLFlatTile(
+        const OgMd1Divider(),
+        _Md1Row(
+          title: 'OGL Bot',
+          subtitle: _t('contributorAutomation'),
           leading: const Icon(Icons.smart_toy_outlined),
-          title: const Text('OGL Bot'),
-          subtitle: Text(_t('contributorAutomation')),
         ),
-        const Divider(height: 1),
-        OgLFlatTile(
+        const OgMd1Divider(),
+        _Md1Row(
+          title: 'yingo-server',
+          subtitle: _t('contributorCommit'),
           leading: const Icon(Icons.person_outline),
-          title: const Text('yingo-server'),
-          subtitle: Text(_t('contributorCommit')),
         ),
-        const Divider(height: 1),
+        const OgMd1Divider(),
       ];
 
   /// 诊断折叠组：**零气泡**——直接用 ExpansionTile，不加 Card / margin。
@@ -378,15 +421,7 @@ class AboutPage extends StatelessWidget {
     required String subtitle,
     required List<Widget> children,
   }) =>
-      ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(
-            horizontal: OgLSpace.lg, vertical: OgLSpace.sm),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        childrenPadding:
-            const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
-        children: children,
-      );
+      OgMd1ExpansionTile(title: title, subtitle: subtitle, children: children);
 
   /// 权限自检折叠组（**每次启动都实测**的结果，见 `OgLPermissionSelfTestReport.last`）。
   ///
@@ -420,36 +455,43 @@ class AboutPage extends StatelessWidget {
     if (last == null) {
       subtitle = OgLI18n.instance.t('shell', 'permSelfTestPending');
     } else if (last.allReady) {
-      subtitle = OgLI18n.instance
-          .t('shell', 'permSelfTestAllReady', args: <String, String>{
-        'ready': '${last.readyCount}',
-        'total': '${last.infos.length}',
-        'ms': '${last.duration.inMilliseconds}',
-      });
+      subtitle = OgLI18n.instance.t(
+        'shell',
+        'permSelfTestAllReady',
+        args: <String, String>{
+          'ready': '${last.readyCount}',
+          'total': '${last.infos.length}',
+          'ms': '${last.duration.inMilliseconds}',
+        },
+      );
     } else {
-      subtitle = OgLI18n.instance
-          .t('shell', 'permSelfTestProblems', args: <String, String>{
-        'count': '${last.actionable.length}',
-      });
+      subtitle = OgLI18n.instance.t(
+        'shell',
+        'permSelfTestProblems',
+        args: <String, String>{'count': '${last.actionable.length}'},
+      );
     }
     return _diagnosticTile(
       title: OgLI18n.instance.t('shell', 'permSelfTest'),
       subtitle: subtitle,
       children: <Widget>[
         if (last == null)
-          ListTile(
-            contentPadding: kOgLFlatRowPadding,
+          _Md1Row(
+            title: OgLI18n.instance.t('shell', 'permSelfTestPending'),
             leading: const Icon(Icons.hourglass_empty),
-            title: Text(OgLI18n.instance.t('shell', 'permSelfTestPending')),
           )
         else ...<Widget>[
           _KeyValueRow(
-              label: OgLI18n.instance.t('shell', 'permPlatform'),
-              value: last.platform),
+            label: OgLI18n.instance.t('shell', 'permPlatform'),
+            value: last.platform,
+          ),
           for (final OgLPermissionInfo info in last.infos)
-            ListTile(
-              contentPadding: kOgLFlatRowPadding,
-              dense: true,
+            _Md1Row(
+              title: info.permission.name,
+              subtitle: info.actionable
+                  ? '${info.status.name} · '
+                      '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
+                  : info.status.name,
               leading: Icon(
                 info.actionable
                     ? Icons.error_outline
@@ -458,14 +500,67 @@ class AboutPage extends StatelessWidget {
                         : Icons.help_outline),
                 color: info.actionable ? theme.colorScheme.error : null,
               ),
-              title: Text(info.permission.name),
-              subtitle: Text(info.actionable
-                  ? '${info.status.name} · '
-                      '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
-                  : info.status.name),
             ),
         ],
       ],
+    );
+  }
+}
+
+/// MD1 列表行（带可选行尾控件）。
+///
+/// 文本部分走 [OgMd1ListRow]（56 / 72dp、leading 40dp、16sp 主文 + 14sp
+/// 副文）；行尾控件（复制按钮 / 外链箭头）贴在**同一张 card 底色**上，
+/// 不用 Material 的 ListTile / trailing 组合。
+class _Md1Row extends StatelessWidget {
+  /// 创建。
+  const _Md1Row({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+  });
+
+  /// 主文。
+  final String title;
+
+  /// 副文（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 行尾控件（可空）。
+  final Widget? trailing;
+
+  /// 整行点击（可空）。
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget text = OgMd1ListRow(
+      title: title,
+      subtitle: subtitle,
+      leading: leading,
+      onTap: onTap,
+      divider: false,
+    );
+    if (trailing == null) {
+      return text;
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(child: text),
+          Container(
+            color: OgMd1Colors.of(context).card,
+            alignment: Alignment.centerRight,
+            child: trailing,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -493,7 +588,9 @@ class _KeyValueRow extends StatelessWidget {
             child: SelectableText(
               value,
               style: const TextStyle(
-                  fontFamily: kOglMonoFamily, fontSize: OgLFont.monoSm),
+                fontFamily: kOglMonoFamily,
+                fontSize: OgLFont.monoSm,
+              ),
             ),
           ),
         ],

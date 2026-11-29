@@ -38,3 +38,35 @@
 ## 剩余批次（待执行）
 - 批 6-9：剩余 16 控件 + 逐页迁移（设置→关于→仓库→议题→内容页→其他）
 - 批 10：删除全部 Material 可见控件引用，切换 WidgetsApp，截图矩阵按 MD1 重录
+
+## 批 7A（页面迁移 · 设置页 + 关于页 → MD1 自绘控件）✅
+- 范围：**只改两页文件**（`lib/surface/pages/settings_page.dart`、`lib/surface/pages/about_page.dart`）；
+  `md1_painters.dart` / `md1_tokens.dart` / `theme.dart` / 其它页 / 共享零件（`settings_group.dart`、
+  `flat_list.dart`）一律未动。
+- **AppBar**：`OgLAppBar` → `OgMd1AppBar`（56dp 纯色 primary + 4dp 投影）；因 `OgMd1AppBar` 不是
+  `PreferredSizeWidget`，改为 `Scaffold.body` 内 `Column[SafeArea(top) → OgMd1AppBar, Expanded(body)]`。
+  返回键用 `OgMd1IconButton` 自绘，**只在 `Navigator.canPop()` 为真时出现**（根路由上不摆会把整个
+  应用退掉的箭头），导航语义与原 `automaticallyImplyLeading` 一致。
+- **ListTile 行**：两页内全部 `ListTile`（含 `OgLFlatTile` 调用点）→ 本地 `_Md1Row`
+  （文本走 `OgMd1ListRow` 56/72dp、leading 40dp、16sp 主文 + 14sp 副文；行尾控件贴在同一张
+  card 底色上）。
+- **Switch**：11 处 `OgLSettingsSwitchRow` → 本地 `_Md1SwitchRow`（行内 `OgMd1Switch` 自绘轨道+圆钮）。
+- **选择行 / 动作行 / 危险卡**：15 处 `OgLSettingsChoiceTile` → `_Md1ChoiceRow`（弹窗仍走共享的
+  `ogLShowSettingsChoice`，文案与行为零改动）；2 处 `OgLSettingsActionRow` → `_Md1ActionRow`；
+  `OgLSettingsDangerCard` → `_Md1DangerCard`（`OgMd1Card` 2dp 圆角 + 2dp 投影 + 语义色标题）。
+- **Divider**：两页全部 `Divider` → `OgMd1Divider`（1px #E0E0E0；原 20/24/28dp 间隔用
+  `OgMd1Divider(height: …)` 保留原高度）。
+- **IconButton**：3 处 `IconButton` → `OgMd1IconButton`（复制仓库地址 / 删除加速通道）。
+- **Progress**：账户「读取中」行 → `OgMd1Progress`（环形、不确定态）。
+- **ExpansionTile**：关于页 4 组启动诊断折叠 → `OgMd1ExpansionTile`。
+- **Checkbox / CircleAvatar**：协议勾选框 → `OgMd1Checkbox`；主题色点 → 自绘 `_Md1ColorDot`。
+- **Button**：日志「复制全部」`TextButton.icon` → `OgMd1Button`（flat）。
+- i18n 键、导航、业务逻辑（DNS/字体/加速通道/账户/捐赠/许可/关于）**全部保持不变**；
+  未新增、未删除任何 i18n 键（30 语言分片零改动）。
+- 门禁：`i18n_scan --check` 通过；`gate_of_gates --fatal` 12 支全绿（含反向验证）；
+  `ui_audit / perf_audit / layer_audit / contract_audit` 0 处；
+  `dart format --language-version=3.6 --set-exit-if-changed lib` → **0 changed**（与 CI 的格式护栏同参）。
+- 遗留（下一批处理，不在本批范围）：两页的**弹窗**仍是 Material（`AlertDialog` / `SimpleDialog` /
+  `TextButton` / `FilledButton` / `TextField`），滑杆行仍走共享 `OgLSettingsSliderRow`（Material
+  `Slider`）——两者都不在本批控件映射表内；`Scaffold` 作为路由/提示载体保留（`ScaffoldMessenger`
+  依赖它）。
