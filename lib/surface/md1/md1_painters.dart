@@ -670,6 +670,7 @@ class OgMd1TextField extends StatefulWidget {
 
 class _OgMd1TextFieldState extends State<OgMd1TextField> {
   late final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   late final FocusNode _keyboardNode = FocusNode();
   late TextEditingController _controller;
   bool _ownsController = false;
@@ -1231,6 +1232,7 @@ class OgMd1Slider extends StatefulWidget {
 
 class _OgMd1SliderState extends State<OgMd1Slider> {
   final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   final FocusNode _keyboardNode = FocusNode();
   final GlobalKey _boxKey = GlobalKey();
 
@@ -3953,6 +3955,7 @@ class OgMd1Dropdown extends StatefulWidget {
 
 class _OgMd1DropdownState extends State<OgMd1Dropdown> {
   final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   final FocusNode _keyboardNode = FocusNode();
   bool _open = false;
   int _highlight = 0;
@@ -4692,6 +4695,7 @@ class _OgMd1IconButtonState extends State<OgMd1IconButton>
     duration: OgLAnim.fast(context),
   );
   late final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   Offset _center = Offset.zero;
 
   @override
@@ -4729,7 +4733,7 @@ class _OgMd1IconButtonState extends State<OgMd1IconButton>
       enabled: enabled,
       label: widget.label,
       child: RawKeyboardListener(
-        focusNode: _focusNode,
+        focusNode: _keyFocusNode,
         onKey: _onKey,
         child: Focus(
           focusNode: _focusNode,
@@ -4891,6 +4895,7 @@ class _OgMd1ExpansionTileState extends State<OgMd1ExpansionTile>
     with SingleTickerProviderStateMixin {
   AnimationController? _controller;
   late final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   late final FocusNode _keyNode = FocusNode();
   late bool _expanded = widget.initiallyExpanded;
 
@@ -5263,6 +5268,7 @@ class _OgMd1StepperState extends State<OgMd1Stepper>
     with SingleTickerProviderStateMixin {
   AnimationController? _controller;
   late final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   late final FocusNode _keyNode = FocusNode();
   final GlobalKey _dotsKey = GlobalKey();
   int _previous = 0;
@@ -5667,6 +5673,7 @@ class OgMd1SearchBar extends StatefulWidget {
 
 class _OgMd1SearchBarState extends State<OgMd1SearchBar> {
   late final FocusNode _focusNode = FocusNode();
+  late final FocusNode _keyFocusNode = FocusNode(debugLabel: 'md1-key');
   late final FocusNode _keyNode = FocusNode();
   late TextEditingController _controller;
   bool _ownsController = false;

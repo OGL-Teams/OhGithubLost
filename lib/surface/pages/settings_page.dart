@@ -2623,7 +2623,6 @@ class _Md1DangerCard extends StatelessWidget {
     required this.actionTitle,
     required this.actionSubtitle,
     required this.onTap,
-    this.actionIcon = Icons.settings_backup_restore,
   });
 
   /// 卡片内标题（"危险区"）。
@@ -2636,7 +2635,6 @@ class _Md1DangerCard extends StatelessWidget {
   final String actionSubtitle;
 
   /// 危险条目前置图标。
-  final IconData actionIcon;
 
   /// 点击回调（二次确认由调用方负责）。
   final VoidCallback onTap;
@@ -2666,7 +2664,8 @@ class _Md1DangerCard extends StatelessWidget {
             title: actionTitle,
             titleColor: theme.colorScheme.error,
             subtitle: actionSubtitle,
-            leading: Icon(actionIcon, color: theme.colorScheme.error),
+            leading: Icon(Icons.settings_backup_restore,
+                color: theme.colorScheme.error),
             onTap: onTap,
           ),
         ],
