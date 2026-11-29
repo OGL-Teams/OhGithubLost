@@ -45,6 +45,10 @@
 - 遗留：code_editor_page 下批迁移；溢出菜单 ListTile 与对话框内控件按决策保留。
 - 门禁：i18n/gate/layer/format 全绿。
 
+## 批 9（代码编辑器）✅
+- code_editor_page.dart：AppBar→body 内 OgMd1AppBar+Builder，保存按钮→OgMd1Button，返回键→OgMd1IconButton；编辑区 re_editor/工具栏/状态栏保持不动。门禁全绿。
+- gist_detail_page 半成品（结构不完整）已回退，留批10 重做；release_detail_page 未改。
+
 ## 剩余批次（待执行）
 - 批 6-9：剩余 16 控件 + 逐页迁移（设置→关于→仓库→议题→内容页→其他）
 - 批 10：删除全部 Material 可见控件引用，切换 WidgetsApp，截图矩阵按 MD1 重录
