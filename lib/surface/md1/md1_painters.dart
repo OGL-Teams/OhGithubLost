@@ -14,11 +14,8 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -3339,7 +3336,7 @@ class _OgMd1RefreshIndicatorState extends State<OgMd1RefreshIndicator>
     _pull.value = (delta / _md1RefreshMaxPull).clamp(0.0, 1.0);
   }
 
-  Future<void> _onVerticalDragEnd(_) async {
+  Future<void> _onVerticalDragEnd(DragEndDetails _) async {
     if (_refreshing || _pull.value <= 0) {
       return;
     }
@@ -3556,7 +3553,7 @@ class _OgMd1BottomSheetState extends State<OgMd1BottomSheet>
     });
   }
 
-  void _onDragEnd(_) {
+  void _onDragEnd(DragEndDetails _) {
     if (_dragDown >= _md1RefreshTrigger) {
       _dragDown = 0;
       widget.onDismiss();
@@ -4998,6 +4995,7 @@ class _OgMd1ExpansionTileState extends State<OgMd1ExpansionTile>
               foregroundPainter: _OgMd1FocusOutlinePainter(
                 color: palette.primary,
                 focused: _focusNode.hasFocus,
+                radius: 4,
               ),
               child: SizedBox(
                 height: rowHeight,
