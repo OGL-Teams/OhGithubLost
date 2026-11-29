@@ -41,6 +41,7 @@ import '../md1/md1_painters.dart'
         OgMd1Dropdown,
         OgMd1IconButton,
         OgMd1ListRow,
+        OgMd1NavDestination,
         OgMd1Menu,
         OgMd1MenuItem,
         OgMd1Progress,
@@ -148,9 +149,7 @@ class _Md1Row extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.titleColor,
-    this.leadingColor,
     this.enabled = true,
-    this.divider = true,
   });
 
   final String title;
@@ -158,11 +157,9 @@ class _Md1Row extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final LongPressCallback? onLongPress;
+  final GestureLongPressCallback? onLongPress;
   final Color? titleColor;
-  final Color? leadingColor;
   final bool enabled;
-  final bool divider;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +178,7 @@ class _Md1Row extends StatelessWidget {
           painter: _Md1RowPainter(
             color: palette.card,
             dividerColor: palette.divider,
-            divider: divider,
+            divider: false,
           ),
           child: Padding(
             padding:
@@ -259,7 +256,6 @@ class _Md1RowPainter extends CustomPainter {
 
   final Color color;
   final Color dividerColor;
-  final bool divider;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -284,14 +280,10 @@ class _Md1RowPainter extends CustomPainter {
 class _Md1MenuAction extends StatefulWidget {
   const _Md1MenuAction({
     required this.items,
-    this.icon = Icons.more_vert,
-    this.tooltip,
   });
 
   /// 菜单项（label + onSelected；onSelected 为 null 表示禁用）。
   final List<OgMd1MenuItem> items;
-  final IconData icon;
-  final String? tooltip;
 
   @override
   State<_Md1MenuAction> createState() => _Md1MenuActionState();
@@ -303,8 +295,8 @@ class _Md1MenuActionState extends State<_Md1MenuAction> {
   @override
   Widget build(BuildContext context) => OgMd1Menu(
         anchor: OgMd1IconButton(
-          icon: widget.icon,
-          label: widget.tooltip ?? _t('more'),
+          icon: Icons.more_vert,
+          label: _t('more'),
           onPressed: () => setState(() => _open = true),
         ),
         items: widget.items,
@@ -756,7 +748,7 @@ class _RepoPageState extends State<RepoPage> {
                     // 星标态用角标提示当前仓库已收藏；0 = 不显示。
                     count: _starred ? 1 : 0,
                     child: OgMd1IconButton(
-                      icon: Icon(_starred ? Icons.star : Icons.star_border),
+                      icon: _starred ? Icons.star : Icons.star_border,
                       label: _starred ? _t('unstar') : _t('star'),
                       onPressed: _starBusy ? null : _toggleStar,
                     ),
