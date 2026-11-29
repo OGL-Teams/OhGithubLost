@@ -33,6 +33,7 @@ import '../surface_bridge.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
 import '../util/og_l_icons.dart';
+import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/readme_view.dart';
 
@@ -59,7 +60,10 @@ class _Md1Row extends StatelessWidget {
   const _Md1Row({
     required this.title,
     this.leading,
+    this.subtitle,
+    this.trailing,
     this.onTap,
+    this.onLongPress,
     this.enabled = true,
   });
 
@@ -1197,7 +1201,7 @@ Widget _dialogSaveButton(
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const SizedBox(
+                  SizedBox(
                     width: OgLIconSize.sm,
                     height: OgLIconSize.sm,
                     child: CircularProgressIndicator(strokeWidth: 2),

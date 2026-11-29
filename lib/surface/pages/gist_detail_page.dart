@@ -35,6 +35,7 @@ import '../util/gh_format.dart';
 import '../util/link_opener.dart';
 import '../util/og_l_font.dart';
 import '../util/og_l_icons.dart';
+import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/code_editor_field.dart';
 import 'download_manager_page.dart';
@@ -435,7 +436,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                 OgLSpace.sm, OgLSpace.xxs, OgLSpace.sm),
                             child: Row(
                               children: <Widget>[
-                                const Icon(Icons.description_outlined,
+                                Icon(Icons.description_outlined,
                                     size: OgLIconSize.md),
                                 const SizedBox(width: OgLSpace.sm),
                                 Expanded(
