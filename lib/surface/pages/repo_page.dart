@@ -774,7 +774,9 @@ class _RepoPageState extends State<RepoPage> {
             ),
             // 分支条（保持 56dp）：Material 的 ListTile 换成同高 MD1 行。
             _branchBar(theme),
-            _tabBar(context, tabs),
+            Builder(
+              builder: (BuildContext tabContext) => _tabBar(tabContext, tabs),
+            ),
             Expanded(child: TabBarView(children: tabViews)),
           ],
         ),
