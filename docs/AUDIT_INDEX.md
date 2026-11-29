@@ -1,25 +1,28 @@
 # 审计总索引（九批 + 规范专项）
 
 > 方法与批次约定见 [`AUDIT_PLAN.md`](AUDIT_PLAN.md)：每批 A/B/C 三视角并行、只审不改，主会话交叉裁决。
-> 本索引是九批审计的唯一总账；**新增任何审计报告必须同时更新本文件**。
+> 本索引是审计记录的总账；**新增任何审计报告必须同时更新本文件**。
+> 目录职责 / Directory responsibilities：历史一次性审计（批次 / 专项 / 修复笔记）在 [`archive/`](archive/)；
+> 近期系统性审计（任务书 / 报告 / 席位子目录）在 [`audits/`](audits/)；审计方法与计划快照在 [`plans/`](plans/)；
+> 使用与运维手册在 [`guides/`](guides/)；顶层仅留长期规范与本索引（见 [`README.md`](README.md)）。
 
-> **更新时间 / Last Updated**：2026-11-15 23:45:21　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-11-29 17:39:34　**对应版本 / Version**：v16.0.0
 
 ## 汇总表
 
 | 批次 | 范围 | A / B / C 报告 | 交叉报告 | 状态 |
 |---|---|---|---|---|
-| 1 | 网络传输层 | [`audit_b1_a.md`](audit_b1_a.md) / [`b`](audit_b1_b.md) / [`c`](audit_b1_c.md) | [`audit_b1_cross.md`](audit_b1_cross.md) | 已收口 |
-| 2 | 磁盘一致性层 | [`audit_b2_a.md`](audit_b2_a.md) / [`b`](audit_b2_b.md) / [`c`](audit_b2_c.md) | [`audit_b2_cross.md`](audit_b2_cross.md) | 已收口 |
-| 3 | GitHub API 层 | [`audit_b3_a.md`](audit_b3_a.md) / [`b`](audit_b3_b.md) / [`c`](audit_b3_c.md) | [`audit_b3_cross.md`](audit_b3_cross.md) | 已收口 |
-| 4 | 下载管理链路 | [`audit_b4_a.md`](audit_b4_a.md) / [`b`](audit_b4_b.md) / [`c`](audit_b4_c.md) | [`audit_b4_cross.md`](audit_b4_cross.md) | 已收口 |
-| 5 | 认证 / 会话 / 权限 | [`audit_b5_a.md`](audit_b5_a.md) / [`b`](audit_b5_b.md) / [`c`](audit_b5_c.md) | [`audit_b5_cross.md`](audit_b5_cross.md) | 部分（G1 测试缺口列为专项） |
-| 6 | UI 层与状态管理 | [`audit_b6_a.md`](audit_b6_a.md) / [`b`](audit_b6_b.md) / [`c`](audit_b6_c.md) | [`audit_b6_cross.md`](audit_b6_cross.md) | 已收口（切号失效链路 P1 记录） |
-| 7 | 主题 / 字体 / 令牌警告 | [`audit_b7_a.md`](audit_b7_a.md) / [`b`](audit_b7_b.md) / [`c`](audit_b7_c.md) | [`audit_b7_cross.md`](audit_b7_cross.md) | 已收口 |
-| 8 | i18n 与门禁体系 | [`audit_b8_a.md`](audit_b8_a.md) / [`b`](audit_b8_b.md) / [`c`](audit_b8_c.md) | [`audit_b8_cross.md`](audit_b8_cross.md)（事后补写） | 部分（批 9 修 7 项，余 8 项按 P2 排队） |
-| 9 | 规范专项审查（分层桥接 / UI 动效 / 门禁契约） | [`audit_spec_a.md`](audit_spec_a.md) / [`b`](audit_spec_b.md) / [`c`](audit_spec_c.md) | [`audit_spec_cross.md`](audit_spec_cross.md) | 已收口（修复记录 `audit_spec_a_c_fixed.md` / `audit_spec_b_fixed.md`；剩余见收敛总表） |
-| 10 | 发布后复查（下载 / DNS 功能） | [`postrelease_download_audit.md`](postrelease_download_audit.md) / [`postrelease_dns_audit.md`](postrelease_dns_audit.md) | 主会话交叉 | 已收口（12.6.1 / 12.6.2 修复） |
-| 11 | UI 全面审查（控件语义 / 动效 / 操作逻辑 / 屏幕尺寸 / 输入方式） | [`audit_ui_full.md`](audit_ui_full.md) | 主会话交叉 | 部分（P1/P2 已修，真机专项按报告排期） |
+| 1 | 网络传输层 | [`audit_b1_a.md`](archive/audit_b1_a.md) / [`b`](archive/audit_b1_b.md) / [`c`](archive/audit_b1_c.md) | [`audit_b1_cross.md`](archive/audit_b1_cross.md) | 已收口 |
+| 2 | 磁盘一致性层 | [`audit_b2_a.md`](archive/audit_b2_a.md) / [`b`](archive/audit_b2_b.md) / [`c`](archive/audit_b2_c.md) | [`audit_b2_cross.md`](archive/audit_b2_cross.md) | 已收口 |
+| 3 | GitHub API 层 | [`audit_b3_a.md`](archive/audit_b3_a.md) / [`b`](archive/audit_b3_b.md) / [`c`](archive/audit_b3_c.md) | [`audit_b3_cross.md`](archive/audit_b3_cross.md) | 已收口 |
+| 4 | 下载管理链路 | [`audit_b4_a.md`](archive/audit_b4_a.md) / [`b`](archive/audit_b4_b.md) / [`c`](archive/audit_b4_c.md) | [`audit_b4_cross.md`](archive/audit_b4_cross.md) | 已收口 |
+| 5 | 认证 / 会话 / 权限 | [`audit_b5_a.md`](archive/audit_b5_a.md) / [`b`](archive/audit_b5_b.md) / [`c`](archive/audit_b5_c.md) | [`audit_b5_cross.md`](archive/audit_b5_cross.md) | 部分（G1 测试缺口列为专项） |
+| 6 | UI 层与状态管理 | [`audit_b6_a.md`](archive/audit_b6_a.md) / [`b`](archive/audit_b6_b.md) / [`c`](archive/audit_b6_c.md) | [`audit_b6_cross.md`](archive/audit_b6_cross.md) | 已收口（切号失效链路 P1 记录） |
+| 7 | 主题 / 字体 / 令牌警告 | [`audit_b7_a.md`](archive/audit_b7_a.md) / [`b`](archive/audit_b7_b.md) / [`c`](archive/audit_b7_c.md) | [`audit_b7_cross.md`](archive/audit_b7_cross.md) | 已收口 |
+| 8 | i18n 与门禁体系 | [`audit_b8_a.md`](archive/audit_b8_a.md) / [`b`](archive/audit_b8_b.md) / [`c`](archive/audit_b8_c.md) | [`audit_b8_cross.md`](archive/audit_b8_cross.md)（事后补写） | 部分（批 9 修 7 项，余 8 项按 P2 排队） |
+| 9 | 规范专项审查（分层桥接 / UI 动效 / 门禁契约） | [`audit_spec_a.md`](archive/audit_spec_a.md) / [`b`](archive/audit_spec_b.md) / [`c`](archive/audit_spec_c.md) | [`audit_spec_cross.md`](archive/audit_spec_cross.md) | 已收口（修复记录 `audit_spec_a_c_fixed.md` / `audit_spec_b_fixed.md`；剩余见收敛总表） |
+| 10 | 发布后复查（下载 / DNS 功能） | [`postrelease_download_audit.md`](archive/postrelease_download_audit.md) / [`postrelease_dns_audit.md`](archive/postrelease_dns_audit.md) | 主会话交叉 | 已收口（12.6.1 / 12.6.2 修复） |
+| 11 | UI 全面审查（控件语义 / 动效 / 操作逻辑 / 屏幕尺寸 / 输入方式） | [`audit_ui_full.md`](archive/audit_ui_full.md) | 主会话交叉 | 部分（P1/P2 已修，真机专项按报告排期） |
 
 ## 各批 P0 / P1 口径
 
@@ -44,22 +47,22 @@ P0/P1 计数取自各交叉报告**确证并裁决后**的口径（原始发现�
 
 | 报告 | 主题 |
 |---|---|
-| [`audit_206.md`](audit_206.md) | 206 分段响应回执专项 |
-| [`audit_submit_download.md`](audit_submit_download.md) | 提交 / 下载链路专项 |
-| [`audit_ui.md`](audit_ui.md) | UI 层专项 |
-| [`audit_net_data.md`](audit_net_data.md) | 网络 + 数据层专项 |
-| [`audit_debug_empty_fail.md`](audit_debug_empty_fail.md) | 启动空白排查 |
-| [`5layer-audit-todo.md`](5layer-audit-todo.md) | 五层审计遗留待办 |
-| [`audit_layering_principles.md`](audit_layering_principles.md) | 层级桥接与模块独立原则只读专项 |
-| [`audit_spec_a_c_fixed.md`](audit_spec_a_c_fixed.md) | 批 9 规范 / 契约修复记录 |
-| [`audit_spec_b_fixed.md`](audit_spec_b_fixed.md) | 批 9 UI 动效 / 细节修复与未修理由 |
-| [`download_fix_notes.md`](download_fix_notes.md) | 下载三件套修复笔记（LTS 前） |
-| [`discover_polish_notes.md`](discover_polish_notes.md) | 发现页打磨逐项记录 |
+| [`audit_206.md`](archive/audit_206.md) | 206 分段响应回执专项 |
+| [`audit_submit_download.md`](archive/audit_submit_download.md) | 提交 / 下载链路专项 |
+| [`audit_ui.md`](archive/audit_ui.md) | UI 层专项 |
+| [`audit_net_data.md`](archive/audit_net_data.md) | 网络 + 数据层专项 |
+| [`audit_debug_empty_fail.md`](archive/audit_debug_empty_fail.md) | 启动空白排查 |
+| [`5layer-audit-todo.md`](archive/5layer-audit-todo.md) | 五层审计遗留待办 |
+| [`audit_layering_principles.md`](archive/audit_layering_principles.md) | 层级桥接与模块独立原则只读专项 |
+| [`audit_spec_a_c_fixed.md`](archive/audit_spec_a_c_fixed.md) | 批 9 规范 / 契约修复记录 |
+| [`audit_spec_b_fixed.md`](archive/audit_spec_b_fixed.md) | 批 9 UI 动效 / 细节修复与未修理由 |
+| [`download_fix_notes.md`](archive/download_fix_notes.md) | 下载三件套修复笔记（LTS 前） |
+| [`discover_polish_notes.md`](archive/discover_polish_notes.md) | 发现页打磨逐项记录 |
 | [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md) | **文档体系统一契约**（双语格式 / 目录职责 / 层级口径 / 历史分界） |
-| [`TAGS_FEATURE_PLAN.md`](TAGS_FEATURE_PLAN.md) | 仓库 Tags 大版本目标层级与分阶段计划（双语正式） |
-| [`CONVERGENCE_STATUS.md`](CONVERGENCE_STATUS.md) | **待收敛条权威现状总表**（实测口径，含第九节批 12 结论） |
-| [`MD3_AUDIT.md`](MD3_AUDIT.md) | Material 3 合规审计（2026-11-15，90/100；十类评分 + 建议） |
-| [`PERF.md`](PERF.md) | 性能预算与实测 |
+| [`TAGS_FEATURE_PLAN.md`](plans/TAGS_FEATURE_PLAN.md) | 仓库 Tags 大版本目标层级与分阶段计划（双语正式） |
+| [`CONVERGENCE_STATUS.md`](plans/CONVERGENCE_STATUS.md) | **待收敛条权威现状总表**（实测口径，含第九节批 12 结论） |
+| [`MD3_AUDIT.md`](audits/MD3_AUDIT.md) | Material 3 合规审计（2026-11-15，90/100；十类评分 + 建议） |
+| [`PERF.md`](guides/PERF.md) | 性能预算与实测 |
 
 ## 纪律
 

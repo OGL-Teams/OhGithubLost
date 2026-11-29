@@ -15,10 +15,10 @@
 | `layer_audit.ALLOW` 3 项 | ✅ 合法例外 | 两个装配根 + `surface/types.dart` 类型门面，制度要求 |
 | `contract_audit.HEADER_EXEMPT` 4 项 | ✅ 合法例外 | 转发导出/契约文件，已有说明 |
 | A-06 platform 文件头 | ✅ 已收敛（批 12） | `platform/` 6 文件用「平台实现层」中文前缀（无 L 编号）；`layer_of` 返回 None 不检查。要不要定 P 前缀属规范决策 |
-| A-11 platform 统计口径 | ✅ 已如实说明 | 154 = 四层文件数，163 = 含 platform 的全扫描口径；`docs/5layer-audit-todo.md` 已写明差异 |
+| A-11 platform 统计口径 | ✅ 已如实说明 | 154 = 四层文件数，163 = 含 platform 的全扫描口径；`docs/archive/5layer-audit-todo.md` 已写明差异 |
 | **platform 死规则** | ✅ **已修（批 11）** | 原 `lay is None → continue` 让「platform 只许依赖 kernel」永不执行；现显式识别 `platform/` 并纳入 `total` + 单边检查，反向注入 base import 可拦 |
 | **门面类型面零覆盖** | ✅ 已补门禁（批 11） | 新增 `tool/facade_audit.py`（export 必须 show/hide、服务类不得经门面导出、桥字段类型面基线锁定），接进 ci.yml + gate_of_gates（8 支）；反向注入服务类 export 可拦。既有 4 项以基线锁定，删除属路线图第 1 步 |
-| **能力体系 / DI 层命名空间 / 可变实现类** | ✅ 已收敛（批 12） | 详见 `docs/audit_layering_principles.md` §9，属高风险专项（需逐小步 PR + 全链回归），不在本轮 |
+| **能力体系 / DI 层命名空间 / 可变实现类** | ✅ 已收敛（批 12） | 详见 `docs/archive/audit_layering_principles.md` §9，属高风险专项（需逐小步 PR + 全链回归），不在本轮 |
 
 ## 二、门禁自身（批 8 / 批 9 遗留）
 
@@ -118,7 +118,7 @@
 
 1. **下载剩余状态机**：C-05（撤销移除豁免）、C-08（fallback 回合守卫）、C-13/14（失败可见与文案）、C-17/18（Gist 通知与降级 context）
 2. **DNS 协议层**：F-02/03（AAAA/CNAME/TTL + owner）、F-05/06（自检三路与端点）、F-07/09/11/12
-3. **架构深水区**：门面类型面门禁（4 反例注入全绿）、能力体系消费侧、DI 层命名空间、可变实现类转 DTO（见 `docs/audit_layering_principles.md` §9）
+3. **架构深水区**：门面类型面门禁（4 反例注入全绿）、能力体系消费侧、DI 层命名空间、可变实现类转 DTO（见 `docs/archive/audit_layering_principles.md` §9）
 4. **UI 真机节奏**：B3/B6/B9 系列需采集后定档
 5. **供应链**：B8-B-01/06/07 需独立发布专项
 
@@ -127,7 +127,7 @@
 > ⚠ 批 11 事故记录：两个实现型代理各跑 46 分钟后超时，在工作区留下
 > 1800+ 行半成品（下载 381 行 / net_dns 460 行）；主会话**整体回退代理
 > 半成品**，只保留亲手小步改动 + 一份结构完整的 F-10 修复，
-> 并由只读审查报告 `docs/audit_layering_principles.md` 提供原则核验。
+> 并由只读审查报告 `docs/archive/audit_layering_principles.md` 提供原则核验。
 
 
 ## 九、批 12 收口（2026-11-14）

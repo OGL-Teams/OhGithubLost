@@ -5,8 +5,8 @@
 > - 对应版本 / Version：**v14.0.0**（`pubspec.yaml:21` → `version: 14.0.0+140000`）
 > - 仓库 / Repository：`/root/OhGithubLost`，工作副本 HEAD `f684160`；本文件为只读汇总产物，未修改 `lib/` 下任何代码，未 commit / 未 push。
 >   This file is a read-only consolidation artifact; no code under `lib/` was modified; no commit or push was performed.
-> - 输入 / Inputs：`docs/UX_CROSS_AUDIT_BRIEF.md` 及 `docs/UX_CROSS_AUDIT/` 下 1-A 至 5-C 共 15 份报告（全文逐份读取，未抽样）。
->   Fifteen reports (1-A through 5-C) under `docs/UX_CROSS_AUDIT/` plus `docs/UX_CROSS_AUDIT_BRIEF.md`, all read in full.
+> - 输入 / Inputs：`docs/plans/UX_CROSS_AUDIT_BRIEF.md` 及 `docs/UX_CROSS_AUDIT/` 下 1-A 至 5-C 共 15 份报告（全文逐份读取，未抽样）。
+>   Fifteen reports (1-A through 5-C) under `docs/UX_CROSS_AUDIT/` plus `docs/plans/UX_CROSS_AUDIT_BRIEF.md`, all read in full.
 > - 体例 / Style：遵循 `docs/DOCUMENT_STYLE.md`（中英逐条对照 / line-by-line bilingual; 正式书面语 / formal written register）。
 > - 复现 / Reproducibility：全部证据为 `file:line`，可用 `rg -n "<片段>" <路径>` 于 HEAD `f684160` 复现。
 >   All evidence is `file:line`, reproducible at HEAD `f684160` via `rg -n "<pattern>" <path>`.

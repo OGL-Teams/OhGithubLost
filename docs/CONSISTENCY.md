@@ -48,7 +48,7 @@
 中间代理对 PUT 回 `206 Partial Content` 时，响应体可能不完整。
 `GhApi.putContent` 在**状态码为 206 或 `written.sha` 为空**时一律**回读远端确认**
 （206 说明中间代理截断了回执，即便截断体恰好带 sha 也不采信；不重试免撞 422），
-回读不到则抛带状态码的异常。详见 `docs/audit_206.md`。
+回读不到则抛带状态码的异常。详见 `docs/archive/audit_206.md`。
 
 ## 与测试 / 门禁的对应
 
@@ -57,7 +57,7 @@
 - 门禁盲区（待补）：`motion/perf_audit.py` 只扫 `lib/surface/`（`layer_audit.py`
   已解析 `import` 与 `export` 两种依赖边，contract_audit 覆盖 base/domain 文件头与
   平台门面 —— 此前「不解析 export」的记录已过期）；
-  base 层语义目前无 CI 可裁决脚本——见 `docs/5layer-audit-todo.md`。
+  base 层语义目前无 CI 可裁决脚本——见 `docs/archive/5layer-audit-todo.md`。
 
 ## 变更记录
 

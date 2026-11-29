@@ -13,7 +13,7 @@ Browse and commit repositories, handle Issues / PRs / Releases / Actions, and ma
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#platform-support)
-[![i18n](https://img.shields.io/badge/i18n-6%20languages-informational)](docs/I18N.md)
+[![i18n](https://img.shields.io/badge/i18n-6%20languages-informational)](docs/guides/I18N.md)
 
 <br>
 
@@ -104,14 +104,14 @@ lib/
 
 ## Usage
 
-First-time users: [`docs/USAGE.md`](docs/USAGE.md) covers sign-in, first-run permission setup, home / search / repository pages, the code editor (including conflict handling), download management, the notification center, settings and troubleshooting.
+First-time users: [`docs/guides/USAGE.md`](docs/guides/USAGE.md) covers sign-in, first-run permission setup, home / search / repository pages, the code editor (including conflict handling), download management, the notification center, settings and troubleshooting.
 
 ## Documentation
 
-- [`docs/USAGE.md`](docs/USAGE.md) — task-driven usage guide with troubleshooting
+- [`docs/guides/USAGE.md`](docs/guides/USAGE.md) — task-driven usage guide with troubleshooting
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — layered architecture and dependency gates
-- [`docs/NETWORK.md`](docs/NETWORK.md) — network overview (egress hosts / resource fetching / Web limitations)
-- [`docs/I18N.md`](docs/I18N.md) — localization maintenance manual
+- [`docs/NETWORK.md`](docs/guides/NETWORK.md) — network overview (egress hosts / resource fetching / Web limitations)
+- [`docs/guides/I18N.md`](docs/guides/I18N.md) — localization maintenance manual
 - [`CHANGELOG.md`](CHANGELOG.md) — full version history
 - <https://oglb.344977.xyz/> — changelog site (per-version, bilingual)
 
@@ -121,7 +121,7 @@ First-time users: [`docs/USAGE.md`](docs/USAGE.md) covers sign-in, first-run per
 - [`AGENTS.md`](AGENTS.md) — engineering overview (layering, gates, quantified standards)
 - [`docs/QUALITY_STANDARD.md`](docs/QUALITY_STANDARD.md) — quality standard: 59 principles
 - [`docs/AUDIT_INDEX.md`](docs/AUDIT_INDEX.md) — audit master index
-- [`docs/CI_BUILD_BASELINE.md`](docs/CI_BUILD_BASELINE.md) — measured CI build baseline
+- [`docs/guides/CI_BUILD_BASELINE.md`](docs/guides/CI_BUILD_BASELINE.md) — measured CI build baseline
 - [`release_notes/`](release_notes/) — per-version release notes (bilingual)
 
 ## License and acknowledgements

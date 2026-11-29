@@ -1,6 +1,8 @@
 # 修复报告 · 第三轮
 
-> 各席完成后在此追加小节（禁止覆盖他人小节）。铁律与验收口径见 `docs/FIX_ROUND_3_BRIEF.md`。
+> 各席完成后在此追加小节（禁止覆盖他人小节）。铁律与验收口径见 `docs/plans/FIX_ROUND_3_BRIEF.md`。
+
+> **更新时间 / Last Updated**：2026-11-29 17:39:34　**对应版本 / Version**：v16.0.0
 
 ## 席 A · 分支条间距 + 切分支 404（lib/surface/pages/repo_page.dart）
 
@@ -26,7 +28,7 @@
 
 - `/opt/dart/bin/dart format --language-version=3.6 --set-exit-if-changed --output=none lib test` → **0 changed**（exit 0）。
 - `python3 tool/layer_audit.py --fatal` → **0 违规**。
-- `python3 tool/gate_of_gates.py --fatal` → 唯一红项 `contract_audit`，原因是**报告文件（本文件）当时尚不存在**（`docs/FIX_ROUND_3_REPORT.md: 引用的契约文档不存在`）——本文件落盘后即消除，属预置依赖而非席 A 代码问题；其余 11 项门禁全绿。
+- `python3 tool/gate_of_gates.py --fatal` → 唯一红项 `contract_audit`，原因是**报告文件（本文件）当时尚不存在**（`docs/plans/FIX_ROUND_3_REPORT.md: 引用的契约文档不存在`）——本文件落盘后即消除，属预置依赖而非席 A 代码问题；其余 11 项门禁全绿。
 - `python3 tool/i18n_scan.py --check` → 通过（键集合 30 语言一致，0 处未本地化中文）。
 - `contract_audit.py` 复核：本文件创建后合计归 0。
 - 验收 `rg`：`repo_page.dart` 的 `_branchBar` contentPadding 无 vertical；`backToRootBecausePathMissing` 在代码与全部分片各出现。

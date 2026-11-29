@@ -10,8 +10,8 @@
 > 审计复核确认：原勘误所称「相对链接死链实测 0」**不成立**；按本文 §二脚本重跑，
 > 排除审计报告自身对规划路径的转述后，历史审计档案中仍有 **19 处**死链
 > （另 `DOCS_CONTENT_AUDIT.md` 因逐条引用这些死链产生额外的引用性命中）。
-> 当前文档域权威现状见 [`DOCS_CONTENT_AUDIT.md`](DOCS_CONTENT_AUDIT.md) 与
-> [`CONVERGENCE_STATUS.md`](CONVERGENCE_STATUS.md)。下方数字与结论保留原样作为历史记录。
+> 当前文档域权威现状见 [`DOCS_CONTENT_AUDIT.md`](../audits/DOCS_CONTENT_AUDIT.md) 与
+> [`CONVERGENCE_STATUS.md`](../plans/CONVERGENCE_STATUS.md)。下方数字与结论保留原样作为历史记录。
 
 > **更新时间 / Last Updated**：2026-11-21 16:01:16　**对应版本 / Version**：v14.0.0
 
@@ -29,7 +29,7 @@
 | 运维与杂项 | 3 | CI_BUILD_BASELINE、REPO_HYGIENE（本次新建）、fonts.md（字体 CDN 决策记录） |
 | 目录索引 | 1 | README.md（本次重写为四类索引） |
 
-**一次性审计报告（应归档保留，本次不移）**：上表「批审计」37 篇 + 「批外专项」6 篇 + fonts.md，共 44 篇，全部登记于 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)（fonts.md 为决策记录，在 docs/README.md 归入审计/杂项）。
+**一次性审计报告（应归档保留，本次不移）**：上表「批审计」37 篇 + 「批外专项」6 篇 + fonts.md，共 44 篇，全部登记于 [`AUDIT_INDEX.md`](../AUDIT_INDEX.md)（fonts.md 为决策记录，在 docs/README.md 归入审计/杂项）。
 **长期规范（应显眼）**：QUALITY_STANDARD、CONSISTENCY、ARCHITECTURE、I18N、AGENTS.md（根目录）——已在 docs/README.md 与根 README「文档地图」置顶链接。
 
 ## 二、死链清单（实测）
@@ -51,7 +51,7 @@ EOF
 **历史快照 / Historical snapshot**：下表为整理当时（56 篇）的实测结果，共 17 处 `docs/` 死链，
 全部为历史审计报告中对当时计划路径/文件名的引用（审计报告只审不改，不追溯修改）。
 2026-11-21 复核时，审计统计口径扩大到 19 处，新增项包括 `postrelease_download_audit.md`
-对分支语境文件的引用；逐条清单以 [`DOCS_CONTENT_AUDIT.md`](DOCS_CONTENT_AUDIT.md) §四的
+对分支语境文件的引用；逐条清单以 [`DOCS_CONTENT_AUDIT.md`](../audits/DOCS_CONTENT_AUDIT.md) §四的
 全量扫描结果为准（链接检查以实测为准，不沿用本文数字）。
 
 | 出处 | 死链 | 性质 |

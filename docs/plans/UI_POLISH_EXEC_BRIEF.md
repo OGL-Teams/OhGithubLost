@@ -1,6 +1,6 @@
 # UI 打磨执行任务书（V2 复审后，7 批）
 
-> 用户已确认执行（2026-11-24「OK」）。依据 docs/UI_AUDIT_V2_REPORT.md 的 7 批打磨计划。
+> 用户已确认执行（2026-11-24「OK」）。依据 docs/audits/UI_AUDIT_V2_REPORT.md 的 7 批打磨计划。
 > 全部子代理必须先读本文件。
 
 ## 绝对纪律
@@ -10,7 +10,7 @@
 4. **不新增 API/架构**：只做收编与接线，不改分层、不动 gate/diagnostics 机制。
 5. **测试**：改动行为时同步更新受影响测试断言（v15 经验：断言与新行为不符会让 CI 红）。
 
-## 批次清单（依据 docs/UI_AUDIT_V2_REPORT.md「打磨计划」节，每批开工前先读该节原文）
+## 批次清单（依据 docs/audits/UI_AUDIT_V2_REPORT.md「打磨计划」节，每批开工前先读该节原文）
 - 批 1：假门与裸转圈（4 处假 CTA 接真或删、16 处裸转圈→OgLAsyncSkeleton、首页 _checked 骨架化、游客 CTA 改「去登录」）
 - 批 2：边框与 AppBar 统一（40 处裸 OutlineInputBorder 收编、15 页裸 AppBar→OgLAppBar、侧栏接地补 SafeArea/底座、顶栏两套色阶统一）
 - 批 3：错误可恢复与提交闸（失败提示加重试出口、危险确认框收编 ogLDangerConfirm 剩余 7 处、提交闸前移、300ms 防抖位置修正、settings 弹窗不吞输入）

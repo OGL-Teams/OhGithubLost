@@ -6,7 +6,7 @@
 
 ## 前置（已完成）
 - MD3 全面执行：commit 0851f7f + 三轮 CI 修复（71ca2d4），CI 绿 / Build 收尾中。
-- V2 审计 97/100（docs/MD3_AUDIT_V2.md，V1 90）。
+- V2 审计 97/100（docs/audits/MD3_AUDIT_V2.md，V1 90）。
 - 30 语言 i18n、dynamic color、48dp、断点常量、原生组件替换全部落地。
 
 ## 第 1 步 · v13.1.0-beta —— 文案与文档（skill 代理批）✅ 已完成（Release v13.1.0-beta，prerelease=true，23 产物）

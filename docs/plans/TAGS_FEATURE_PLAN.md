@@ -1,7 +1,7 @@
 # 仓库 Tags 功能 / Repository Tags Feature
 
 > 目标层级与分阶段计划 / Target layers and staged plan.
-> 体例从属于 / Convention: [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md).
+> 体例从属于 / Convention: [`DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md).
 
 > **更新时间 / Last Updated**：2026-11-15 19:29:40　**对应版本 / Version**：v14.0.0
 

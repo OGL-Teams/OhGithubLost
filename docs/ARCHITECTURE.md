@@ -152,8 +152,8 @@ dart analyze lib/kernel lib/base lib/domain lib/platform     # 四个不依赖 F
 ### 8.3 相关文档
 
 - [`docs/README.md`](README.md) —— 文档目录索引
-- [`docs/NETWORK.md`](NETWORK.md) —— 网络出口与传输层
-- [`docs/I18N.md`](I18N.md) —— 多语言维护手册
+- [`docs/guides/NETWORK.md`](guides/NETWORK.md) —— 网络出口与传输层
+- [`docs/guides/I18N.md`](guides/I18N.md) —— 多语言维护手册
 
 ## 9. 修订历史
 

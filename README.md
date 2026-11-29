@@ -13,7 +13,7 @@ Android · Windows · Linux · Web
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#贡献)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#平台支持)
-[![i18n](https://img.shields.io/badge/i18n-6%20languages-informational)](docs/I18N.md)
+[![i18n](https://img.shields.io/badge/i18n-6%20languages-informational)](docs/guides/I18N.md)
 
 <br>
 
@@ -104,14 +104,14 @@ lib/
 
 ## 用法
 
-初次使用请读 [`docs/USAGE.md`](docs/USAGE.md)：登录流程、首次权限引导、首页 / 搜索 / 仓库页操作、代码编辑器（含冲突处理）、下载管理、通知中心、设置项与故障排除都在其中。
+初次使用请读 [`docs/guides/USAGE.md`](docs/guides/USAGE.md)：登录流程、首次权限引导、首页 / 搜索 / 仓库页操作、代码编辑器（含冲突处理）、下载管理、通知中心、设置项与故障排除都在其中。
 
 ## 文档索引
 
-- [`docs/USAGE.md`](docs/USAGE.md) —— 使用说明（任务驱动，含故障排除）
+- [`docs/guides/USAGE.md`](docs/guides/USAGE.md) —— 使用说明（任务驱动，含故障排除）
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) —— 分层架构与依赖门禁
-- [`docs/NETWORK.md`](docs/NETWORK.md) —— 网络连接总览（出口主机 / 资源取法 / Web 端限制）
-- [`docs/I18N.md`](docs/I18N.md) —— 多语言维护手册
+- [`docs/NETWORK.md`](docs/guides/NETWORK.md) —— 网络连接总览（出口主机 / 资源取法 / Web 端限制）
+- [`docs/guides/I18N.md`](docs/guides/I18N.md) —— 多语言维护手册
 - [`CHANGELOG.md`](CHANGELOG.md) —— 完整版本历史
 - <https://oglb.344977.xyz/> —— 更新日志站点（逐版本中英对照）
 
@@ -121,7 +121,7 @@ lib/
 - [`AGENTS.md`](AGENTS.md) —— 工程总纲（分层、门禁与量化口径）
 - [`docs/QUALITY_STANDARD.md`](docs/QUALITY_STANDARD.md) —— 质量标准：59 条原则
 - [`docs/AUDIT_INDEX.md`](docs/AUDIT_INDEX.md) —— 审计总索引
-- [`docs/CI_BUILD_BASELINE.md`](docs/CI_BUILD_BASELINE.md) —— CI 构建实测基线
+- [`docs/guides/CI_BUILD_BASELINE.md`](docs/guides/CI_BUILD_BASELINE.md) —— CI 构建实测基线
 - [`release_notes/`](release_notes/) —— 逐版本发布说明（中英对照）
 
 ## 许可证与致谢

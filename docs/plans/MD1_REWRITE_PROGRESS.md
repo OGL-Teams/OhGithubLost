@@ -1,6 +1,6 @@
 # MD1 完全重写 · 进度报告
 
-> 文档戳：更新时间 **2026-11-28 19:30:00 (Asia/Shanghai)** · 基线版本 `235d4a6` · 规范 docs/MD1_REWRITE_SPEC.md
+> 文档戳：更新时间 **2026-11-28 19:30:00 (Asia/Shanghai)** · 基线版本 `235d4a6` · 规范 docs/plans/MD1_REWRITE_SPEC.md
 
 ## 第一批（基础令牌 + 5 核心控件）✅
 - 新建 `lib/surface/md1/md1_tokens.dart`（225 行）：MD1 经典 2014 明暗色板、8 档字阶、尺寸令牌（AppBar56/FAB56/按钮36/列表72-56/触控48/圆角2）、6 档 elevation（BoxShadow）。

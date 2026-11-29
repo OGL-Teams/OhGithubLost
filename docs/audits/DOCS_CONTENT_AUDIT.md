@@ -43,87 +43,87 @@ Audit scope: all **81** Markdown files under `docs/`. Findings are audit-only; n
 
 | 文件 / File | 类型 / Mode | 详细度 | 准确性 | 建议 / Recommendation |
 | --- | --- | --- | --- | --- |
-| [`5layer-audit-todo.md`](5layer-audit-todo.md) | 待办 / TODO | C | ✗ | 含 `docs/5layer-audit-YYYY-MM-DD.md` 模板死链；快照已过期 |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | 阐释+参考 混 / Mixed | A | △ | 分层视图、符号表、门禁命令齐全；但 §1–§3 阐释与 §3.2/§5 参考表混页 |
-| [`AUDIT_INDEX.md`](AUDIT_INDEX.md) | 参考（总账）/ Reference | B | △ | 登记纪律明确，但漏登 UX_WRITING_AUDIT.md 等新文件 |
-| [`AUDIT_PLAN.md`](AUDIT_PLAN.md) | 阐释（计划）/ Explanation | B | △ | 批次口径清楚；含 `audit_bN_…` 占位路径 |
-| [`CI_BUILD_BASELINE.md`](CI_BUILD_BASELINE.md) | 参考（实测）/ Reference | A | △ | run id、秒级数据齐；但复测脚本在 /tmp（仓库外），不可复现 |
-| [`COLD_START.md`](COLD_START.md) | 阐释 / Explanation | B | ✗ | 与 PERF.md §一/§三 大段重复；无端到端耗时数据 |
-| [`CONSISTENCY.md`](CONSISTENCY.md) | 参考 / Reference | A | ✓ | D1–D9 事件码、边界值、合法例外齐全，最严谨一篇 |
-| [`CONVERGENCE_STATUS.md`](CONVERGENCE_STATUS.md) | 参考（状态）/ Reference | A | ✓ | 逐条现状+实测口径，最接近事实的现状表 |
-| [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md) | 参考（规范）/ Reference | A | ✗ | 「三、目录职责」标题重复出现两次；与「不写死量值」条款自身冲突 |
-| [`FOUR_RELEASE_ROADMAP.md`](FOUR_RELEASE_ROADMAP.md) | 计划 / Plan | C | △ | 只有意图与步骤名，无命令与验收判据 |
-| [`I18N.md`](I18N.md) | 操作 / How-to | A | ✗ | 称「2 种语言」，实际 assets/i18n 有 30 语种且 pubspec 全部打包；第 3/6 节命令指向 _setup/ 本机脚本（不在仓库） |
-| [`I18N_AUTONOMOUS_STATE.md`](I18N_AUTONOMOUS_STATE.md) | 状态 / Status | C | △ | 内部进度快照，无可操作内容 |
-| [`I18N_DELTA_BRIEF.md`](I18N_DELTA_BRIEF.md) | 任务书 / Brief | C | △ | 给子代理的任务描述，缺验收标准 |
-| [`I18N_SHARD_TRANSLATION_BRIEF.md`](I18N_SHARD_TRANSLATION_BRIEF.md) | 任务书 / Brief | B | △ | 含脚本参数，可执行 |
-| [`INDEX_TRANSLATE_API.md`](INDEX_TRANSLATE_API.md) | 参考 / Reference | A | ✓ | 端点、参数、错误码、限流说明齐全 |
-| [`LTS_1260_CHECKLIST.md`](LTS_1260_CHECKLIST.md) | 清单 / Checklist | B | △ | 可勾选但缺命令与期望输出 |
-| [`MD3_AUDIT.md`](MD3_AUDIT.md) | 审计档案 / Audit | B | △ | 已被 V2 取代但未标失效 |
-| [`MD3_AUDIT_V2.md`](MD3_AUDIT_V2.md) | 审计档案 / Audit | B | △ | 评分为自评，缺验证方法 |
-| [`NETWORK.md`](NETWORK.md) | 参考+操作 混 / Mixed | A | △ | 出口清单/复现 curl 完整；但夹带「为何」章节与待办清单 |
-| [`OAUTH_ORG_SETUP.md`](OAUTH_ORG_SETUP.md) | 操作 / How-to | A | ✓ | URL、字段名、Secret 名、注入方式、验证步骤齐全，可照做 |
-| [`PERF.md`](PERF.md) | 阐释 / Explanation | B | △ | 档位/门禁规则具体，但无实测数字与基准来源 |
-| [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 参考（规范）/ Reference | B | △ | 59 条原则抽象，缺「原则→实现文件」映射表 |
-| [`README.md`](README.md) | 索引 / Index | B | △ | 索引四型齐备；未登记 UX_WRITING_AUDIT.md；I18N 一行被登记两次 |
-| [`REPO_HYGIENE.md`](REPO_HYGIENE.md) | 报告 / Report | C | ✗ | 勘误称「当前 71 个 .md、死链实测 0」，实测 81 篇、19 处死链 |
-| [`TAGS_FEATURE_PLAN.md`](TAGS_FEATURE_PLAN.md) | 计划 / Plan | B | △ | 层级目标清楚，缺实现落点文件 |
-| [`USAGE.md`](USAGE.md) | 操作 / How-to | B | ✓ | 全篇按「前置条件→步骤→预期结果」组织；无命令、无截图路径 |
-| [`UX_WRITING_AUDIT.md`](UX_WRITING_AUDIT.md) | 审计档案 / Audit | C | △ | 未登记于 AUDIT_INDEX.md |
-| [`WEB_LITE_PLAN.md`](WEB_LITE_PLAN.md) | 计划 / Plan | C | △ | 清单式，未与当前代码对齐 |
-| [`audit_206.md`](audit_206.md) | 审计档案 / Audit | B | ✓ | 206 回执专题，结论被 CONSISTENCY.md 采纳 |
-| [`audit_b1_a.md`](audit_b1_a.md) | 审计档案 / Audit | A | ✓ | 文件:行号+代码证据+影响+原则编号 |
-| [`audit_b1_b.md`](audit_b1_b.md) | 审计档案 / Audit | B | △ | 条目简略，无代码块佐证 |
-| [`audit_b1_c.md`](audit_b1_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
-| [`audit_b1_cross.md`](audit_b1_cross.md) | 审计档案 / Audit | B | △ | 含建议中的 tool/net_contract_audit.py 死链 |
-| [`audit_b2_a.md`](audit_b2_a.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
-| [`audit_b2_b.md`](audit_b2_b.md) | 审计档案 / Audit | A | ✗ | 引用 lib/domain/gh/gh_auth_service.dart（实为 gh_auth.dart） |
-| [`audit_b2_c.md`](audit_b2_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
-| [`audit_b2_cross.md`](audit_b2_cross.md) | 审计档案 / Audit | B | ✗ | 引用 tool/disk_contract_audit.py（未创建） |
-| [`audit_b3_a.md`](audit_b3_a.md) | 审计档案 / Audit | A | ✓ | 对照 GitHub 官方 OpenAPI 实测，证据链完整 |
-| [`audit_b3_b.md`](audit_b3_b.md) | 审计档案 / Audit | B | △ | 条目短，缺复现步骤 |
-| [`audit_b3_c.md`](audit_b3_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
-| [`audit_b3_cross.md`](audit_b3_cross.md) | 审计档案 / Audit | B | △ | 结论表有效 |
-| [`audit_b4_a.md`](audit_b4_a.md) | 审计档案 / Audit | B | △ | 有结论，少量化数据 |
-| [`audit_b4_b.md`](audit_b4_b.md) | 审计档案 / Audit | B | △ | 同上 |
-| [`audit_b4_c.md`](audit_b4_c.md) | 审计档案 / Audit | B | ✗ | 引用了两个当时规划、未创建的契约文档（耐久性说明与引导链说明） |
-| [`audit_b4_cross.md`](audit_b4_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
-| [`audit_b5_a.md`](audit_b5_a.md) | 审计档案 / Audit | B | △ | 有文件行号，缺证据块 |
-| [`audit_b5_b.md`](audit_b5_b.md) | 审计档案 / Audit | B | △ | 同上 |
-| [`audit_b5_c.md`](audit_b5_c.md) | 审计档案 / Audit | B | △ | 同上 |
-| [`audit_b5_cross.md`](audit_b5_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
-| [`audit_b6_a.md`](audit_b6_a.md) | 审计档案 / Audit | B | ✗ | 引用 lib/surface/pages/client_shell.dart（实际在 lib/surface/app/） |
-| [`audit_b6_b.md`](audit_b6_b.md) | 审计档案 / Audit | B | △ | 有定位，缺复现 |
-| [`audit_b6_c.md`](audit_b6_c.md) | 审计档案 / Audit | B | △ | 同上 |
-| [`audit_b6_cross.md`](audit_b6_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
-| [`audit_b7_a.md`](audit_b7_a.md) | 审计档案 / Audit | B | △ | 主题/令牌条目较细 |
-| [`audit_b7_b.md`](audit_b7_b.md) | 审计档案 / Audit | A | ✓ | 证据完整 |
-| [`audit_b7_c.md`](audit_b7_c.md) | 审计档案 / Audit | B | △ | 有判据，缺示例 |
-| [`audit_b7_cross.md`](audit_b7_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
-| [`audit_b8_a.md`](audit_b8_a.md) | 审计档案 / Audit | C | ✗ | 篇幅过小，仅结论 |
-| [`audit_b8_b.md`](audit_b8_b.md) | 审计档案 / Audit | B | △ | 门禁描述与实现对照尚可 |
-| [`audit_b8_c.md`](audit_b8_c.md) | 审计档案 / Audit | B | △ | 同上 |
-| [`audit_b8_cross.md`](audit_b8_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
-| [`audit_debug_empty_fail.md`](audit_debug_empty_fail.md) | 审计档案 / Audit | B | △ | 排查记录，含现象-原因-验证，但仅限当时快照 |
-| [`audit_layering_principles.md`](audit_layering_principles.md) | 审计档案 / Audit | A | ✗ | 3 处引用不存在的 lib/kernel/contract/net_client.dart（实为 net_types.dart） |
-| [`audit_net_data.md`](audit_net_data.md) | 审计档案 / Audit | B | △ | 有定位与建议 |
-| [`audit_spec_a.md`](audit_spec_a.md) | 审计档案 / Audit | B | ✗ | 示例路径 any_page.dart / _re.dart / NAMING.md 均为占位死链 |
-| [`audit_spec_a_c_fixed.md`](audit_spec_a_c_fixed.md) | 审计档案 / Audit | C | △ | 修复清单，无验证证据 |
-| [`audit_spec_b.md`](audit_spec_b.md) | 审计档案 / Audit | A | ✓ | 含代码块与量化 |
-| [`audit_spec_b_fixed.md`](audit_spec_b_fixed.md) | 审计档案 / Audit | C | △ | 修复清单 |
-| [`audit_spec_c.md`](audit_spec_c.md) | 审计档案 / Audit | A | ✓ | 规范一致性核对细致 |
-| [`audit_spec_cross.md`](audit_spec_cross.md) | 审计档案 / Audit | B | △ | 结论表有效 |
-| [`audit_submit_download.md`](audit_submit_download.md) | 审计档案 / Audit | C | △ | 结论缺复现步骤 |
-| [`audit_ui.md`](audit_ui.md) | 审计档案 / Audit | C | △ | 记录过简 |
-| [`audit_ui_full.md`](audit_ui_full.md) | 审计档案 / Audit | B | △ | 分类齐全，缺量化 |
-| [`discover_polish_notes.md`](discover_polish_notes.md) | 审计档案 / Audit | C | △ | 逐项记录但无判据 |
-| [`download_fix_notes.md`](download_fix_notes.md) | 审计档案 / Audit | C | △ | 改动记录，缺复现 |
-| [`fonts.md`](fonts.md) | 决策记录 / Decision | D | ✗ | 称 assets/fonts 目录不存在，实际已有 UbuntuMono-*.ttf；「5 处 monospace」已不存在 |
-| [`i18n_delta_report.md`](i18n_delta_report.md) | 审计档案 / Audit | B | ✓ | 逐键增量统计 |
-| [`i18n_polish_report.md`](i18n_polish_report.md) | 审计档案 / Audit | B | ✓ | 润色前后对照 |
-| [`i18n_shard_report.md`](i18n_shard_report.md) | 审计档案 / Audit | A | ✓ | 分片级统计完整 |
-| [`postrelease_dns_audit.md`](postrelease_dns_audit.md) | 审计档案 / Audit | B | ✓ | 含实测命令 |
-| [`postrelease_download_audit.md`](postrelease_download_audit.md) | 审计档案 / Audit | A | ✓ | 结构完整性与状态机逐条复核，可复算 |
+| [`5layer-audit-todo.md`](../archive/5layer-audit-todo.md) | 待办 / TODO | C | ✗ | 含 `docs/5layer-audit-YYYY-MM-DD.md` 模板死链；快照已过期 |
+| [`ARCHITECTURE.md`](../ARCHITECTURE.md) | 阐释+参考 混 / Mixed | A | △ | 分层视图、符号表、门禁命令齐全；但 §1–§3 阐释与 §3.2/§5 参考表混页 |
+| [`AUDIT_INDEX.md`](../AUDIT_INDEX.md) | 参考（总账）/ Reference | B | △ | 登记纪律明确，但漏登 UX_WRITING_AUDIT.md 等新文件 |
+| [`AUDIT_PLAN.md`](../AUDIT_PLAN.md) | 阐释（计划）/ Explanation | B | △ | 批次口径清楚；含 `audit_bN_…` 占位路径 |
+| [`CI_BUILD_BASELINE.md`](../guides/CI_BUILD_BASELINE.md) | 参考（实测）/ Reference | A | △ | run id、秒级数据齐；但复测脚本在 /tmp（仓库外），不可复现 |
+| [`COLD_START.md`](../guides/COLD_START.md) | 阐释 / Explanation | B | ✗ | 与 PERF.md §一/§三 大段重复；无端到端耗时数据 |
+| [`CONSISTENCY.md`](../CONSISTENCY.md) | 参考 / Reference | A | ✓ | D1–D9 事件码、边界值、合法例外齐全，最严谨一篇 |
+| [`CONVERGENCE_STATUS.md`](../plans/CONVERGENCE_STATUS.md) | 参考（状态）/ Reference | A | ✓ | 逐条现状+实测口径，最接近事实的现状表 |
+| [`DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) | 参考（规范）/ Reference | A | ✗ | 「三、目录职责」标题重复出现两次；与「不写死量值」条款自身冲突 |
+| [`FOUR_RELEASE_ROADMAP.md`](../plans/FOUR_RELEASE_ROADMAP.md) | 计划 / Plan | C | △ | 只有意图与步骤名，无命令与验收判据 |
+| [`I18N.md`](../guides/I18N.md) | 操作 / How-to | A | ✗ | 称「2 种语言」，实际 assets/i18n 有 30 语种且 pubspec 全部打包；第 3/6 节命令指向 _setup/ 本机脚本（不在仓库） |
+| [`I18N_AUTONOMOUS_STATE.md`](../plans/I18N_AUTONOMOUS_STATE.md) | 状态 / Status | C | △ | 内部进度快照，无可操作内容 |
+| [`I18N_DELTA_BRIEF.md`](../plans/I18N_DELTA_BRIEF.md) | 任务书 / Brief | C | △ | 给子代理的任务描述，缺验收标准 |
+| [`I18N_SHARD_TRANSLATION_BRIEF.md`](../plans/I18N_SHARD_TRANSLATION_BRIEF.md) | 任务书 / Brief | B | △ | 含脚本参数，可执行 |
+| [`INDEX_TRANSLATE_API.md`](../guides/INDEX_TRANSLATE_API.md) | 参考 / Reference | A | ✓ | 端点、参数、错误码、限流说明齐全 |
+| [`LTS_1260_CHECKLIST.md`](../plans/LTS_1260_CHECKLIST.md) | 清单 / Checklist | B | △ | 可勾选但缺命令与期望输出 |
+| [`MD3_AUDIT.md`](../audits/MD3_AUDIT.md) | 审计档案 / Audit | B | △ | 已被 V2 取代但未标失效 |
+| [`MD3_AUDIT_V2.md`](../audits/MD3_AUDIT_V2.md) | 审计档案 / Audit | B | △ | 评分为自评，缺验证方法 |
+| [`NETWORK.md`](../guides/NETWORK.md) | 参考+操作 混 / Mixed | A | △ | 出口清单/复现 curl 完整；但夹带「为何」章节与待办清单 |
+| [`OAUTH_ORG_SETUP.md`](../guides/OAUTH_ORG_SETUP.md) | 操作 / How-to | A | ✓ | URL、字段名、Secret 名、注入方式、验证步骤齐全，可照做 |
+| [`PERF.md`](../guides/PERF.md) | 阐释 / Explanation | B | △ | 档位/门禁规则具体，但无实测数字与基准来源 |
+| [`QUALITY_STANDARD.md`](../QUALITY_STANDARD.md) | 参考（规范）/ Reference | B | △ | 59 条原则抽象，缺「原则→实现文件」映射表 |
+| [`README.md`](../README.md) | 索引 / Index | B | △ | 索引四型齐备；未登记 UX_WRITING_AUDIT.md；I18N 一行被登记两次 |
+| [`REPO_HYGIENE.md`](../guides/REPO_HYGIENE.md) | 报告 / Report | C | ✗ | 勘误称「当前 71 个 .md、死链实测 0」，实测 81 篇、19 处死链 |
+| [`TAGS_FEATURE_PLAN.md`](../plans/TAGS_FEATURE_PLAN.md) | 计划 / Plan | B | △ | 层级目标清楚，缺实现落点文件 |
+| [`USAGE.md`](../guides/USAGE.md) | 操作 / How-to | B | ✓ | 全篇按「前置条件→步骤→预期结果」组织；无命令、无截图路径 |
+| [`UX_WRITING_AUDIT.md`](../audits/UX_WRITING_AUDIT.md) | 审计档案 / Audit | C | △ | 未登记于 AUDIT_INDEX.md |
+| [`WEB_LITE_PLAN.md`](../plans/WEB_LITE_PLAN.md) | 计划 / Plan | C | △ | 清单式，未与当前代码对齐 |
+| [`audit_206.md`](../archive/audit_206.md) | 审计档案 / Audit | B | ✓ | 206 回执专题，结论被 CONSISTENCY.md 采纳 |
+| [`audit_b1_a.md`](../archive/audit_b1_a.md) | 审计档案 / Audit | A | ✓ | 文件:行号+代码证据+影响+原则编号 |
+| [`audit_b1_b.md`](../archive/audit_b1_b.md) | 审计档案 / Audit | B | △ | 条目简略，无代码块佐证 |
+| [`audit_b1_c.md`](../archive/audit_b1_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
+| [`audit_b1_cross.md`](../archive/audit_b1_cross.md) | 审计档案 / Audit | B | △ | 含建议中的 tool/net_contract_audit.py 死链 |
+| [`audit_b2_a.md`](../archive/audit_b2_a.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
+| [`audit_b2_b.md`](../archive/audit_b2_b.md) | 审计档案 / Audit | A | ✗ | 引用 lib/domain/gh/gh_auth_service.dart（实为 gh_auth.dart） |
+| [`audit_b2_c.md`](../archive/audit_b2_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
+| [`audit_b2_cross.md`](../archive/audit_b2_cross.md) | 审计档案 / Audit | B | ✗ | 引用 tool/disk_contract_audit.py（未创建） |
+| [`audit_b3_a.md`](../archive/audit_b3_a.md) | 审计档案 / Audit | A | ✓ | 对照 GitHub 官方 OpenAPI 实测，证据链完整 |
+| [`audit_b3_b.md`](../archive/audit_b3_b.md) | 审计档案 / Audit | B | △ | 条目短，缺复现步骤 |
+| [`audit_b3_c.md`](../archive/audit_b3_c.md) | 审计档案 / Audit | A | ✓ | 逐条含证据 |
+| [`audit_b3_cross.md`](../archive/audit_b3_cross.md) | 审计档案 / Audit | B | △ | 结论表有效 |
+| [`audit_b4_a.md`](../archive/audit_b4_a.md) | 审计档案 / Audit | B | △ | 有结论，少量化数据 |
+| [`audit_b4_b.md`](../archive/audit_b4_b.md) | 审计档案 / Audit | B | △ | 同上 |
+| [`audit_b4_c.md`](../archive/audit_b4_c.md) | 审计档案 / Audit | B | ✗ | 引用了两个当时规划、未创建的契约文档（耐久性说明与引导链说明） |
+| [`audit_b4_cross.md`](../archive/audit_b4_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
+| [`audit_b5_a.md`](../archive/audit_b5_a.md) | 审计档案 / Audit | B | △ | 有文件行号，缺证据块 |
+| [`audit_b5_b.md`](../archive/audit_b5_b.md) | 审计档案 / Audit | B | △ | 同上 |
+| [`audit_b5_c.md`](../archive/audit_b5_c.md) | 审计档案 / Audit | B | △ | 同上 |
+| [`audit_b5_cross.md`](../archive/audit_b5_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
+| [`audit_b6_a.md`](../archive/audit_b6_a.md) | 审计档案 / Audit | B | ✗ | 引用 lib/surface/pages/client_shell.dart（实际在 lib/surface/app/） |
+| [`audit_b6_b.md`](../archive/audit_b6_b.md) | 审计档案 / Audit | B | △ | 有定位，缺复现 |
+| [`audit_b6_c.md`](../archive/audit_b6_c.md) | 审计档案 / Audit | B | △ | 同上 |
+| [`audit_b6_cross.md`](../archive/audit_b6_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
+| [`audit_b7_a.md`](../archive/audit_b7_a.md) | 审计档案 / Audit | B | △ | 主题/令牌条目较细 |
+| [`audit_b7_b.md`](../archive/audit_b7_b.md) | 审计档案 / Audit | A | ✓ | 证据完整 |
+| [`audit_b7_c.md`](../archive/audit_b7_c.md) | 审计档案 / Audit | B | △ | 有判据，缺示例 |
+| [`audit_b7_cross.md`](../archive/audit_b7_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
+| [`audit_b8_a.md`](../archive/audit_b8_a.md) | 审计档案 / Audit | C | ✗ | 篇幅过小，仅结论 |
+| [`audit_b8_b.md`](../archive/audit_b8_b.md) | 审计档案 / Audit | B | △ | 门禁描述与实现对照尚可 |
+| [`audit_b8_c.md`](../archive/audit_b8_c.md) | 审计档案 / Audit | B | △ | 同上 |
+| [`audit_b8_cross.md`](../archive/audit_b8_cross.md) | 审计档案 / Audit | C | △ | 仅结论速览 |
+| [`audit_debug_empty_fail.md`](../archive/audit_debug_empty_fail.md) | 审计档案 / Audit | B | △ | 排查记录，含现象-原因-验证，但仅限当时快照 |
+| [`audit_layering_principles.md`](../archive/audit_layering_principles.md) | 审计档案 / Audit | A | ✗ | 3 处引用不存在的 lib/kernel/contract/net_client.dart（实为 net_types.dart） |
+| [`audit_net_data.md`](../archive/audit_net_data.md) | 审计档案 / Audit | B | △ | 有定位与建议 |
+| [`audit_spec_a.md`](../archive/audit_spec_a.md) | 审计档案 / Audit | B | ✗ | 示例路径 any_page.dart / _re.dart / NAMING.md 均为占位死链 |
+| [`audit_spec_a_c_fixed.md`](../archive/audit_spec_a_c_fixed.md) | 审计档案 / Audit | C | △ | 修复清单，无验证证据 |
+| [`audit_spec_b.md`](../archive/audit_spec_b.md) | 审计档案 / Audit | A | ✓ | 含代码块与量化 |
+| [`audit_spec_b_fixed.md`](../archive/audit_spec_b_fixed.md) | 审计档案 / Audit | C | △ | 修复清单 |
+| [`audit_spec_c.md`](../archive/audit_spec_c.md) | 审计档案 / Audit | A | ✓ | 规范一致性核对细致 |
+| [`audit_spec_cross.md`](../archive/audit_spec_cross.md) | 审计档案 / Audit | B | △ | 结论表有效 |
+| [`audit_submit_download.md`](../archive/audit_submit_download.md) | 审计档案 / Audit | C | △ | 结论缺复现步骤 |
+| [`audit_ui.md`](../archive/audit_ui.md) | 审计档案 / Audit | C | △ | 记录过简 |
+| [`audit_ui_full.md`](../archive/audit_ui_full.md) | 审计档案 / Audit | B | △ | 分类齐全，缺量化 |
+| [`discover_polish_notes.md`](../archive/discover_polish_notes.md) | 审计档案 / Audit | C | △ | 逐项记录但无判据 |
+| [`download_fix_notes.md`](../archive/download_fix_notes.md) | 审计档案 / Audit | C | △ | 改动记录，缺复现 |
+| [`fonts.md`](../guides/fonts.md) | 决策记录 / Decision | D | ✗ | 称 assets/fonts 目录不存在，实际已有 UbuntuMono-*.ttf；「5 处 monospace」已不存在 |
+| [`i18n_delta_report.md`](../archive/i18n_delta_report.md) | 审计档案 / Audit | B | ✓ | 逐键增量统计 |
+| [`i18n_polish_report.md`](../archive/i18n_polish_report.md) | 审计档案 / Audit | B | ✓ | 润色前后对照 |
+| [`i18n_shard_report.md`](../archive/i18n_shard_report.md) | 审计档案 / Audit | A | ✓ | 分片级统计完整 |
+| [`postrelease_dns_audit.md`](../archive/postrelease_dns_audit.md) | 审计档案 / Audit | B | ✓ | 含实测命令 |
+| [`postrelease_download_audit.md`](../archive/postrelease_download_audit.md) | 审计档案 / Audit | A | ✓ | 结构完整性与状态机逐条复核，可复算 |
 
 ### 3.1 分布统计 / Distribution
 

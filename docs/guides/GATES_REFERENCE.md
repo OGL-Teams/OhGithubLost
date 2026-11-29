@@ -68,7 +68,7 @@ python3 changed/check_content.py --check
 - 截至本文戳记时间，`python3 tool/gate_of_gates.py --fatal` 实测 **exit 1**：
   `contract_audit exit=1`（其 `check_doc_refs()` 命中 `docs/DOCS_CONTENT_AUDIT.md` 中 4 处未落地的
   规划文档引用：`ARCHITECTURE_REFERENCE.md`、`BOOT.md`、`GATES.md`、`DURABILITY.md`）。
-  其中 `docs/BOOT_TRUST_CHAIN.md`、`docs/RELEASE_RUNBOOK.md`、`docs/GATES_REFERENCE.md` 已在本次文档任务中补齐。
+  其中 `docs/guides/BOOT_TRUST_CHAIN.md`、`docs/guides/RELEASE_RUNBOOK.md`、`docs/guides/GATES_REFERENCE.md` 已在本次文档任务中补齐。
   审计报告中另有 `ARCHITECTURE_REFERENCE.md`、`BOOT.md`、`GATES.md`、`DURABILITY.md`
   四个未落地规划文件名；本文仅在清单中转述文件名，不构成契约引用，避免活文档新增死链。
   本次任务范围限定为「不动其他文档」，故未修改审计报告。复跑命令：`python3 tool/contract_audit.py --fatal`。

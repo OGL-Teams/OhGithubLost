@@ -32,4 +32,4 @@
 ## 交付纪律
 - 每席完成即自检：`/opt/dart/bin/dart format --language-version=3.6 --set-exit-if-changed --output=none lib test`（0 changed）+ `python3 tool/layer_audit.py --fatal`（0 违规）+ `python3 tool/gate_of_gates.py --fatal` + `python3 tool/i18n_scan.py --check`
 - 有行为改动时同步更新受影响的测试断言（v15 经验：断言与新行为不符会让 CI 红）
-- 报告写入 `docs/FIX_ROUND_3_REPORT.md` 的对应小节（**先读全文再 append，禁止 file_write 覆盖**）
+- 报告写入 `docs/plans/FIX_ROUND_3_REPORT.md` 的对应小节（**先读全文再 append，禁止 file_write 覆盖**）

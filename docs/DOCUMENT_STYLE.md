@@ -57,8 +57,6 @@ Do not append a full translation as a separate block.
 
 ## 三、目录职责 / Directory Responsibilities
 
-## 三、目录职责 / Directory Responsibilities
-
 **层级口径 / Layer terminology**：代码依赖门禁按四层 L0–L3
 （kernel / base / domain / surface）计层，`lib/platform` 为独立平台门面层，
 只依赖 kernel。`ARCHITECTURE.md` 的「五层」描述包含该门面层，两者并不矛盾；
@@ -77,7 +75,11 @@ conventions from different generations.
 | `release_notes/v*.md` | 用户、Release 页 / Users, Release page | 中英逐条对照 / Bilingual | 固定小节 / Fixed sections |
 | `CHANGELOG.md` | 贡献者 / Contributors | 中英对照要点 / Bilingual entries | 版本倒序 / Reverse-chronological |
 | `changed/_content/v*.md` 与 `_posts/` | 网站读者 / Site readers | 中文书面语 / Formal Chinese | 面向使用者，见 `_STYLE.md` / User-facing, see `_STYLE.md` |
-| `docs/*.md` | 贡献者、审阅者 / Contributors, reviewers | 中文为主；术语双语 / Chinese with bilingual terms | 分长期规范与一次性报告 / Normative vs. historical |
+| `docs/` 顶层 / Top level | 贡献者、审阅者 / Contributors, reviewers | 中文为主；术语双语 / Chinese with bilingual terms | 长期规范与总索引 / Normative contracts and master indexes |
+| `docs/archive/` | 追溯者 / Historians | 中文 / Chinese | 历史一次性审计与修复笔记（不改写） / Dated one-shot audits, not rewritten |
+| `docs/audits/` | 审阅者 / Reviewers | 中文为主 / Chinese | 近期系统性审计：任务书、报告、席位子目录 / Recent systematic audits |
+| `docs/plans/` | 贡献者 / Contributors | 中文为主 / Chinese | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans |
+| `docs/guides/` | 使用者、运维者 / Users, operators | 中文为主 / Chinese | 使用与运维指南 / User-facing and operations guides |
 | `README.md` / `AGENTS.md` | 所有读者 / All readers | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
 
 发布说明固定小节（无内容则整节删除）/ Fixed release-note sections
@@ -100,7 +102,7 @@ generation mixing **within one directory**; this document closes that boundary.
   Retain convention and automation notes only; remove the stale version table.
 - `changed/_content/_STYLE.md`：与本文对齐，不另立冲突条款。
   Align with this document; introduce no conflicting rules.
-- `docs/REPO_HYGIENE.md` 等历史整理报告：保留原表，以「现状勘误」标注当前口径。
+- `docs/guides/REPO_HYGIENE.md` 等历史整理报告：保留原表，以「现状勘误」标注当前口径。
   Historical hygiene reports keep their tables and mark current figures via an erratum.
 
 ## 五、维护纪律 / Maintenance Discipline

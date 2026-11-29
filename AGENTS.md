@@ -4,7 +4,7 @@
 > Android / Windows / Linux / Web。版本号以 `pubspec.yaml` 与
 > `tool/version_sync.py` 为准，文件 / 行数 / 测试数量等计量数字一律以
 > `find`/`wc` 实测为准；本文不维护任何计数或版本快照
-> （避免「文档数字静默腐烂」，见 docs/audit_spec_c.md C-01）。
+> （避免「文档数字静默腐烂」，见 docs/archive/audit_spec_c.md C-01）。
 > 工程底线：**数据可靠性 + 失败如实可见** —— 不静默降级、不预置加速通道、不掩盖版本冲突。
 
 ## 1. 五层架构与依赖门禁
@@ -105,4 +105,4 @@ BootLoader 五阶段：清单自检 → Ed25519 验签（公钥内嵌，私钥�
 
 ## 9. 文档索引
 
-文档索引以 [`docs/README.md`](docs/README.md) 为唯一权威入口（按 Diátaxis 四类组织，标注类型与状态）；`docs/ARCHITECTURE.md`（架构说明 / explanation）、`docs/QUALITY_STANDARD.md`（质量原则 / reference）、`docs/CONSISTENCY.md`（缓存一致性权威描述 / reference）、`docs/PERF.md`（性能 / explanation）、`docs/I18N.md`（i18n 手册 / how-to）、`docs/NETWORK.md`（网络出口 / reference）、`docs/USAGE.md`（使用说明 / tutorial+how-to）为主要入口文档。
+文档索引以 [`docs/README.md`](docs/README.md) 为唯一权威入口（按 Diátaxis 四类组织，标注类型与状态）；`docs/ARCHITECTURE.md`（架构说明 / explanation）、`docs/QUALITY_STANDARD.md`（质量原则 / reference）、`docs/CONSISTENCY.md`（缓存一致性权威描述 / reference）、`docs/guides/PERF.md`（性能 / explanation）、`docs/guides/I18N.md`（i18n 手册 / how-to）、`docs/guides/NETWORK.md`（网络出口 / reference）、`docs/guides/USAGE.md`（使用说明 / tutorial+how-to）为主要入口文档。
