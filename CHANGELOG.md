@@ -1,5 +1,12 @@
 # 更新日志 / Changelog
 
+## 16.0.0（2026-11-29）
+
+### 重写 / Rewrite
+
+- UI 层完全重写：41 个 CustomPainter 自绘控件（MD1 经典 2014 规范），令牌层回 MD1 色板/圆角/投影；主要页面全部迁移（943 处自绘引用），可见 Material 控件清零。
+  Complete UI rewrite: 41 CustomPainter-drawn controls (MD1 classic 2014), tokens back to MD1 palette/corners/shadows; all major pages migrated (943 references), visible Material widgets fully removed.
+
 ## 15.0.0（2026-11-22）
 
 ### 变更 / Changed
