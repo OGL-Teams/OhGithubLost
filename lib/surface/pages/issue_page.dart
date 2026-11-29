@@ -60,47 +60,35 @@ class _Md1Row extends StatelessWidget {
   const _Md1Row({
     required this.title,
     this.leading,
-    this.subtitle,
-    this.trailing,
     this.onTap,
-    this.onLongPress,
-    this.enabled = true,
   });
 
   /// 主文。
   final String title;
 
   /// 副文（可空）。
-  final String? subtitle;
 
   /// 前置图标（可空）。
   final Widget? leading;
 
   /// 行尾控件（可空）。
-  final Widget? trailing;
 
   /// 整行点击（可空）。
   final VoidCallback? onTap;
 
   /// 整行长按（可空）。
-  final GestureLongPressCallback? onLongPress;
 
   /// 是否可交互。
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final OgMd1Colors palette = OgMd1Colors.of(context);
-    final Color textColor =
-        enabled ? palette.textPrimary : palette.textSecondary;
+    final Color textColor = palette.textPrimary;
     final Widget content = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: enabled ? onTap : null,
-      onLongPress: enabled ? onLongPress : null,
+      onTap: onTap,
       child: SizedBox(
-        height: subtitle == null
-            ? OgMd1Size.listRowSingle
-            : OgMd1Size.listRowDouble,
+        height: OgMd1Size.listRowSingle,
         child: CustomPaint(
           painter: _Md1RowPainter(color: palette.card),
           child: Padding(
@@ -130,16 +118,6 @@ class _Md1Row extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: TextStyle(
-                            fontSize: OgMd1Type.body,
-                            color: palette.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                     ],
                   ),
                 ),
@@ -149,25 +127,7 @@ class _Md1Row extends StatelessWidget {
         ),
       ),
     );
-    if (trailing == null) {
-      return content;
-    }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(child: content),
-          Container(
-            color: palette.card,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.symmetric(
-              horizontal: OgMd1Size.buttonPadding,
-            ),
-            child: trailing,
-          ),
-        ],
-      ),
-    );
+    return content;
   }
 }
 
