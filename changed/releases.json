@@ -8878,5 +8878,129 @@
         "size": 9254528
       }
     ]
+  },
+  "v16.0.0": {
+    "tag": "v16.0.0",
+    "name": "v16.0.0",
+    "html_url": "https://github.com/OGL-Teams/OhGithubLost/releases/tag/v16.0.0",
+    "published_at": "2026-11-29T09:15:28Z",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "OGL-v16.0.0-Android.AAB.7z",
+        "size": 61589211,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.AAB.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.AAB.zip",
+        "size": 63519574,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.AAB.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.arm64-v8a.7z",
+        "size": 9157461,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.arm64-v8a.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.arm64-v8a.zip",
+        "size": 11787194,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.arm64-v8a.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.armeabi-v7a.7z",
+        "size": 9137189,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.armeabi-v7a.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.armeabi-v7a.zip",
+        "size": 11463519,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.armeabi-v7a.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.universal-APK.7z",
+        "size": 20839255,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.universal-APK.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.universal-APK.zip",
+        "size": 30238707,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.universal-APK.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.x86_64.7z",
+        "size": 9667157,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.x86_64.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Android.x86_64.zip",
+        "size": 11946530,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Android.x86_64.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-boot-manifest.7z",
+        "size": 598,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-boot-manifest.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-boot-manifest.zip",
+        "size": 962,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-boot-manifest.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Linux.arm64.7z",
+        "size": 8500202,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Linux.arm64.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Linux.arm64.zip",
+        "size": 13586404,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Linux.arm64.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Linux.x64.7z",
+        "size": 9283469,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Linux.x64.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Linux.x64.zip",
+        "size": 14022103,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Linux.x64.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Windows.arm64.7z",
+        "size": 8884256,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Windows.arm64.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Windows.arm64.zip",
+        "size": 14348195,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Windows.arm64.zip"
+      },
+      {
+        "name": "OGL-v16.0.0-Windows.x64.7z",
+        "size": 10092867,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Windows.x64.7z"
+      },
+      {
+        "name": "OGL-v16.0.0-Windows.x64.zip",
+        "size": 15277006,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/OGL-v16.0.0-Windows.x64.zip"
+      },
+      {
+        "name": "ohgithublost-16.0.0-1.x86_64.rpm",
+        "size": 10151009,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/ohgithublost-16.0.0-1.x86_64.rpm"
+      },
+      {
+        "name": "ohgithublost_16.0.0_amd64.deb",
+        "size": 10092844,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/ohgithublost_16.0.0_amd64.deb"
+      },
+      {
+        "name": "ohgithublost_16.0.0_arm64.deb",
+        "size": 9258644,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v16.0.0/ohgithublost_16.0.0_arm64.deb"
+      }
+    ]
   }
 }
