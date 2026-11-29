@@ -70,3 +70,37 @@
   `TextButton` / `FilledButton` / `TextField`），滑杆行仍走共享 `OgLSettingsSliderRow`（Material
   `Slider`）——两者都不在本批控件映射表内；`Scaffold` 作为路由/提示载体保留（`ScaffoldMessenger`
   依赖它）。
+
+
+## 批 7B-1（页面迁移 · 首页 dashboard → MD1 自绘控件）✅
+- 范围：**只改 `lib/surface/pages/dashboard_page.dart`**（另追加本进度文档）；`repo_page.dart`、
+  控件层 / 令牌层 / 共享零件 / i18n 分片一律未动。原文件 709 行 → 736 行。
+- **AppBar**：`Scaffold.appBar: OgLAppBar(scrollController: …)` 移除；改为 `body: Column[
+  SafeArea(bottom:false) → Row[Expanded(OgMd1AppBar(title:_t('home'))), 3 个 OgMd1IconButton],
+  Expanded(原 body)]`。MD1 顶栏 56dp 纯色 primary + 4dp 投影；MD2「滚动渐变融合」行为随
+  `OgLAppBar` 一并退出（业务逻辑/滚动控制器仍照常驱动分页与 ScrollAwareAction）。
+- **顶部动作**：`IconButton` × 3 → `OgMd1IconButton`（搜索 / 通知 / 下载；`tooltip` 改走
+  `label`，i18n 键不变）；通知 / 下载两处 Material `Badge(label: Text('$n'))` → `OgMd1Badge(
+  count: n)`（`count=0` 自动不显示，与原来 `alerts > 0 / running > 0` 条件同语义）。
+- **FAB**：`FloatingActionButton.extended` → `OgMd1Button(style: raised)`，保留
+  `ScrollAwareAction` 包裹；游客登录 / 建仓分流文案与回调逐字不变（原 `icon` 是 MD2 装饰，
+  MD1 raised 按钮不提供 icon 插槽，故只保留文字语义）。
+- **空态按钮**：`FilledButton` → `OgMd1Button(style: raised)`；`FilledButton.tonal` →
+  `OgMd1Button(style: flat)`；文案 `_t('newRepo') / OgLI18n('login','signIn') / _t('goSearch')`
+  与 `_createRepoOrLogin / _goDiscover` 回调不变。
+- **Divider**：列表 `separatorBuilder` 的 `Divider(height:1)` → `OgMd1Divider()`（默认 1px）。
+- **ListTile**：仓库列表行 → 本地 `_Md1RepoRow`（走 `OgMd1ListRow`：56/72dp、40dp leading、
+  16sp 主文 + 14sp 副文；`divider:false` 由 `ListView.separated` 的 `OgMd1Divider` 统一画）。
+  原 `OgLSharedTitle` 共享元素锚点保留（包在列表行外面，`tag` 逐字不变），避免仓库页 Hero
+  飞行回退；`Container(color: palette.card)` 只给 Overlay 飞行期提供不透明底。
+- **遗留（按指令不替换）**：`SegmentedButton<int>`（我的 / 星标）保留——`OgMd1SegmentedButton`
+  虽在规范清单里，但 `md1_painters.dart` 中尚无实现，替换会造成功能回退；`Scaffold` /
+  `ScrollAwareAction` / `OgLRefreshIndicator` 等壳与行为组件保留（非本批映射目标）。
+  `OgMd1Toolbar` 已核对签名（title + List<OgMd1ToolbarAction>，动作仅 `IconData`，无法承载
+  `OgMd1Badge` 动态计数），故选 `OgMd1AppBar + Row` 方案。
+- 业务逻辑 / i18n 键 / 导航零改动：未新增或删除任何分片键（30 语言 × 28 页面一致），
+  未改分页、预加载、路由与错误状态处理。
+- 门禁：`python3 tool/i18n_scan.py --check` → 0 失败；`python3 tool/gate_of_gates.py --fatal`
+  → 12 支全绿（含空扫 / dict 值两条反向验证）；`/opt/dart/bin/dart format
+  --language-version=3.6 --set-exit-if-changed --output=none lib/surface/pages/dashboard_page.dart`
+  → **0 changed**。未 commit / 未 push。

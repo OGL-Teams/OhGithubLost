@@ -1,7 +1,7 @@
 /// L3 展示级 · 首页（我的仓库 / 星标仓库，分页）。
 ///
 /// - 分段切换：`SegmentedButton`（我的 / 星标）；
-/// - 列表：Material `ListTile` + 下拉刷新 + 「加载更多」；
+/// - 列表：MD1 自绘列表行 `OgMd1ListRow` + 下拉刷新 + 自动加载下一页；
 /// - 四态（载 / 空 / 错 / 有数据）统一收敛；错误可见且可重试。
 library;
 
@@ -13,9 +13,18 @@ import '../app/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
 import '../app/refresh_indicator.dart';
 import '../i18n/og_l_i18n.dart';
+import '../md1/md1_painters.dart'
+    show
+        OgMd1AppBar,
+        OgMd1Badge,
+        OgMd1Button,
+        OgMd1ButtonStyle,
+        OgMd1Divider,
+        OgMd1IconButton,
+        OgMd1ListRow;
+import '../md1/md1_tokens.dart' show OgMd1Colors;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/og_l_space.dart';
@@ -80,6 +89,40 @@ String _repoRouteGroup(String fullName) => 'route:repo:$fullName';
 
 /// 通知中心的路由作用域（本页是它的 push 方；`notifications_page` 用同一条）。
 const String _kNotificationsRouteGroup = 'route:notifications';
+
+// Hero 的子节点会被搬进 Overlay：自绘行需要一块 card 底色，飞行途中才不透明。
+class _Md1RepoRow extends StatelessWidget {
+  const _Md1RepoRow(
+      {required this.repo,
+      required this.title,
+      required this.subtitle,
+      required this.onTap});
+
+  final GhRepo repo;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final OgMd1Colors palette = OgMd1Colors.of(context);
+    return OgLSharedTitle(
+      tag: 'ogl-repo:${repo.fullName}',
+      child: Container(
+        color: palette.card,
+        child: OgMd1ListRow(
+          title: title,
+          subtitle: subtitle,
+          leading: Icon(
+            repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
+          ),
+          onTap: onTap,
+          divider: false,
+        ),
+      ),
+    );
+  }
+}
 
 /// 首页。
 class DashboardPage extends StatefulWidget {
@@ -403,66 +446,66 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: OgLAppBar(
-        title: Text(_t('home')),
-        scrollController: _scroll,
-        actions: <Widget>[
-          // ★ 搜索入口（全局可发现性）： AppBar 图标一步直达仓库搜索结果页。
-          //   功能早已存在（`SearchResultsPage`），此前只有发现页里的一条路，
-          //   用户反馈"没有看到"——首页 AppBar 是最先被看到的位置。
-          IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: _t('searchTooltip'),
-            onPressed: _openRepoSearch,
-          ),
-          ValueListenableBuilder<int>(
-            valueListenable: OgLAppLog.instance.alertCount,
-            builder: (BuildContext context, int alerts, Widget? _) =>
-                IconButton(
-              icon: alerts > 0
-                  ? Badge(
-                      label: Text('$alerts'),
-                      child: const Icon(Icons.notifications_outlined),
-                    )
-                  : const Icon(Icons.notifications_outlined),
-              tooltip: _t('notifications'),
-              onPressed: _openNotifications,
-            ),
-          ),
-          ListenableBuilder(
-            listenable: widget.surface.domain.downloads,
-            builder: (BuildContext context, Widget? _) {
-              final int running = widget.surface.domain.downloads.runningCount;
-              return IconButton(
-                icon: running > 0
-                    ? Badge(
-                        label: Text('$running'),
-                        child: const Icon(Icons.download_outlined),
-                      )
-                    : const Icon(Icons.download_outlined),
-                tooltip: _t('downloads'),
-                onPressed: _openDownloads,
-              );
-            },
-          ),
-        ],
-      ),
-      // 首页「新建仓库」：下滑收边（只露 1/4，点击弹出）、上滑弹回、近底部收起。
+      // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
+      // PreferredSizeWidget，改为 body 内 Column[SafeArea → 顶栏, Expanded(原 body)]。
+      // 顶栏高度固定，不再消费滚动控制器（滚动融合是 MD2 行为）。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
-        child: FloatingActionButton.extended(
-          // 同空态 CTA：游客改去登录，不做假的新建入口。
+        // 同空态 CTA：游客改去登录，不做假的新建入口。
+        child: OgMd1Button(
+          label: _guestNoAccount
+              ? OgLI18n.instance.t('login', 'signIn')
+              : _t('newRepo'),
+          style: OgMd1ButtonStyle.raised,
           onPressed: _createRepoOrLogin,
-          icon: Icon(_guestNoAccount ? Icons.login : Icons.add),
-          label: Text(
-            _guestNoAccount
-                ? OgLI18n.instance.t('login', 'signIn')
-                : _t('newRepo'),
-          ),
         ),
       ),
       body: Column(
         children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Expanded(
+                  child: OgMd1AppBar(title: _t('home')),
+                ),
+                // ★ 搜索入口（全局可发现性）：顶栏图标一步直达仓库搜索结果页。
+                OgMd1IconButton(
+                  icon: Icons.search,
+                  label: _t('searchTooltip'),
+                  onPressed: _openRepoSearch,
+                ),
+                ValueListenableBuilder<int>(
+                  valueListenable: OgLAppLog.instance.alertCount,
+                  builder: (BuildContext context, int alerts, Widget? _) =>
+                      OgMd1Badge(
+                    count: alerts,
+                    child: OgMd1IconButton(
+                      icon: Icons.notifications_outlined,
+                      label: _t('notifications'),
+                      onPressed: _openNotifications,
+                    ),
+                  ),
+                ),
+                ListenableBuilder(
+                  listenable: widget.surface.domain.downloads,
+                  builder: (BuildContext context, Widget? _) {
+                    final int running =
+                        widget.surface.domain.downloads.runningCount;
+                    return OgMd1Badge(
+                      count: running,
+                      child: OgMd1IconButton(
+                        icon: Icons.download_outlined,
+                        label: _t('downloads'),
+                        onPressed: _openDownloads,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               OgLSpace.lg,
@@ -517,19 +560,19 @@ class _DashboardPageState extends State<DashboardPage> {
                               ? _t('emptyMine')
                               : _t('emptyStarred'),
                           action: _segment == 0
-                              ? FilledButton(
+                              ? OgMd1Button(
                                   // 游客（未登录）不弹创建页：改引导登录
                                   //（建仓需要账号，假 CTA 才是真正的死路）。
+                                  label: _guestNoAccount
+                                      ? OgLI18n.instance.t('login', 'signIn')
+                                      : _t('newRepo'),
+                                  style: OgMd1ButtonStyle.raised,
                                   onPressed: _createRepoOrLogin,
-                                  child: Text(
-                                    _guestNoAccount
-                                        ? OgLI18n.instance.t('login', 'signIn')
-                                        : _t('newRepo'),
-                                  ),
                                 )
-                              : FilledButton.tonal(
+                              : OgMd1Button(
+                                  label: _t('goSearch'),
+                                  style: OgMd1ButtonStyle.flat,
                                   onPressed: _goDiscover,
-                                  child: Text(_t('goSearch')),
                                 ),
                         ),
                       ],
@@ -543,7 +586,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: p.items.length + (p.done ? 0 : 1),
                     separatorBuilder: (BuildContext context, int index) =>
-                        const Divider(height: 1),
+                        const OgMd1Divider(),
                     itemBuilder: (BuildContext context, int index) {
                       if (index == p.items.length) {
                         // ★ 自动加载：尾部骨架条（滚动到底由 _onScroll 触发
@@ -557,26 +600,10 @@ class _DashboardPageState extends State<DashboardPage> {
                       final GhRepo repo = p.items[index];
                       return OgLReveal(
                         delay: OgLAnim.staggerOf(context, index),
-                        child: ListTile(
-                          leading: Icon(
-                            repo.isPrivate
-                                ? Icons.lock_outline
-                                : Icons.folder_outlined,
-                          ),
-                          title: OgLSharedTitle(
-                            tag: 'ogl-repo:${repo.fullName}',
-                            child: Text(
-                              repo.fullName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          subtitle: Text(
-                            _repoSubtitle(repo),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
+                        child: _Md1RepoRow(
+                          repo: repo,
+                          title: repo.fullName,
+                          subtitle: _repoSubtitle(repo),
                           onTap: () => _openRepo(repo),
                         ),
                       );
