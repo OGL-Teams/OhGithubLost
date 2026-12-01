@@ -38,6 +38,7 @@ class OgLAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.automaticallyImplyLeading = true,
     this.titleStyle,
     this.scrollController,
+    this.backgroundColor,
     super.key,
   });
 
@@ -65,6 +66,13 @@ class OgLAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// 可选标题样式（代码编辑器用 titleMedium 容纳长路径）；
   /// 不传时继承 `appBarTheme.titleTextStyle`（titleLarge）。
   final TextStyle? titleStyle;
+
+  /// 顶栏底色覆盖（可选）。
+  ///
+  /// 传 [Colors.transparent] 时顶栏不画底色 —— 用于「顶栏被
+  /// [OgLGlassContainer] 玻璃层包裹」的场景：玻璃负责材质，AppBar 只出内容，
+  /// 否则两层底色叠加会把玻璃的不透明底吃掉（看不见磨砂）。
+  final Color? backgroundColor;
 
   /// 页面滚动控制器（可选，显式直连路径）。
   ///
