@@ -3,7 +3,7 @@
 /// ## 它做四件事
 /// 1. `MaterialApp` 组装（主题 / 标题 / 根 Navigator）；
 /// 2. 全局错误呈现层 [OgLNoticeHost]（未捕获异常 → 弹窗；告警 → 横幅）；
-/// 3. 文字缩放夹紧（0.85–2.0，防超大字号把布局挤碎）与键盘 inset 守卫；
+/// 3. 文字缩放夹紧（0.85–3.2，覆盖 HIG Dynamic Type 全档）与键盘 inset 守卫；
 /// 4. 把启动报告交给主壳（关于页展示"到底加载了什么"）。
 ///
 /// ## 保守实现
@@ -110,7 +110,7 @@ class OgLApp extends StatelessWidget {
                   // 既尊重系统无障碍设置，又允许用户再微调。
                   final double systemScale = query.textScaler.scale(1.0);
                   final double scale = (systemScale * current.fontScale)
-                      .clamp(0.85, 2.0)
+                      .clamp(0.85, 3.2)
                       .toDouble();
                   return OgLMotionScope(
                     level: current.motionLevel,
