@@ -12,7 +12,6 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../util/og_l_font.dart';
@@ -20,9 +19,10 @@ import '../util/og_l_space.dart';
 
 /// 取 `new_gist_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'new_gist_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+  'new_gist_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 新建 Gist 页。
 class NewGistPage extends StatefulWidget {
@@ -38,8 +38,9 @@ class NewGistPage extends StatefulWidget {
 
 class _NewGistPageState extends State<NewGistPage> {
   final TextEditingController _description = TextEditingController();
-  final TextEditingController _filename =
-      TextEditingController(text: 'snippet.txt');
+  final TextEditingController _filename = TextEditingController(
+    text: 'snippet.txt',
+  );
   final TextEditingController _content = TextEditingController();
   bool _public = false;
   bool _busy = false;
@@ -116,9 +117,7 @@ class _NewGistPageState extends State<NewGistPage> {
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(
-          _t('createFailed', {'error': error}),
-        );
+        OgLNotifier.of(context).warning(_t('createFailed', {'error': error}));
       }
     } finally {
       if (mounted) {
@@ -146,62 +145,61 @@ class _NewGistPageState extends State<NewGistPage> {
         appBar: OgLAppBar(
           title: Text(_t('title')),
           actions: <Widget>[
-            OgMd1Button(
-              label: _busy ? _t('creating') : _t('create'),
+            TextButton(
               onPressed: _busy ? null : _submit,
-              style: OgMd1ButtonStyle.flat,
+              child: Text(_busy ? _t('creating') : _t('create')),
             ),
           ],
         ),
         body: OgLReveal(
-            delay: Duration.zero,
-            child: ListView(
-              padding: const EdgeInsets.all(OgLSpace.lg),
-              children: <Widget>[
-                TextField(
-                  controller: _description,
-                  decoration: InputDecoration(
-                    labelText: _t('description'),
-                    border: OutlineInputBorder(),
-                  ),
+          delay: Duration.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(OgLSpace.lg),
+            children: <Widget>[
+              TextField(
+                controller: _description,
+                decoration: InputDecoration(
+                  labelText: _t('description'),
+                  border: OutlineInputBorder(),
                 ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: _filename,
-                  decoration: InputDecoration(
-                    labelText: _t('fileName'),
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.insert_drive_file_outlined),
-                  ),
+              ),
+              const SizedBox(height: OgLSpace.md),
+              TextField(
+                controller: _filename,
+                decoration: InputDecoration(
+                  labelText: _t('fileName'),
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.insert_drive_file_outlined),
                 ),
-                const SizedBox(height: OgLSpace.md),
-                Text(_t('content'), style: theme.textTheme.labelLarge),
-                const SizedBox(height: OgLSpace.sm),
-                TextField(
-                  controller: _content,
-                  minLines: 8,
-                  maxLines: 20,
-                  style: const TextStyle(
-                      fontFamily: kOglMonoFamily, fontSize: OgLFont.monoMd),
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: _t('contentHint'),
-                  ),
+              ),
+              const SizedBox(height: OgLSpace.md),
+              Text(_t('content'), style: theme.textTheme.labelLarge),
+              const SizedBox(height: OgLSpace.sm),
+              TextField(
+                controller: _content,
+                minLines: 8,
+                maxLines: 20,
+                style: const TextStyle(
+                  fontFamily: kOglMonoFamily,
+                  fontSize: OgLFont.monoMd,
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_t('isPublic')),
-                  subtitle: Text(_t('isPublicDesc')),
-                  value: _public,
-                  onChanged: (bool on) => setState(() => _public = on),
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: _t('contentHint'),
                 ),
-                const SizedBox(height: OgLSpace.sm),
-                Text(
-                  _t('fileNameHint'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            )),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(_t('isPublic')),
+                subtitle: Text(_t('isPublicDesc')),
+                value: _public,
+                onChanged: (bool on) => setState(() => _public = on),
+              ),
+              const SizedBox(height: OgLSpace.sm),
+              Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ),
       ),
     );
   }
