@@ -17,8 +17,6 @@ import '../app/refresh_indicator.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show OgMd1Button, OgMd1ButtonStyle, OgMd1Progress, OgMd1ProgressKind;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -33,11 +31,10 @@ import 'download_manager_page.dart';
 
 /// 取 `action_run_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-      'action_run_page',
-      key,
-      args:
-          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-    );
+  'action_run_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 一次运行 + 它的作业列表。
 class _RunDetail {
@@ -313,8 +310,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
         return;
       }
       // 文件名净化：`<owner>-<repo>-run<id>.log`（全名中的 `/` 等一律替换）。
-      final String safeRepo =
-          widget.fullName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '-');
+      final String safeRepo = widget.fullName.replaceAll(
+        RegExp(r'[^A-Za-z0-9._-]'),
+        '-',
+      );
       final String path = await widget.surface.domain.actionLogs.saveToDisk(
         root: root,
         fileName: '$safeRepo-run${widget.runId}.log',
@@ -366,8 +365,9 @@ class _ActionRunPageState extends State<ActionRunPage> {
           icon: const Icon(Icons.download_outlined),
           // 已过期的产物点了也只是失败，直接禁用比让它报错更诚实。
           tooltip: _t('downloadArtifact'),
-          onPressed:
-              expired ? null : () => unawaited(_downloadArtifact(artifact)),
+          onPressed: expired
+              ? null
+              : () => unawaited(_downloadArtifact(artifact)),
         ),
       ),
     );
@@ -452,10 +452,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
 
   /// 是否存在失败的 job（`failure` / `timed_out`）。
   static bool _hasFailedJobs(_RunDetail detail) => detail.jobs.any(
-        (Map<String, dynamic> job) =>
-            ghStr(job, 'conclusion') == 'failure' ||
-            ghStr(job, 'conclusion') == 'timed_out',
-      );
+    (Map<String, dynamic> job) =>
+        ghStr(job, 'conclusion') == 'failure' ||
+        ghStr(job, 'conclusion') == 'timed_out',
+  );
 
   /// 作业排序：失败的排最前（失败的现场最需要被看见），其余保持接口顺序。
   List<Map<String, dynamic>> _orderedJobs(List<Map<String, dynamic>> jobs) {
@@ -540,10 +540,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: OgMd1Progress(
-                      kind: OgMd1ProgressKind.circular,
-                      size: 16,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.download_outlined),
             tooltip: _t('downloadLog'),
@@ -569,10 +566,9 @@ class _ActionRunPageState extends State<ActionRunPage> {
       body: AsyncView<_RunDetail>(
         controller: _detailC(),
         emptyText: _t('noRunDetail'),
-        emptyAction: OgMd1Button(
+        emptyAction: TextButton(
           onPressed: () => unawaited(_detailC().load()),
-          label: OgLI18n.instance.t('common', 'emptyActionRefresh'),
-          style: OgMd1ButtonStyle.flat,
+          child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
         ),
         builder: (BuildContext context, _RunDetail detail) {
           final Map<String, dynamic> run = detail.run;
@@ -628,29 +624,26 @@ class _ActionRunPageState extends State<ActionRunPage> {
                           runSpacing: 8,
                           children: <Widget>[
                             if (!running) ...<Widget>[
-                              OgMd1Button(
+                              TextButton(
                                 onPressed: _busy ? null : _rerun,
-                                label: _t('rerun'),
-                                style: OgMd1ButtonStyle.flat,
+                                child: Text(_t('rerun')),
                               ),
                               // 只重跑失败的 job：有失败 job 才显示（有权限判定
                               // 见下——无 `actions: write` 时 GitHub 会 403，
                               // 与整跑重跑同一暴露面，不本地猜权限）。
                               if (_hasFailedJobs(detail))
-                                OgMd1Button(
+                                TextButton(
                                   onPressed: _busy ? null : _rerunFailed,
-                                  label: _t('rerunFailedJobs'),
-                                  style: OgMd1ButtonStyle.flat,
+                                  child: Text(_t('rerunFailedJobs')),
                                 ),
                             ],
                             if (running)
-                              OgMd1Button(
+                              TextButton(
                                 onPressed: _busy ? null : _cancel,
-                                label: _t('cancelRun'),
-                                style: OgMd1ButtonStyle.flat,
+                                child: Text(_t('cancelRun')),
                               ),
                             if (htmlUrl.isNotEmpty)
-                              OgMd1Button(
+                              TextButton(
                                 onPressed: () {
                                   unawaited(
                                     openLinkOrCopy(
@@ -660,8 +653,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                     ),
                                   );
                                 },
-                                label: _t('openInBrowser'),
-                                style: OgMd1ButtonStyle.flat,
+                                child: Text(_t('openInBrowser')),
                               ),
                           ],
                         ),
@@ -699,8 +691,9 @@ class _ActionRunPageState extends State<ActionRunPage> {
                   padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
                   sliver: Builder(
                     builder: (BuildContext context) {
-                      final List<Map<String, dynamic>> ordered =
-                          _orderedJobs(detail.jobs);
+                      final List<Map<String, dynamic>> ordered = _orderedJobs(
+                        detail.jobs,
+                      );
                       return SliverList.builder(
                         itemCount: ordered.length,
                         itemBuilder: (BuildContext context, int index) {
