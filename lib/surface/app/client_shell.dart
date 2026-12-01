@@ -30,6 +30,7 @@ import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/og_l_window_widths.dart';
 import '../widgets/anim/anim_preload.dart';
+import '../widgets/og_l_glass.dart';
 import 'animations.dart';
 import 'back_guard.dart';
 import 'error_surface.dart';
@@ -333,38 +334,45 @@ class _OgLClientShellState extends State<OgLClientShell> {
       return Scaffold(
         key: _scaffoldKey,
         body: body,
-        // ★ MD2（M-2）：BottomNavigationBar（固定 4 项、shift 动画是
-        //   底栏的标志性形态；无染色（tonal）指示器）。
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: index,
-          onTap: (int value) => _select(OgLShellTab.values[value]),
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: Theme.of(context).colorScheme.primary,
-          unselectedItemColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          selectedFontSize: 14,
-          unselectedFontSize: 12,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.folder_outlined),
-              activeIcon: const Icon(Icons.folder),
-              label: OgLI18n.instance.t('shell', 'home'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.search),
-              label: OgLI18n.instance.t('shell', 'discover'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.person_outline),
-              activeIcon: const Icon(Icons.person),
-              label: OgLI18n.instance.t('shell', 'profile'),
-            ),
-            // U1：设置升为一级入口（最不抢眼，符合"功能而非主操作"）。
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.settings_outlined),
-              activeIcon: const Icon(Icons.settings),
-              label: OgLI18n.instance.t('shell', 'settings'),
-            ),
-          ],
+        // 内容延伸到玻璃底栏下方（HIG GAP-03：peek through）。
+        extendBody: true,
+        // ★ MD3（GAP-03）：磨砂玻璃底栏（BackdropFilter blur20 + 半透明 +
+        //   1px 高光描边）。OgLGlassContainer 是全库唯一 BackdropFilter 实现；
+        //   内容从栏下滚过被 blur 透出。
+        bottomNavigationBar: OgLGlassContainer(
+          child: BottomNavigationBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            currentIndex: index,
+            onTap: (int value) => _select(OgLShellTab.values[value]),
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: Theme.of(context).colorScheme.primary,
+            unselectedItemColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            selectedFontSize: 14,
+            unselectedFontSize: 12,
+            items: <BottomNavigationBarItem>[
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.folder_outlined),
+                activeIcon: const Icon(Icons.folder),
+                label: OgLI18n.instance.t('shell', 'home'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.search),
+                label: OgLI18n.instance.t('shell', 'discover'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.person_outline),
+                activeIcon: const Icon(Icons.person),
+                label: OgLI18n.instance.t('shell', 'profile'),
+              ),
+              // U1：设置升为一级入口（最不抢眼，符合"功能而非主操作"）。
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.settings_outlined),
+                activeIcon: const Icon(Icons.settings),
+                label: OgLI18n.instance.t('shell', 'settings'),
+              ),
+            ],
+          ),
         ),
       );
     }

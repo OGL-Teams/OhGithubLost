@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/animations.dart';
 import '../../app/overlays.dart';
+import '../../theme.dart';
 import '../../util/og_l_radius.dart';
 import '../../util/og_l_space.dart';
 
@@ -352,7 +353,73 @@ class OgLSettingsSwitchRow extends StatelessWidget {
   }
 }
 
-/// 一条滑块设置行（标题 + 当前值 + 拖动条）。
+/// HIG inset grouped 分组容器（GAP-06）。
+///
+/// 结构：不透明分组卡（`surfaceContainer`，宪法禁止玻璃扩散到内容层）+
+/// iOS 连续圆角 [OgLRadius.cIos]（16）+ 1px 强描边；组间留白由页面以
+/// `SizedBox` 给出（HIG「additional space to separate groups」）。
+/// [danger] 为真时描边与内部语义改走 `colorScheme.error`（危险区）。
+class OgLSettingsInsetGroup extends StatelessWidget {
+  /// 创建。
+  const OgLSettingsInsetGroup({
+    required this.children,
+    this.danger = false,
+    super.key,
+  });
+
+  /// 组内条目（分隔线由组内统一插入，缩进到文字起点）。
+  final List<Widget> children;
+
+  /// 危险分组（描边换语义色）。
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color outline = danger
+        ? theme.colorScheme.error
+        : Theme.of(context)
+            .extension<OgLSemanticColors>()!
+            .outlineVariantStrong;
+    final List<Widget> stacked = <Widget>[];
+    for (int i = 0; i < children.length; i++) {
+      stacked.add(children[i]);
+      if (i != children.length - 1) {
+        stacked.add(_GroupDivider(outline: outline));
+      }
+    }
+    return Material(
+      color: theme.colorScheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: OgLRadius.cIos,
+        side: BorderSide(color: outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: stacked,
+      ),
+    );
+  }
+}
+
+/// 组内分隔线：缩进到文字起点（HIG inset separator —— 16pt 页边距 +
+/// leading 图标位），不再全宽。
+class _GroupDivider extends StatelessWidget {
+  const _GroupDivider({required this.outline});
+
+  final Color outline;
+
+  @override
+  Widget build(BuildContext context) => Divider(
+        height: 1,
+        thickness: 1,
+        color: outline,
+        indent: OgLSpace.lg,
+        endIndent: OgLSpace.lg,
+      );
+}
+
 ///
 /// ## 为什么要单独抽出来
 /// 拖动中的"草稿值"原本放在**整页** State 上：每动一帧整页 `setState` ——

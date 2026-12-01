@@ -1,7 +1,7 @@
 /// L3 展示级 · 首页（我的仓库 / 星标仓库，分页）。
 ///
 /// - 分段切换：`SegmentedButton`（我的 / 星标）；
-/// - 列表：MD1 自绘列表行 `OgMd1ListRow` + 下拉刷新 + 自动加载下一页；
+/// - 列表：MD3 `ListTile` + 下拉刷新 + 自动加载下一页；
 /// - 四态（载 / 空 / 错 / 有数据）统一收敛；错误可见且可重试。
 library;
 
@@ -15,20 +15,12 @@ import '../app/error_surface.dart';
 import '../app/notifier.dart';
 import '../app/refresh_indicator.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show
-        OgMd1AppBar,
-        OgMd1Badge,
-        OgMd1Button,
-        OgMd1ButtonStyle,
-        OgMd1Divider,
-        OgMd1IconButton,
-        OgMd1ListRow;
-import '../md1/md1_tokens.dart' show OgMd1Colors;
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/anim/anim_preload.dart';
+import '../widgets/og_l_glass.dart';
 import '../widgets/scroll_aware_action.dart';
 import 'download_manager_page.dart';
 import 'login_page.dart';
@@ -90,13 +82,17 @@ String _repoRouteGroup(String fullName) => 'route:repo:$fullName';
 /// 通知中心的路由作用域（本页是它的 push 方；`notifications_page` 用同一条）。
 const String _kNotificationsRouteGroup = 'route:notifications';
 
-// Hero 的子节点会被搬进 Overlay：自绘行需要一块 card 底色，飞行途中才不透明。
-class _Md1RepoRow extends StatelessWidget {
-  const _Md1RepoRow(
-      {required this.repo,
-      required this.title,
-      required this.subtitle,
-      required this.onTap});
+/// 首页仓库行（MD3 `ListTile` + Hero 共享标题）。
+///
+/// 内容层保持不透明：底色用 `colorScheme.surface`，与玻璃顶栏 / 底栏严格分层。
+/// 分隔线走 `Divider(indent:)`，缩进到文字起点（HIG inset 分隔）。
+class _RepoRow extends StatelessWidget {
+  const _RepoRow({
+    required this.repo,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   final GhRepo repo;
   final String title;
@@ -105,19 +101,30 @@ class _Md1RepoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final OgMd1Colors palette = OgMd1Colors.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
     return OgLSharedTitle(
       tag: 'ogl-repo:${repo.fullName}',
-      child: Container(
-        color: palette.card,
-        child: OgMd1ListRow(
-          title: title,
-          subtitle: subtitle,
+      child: Material(
+        color: scheme.surface,
+        child: ListTile(
           leading: Icon(
             repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
           ),
+          title: Text(
+            title,
+            style: text.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            subtitle,
+            style: text.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.chevron_right),
           onTap: onTap,
-          divider: false,
         ),
       ),
     );
@@ -445,68 +452,94 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
-      // PreferredSizeWidget，改为 body 内 Column[SafeArea → 顶栏, Expanded(原 body)]。
-      // 顶栏高度固定，不再消费滚动控制器（滚动融合是 MD2 行为）。
-      floatingActionButton: ScrollAwareAction(
-        controller: _scroll,
-        // 同空态 CTA：游客改去登录，不做假的新建入口。
-        child: OgMd1Button(
-          label: _guestNoAccount
-              ? OgLI18n.instance.t('login', 'signIn')
-              : _t('newRepo'),
-          style: OgMd1ButtonStyle.raised,
-          onPressed: _createRepoOrLogin,
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final List<Widget> actions = <Widget>[
+      // ★ 搜索入口（全局可发现性）：顶栏图标一步直达仓库搜索结果页。
+      IconButton(
+        icon: const Icon(Icons.search),
+        tooltip: _t('searchTooltip'),
+        onPressed: _openRepoSearch,
+      ),
+      ValueListenableBuilder<int>(
+        valueListenable: OgLAppLog.instance.alertCount,
+        builder: (BuildContext context, int alerts, Widget? _) => Badge(
+          label: Text('$alerts'),
+          isLabelVisible: alerts > 0,
+          child: IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: _t('notifications'),
+            onPressed: _openNotifications,
+          ),
         ),
       ),
-      body: Column(
-        children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Expanded(
-                  child: OgMd1AppBar(title: _t('home')),
-                ),
-                // ★ 搜索入口（全局可发现性）：顶栏图标一步直达仓库搜索结果页。
-                OgMd1IconButton(
-                  icon: Icons.search,
-                  label: _t('searchTooltip'),
-                  onPressed: _openRepoSearch,
-                ),
-                ValueListenableBuilder<int>(
-                  valueListenable: OgLAppLog.instance.alertCount,
-                  builder: (BuildContext context, int alerts, Widget? _) =>
-                      OgMd1Badge(
-                    count: alerts,
-                    child: OgMd1IconButton(
-                      icon: Icons.notifications_outlined,
-                      label: _t('notifications'),
-                      onPressed: _openNotifications,
-                    ),
+      ListenableBuilder(
+        listenable: widget.surface.domain.downloads,
+        builder: (BuildContext context, Widget? _) {
+          final int running = widget.surface.domain.downloads.runningCount;
+          return Badge(
+            label: Text('$running'),
+            isLabelVisible: running > 0,
+            child: IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: _t('downloads'),
+              onPressed: _openDownloads,
+            ),
+          );
+        },
+      ),
+    ];
+
+    // -- 玻璃顶栏：SliverAppBar.large 收缩（GAP-01）+ 恒定玻璃层（GAP-02） --
+    // 内容从顶栏下方滚过（extendBodyBehindAppBar），被 sigma20 blur 透出。
+    // FlexibleSpaceBar 的 title 在展开态用 34pt Regular、收缩到 17pt w600。
+    final double expandedHeight = kToolbarHeight + 104;
+    Widget content = CustomScrollView(
+      controller: _scroll,
+      slivers: <Widget>[
+        SliverAppBar.large(
+          pinned: true,
+          expandedHeight: expandedHeight,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          actions: actions,
+          // 玻璃材质铺满整个 AppBar 区域（不随 title 收缩改变尺寸）：
+          // OgLGlassContainer 是全库唯一 BackdropFilter 实现（perf/motion 白名单）。
+          flexibleSpace: OgLGlassContainer(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final double t = (constraints.maxHeight - kToolbarHeight) /
+                    (expandedHeight - kToolbarHeight);
+                final double clamped = t.clamp(0.0, 1.0).toDouble();
+                final TextStyle? collapsed = text.titleMedium?.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                );
+                final TextStyle? expanded = text.displaySmall?.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w400,
+                );
+                // t=1 展开：大标题；t=0 收缩：标准 AppBar 标题。
+                // 操作区由 SliverAppBar.actions 绘制，这里只画大标题。
+                return FlexibleSpaceBar(
+                  title: Text(
+                    _t('home'),
+                    style: TextStyle.lerp(collapsed, expanded, clamped),
                   ),
-                ),
-                ListenableBuilder(
-                  listenable: widget.surface.domain.downloads,
-                  builder: (BuildContext context, Widget? _) {
-                    final int running =
-                        widget.surface.domain.downloads.runningCount;
-                    return OgMd1Badge(
-                      count: running,
-                      child: OgMd1IconButton(
-                        icon: Icons.download_outlined,
-                        label: _t('downloads'),
-                        onPressed: _openDownloads,
-                      ),
-                    );
-                  },
-                ),
-              ],
+                  titlePadding: const EdgeInsetsDirectional.only(
+                    start: OgLSpace.lg,
+                    bottom: OgLSpace.md,
+                  ),
+                );
+              },
             ),
           ),
-          Padding(
+        ),
+        // -- 分段控件 --
+        SliverToBoxAdapter(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(
               OgLSpace.lg,
               OgLSpace.md,
@@ -527,94 +560,130 @@ class _DashboardPageState extends State<DashboardPage> {
               },
             ),
           ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _active,
-              builder: (BuildContext context, Widget? _) {
-                final _RepoPaged p = _active;
-                if (p.items.isEmpty && p.loading) {
-                  // 批 1 · A 席：加载骨架顶部对齐，首屏不再"筛选条后 310dp 空白"。
-                  return const OgLAsyncTopSkeleton(
-                    rows: 4,
-                    rowHeight: 72,
-                    leadingSize: 40,
-                  );
-                }
-                if (p.items.isEmpty && p.error != null) {
-                  return OgLAsyncErrorPane(
-                    message: p.error!,
-                    onRetry: p.refresh,
-                  );
-                }
-                if (p.items.isEmpty) {
-                  // 空态也要能下拉刷新（此前 RefreshIndicator 只包了"有数据"分支，
-                  // 刚好在"没数据需要手动重试"时失效）。
-                  return OgLRefreshIndicator(
-                    onRefresh: _refreshActive,
-                    child: ListView(
-                      children: <Widget>[
-                        OgLAsyncEmptyPane(
-                          topAligned: true,
-                          icon: Icons.folder_outlined,
-                          text: _segment == 0
-                              ? _t('emptyMine')
-                              : _t('emptyStarred'),
-                          action: _segment == 0
-                              ? OgMd1Button(
-                                  // 游客（未登录）不弹创建页：改引导登录
-                                  //（建仓需要账号，假 CTA 才是真正的死路）。
-                                  label: _guestNoAccount
-                                      ? OgLI18n.instance.t('login', 'signIn')
-                                      : _t('newRepo'),
-                                  style: OgMd1ButtonStyle.raised,
-                                  onPressed: _createRepoOrLogin,
-                                )
-                              : OgMd1Button(
-                                  label: _t('goSearch'),
-                                  style: OgMd1ButtonStyle.flat,
-                                  onPressed: _goDiscover,
-                                ),
-                        ),
-                      ],
+        ),
+        // -- 摘要带（Dashboard 阅读序锚点；内容层保持不透明）--
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              OgLSpace.sm,
+              OgLSpace.lg,
+              OgLSpace.lg,
+            ),
+            child: Card(
+              color: scheme.surfaceContainerLow,
+              shape: const RoundedRectangleBorder(
+                borderRadius: OgLRadius.cIos,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(OgLSpace.md),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.inbox_outlined,
+                        size: OgLIconSize.lg, color: scheme.primary),
+                    const SizedBox(width: OgLSpace.sm),
+                    Expanded(
+                      child: Text(_t('searchHint'),
+                          style: text.bodyMedium
+                              ?.copyWith(color: scheme.onSurface)),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // -- 四态列表 --
+        ListenableBuilder(
+          listenable: _active,
+          builder: (BuildContext context, Widget? _) {
+            final _RepoPaged p = _active;
+            if (p.items.isEmpty && p.loading) {
+              return const SliverToBoxAdapter(
+                child: OgLAsyncTopSkeleton(
+                  rows: 4,
+                  rowHeight: 72,
+                  leadingSize: 40,
+                ),
+              );
+            }
+            if (p.items.isEmpty && p.error != null) {
+              return SliverToBoxAdapter(
+                child: OgLAsyncErrorPane(
+                  message: p.error!,
+                  onRetry: p.refresh,
+                ),
+              );
+            }
+            if (p.items.isEmpty) {
+              return SliverToBoxAdapter(
+                child: OgLAsyncEmptyPane(
+                  topAligned: true,
+                  icon: Icons.folder_outlined,
+                  text: _segment == 0 ? _t('emptyMine') : _t('emptyStarred'),
+                  action: _segment == 0
+                      ? FilledButton.icon(
+                          onPressed: _createRepoOrLogin,
+                          icon: const Icon(Icons.add),
+                          label: Text(_guestNoAccount
+                              ? OgLI18n.instance.t('login', 'signIn')
+                              : _t('newRepo')),
+                        )
+                      : FilledButton.tonalIcon(
+                          onPressed: _goDiscover,
+                          icon: const Icon(Icons.search),
+                          label: Text(OgLI18n.instance.t('shell', 'goSearch')),
+                        ),
+                ),
+              );
+            }
+            return SliverList.separated(
+              itemCount: p.items.length + (p.done ? 0 : 1),
+              separatorBuilder: (BuildContext context, int index) =>
+                  const Divider(indent: OgLSpace.lg + 40 + OgLSpace.md),
+              itemBuilder: (BuildContext context, int index) {
+                if (index == p.items.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(OgLSpace.md),
+                    child: Center(child: OgLAsyncSkeleton(rows: 2)),
                   );
                 }
-                return OgLRefreshIndicator(
-                  onRefresh: p.refresh,
-                  child: ListView.separated(
-                    controller: _scroll,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: p.items.length + (p.done ? 0 : 1),
-                    separatorBuilder: (BuildContext context, int index) =>
-                        const OgMd1Divider(),
-                    itemBuilder: (BuildContext context, int index) {
-                      if (index == p.items.length) {
-                        // ★ 自动加载：尾部骨架条（滚动到底由 _onScroll 触发
-                        //   loadMore），不再要手动按钮。行内占位，用 2 行
-                        //   小骨架即可，不必整屏。
-                        return const Padding(
-                          padding: EdgeInsets.all(OgLSpace.md),
-                          child: Center(child: OgLAsyncSkeleton(rows: 2)),
-                        );
-                      }
-                      final GhRepo repo = p.items[index];
-                      return OgLReveal(
-                        delay: OgLAnim.staggerOf(context, index),
-                        child: _Md1RepoRow(
-                          repo: repo,
-                          title: repo.fullName,
-                          subtitle: _repoSubtitle(repo),
-                          onTap: () => _openRepo(repo),
-                        ),
-                      );
-                    },
+                final GhRepo repo = p.items[index];
+                return OgLReveal(
+                  delay: OgLAnim.staggerOf(context, index),
+                  child: _RepoRow(
+                    repo: repo,
+                    title: repo.fullName,
+                    subtitle: _repoSubtitle(repo),
+                    onTap: () => _openRepo(repo),
                   ),
                 );
               },
-            ),
-          ),
-        ],
+            );
+          },
+        ),
+      ],
+    );
+    // 下拉刷新：CustomScrollView 需要 RefreshIndicator 的 Scrollable 后代。
+    content = OgLRefreshIndicator(onRefresh: _refreshActive, child: content);
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      // 玻璃顶栏浮在内容之上：BackdropFilter 在 AppBar 层（og_l_glass.dart
+      // 是唯一 BackdropFilter 实现，这里用 SliverAppBar + 透明底 + blur 材质
+      // 由 OgLGlassContainer 提供；SliverAppBar 自身不画 BackdropFilter，
+      // 因此顶栏玻璃以 FlexibleSpaceBar 的玻璃背景呈现）。
+      floatingActionButton: ScrollAwareAction(
+        controller: _scroll,
+        child: FloatingActionButton.extended(
+          onPressed: _createRepoOrLogin,
+          icon: const Icon(Icons.add),
+          label: Text(_guestNoAccount
+              ? OgLI18n.instance.t('login', 'signIn')
+              : _t('newRepo')),
+        ),
       ),
+      body: content,
     );
   }
 
