@@ -14,17 +14,9 @@ import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
 import '../app/og_l_app.dart';
+import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show
-        OgMd1AppBar,
-        OgMd1Button,
-        OgMd1ButtonStyle,
-        OgMd1Card,
-        OgMd1Divider,
-        OgMd1IconButton;
-import '../md1/md1_tokens.dart' show OgMd1Size;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -42,9 +34,10 @@ import 'download_manager_page.dart';
 
 /// 取 `gist_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'gist_detail_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+  'gist_detail_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 一个 Gist 文件（内容已解析）。
 class _GistFile {
@@ -129,8 +122,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
       label: _t('title'),
       isEmpty: (_GistDetail value) => value.files.isEmpty,
       loader: () async {
-        final Map<String, dynamic>? gist =
-            await widget.surface.domain.api.gist(widget.gistId);
+        final Map<String, dynamic>? gist = await widget.surface.domain.api.gist(
+          widget.gistId,
+        );
         if (gist == null) {
           throw StateError(_t('notFound'));
         }
@@ -163,14 +157,16 @@ class _GistDetailPageState extends State<GistDetailPage> {
                 }
               }
             }
-            files.add(_GistFile(
-              name: name,
-              language: ghStr(f, 'language'),
-              content: content,
-              size: ghInt(f, 'size'),
-              truncated: truncatedUnresolved,
-              rawUrl: rawUrl,
-            ));
+            files.add(
+              _GistFile(
+                name: name,
+                language: ghStr(f, 'language'),
+                content: content,
+                size: ghInt(f, 'size'),
+                truncated: truncatedUnresolved,
+                rawUrl: rawUrl,
+              ),
+            );
           }
         }
         return _GistDetail(
@@ -186,8 +182,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
   }
 
   Future<void> _editFile(_GistFile file) async {
-    final TextEditingController controller =
-        TextEditingController(text: file.content);
+    final TextEditingController controller = TextEditingController(
+      text: file.content,
+    );
     final String? updated = await ogLShowDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -199,7 +196,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
             minLines: 10,
             maxLines: 20,
             style: const TextStyle(
-                fontFamily: kOglMonoFamily, fontSize: OgLFont.monoMd),
+              fontFamily: kOglMonoFamily,
+              fontSize: OgLFont.monoMd,
+            ),
             decoration: const InputDecoration(border: OutlineInputBorder()),
           ),
         ),
@@ -242,9 +241,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(
-          _t('saveFailed', {'error': error}),
-        );
+        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
       }
     } finally {
       if (mounted) {
@@ -277,9 +274,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(
-          _t('deleteFailed', {'error': error}),
-        );
+        OgLNotifier.of(context).warning(_t('deleteFailed', {'error': error}));
       }
     } finally {
       if (mounted) {
@@ -330,9 +325,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
       if (!context.mounted) {
         return;
       }
-      OgLNotifier.of(context).warning(
-        _t('downloadFailed', {'name': file.name, 'error': '$error'}),
-      );
+      OgLNotifier.of(
+        context,
+      ).warning(_t('downloadFailed', {'name': file.name, 'error': '$error'}));
     }
   }
 
@@ -347,49 +342,43 @@ class _GistDetailPageState extends State<GistDetailPage> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
-      // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
-      // PreferredSizeWidget，改为 body 内 Column[SafeArea → 返回 + 顶栏 + 删除,
-      // Expanded(body)]（对齐批 7A/7B 模式）。
+      // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），返回/删除动作
+      // 收进 leading/actions（对齐 settings_page 批 7A 模式）。
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                // 返回键：只在"确实能 pop"时出现——根路由上摆一个会把
+          OgLAppBar(
+            title: Text(_t('title')),
+            leading: Builder(
+              builder: (BuildContext barContext) {
+                // 返回键只在"确实能 pop"时出现——根路由上摆一个会把
                 // 整个应用退掉的箭头是错的（对齐 code_editor_page）。
-                Builder(
-                  builder: (BuildContext barContext) {
-                    if (!Navigator.of(barContext).canPop()) {
-                      return const SizedBox(width: OgMd1Size.touchTarget);
-                    }
-                    return OgMd1IconButton(
-                      icon: Icons.arrow_back,
-                      label: OgLI18n.instance.t('common', 'close'),
-                      onPressed: () => Navigator.of(barContext).maybePop(),
-                    );
-                  },
-                ),
-                Expanded(child: OgMd1AppBar(title: _t('title'))),
-                OgMd1IconButton(
-                  icon: OgLIcons.delete,
-                  label: _t('deleteTitle'),
-                  onPressed: _busy ? null : _deleteGist,
-                ),
-              ],
+                if (!Navigator.of(barContext).canPop()) {
+                  return const SizedBox(width: OgLSpace.lg);
+                }
+                return IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: OgLI18n.instance.t('common', 'close'),
+                  onPressed: () => Navigator.of(barContext).maybePop(),
+                );
+              },
             ),
+            actions: <Widget>[
+              IconButton(
+                icon: const Icon(OgLIcons.delete),
+                tooltip: _t('deleteTitle'),
+                onPressed: _busy ? null : _deleteGist,
+              ),
+            ],
           ),
           Expanded(
             child: AsyncView<_GistDetail>(
               controller: _detailC(),
               emptyIcon: Icons.article_outlined,
               emptyText: _t('noFiles'),
-              emptyAction: OgMd1Button(
-                label: OgLI18n.instance.t('common', 'emptyActionRefresh'),
+              emptyAction: FilledButton.tonal(
                 onPressed: () => unawaited(_detailC().load()),
-                style: OgMd1ButtonStyle.flat,
+                child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
               ),
               builder: (BuildContext context, _GistDetail detail) => ListView(
                 padding: const EdgeInsets.all(OgLSpace.lg),
@@ -403,9 +392,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   const SizedBox(height: OgLSpace.xxs),
                   Text(
                     '${detail.isPublic ? _t('public') : _t('private')} · '
-                    '${_t('fileCount', <String, Object?>{
-                          'count': detail.files.length
-                        })}',
+                    '${_t('fileCount', <String, Object?>{'count': detail.files.length})}',
                     style: theme.textTheme.bodySmall,
                   ),
                   if (detail.htmlUrl.isNotEmpty) ...<Widget>[
@@ -415,8 +402,11 @@ class _GistDetailPageState extends State<GistDetailPage> {
                       child: TextButton.icon(
                         onPressed: () {
                           unawaited(
-                            openLinkOrCopy(context, detail.htmlUrl,
-                                tag: 'Gist'),
+                            openLinkOrCopy(
+                              context,
+                              detail.htmlUrl,
+                              tag: 'Gist',
+                            ),
                           );
                         },
                         icon: const Icon(OgLIcons.openExternal),
@@ -425,19 +415,26 @@ class _GistDetailPageState extends State<GistDetailPage> {
                     ),
                   ],
                   const SizedBox(height: OgLSpace.lg),
-                  const OgMd1Divider(),
+                  const Divider(),
                   for (final _GistFile file in detail.files)
-                    OgMd1Card(
+                    Card(
+                      clipBehavior: Clip.antiAlias,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(OgLSpace.md,
-                                OgLSpace.sm, OgLSpace.xxs, OgLSpace.sm),
+                            padding: const EdgeInsets.fromLTRB(
+                              OgLSpace.md,
+                              OgLSpace.sm,
+                              OgLSpace.xxs,
+                              OgLSpace.sm,
+                            ),
                             child: Row(
                               children: <Widget>[
-                                Icon(Icons.description_outlined,
-                                    size: OgLIconSize.md),
+                                Icon(
+                                  Icons.description_outlined,
+                                  size: OgLIconSize.md,
+                                ),
                                 const SizedBox(width: OgLSpace.sm),
                                 Expanded(
                                   child: Column(
@@ -462,7 +459,8 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                       if (file.truncated)
                                         Padding(
                                           padding: const EdgeInsets.only(
-                                              top: OgLSpace.xxs),
+                                            top: OgLSpace.xxs,
+                                          ),
                                           child: Row(
                                             children: <Widget>[
                                               Icon(
@@ -471,16 +469,19 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                                 color: theme.colorScheme.error,
                                               ),
                                               const SizedBox(
-                                                  width: OgLSpace.xxs),
+                                                width: OgLSpace.xxs,
+                                              ),
                                               Flexible(
                                                 child: Text(
                                                   _t('truncatedWarning'),
                                                   style: theme
-                                                      .textTheme.bodySmall
+                                                      .textTheme
+                                                      .bodySmall
                                                       ?.copyWith(
-                                                    color:
-                                                        theme.colorScheme.error,
-                                                  ),
+                                                        color: theme
+                                                            .colorScheme
+                                                            .error,
+                                                      ),
                                                 ),
                                               ),
                                             ],
@@ -489,23 +490,23 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                     ],
                                   ),
                                 ),
-                                OgMd1IconButton(
-                                  icon: OgLIcons.copyAll,
-                                  label: _t('copyContent'),
+                                IconButton(
+                                  icon: const Icon(OgLIcons.copyAll),
+                                  tooltip: _t('copyContent'),
                                   onPressed: () => unawaited(_copy(file)),
                                 ),
                                 // 下载 raw 附件：加速与否由 `OgLAccelScope.gistFile`
                                 // 决定（默认关；没有 raw_url 时按钮不出现）。
                                 if (file.rawUrl.isNotEmpty)
-                                  OgMd1IconButton(
-                                    icon: Icons.download_outlined,
-                                    label: _t('downloadFile'),
+                                  IconButton(
+                                    icon: const Icon(Icons.download_outlined),
+                                    tooltip: _t('downloadFile'),
                                     onPressed: () =>
                                         unawaited(_downloadFile(context, file)),
                                   ),
-                                OgMd1IconButton(
-                                  icon: Icons.edit_outlined,
-                                  label: _t('edit'),
+                                IconButton(
+                                  icon: const Icon(Icons.edit_outlined),
+                                  tooltip: _t('edit'),
                                   onPressed: _busy
                                       ? null
                                       : () => unawaited(_editFile(file)),
