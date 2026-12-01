@@ -28,25 +28,21 @@ import '../app/paged_controller.dart';
 import '../app/refresh_indicator.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
+import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
 import '../md1/md1_painters.dart'
     show
-        OgMd1AppBar,
-        OgMd1Badge,
         OgMd1Button,
         OgMd1ButtonStyle,
         OgMd1Chip,
-        OgMd1Divider,
         OgMd1IconButton,
         OgMd1ListRow,
-        OgMd1NavDestination,
         OgMd1Menu,
         OgMd1MenuItem,
         OgMd1Progress,
         OgMd1ProgressKind,
-        OgMd1TabBar,
         OgMd1TextField;
-import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
+import '../md1/md1_tokens.dart' show OgMd1Size, OgMd1Type;
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
@@ -722,61 +718,67 @@ class _RepoPageState extends State<RepoPage> {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
-        // PreferredSizeWidget，改为 body 内 Column[SafeArea → 顶栏 + 动作, ...]。
+        // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），TabBar 走
+        // `bottom`，不再用 body Column + Builder hack。
+        appBar: OgLAppBar(
+          title: Text(_repo.fullName),
+          bottom: TabBar(tabs: tabs),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.search),
+              tooltip: _t('searchInRepo'),
+              onPressed: () => unawaited(_openSearch()),
+            ),
+            // 星标态用角标提示当前仓库已收藏；0 = 不显示。
+            Badge(
+              isLabelVisible: _starred,
+              child: IconButton(
+                icon: Icon(_starred ? Icons.star : Icons.star_border),
+                tooltip: _starred ? _t('unstar') : _t('star'),
+                onPressed: _starBusy ? null : _toggleStar,
+              ),
+            ),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              tooltip: _t('more'),
+              onSelected: (String key) {
+                switch (key) {
+                  case 'fork':
+                    unawaited(_fork());
+                  case 'zip':
+                    unawaited(_downloadZip());
+                  case 'clone':
+                    _copyCloneUrl();
+                  case 'browser':
+                    _openInBrowser();
+                }
+              },
+              itemBuilder: (BuildContext menuContext) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'fork',
+                  child: Text(_t('forkTitle')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'zip',
+                  child: Text(_t('downloadZip')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'clone',
+                  child: Text(_t('copyCloneUrl')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'browser',
+                  child: Text(_t('openInBrowser')),
+                ),
+              ],
+            ),
+          ],
+        ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SafeArea(
-              bottom: false,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: OgMd1AppBar(title: _repo.fullName),
-                  ),
-                  OgMd1IconButton(
-                    icon: Icons.search,
-                    label: _t('searchInRepo'),
-                    onPressed: () => unawaited(_openSearch()),
-                  ),
-                  OgMd1Badge(
-                    // 星标态用角标提示当前仓库已收藏；0 = 不显示。
-                    count: _starred ? 1 : 0,
-                    child: OgMd1IconButton(
-                      icon: _starred ? Icons.star : Icons.star_border,
-                      label: _starred ? _t('unstar') : _t('star'),
-                      onPressed: _starBusy ? null : _toggleStar,
-                    ),
-                  ),
-                  _Md1MenuAction(
-                    items: <OgMd1MenuItem>[
-                      OgMd1MenuItem(
-                        label: _t('forkTitle'),
-                        onSelected: (_) => unawaited(_fork()),
-                      ),
-                      OgMd1MenuItem(
-                        label: _t('downloadZip'),
-                        onSelected: (_) => unawaited(_downloadZip()),
-                      ),
-                      OgMd1MenuItem(
-                        label: _t('copyCloneUrl'),
-                        onSelected: (_) => unawaited(_copyCloneUrl()),
-                      ),
-                      OgMd1MenuItem(
-                        label: _t('openInBrowser'),
-                        onSelected: (_) => _openInBrowser(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            // 分支条（保持 56dp）：Material 的 ListTile 换成同高 MD1 行。
+            // 分支条（保持 56dp）。
             _branchBar(theme),
-            Builder(
-              builder: (BuildContext tabContext) => _tabBar(tabContext, tabs),
-            ),
             Expanded(child: TabBarView(children: tabViews)),
           ],
         ),
@@ -784,32 +786,18 @@ class _RepoPageState extends State<RepoPage> {
     );
   }
 
-  /// MD1 标签栏：selectedIndex 跟随 DefaultTabController，onTap 走 animateTo。
-  Widget _tabBar(BuildContext context, List<Tab> tabs) => ListenableBuilder(
-        listenable: DefaultTabController.of(context),
-        builder: (BuildContext context, Widget? _) => OgMd1TabBar(
-          destinations: <OgMd1NavDestination>[
-            for (final Tab tab in tabs)
-              OgMd1NavDestination(label: tab.text ?? '', icon: Icons.label),
-          ],
-          selectedIndex: DefaultTabController.of(context).index,
-          onTap: (int index) =>
-              DefaultTabController.of(context).animateTo(index),
-        ),
-      );
-
   Widget _branchBar(ThemeData theme) {
-    final OgMd1Colors palette = OgMd1Colors.of(context);
     return Semantics(
       // 分支选择条是「打开选择器」的按钮：屏幕阅读器需要可读标签，
       // 否则用户只看到一行分支名，不知道可以点。
       button: true,
       label: _t('selectBranch'),
-      child: ColoredBox(
-        color: palette.card,
-        child: _Md1Row(
-          // 固定单行 56dp（副文为 null 时 `_Md1Row` 取 56dp）。
-          title: _branch.isEmpty ? _t('defaultBranch') : _branch,
+      child: Material(
+        color: theme.colorScheme.surfaceContainerHighest,
+        child: ListTile(
+          // 固定单行 56dp。
+          minTileHeight: 56,
+          title: Text(_branch.isEmpty ? _t('defaultBranch') : _branch),
           leading:
               const Icon(Icons.account_tree_outlined, size: OgLIconSize.md),
           trailing: Row(
@@ -1019,15 +1007,23 @@ Widget _pagedBody<T>(
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: list.length + (paged.done ? 0 : 1),
-      separatorBuilder: (BuildContext context, int index) =>
-          const OgMd1Divider(),
+      separatorBuilder: (BuildContext context, int index) => const Divider(
+            height: 1,
+            thickness: 1,
+          ),
       itemBuilder: (BuildContext context, int index) {
         if (index == list.length) {
           return Padding(
             padding: const EdgeInsets.all(OgLSpace.md),
             child: Center(
               child: paged.loading
-                  ? const OgMd1Progress(kind: OgMd1ProgressKind.circular)
+                  ? const Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                    )
                   : OutlinedButton(
                       onPressed: paged.loadMore,
                       child:
@@ -1499,7 +1495,7 @@ class _CodeTabState extends State<_CodeTab> {
               title: OgLI18n.instance.t('common', 'openWith'),
               subtitle: ghPathName(entry.path),
             ),
-            const OgMd1Divider(),
+            const Divider(height: 1, thickness: 1),
             // ① 内置预览（默认项）
             _Md1Row(
               leading: Icon(
