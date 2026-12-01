@@ -23,6 +23,8 @@
 时长规则，且逐行精确匹配；隐式动效组件在其 duration/curve 走档位表
 （`OgLAnim.*` 或 `Duration.zero` 关档）时放行；确属非动效的时长令牌
 可用上方 2 行内的 `motion-allow:` 注释显式登记（理由写在注释里）。
+静态 iOS 磨砂玻璃（`STATIC_GLASS_ALLOW`，仅 og_l_glass.dart 一处，
+限 AppBar/导航/Sheet）豁免「硬编码模糊」，其余规则照常扫描。
 
 ## 用法
     python3 tool/motion_audit.py            # 打印报告
@@ -61,6 +63,12 @@ DURATION_HINTS = (
     'connectionTimeout',
     'progressPeriod',   # 下载管理器轮询周期（进度刷新节流，非动画）
 )
+
+# iOS 磨砂玻璃（静态模糊，不随时序变化）：仅此文件豁免「硬编码模糊」规则，
+# 其余规则（时长/隐式动效/匀速曲线）照常扫描。范围限 AppBar/导航/Sheet 三处。
+STATIC_GLASS_ALLOW = {
+    'lib/surface/widgets/og_l_glass.dart',
+}
 
 PATTERNS = [
     # ★ B11：不只查 milliseconds —— seconds/minutes/hours/days 同样禁止
@@ -102,6 +110,8 @@ def audit():
                 ctx = '\n'.join(lines[index - 1:index + 2])
                 for label, pattern in PATTERNS:
                     if not pattern.search(raw):
+                        continue
+                    if label == '硬编码模糊' and rel in STATIC_GLASS_ALLOW:
                         continue
                     # 仅「硬编码时长」接受等待语义提示词豁免，且要求
                     # 提示词在同一行（逐条规则判断，不再整行放行）。

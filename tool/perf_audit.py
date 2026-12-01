@@ -14,6 +14,9 @@
    或 `Color.withValues(alpha:)` 就别用。
 5. **`IndexedStack` 未配 `TickerMode`**：被隐藏的页仍在跑动画（白烧帧）。
 
+着色器例外必须逐条登记在 `SHADER_ALLOW`（当前仅 iOS 磨砂玻璃一处，
+限 AppBar/导航/Sheet 三处）；不为"方便"扩权。
+
 用法：
     python3 tool/perf_audit.py            # 报告
     python3 tool/perf_audit.py --fatal    # CI：有可自动修的问题即失败
@@ -114,8 +117,11 @@ SHADER_RULES = (
     'ShaderMask（saveLayer）',
 )
 
-# 着色器例外（文件 → 理由）。**应当保持为空**。
-SHADER_ALLOW = {}
+# 着色器例外（文件 → 理由）。
+SHADER_ALLOW = {
+    # iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处（OgLGlassContainer 唯一实现）。
+    'lib/surface/widgets/og_l_glass.dart': 'iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处',
+}
 
 
 def scan():

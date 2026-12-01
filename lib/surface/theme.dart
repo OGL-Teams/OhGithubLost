@@ -28,37 +28,19 @@ import 'i18n/og_l_i18n.dart';
 /// 三桌面平台观感一致）。全部代码 / 日志 / 文件名场景使用。
 const String kOglMonoFamily = 'OgLMono';
 
-/// 启动首帧锚定色（surface / onSurfaceVariant）与正式主题同源。
-/// boot_splash 与 buildOgLTheme 共用这四枚常量，禁止各自写字面色。
-const Color kOgLSurfaceLight = Colors.white;
-const Color kOgLSurfaceDark = Color(0xFF121212);
-const Color kOgLOnSurfaceVariantLight = Color(0xFF57606A);
-const Color kOgLOnSurfaceVariantDark = Color(0xFF8B949E);
-
-/// 品牌种子色与它配套的 onPrimary（WCAG 2.1 正文级 ≥4.5:1 的决策表）。
-///
-/// 用固定映射而不是 `estimateBrightnessForColor` 运行时猜测：主题色只有
-/// 七枚，逐枚复算后可审计；sunset 的深橙用近黑前景，避免白字 3.33:1。
 const Color kOgLSeedColor = Color(0xFF0969DA);
-
-/// 以 `toARGB32()` 为键：`Color` 在 Flutter 3.47 无 primitive equality，
-/// 不能作 const Map 的键（编译期常量求值失败）；int 键合法且比较稳定。
-const Map<int, Color> kOgLSeedOnPrimary = <int, Color>{
-  0xFF0969DA: Colors.white,
-  0xFF0B6E99: Colors.white,
-  0xFF2E7D32: Colors.white,
-  0xFF7B3FE4: Colors.white,
-  0xFFE06C00: Color(0xFF1F2328),
-  0xFFC2185B: Colors.white,
-  0xFF546E7A: Colors.white,
-};
 
 /// 启动失败兜底主题的种子色（明确的"出错了"信号色）。
 const Color kOgLErrorSeedColor = Color(0xFFB3261E);
 
-/// 错误兜底主题的次级色/底色（og_l_app.dart 的 OgLBootFailureApp 专用）。
-const Color kOgLErrorSecondary = Color(0xFF57606A);
-const Color kOgLErrorSurface = Color(0xFF121212);
+/// ── iOS 磨砂玻璃令牌（唯一事实源，widgets/og_l_glass.dart 取用）──────
+/// 半透明底色：暗色 rgba(30,30,32,0.72) / 亮色 rgba(255,255,255,0.68)。
+/// 颜色字面值集中在此（theme.dart 是设计令牌唯一来源），控件不写字面色。
+const Color kOgLGlassDark = Color(0xB81E1E20);
+const Color kOgLGlassLight = Color(0xADFFFFFF);
+
+/// 1px 描边：白色 24% alpha（明暗同值，暗色下提供边缘分离）。
+const Color kOgLGlassBorder = Color(0x3DFFFFFF);
 
 /// 可选主题色（id → 颜色 + 展示名）。
 ///
@@ -98,12 +80,11 @@ Color ogLSeedColorOf(String id) => kOgLSeedColors[id] ?? kOgLSeedColor;
 VisualDensity ogLDensityOf(String id) =>
     id == 'compact' ? VisualDensity.compact : VisualDensity.standard;
 
-/// 语义色（ColorScheme 只有 error，没有成功 / 警告 / 信息）。
+/// 语义色（Material 3 的 [ColorScheme] 只有 error，没有成功 / 警告 / 信息）。
 ///
 /// 通过 [ThemeExtension] 挂到主题上，页面用
 /// `Theme.of(context).extension<OgLSemanticColors>()!` 取用，
 /// **不再**写 `Colors.green` / `Colors.orange` 这类字面色。
-/// 明暗两套色值 + 各自的 on* 前景都在此表内定义，contrast_audit 直接校验。
 @immutable
 class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
   /// 创建语义色集合。
@@ -114,7 +95,7 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
     required this.onWarning,
     required this.info,
     required this.onInfo,
-    required this.outlineStrong,
+    required this.outlineVariantStrong,
   });
 
   /// 成功。
@@ -137,37 +118,14 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
 
   /// 强描边色：分割线 / 卡片 / Chip / 输入框 / 分段控件的可见边界。
   ///
-  /// [ColorScheme.outline] 对各级 surface 仅 1.3–2.0:1，形同虚设；
+  /// [ColorScheme.outlineVariant] 对各级 surface 仅 1.3–2.0:1，形同虚设；
   /// 本色按 WCAG 2.1 校准，对 surface → surfaceContainerHighest 明暗各级
   /// 均 ≥3:1；页面取用走
-  /// `Theme.of(context).extension<OgLSemanticColors>()!.outlineStrong`。
-  final Color outlineStrong;
+  /// `Theme.of(context).extension<OgLSemanticColors>()!.outlineVariantStrong`。
+  final Color outlineVariantStrong;
 
-  static const Color lightOutlineStrong = Color(0xFF6B6A71);
-  static const Color darkOutlineStrong = Color(0xFF7F7E85);
-
-  /// 亮色语义色：success/warning/info 与其 on* 前景逐对 ≥4.5:1。
-  static const OgLSemanticColors light = OgLSemanticColors(
-    success: Color(0xFF1A7F37),
-    onSuccess: Colors.white,
-    warning: Color(0xFF9A6700),
-    onWarning: Color(0xFF1F2328),
-    info: Color(0xFF0969DA),
-    onInfo: Colors.white,
-    outlineStrong: lightOutlineStrong,
-  );
-
-  /// 暗色语义色：底色提亮到与 #121212 / #1C2128 有 ≥3:1 的档位，
-  /// on* 用 #121212（普通文本上的白字会掉到 4.5 以下）。
-  static const OgLSemanticColors dark = OgLSemanticColors(
-    success: Color(0xFF3FB950),
-    onSuccess: Color(0xFF121212),
-    warning: Color(0xFFD29922),
-    onWarning: Color(0xFF121212),
-    info: Color(0xFF58A6FF),
-    onInfo: Color(0xFF121212),
-    outlineStrong: darkOutlineStrong,
-  );
+  static const Color lightOutlineVariantStrong = Color(0xFF6B6A71);
+  static const Color darkOutlineVariantStrong = Color(0xFF7F7E85);
 
   @override
   OgLSemanticColors copyWith({
@@ -177,7 +135,7 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
     Color? onWarning,
     Color? info,
     Color? onInfo,
-    Color? outlineStrong,
+    Color? outlineVariantStrong,
   }) =>
       OgLSemanticColors(
         success: success ?? this.success,
@@ -186,7 +144,7 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
         onWarning: onWarning ?? this.onWarning,
         info: info ?? this.info,
         onInfo: onInfo ?? this.onInfo,
-        outlineStrong: outlineStrong ?? this.outlineStrong,
+        outlineVariantStrong: outlineVariantStrong ?? this.outlineVariantStrong,
       );
 
   @override
@@ -201,7 +159,8 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
       onWarning: Color.lerp(onWarning, other.onWarning, t)!,
       info: Color.lerp(info, other.info, t)!,
       onInfo: Color.lerp(onInfo, other.onInfo, t)!,
-      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t)!,
+      outlineVariantStrong:
+          Color.lerp(outlineVariantStrong, other.outlineVariantStrong, t)!,
     );
   }
 }
@@ -211,41 +170,21 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
 /// 除 `ColorScheme` 外，这里**显式定义**十四类组件的形状 / 内边距 / 高度：
 /// 卡片、对话框、底部弹层、SnackBar、应用栏、导航栏、列表项、分割线、
 /// Chip、输入框、FilledButton、TextButton、OutlinedButton、IconButton。
+///
+/// [overrideScheme] 传入系统动态配色（Android 12+ Material You）时，
+/// 整个 [ColorScheme] 用它替换 `fromSeed` 结果——组件主题全部照常生效，
+/// 只是配色来源换成系统壁纸动态取色（MD3 dynamic color）。
 ThemeData buildOgLTheme(
   Brightness brightness, {
   Color seedColor = kOgLSeedColor,
   VisualDensity density = VisualDensity.standard,
+  ColorScheme? overrideScheme,
 }) {
-  // ★ MD2：弃 fromSeed/tonal 体系，传统 ColorScheme 角色 + 真投影。
-  //   种子色经 kOgLSeedOnPrimary 决策表端到端生效，onPrimary 逐枚 ≥4.5:1。
-  final bool dark = brightness == Brightness.dark;
-  final Color effectiveSeed =
-      kOgLSeedOnPrimary.containsKey(seedColor.toARGB32())
-          ? seedColor
-          : kOgLSeedColor;
-  final Color primaryOn =
-      kOgLSeedOnPrimary[effectiveSeed.toARGB32()] ?? Colors.white;
-  // 统一投影：ColorScheme.shadow 与 ThemeData.shadowColor 同源，无双轨黑度。
-  final Color md2Shadow = Colors.black.withValues(alpha: 0.26);
-  final ColorScheme scheme = ColorScheme(
-    brightness: brightness,
-    primary: effectiveSeed,
-    onPrimary: primaryOn,
-    secondary: dark ? kOgLOnSurfaceVariantDark : kOgLOnSurfaceVariantLight,
-    onSecondary: Colors.white,
-    error: dark ? const Color(0xFFF85149) : const Color(0xFFCF222E),
-    onError: Colors.white,
-    errorContainer: dark ? const Color(0xFF3B1A18) : const Color(0xFFFFEBE9),
-    onErrorContainer: dark ? const Color(0xFFFFB4AB) : const Color(0xFFCF222E),
-    surface: dark ? kOgLSurfaceDark : kOgLSurfaceLight,
-    onSurface: dark ? const Color(0xFFE6EDF3) : const Color(0xFF1F2328),
-    surfaceContainerHighest:
-        dark ? const Color(0xFF1C2128) : const Color(0xFFF6F8FA),
-    onSurfaceVariant:
-        dark ? kOgLOnSurfaceVariantDark : kOgLOnSurfaceVariantLight,
-    outline: dark ? const Color(0xFF30363D) : const Color(0xFFD0D7DE),
-    shadow: md2Shadow,
-  );
+  final ColorScheme scheme = overrideScheme ??
+      ColorScheme.fromSeed(
+        seedColor: seedColor,
+        brightness: brightness,
+      );
 
   // 统一的边框形状（按组件体量分三档，与 OgLRadius 对齐）。
   final RoundedRectangleBorder shapeSm = RoundedRectangleBorder(
@@ -257,42 +196,63 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
     borderRadius: OgLRadius.cLg,
   );
+  final RoundedRectangleBorder shapeXl = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cXl,
+  );
+  // ★ iOS 融合：对话框 / 底部弹层用连续圆角（16 / 20），不走 Material 的 28。
+  final RoundedRectangleBorder shapeIos = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cIos,
+  );
   final RoundedRectangleBorder shapePill = RoundedRectangleBorder(
     borderRadius: OgLRadius.cPill,
   );
 
-  // ★ 字号单一来源：组件主题字号一律从 textTheme 派生（audit Fix #1），
+  // ★ MD3 Typography：组件主题字号一律从 textTheme 派生（audit Fix #1），
   //   不写裸 fontSize —— 主题字体缩放调整时全站联动。
   //   映射：对话框标题=titleLarge、正文=bodyMedium；应用栏=titleLarge；
   //   SnackBar=bodyMedium；导航栏标签=labelMedium；Chip=labelSmall；
-  //   按钮=labelLarge（统一字号档位）。
+  //   按钮=labelLarge（M3 规范值）。
   final TextTheme tt = ThemeData(brightness: brightness).textTheme;
 
-  // 触摸目标下限：48×48（WCAG 2.1 推荐，audit Recommended Fix #3）。
+  // 触摸目标下限：48×48（MD3 / WCAG 2.1 推荐，audit Recommended Fix #3）。
   const Size minTouch = Size(48, 48);
   const Size minButton = Size(64, 48);
 
-  // 强描边：scheme.outline 对任意底色仅 1.3–2.0:1，按 WCAG 校准的
-  // outlineStrong（明/暗分档）承担所有边界角色；页面取用同一 token。
-  final OgLSemanticColors sem =
-      dark ? OgLSemanticColors.dark : OgLSemanticColors.light;
-  // MD2 投影：elevation 档位（卡2/AppBar4/菜单4/弹层16）由 shadowColor 同源表达。
+  // 强描边：outlineVariant 对任意底色仅 1.3–2.0:1，需按 WCAG 校准的
+  // outlineVariantStrong（明/暗分档）承担所有边界角色；页面取用同一 token。
+  final Color outlineStrong = brightness == Brightness.dark
+      ? OgLSemanticColors.darkOutlineVariantStrong
+      : OgLSemanticColors.lightOutlineVariantStrong;
+  final Color shadow12 = scheme.shadow.withValues(alpha: 0.12);
 
   return ThemeData(
-    colorScheme: scheme,
+    useMaterial3: true,
+    colorScheme: scheme.copyWith(shadow: shadow12),
     scaffoldBackgroundColor: scheme.surface,
-    shadowColor: md2Shadow,
+    shadowColor: shadow12,
     visualDensity: density,
-    extensions: <ThemeExtension<dynamic>>[sem],
+    extensions: <ThemeExtension<dynamic>>[
+      OgLSemanticColors(
+        success: const Color(0xFF2E7D32),
+        onSuccess: const Color(0xFFFFFFFF),
+        warning: const Color(0xFFB26A00),
+        onWarning: const Color(0xFFFFFFFF),
+        info: scheme.primary,
+        onInfo: scheme.onPrimary,
+        outlineVariantStrong: outlineStrong,
+      ),
+    ],
 
     // ── 卡片 ────────────────────────────────────────────────────────────
-    // MD2：卡片层级 = surface 底 + 真投影 + 描边（无 tonal 分层）。
+    // Material 3 靠 tonal elevation 而非投影：色阶 + 描边 + 轻投影。
+    // 卡片底色 surfaceContainer（对 scaffold surface 明确深一档）+ 强描边
+    // + elevation 1，使卡片真正"接地"而非与页面同色漂浮。
     cardTheme: CardThemeData(
-      color: scheme.surface,
+      color: scheme.surfaceContainer,
       shape: shapeLg.copyWith(
-        side: BorderSide(color: sem.outlineStrong),
+        side: BorderSide(color: outlineStrong),
       ),
-      elevation: 2,
+      elevation: 1,
       margin: const EdgeInsets.symmetric(
         horizontal: OgLSpace.lg,
         vertical: OgLSpace.sm,
@@ -302,8 +262,8 @@ ThemeData buildOgLTheme(
 
     // ── 对话框 ──────────────────────────────────────────────────────────
     dialogTheme: DialogThemeData(
-      shape: shapeMd,
-      elevation: 16,
+      shape: shapeIos,
+      elevation: 3,
       backgroundColor: scheme.surfaceContainerHighest,
       insetPadding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.xl,
@@ -324,12 +284,13 @@ ThemeData buildOgLTheme(
 
     // ── 底部弹层 ────────────────────────────────────────────────────────
     bottomSheetTheme: BottomSheetThemeData(
-      shape:
-          const RoundedRectangleBorder(borderRadius: OgLRadius.verticalTopXl),
-      elevation: 8,
-      backgroundColor: scheme.surfaceContainerHighest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: OgLRadius.verticalTopIos,
+      ),
+      elevation: 1,
+      backgroundColor: scheme.surfaceContainerHigh,
       showDragHandle: true,
-      dragHandleColor: sem.outlineStrong,
+      dragHandleColor: outlineStrong,
       clipBehavior: Clip.antiAlias,
     ),
 
@@ -337,7 +298,7 @@ ThemeData buildOgLTheme(
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: shapeMd,
-      elevation: 6,
+      elevation: 3,
       backgroundColor: brightness == Brightness.dark
           ? scheme.surfaceContainerHighest
           : scheme.inverseSurface,
@@ -357,13 +318,14 @@ ThemeData buildOgLTheme(
     ),
 
     // ── 应用栏 ──────────────────────────────────────────────────────────
-    // ★ AppBar 与内容分层：底色用 surface，elevation 4 真投影提供稳定边界
-    //   （MD2 体系；OgLAppBar 的连续色阶插值叠加其上）。全站页面统一用
-    //   OgLAppBar，本主题是顶栏高度/阴影的唯一事实来源。
+    // ★ AppBar 与内容分层：底色用 surfaceContainerLow，滚动时
+    //   scrolledUnderElevation=2 由 MD3 原生接管色阶显形（OgLAppBar 的连续
+    //   渐变叠加其上），任何页面滚动态都出现可感知顶栏边界。
     appBarTheme: AppBarTheme(
       centerTitle: false,
-      elevation: 4,
-      backgroundColor: scheme.surface,
+      elevation: 0,
+      scrolledUnderElevation: 2,
+      backgroundColor: scheme.surfaceContainerLow,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: tt.titleLarge?.copyWith(
         // fontFamily 不覆写：UI 控件保持平台字体（外观字体只管正文阅读）。
@@ -372,16 +334,49 @@ ThemeData buildOgLTheme(
       ),
     ),
 
-    // ── 导航轨（宽屏 Rail，MD2 形态）─────────────────────────────────
-    // 无 tonal 轨道底色/药丸指示器：选中 = primary 图标/标签，
-    // 分层靠 elevation 真投影（与 AppBar 同语言）。
+    // ── 导航栏 ──────────────────────────────────────────────────────────
+    navigationBarTheme: NavigationBarThemeData(
+      height: 80,
+      elevation: 0,
+      backgroundColor: scheme.surfaceContainerLow,
+      surfaceTintColor: Colors.transparent,
+      // 选中态用品牌色（primaryContainer 药丸 + onPrimaryContainer 图标）：
+      // 此前走默认 secondaryContainer 且底色同阶，选中项几乎看不出来。
+      indicatorColor: scheme.primaryContainer,
+      iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        return IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? scheme.onPrimaryContainer
+              : scheme.onSurfaceVariant,
+        );
+      }),
+      labelTextStyle:
+          WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        return TextStyle(
+          // fontFamily 不覆写：UI 控件保持平台字体（外观字体只管正文阅读）。
+          fontSize: (tt.labelMedium?.fontSize ?? 12),
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? scheme.onPrimaryContainer
+              : scheme.onSurfaceVariant,
+        );
+      }),
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    ),
+
+    // ── 导航栏（宽屏 Rail）───────────────────────────────────────────────
+    // 与 navigationBarTheme 同语言：轨面用 surfaceContainerLow 与页面分层，
+    // 选中态 primaryContainer 药丸 + onPrimaryContainer 图标/标签。
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: scheme.surface,
-      elevation: 4,
+      backgroundColor: scheme.surfaceContainerLow,
+      indicatorColor: scheme.primaryContainer,
+      elevation: 0,
       labelType: NavigationRailLabelType.all,
-      selectedIconTheme: const IconThemeData(color: Color(0xFF0969DA)),
+      selectedIconTheme: IconThemeData(color: scheme.onPrimaryContainer),
       unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-      selectedLabelTextStyle: const TextStyle(color: Color(0xFF0969DA)),
+      selectedLabelTextStyle: TextStyle(color: scheme.onPrimaryContainer),
       unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant),
     ),
 
@@ -397,23 +392,23 @@ ThemeData buildOgLTheme(
       iconColor: scheme.onSurfaceVariant,
       // 选中行给主题色反馈（此前 selected 无任何视觉差异）。
       selectedColor: scheme.primary,
-      selectedTileColor: scheme.primary.withValues(alpha: 0.12),
+      selectedTileColor: scheme.primaryContainer,
     ),
 
     // ── 分割线 ──────────────────────────────────────────────────────────
     dividerTheme: DividerThemeData(
       thickness: 1,
       space: 1,
-      color: sem.outlineStrong,
+      color: outlineStrong,
     ),
 
     // ── Chip ────────────────────────────────────────────────────────────
     chipTheme: ChipThemeData(
       shape: shapeSm,
-      backgroundColor: scheme.surfaceContainerHighest,
-      selectedColor: scheme.primary.withValues(alpha: 0.12),
+      backgroundColor: scheme.surfaceContainerHigh,
+      selectedColor: scheme.secondaryContainer,
       showCheckmark: false,
-      side: BorderSide(color: sem.outlineStrong),
+      side: BorderSide(color: outlineStrong),
       padding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.sm,
         vertical: OgLSpace.xxs,
@@ -425,7 +420,7 @@ ThemeData buildOgLTheme(
       ),
     ),
 
-    // ── 分段控件（收敛默认胶囊：过高过圆，截图实证错位感）──────────
+    // ── 分段控件（M3 收敛：默认胶囊过高过圆，截图实证错位感）──────
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         textStyle: const WidgetStatePropertyAll<TextStyle>(
@@ -436,7 +431,7 @@ ThemeData buildOgLTheme(
           RoundedRectangleBorder(borderRadius: OgLRadius.cSm),
         ),
         side: WidgetStatePropertyAll<BorderSide>(
-          BorderSide(color: sem.outlineStrong),
+          BorderSide(color: outlineStrong),
         ),
       ),
     ),
@@ -444,7 +439,7 @@ ThemeData buildOgLTheme(
     // ── 输入框 ──────────────────────────────────────────────────────────
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surfaceContainerHighest,
+      fillColor: scheme.surfaceContainerHigh,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.md,
@@ -452,11 +447,11 @@ ThemeData buildOgLTheme(
       ),
       border: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,
-        borderSide: BorderSide(color: sem.outlineStrong),
+        borderSide: BorderSide(color: outlineStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,
-        borderSide: BorderSide(color: sem.outlineStrong),
+        borderSide: BorderSide(color: outlineStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,
@@ -479,9 +474,8 @@ ThemeData buildOgLTheme(
         shape: shapePill,
         minimumSize: minButton,
         padding: const EdgeInsets.symmetric(horizontal: OgLSpace.xl),
-        foregroundColor: primaryOn,
         disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.60),
-        disabledBackgroundColor: scheme.surfaceContainerHighest,
+        disabledBackgroundColor: scheme.surfaceContainerHigh,
         textStyle: tt.labelLarge?.copyWith(
           // fontFamily 不覆写：UI 控件保持平台字体（外观字体只管正文阅读）。
           fontWeight: FontWeight.w600,
@@ -505,7 +499,7 @@ ThemeData buildOgLTheme(
         shape: shapePill,
         minimumSize: minButton,
         padding: const EdgeInsets.symmetric(horizontal: OgLSpace.xl),
-        side: BorderSide(color: sem.outlineStrong),
+        side: BorderSide(color: scheme.outline),
         disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.60),
         textStyle: tt.labelLarge?.copyWith(
           // fontFamily 不覆写：UI 控件保持平台字体（外观字体只管正文阅读）。

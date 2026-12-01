@@ -188,20 +188,20 @@ class OgLOAnimQuality {
           fast: Duration(milliseconds: 90),
           medium: Duration(milliseconds: 120),
           slow: Duration(milliseconds: 160),
-          staggerStep: Duration.zero,
-          staggerMaxIndex: 0,
-          revealAll: false,
+          staggerStep: Duration(milliseconds: 12),
+          staggerMaxIndex: 3,
+          revealAll: false, // 只覆盖主要区域 + 前 3 项（最保守）
           revealOffset: 0,
           revealScaleFrom: 1,
-          transitionOffset: 0,
+          transitionOffset: 0.012,
           transitionScaleFrom: 1,
           blurSigma: 0,
-          // MD2 easing：标准 ease-out，无弹簧物理。
+          // 自然减速（ease-out 阶梯）：**绝不用匀速**——匀速是"机械/死板"的根源。
           curve: Curves.easeOut,
-          largeCurve: Curves.easeOut,
+          largeCurve: Curves.easeOutCubic,
           settleCurve: Curves.easeOut,
-          springStiffness: 0,
-          springDamping: 0,
+          springStiffness: 1225,
+          springDamping: 70, // ζ=1.00：临界阻尼，不振荡（最保守）
           transitionWindow: 0.42,
           shellDuration: Duration(milliseconds: 110),
           shellOffset: 0.02,
@@ -215,19 +215,19 @@ class OgLOAnimQuality {
           fast: Duration(milliseconds: 130),
           medium: Duration(milliseconds: 170),
           slow: Duration(milliseconds: 220),
-          staggerStep: Duration.zero,
-          staggerMaxIndex: 0,
-          revealAll: false, // MD2：不做全控件错峰
+          staggerStep: Duration(milliseconds: 24),
+          staggerMaxIndex: 8,
+          revealAll: true, // 每个控件都动（最简：纯淡入）
           revealOffset: 0,
           revealScaleFrom: 1,
-          transitionOffset: 0,
+          transitionOffset: 0.03,
           transitionScaleFrom: 1,
           blurSigma: 0,
-          curve: Curves.easeOut,
-          largeCurve: Curves.easeOut,
-          settleCurve: Curves.easeOut,
-          springStiffness: 0,
-          springDamping: 0,
+          curve: Curves.easeOutCubic,
+          largeCurve: Curves.easeOutQuart,
+          settleCurve: Curves.easeOutCubic,
+          springStiffness: 1024,
+          springDamping: 51, // ζ≈0.80：轻微回弹
           transitionWindow: 0.55,
           shellDuration: Duration(milliseconds: 150),
           shellOffset: 0.035,
@@ -241,19 +241,19 @@ class OgLOAnimQuality {
           fast: Duration(milliseconds: 170),
           medium: Duration(milliseconds: 230),
           slow: Duration(milliseconds: 290),
-          staggerStep: Duration.zero,
-          staggerMaxIndex: 0,
-          revealAll: true,
-          revealOffset: 0,
-          revealScaleFrom: 1,
-          transitionOffset: 0,
+          staggerStep: Duration(milliseconds: 36),
+          staggerMaxIndex: 16,
+          revealAll: true, // 每个控件都动（且效果拉满）
+          revealOffset: 0.04,
+          revealScaleFrom: 0.985,
+          transitionOffset: 0.03,
           transitionScaleFrom: 1,
-          blurSigma: 0,
-          curve: Curves.fastOutSlowIn, // MD2 标准曲线
-          largeCurve: Curves.fastOutSlowIn,
-          settleCurve: Curves.easeOut,
-          springStiffness: 0,
-          springDamping: 0,
+          blurSigma: 6,
+          curve: Curves.easeOutQuart,
+          largeCurve: Curves.easeOutQuint,
+          settleCurve: Curves.easeOutBack,
+          springStiffness: 784,
+          springDamping: 35, // ζ≈0.63：回弹最明显（拉满档）
           transitionWindow: 0.7,
           shellDuration: Duration(milliseconds: 190),
           shellOffset: 0.05,
@@ -482,7 +482,7 @@ class _OgLSlideFadeTransitionsBuilder extends PageTransitionsBuilder {
     // + 淡出。push 时 secondary 0→1，旧页从 0 → -offset（向左被推走）；
     // pop 时 secondary 1→0，旧页从 -offset → 0（向右滑回）——与新页始终对向
     // 接力。退场窗口 `exitWindow` 由档位表 `fast / medium` 推得（退场比入场短），
-    // 曲线 easeIn（退场加速），不写裸时长。
+    // 曲线 easeIn（M3 emphasized accelerate），不写裸时长。
     if (offset > 0 && exitWindow > 0) {
       final Animation<double> secondaryMoved = CurveTween(
         curve: Interval(0.0, exitWindow, curve: Curves.easeIn),
