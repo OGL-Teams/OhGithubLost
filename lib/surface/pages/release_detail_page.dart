@@ -18,10 +18,8 @@ import '../app/notifier.dart';
 import '../app/overlays.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
+import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show OgMd1AppBar, OgMd1Card, OgMd1Divider, OgMd1IconButton;
-import '../md1/md1_tokens.dart' show OgMd1Colors, OgMd1Size, OgMd1Type;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/accel.dart';
@@ -40,9 +38,8 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
-/// 本页 MD1 列表行（对齐 repo_page 批 7B 的 `_Md1Row`）：
-/// 走 [OgMd1ListRow] 外观（56/72dp、40dp leading、16sp 主文 + 14sp 副文），
-/// 额外承载资产行的长按与行尾「更多」动作。
+/// 本页 MD3 列表行（对齐 repo_page 批 7B 的 `_Md3Row`：ListTile，
+/// 56dp 单行 / 72dp 双行），额外承载资产行的长按与行尾「更多」动作。
 class _Md1Row extends StatelessWidget {
   const _Md1Row({
     required this.title,
@@ -62,107 +59,31 @@ class _Md1Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final OgMd1Colors palette = OgMd1Colors.of(context);
-    final Widget content = GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final ThemeData theme = Theme.of(context);
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+      minTileHeight: subtitle == null ? 56 : 72,
       onTap: onTap,
       onLongPress: onLongPress,
-      child: SizedBox(
-        height: subtitle == null
-            ? OgMd1Size.listRowSingle
-            : OgMd1Size.listRowDouble,
-        child: CustomPaint(
-          painter: _Md1RowPainter(
-            color: palette.card,
-            dividerColor: palette.divider,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                if (leading != null)
-                  SizedBox(
-                    width: OgMd1Size.listLeading,
-                    height: OgMd1Size.listLeading,
-                    child: leading,
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: OgMd1Type.subhead,
-                          color: palette.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: TextStyle(
-                            fontSize: OgMd1Type.body,
-                            color: palette.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+      leading: leading,
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-        ),
-      ),
-    );
-    if (trailing == null) {
-      return content;
-    }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(child: content),
-          Container(
-            color: palette.card,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-            child: trailing,
-          ),
-        ],
-      ),
+      trailing: trailing,
     );
   }
-}
-
-/// [_Md1Row] 的底色 + 1px 分割线 painter（复刻 `OgMd1ListRow` 的外观规则）。
-class _Md1RowPainter extends CustomPainter {
-  const _Md1RowPainter({
-    required this.color,
-    required this.dividerColor,
-  });
-
-  final Color color;
-  final Color dividerColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
-    canvas.drawLine(
-      Offset(0, size.height - 1),
-      Offset(size.width, size.height - 1),
-      Paint()..color = dividerColor,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Md1RowPainter old) =>
-      old.color != color || old.dividerColor != dividerColor;
 }
 
 /// 发布详情页。
@@ -582,52 +503,26 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       if (_release.isPrerelease) _t('prerelease'),
     ];
     return Scaffold(
-      // MD1 自绘应用栏（56dp 纯色 primary + 4dp 投影）：OgMd1AppBar 不是
-      // PreferredSizeWidget，改为 body 内 Column[SafeArea → 返回 + 顶栏 + 3 动作,
-      // Expanded(body)]（对齐批 7A/7B 模式）。
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                // 返回键：只在"确实能 pop"时出现——根路由上摆一个会把
-                // 整个应用退掉的箭头是错的（对齐 code_editor_page）。
-                Builder(
-                  builder: (BuildContext barContext) {
-                    if (!Navigator.of(barContext).canPop()) {
-                      return const SizedBox(width: OgMd1Size.touchTarget);
-                    }
-                    return OgMd1IconButton(
-                      icon: Icons.arrow_back,
-                      label: OgLI18n.instance.t('common', 'close'),
-                      onPressed: () => Navigator.of(barContext).maybePop(),
-                    );
-                  },
-                ),
-                Expanded(
-                  child: OgMd1AppBar(title: _release.tagName),
-                ),
-                OgMd1IconButton(
-                  icon: Icons.edit_outlined,
-                  label: _t('edit'),
-                  onPressed: _busy ? null : _edit,
-                ),
-                OgMd1IconButton(
-                  icon: OgLIcons.copyAll,
-                  label: _t('copyNotes'),
-                  onPressed: _copyNotes,
-                ),
-                OgMd1IconButton(
-                  icon: OgLIcons.delete,
-                  label: _t('delete'),
-                  onPressed: _busy ? null : _delete,
-                ),
-              ],
-            ),
+      appBar: OgLAppBar(
+        title: Text(_release.tagName),
+        actions: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: _t('edit'),
+            onPressed: _busy ? null : _edit,
           ),
+          IconButton(
+            icon: const Icon(OgLIcons.copyAll),
+            tooltip: _t('copyNotes'),
+            onPressed: _copyNotes,
+          ),
+          IconButton(
+            icon: const Icon(OgLIcons.delete),
+            tooltip: _t('delete'),
+            onPressed: _busy ? null : _delete,
+          ),
+        ],
+      ),
           Expanded(
             child: OgLReveal(
                 delay: Duration.zero,
@@ -658,7 +553,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     if (_release.body != null &&
                         _release.body!.trim().isNotEmpty) ...<Widget>[
                       const SizedBox(height: OgLSpace.lg),
-                      OgMd1Card(
+                      Card(
                         child: Padding(
                           padding: const EdgeInsets.all(OgLSpace.md),
                           child: ReadmeView(
@@ -672,7 +567,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                       ),
                     ],
                     const SizedBox(height: OgLSpace.lg),
-                    const OgMd1Divider(),
+                    const Divider(height: 1),
                     Text(_t('assets'), style: theme.textTheme.titleMedium),
                     const SizedBox(height: OgLSpace.sm),
                     if (_release.assets.isEmpty)
@@ -689,7 +584,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                             'count': asset.downloadCount
                           }),
                           leading: const Icon(Icons.inventory_2_outlined),
-                          trailing: OgMd1IconButton(
+                          trailing: IconButton(
                             icon: Icons.more_horiz,
                             label: _t('assetActions'),
                             onPressed: () =>
