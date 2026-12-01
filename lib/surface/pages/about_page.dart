@@ -17,18 +17,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../kernel/kernel.dart';
 import '../app/animations.dart';
 import '../app/notifier.dart';
+import '../app/og_l_app_bar.dart';
 import '../app/permission_selftest.dart';
 import '../app/permissions.dart';
 import '../app/project_info.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show
-        OgMd1AppBar,
-        OgMd1Divider,
-        OgMd1ExpansionTile,
-        OgMd1IconButton,
-        OgMd1ListRow;
-import '../md1/md1_tokens.dart' show OgMd1Colors;
 import '../theme.dart';
 import '../util/clipboard_x.dart';
 import '../util/og_l_font.dart';
@@ -39,11 +32,10 @@ import '../widgets/flat_list.dart';
 
 /// 取 `about_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-      'about_page',
-      key,
-      args:
-          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-    );
+  'about_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 关于页。
 class AboutPage extends StatelessWidget {
@@ -107,15 +99,15 @@ class AboutPage extends StatelessWidget {
     _notifier(context).success(_t('copied', {'label': label}));
   }
 
-  /// MD1 应用栏的返回键：只在"确实能 pop"时出现 —— 根路由上摆一个会把整个
+  /// OgLAppBar 的返回键：只在"确实能 pop"时出现 —— 根路由上摆一个会把整个
   /// 应用退掉的箭头是错的。
-  Widget? _backButton(BuildContext context) {
+  Widget? _backLeading(BuildContext context) {
     if (!Navigator.of(context).canPop()) {
       return null;
     }
-    return OgMd1IconButton(
-      icon: Icons.arrow_back,
-      label: OgLI18n.instance.t('common', 'close'),
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      tooltip: OgLI18n.instance.t('common', 'close'),
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }
@@ -127,48 +119,43 @@ class AboutPage extends StatelessWidget {
     return Scaffold(
       // 根级子项逐个挂入场动画（[OgLRevealList] 自动错峰）；不再用整页
       // `OgLReveal` 包住整个列表 —— 那会与路由过渡叠加成双重动画。
-      // MD1 自绘应用栏：56dp 纯色 primary + 4dp 投影；返回键只在"确实能
-      // pop"时出现（根路由上不摆会把整个应用退掉的箭头）。
+      // MD3 统一应用栏：OgLAppBar；返回键只在"确实能 pop"时出现（根路由上
+      // 不摆会把整个应用退掉的箭头）。
       body: Column(
         children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: OgMd1AppBar(
-              title: _t('title'),
-              leading: _backButton(context),
-            ),
-          ),
+          OgLAppBar(title: Text(_t('title')), leading: _backLeading(context)),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(OgLSpace.lg),
               children: OgLRevealList.of(context, <Widget>[
                 Column(
                   children: <Widget>[
-                    _Md1Row(
+                    _Md3Row(
                       title:
                           '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
                       subtitle: _t('version', {
-                        'version': snapshot?.appVersion ??
+                        'version':
+                            snapshot?.appVersion ??
                             OgLI18n.instance.t('common', 'unknown'),
                       }),
                       leading: const Icon(Icons.apps),
                     ),
-                    const OgMd1Divider(),
-                    _Md1Row(
+                    const Divider(),
+                    _Md3Row(
                       title: _t('developer'),
                       subtitle: OgLProjectInfo.mainDeveloper,
                       leading: const Icon(Icons.person_outline),
                     ),
-                    _Md1Row(
+                    _Md3Row(
                       title: _t('repo'),
                       subtitle: OgLProjectInfo.repositoryUrl,
                       leading: const Icon(OgLIcons.openExternal),
                       // 整行可点：仓库地址是"想去看一眼"的东西，只能复制太别扭。
                       onTap: () =>
                           _openUrl(context, OgLProjectInfo.repositoryUrl),
-                      trailing: OgMd1IconButton(
-                        icon: OgLIcons.copy,
-                        label: _t('copyRepoUrl'),
+                      trailing: IconButton(
+                        icon: const Icon(OgLIcons.copy),
+                        tooltip: _t('copyRepoUrl'),
                         onPressed: () => _copy(
                           context,
                           OgLProjectInfo.repositoryUrl,
@@ -176,7 +163,7 @@ class AboutPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _Md1Row(
+                    _Md3Row(
                       title: _t('license'),
                       subtitle:
                           '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
@@ -194,9 +181,9 @@ class AboutPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const OgMd1Divider(),
+                const Divider(),
                 // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
-                _Md1Row(
+                _Md3Row(
                   title: OgLI18n.instance.t('settings', 'donateHeart'),
                   subtitle: OgLI18n.instance.t(
                     'settings',
@@ -210,7 +197,7 @@ class AboutPage extends StatelessWidget {
                   ),
                   onTap: () => _openSponsor(context),
                 ),
-                const OgMd1Divider(),
+                const Divider(),
                 // ★ 真实内容（替代此前删掉的占位卡片）：致谢 / 协议说明 / 贡献者。
                 //   依赖列表取自 project_info.dart 的 kOgLDependencyLicenses
                 //   （设置页「开源许可」同一份事实源），不手写第二份。
@@ -252,13 +239,13 @@ class AboutPage extends StatelessWidget {
                           }),
                     children: <Widget>[
                       if (snapshot.trustWarnings.isEmpty)
-                        _Md1Row(
+                        _Md3Row(
                           title: _t('trustChainOk'),
                           leading: const Icon(Icons.verified_outlined),
                         )
                       else
                         for (final Object warning in snapshot.trustWarnings)
-                          _Md1Row(
+                          _Md3Row(
                             title: warning.toString(),
                             leading: Icon(
                               Icons.warning_amber_rounded,
@@ -351,8 +338,8 @@ class AboutPage extends StatelessWidget {
         ),
       );
       for (final OgLDependencyLicense dep in group.value) {
-        rows.add(_Md1Row(title: dep.name, subtitle: dep.purpose));
-        rows.add(const OgMd1Divider());
+        rows.add(_Md3Row(title: dep.name, subtitle: dep.purpose));
+        rows.add(const Divider());
       }
       if (rows.isNotEmpty) {
         rows.removeLast(); // 组尾不留分隔线（下组标题自带间距）
@@ -363,55 +350,55 @@ class AboutPage extends StatelessWidget {
 
   /// 协议说明：平铺行，与致谢同一套间距。
   List<Widget> _licenseCareRows(BuildContext context) => <Widget>[
-        OgLFlatSectionLabel(_t('licenseCare')),
-        _Md1Row(
-          title: _t('licenseWhyApache'),
-          leading: const Icon(Icons.gavel_outlined),
-        ),
-        const OgMd1Divider(),
-        _Md1Row(
-          title: _t('licenseWhyOthers'),
-          leading: const Icon(Icons.description_outlined),
-        ),
-        const OgMd1Divider(),
-        _Md1Row(
-          title: _t('licenseWhyNoCopyleft'),
-          leading: const Icon(Icons.verified_outlined),
-        ),
-        const OgMd1Divider(),
-        _Md1Row(
-          title: 'Ubuntu Mono · UFL 1.0',
-          subtitle: _t('viewLicenses'),
-          leading: const Icon(Icons.font_download_outlined),
-          trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
-          onTap: () =>
-              unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
-        ),
-        const OgMd1Divider(),
-      ];
+    OgLFlatSectionLabel(_t('licenseCare')),
+    _Md3Row(
+      title: _t('licenseWhyApache'),
+      leading: const Icon(Icons.gavel_outlined),
+    ),
+    const Divider(),
+    _Md3Row(
+      title: _t('licenseWhyOthers'),
+      leading: const Icon(Icons.description_outlined),
+    ),
+    const Divider(),
+    _Md3Row(
+      title: _t('licenseWhyNoCopyleft'),
+      leading: const Icon(Icons.verified_outlined),
+    ),
+    const Divider(),
+    _Md3Row(
+      title: 'Ubuntu Mono · UFL 1.0',
+      subtitle: _t('viewLicenses'),
+      leading: const Icon(Icons.font_download_outlined),
+      trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
+      onTap: () =>
+          unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
+    ),
+    const Divider(),
+  ];
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
-        OgLFlatSectionLabel(_t('contributors')),
-        _Md1Row(
-          title: OgLProjectInfo.mainDeveloper,
-          subtitle: _t('developer'),
-          leading: const Icon(Icons.manage_accounts_outlined),
-        ),
-        const OgMd1Divider(),
-        _Md1Row(
-          title: 'OGL Bot',
-          subtitle: _t('contributorAutomation'),
-          leading: const Icon(Icons.smart_toy_outlined),
-        ),
-        const OgMd1Divider(),
-        _Md1Row(
-          title: 'yingo-server',
-          subtitle: _t('contributorCommit'),
-          leading: const Icon(Icons.person_outline),
-        ),
-        const OgMd1Divider(),
-      ];
+    OgLFlatSectionLabel(_t('contributors')),
+    _Md3Row(
+      title: OgLProjectInfo.mainDeveloper,
+      subtitle: _t('developer'),
+      leading: const Icon(Icons.manage_accounts_outlined),
+    ),
+    const Divider(),
+    _Md3Row(
+      title: 'OGL Bot',
+      subtitle: _t('contributorAutomation'),
+      leading: const Icon(Icons.smart_toy_outlined),
+    ),
+    const Divider(),
+    _Md3Row(
+      title: 'yingo-server',
+      subtitle: _t('contributorCommit'),
+      leading: const Icon(Icons.person_outline),
+    ),
+    const Divider(),
+  ];
 
   /// 诊断折叠组：**零气泡**——直接用 ExpansionTile，不加 Card / margin。
   /// tilePadding 与页面 ListView 内边距一致，childrenPadding 同样用
@@ -420,8 +407,11 @@ class AboutPage extends StatelessWidget {
     required String title,
     required String subtitle,
     required List<Widget> children,
-  }) =>
-      OgMd1ExpansionTile(title: title, subtitle: subtitle, children: children);
+  }) => ExpansionTile(
+    title: Text(title),
+    subtitle: Text(subtitle),
+    children: children,
+  );
 
   /// 权限自检折叠组（**每次启动都实测**的结果，见 `OgLPermissionSelfTestReport.last`）。
   ///
@@ -476,7 +466,7 @@ class AboutPage extends StatelessWidget {
       subtitle: subtitle,
       children: <Widget>[
         if (last == null)
-          _Md1Row(
+          _Md3Row(
             title: OgLI18n.instance.t('shell', 'permSelfTestPending'),
             leading: const Icon(Icons.hourglass_empty),
           )
@@ -486,18 +476,18 @@ class AboutPage extends StatelessWidget {
             value: last.platform,
           ),
           for (final OgLPermissionInfo info in last.infos)
-            _Md1Row(
+            _Md3Row(
               title: info.permission.name,
               subtitle: info.actionable
                   ? '${info.status.name} · '
-                      '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
+                        '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
                   : info.status.name,
               leading: Icon(
                 info.actionable
                     ? Icons.error_outline
                     : (info.ready
-                        ? Icons.check_circle_outline
-                        : Icons.help_outline),
+                          ? Icons.check_circle_outline
+                          : Icons.help_outline),
                 color: info.actionable ? theme.colorScheme.error : null,
               ),
             ),
@@ -507,14 +497,13 @@ class AboutPage extends StatelessWidget {
   }
 }
 
-/// MD1 列表行（带可选行尾控件）。
+/// MD3 列表行（带可选行尾控件）。
 ///
-/// 文本部分走 [OgMd1ListRow]（56 / 72dp、leading 40dp、16sp 主文 + 14sp
-/// 副文）；行尾控件（复制按钮 / 外链箭头）贴在**同一张 card 底色**上，
-/// 不用 Material 的 ListTile / trailing 组合。
-class _Md1Row extends StatelessWidget {
+/// 走 Material 3 [ListTile]：56/72dp、leading 40dp、bodyLarge/bodyMedium
+/// 字阶；行尾控件（复制按钮 / 外链箭头）由 ListTile 的 trailing 承载。
+class _Md3Row extends StatelessWidget {
   /// 创建。
-  const _Md1Row({
+  const _Md3Row({
     required this.title,
     this.subtitle,
     this.leading,
@@ -539,28 +528,28 @@ class _Md1Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget text = OgMd1ListRow(
-      title: title,
-      subtitle: subtitle,
+    final ThemeData theme = Theme.of(context);
+    return ListTile(
+      minTileHeight: subtitle == null ? 56 : 72,
       leading: leading,
-      onTap: onTap,
-      divider: false,
-    );
-    if (trailing == null) {
-      return text;
-    }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(child: text),
-          Container(
-            color: OgMd1Colors.of(context).card,
-            alignment: Alignment.centerRight,
-            child: trailing,
-          ),
-        ],
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+      trailing: trailing,
+      onTap: onTap,
     );
   }
 }
