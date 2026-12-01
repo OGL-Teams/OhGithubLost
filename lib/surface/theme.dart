@@ -98,6 +98,28 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
     required this.outlineVariantStrong,
   });
 
+  /// 亮色语义色：success/warning/info 与其 on* 前景逐对 ≥4.5:1。
+  static const OgLSemanticColors light = OgLSemanticColors(
+    success: Color(0xFF1A7F37),
+    onSuccess: Colors.white,
+    warning: Color(0xFF9A6700),
+    onWarning: Color(0xFF1F2328),
+    info: Color(0xFF0969DA),
+    onInfo: Colors.white,
+    outlineVariantStrong: Color(0xFF6B6A71),
+  );
+
+  /// 暗色语义色：on* 用 #121212（深底白字在强调色上会掉到 4.5 以下）。
+  static const OgLSemanticColors dark = OgLSemanticColors(
+    success: Color(0xFF3FB950),
+    onSuccess: Color(0xFF121212),
+    warning: Color(0xFFD29922),
+    onWarning: Color(0xFF121212),
+    info: Color(0xFF58A6FF),
+    onInfo: Color(0xFF121212),
+    outlineVariantStrong: Color(0xFF7F7E85),
+  );
+
   /// 成功。
   final Color success;
 
