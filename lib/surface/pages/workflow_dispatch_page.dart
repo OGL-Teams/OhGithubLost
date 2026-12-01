@@ -18,8 +18,6 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show OgMd1Button, OgMd1ButtonStyle, OgMd1Progress, OgMd1ProgressKind;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../util/gh_format.dart';
@@ -28,9 +26,10 @@ import '../util/og_l_space.dart';
 
 /// 取 `workflow_dispatch_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'workflow_dispatch_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+  'workflow_dispatch_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 一个 `workflow_dispatch` 参数声明。
 class _WfInput {
@@ -170,16 +169,18 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       final Object? cfg = entry.value;
       if (cfg is Map) {
         final Object? options = cfg['options'];
-        result.add(_WfInput(
-          name: name,
-          description: cfg['description']?.toString(),
-          required: cfg['required'] == true,
-          defaultValue: cfg['default']?.toString(),
-          type: cfg['type']?.toString() ?? 'string',
-          options: options is List
-              ? options.map((Object? o) => '$o').toList()
-              : const <String>[],
-        ));
+        result.add(
+          _WfInput(
+            name: name,
+            description: cfg['description']?.toString(),
+            required: cfg['required'] == true,
+            defaultValue: cfg['default']?.toString(),
+            type: cfg['type']?.toString() ?? 'string',
+            options: options is List
+                ? options.map((Object? o) => '$o').toList()
+                : const <String>[],
+          ),
+        );
       } else {
         result.add(_WfInput(name: name));
       }
@@ -224,13 +225,15 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         _form = parsed;
         for (final _WfInput input in parsed) {
           if (input.type == 'choice') {
-            _formChoice[input.name] = input.defaultValue ??
+            _formChoice[input.name] =
+                input.defaultValue ??
                 (input.options.isEmpty ? '' : input.options.first);
           } else if (input.type == 'boolean') {
             _formBool[input.name] = input.defaultValue == 'true';
           } else {
-            final TextEditingController controller =
-                TextEditingController(text: input.defaultValue ?? '');
+            final TextEditingController controller = TextEditingController(
+              text: input.defaultValue ?? '',
+            );
             controller.addListener(_onFieldChanged);
             _formText[input.name] = controller;
           }
@@ -282,7 +285,8 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     }
     if (missing.isNotEmpty) {
       throw FormatException(
-          _t('missingRequired', {'names': missing.join('、')}));
+        _t('missingRequired', {'names': missing.join('、')}),
+      );
     }
     return result;
   }
@@ -313,8 +317,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       if (eq <= 0) {
         throw FormatException(_t('eachLineKeyValue'));
       }
-      result[trimmed.substring(0, eq).trim()] =
-          trimmed.substring(eq + 1).trim();
+      result[trimmed.substring(0, eq).trim()] = trimmed
+          .substring(eq + 1)
+          .trim();
     }
     return result;
   }
@@ -416,10 +421,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         appBar: OgLAppBar(
           title: Text(_t('manualTrigger')),
           actions: <Widget>[
-            OgMd1Button(
-              label: _busy ? _t('triggering') : _t('trigger'),
+            TextButton(
               onPressed: _busy ? null : _submit,
-              style: OgMd1ButtonStyle.flat,
+              child: Text(_busy ? _t('triggering') : _t('trigger')),
             ),
           ],
         ),
@@ -427,112 +431,114 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           controller: _workflowsC(),
           emptyIcon: Icons.play_circle_outline,
           emptyText: _t('noWorkflows'),
-          emptyAction: OgMd1Button(
-            label: OgLI18n.instance.t('common', 'emptyActionRetry'),
+          emptyAction: TextButton(
             onPressed: () => unawaited(_workflowsC().load()),
-            style: OgMd1ButtonStyle.flat,
+            child: Text(OgLI18n.instance.t('common', 'emptyActionRetry')),
           ),
           builder:
               (BuildContext context, List<Map<String, dynamic>> workflows) {
-            if (_selected == null && workflows.isNotEmpty) {
-              // 默认选中第一个工作流——不能在 build 中直接 setState，
-              // 放到下一帧执行。
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _selected == null) {
-                  _selectWorkflow(workflows.first);
+                if (_selected == null && workflows.isNotEmpty) {
+                  // 默认选中第一个工作流——不能在 build 中直接 setState，
+                  // 放到下一帧执行。
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && _selected == null) {
+                      _selectWorkflow(workflows.first);
+                    }
+                  });
                 }
-              });
-            }
-            return ListView(
-              padding: const EdgeInsets.all(OgLSpace.lg),
-              children: <Widget>[
-                Text(_t('title'), style: theme.textTheme.titleSmall),
-                const SizedBox(height: OgLSpace.sm),
-                Card(
-                  child: Column(
-                    children: <Widget>[
-                      for (final Map<String, dynamic> wf in workflows)
-                        ListTile(
-                          leading: Icon(
-                            _selected == ghInt(wf, 'id').toString()
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_unchecked,
-                          ),
-                          title: Text(
-                            ghStr(wf, 'name'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            '${ghStr(wf, 'path')} · ${ghStr(wf, 'state')}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onTap: _busy ? null : () => _selectWorkflow(wf),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: OgLSpace.lg),
-                Text(_t('refLabel'), style: theme.textTheme.titleSmall),
-                const SizedBox(height: OgLSpace.sm),
-                TextField(
-                  controller: _ref,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'main',
-                  ),
-                ),
-                const SizedBox(height: OgLSpace.lg),
-                Row(
+                return ListView(
+                  padding: const EdgeInsets.all(OgLSpace.lg),
                   children: <Widget>[
-                    Expanded(
-                      child:
-                          Text(_t('inputs'), style: theme.textTheme.titleSmall),
-                    ),
-                    if (_loadingForm)
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: OgMd1Progress(
-                          kind: OgMd1ProgressKind.circular,
-                          size: 16,
-                        ),
+                    Text(_t('title'), style: theme.textTheme.titleSmall),
+                    const SizedBox(height: OgLSpace.sm),
+                    Card(
+                      child: Column(
+                        children: <Widget>[
+                          for (final Map<String, dynamic> wf in workflows)
+                            ListTile(
+                              leading: Icon(
+                                _selected == ghInt(wf, 'id').toString()
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_unchecked,
+                              ),
+                              title: Text(
+                                ghStr(wf, 'name'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                '${ghStr(wf, 'path')} · ${ghStr(wf, 'state')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              onTap: _busy ? null : () => _selectWorkflow(wf),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-                const SizedBox(height: OgLSpace.sm),
-                ..._formSection(theme),
-                const SizedBox(height: OgLSpace.lg),
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title:
-                      Text(_t('advanced'), style: theme.textTheme.titleSmall),
-                  childrenPadding: const EdgeInsets.only(bottom: OgLSpace.sm),
-                  children: <Widget>[
+                    ),
+                    const SizedBox(height: OgLSpace.lg),
+                    Text(_t('refLabel'), style: theme.textTheme.titleSmall),
+                    const SizedBox(height: OgLSpace.sm),
                     TextField(
-                      controller: _inputs,
-                      minLines: 3,
-                      maxLines: 8,
-                      style: const TextStyle(
-                        fontFamily: kOglMonoFamily,
-                        fontSize: OgLFont.monoMd,
-                      ),
-                      decoration: InputDecoration(
+                      controller: _ref,
+                      decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        hintText: _t('jsonHint'),
+                        hintText: 'main',
                       ),
                     ),
+                    const SizedBox(height: OgLSpace.lg),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            _t('inputs'),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                        if (_loadingForm)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: OgLSpace.sm),
+                    ..._formSection(theme),
+                    const SizedBox(height: OgLSpace.lg),
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(
+                        _t('advanced'),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      childrenPadding: const EdgeInsets.only(
+                        bottom: OgLSpace.sm,
+                      ),
+                      children: <Widget>[
+                        TextField(
+                          controller: _inputs,
+                          minLines: 3,
+                          maxLines: 8,
+                          style: const TextStyle(
+                            fontFamily: kOglMonoFamily,
+                            fontSize: OgLFont.monoMd,
+                          ),
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(),
+                            hintText: _t('jsonHint'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: OgLSpace.sm),
+                    Text(
+                      _t('dispatchHint') + _t('dispatchHint2'),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
-                ),
-                const SizedBox(height: OgLSpace.sm),
-                Text(
-                  _t('dispatchHint') + _t('dispatchHint2'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            );
-          },
+                );
+              },
         ),
       ),
     );
@@ -552,12 +558,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       ];
     }
     if (_form.isEmpty) {
-      return <Widget>[
-        Text(
-          _t('noInputs'),
-          style: theme.textTheme.bodySmall,
-        ),
-      ];
+      return <Widget>[Text(_t('noInputs'), style: theme.textTheme.bodySmall)];
     }
     return <Widget>[
       for (final _WfInput input in _form)
@@ -569,7 +570,8 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   }
 
   Widget _fieldFor(ThemeData theme, _WfInput input) {
-    final String label = input.name +
+    final String label =
+        input.name +
         (input.required ? _t('requiredSuffix') : _t('optionalSuffix'));
     final String? helper = input.description;
     if (input.type == 'choice') {
@@ -605,7 +607,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           : TextInputType.text,
       inputFormatters: input.type == 'number'
           ? <TextInputFormatter>[
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]'))
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]')),
             ]
           : null,
       decoration: InputDecoration(
