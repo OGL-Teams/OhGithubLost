@@ -34,10 +34,11 @@ import 'download_manager_page.dart';
 
 /// 取 `gist_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'gist_detail_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'gist_detail_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 一个 Gist 文件（内容已解析）。
 class _GistFile {
@@ -392,7 +393,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   const SizedBox(height: OgLSpace.xxs),
                   Text(
                     '${detail.isPublic ? _t('public') : _t('private')} · '
-                    '${_t('fileCount', <String, Object?>{'count': detail.files.length})}',
+                    '${_t('fileCount', <String, Object?>{
+                          'count': detail.files.length
+                        })}',
                     style: theme.textTheme.bodySmall,
                   ),
                   if (detail.htmlUrl.isNotEmpty) ...<Widget>[
@@ -475,13 +478,11 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                                 child: Text(
                                                   _t('truncatedWarning'),
                                                   style: theme
-                                                      .textTheme
-                                                      .bodySmall
+                                                      .textTheme.bodySmall
                                                       ?.copyWith(
-                                                        color: theme
-                                                            .colorScheme
-                                                            .error,
-                                                      ),
+                                                    color:
+                                                        theme.colorScheme.error,
+                                                  ),
                                                 ),
                                               ),
                                             ],

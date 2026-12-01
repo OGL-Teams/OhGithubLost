@@ -31,10 +31,11 @@ import 'download_manager_page.dart';
 
 /// 取 `action_run_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'action_run_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'action_run_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 一次运行 + 它的作业列表。
 class _RunDetail {
@@ -365,9 +366,8 @@ class _ActionRunPageState extends State<ActionRunPage> {
           icon: const Icon(Icons.download_outlined),
           // 已过期的产物点了也只是失败，直接禁用比让它报错更诚实。
           tooltip: _t('downloadArtifact'),
-          onPressed: expired
-              ? null
-              : () => unawaited(_downloadArtifact(artifact)),
+          onPressed:
+              expired ? null : () => unawaited(_downloadArtifact(artifact)),
         ),
       ),
     );
@@ -452,10 +452,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
 
   /// 是否存在失败的 job（`failure` / `timed_out`）。
   static bool _hasFailedJobs(_RunDetail detail) => detail.jobs.any(
-    (Map<String, dynamic> job) =>
-        ghStr(job, 'conclusion') == 'failure' ||
-        ghStr(job, 'conclusion') == 'timed_out',
-  );
+        (Map<String, dynamic> job) =>
+            ghStr(job, 'conclusion') == 'failure' ||
+            ghStr(job, 'conclusion') == 'timed_out',
+      );
 
   /// 作业排序：失败的排最前（失败的现场最需要被看见），其余保持接口顺序。
   List<Map<String, dynamic>> _orderedJobs(List<Map<String, dynamic>> jobs) {

@@ -16,10 +16,11 @@ import '../util/og_l_space.dart';
 
 /// 取 `new_issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'new_issue_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'new_issue_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 新建议题页。
 class NewIssuePage extends StatefulWidget {

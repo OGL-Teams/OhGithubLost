@@ -19,10 +19,11 @@ import '../util/og_l_space.dart';
 
 /// 取 `new_gist_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'new_gist_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'new_gist_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 新建 Gist 页。
 class NewGistPage extends StatefulWidget {

@@ -10,17 +10,16 @@
 /// 任何磁盘资源），随后真正的 [OgLApp] 会通过第二次 `runApp` 顶替它。
 ///
 /// ## 设计约束（务必遵守）
-/// 1. **零依赖**：只 import `flutter/material.dart`、`theme.dart` 顶层 const
-///    令牌与 MD1 自绘进度圈（不触发 i18n / 桥 / 磁盘加载）；
-/// 2. **零动效依赖**：不读档位质量表（那要内核），启动进度圈在首帧无
-///    作用域时按默认档位自转；
-/// 4. **启动锚定色**：从 `theme.dart` 顶层常量取 surface / onSurfaceVariant，
-///    与正式主题同源同值；用户强制亮/暗偏好在设置落盘后由正式主题接管。
+/// 1. **零依赖**：只 import `flutter/material.dart`——不能碰 i18n、桥、磁盘；
+/// 2. **零动效依赖**：不读档位质量表（那要内核），只用固定时长的
+///    `CircularProgressIndicator`（框架自带）；
+/// 4. **启动锚定色**：不再用与主题脱节的纯黑/纯白——改用与 MD3 seed 色板同族的
+///    中性 Surface 色，冷启动首帧 → [OgLApp] 顶替时不闪白（G-06）。
+///    中性锚定色取 `ColorScheme.fromSeed` 的 surface（明/暗），与主题同源。
 library;
 
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
 import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 
@@ -32,12 +31,15 @@ class OgLBootSplash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Brightness brightness = MediaQuery.platformBrightnessOf(context);
-    // ★ B-08：锚定色常量在 theme.dart 定义，buildOgLTheme 与首帧共用同一
-    //   事实源；首帧按系统亮度，用户偏好落盘后由正式主题覆盖。
-    final bool dark = brightness == Brightness.dark;
-    final Color bg = dark ? kOgLSurfaceDark : kOgLSurfaceLight;
-    final Color fg =
-        dark ? kOgLOnSurfaceVariantDark : kOgLOnSurfaceVariantLight;
+    // ★ G-06：锚定色取自与主题同源的 MD3 seed 色板 surface / onSurface，
+    //   冷启动首帧与 [OgLApp] 顶替帧不再"闪白/闪黑"。零依赖：只用
+    //   material.dart 的 ColorScheme.fromSeed（纯计算，不碰内核/磁盘）。
+    final ColorScheme scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0969DA),
+      brightness: brightness,
+    );
+    final Color bg = scheme.surface;
+    final Color fg = scheme.onSurfaceVariant;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -62,7 +64,7 @@ class OgLBootSplash extends StatelessWidget {
               SizedBox(
                 width: 22,
                 height: 22,
-                child: SizedBox(width: 22, height: 22, child: const CircularProgressIndicator(strokeWidth: 2.2)),
+                child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
               ),
             ],
           ),

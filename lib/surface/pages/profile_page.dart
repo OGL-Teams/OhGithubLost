@@ -32,10 +32,11 @@ import 'settings_page.dart';
 
 /// 取 `profile_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'profile_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'profile_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 我的页。
 class ProfilePage extends StatefulWidget {
@@ -90,8 +91,8 @@ class _ProfilePageState extends State<ProfilePage> {
       label: _t('accounts'),
       isEmpty: (List<GhAccount> value) => value.isEmpty,
       loader: () async {
-        final List<GhAccount> list = await widget.surface.domain.auth
-            .accounts();
+        final List<GhAccount> list =
+            await widget.surface.domain.auth.accounts();
         _activeId = await widget.surface.domain.auth.activeAccountId();
         return list;
       },
@@ -289,20 +290,19 @@ class _ProfilePageState extends State<ProfilePage> {
                   listenable: widget.surface.domain.api.draftsChanged,
                   builder: (BuildContext context, Widget? _) =>
                       FutureBuilder<int>(
-                        future: widget.surface.domain.api.draftCount(),
-                        builder:
-                            (
-                              BuildContext context,
-                              AsyncSnapshot<int> snapshot,
-                            ) {
-                              final int count = snapshot.data ?? 0;
-                              return Text(
-                                count == 0
-                                    ? _t('noDrafts')
-                                    : _t('draftCount', {'count': count}),
-                              );
-                            },
-                      ),
+                    future: widget.surface.domain.api.draftCount(),
+                    builder: (
+                      BuildContext context,
+                      AsyncSnapshot<int> snapshot,
+                    ) {
+                      final int count = snapshot.data ?? 0;
+                      return Text(
+                        count == 0
+                            ? _t('noDrafts')
+                            : _t('draftCount', {'count': count}),
+                      );
+                    },
+                  ),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openDrafts,

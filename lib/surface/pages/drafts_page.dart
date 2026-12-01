@@ -27,10 +27,11 @@ import 'code_editor_page.dart';
 
 /// 取 `drafts_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'drafts_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'drafts_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 草稿箱页。
 class DraftsPage extends StatefulWidget {
@@ -120,12 +121,12 @@ class _DraftsPageState extends State<DraftsPage> {
   /// 基线必须取草稿记录里的 baseSha——用当前远端 sha 会绕过冲突检查，
   /// 覆盖别人在起草之后的修改。
   Future<void> _openInEditor(GhDraft draft) async {
-    final GhDraftRecord? record = await widget.surface.domain.api
-        .loadDraftRecord(
-          draft.repo,
-          draft.path,
-          branch: draft.branch.isEmpty ? null : draft.branch,
-        );
+    final GhDraftRecord? record =
+        await widget.surface.domain.api.loadDraftRecord(
+      draft.repo,
+      draft.path,
+      branch: draft.branch.isEmpty ? null : draft.branch,
+    );
     if (!mounted) {
       return;
     }
@@ -211,40 +212,40 @@ class _DraftsPageState extends State<DraftsPage> {
         ),
         builder: (BuildContext context, List<GhDraft> drafts) =>
             OgLRefreshIndicator(
-              onRefresh: () => _controller().load(),
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: drafts.length,
-                separatorBuilder: (BuildContext context, int index) =>
-                    const Divider(height: 1),
-                itemBuilder: (BuildContext context, int index) {
-                  final GhDraft draft = drafts[index];
-                  return OgLReveal(
-                    delay: OgLAnim.staggerOf(context, index),
-                    child: ListTile(
-                      leading: const Icon(Icons.edit_note),
-                      title: Text(
-                        draft.path,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
-                        'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: IconButton(
-                        tooltip: _t('delete'),
-                        icon: const Icon(OgLIcons.delete),
-                        onPressed: () => unawaited(_confirmDelete(draft)),
-                      ),
-                      onTap: () => _view(draft),
-                    ),
-                  );
-                },
-              ),
-            ),
+          onRefresh: () => _controller().load(),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: drafts.length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const Divider(height: 1),
+            itemBuilder: (BuildContext context, int index) {
+              final GhDraft draft = drafts[index];
+              return OgLReveal(
+                delay: OgLAnim.staggerOf(context, index),
+                child: ListTile(
+                  leading: const Icon(Icons.edit_note),
+                  title: Text(
+                    draft.path,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
+                    'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    tooltip: _t('delete'),
+                    icon: const Icon(OgLIcons.delete),
+                    onPressed: () => unawaited(_confirmDelete(draft)),
+                  ),
+                  onTap: () => _view(draft),
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }

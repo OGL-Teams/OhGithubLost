@@ -32,10 +32,11 @@ import '../widgets/flat_list.dart';
 
 /// 取 `about_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'about_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'about_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 关于页。
 class AboutPage extends StatelessWidget {
@@ -134,8 +135,7 @@ class AboutPage extends StatelessWidget {
                       title:
                           '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
                       subtitle: _t('version', {
-                        'version':
-                            snapshot?.appVersion ??
+                        'version': snapshot?.appVersion ??
                             OgLI18n.instance.t('common', 'unknown'),
                       }),
                       leading: const Icon(Icons.apps),
@@ -350,55 +350,55 @@ class AboutPage extends StatelessWidget {
 
   /// 协议说明：平铺行，与致谢同一套间距。
   List<Widget> _licenseCareRows(BuildContext context) => <Widget>[
-    OgLFlatSectionLabel(_t('licenseCare')),
-    _Md3Row(
-      title: _t('licenseWhyApache'),
-      leading: const Icon(Icons.gavel_outlined),
-    ),
-    const Divider(),
-    _Md3Row(
-      title: _t('licenseWhyOthers'),
-      leading: const Icon(Icons.description_outlined),
-    ),
-    const Divider(),
-    _Md3Row(
-      title: _t('licenseWhyNoCopyleft'),
-      leading: const Icon(Icons.verified_outlined),
-    ),
-    const Divider(),
-    _Md3Row(
-      title: 'Ubuntu Mono · UFL 1.0',
-      subtitle: _t('viewLicenses'),
-      leading: const Icon(Icons.font_download_outlined),
-      trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
-      onTap: () =>
-          unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
-    ),
-    const Divider(),
-  ];
+        OgLFlatSectionLabel(_t('licenseCare')),
+        _Md3Row(
+          title: _t('licenseWhyApache'),
+          leading: const Icon(Icons.gavel_outlined),
+        ),
+        const Divider(),
+        _Md3Row(
+          title: _t('licenseWhyOthers'),
+          leading: const Icon(Icons.description_outlined),
+        ),
+        const Divider(),
+        _Md3Row(
+          title: _t('licenseWhyNoCopyleft'),
+          leading: const Icon(Icons.verified_outlined),
+        ),
+        const Divider(),
+        _Md3Row(
+          title: 'Ubuntu Mono · UFL 1.0',
+          subtitle: _t('viewLicenses'),
+          leading: const Icon(Icons.font_download_outlined),
+          trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
+          onTap: () =>
+              unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
+        ),
+        const Divider(),
+      ];
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
-    OgLFlatSectionLabel(_t('contributors')),
-    _Md3Row(
-      title: OgLProjectInfo.mainDeveloper,
-      subtitle: _t('developer'),
-      leading: const Icon(Icons.manage_accounts_outlined),
-    ),
-    const Divider(),
-    _Md3Row(
-      title: 'OGL Bot',
-      subtitle: _t('contributorAutomation'),
-      leading: const Icon(Icons.smart_toy_outlined),
-    ),
-    const Divider(),
-    _Md3Row(
-      title: 'yingo-server',
-      subtitle: _t('contributorCommit'),
-      leading: const Icon(Icons.person_outline),
-    ),
-    const Divider(),
-  ];
+        OgLFlatSectionLabel(_t('contributors')),
+        _Md3Row(
+          title: OgLProjectInfo.mainDeveloper,
+          subtitle: _t('developer'),
+          leading: const Icon(Icons.manage_accounts_outlined),
+        ),
+        const Divider(),
+        _Md3Row(
+          title: 'OGL Bot',
+          subtitle: _t('contributorAutomation'),
+          leading: const Icon(Icons.smart_toy_outlined),
+        ),
+        const Divider(),
+        _Md3Row(
+          title: 'yingo-server',
+          subtitle: _t('contributorCommit'),
+          leading: const Icon(Icons.person_outline),
+        ),
+        const Divider(),
+      ];
 
   /// 诊断折叠组：**零气泡**——直接用 ExpansionTile，不加 Card / margin。
   /// tilePadding 与页面 ListView 内边距一致，childrenPadding 同样用
@@ -407,11 +407,12 @@ class AboutPage extends StatelessWidget {
     required String title,
     required String subtitle,
     required List<Widget> children,
-  }) => ExpansionTile(
-    title: Text(title),
-    subtitle: Text(subtitle),
-    children: children,
-  );
+  }) =>
+      ExpansionTile(
+        title: Text(title),
+        subtitle: Text(subtitle),
+        children: children,
+      );
 
   /// 权限自检折叠组（**每次启动都实测**的结果，见 `OgLPermissionSelfTestReport.last`）。
   ///
@@ -480,14 +481,14 @@ class AboutPage extends StatelessWidget {
               title: info.permission.name,
               subtitle: info.actionable
                   ? '${info.status.name} · '
-                        '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
+                      '${OgLPermissionSelfTestReport.codeOf(info.permission)}'
                   : info.status.name,
               leading: Icon(
                 info.actionable
                     ? Icons.error_outline
                     : (info.ready
-                          ? Icons.check_circle_outline
-                          : Icons.help_outline),
+                        ? Icons.check_circle_outline
+                        : Icons.help_outline),
                 color: info.actionable ? theme.colorScheme.error : null,
               ),
             ),

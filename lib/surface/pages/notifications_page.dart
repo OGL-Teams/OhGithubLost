@@ -30,10 +30,11 @@ import '../widgets/anim/anim_preload.dart';
 
 /// 取 `notifications_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'notifications_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'notifications_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 // ── 分级预加载（页面级登记）─────────────────────────────────────────────
 // 本页是**push 出来的路由**（首页右上角铃铛），因此作用域用 `route:<id>`，
@@ -209,9 +210,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
             child: ListenableBuilder(
               listenable: OgLAppLog.instance,
               builder: (BuildContext context, Widget? _) {
-                final List<OgLAppLogEntry> entries = OgLAppLog.instance.entries
-                    .where(_match)
-                    .toList();
+                final List<OgLAppLogEntry> entries =
+                    OgLAppLog.instance.entries.where(_match).toList();
                 if (entries.isEmpty) {
                   return OgLAsyncEmptyPane(
                     icon: _filter == 1
@@ -267,10 +267,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   static IconData _iconOf(OgLNoticeSeverity severity) => switch (severity) {
-    OgLNoticeSeverity.critical => Icons.error_outline,
-    OgLNoticeSeverity.warning => Icons.warning_amber_rounded,
-    OgLNoticeSeverity.info => Icons.check_circle_outline,
-  };
+        OgLNoticeSeverity.critical => Icons.error_outline,
+        OgLNoticeSeverity.warning => Icons.warning_amber_rounded,
+        OgLNoticeSeverity.info => Icons.check_circle_outline,
+      };
 
   static Color _colorOf(ThemeData theme, OgLNoticeSeverity severity) =>
       switch (severity) {
@@ -371,8 +371,7 @@ class _NotificationTile extends StatelessWidget {
                                   padding: const EdgeInsets.all(OgLSpace.md),
                                   decoration: BoxDecoration(
                                     color: theme
-                                        .colorScheme
-                                        .surfaceContainerHighest,
+                                        .colorScheme.surfaceContainerHighest,
                                     borderRadius: BorderRadius.circular(
                                       OgLRadius.sm,
                                     ),

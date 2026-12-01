@@ -28,10 +28,11 @@ import '../widgets/readme_view.dart';
 
 /// 取 `issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-  'issue_page',
-  key,
-  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
-);
+      'issue_page',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 /// 评论文本上限（字符数）。
 ///
@@ -464,8 +465,7 @@ class _IssuePageState extends State<IssuePage> {
   // ───────────────────────── 评论编辑 / 删除 ─────────────────────────
 
   Future<void> _showCommentActions(Map<String, dynamic> comment) async {
-    final String action =
-        await ogLShowSheet<String>(
+    final String action = await ogLShowSheet<String>(
           context: context,
           builder: (BuildContext sheetContext) => SafeArea(
             top: false,
@@ -715,8 +715,7 @@ class _IssuePageState extends State<IssuePage> {
   /// AppBar 的更多操作菜单（有权限才有可选项）。
   Future<void> _showOverflow() async {
     final bool open = _state == 'open';
-    final String action =
-        await ogLShowSheet<String>(
+    final String action = await ogLShowSheet<String>(
           context: context,
           builder: (BuildContext sheetContext) => SafeArea(
             top: false,
@@ -934,78 +933,76 @@ class _IssuePageState extends State<IssuePage> {
               ),
               itemCountOf: (List<Map<String, dynamic>> comments) =>
                   comments.length,
-              itemBuilder:
-                  (
-                    BuildContext context,
-                    List<Map<String, dynamic>> comments,
-                    int index,
-                  ) {
-                    final Map<String, dynamic> comment = comments[index];
-                    return KeyedSubtree(
-                      key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
-                      child: Card(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              padding: const EdgeInsets.fromLTRB(
-                                OgLSpace.md,
-                                OgLSpace.sm,
-                                OgLSpace.md,
-                                OgLSpace.sm,
+              itemBuilder: (
+                BuildContext context,
+                List<Map<String, dynamic>> comments,
+                int index,
+              ) {
+                final Map<String, dynamic> comment = comments[index];
+                return KeyedSubtree(
+                  key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
+                  child: Card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Container(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          padding: const EdgeInsets.fromLTRB(
+                            OgLSpace.md,
+                            OgLSpace.sm,
+                            OgLSpace.md,
+                            OgLSpace.sm,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              CircleAvatar(
+                                radius: 13,
+                                child: Text(
+                                  _initialOf(ghLogin(comment)),
+                                  style: theme.textTheme.labelSmall,
+                                ),
                               ),
-                              child: Row(
-                                children: <Widget>[
-                                  CircleAvatar(
-                                    radius: 13,
-                                    child: Text(
-                                      _initialOf(ghLogin(comment)),
-                                      style: theme.textTheme.labelSmall,
-                                    ),
+                              const SizedBox(width: OgLSpace.sm),
+                              Expanded(
+                                child: Text(
+                                  '${ghLogin(comment).isEmpty ? OgLI18n.instance.t('common', 'unknown') : ghLogin(comment)} · '
+                                  '${ghDate(comment, 'created_at')}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                              // 评论操作入口：仅登录用户长按 / 点击图标出现，
+                              // 服务端决定能不能改删（客户端不猜权限，
+                              // 失败如实提示——这是 GitHub 语义的最小可行）。
+                              if (canWrite || ghLogin(comment) == _viewerLogin)
+                                IconButton(
+                                  icon: const Icon(Icons.more_horiz),
+                                  tooltip: _t('commentMenu'),
+                                  onPressed: () => unawaited(
+                                    _showCommentActions(comment),
                                   ),
-                                  const SizedBox(width: OgLSpace.sm),
-                                  Expanded(
-                                    child: Text(
-                                      '${ghLogin(comment).isEmpty ? OgLI18n.instance.t('common', 'unknown') : ghLogin(comment)} · '
-                                      '${ghDate(comment, 'created_at')}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodySmall,
-                                    ),
-                                  ),
-                                  // 评论操作入口：仅登录用户长按 / 点击图标出现，
-                                  // 服务端决定能不能改删（客户端不猜权限，
-                                  // 失败如实提示——这是 GitHub 语义的最小可行）。
-                                  if (canWrite ||
-                                      ghLogin(comment) == _viewerLogin)
-                                    IconButton(
-                                      icon: const Icon(Icons.more_horiz),
-                                      tooltip: _t('commentMenu'),
-                                      onPressed: () => unawaited(
-                                        _showCommentActions(comment),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            Padding(
-                              padding: const EdgeInsets.all(OgLSpace.md),
-                              child: ReadmeView(
-                                markdown: ghStr(comment, 'body'),
-                                onOpenLink: (Uri uri) {
-                                  unawaited(
-                                    openExternalLink(uri, tag: _t('comments')),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.all(OgLSpace.md),
+                          child: ReadmeView(
+                            markdown: ghStr(comment, 'body'),
+                            onOpenLink: (Uri uri) {
+                              unawaited(
+                                openExternalLink(uri, tag: _t('comments')),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
             // 发表评论（尾部）：输入框 + 提交按钮。
             SliverPadding(
