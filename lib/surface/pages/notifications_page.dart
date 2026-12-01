@@ -21,7 +21,6 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../theme.dart';
 import '../util/clipboard_x.dart';
 import '../util/og_l_font.dart';
@@ -31,9 +30,10 @@ import '../widgets/anim/anim_preload.dart';
 
 /// 取 `notifications_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'notifications_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+  'notifications_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 // ── 分级预加载（页面级登记）─────────────────────────────────────────────
 // 本页是**push 出来的路由**（首页右上角铃铛），因此作用域用 `route:<id>`，
@@ -183,7 +183,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                OgLSpace.md, OgLSpace.md, OgLSpace.md, OgLSpace.sm),
+              OgLSpace.md,
+              OgLSpace.md,
+              OgLSpace.md,
+              OgLSpace.sm,
+            ),
             child: SegmentedButton<int>(
               segments: <ButtonSegment<int>>[
                 ButtonSegment<int>(value: 0, label: Text(_t('filterAll'))),
@@ -205,20 +209,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
             child: ListenableBuilder(
               listenable: OgLAppLog.instance,
               builder: (BuildContext context, Widget? _) {
-                final List<OgLAppLogEntry> entries =
-                    OgLAppLog.instance.entries.where(_match).toList();
+                final List<OgLAppLogEntry> entries = OgLAppLog.instance.entries
+                    .where(_match)
+                    .toList();
                 if (entries.isEmpty) {
                   return OgLAsyncEmptyPane(
                     icon: _filter == 1
                         ? Icons.mark_email_read_outlined
                         : Icons.notifications_none,
                     text: _filter == 1 ? _t('emptyUnread') : _t('empty'),
-                    action: OgMd1Button(
+                    action: TextButton(
                       // 复用本页已有的筛选状态：非空筛选才给「清除筛选」。
                       onPressed: () => setState(() => _filter = 0),
-                      label: OgLI18n.instance
-                          .t('common', 'emptyActionClearFilter'),
-                      style: OgMd1ButtonStyle.flat,
+                      child: Text(
+                        OgLI18n.instance.t('common', 'emptyActionClearFilter'),
+                      ),
                     ),
                   );
                 }
@@ -262,10 +267,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   static IconData _iconOf(OgLNoticeSeverity severity) => switch (severity) {
-        OgLNoticeSeverity.critical => Icons.error_outline,
-        OgLNoticeSeverity.warning => Icons.warning_amber_rounded,
-        OgLNoticeSeverity.info => Icons.check_circle_outline,
-      };
+    OgLNoticeSeverity.critical => Icons.error_outline,
+    OgLNoticeSeverity.warning => Icons.warning_amber_rounded,
+    OgLNoticeSeverity.info => Icons.check_circle_outline,
+  };
 
   static Color _colorOf(ThemeData theme, OgLNoticeSeverity severity) =>
       switch (severity) {
@@ -312,7 +317,11 @@ class _NotificationTile extends StatelessWidget {
         // 横向 padding 与 kOgLSettingsRowPadding 同源（lg/md），行距统一。
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-              OgLSpace.lg, OgLSpace.md, OgLSpace.sm, OgLSpace.md),
+            OgLSpace.lg,
+            OgLSpace.md,
+            OgLSpace.sm,
+            OgLSpace.md,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -362,9 +371,11 @@ class _NotificationTile extends StatelessWidget {
                                   padding: const EdgeInsets.all(OgLSpace.md),
                                   decoration: BoxDecoration(
                                     color: theme
-                                        .colorScheme.surfaceContainerHighest,
-                                    borderRadius:
-                                        BorderRadius.circular(OgLRadius.sm),
+                                        .colorScheme
+                                        .surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(
+                                      OgLRadius.sm,
+                                    ),
                                   ),
                                   child: SelectableText(
                                     entry.toDisplay(),
@@ -377,20 +388,20 @@ class _NotificationTile extends StatelessWidget {
                                 const SizedBox(height: OgLSpace.sm),
                                 Row(
                                   children: <Widget>[
-                                    OgMd1Button(
+                                    TextButton(
                                       onPressed: () {
-                                        unawaited(ogLCopyText(
-                                          entry.toDisplay(),
-                                          tag: '日志条目',
-                                        ));
+                                        unawaited(
+                                          ogLCopyText(
+                                            entry.toDisplay(),
+                                            tag: '日志条目',
+                                          ),
+                                        );
                                         if (context.mounted) {
-                                          OgLNotifier.of(context).info(
-                                            _t('copiedEvent'),
-                                          );
+                                          OgLNotifier.of(context)
+                                              .info(_t('copiedEvent'));
                                         }
                                       },
-                                      label: _t('copy'),
-                                      style: OgMd1ButtonStyle.flat,
+                                      child: Text(_t('copy')),
                                     ),
                                   ],
                                 ),
