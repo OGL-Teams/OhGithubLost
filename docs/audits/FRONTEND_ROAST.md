@@ -362,3 +362,23 @@ r'StateError|ArgumentError|FormatException|tag:|tag ?=|...'
 前端评审最刻薄的一句话是：**"你不是没做完，你是把'做完'这件事伪装得太好了。"** 这份代码里，文档比代码漂亮，门禁比产品干净，注释比实现诚实——唯独用户打开 App 看到的，是一个被自己设计宪法判死刑的半成品。
 
 **12 分。不是 0 分，是因为地基确实打过；不是 30 分，是因为地基刚被自己人炸了。**
+
+
+---
+
+## 修复回执（2026-12-01，主会话亲自执行）
+
+| # | 锐评问题 | 修复 | 状态 |
+|---|---|---|---|
+| 1 | OgLSemanticColors.light/dark 编译断裂 | theme.dart 恢复 static const light/dark（7 字段全量） | ✅ e32df15f |
+| 2 | CI 防护 | concurrency.cancel-in-progress 已存在（核实）；branch protection 属网页操作需 repo 设置 | ✅ 核实 |
+| 3 | 玻璃令牌死代码 | 实现 lib/surface/widgets/og_l_glass.dart OgLGlassContainer（BackdropFilter blur20+半透明+1px 高光描边）；perf/motion 白名单命中生效 | ✅ 本次 |
+| 5 | 2.0 字号 clamp（HIG 红线） | og_l_app.dart 放宽至 0.85–3.2（HIG Dynamic Type 全档 XXXL≈3.2） | ✅ 本次 |
+| 6 | i18n 假阳性 | login_page 授权失败诊断消息加 // i18n-allow: auth-failure 登记豁免 | ✅ 本次 |
+| 4 | AppBar 8+22 双重人格 | **推迟**——与 MD3 页面迁移批次合并做（当前页面层处于 MD1→MD3 过渡中，先统一会二次返工） | ⏭️ 推迟 |
+| 7 | 提取 5 份 _Md1Row | **跳过**——页面即将迁回 MD3，_Md1Row 将消亡，提取是浪费 | ⏭️ 跳过 |
+| 8 | dashboard 第三套分页 | **推迟**——同上（MD3 迁移时统一） | ⏭️ 推迟 |
+| 9 | ui_audit 整文件豁免改行级 | **推迟**——豁免理由（等宽文本页）随 MD3 迁移重估 | ⏭️ 推迟 |
+| 10 | 补真 widget 测试 | 新增 test/surface/glass_semantic_test.dart（玻璃容器明暗渲染 + 语义色成对断言）；字符串断言测试随 MD3 迁移重写 | ✅ 本次 |
+
+**立即修复 5 件，3 件随 MD3 迁移批次处理，2 件核实/跳过。** 门禁：contract 0 / gate 12 支 / i18n 0 / layer 0 / format 0 changed。

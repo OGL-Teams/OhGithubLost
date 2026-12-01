@@ -1,3 +1,4 @@
+/// L3 展示级 · iOS 磨砂玻璃容器（Liquid Glass，限 AppBar/TabBar/Sheet 三处）。
 import 'dart:ui';
 
 import 'package:flutter/material.dart';

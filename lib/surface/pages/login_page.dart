@@ -122,6 +122,7 @@ class _LoginPageState extends State<LoginPage> {
             tag: '登录',
           );
           if (!ok) {
+            // i18n-allow: auth-failure —— 授权失败诊断消息，UI 侧经 _oauthError 展示。
             throw const GhAuthException(
               '无法打开浏览器完成授权',
               statusCode: 400,
