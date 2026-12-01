@@ -17,12 +17,10 @@ import 'package:re_editor/re_editor.dart';
 import '../app/animations.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
+import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/shortcuts.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart'
-    show OgMd1AppBar, OgMd1Button, OgMd1IconButton;
-import '../md1/md1_tokens.dart' show OgMd1Size;
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -381,6 +379,19 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     );
   }
 
+  /// 应用栏返回键（MD3 IconButton）：只在"确实能 pop"时出现——根路由上摆
+  /// 一个会把整个应用退掉的箭头是错的（对齐 settings_page 批 7A）。
+  Widget? _backLeading(BuildContext context) {
+    if (!Navigator.of(context).canPop()) {
+      return null;
+    }
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      tooltip: OgLI18n.instance.t('common', 'close'),
+      onPressed: () => Navigator.of(context).maybePop(),
+    );
+  }
+
   Widget _buildToolbar(BuildContext context) {
     // ★ 修复「顶栏漏缝」：工具栏背景与代码区背景同色，视觉连成一体
     //   （此前用 surfaceContainerHighest，与代码配色主题之间出现色带）。
@@ -573,49 +584,23 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
           }
         },
         child: Scaffold(
-          // MD1 自绘应用栏：OgMd1AppBar 不是 PreferredSizeWidget，改为
-          // body 内 Column[SafeArea → 顶栏 + 动作, ...]（对齐批 7A/7B 模式）。
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SafeArea(
-                bottom: false,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    // 返回键：只在"确实能 pop"时出现——根路由上摆一个会把
-                    // 整个应用退掉的箭头是错的（对齐 settings_page 批 7A）。
-                    Builder(
-                      builder: (BuildContext barContext) {
-                        final bool canPop = Navigator.of(barContext).canPop();
-                        if (!canPop) {
-                          return const SizedBox(width: OgMd1Size.touchTarget);
-                        }
-                        return OgMd1IconButton(
-                          icon: Icons.arrow_back,
-                          label: OgLI18n.instance.t('common', 'close'),
-                          onPressed: () => Navigator.of(barContext).maybePop(),
-                        );
-                      },
-                    ),
-                    Expanded(
-                      child: OgMd1AppBar(title: widget.path),
-                    ),
-                    // 其余全部动作收进可横向滑动的工具栏：窄屏不挤压、不重叠。
-                    // 保存：MD1 flat 按钮——有未提交改动时亮 primary 前景，
-                    // 干净（或保存中）时淡显；保存中不响应点击。
-                    OgMd1Button(
-                      label: _t('save'),
-                      onPressed: _saving ? null : _save,
-                    ),
-                    const SizedBox(width: OgMd1Size.buttonPadding),
-                  ],
-                ),
+          // MD3 应用栏：走统一 OgLAppBar（theme.appBarTheme 接管色阶与标题
+          // 字号），返回键沿用 settings_page 批 7A 约定。
+          appBar: OgLAppBar(
+            title: Text(widget.path),
+            leading: _backLeading(context),
+            actions: <Widget>[
+              // 保存：TextButton——有未提交改动时启用；保存中不响应点击。
+              TextButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_t('save')),
               ),
-              Expanded(
-                child: OgLReveal(
-                    delay: Duration.zero,
-                    child: Column(
+              const SizedBox(width: OgLSpace.sm),
+            ],
+          ),
+          body: OgLReveal(
+            delay: Duration.zero,
+            child: Column(
                       // ★ 修复「顶栏漏缝」：Column 默认 crossAxisAlignment.center，
                       //   非 Expanded 子项（工具栏 / 状态栏）会按**内容固有宽度收缩**
                       //   再居中 —— 工具栏于是比下方满宽的代码区窄一截，两端露出
@@ -639,8 +624,6 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
                         _statusBar(theme),
                       ],
                     )),
-              ),
-            ],
           ),
         ),
       ),
