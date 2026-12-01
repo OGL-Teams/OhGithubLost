@@ -12,7 +12,7 @@
 /// ## 设计约束（务必遵守）
 /// 1. **零依赖**：只 import `flutter/material.dart`、`theme.dart` 顶层 const
 ///    令牌与 MD1 自绘进度圈（不触发 i18n / 桥 / 磁盘加载）；
-/// 2. **零动效依赖**：不读档位质量表（那要内核），`OgMd1Progress` 在首帧无
+/// 2. **零动效依赖**：不读档位质量表（那要内核），启动进度圈在首帧无
 ///    作用域时按默认档位自转；
 /// 4. **启动锚定色**：从 `theme.dart` 顶层常量取 surface / onSurfaceVariant，
 ///    与正式主题同源同值；用户强制亮/暗偏好在设置落盘后由正式主题接管。
@@ -20,7 +20,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../md1/md1_painters.dart' show OgMd1Progress, OgMd1ProgressKind;
 import '../theme.dart';
 import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
@@ -63,10 +62,7 @@ class OgLBootSplash extends StatelessWidget {
               SizedBox(
                 width: 22,
                 height: 22,
-                child: OgMd1Progress(
-                  kind: OgMd1ProgressKind.circular,
-                  size: 22,
-                ),
+                child: SizedBox(width: 22, height: 22, child: const CircularProgressIndicator(strokeWidth: 2.2)),
               ),
             ],
           ),

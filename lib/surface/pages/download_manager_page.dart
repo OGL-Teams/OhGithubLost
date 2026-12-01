@@ -16,7 +16,6 @@ import '../app/notifier.dart';
 import '../app/og_l_app.dart';
 import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../util/clipboard_x.dart';
@@ -225,10 +224,9 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
-                trailing: OgMd1Button(
+                trailing: TextButton(
                   onPressed: _undoRemove,
-                  label: _t('undoRemove'),
-                  style: OgMd1ButtonStyle.flat,
+                  child: Text(_t('undoRemove')),
                 ),
               ),
             ),
