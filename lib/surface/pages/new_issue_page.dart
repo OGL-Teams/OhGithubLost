@@ -11,15 +11,15 @@ import '../app/error_surface.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../i18n/og_l_i18n.dart';
-import '../md1/md1_painters.dart' show OgMd1Button, OgMd1ButtonStyle;
 import '../surface_bridge.dart';
 import '../util/og_l_space.dart';
 
 /// 取 `new_issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'new_issue_page', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+  'new_issue_page',
+  key,
+  args: args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+);
 
 /// 新建议题页。
 class NewIssuePage extends StatefulWidget {
@@ -136,51 +136,51 @@ class _NewIssuePageState extends State<NewIssuePage> {
       child: Scaffold(
         appBar: OgLAppBar(title: Text(_t('title'))),
         body: OgLReveal(
-            delay: Duration.zero,
-            child: ListView(
-              padding: const EdgeInsets.all(OgLSpace.lg),
-              children: <Widget>[
-                TextField(
-                  controller: _title,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: _t('titleLabel'),
-                    border: OutlineInputBorder(),
-                  ),
+          delay: Duration.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(OgLSpace.lg),
+            children: <Widget>[
+              TextField(
+                controller: _title,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: _t('titleLabel'),
+                  border: OutlineInputBorder(),
                 ),
+              ),
+              const SizedBox(height: OgLSpace.md),
+              TextField(
+                controller: _body,
+                maxLines: 8,
+                decoration: InputDecoration(
+                  labelText: _t('bodyLabel'),
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
+              ),
+              if (_error != null) ...<Widget>[
                 const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: _body,
-                  maxLines: 8,
-                  decoration: InputDecoration(
-                    labelText: _t('bodyLabel'),
-                    border: OutlineInputBorder(),
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                if (_error != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.md),
-                  Card(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(OgLSpace.md),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
+                Card(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(OgLSpace.md),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
                     ),
                   ),
-                ],
-                const SizedBox(height: OgLSpace.lg),
-                OgMd1Button(
-                  label: _busy ? _t('submitting') : _t('submit'),
-                  onPressed: _busy ? null : _submit,
-                  style: OgMd1ButtonStyle.raised,
                 ),
               ],
-            )),
+              const SizedBox(height: OgLSpace.lg),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: Text(_busy ? _t('submitting') : _t('submit')),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
