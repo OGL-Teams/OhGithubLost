@@ -18,7 +18,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/animations.dart';
 import '../app/async.dart';
@@ -2838,9 +2837,7 @@ class _IssuesTabState extends State<_IssuesTab> {
       // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
-        child: FilledButton(
-            onPressed: _create,
-            child: Text(_t('newIssue'))),
+        child: FilledButton(onPressed: _create, child: Text(_t('newIssue'))),
       ),
       body: Column(
         children: <Widget>[
@@ -2897,8 +2894,7 @@ class _IssuesTabState extends State<_IssuesTab> {
                     _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
                 controller: _scroll,
                 emptyAction: FilledButton.tonal(
-                    onPressed: _create,
-                    child: Text(_t('newIssue'))),
+                    onPressed: _create, child: Text(_t('newIssue'))),
               ),
             ),
           ),
@@ -3126,8 +3122,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child: FilledButton(
-                  onPressed: _create,
-                  child: Text(_t('newRelease'))),
+                  onPressed: _create, child: Text(_t('newRelease'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3164,8 +3159,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           controller: _scroll,
           emptyAction: widget.canWrite
               ? FilledButton.tonal(
-                  onPressed: _create,
-                  child: Text(_t('newRelease')))
+                  onPressed: _create, child: Text(_t('newRelease')))
               : null,
         ),
       ),
@@ -3363,8 +3357,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child: FilledButton(
-                  onPressed: _create,
-                  child: Text(_t('newBranch'))),
+                  onPressed: _create, child: Text(_t('newBranch'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3404,8 +3397,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           emptyText: _t('noBranches'),
           controller: _scroll,
           emptyAction: FilledButton.tonal(
-              onPressed: _create,
-              child: Text(_t('newBranch'))),
+              onPressed: _create, child: Text(_t('newBranch'))),
         ),
       ),
     );

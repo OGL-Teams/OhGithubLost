@@ -189,8 +189,7 @@ void main() {
       // MD3：1 档临界阻尼（ζ=1.00 不振荡）→ 3 档欠阻尼（ζ≈0.63 明显回弹）。
       for (int level = 1; level <= 3; level++) {
         final OgLOAnimQuality q = OgLOAnimQuality.of(level);
-        expect(q.springStiffness, greaterThan(0),
-            reason: '档位 $level 应有弹簧刚度');
+        expect(q.springStiffness, greaterThan(0), reason: '档位 $level 应有弹簧刚度');
         expect(q.spring, isNotNull, reason: '档位 $level 应有弹簧');
       }
       for (int level = 1; level < 3; level++) {
@@ -208,8 +207,10 @@ void main() {
       expect(OgLOAnimQuality.of(2).settleCurve, Curves.easeOutCubic);
       expect(OgLOAnimQuality.of(3).settleCurve, Curves.easeOutBack);
       // 1/2 档无过冲；3 档允许受控过冲（MD3 Expressive）。
-      expect(OgLOAnimQuality.of(1).settleCurve.transform(0.8), lessThanOrEqualTo(1.0));
-      expect(OgLOAnimQuality.of(2).settleCurve.transform(0.8), lessThanOrEqualTo(1.0));
+      expect(OgLOAnimQuality.of(1).settleCurve.transform(0.8),
+          lessThanOrEqualTo(1.0));
+      expect(OgLOAnimQuality.of(2).settleCurve.transform(0.8),
+          lessThanOrEqualTo(1.0));
     });
 
     testWidgets('共享元素（容器变换）只在标准档及以上启用', (WidgetTester tester) async {
@@ -237,8 +238,7 @@ void main() {
       // 内容级缩放只在拉满档（revealScaleFrom 0.985）。
       expect(OgLOAnimQuality.of(1).hasScale, isFalse, reason: '档位 1 不缩放');
       expect(OgLOAnimQuality.of(2).hasScale, isFalse, reason: '档位 2 不缩放');
-      expect(OgLOAnimQuality.of(3).hasScale, isTrue,
-          reason: 'MD3 拉满档有内容级缩放');
+      expect(OgLOAnimQuality.of(3).hasScale, isTrue, reason: 'MD3 拉满档有内容级缩放');
       // MD3：blur 只在拉满档（3 档 sigma 6）。
       for (int level = 0; level <= 2; level++) {
         expect(OgLOAnimQuality.of(level).hasBlur, isFalse,
