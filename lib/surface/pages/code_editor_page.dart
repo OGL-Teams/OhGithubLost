@@ -17,7 +17,6 @@ import 'package:re_editor/re_editor.dart';
 import '../app/animations.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/shortcuts.dart';
 import '../i18n/og_l_i18n.dart';
@@ -25,6 +24,7 @@ import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
 import '../util/gh_format.dart';
+import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/code_editor_field.dart';
 import '../widgets/code_editor_toolbar.dart';
@@ -112,6 +112,17 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
   bool get _dirty =>
       _controller.text != widget.initialText && widget.initialTextIsRemote;
 
+  /// 保存按钮高亮：**有未提交的改动就亮**（含草稿箱入口——那里的内容
+  /// 本身就是待提交的草稿正文）。
+  bool get _saveHighlighted {
+    if (_saving) {
+      return false;
+    }
+    return widget.initialTextIsRemote
+        ? _controller.text != widget.initialText
+        : true;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -145,13 +156,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       _saved = false;
     }
     if (mounted) {
-      // 编辑控制器的变更通知可能来自 build 阶段（如控制器初始化时同步
-      // 回调）——把 setState 排到帧末，避免 "called during build" 异常。
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {});
-        }
-      });
+      setState(() {});
     }
   }
 
@@ -379,19 +384,6 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     );
   }
 
-  /// 应用栏返回键（MD3 IconButton）：只在"确实能 pop"时出现——根路由上摆
-  /// 一个会把整个应用退掉的箭头是错的（对齐 settings_page 批 7A）。
-  Widget? _backLeading(BuildContext context) {
-    if (!Navigator.of(context).canPop()) {
-      return null;
-    }
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      tooltip: OgLI18n.instance.t('common', 'close'),
-      onPressed: () => Navigator.of(context).maybePop(),
-    );
-  }
-
   Widget _buildToolbar(BuildContext context) {
     // ★ 修复「顶栏漏缝」：工具栏背景与代码区背景同色，视觉连成一体
     //   （此前用 surfaceContainerHighest，与代码配色主题之间出现色带）。
@@ -502,7 +494,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
             ),
             const SizedBox(width: OgLSpace.md),
             // ★ MT 式快捷跳转：点击行:列弹出行号输入，直达定位。
-            // 原生 TextButton 替代手写 InkWell 文本按钮壳（避免视觉上多余的胶囊 hover）。
+            // M3 原生 TextButton 替代手写 InkWell 文本按钮壳（视觉多 pill hover，M3 正统）。
             TextButton(
               onPressed: _showGoToLineDialog,
               child: Text(
@@ -584,51 +576,76 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
           }
         },
         child: Scaffold(
-          // MD3 应用栏：走统一 OgLAppBar（theme.appBarTheme 接管色阶与标题
-          // 字号），返回键沿用 settings_page 批 7A 约定。
           appBar: OgLAppBar(
-            title: Text(widget.path),
-            leading: _backLeading(context),
+            title: Text(
+              widget.path,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium,
+            ),
             actions: <Widget>[
-              // 保存：TextButton——有未提交改动时启用；保存中不响应点击。
-              TextButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_t('save')),
+              // 其余全部动作收进可横向滑动的工具栏：窄屏不挤压、不重叠。
+              // 保存：FilledButton.tonalIcon —— 有未提交改动时用 primaryContainer
+              // 高亮（tonal 底色在 AppBar 上明显区别于 IconButton），干净时淡显。
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.sm,
+                  vertical: OgLSpace.xxs,
+                ),
+                child: FilledButton.tonalIcon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: OgLIconSize.sm,
+                          height: OgLIconSize.sm,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save_outlined, size: OgLIconSize.md),
+                  label: Text(_t('save')),
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: _saveHighlighted
+                        ? theme.colorScheme.primaryContainer
+                        : theme.colorScheme.surfaceContainerHighest,
+                    foregroundColor: _saveHighlighted
+                        ? theme.colorScheme.onPrimaryContainer
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-              const SizedBox(width: OgLSpace.sm),
             ],
           ),
           body: OgLReveal(
-            delay: Duration.zero,
-            child: Column(
-                      // ★ 修复「顶栏漏缝」：Column 默认 crossAxisAlignment.center，
-                      //   非 Expanded 子项（工具栏 / 状态栏）会按**内容固有宽度收缩**
-                      //   再居中 —— 工具栏于是比下方满宽的代码区窄一截，两端露出
-                      //   surface 白边（实测 x=43..978，两侧各白 43/71px）。
-                      //   stretch 让所有横向子项撑满，与代码区严格对齐。
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        // ── 紧凑工具栏：低频操作一行收纳（带 tooltip；可收起）──────
-                        if (_toolbarExpanded) _buildToolbar(context),
-                        Expanded(
-                          child: OgLCodeField(
-                            controller: _controller,
-                            path: widget.path,
-                            fontSize: _fontSize,
-                            wrap: _wrap,
-                            highlight: prefs.highlight,
-                            findController: _find,
-                            codeTheme: prefs.theme(context),
-                          ),
-                        ),
-                        _statusBar(theme),
-                      ],
-                    )),
-          ),
+              delay: Duration.zero,
+              child: Column(
+                // ★ 修复「顶栏漏缝」：Column 默认 crossAxisAlignment.center，
+                //   非 Expanded 子项（工具栏 / 状态栏）会按**内容固有宽度收缩**
+                //   再居中 —— 工具栏于是比下方满宽的代码区窄一截，两端露出
+                //   surface 白边（实测 x=43..978，两侧各白 43/71px）。
+                //   stretch 让所有横向子项撑满，与代码区严格对齐。
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // ── 紧凑工具栏：低频操作一行收纳（带 tooltip；可收起）──────
+                  if (_toolbarExpanded) _buildToolbar(context),
+                  Expanded(
+                    child: OgLCodeField(
+                      controller: _controller,
+                      path: widget.path,
+                      fontSize: _fontSize,
+                      wrap: _wrap,
+                      highlight: prefs.highlight,
+                      findController: _find,
+                      codeTheme: prefs.theme(context),
+                    ),
+                  ),
+                  _statusBar(theme),
+                ],
+              )),
         ),
       ),
     );
   }
+}
 
 /// 读取当前设置的小助手（避免在多处重复取 settings）。
 class _EditorPrefs {

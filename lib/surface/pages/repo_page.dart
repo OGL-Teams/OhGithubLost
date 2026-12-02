@@ -139,8 +139,9 @@ class _Md3Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color titleColor =
-        enabled ? theme.colorScheme.onSurface : theme.colorScheme.onSurface.withAlpha(97);
+    final Color titleColor = enabled
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onSurface.withAlpha(97);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
       minTileHeight: subtitle == null ? 56 : 72,
@@ -646,7 +647,8 @@ class _RepoPageState extends State<RepoPage> {
                     _openInBrowser();
                 }
               },
-              itemBuilder: (BuildContext menuContext) => <PopupMenuEntry<String>>[
+              itemBuilder: (BuildContext menuContext) =>
+                  <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'fork',
                   child: Text(_t('forkTitle')),
@@ -788,7 +790,8 @@ class _BranchSheetState extends State<_BranchSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final OgLSemanticColors palette = Theme.of(context).extension<OgLSemanticColors>()!;
+    final OgLSemanticColors palette =
+        Theme.of(context).extension<OgLSemanticColors>()!;
     final List<GhBranch> shown = widget.branches
         .where((GhBranch b) =>
             _filter.isEmpty ||
@@ -805,7 +808,10 @@ class _BranchSheetState extends State<_BranchSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: TextFormField(controller: _branchFilter, onChanged: (String value, decoration: InputDecoration(labelText: _t('searchBranch'))) => setState(() => _filter = value),
+              child: TextFormField(
+                controller: _branchFilter,
+                onChanged: (String value) => setState(() => _filter = value),
+                decoration: InputDecoration(labelText: _t('searchBranch')),
               ),
             ),
             Expanded(
@@ -898,9 +904,9 @@ Widget _pagedBody<T>(
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: list.length + (paged.done ? 0 : 1),
       separatorBuilder: (BuildContext context, int index) => const Divider(
-            height: 1,
-            thickness: 1,
-          ),
+        height: 1,
+        thickness: 1,
+      ),
       itemBuilder: (BuildContext context, int index) {
         if (index == list.length) {
           return Padding(
@@ -2468,7 +2474,8 @@ class _CodeTabState extends State<_CodeTab> {
       return OgLAsyncEmptyPane(
         icon: Icons.warning_amber_rounded,
         text: _t('fileTooLarge'),
-        action: FilledButton.tonal(onPressed: flat, child: Text(_t('openInBrowser'))),
+        action: FilledButton.tonal(
+            onPressed: flat, child: Text(_t('openInBrowser'))),
       );
     }
     final String? text = file.text;
@@ -2476,7 +2483,8 @@ class _CodeTabState extends State<_CodeTab> {
       return OgLAsyncEmptyPane(
         icon: Icons.help_outline,
         text: _t('noTextContent'),
-        action: FilledButton.tonal(onPressed: flat, child: Text(_t('openInBrowser'))),
+        action: FilledButton.tonal(
+            onPressed: flat, child: Text(_t('openInBrowser'))),
       );
     }
     if (file.path.toLowerCase().endsWith('.md')) {
@@ -2519,8 +2527,7 @@ class _CodeTabState extends State<_CodeTab> {
     if (_busy && _operationStatus.isEmpty) {
       // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
       // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
-      return const Center(
-          child: const CircularProgressIndicator());
+      return const Center(child: const CircularProgressIndicator());
     }
     if (file != null) {
       return Column(
@@ -2550,7 +2557,8 @@ class _CodeTabState extends State<_CodeTab> {
                   color: Color(0xFFFF4081),
                   shape: BoxShape.circle,
                 ),
-                child: FilledButton(onPressed: raised, child: Text(_t('newFileOrDir'))),
+                child: FilledButton(
+                    onPressed: raised, child: Text(_t('newFileOrDir'))),
               ),
             )
           : null,
@@ -2608,7 +2616,8 @@ class _CodeTabState extends State<_CodeTab> {
                     icon: Icons.folder_open,
                     text: _t('dirEmpty'),
                     action: widget.canWrite
-                        ? FilledButton.tonal(onPressed: flat, child: Text(_t('newFile')))
+                        ? FilledButton.tonal(
+                            onPressed: flat, child: Text(_t('newFile')))
                         : null,
                   );
                 }
@@ -2884,7 +2893,8 @@ class _IssuesTabState extends State<_IssuesTab> {
                 emptyText:
                     _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
                 controller: _scroll,
-                emptyAction: FilledButton.tonal(onPressed: flat, child: Text(_t('newIssue'))),
+                emptyAction: FilledButton.tonal(
+                    onPressed: flat, child: Text(_t('newIssue'))),
               ),
             ),
           ),
@@ -3111,7 +3121,8 @@ class _ReleasesTabState extends State<_ReleasesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FilledButton(onPressed: raised, child: Text(_t('newRelease'))),
+              child: FilledButton(
+                  onPressed: raised, child: Text(_t('newRelease'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3147,7 +3158,8 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           emptyText: _t('noReleases'),
           controller: _scroll,
           emptyAction: widget.canWrite
-              ? FilledButton.tonal(onPressed: flat, child: Text(_t('newRelease')))
+              ? FilledButton.tonal(
+                  onPressed: flat, child: Text(_t('newRelease')))
               : null,
         ),
       ),
@@ -3344,7 +3356,8 @@ class _BranchesTabState extends State<_BranchesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FilledButton(onPressed: raised, child: Text(_t('newBranch'))),
+              child:
+                  FilledButton(onPressed: raised, child: Text(_t('newBranch'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3383,7 +3396,8 @@ class _BranchesTabState extends State<_BranchesTab> {
           emptyIcon: Icons.account_tree_outlined,
           emptyText: _t('noBranches'),
           controller: _scroll,
-          emptyAction: FilledButton.tonal(onPressed: flat, child: Text(_t('newBranch'))),
+          emptyAction:
+              FilledButton.tonal(onPressed: flat, child: Text(_t('newBranch'))),
         ),
       ),
     );
@@ -3584,7 +3598,8 @@ class _ActionsTabState extends State<_ActionsTab> {
                   OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
               child: Row(
                 children: <Widget>[
-                  FilledButton.tonal(onPressed: flat, child: Text(_t('manualTrigger'))),
+                  FilledButton.tonal(
+                      onPressed: flat, child: Text(_t('manualTrigger'))),
                   const SizedBox(width: OgLSpace.md),
                   Expanded(
                     child: SingleChildScrollView(
@@ -4564,7 +4579,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                                 child: SizedBox(
                                   width: OgLIconSize.sm,
                                   height: OgLIconSize.sm,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 ),
                               )
                             : const Icon(OgLIcons.delete, size: OgLIconSize.md),

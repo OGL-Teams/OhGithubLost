@@ -18,7 +18,6 @@ import '../app/notifier.dart';
 import '../app/overlays.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
-import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
@@ -28,6 +27,7 @@ import '../util/download_proxy.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
 import '../util/og_l_icons.dart';
+import '../util/og_l_radius.dart';
 import '../util/og_l_space.dart';
 import '../widgets/readme_view.dart';
 import 'download_manager_page.dart';
@@ -37,54 +37,6 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     'release_detail_page', key,
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
-
-/// 本页 MD3 列表行（对齐 repo_page 批 7B 的 `_Md3Row`：ListTile，
-/// 56dp 单行 / 72dp 双行），额外承载资产行的长按与行尾「更多」动作。
-class _Md1Row extends StatelessWidget {
-  const _Md1Row({
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.onTap,
-    this.onLongPress,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget? leading;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final GestureLongPressCallback? onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-      minTileHeight: subtitle == null ? 56 : 72,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      leading: leading,
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-      trailing: trailing,
-    );
-  }
-}
 
 /// 发布详情页。
 class ReleaseDetailPage extends StatefulWidget {
@@ -504,7 +456,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     ];
     return Scaffold(
       appBar: OgLAppBar(
-        title: Text(_release.tagName),
+        title: Text(
+          _release.tagName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -523,83 +479,88 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           ),
         ],
       ),
-          Expanded(
-            child: OgLReveal(
-                delay: Duration.zero,
-                child: ListView(
-                  padding: const EdgeInsets.all(OgLSpace.lg),
-                  children: <Widget>[
-                    Text(
-                      _release.name == null || _release.name!.isEmpty
-                          ? _release.tagName
-                          : _release.name!,
-                      style: theme.textTheme.titleLarge,
+      body: OgLReveal(
+          delay: Duration.zero,
+          child: ListView(
+            padding: const EdgeInsets.all(OgLSpace.lg),
+            children: <Widget>[
+              Text(
+                _release.name == null || _release.name!.isEmpty
+                    ? _release.tagName
+                    : _release.name!,
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: OgLSpace.sm),
+              Text(
+                <String>[
+                  if (_release.publishedAt != null)
+                    _t('publishedAt', {
+                      'date': _release.publishedAt!
+                          .toIso8601String()
+                          .split('T')
+                          .first,
+                    }),
+                  if (marks.isNotEmpty) marks.join(' / '),
+                  _t('assetsCount', {'count': _release.assets.length}),
+                ].join(' · '),
+                style: theme.textTheme.bodySmall,
+              ),
+              if (_release.body != null &&
+                  _release.body!.trim().isNotEmpty) ...<Widget>[
+                const SizedBox(height: OgLSpace.lg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(OgLSpace.md),
+                    child: ReadmeView(
+                      markdown: _release.body!,
+                      onOpenLink: (Uri uri) {
+                        unawaited(openExternalLink(uri, tag: _t('publish')));
+                      },
                     ),
-                    const SizedBox(height: OgLSpace.sm),
-                    Text(
-                      <String>[
-                        if (_release.publishedAt != null)
-                          _t('publishedAt', {
-                            'date': _release.publishedAt!
-                                .toIso8601String()
-                                .split('T')
-                                .first,
-                          }),
-                        if (marks.isNotEmpty) marks.join(' / '),
-                        _t('assetsCount', {'count': _release.assets.length}),
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (_release.body != null &&
-                        _release.body!.trim().isNotEmpty) ...<Widget>[
-                      const SizedBox(height: OgLSpace.lg),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(OgLSpace.md),
-                          child: ReadmeView(
-                            markdown: _release.body!,
-                            onOpenLink: (Uri uri) {
-                              unawaited(
-                                  openExternalLink(uri, tag: _t('publish')));
-                            },
-                          ),
-                        ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: OgLSpace.lg),
+              const Divider(height: 1),
+              Text(_t('assets'), style: theme.textTheme.titleMedium),
+              const SizedBox(height: OgLSpace.sm),
+              if (_release.assets.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
+                  child: Text(_t('noAssets')),
+                )
+              else
+                for (final GhAsset asset in _release.assets)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.inventory_2_outlined),
+                      title: Text(
+                        asset.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                    const SizedBox(height: OgLSpace.lg),
-                    const Divider(height: 1),
-                    Text(_t('assets'), style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OgLSpace.sm),
-                    if (_release.assets.isEmpty)
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
-                        child: Text(_t('noAssets')),
-                      )
-                    else
-                      for (final GhAsset asset in _release.assets)
-                        _Md1Row(
-                          title: asset.name,
-                          subtitle: _t('assetMeta', {
-                            'size': ghSizeText(asset.size),
-                            'count': asset.downloadCount
-                          }),
-                          leading: const Icon(Icons.inventory_2_outlined),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.more_horiz),
-                            tooltip: _t('assetActions'),
-                            onPressed: () =>
-                                unawaited(_showAssetActions(asset)),
-                          ),
-                          // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
-                          // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
-                          onTap: () => unawaited(_showAssetDetail(asset)),
-                          onLongPress: () =>
-                              unawaited(_showAssetActions(asset)),
-                        ),
-                    const SizedBox(height: OgLSpace.xl),
-                  ],
-                )),
-          ),
-        ],
-      ),
+                      subtitle: Text(
+                        _t('assetMeta', {
+                          'size': ghSizeText(asset.size),
+                          'count': asset.downloadCount
+                        }),
+                      ),
+                      trailing: IconButton(
+                        visualDensity: VisualDensity.compact,
+                        icon:
+                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                        tooltip: _t('assetActions'),
+                        onPressed: () => unawaited(_showAssetActions(asset)),
+                      ),
+                      // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
+                      // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
+                      onTap: () => unawaited(_showAssetDetail(asset)),
+                      onLongPress: () => unawaited(_showAssetActions(asset)),
+                    ),
+                  ),
+              const SizedBox(height: OgLSpace.xl),
+            ],
+          )),
     );
+  }
+}
