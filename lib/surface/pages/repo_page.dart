@@ -18,17 +18,17 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+
+// TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-
+import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/paged_controller.dart';
 import '../app/refresh_indicator.dart';
-// TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
-import '../app/og_l_app_bar.dart';
 import '../i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
@@ -2457,7 +2457,7 @@ class _CodeTabState extends State<_CodeTab> {
                     ? child
                     : const Padding(
                         padding: EdgeInsets.all(OgLSpace.xl),
-                        child: const CircularProgressIndicator(),
+                        child: CircularProgressIndicator(),
                       ),
             errorBuilder:
                 (BuildContext context, Object error, StackTrace? stack) =>
@@ -2528,7 +2528,7 @@ class _CodeTabState extends State<_CodeTab> {
     if (_busy && _operationStatus.isEmpty) {
       // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
       // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
-      return const Center(child: const CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator());
     }
     if (file != null) {
       return Column(
