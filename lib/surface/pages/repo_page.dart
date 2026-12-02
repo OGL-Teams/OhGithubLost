@@ -2573,7 +2573,10 @@ class _CodeTabState extends State<_CodeTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(
                 OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
-            child: TextFormField(controller: _filter, onChanged: (String value, decoration: InputDecoration(labelText: _t('filterCurrentDir'))) => setState(() {}),
+            child: TextFormField(
+              controller: _filter,
+              onChanged: (String value) => setState(() {}),
+              decoration: InputDecoration(labelText: _t('filterCurrentDir')),
             ),
           ),
           Expanded(
