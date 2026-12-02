@@ -191,6 +191,13 @@ class _Md3MenuAction extends StatelessWidget {
   }
 }
 
+/// 弹出菜单项（[_Md3MenuAction] 的条目）。
+class Md3MenuItem {
+  const Md3MenuItem({required this.label, this.onSelected});
+  final String label;
+  final void Function(int)? onSelected;
+}
+
 /// 仓库详情页。
 class RepoPage extends StatefulWidget {
   /// 创建页面。
@@ -2881,8 +2888,8 @@ class _IssuesTabState extends State<_IssuesTab> {
                     }),
                     trailing: ghStr(item, 'state') == 'open' && widget.canWrite
                         ? IconButton(
-                            icon: Icons.task_alt,
-                            label: _t('close'),
+                            icon: const Icon(Icons.task_alt),
+                            tooltip: _t('close'),
                             onPressed: () => _close(number),
                           )
                         : const Icon(Icons.chevron_right),

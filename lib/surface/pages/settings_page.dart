@@ -2578,15 +2578,22 @@ class _SettingsActionRow extends StatelessWidget {
 /// inset grouped 列表内缩分割线：左缘对齐行内容（与 iOS 分组列表一致），
 /// 颜色走语义强描边，不自绘阴影。
 class _SettingsInsetDivider extends StatelessWidget {
-  const _SettingsInsetDivider();
+  const _SettingsInsetDivider({this.height = 1});
+
+  /// 含上下留白的总高度（>1 时承担段间分隔职责）。
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final OgLSemanticColors semantic =
         Theme.of(context).extension<OgLSemanticColors>()!;
     return Padding(
-      padding: const EdgeInsets.only(left: OgLSpace.lg),
-      child: Divider(height: 1, thickness: 1, color: semantic.outlineVariantStrong),
+      padding: EdgeInsets.only(left: OgLSpace.lg, top: height > 1 ? 0 : 0),
+      child: Divider(
+        height: height,
+        thickness: 1,
+        color: semantic.outlineVariantStrong,
+      ),
     );
   }
 }
