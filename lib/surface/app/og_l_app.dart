@@ -170,13 +170,12 @@ class OgLBootFailureApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        // MD2：错误兜底主题固定暗色，色值统一走 kOgLErrorSeedColor 令牌。
+        // 错误兜底主题固定暗色（恢复 v15：fromSeed + 完整本地化委托）。
         theme: ThemeData(
-          colorScheme: const ColorScheme.dark(
-            primary: kOgLErrorSeedColor,
-            secondary: kOgLErrorSecondary,
-            surface: kOgLErrorSurface,
-            error: kOgLErrorSeedColor,
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: kOgLErrorSeedColor,
+            brightness: Brightness.dark,
           ),
         ),
         home: Scaffold(

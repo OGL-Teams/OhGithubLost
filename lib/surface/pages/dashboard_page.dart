@@ -573,7 +573,7 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Card(
               color: scheme.surfaceContainerLow,
               shape: const RoundedRectangleBorder(
-                borderRadius: OgLRadius.cIos,
+                borderRadius: BorderRadius.circular(OgLRadius.cIos),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(OgLSpace.md),

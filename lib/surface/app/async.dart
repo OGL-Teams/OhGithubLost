@@ -416,7 +416,7 @@ class OgLAsyncSkeleton extends StatelessWidget {
               onWarning: scheme.onSecondary,
               info: scheme.primary,
               onInfo: scheme.onPrimary,
-              outlineStrong: scheme.outline,
+              outlineVariantStrong: scheme.outline,
             );
     // 矮窗（横屏）下 8 行固定高度会溢出：外包 SingleChildScrollView，
     // 高窗不滚动（内容小于约束），矮窗可滚（加载占位也应可看全）。
