@@ -88,10 +88,10 @@ void main() {
     expect(find.byType(AnimatedOpacity), findsOneWidget);
     expect(find.byType(AnimatedSlide), findsNothing);
 
-    // 档位 2（倒数第二档）：全覆盖淡入 + 位移（revealOffset 0.03）。
+    // 档位 2（倒数第二档）：全覆盖淡入，仍无位移（revealOffset 0）。
     await pumpAt(2);
     expect(find.byType(AnimatedOpacity), findsOneWidget);
-    expect(find.byType(AnimatedSlide), findsOneWidget);
+    expect(find.byType(AnimatedSlide), findsNothing);
     expect(find.byType(AnimatedScale), findsNothing);
 
     // 档位 3：MD3 拉满档淡入 + 位移 + 缩放（0.985）。
@@ -119,14 +119,13 @@ void main() {
       final OgLOAnimQuality q3 = OgLOAnimQuality.of(3);
       expect(q1.medium < q2.medium, isTrue);
       expect(q2.medium < q3.medium, isTrue);
-      // ★ MD2（M-3）：无错峰——staggerMaxIndex 全档为 0。
-      expect(q1.staggerMaxIndex, 0);
-      expect(q2.staggerMaxIndex, 0);
-      expect(q3.staggerMaxIndex, 0);
-      // ★ MD2：无转场位移（纯淡入/平台默认转场）。
-      expect(q1.transitionOffset, 0);
-      expect(q2.transitionOffset, 0);
-      expect(q3.transitionOffset, 0);
+      // ★ MD3：错峰随档位递增（1 档只覆盖前 3 项）。
+      expect(q1.staggerMaxIndex, greaterThan(0));
+      expect(q2.staggerMaxIndex, greaterThan(q1.staggerMaxIndex));
+      expect(q3.staggerMaxIndex, greaterThan(q2.staggerMaxIndex));
+      // ★ MD3：转场位移随档位递增（微位移视差）。
+      expect(q1.transitionOffset, greaterThan(0));
+      expect(q2.transitionOffset, greaterThan(q1.transitionOffset));
     });
 
     test('大体积动画：时长逐档增加，但都**比 5.2 更快**', () {
@@ -179,6 +178,7 @@ void main() {
       expect(OgLOAnimQuality.of(1).revealAll, isFalse);
       expect(OgLOAnimQuality.of(3).revealAll, isTrue);
       expect(OgLOAnimQuality.of(1).revealOffset, 0);
+      expect(OgLOAnimQuality.of(2).revealOffset, 0);
       expect(OgLOAnimQuality.of(3).revealOffset, greaterThan(0));
       expect(OgLOAnimQuality.of(1).revealScaleFrom, 1);
       expect(OgLOAnimQuality.of(2).revealScaleFrom, 1);

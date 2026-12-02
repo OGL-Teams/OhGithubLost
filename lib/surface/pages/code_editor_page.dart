@@ -157,7 +157,13 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       _saved = false;
     }
     if (mounted) {
-      setState(() {});
+      // re_editor 会在 initState 换绑 delegate 时同步触发 notifyListeners，
+      // 此刻处于 build 期，直接 setState 会炸 "called during build"。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
     }
   }
 
