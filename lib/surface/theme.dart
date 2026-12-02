@@ -218,16 +218,7 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
     borderRadius: OgLRadius.cLg,
   );
-  final RoundedRectangleBorder shapeXl = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cXl,
-  );
   // ★ iOS 融合：对话框 / 底部弹层用连续圆角（16 / 20），不走 Material 的 28。
-  final RoundedRectangleBorder shapeIos = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cIos,
-  );
-  final RoundedRectangleBorder shapePill = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cPill,
-  );
 
   // ★ MD3 Typography：组件主题字号一律从 textTheme 派生（audit Fix #1），
   //   不写裸 fontSize —— 主题字体缩放调整时全站联动。

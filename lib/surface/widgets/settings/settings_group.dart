@@ -356,7 +356,7 @@ class OgLSettingsSwitchRow extends StatelessWidget {
 /// HIG inset grouped 分组容器（GAP-06）。
 ///
 /// 结构：不透明分组卡（`surfaceContainer`，宪法禁止玻璃扩散到内容层）+
-/// iOS 连续圆角 [OgLRadius.cIos]（16）+ 1px 强描边；组间留白由页面以
+/// iOS 连续圆角 [OgLRadius.cIosBorder]（16）+ 1px 强描边；组间留白由页面以
 /// `SizedBox` 给出（HIG「additional space to separate groups」）。
 /// [danger] 为真时描边与内部语义改走 `colorScheme.error`（危险区）。
 class OgLSettingsInsetGroup extends StatelessWidget {
@@ -391,7 +391,7 @@ class OgLSettingsInsetGroup extends StatelessWidget {
     return Material(
       color: theme.colorScheme.surfaceContainer,
       shape: RoundedRectangleBorder(
-        borderRadius: OgLRadius.cIos,
+        borderRadius: OgLRadius.cIosBorder,
         side: BorderSide(color: outline),
       ),
       clipBehavior: Clip.antiAlias,

@@ -525,7 +525,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 单个入口行：点进子页；子页内是原来的可折叠分组。
   ///
   /// HIG inset grouped（GAP-06）：每组建**不透明分组卡**（连续圆角
-  /// [OgLRadius.cIos]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
+  /// [OgLRadius.cIosBorder]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
   /// 缩进到文字起点（页边距 + leading 位）。
   Widget _entry(
     BuildContext context, {
@@ -1607,9 +1607,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               : Icons.radio_button_unchecked,
                         ),
                       ),
-                      trailing: _OgIconButton(
-                        icon: OgLIcons.delete,
-                        label: _t('removeChannel'),
+                      trailing: IconButton(
+                        icon: const Icon(OgLIcons.delete),
+                        tooltip: _t('removeChannel'),
                         onPressed: () => unawaited(
                           widget.surface.removeAccelChannel(channel.id),
                         ),
@@ -1997,9 +1997,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     title: _t('readingAccount'),
                     leading: const Icon(Icons.key),
                     // 读取中：MD1 自绘环形进度（不确定态）。
-                    trailing: _OgProgress(
-                      size: OgLIconSize.md,
+                    trailing: Semantics(
                       label: _t('readingAccount'),
+                      child: const SizedBox(
+                        width: OgLIconSize.md,
+                        height: OgLIconSize.md,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                     ),
                   );
                 }
@@ -2568,6 +2572,23 @@ class _SettingsActionRow extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right, size: OgLIconSize.lg),
         onTap: onTap,
       );
+}
+
+
+/// inset grouped 列表内缩分割线：左缘对齐行内容（与 iOS 分组列表一致），
+/// 颜色走语义强描边，不自绘阴影。
+class _SettingsInsetDivider extends StatelessWidget {
+  const _SettingsInsetDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final OgLSemanticColors semantic =
+        Theme.of(context).extension<OgLSemanticColors>()!;
+    return Padding(
+      padding: const EdgeInsets.only(left: OgLSpace.lg),
+      child: Divider(height: 1, thickness: 1, color: semantic.outlineVariantStrong),
+    );
+  }
 }
 
 /// 危险区卡片：不透明分组卡（[OgLSettingsInsetGroup] 语义色变体）+

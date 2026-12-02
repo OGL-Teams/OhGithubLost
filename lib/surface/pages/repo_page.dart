@@ -838,7 +838,7 @@ class _BranchSheetState extends State<_BranchSheet> {
                               '${isDefault ? _t('defaultBranchTag') : ''}'
                               '${branch.isProtected ? _t('protectedTag') : ''}',
                           trailing: isCurrent
-                              ? Icon(Icons.check, color: palette.primary)
+                              ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
                               : null,
                           onTap: () => Navigator.of(context).pop(branch.name),
                         );
@@ -2358,8 +2358,8 @@ class _CodeTabState extends State<_CodeTab> {
       child: Row(
         children: <Widget>[
           IconButton(
-            icon: Icons.arrow_back,
-            label: _t('backToDir'),
+            icon: const Icon(Icons.arrow_back),
+            tooltip: _t('backToDir'),
             onPressed: () => setState(() => _file = null),
           ),
           Expanded(
@@ -2373,11 +2373,11 @@ class _CodeTabState extends State<_CodeTab> {
           ),
           if (!file.isTooLarge && widget.canWrite)
             IconButton(
-              icon: Icons.edit_outlined,
-              label: _t('edit'),
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: _t('edit'),
               onPressed: () => _openEditor(file),
             ),
-          _Md1MenuAction(
+          _Md3MenuAction(
             items: <Md3MenuItem>[
               Md3MenuItem(
                 label: _t('copyPath'),
@@ -2475,7 +2475,7 @@ class _CodeTabState extends State<_CodeTab> {
         icon: Icons.warning_amber_rounded,
         text: _t('fileTooLarge'),
         action: FilledButton.tonal(
-            onPressed: flat, child: Text(_t('openInBrowser'))),
+            onPressed: () => _openFileInBrowser(file), child: Text(_t('openInBrowser'))),
       );
     }
     final String? text = file.text;
@@ -2484,7 +2484,7 @@ class _CodeTabState extends State<_CodeTab> {
         icon: Icons.help_outline,
         text: _t('noTextContent'),
         action: FilledButton.tonal(
-            onPressed: flat, child: Text(_t('openInBrowser'))),
+            onPressed: () => _openFileInBrowser(file), child: Text(_t('openInBrowser'))),
       );
     }
     if (file.path.toLowerCase().endsWith('.md')) {
@@ -2558,7 +2558,7 @@ class _CodeTabState extends State<_CodeTab> {
                   shape: BoxShape.circle,
                 ),
                 child: FilledButton(
-                    onPressed: raised, child: Text(_t('newFileOrDir'))),
+                    onPressed: _createFile, child: Text(_t('newFileOrDir'))),
               ),
             )
           : null,
@@ -2617,7 +2617,7 @@ class _CodeTabState extends State<_CodeTab> {
                     text: _t('dirEmpty'),
                     action: widget.canWrite
                         ? FilledButton.tonal(
-                            onPressed: flat, child: Text(_t('newFile')))
+                            onPressed: _createFile, child: Text(_t('newFile')))
                         : null,
                   );
                 }
@@ -2837,7 +2837,7 @@ class _IssuesTabState extends State<_IssuesTab> {
       // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
-        child: FilledButton(onPressed: raised, child: Text(_t('newIssue'))),
+        child: FilledButton(onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/issues/new', tag: _t('newIssue'))), child: Text(_t('newIssue'))),
       ),
       body: Column(
         children: <Widget>[
@@ -2894,7 +2894,7 @@ class _IssuesTabState extends State<_IssuesTab> {
                     _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
                 controller: _scroll,
                 emptyAction: FilledButton.tonal(
-                    onPressed: flat, child: Text(_t('newIssue'))),
+                    onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/issues/new', tag: _t('newIssue'))), child: Text(_t('newIssue'))),
               ),
             ),
           ),
@@ -3122,7 +3122,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child: FilledButton(
-                  onPressed: raised, child: Text(_t('newRelease'))),
+                  onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/releases/new', tag: _t('newRelease'))), child: Text(_t('newRelease'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3159,7 +3159,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           controller: _scroll,
           emptyAction: widget.canWrite
               ? FilledButton.tonal(
-                  onPressed: flat, child: Text(_t('newRelease')))
+                  onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/releases/new', tag: _t('newRelease'))), child: Text(_t('newRelease')))
               : null,
         ),
       ),
@@ -3357,7 +3357,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child:
-                  FilledButton(onPressed: raised, child: Text(_t('newBranch'))),
+                  FilledButton(onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/branches', tag: _t('newBranch'))), child: Text(_t('newBranch'))),
             )
           : null,
       body: ListenableBuilder(
@@ -3377,7 +3377,7 @@ class _BranchesTabState extends State<_BranchesTab> {
               subtitle: '${ghShortSha(branch.sha)}'
                   '${isDefault ? _t('defaultBranchTag') : ''}'
                   '${branch.isProtected ? _t('protectedTag') : ''}',
-              trailing: _Md1MenuAction(
+              trailing: _Md3MenuAction(
                 items: <Md3MenuItem>[
                   Md3MenuItem(
                     label: _t('rename'),
@@ -3397,7 +3397,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           emptyText: _t('noBranches'),
           controller: _scroll,
           emptyAction:
-              FilledButton.tonal(onPressed: flat, child: Text(_t('newBranch'))),
+              FilledButton.tonal(onPressed: () => unawaited(openLinkOrCopy(context, 'https://github.com/${widget.fullName}/branches', tag: _t('newBranch'))), child: Text(_t('newBranch'))),
         ),
       ),
     );
@@ -3599,7 +3599,7 @@ class _ActionsTabState extends State<_ActionsTab> {
               child: Row(
                 children: <Widget>[
                   FilledButton.tonal(
-                      onPressed: flat, child: Text(_t('manualTrigger'))),
+                      onPressed: _dispatch, child: Text(_t('manualTrigger'))),
                   const SizedBox(width: OgLSpace.md),
                   Expanded(
                     child: SingleChildScrollView(
