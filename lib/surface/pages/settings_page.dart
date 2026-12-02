@@ -2574,7 +2574,6 @@ class _SettingsActionRow extends StatelessWidget {
       );
 }
 
-
 /// inset grouped 列表内缩分割线：左缘对齐行内容（与 iOS 分组列表一致），
 /// 颜色走语义强描边，不自绘阴影。
 class _SettingsInsetDivider extends StatelessWidget {

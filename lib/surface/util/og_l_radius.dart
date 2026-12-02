@@ -56,7 +56,8 @@ abstract final class OgLRadius {
 
   /// iOS 连续圆角（玻璃容器 / 对话框）。
   /// iOS 连续圆角（玻璃容器 / 对话框）。
-  static const BorderRadius cIosBorder = BorderRadius.all(Radius.circular(cIos));
+  static const BorderRadius cIosBorder =
+      BorderRadius.all(Radius.circular(cIos));
 
   static const BorderRadius cXl = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius cPill = BorderRadius.all(Radius.circular(pill));
