@@ -629,6 +629,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       ),
     );
   }
+}
 
 /// 读取当前设置的小助手（避免在多处重复取 settings）。
 class _EditorPrefs {
