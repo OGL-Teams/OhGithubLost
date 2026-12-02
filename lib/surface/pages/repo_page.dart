@@ -2379,13 +2379,13 @@ class _CodeTabState extends State<_CodeTab> {
             ),
           _Md3MenuAction(
             items: <Md3MenuItem>[
-              (label: _t('copyPath'), onSelected: (_) => unawaited(_copyPath(file.path)),
+              (label: _t('copyPath'), onSelected: () => unawaited(_copyPath(file.path)),
               ),
-              (label: _t('openInBrowser'), onSelected: (_) => _openFileInBrowser(file),
+              (label: _t('openInBrowser'), onSelected: () => _openFileInBrowser(file),
               ),
               // 删除属写操作：仅在有 push 权限时出现（R3）。
               if (widget.canWrite)
-                (label: _t('deleteFileAction'), onSelected: (_) => unawaited(_deleteFromFile(file)),
+                (label: _t('deleteFileAction'), onSelected: () => unawaited(_deleteFromFile(file)),
                 ),
             ],
           ),
@@ -3376,12 +3376,12 @@ class _BranchesTabState extends State<_BranchesTab> {
                   (
                     label: _t('rename'),
                     onSelected:
-                        isDefault ? null : (_) => unawaited(_rename(branch)),
+                        isDefault ? null : () => unawaited(_rename(branch)),
                   ),
                   (
                     label: _t('delete'),
                     onSelected:
-                        isDefault ? null : (_) => unawaited(_delete(branch)),
+                        isDefault ? null : () => unawaited(_delete(branch)),
                   ),
                 ],
               ),
