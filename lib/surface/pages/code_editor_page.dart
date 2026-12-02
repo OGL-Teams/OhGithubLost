@@ -657,31 +657,3 @@ class _EditorPrefs {
         customNumber: surface.settings.settings.codeColorNumber,
       );
 }
-
-/// 读取当前设置的小助手（避免在多处重复取 settings）。
-class _EditorPrefs {
-  /// 创建。
-  const _EditorPrefs(this.surface);
-
-  /// 表面桥。
-  final SurfaceBridge surface;
-
-  /// 代码字号。
-  double get fontSize => surface.settings.settings.codeFontSize;
-
-  /// 是否启用高亮。
-  bool get highlight => surface.settings.settings.codeHighlight;
-
-  /// 解析代码配色。
-  OgLCodeTheme theme(BuildContext context) => ogLCodeThemeFor(
-        preset: surface.settings.settings.codeThemePreset,
-        scheme: Theme.of(context).colorScheme,
-        customBackground: surface.settings.settings.codeColorBackground,
-        customForeground: surface.settings.settings.codeColorForeground,
-        customKeyword: surface.settings.settings.codeColorKeyword,
-        customTypeName: surface.settings.settings.codeColorTypeName,
-        customString: surface.settings.settings.codeColorString,
-        customComment: surface.settings.settings.codeColorComment,
-        customNumber: surface.settings.settings.codeColorNumber,
-      );
-}
