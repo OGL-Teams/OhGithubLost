@@ -191,13 +191,6 @@ class _Md3MenuAction extends StatelessWidget {
   }
 }
 
-/// 弹出菜单项（[_Md3MenuAction] 的条目）。
-class Md3MenuItem {
-  const Md3MenuItem({required this.label, this.onSelected});
-  final String label;
-  final void Function(int)? onSelected;
-}
-
 /// 仓库详情页。
 class RepoPage extends StatefulWidget {
   /// 创建页面。
@@ -2386,19 +2379,13 @@ class _CodeTabState extends State<_CodeTab> {
             ),
           _Md3MenuAction(
             items: <Md3MenuItem>[
-              Md3MenuItem(
-                label: _t('copyPath'),
-                onSelected: (_) => unawaited(_copyPath(file.path)),
+              (label: _t('copyPath'), onSelected: (_) => unawaited(_copyPath(file.path)),
               ),
-              Md3MenuItem(
-                label: _t('openInBrowser'),
-                onSelected: (_) => _openFileInBrowser(file),
+              (label: _t('openInBrowser'), onSelected: (_) => _openFileInBrowser(file),
               ),
               // 删除属写操作：仅在有 push 权限时出现（R3）。
               if (widget.canWrite)
-                Md3MenuItem(
-                  label: _t('deleteFileAction'),
-                  onSelected: (_) => unawaited(_deleteFromFile(file)),
+                (label: _t('deleteFileAction'), onSelected: (_) => unawaited(_deleteFromFile(file)),
                 ),
             ],
           ),
@@ -3386,12 +3373,12 @@ class _BranchesTabState extends State<_BranchesTab> {
                   '${branch.isProtected ? _t('protectedTag') : ''}',
               trailing: _Md3MenuAction(
                 items: <Md3MenuItem>[
-                  Md3MenuItem(
+                  (
                     label: _t('rename'),
                     onSelected:
                         isDefault ? null : (_) => unawaited(_rename(branch)),
                   ),
-                  Md3MenuItem(
+                  (
                     label: _t('delete'),
                     onSelected:
                         isDefault ? null : (_) => unawaited(_delete(branch)),

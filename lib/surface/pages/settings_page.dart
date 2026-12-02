@@ -1844,7 +1844,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: OgLSpace.md),
                     _SettingsRow(
                       title: _t('agreeRead'),
-                      Checkbox(
+                      trailing: Checkbox(
                         value: agreed,
                         onChanged: (bool? v) => setLocal(() => agreed = v!),
                       ),
