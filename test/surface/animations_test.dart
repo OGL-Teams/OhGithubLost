@@ -5,6 +5,8 @@
 /// 2. 降到 `0` 时动画完全关闭（时长为零、`OgLReveal` 直接显示）。
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/surface/app/animations.dart';
@@ -86,17 +88,16 @@ void main() {
     expect(find.byType(AnimatedOpacity), findsOneWidget);
     expect(find.byType(AnimatedSlide), findsNothing);
 
-    // 档位 2（倒数第二档）：**最简全覆盖**——每个控件都动，但仍然只淡入。
+    // 档位 2（倒数第二档）：全覆盖淡入 + 位移（revealOffset 0.03）。
     await pumpAt(2);
     expect(find.byType(AnimatedOpacity), findsOneWidget);
-    expect(find.byType(AnimatedSlide), findsNothing);
+    expect(find.byType(AnimatedSlide), findsOneWidget);
     expect(find.byType(AnimatedScale), findsNothing);
 
-    // 档位 3：MD2 全档无位移/缩放（revealOffset=0 / revealScaleFrom=1），
-    // 拉满档也只有淡入；绘制边界仍然保留（不牵连整列表重绘）。
+    // 档位 3：MD3 拉满档淡入 + 位移 + 缩放（0.985）。
     await pumpAt(3);
-    expect(find.byType(AnimatedSlide), findsNothing);
-    expect(find.byType(AnimatedScale), findsNothing);
+    expect(find.byType(AnimatedSlide), findsOneWidget);
+    expect(find.byType(AnimatedScale), findsOneWidget);
     expect(find.byType(RepaintBoundary), findsWidgets);
   });
 
@@ -157,13 +158,13 @@ void main() {
       expect(q0.transitionWindow, 0);
     });
 
-    test('MD2 曲线：标准档 easeOut、拉满档 fastOutSlowIn，绝不匀速', () {
+    test('MD3 曲线：全档 ease-out 阶梯（1 easeOut → 3 easeOutQuint），绝不匀速', () {
       expect(OgLOAnimQuality.of(1).curve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(2).curve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(3).curve, Curves.fastOutSlowIn);
-      expect(OgLOAnimQuality.of(1).largeCurve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(2).largeCurve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(3).largeCurve, Curves.fastOutSlowIn);
+      expect(OgLOAnimQuality.of(2).curve, Curves.easeOutCubic);
+      expect(OgLOAnimQuality.of(3).curve, Curves.easeOutQuart);
+      expect(OgLOAnimQuality.of(1).largeCurve, Curves.easeOutCubic);
+      expect(OgLOAnimQuality.of(2).largeCurve, Curves.easeOutQuart);
+      expect(OgLOAnimQuality.of(3).largeCurve, Curves.easeOutQuint);
       for (int level = 1; level <= 3; level++) {
         expect(OgLOAnimQuality.of(level).curve, isNot(Curves.linear),
             reason: '档位 $level 的通用曲线不能是匀速（机械 / 死板）');
@@ -174,39 +175,41 @@ void main() {
       expect(OgLOAnimQuality.of(0).curve, Curves.linear);
     });
 
-    test('MD2 覆盖面：无错峰、无 reveal 位移/缩放（纯淡入可选）', () {
+    test('MD3 覆盖面：reveal 位移随档位递增、缩放只在拉满档', () {
       expect(OgLOAnimQuality.of(1).revealAll, isFalse);
       expect(OgLOAnimQuality.of(3).revealAll, isTrue);
-      // MD2 全档：无位移 / 缩放（reveal 系列全归零）。
+      expect(OgLOAnimQuality.of(1).revealOffset, 0);
+      expect(OgLOAnimQuality.of(3).revealOffset, greaterThan(0));
+      expect(OgLOAnimQuality.of(1).revealScaleFrom, 1);
+      expect(OgLOAnimQuality.of(2).revealScaleFrom, 1);
+      expect(OgLOAnimQuality.of(3).revealScaleFrom, lessThan(1));
+    });
+
+    test('MD3 弹簧物理：全档临界-欠阻尼，ζ 单调递减（回弹随档位增强）', () {
+      // MD3：1 档临界阻尼（ζ=1.00 不振荡）→ 3 档欠阻尼（ζ≈0.63 明显回弹）。
       for (int level = 1; level <= 3; level++) {
-        expect(OgLOAnimQuality.of(level).revealOffset, 0,
-            reason: '档位 $level 仍有 reveal 位移');
-        expect(OgLOAnimQuality.of(level).revealScaleFrom, 1,
-            reason: '档位 $level 仍有 reveal 缩放');
+        final OgLOAnimQuality q = OgLOAnimQuality.of(level);
+        expect(q.springStiffness, greaterThan(0),
+            reason: '档位 $level 应有弹簧刚度');
+        expect(q.spring, isNotNull, reason: '档位 $level 应有弹簧');
+      }
+      for (int level = 1; level < 3; level++) {
+        final double zetaLow = OgLOAnimQuality.of(level).springDamping /
+            (2 * math.sqrt(OgLOAnimQuality.of(level).springStiffness));
+        final double zetaHigh = OgLOAnimQuality.of(level + 1).springDamping /
+            (2 * math.sqrt(OgLOAnimQuality.of(level + 1).springStiffness));
+        expect(zetaHigh, lessThanOrEqualTo(zetaLow),
+            reason: '档位 $level→${level + 1} 的阻尼比应单调递减');
       }
     });
 
-    test('MD2 无弹簧物理：全档 spring 为 null（stiffness 0）', () {
-      // MD2（M-3）：弹簧/过冲是 Expressive 体系，全面移除。
-      // 收尾一律用 ease-out 曲线（见"收尾曲线"测试）。
-      for (int level = 0; level <= 3; level++) {
-        expect(OgLOAnimQuality.of(level).springStiffness, 0,
-            reason: '档位 $level 仍有弹簧刚度');
-        expect(OgLOAnimQuality.of(level).spring, isNull,
-            reason: '档位 $level 仍有弹簧');
-      }
-    });
-
-    test('MD2 收尾曲线：全档纯减速（ease-out），无过冲', () {
+    test('MD3 收尾曲线：1/2 档纯减速，3 档 easeOutBack 轻回弹', () {
       expect(OgLOAnimQuality.of(1).settleCurve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(2).settleCurve, Curves.easeOut);
-      expect(OgLOAnimQuality.of(3).settleCurve, Curves.easeOut);
-      // MD2 无回弹：纯减速曲线永远 ≤ 1。
-      for (int level = 1; level <= 3; level++) {
-        expect(OgLOAnimQuality.of(level).settleCurve.transform(0.8),
-            lessThanOrEqualTo(1.0),
-            reason: '档位 $level 收尾曲线有过冲（MD2 不允许）');
-      }
+      expect(OgLOAnimQuality.of(2).settleCurve, Curves.easeOutCubic);
+      expect(OgLOAnimQuality.of(3).settleCurve, Curves.easeOutBack);
+      // 1/2 档无过冲；3 档允许受控过冲（MD3 Expressive）。
+      expect(OgLOAnimQuality.of(1).settleCurve.transform(0.8), lessThanOrEqualTo(1.0));
+      expect(OgLOAnimQuality.of(2).settleCurve.transform(0.8), lessThanOrEqualTo(1.0));
     });
 
     testWidgets('共享元素（容器变换）只在标准档及以上启用', (WidgetTester tester) async {
@@ -231,16 +234,17 @@ void main() {
         expect(OgLOAnimQuality.of(level).transitionScaleFrom, 1,
             reason: '档位 $level 仍带整页缩放');
       }
-      // 内容级缩放 MD2 全档移除（revealScaleFrom 恒 1）。
+      // 内容级缩放只在拉满档（revealScaleFrom 0.985）。
       expect(OgLOAnimQuality.of(1).hasScale, isFalse, reason: '档位 1 不缩放');
       expect(OgLOAnimQuality.of(2).hasScale, isFalse, reason: '档位 2 不缩放');
-      expect(OgLOAnimQuality.of(3).hasScale, isFalse,
-          reason: 'MD2 无内容级缩放（拉满档也只有淡入）');
-      // MD2：blur 是 Expressive 体系，全档移除。
-      for (int level = 0; level <= 3; level++) {
+      expect(OgLOAnimQuality.of(3).hasScale, isTrue,
+          reason: 'MD3 拉满档有内容级缩放');
+      // MD3：blur 只在拉满档（3 档 sigma 6）。
+      for (int level = 0; level <= 2; level++) {
         expect(OgLOAnimQuality.of(level).hasBlur, isFalse,
-            reason: '档位 $level 仍有 blur');
+            reason: '档位 $level 不应有 blur');
       }
+      expect(OgLOAnimQuality.of(3).hasBlur, isTrue, reason: '拉满档应有 blur');
     });
 
     test('档位 0：全静默（时长零、无位移、无缩放）', () {

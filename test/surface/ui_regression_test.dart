@@ -466,6 +466,7 @@ void main() {
             .replaceAll('_accountCard(', '')
             .replaceAll('_logsCard(', '')
             .replaceAll('OgLSettingsDangerCard(', '')
+            .replaceAll('_SettingsDangerCard(', '')
             .replaceAll('OgMd1Card(', '')
             .replaceAll('_Md1DangerCard(', '');
         expect(code.contains('Card('), isFalse, reason: '$p 仍有卡片气泡');

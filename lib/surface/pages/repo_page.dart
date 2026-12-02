@@ -2839,9 +2839,7 @@ class _IssuesTabState extends State<_IssuesTab> {
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
         child: FilledButton(
-            onPressed: () => unawaited(openLinkOrCopy(
-                context, 'https://github.com/${widget.fullName}/issues/new',
-                tag: _t('newIssue'))),
+            onPressed: _create,
             child: Text(_t('newIssue'))),
       ),
       body: Column(
@@ -2899,9 +2897,7 @@ class _IssuesTabState extends State<_IssuesTab> {
                     _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
                 controller: _scroll,
                 emptyAction: FilledButton.tonal(
-                    onPressed: () => unawaited(openLinkOrCopy(context,
-                        'https://github.com/${widget.fullName}/issues/new',
-                        tag: _t('newIssue'))),
+                    onPressed: _create,
                     child: Text(_t('newIssue'))),
               ),
             ),
@@ -3130,9 +3126,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child: FilledButton(
-                  onPressed: () => unawaited(openLinkOrCopy(context,
-                      'https://github.com/${widget.fullName}/releases/new',
-                      tag: _t('newRelease'))),
+                  onPressed: _create,
                   child: Text(_t('newRelease'))),
             )
           : null,
@@ -3170,9 +3164,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
           controller: _scroll,
           emptyAction: widget.canWrite
               ? FilledButton.tonal(
-                  onPressed: () => unawaited(openLinkOrCopy(context,
-                      'https://github.com/${widget.fullName}/releases/new',
-                      tag: _t('newRelease'))),
+                  onPressed: _create,
                   child: Text(_t('newRelease')))
               : null,
         ),
@@ -3371,9 +3363,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           ? ScrollAwareAction(
               controller: _scroll,
               child: FilledButton(
-                  onPressed: () => unawaited(openLinkOrCopy(
-                      context, 'https://github.com/${widget.fullName}/branches',
-                      tag: _t('newBranch'))),
+                  onPressed: _create,
                   child: Text(_t('newBranch'))),
             )
           : null,
@@ -3414,9 +3404,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           emptyText: _t('noBranches'),
           controller: _scroll,
           emptyAction: FilledButton.tonal(
-              onPressed: () => unawaited(openLinkOrCopy(
-                  context, 'https://github.com/${widget.fullName}/branches',
-                  tag: _t('newBranch'))),
+              onPressed: _create,
               child: Text(_t('newBranch'))),
         ),
       ),
