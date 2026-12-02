@@ -585,8 +585,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                           }),
                           leading: const Icon(Icons.inventory_2_outlined),
                           trailing: IconButton(
-                            icon: const Icon(Icons.more_horiz),
-                            tooltip: _t('assetActions'),
+                            icon: Icons.more_horiz,
+                            label: _t('assetActions'),
                             onPressed: () =>
                                 unawaited(_showAssetActions(asset)),
                           ),
@@ -603,5 +603,3 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
         ],
       ),
     );
-  }
-}
