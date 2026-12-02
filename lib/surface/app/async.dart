@@ -490,7 +490,7 @@ class OgLAsyncSkeleton extends StatelessWidget {
         // 底色用 surfaceContainerHighest（与列表底色同调），描边用
         // outlineStrong —— 骨架块既不发光也不糊成一片。
         color: scheme.surfaceContainerHighest,
-        border: Border.all(color: semantic.outlineStrong),
+        border: Border.all(color: semantic.outlineVariantStrong),
         borderRadius:
             circular ? BorderRadius.circular(height / 2) : OgLRadius.cSm,
       ),
