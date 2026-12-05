@@ -241,7 +241,7 @@ class _ProfilePageState extends State<ProfilePage> {
             // ★ 批 1 · A 席 P0-1：账号摘要 + 快捷入口是**稳定锚点**，
             //   不受 accounts 异步态影响；只有账号列表那一小段随加载切换。
             //   此前整个 body 交给 AsyncView，首帧只剩居中骨架 → 整屏全白。
-            ListTile(_t('accounts')),
+            OgLSectionHeader(_t('accounts')),
             if (controller.isFirstLoading)
               Padding(
                 padding: OgLSpace.pageHorizontal,
@@ -282,7 +282,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             const Divider(height: 1),
-            ListTile(_t('content')),
+            OgLSectionHeader(_t('content')),
             ...ogLFlatRows(<Widget>[
               ListTile(
                 leading: const Icon(Icons.edit_note),
@@ -316,7 +316,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 onTap: _openGists,
               ),
             ]),
-            ListTile(_t('settings')),
+            OgLSectionHeader(_t('settings')),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
               title: Text(_t('settings')),
@@ -324,7 +324,7 @@ class _ProfilePageState extends State<ProfilePage> {
               trailing: const Icon(Icons.chevron_right),
               onTap: _openSettings,
             ),
-            ListTile(_t('dangerZone')),
+            OgLSectionHeader(_t('dangerZone')),
             Padding(
               padding: kOgLFlatRowPadding,
               child: Column(

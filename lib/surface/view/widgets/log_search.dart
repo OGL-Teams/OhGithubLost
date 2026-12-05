@@ -5,7 +5,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
@@ -77,10 +76,18 @@ class _OgLLogSearchBarState extends State<OgLLogSearchBar> {
             textStyle: WidgetStatePropertyAll<TextStyle?>(
               theme.textTheme.bodySmall,
             ),
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(200),
-            ],
-            onChanged: widget.onSubmit,
+            onChanged: (String value) {
+              // MD3 SearchBar 不暴露 `inputFormatters`；长度限制在此就地做。
+              final String clipped =
+                  value.length > 200 ? value.substring(0, 200) : value;
+              if (clipped != value) {
+                _controller.text = clipped;
+                _controller.selection = TextSelection.collapsed(
+                  offset: clipped.length,
+                );
+              }
+              widget.onSubmit(clipped);
+            },
           ),
         ),
         const SizedBox(width: OgLSpace.sm),

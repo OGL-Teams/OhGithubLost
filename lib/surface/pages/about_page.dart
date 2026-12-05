@@ -379,7 +379,7 @@ class AboutPage extends StatelessWidget {
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
-        ListTile(_t('contributors')),
+        OgLSectionHeader(_t('contributors')),
         _Md3Row(
           title: OgLProjectInfo.mainDeveloper,
           subtitle: _t('developer'),

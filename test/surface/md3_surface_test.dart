@@ -16,18 +16,18 @@ void main() {
   testWidgets('MD3 Surface 明色渲染', (WidgetTester tester) async {
     await tester.pumpWidget(
       _wrap(
-        const Surface(child: Text('X')),
+        const Material(child: Text('X')),
         Brightness.light,
       ),
     );
     expect(find.text('X'), findsOneWidget);
-    expect(find.byType(Surface), findsWidgets);
+    expect(find.byType(Material), findsWidgets);
   });
 
   testWidgets('MD3 Surface 暗色渲染', (WidgetTester tester) async {
     await tester.pumpWidget(
       _wrap(
-        const Surface(child: Text('Y')),
+        const Material(child: Text('Y')),
         Brightness.dark,
       ),
     );
@@ -37,7 +37,7 @@ void main() {
   testWidgets('MD3 界面零自绘：BackdropFilter 不得出现', (WidgetTester tester) async {
     await tester.pumpWidget(
       _wrap(
-        const Surface(child: Text('Z')),
+        const Material(child: Text('Z')),
         Brightness.light,
       ),
     );

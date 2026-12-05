@@ -16,7 +16,6 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/flat_list.dart';
 
 String _t(String key, [Map<String, String>? args]) =>
     OgLI18n.instance.t('repo_tags', key, args: args);
