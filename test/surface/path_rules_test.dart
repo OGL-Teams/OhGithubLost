@@ -12,10 +12,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/controller/accel.dart';
 import 'package:ohgithublost/surface/controller/download_proxy.dart';
 import 'package:ohgithublost/surface/controller/path_rules.dart';
+import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 
 /// 把 zh 分片注入 i18n 内核（测试环境读不到 assets）。
 void _loadZh() {

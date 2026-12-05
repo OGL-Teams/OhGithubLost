@@ -30,15 +30,15 @@ import '../kernel/bridge_registry.dart';
 import '../kernel/contract/module.dart';
 import '../kernel/di.dart';
 import '../kernel/log/og_l_log_file.dart';
-import 'app/error_surface.dart';
-import 'app/font_loader.dart';
-import 'view/motion/motion.dart';
-import './core/i18n/og_l_i18n.dart';
-import 'settings.dart';
-import 'view/theme.dart';
-import 'types.dart';
 import './controller/accel.dart';
 import './controller/download_proxy.dart';
+import './core/i18n/og_l_i18n.dart';
+import 'app/error_surface.dart';
+import 'app/font_loader.dart';
+import 'settings.dart';
+import 'types.dart';
+import 'view/motion/motion.dart';
+import 'view/theme.dart';
 
 /// 表面桥：展示层对外的唯一入口。
 class SurfaceBridge {

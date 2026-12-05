@@ -9,15 +9,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/notifier.dart';
-import '../view/og_l_app_bar.dart';
-import '../view/refresh_indicator.dart';
-import '../core/i18n/og_l_i18n.dart';
-import '../surface_bridge.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../core/i18n/og_l_i18n.dart';
+import '../surface_bridge.dart';
+import '../view/motion/animations.dart';
+import '../view/og_l_app_bar.dart';
+import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import './gist_detail_page.dart';
 import './new_gist_page.dart';

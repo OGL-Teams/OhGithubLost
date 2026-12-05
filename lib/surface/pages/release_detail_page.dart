@@ -12,21 +12,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-// TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
-import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/token_exit_warning.dart';
-import '../core/i18n/og_l_i18n.dart';
-import '../surface_bridge.dart';
-import '../types.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../core/i18n/og_l_i18n.dart';
+import '../surface_bridge.dart';
+import '../types.dart';
+// TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
+import '../view/motion/animations.dart';
+import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';

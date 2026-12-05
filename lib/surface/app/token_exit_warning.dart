@@ -37,10 +37,10 @@ library;
 
 import 'package:flutter/material.dart';
 
-import './error_surface.dart';
-import './overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/tokens/og_l_space.dart';
+import './error_surface.dart';
+import './overlays.dart';
 
 /// 令牌允许直发的 GitHub 主机白名单（小写、不带端口）。
 ///

@@ -17,8 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../kernel/kernel.dart';
-import './async.dart';
-import './notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../pages/dashboard_page.dart';
 import '../pages/login_page.dart';
@@ -28,12 +26,14 @@ import '../pages/search_page.dart';
 import '../pages/settings_page.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/motion/animations.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/anim/anim_preload.dart';
 import '../view/widgets/og_l_glass.dart';
-import '../view/motion/animations.dart';
+import './async.dart';
 import './back_guard.dart';
 import './error_surface.dart';
+import './notifier.dart';
 
 /// 壳内的四个页面（导航值）。
 enum OgLShellTab {

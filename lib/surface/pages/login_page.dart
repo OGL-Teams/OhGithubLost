@@ -11,14 +11,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
-import '../view/og_l_app_bar.dart';
+import '../controller/link_opener.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../view/theme.dart';
 import '../types.dart';
-import '../controller/link_opener.dart';
+import '../view/motion/animations.dart';
+import '../view/og_l_app_bar.dart';
+import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import './onboarding_page.dart';

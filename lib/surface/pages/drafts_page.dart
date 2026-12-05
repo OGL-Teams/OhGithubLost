@@ -10,17 +10,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/notifier.dart';
-import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
-import '../view/refresh_indicator.dart';
+import '../controller/clipboard_x.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../view/theme.dart';
 import '../types.dart';
-import '../controller/clipboard_x.dart';
+import '../view/motion/animations.dart';
+import '../view/og_l_app_bar.dart';
+import '../view/refresh_indicator.dart';
+import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import './code_editor_page.dart';

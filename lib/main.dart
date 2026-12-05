@@ -34,11 +34,11 @@ import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_log_file.dart';
-import 'surface/view/boot_splash.dart';
 import 'surface/app/error_surface.dart';
 import 'surface/app/og_l_app.dart';
 import 'surface/app/permission_selftest.dart';
 import 'surface/surface_bridge.dart';
+import 'surface/view/boot_splash.dart';
 
 /// 应用版本（零外部资源：不读 pubspec，直接内联常量）。
 ///

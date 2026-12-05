@@ -20,14 +20,14 @@ import '../../kernel/kernel.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
+import '../view/motion/animations.dart';
+import '../view/motion/motion.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/motion/animations.dart';
 import './client_shell.dart';
 import './desktop_window.dart';
 import './error_surface.dart';
 import './keyboard_guard.dart';
-import '../view/motion/motion.dart';
 import './shortcuts.dart';
 
 /// 取 `shell` 分片文案。

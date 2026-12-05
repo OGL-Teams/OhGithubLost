@@ -20,8 +20,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import './core/i18n/og_l_i18n.dart';
 import './controller/accel.dart';
+import './core/i18n/og_l_i18n.dart';
 
 /// 解析历史 / 手改配置里的下载并发（非法值 → 默认）。
 int _asDownloadConnections(Object? raw) {
