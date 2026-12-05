@@ -19,8 +19,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/widgets/code_editor_toolbar.dart';
-import 'package:ohgithublost/surface/widgets/discover_rows.dart';
+import 'package:ohgithublost/surface/view/widgets/code_editor_toolbar.dart';
+import 'package:ohgithublost/surface/view/widgets/discover_rows.dart';
 
 /// 取装饰框的左侧边框（[BoxBorder] 基类没有 `left`，需先收窄成 [Border]）。
 BorderSide _leftSide(DecoratedBox box) {
@@ -369,7 +369,7 @@ void main() {
       // ★ 批 12：设置页**单层平铺、零气泡**——不得再出现圆角卡片，
       //   也不得再有可折叠分组头（AppBar 标题即分类名）。
       final String group =
-          File('lib/surface/widgets/settings/settings_group.dart')
+          File('lib/surface/view/widgets/settings/settings_group.dart')
               .readAsStringSync();
       final String groupBuild =
           group.substring(group.indexOf('class OgLSettingsGroup'));
@@ -393,7 +393,7 @@ void main() {
         // ★ UI 审查 P3 收敛：等宽字号令牌 / 宽屏限宽 / Enter 防重。
         for (final String f in <String>[
           'lib/surface/pages/commit_page.dart',
-          'lib/surface/widgets/code_editor_field.dart',
+          'lib/surface/view/widgets/code_editor_field.dart',
         ]) {
           final String src = File(f).readAsStringSync();
           expect(src.contains('fontSize: 12') || src.contains('fontSize: 13'),
@@ -459,7 +459,7 @@ void main() {
         'lib/surface/pages/about_page.dart',
         'lib/surface/pages/profile_page.dart',
         'lib/surface/pages/settings_page.dart',
-        'lib/surface/widgets/settings/settings_group.dart',
+        'lib/surface/view/widgets/settings/settings_group.dart',
       ]) {
         final String code = File(p)
             .readAsStringSync()
@@ -473,7 +473,7 @@ void main() {
         expect(code.contains('ColoredBox('), isFalse, reason: '$p 仍有色块气泡');
       }
       final String grp =
-          File('lib/surface/widgets/settings/settings_group.dart')
+          File('lib/surface/view/widgets/settings/settings_group.dart')
               .readAsStringSync();
       expect(grp.contains('start: 16, end: 12'), isFalse,
           reason: '行内左右内边距必须相等');

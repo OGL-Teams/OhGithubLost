@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/surface/settings.dart';
-import 'package:ohgithublost/surface/widgets/log_body.dart';
+import 'package:ohgithublost/surface/view/widgets/log_body.dart';
 
 void main() {
   group('OgLLogBody（长日志分块虚拟化）', () {

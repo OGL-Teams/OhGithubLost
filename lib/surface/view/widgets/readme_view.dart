@@ -230,6 +230,7 @@ class ReadmeView extends StatelessWidget {
     this.imageProxyPrefix,
     this.externalImageProxyPrefix,
     this.imageHeaders,
+    this.onInvalidLink,
     super.key,
   });
 

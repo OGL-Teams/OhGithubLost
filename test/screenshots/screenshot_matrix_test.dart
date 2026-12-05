@@ -53,7 +53,7 @@ import 'package:ohgithublost/kernel/boot/boot_loader.dart';
 import 'package:ohgithublost/kernel/boot/trust_warnings.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
 import 'package:ohgithublost/kernel/kernel.dart';
-import 'package:ohgithublost/surface/i18n/og_l_i18n.dart';
+import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/pages/about_page.dart';
 import 'package:ohgithublost/surface/pages/action_log_page.dart';
 import 'package:ohgithublost/surface/pages/action_run_page.dart';
@@ -86,9 +86,9 @@ import 'package:ohgithublost/surface/pages/settings_section_page.dart';
 import 'package:ohgithublost/surface/pages/workflow_dispatch_page.dart';
 import 'package:ohgithublost/surface/settings.dart';
 import 'package:ohgithublost/surface/surface_bridge.dart';
-import 'package:ohgithublost/surface/theme.dart';
-import 'package:ohgithublost/surface/util/file_preview.dart';
-import 'package:ohgithublost/surface/widgets/settings/settings_group.dart';
+import 'package:ohgithublost/surface/view/theme.dart';
+import 'package:ohgithublost/surface/view/tokens/file_preview.dart';
+import 'package:ohgithublost/surface/view/widgets/settings/settings_group.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 配置

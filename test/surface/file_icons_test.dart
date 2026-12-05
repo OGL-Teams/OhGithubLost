@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/util/file_icons.dart';
+import 'package:ohgithublost/surface/view/tokens/file_icons.dart';
 
 void main() {
   group('ogLExtension / ogLBaseName', () {

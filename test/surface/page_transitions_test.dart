@@ -15,7 +15,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/motion.dart';
+import 'package:ohgithublost/surface/view/motion/motion.dart';
 
 /// 取某个档位在 Android 上实际生效的过渡构建器。
 PageTransitionsBuilder _builderFor(int level) {

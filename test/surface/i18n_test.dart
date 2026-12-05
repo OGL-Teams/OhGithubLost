@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/i18n/og_l_i18n.dart';
+import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 
 const String kI18nRoot = 'assets/i18n';
 

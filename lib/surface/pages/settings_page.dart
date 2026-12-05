@@ -54,6 +54,7 @@ import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
 import '../view/widgets/flat_list.dart';
 import '../view/widgets/og_l_glass.dart';
+import '../app/choice_dialog.dart';
 import '../view/widgets/settings/settings_group.dart';
 import './about_page.dart';
 import './legal_text_page.dart';

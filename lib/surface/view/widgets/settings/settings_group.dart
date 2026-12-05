@@ -20,7 +20,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-
 import '../../theme.dart';
 import '../../tokens/og_l_radius.dart';
 import '../../tokens/og_l_space.dart';
@@ -41,105 +40,9 @@ abstract final class OgLSettingsIndent {
   static const double step = 16;
 }
 
-/// 一行选择项（[ogLShowSettingsChoice] 的入参）。
-@immutable
-class OgLSettingsChoice<T> {
-  /// 创建。
-  const OgLSettingsChoice({
-    required this.value,
-    required this.label,
-    this.hint,
-    this.leading,
-  });
-
-  /// 该选项代表的值。
-  final T value;
-
-  /// 主标签。
-  final String label;
-
-  /// 补充说明（可选，如动效档位的语义解释）。
-  final String? hint;
-
-  /// 前置图形（可选，如主题色的色点）。
-  final Widget? leading;
-}
-
 /// 打开"选择一个值"弹窗；返回选中值（取消 / 点外部返回 `null`）。
 ///
 /// 弹窗动效与设置页其它弹窗同源（[OgLAnim.fast] + 档位曲线；档位 0 为零时长）。
-Future<T?> ogLShowSettingsChoice<T>({
-  required Widget Function(BuildContext, Widget Function(BuildContext))
-      showChoice,
-  required BuildContext context,
-  required String title,
-  required List<OgLSettingsChoice<T>> options,
-  required T current,
-}) =>
-    showChoice(
-      context,
-      (BuildContext dialogContext) => SimpleDialog(
-        title: Text(title),
-        children: <Widget>[
-          for (final OgLSettingsChoice<T> option in options)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(option.value),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.lg, vertical: OgLSpace.md),
-              child: Row(
-                children: <Widget>[
-                  if (option.leading != null) ...<Widget>[
-                    option.leading!,
-                    const SizedBox(width: OgLSpace.md),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(option.label),
-                        if (option.hint != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: OgLSpace.xxs),
-                            child: Text(
-                              option.hint!,
-                              style:
-                                  Theme.of(dialogContext).textTheme.bodySmall,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  // 当前项打勾：弹窗与行内显示的是同一个值，选了之后行内立刻跟上。
-                  if (option.value == current)
-                    const Icon(Icons.check, size: OgLIconSize.md),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-
-/// 设置项分组：**平铺的条目列表**。
-///
-/// ★ 单层平铺（批 12）：本类不再提供卡片气泡，也不再有可折叠的头部。
-/// 子页的 AppBar 标题即分类名，组内条目自带分隔线；根页只列分类入口。
-class OgLSettingsGroup extends StatelessWidget {
-  /// 创建。
-  const OgLSettingsGroup({
-    required this.children,
-    super.key,
-  });
-
-  /// 组内条目（自带分隔线）。
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      );
-}
 
 /// 选择行：标题 + （可选）说明 + 当前值 + 箭头；点开 [ogLShowSettingsChoice]。
 class OgLSettingsChoiceTile<T> extends StatelessWidget {
@@ -149,6 +52,7 @@ class OgLSettingsChoiceTile<T> extends StatelessWidget {
     required this.options,
     required this.current,
     required this.onSelected,
+    required this.onPick,
     this.subtitle,
     this.leading,
     this.valueLabel,
@@ -169,7 +73,7 @@ class OgLSettingsChoiceTile<T> extends StatelessWidget {
   final Widget? leading;
 
   /// 可选值。
-  final List<OgLSettingsChoice<T>> options;
+  final List<({T value, String label, String? hint, Widget? leading})> options;
 
   /// 当前值。
   final T current;
@@ -191,6 +95,9 @@ class OgLSettingsChoiceTile<T> extends StatelessWidget {
   /// 只在"行标题"与"弹窗标题"本就该不同时使用（如行写「DNS 服务器」、
   /// 弹窗写「选择 DNS 服务器」）——**不新增文案**，沿用原有措辞。
   final String? dialogTitle;
+
+  /// 点开选择（由页面接线到交互层的选择弹窗）。
+  final VoidCallback onPick;
 
   /// 覆盖默认的点开行为（默认：弹出 [options] 选择）。
   ///
@@ -233,16 +140,7 @@ class OgLSettingsChoiceTile<T> extends StatelessWidget {
       ),
       onTap: onTap ??
           () async {
-            final T? picked = await ogLShowSettingsChoice<T>(
-              context: context,
-              title: dialogTitle ?? title,
-              options: options,
-              current: current,
-            );
-            if (!context.mounted || picked == null || picked == current) {
-              return;
-            }
-            onSelected(picked);
+            onPick();
           },
     );
   }

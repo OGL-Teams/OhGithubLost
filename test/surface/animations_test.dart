@@ -9,8 +9,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/animations.dart';
-import 'package:ohgithublost/surface/app/motion.dart';
+import 'package:ohgithublost/surface/view/motion/animations.dart';
+import 'package:ohgithublost/surface/view/motion/motion.dart';
 
 /// 用给定档位包一层作用域，并回传 context 供断言。
 Future<BuildContext> _pumpAt(WidgetTester tester, int level) async {

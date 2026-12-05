@@ -7,7 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/widgets/code_editor_field.dart';
+import 'package:ohgithublost/surface/view/widgets/code_editor_field.dart';
 import 'package:re_editor/re_editor.dart';
 
 void main() {
