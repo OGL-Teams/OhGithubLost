@@ -4,11 +4,11 @@
 > **适用读者**：贡献者、代码审阅者、构建发布工程师
 > **维护要求**：本文所引用的符号必须与代码一致且**真实存在**；符号改名或行为变更时，须同步更新本文，否则文档将失去准确性。
 
-> **更新时间 / Last Updated**：2026-11-19 21:32:49　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-12-05 22:40:00　**对应版本 / Version**：v17.1.0
 
 ## 摘要
 
-OGL 采用五层架构（kernel · platform · base · domain · surface）实现严格的依赖方向控制。**依赖只能向下**：高层模块（surface、domain、base）仅允许引用低层抽象与桥接口；反向依赖（下层导入上层）以及跨层直接导入其他层的实现，均由 CI 门禁 `tool/layer_audit.py --fatal` 拦截。架构目标是在单一代码库内同时承载 Android、Windows、Linux、Web 四个目标，且保证平台差异集中收敛。
+OGL 采用五层架构（kernel · platform · base · domain · surface）实现严格的依赖方向控制。L3（surface）内部再分 **view（视觉）/ controller（交互）/ core（共享）/ pages（装配）** 四子层，规范见 [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md)，门禁 `tool/surface_audit.py --fatal`。**依赖只能向下**：高层模块（surface、domain、base）仅允许引用低层抽象与桥接口；反向依赖（下层导入上层）以及跨层直接导入其他层的实现，均由 CI 门禁 `tool/layer_audit.py --fatal` 拦截。架构目标是在单一代码库内同时承载 Android、Windows、Linux、Web 四个目标，且保证平台差异集中收敛。
 
 ## 1. 背景
 
@@ -73,6 +73,32 @@ python3 tool/layer_audit.py --fatal     # 有违规即退出 1（CI 门禁）
 1. **装配根**：`domain/domain_bridge.dart`、`surface/surface_bridge.dart` —— 各层的装配入口，其职责为将下层接入本层，允许导入下层桥；
 2. **类型门面**：`surface/types.dart` —— 展示层（L3）唯一允许 re-export 逻辑层（L2）DTO / 异常的位置；页面仅导入该门面，因此无法取得 domain 的服务类。
 
+### 4.4 L3 内部子层：view / controller / core / pages
+
+L3 是迭代最频繁的层（设计体系已三次重写），因此内部按「视觉 vs 行为」再分四子层，
+**权威规范见 [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md)**；此处只列依赖方向与门禁。
+
+```mermaid
+graph TD
+    pages["pages（装配）"] --> controller["controller（交互状态与流程）"]
+    pages --> view["view（视觉：组件 / 令牌 / 主题 / 动效）"]
+    controller --> view
+    controller --> core["core（共享内核：i18n）"]
+    view --> core
+    pages --> core
+    pages --> bridge["surface_bridge.dart（装配根）"]
+```
+
+| 子层 | 目录 | 一句话职责 | 硬性禁止 |
+| --- | --- | --- | --- |
+| view | `lib/surface/view/` | 只管「长什么样」 | 不得 import controller / pages / 门面；不得调导航、弹层、提示通道 |
+| controller | `lib/surface/controller/`、`lib/surface/app/` | 只管「怎么响应」 | 不得 import pages；不得实例化 view 组件 |
+| core | `lib/surface/core/` | 两个子层共同依赖的最小内核 | 不得反向依赖上层 |
+| pages | `lib/surface/pages/` | 装配：注入桥、绑定控制器、选视觉件 | ≥3 步的业务流程必须下沉到 controller |
+
+门禁：`python3 tool/surface_audit.py --fatal`（CI 已接入；并纳入 `gate_of_gates` 元验证）。
+**迁移期豁免**登记在脚本 `MIGRATION_ALLOW`（带到期版本，逾期即违规）。
+
 ### 4.3 历史待收敛项（已全部收敛）
 
 逻辑层曾直接依赖底座层的两个具体类型 —— `GhApi` → `RepositoryCache`、`GhClient` → `NetBridge`（旧称 `KNOWN` 白名单，恰 2 项）。该两项已于批 11 按本文方案收敛：
@@ -136,11 +162,14 @@ Web 端在文件系统、权限网关、网络出口三方面与原生端差异�
 | 信任链 | 启动期对内置引导清单进行 Ed25519 签名校验与模块完整性校验的机制 |
 | 档位质量表 | 动效分级的依据层；详见 `tool/motion_audit.py` |
 | D1–D7 一致性 | 缓存引擎的一致性等级定义，详见 `RepositoryCache` |
+| L3 子层 | surface 层的内部四分：view（视觉）/ controller（交互）/ core（共享）/ pages（装配），见 [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) |
+| 依赖倒置 | 视觉件需要提示/弹层时，由页面以**回调**注入，而非视觉件直接引用交互层 |
 
 ### 8.2 自检命令（提交前执行）
 
 ```bash
 python3 tool/layer_audit.py --fatal                          # 分层：违规 0
+python3 tool/surface_audit.py --fatal                        # L3 子层：违规 0
 python3 tool/i18n_scan.py --check                            # i18n：未本地化 0 + 分片键一致
 python3 tool/motion_audit.py --fatal                         # 动效：必须走档位质量表
 python3 tool/perf_audit.py --fatal                           # 反模式：0

@@ -106,12 +106,36 @@ view → core, controller → core, pages → core
 
 ## 六、迁移路线 / Migration roadmap
 
-| 批 | 内容 | 风险 |
+| 批 | 内容 | 状态 |
 | --- | --- | --- |
-| 1 | 建目录 + `core/`（i18n 移入）+ `view/tokens/`（六个令牌文件）+ 门禁上线（豁免表全量登记存量） | 低：纯移动 |
-| 2 | `view/` 视觉件迁移（motion/app_bar/refresh/splash/glass/async-view 部分） | 低 |
-| 3 | `controller/` 状态件迁移（async controller/notice/paged/settings/guards/util 逻辑件） | 中：import 面广 |
-| 4 | `pages/` 全量改 import + 拆 `async.dart`/`error_surface.dart`/`client_shell.dart` 三混合文件 | 中 |
-| 5 | 豁免表清零 + 文档定稿（ARCHITECTURE §4.4 引用本文件） | — |
+| 1 | 建目录 + `core/`（i18n 移入）+ `view/tokens/`（七个令牌文件）+ 门禁路径同步 | ✅ 已落地 |
+| 2 | `view/` 视觉件迁移（motion / app_bar / refresh / splash / glass / widgets / theme）+ 逻辑件入 `controller/`（file_preview / gh_format / path_rules / accel / download_proxy / clipboard_x / link_opener）+ 两处**依赖倒置**（readme_view 的提示回调、settings 选择弹窗拆出） | ✅ 已落地 |
+| 3 | `app/` 内状态件迁入 `controller/`（async / notice / paged / guards / overlays / client_shell 状态部分）+ 拆 `async.dart` / `error_surface.dart` / `client_shell.dart` 三个混合文件 | ⏳ 待办 |
+| 4 | `pages/` 全量改 import + 页面内 ≥3 步流程下沉 controller | ⏳ 待办 |
+| 5 | 豁免表清零 + `ARCHITECTURE.md` §4.4 引用本文件 + 门禁纳入 `gate_of_gates` 元验证 | ✅ 门禁已上线（豁免表当前为空） |
 
 每批独立提交、独立过 CI；回滚单位 = 批。
+
+### 6.1 当前落位
+
+```
+lib/surface/
+├── core/i18n/            # i18n（唯一文案入口）
+├── view/                 # 视觉子层
+│   ├── tokens/           # 设计令牌（space/radius/icons/font/palette/widths/file_icons）
+│   ├── motion/           # 动效档位表 + 视觉动效
+│   ├── widgets/          # 组件库（含 settings/ anim/）
+│   ├── theme.dart        # 主题与语义色
+│   ├── og_l_app_bar.dart · refresh_indicator.dart · boot_splash.dart
+├── controller/           # 交互子层（格式化/校验/加速判定/剪贴板/链接/选择弹窗）
+├── app/                  # 交互子层（待批 3 收敛：状态控制器与守卫）
+├── pages/                # 装配层
+├── types.dart · surface_bridge.dart · settings.dart
+```
+
+### 6.2 已验证的倒置范例（新增视觉件照此办理）
+
+| 需求 | 错误做法 | 正确做法 |
+| --- | --- | --- |
+| 视觉件要提示用户 | view 直接 `OgLNotifier.of(context)` | view 暴露 `onInvalidLink` 之类**回调**，页面接线 |
+| 视觉件要弹选择框 | view 调 `ogLShowDialog` | 弹窗函数归 controller（`app/choice_dialog.dart`），view 只留 `onPick` 回调 |

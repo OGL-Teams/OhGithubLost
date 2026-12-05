@@ -35,6 +35,8 @@ TOOLS = ROOT / 'tool'
 # 括号里是脚本自报的扫描规模；数字会变，故用关键字而非精确值。
 GATES: list[tuple[str, list[str], str]] = [
     ('layer_audit', ['--fatal'], '文件总数：'),
+    # ★ v17.1：L3 内部双子层门禁（view / controller / core 依赖方向）。
+    ('surface_audit', ['--fatal'], 'L3 子层审计'),
     ('contract_audit', ['--fatal'], '合计：'),
     ('ui_audit', ['--fatal'], '审计'),
     ('motion_audit', ['--fatal'], '扫描'),

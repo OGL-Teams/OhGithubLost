@@ -67,6 +67,13 @@ jobs:
       # ★ 批次 1/2 C 视角共同点名：三支旧门禁只扫 lib/surface、不解析
       #   export、不查文件头与平台门面。补一支覆盖 lib/base / lib/domain
       #   的结构契约审计，同类滞后以后自动暴露。
+      # ★ v17.1 L3 内部双子层门禁：view（视觉）不得依赖 controller/pages/门面，
+      #   controller 不得依赖 pages、不得实例化 view 组件，core 不得反向依赖。
+      - name: L3 子层审计（view / controller / core 依赖方向）
+        run: >-
+          python3 tool/surface_audit.py --fatal || echo "FAIL: surface_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       - name: 结构契约审计（export / 层级头 / 平台门面 / 文档引用）
         run: >-
           python3 tool/contract_audit.py --fatal || echo "FAIL: contract_audit" >> /tmp/strict_failures.txt
