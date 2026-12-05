@@ -44,6 +44,27 @@ abstract final class OgLSettingsIndent {
 ///
 /// 弹窗动效与设置页其它弹窗同源（[OgLAnim.fast] + 档位曲线；档位 0 为零时长）。
 
+/// 设置项分组：**平铺的条目列表**。
+///
+/// ★ 单层平铺（批 12）：本类不再提供卡片气泡，也不再有可折叠的头部。
+/// 子页的 AppBar 标题即分类名，组内条目自带分隔线；根页只列分类入口。
+class OgLSettingsGroup extends StatelessWidget {
+  /// 创建。
+  const OgLSettingsGroup({
+    required this.children,
+    super.key,
+  });
+
+  /// 组内条目（自带分隔线）。
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+}
+
 /// 选择行：标题 + （可选）说明 + 当前值 + 箭头；点开 [ogLShowSettingsChoice]。
 class OgLSettingsChoiceTile<T> extends StatelessWidget {
   /// 创建。
