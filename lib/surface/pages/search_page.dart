@@ -16,14 +16,14 @@ import 'package:flutter/material.dart';
 
 import '../../kernel/log/og_l_log_file.dart';
 import '../controller/async_controller.dart';
-import '../view/async/async_view.dart';
-import '../controller/notifier.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';

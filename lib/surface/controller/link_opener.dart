@@ -11,10 +11,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import './notice_center.dart';
-import './notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import './clipboard_x.dart';
+import './notice_center.dart';
+import './notifier.dart';
 
 /// 取 `common` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

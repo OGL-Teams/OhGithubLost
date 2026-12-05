@@ -17,6 +17,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../../kernel/kernel.dart';
+import '../controller/desktop_window.dart';
+import '../controller/keyboard_guard.dart';
+import '../controller/notice_center.dart';
+import '../controller/shortcuts.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
@@ -25,10 +29,6 @@ import '../view/motion/motion.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
 import './client_shell.dart';
-import '../controller/desktop_window.dart';
-import '../controller/notice_center.dart';
-import '../controller/keyboard_guard.dart';
-import '../controller/shortcuts.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

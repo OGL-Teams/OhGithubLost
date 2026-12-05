@@ -14,12 +14,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../view/async/async_view.dart';
+import '../controller/clipboard_x.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
-import '../controller/clipboard_x.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';

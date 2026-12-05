@@ -8,8 +8,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/i18n/og_l_i18n.dart';
-import 'notice_center.dart';
 import '../view/async/async_source.dart';
+import 'notice_center.dart';
 
 
 
@@ -73,26 +73,31 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   int _generation = 0;
 
   /// 数据（可能为 `null`）。
-  T? get data => _data;
+  @override
+T? get data => _data;
 
   /// 最近一次错误（**不吞**）。
-  String? get error => _error;
+  @override
+String? get error => _error;
 
   /// 是否正在请求。
-  bool get isLoading => _loading;
+  @override
+bool get isLoading => _loading;
 
   /// 首次加载中（尚无任何可展示内容）。
   bool get isFirstLoading => _data == null && _error == null && !_empty;
 
   /// 加载成功但结果为空（与"加载中"严格区分）。
-  bool get isEmptyResult => _data != null && _empty;
+  @override
+bool get isEmptyResult => _data != null && _empty;
 
   /// 失败原因（无数据可展示时；**不允许只显示"出错了"**）。
   String? get failureMessage =>
       (!_loading && _data == null && _error != null) ? _error : null;
 
   /// 刷新失败（此时旧数据仍然可看）。
-  String? get softError => _data != null ? _error : null;
+  @override
+String? get softError => _data != null ? _error : null;
 
   /// 释放：置位后所有在途回写不再通知（避免"dispose 后 notifyListeners"断言）。
   @override
@@ -121,7 +126,8 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   ///
   /// 100ms 前置防抖（仅抑制连点抖动）+ 300ms 最小显示时长：快速返回时
   /// 骨架/转圈不会一闪而过，连续触发也不会发出无意义请求，但切页不再强制空等。
-  Future<void> load() async {
+  @override
+Future<void> load() async {
     if (_disposed || _loading) {
       return;
     }
@@ -178,7 +184,8 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   }
 
   /// 清掉错误提示（用户已读）。
-  void dismissError() {
+  @override
+void dismissError() {
     if (_error == null) {
       return;
     }

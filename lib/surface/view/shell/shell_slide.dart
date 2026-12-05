@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import '../motion/animations.dart';
 
 class OgLShellSlide extends StatefulWidget {
-  const OgLShellSlide({required this.index, required this.child});
+  const OgLShellSlide({required this.index, required this.child, super.key});
 
   /// 当前索引（变化即触发一次入场）。
   final int index;

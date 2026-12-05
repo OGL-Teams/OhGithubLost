@@ -9,12 +9,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../view/async/async_view.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';

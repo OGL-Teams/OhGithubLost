@@ -10,20 +10,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
-import '../view/async/async_view.dart';
-import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
-import './og_l_app.dart';
-import '../controller/overlays.dart';
 import '../controller/accel.dart';
+import '../controller/async_controller.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
@@ -32,6 +31,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
 import './download_manager_page.dart';
+import './og_l_app.dart';
 
 /// 取 `gist_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

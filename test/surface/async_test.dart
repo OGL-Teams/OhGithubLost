@@ -12,8 +12,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/view/async/async_view.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
+import 'package:ohgithublost/surface/view/async/async_view.dart';
 
 /// 把 zh 分片注入 i18n 内核（测试环境读不到 assets）。
 void _loadZh() {

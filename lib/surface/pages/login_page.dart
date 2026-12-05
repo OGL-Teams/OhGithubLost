@@ -11,8 +11,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/notice_center.dart';
 import '../controller/link_opener.dart';
+import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

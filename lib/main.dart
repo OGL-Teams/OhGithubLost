@@ -16,6 +16,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import './surface/controller/notice_center.dart';
+import './surface/controller/permission_selftest.dart';
+import './surface/pages/og_l_app.dart';
 import './surface/view/tokens/og_l_space.dart';
 import 'base/base_bootstrap.dart';
 import 'base/disk/disk_guard.dart';
@@ -34,9 +37,6 @@ import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_log_file.dart';
-import './surface/controller/notice_center.dart';
-import './surface/pages/og_l_app.dart';
-import './surface/controller/permission_selftest.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
 

@@ -18,23 +18,23 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../view/async/async_view.dart';
-import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
-import '../controller/overlays.dart';
-import '../controller/paged_controller.dart';
-import '../controller/token_exit_warning.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
 import '../controller/file_preview.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
+import '../controller/paged_controller.dart';
 import '../controller/path_rules.dart';
+import '../controller/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';

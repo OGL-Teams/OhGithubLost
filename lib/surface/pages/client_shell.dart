@@ -14,26 +14,26 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../view/shell/shell_slide.dart';
 import 'package:flutter/services.dart';
 
 import '../../kernel/kernel.dart';
+import '../controller/back_guard.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../surface_bridge.dart';
+import '../types.dart';
+import '../view/async/async_view.dart';
+import '../view/shell/shell_slide.dart';
+import '../view/tokens/og_l_window_widths.dart';
+import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/og_l_glass.dart';
 import 'dashboard_page.dart';
 import 'login_page.dart';
 import 'onboarding_page.dart';
 import 'profile_page.dart';
 import 'search_page.dart';
 import 'settings_page.dart';
-import '../surface_bridge.dart';
-import '../types.dart';
-import '../view/tokens/og_l_window_widths.dart';
-import '../view/widgets/anim/anim_preload.dart';
-import '../view/widgets/og_l_glass.dart';
-import '../view/async/async_view.dart';
-import '../controller/back_guard.dart';
-import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
 
 /// 壳内的四个页面（导航值）。
 enum OgLShellTab {
