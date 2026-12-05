@@ -15,20 +15,20 @@ import 'package:flutter/material.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
-import '../app/refresh_indicator.dart';
+import '../view/refresh_indicator.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/flat_list.dart';
-import 'drafts_page.dart';
-import 'gists_page.dart';
-import 'login_page.dart';
-import 'repo_page.dart';
-import 'settings_page.dart';
+import '../view/widgets/flat_list.dart';
+import './drafts_page.dart';
+import './gists_page.dart';
+import './login_page.dart';
+import './repo_page.dart';
+import './settings_page.dart';
 
 /// 取 `profile_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

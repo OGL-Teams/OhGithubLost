@@ -7,8 +7,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/motion/animations.dart';
+import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
 
 /// 设置子页。

@@ -13,14 +13,14 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/settings/settings_group.dart';
+import '../view/widgets/settings/settings_group.dart';
 
 /// 取 `settings` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

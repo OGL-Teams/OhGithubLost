@@ -19,19 +19,19 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/paged_controller.dart';
-import '../app/refresh_indicator.dart';
+import '../view/refresh_indicator.dart';
 import '../app/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../types.dart';
 import '../util/accel.dart';
 import '../util/clipboard_x.dart';
@@ -45,24 +45,24 @@ import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/anim/anim_preload.dart';
-import '../widgets/code_editor_field.dart';
-import '../widgets/readme_view.dart';
-import '../widgets/scroll_aware_action.dart';
-import '../widgets/settings/settings_group.dart';
-import 'action_run_page.dart';
-import 'code_editor_page.dart';
-import 'commit_page.dart';
-import 'download_manager_page.dart';
-import 'file_preview_page.dart';
-import 'issue_page.dart';
-import 'new_issue_page.dart';
-import 'new_release_page.dart';
-import 'pull_page.dart';
-import 'release_detail_page.dart';
-import 'repo_tags_page.dart';
-import 'search_page.dart';
-import 'workflow_dispatch_page.dart';
+import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/readme_view.dart';
+import '../view/widgets/scroll_aware_action.dart';
+import '../view/widgets/settings/settings_group.dart';
+import './action_run_page.dart';
+import './code_editor_page.dart';
+import './commit_page.dart';
+import './download_manager_page.dart';
+import './file_preview_page.dart';
+import './issue_page.dart';
+import './new_issue_page.dart';
+import './new_release_page.dart';
+import './pull_page.dart';
+import './release_detail_page.dart';
+import './repo_tags_page.dart';
+import './search_page.dart';
+import './workflow_dispatch_page.dart';
 
 /// 取 `repo` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -2341,6 +2341,7 @@ class _CodeTabState extends State<_CodeTab> {
           externalImageProxyPrefix: plan.extProxy,
           imageHeaders: plan.headers,
           imageLoader: (String p) => _readImageBytes(_repoPath('', p)),
+          onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
           onOpenLink: (Uri uri) {
             unawaited(openExternalLink(uri, tag: 'README'));
           },
@@ -2504,6 +2505,7 @@ class _CodeTabState extends State<_CodeTab> {
           imageHeaders: plan.headers,
           imageLoader: (String p) =>
               _readImageBytes(_repoPath(_dirOf(file.path), p)),
+          onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
           onOpenLink: (Uri uri) {
             unawaited(openExternalLink(uri, tag: _t('file')));
           },

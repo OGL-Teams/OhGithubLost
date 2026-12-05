@@ -19,11 +19,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/permissions.dart';
 import '../core/i18n/og_l_i18n.dart';

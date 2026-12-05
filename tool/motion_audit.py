@@ -40,8 +40,8 @@ SURFACE = os.path.join(ROOT, 'lib', 'surface')
 
 # 档位表 / 工具箱本身（唯一允许出现原始时长与缩放的地方）
 ALLOW_FILES = {
-    'lib/surface/app/motion.dart',
-    'lib/surface/app/animations.dart',
+    'lib/surface/view/motion/motion.dart',
+    'lib/surface/view/motion/animations.dart',
 }
 
 # 行内例外：这些是"等待/节流"，不是动画。
@@ -67,7 +67,7 @@ DURATION_HINTS = (
 # iOS 磨砂玻璃（静态模糊，不随时序变化）：仅此文件豁免「硬编码模糊」规则，
 # 其余规则（时长/隐式动效/匀速曲线）照常扫描。范围限 AppBar/导航/Sheet 三处。
 STATIC_GLASS_ALLOW = {
-    'lib/surface/widgets/og_l_glass.dart',
+    'lib/surface/view/widgets/og_l_glass.dart',
 }
 
 PATTERNS = [

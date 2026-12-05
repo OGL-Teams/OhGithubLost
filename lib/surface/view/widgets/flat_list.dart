@@ -9,8 +9,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../view/tokens/og_l_space.dart';
-import 'settings/settings_group.dart';
+import '../tokens/og_l_space.dart';
+import './settings/settings_group.dart';
 
 /// 统一行内边距：与设置页 `kOgLSettingsRowPadding` 同源，左右相等。
 /// 关于页 / 用户页 / 设置页共用，禁止各页另写 EdgeInsets。

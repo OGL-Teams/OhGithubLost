@@ -20,7 +20,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../kernel/diagnostics.dart';
 import '../core/i18n/og_l_i18n.dart';
-import 'permissions.dart';
+import './permissions.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key) => OgLI18n.instance.t('shell', key);

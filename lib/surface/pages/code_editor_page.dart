@@ -14,21 +14,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/shortcuts.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../types.dart';
 import '../util/gh_format.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/code_editor_field.dart';
-import '../widgets/code_editor_toolbar.dart';
+import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/code_editor_toolbar.dart';
 
 /// 取 `code_editor_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

@@ -72,7 +72,7 @@ PAGE_BY_PREFIX = [
     ('lib/surface/pages/onboarding_page.dart', 'onboarding'),
     ('lib/surface/pages/repo_page.dart', 'repo'),
     ('lib/surface/pages/', None),          # 其余页面：按文件名定
-    ('lib/surface/widgets/', 'common'),
+    ('lib/surface/view/widgets/', 'common'),
     ('lib/surface/util/', 'common'),
 ]
 

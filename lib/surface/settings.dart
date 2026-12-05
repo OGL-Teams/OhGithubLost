@@ -20,7 +20,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import 'core/i18n/og_l_i18n.dart';
+import './core/i18n/og_l_i18n.dart';
 import 'util/accel.dart';
 
 /// 解析历史 / 手改配置里的下载并发（非法值 → 默认）。

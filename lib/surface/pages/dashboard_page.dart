@@ -9,25 +9,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/refresh_indicator.dart';
+import '../view/refresh_indicator.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/anim/anim_preload.dart';
-import '../widgets/og_l_glass.dart';
-import '../widgets/scroll_aware_action.dart';
-import 'download_manager_page.dart';
-import 'login_page.dart';
-import 'new_repo_page.dart';
-import 'notifications_page.dart';
-import 'repo_page.dart';
-import 'search_page.dart';
+import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/og_l_glass.dart';
+import '../view/widgets/scroll_aware_action.dart';
+import './download_manager_page.dart';
+import './login_page.dart';
+import './new_repo_page.dart';
+import './notifications_page.dart';
+import './repo_page.dart';
+import './search_page.dart';
 
 /// 取 `dashboard_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

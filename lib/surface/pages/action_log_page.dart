@@ -22,17 +22,17 @@ import 'package:flutter/material.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../util/clipboard_x.dart';
 import '../util/gh_format.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/log_body.dart';
-import '../widgets/log_search.dart';
+import '../view/widgets/log_body.dart';
+import '../view/widgets/log_search.dart';
 
 /// 取 `action_log_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

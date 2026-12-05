@@ -20,7 +20,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-import 'motion.dart';
+import './motion.dart';
 
 /// 动效时长 / 位移 / 开关（全部来自档位质量表）。
 abstract final class OgLAnim {

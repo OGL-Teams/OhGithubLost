@@ -13,10 +13,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -30,8 +30,8 @@ import '../util/link_opener.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/readme_view.dart';
-import 'download_manager_page.dart';
+import '../view/widgets/readme_view.dart';
+import './download_manager_page.dart';
 
 /// 取 `release_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -514,6 +514,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     padding: const EdgeInsets.all(OgLSpace.md),
                     child: ReadmeView(
                       markdown: _release.body!,
+                      onInvalidLink: (String m) =>
+                          OgLNotifier.of(context).warning(m),
                       onOpenLink: (Uri uri) {
                         unawaited(openExternalLink(uri, tag: _t('publish')));
                       },

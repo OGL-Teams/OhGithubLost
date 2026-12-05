@@ -37,7 +37,7 @@ ALLOW = {
     # 通知宿主自身的窄列表。
     'lib/surface/app/error_surface.dart': '通知宿主自身的窄列表',
     # `MarkdownBody` 在 Column 里必须 shrinkWrap（父级无界）。
-    'lib/surface/widgets/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
+    'lib/surface/view/widgets/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
     'lib/surface/pages/settings_page.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',
     # 需要整份窗口指标（insets + padding + size），无法用窄选择器。
     'lib/surface/app/keyboard_guard.dart': '需 insets/padding/size 多项指标',
@@ -120,7 +120,7 @@ SHADER_RULES = (
 # 着色器例外（文件 → 理由）。
 SHADER_ALLOW = {
     # iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处（OgLGlassContainer 唯一实现）。
-    'lib/surface/widgets/og_l_glass.dart': 'iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处',
+    'lib/surface/view/widgets/og_l_glass.dart': 'iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处',
 }
 
 

@@ -37,8 +37,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app/error_surface.dart';
-import '../app/overlays.dart';
+import './error_surface.dart';
+import './overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/tokens/og_l_space.dart';
 

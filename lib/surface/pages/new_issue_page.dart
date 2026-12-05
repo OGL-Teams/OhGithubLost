@@ -6,9 +6,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';

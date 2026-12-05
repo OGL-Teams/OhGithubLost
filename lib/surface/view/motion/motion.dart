@@ -18,7 +18,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../settings.dart';
+import '../../settings.dart';
 
 /// 动效质量档（某档位下的**全部**动画参数）。
 ///

@@ -20,11 +20,10 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../app/animations.dart';
-import '../../app/overlays.dart';
+
 import '../../theme.dart';
-import '../../view/tokens/og_l_radius.dart';
-import '../../view/tokens/og_l_space.dart';
+import '../../tokens/og_l_radius.dart';
+import '../../tokens/og_l_space.dart';
 
 /// 行内统一内边距：左右**相等**（此前 start 16 / end 12 不对称，
 /// 同页看起来像歪的）。设置 / 关于 / 用户页共用这一个值。
@@ -70,14 +69,16 @@ class OgLSettingsChoice<T> {
 ///
 /// 弹窗动效与设置页其它弹窗同源（[OgLAnim.fast] + 档位曲线；档位 0 为零时长）。
 Future<T?> ogLShowSettingsChoice<T>({
+  required Widget Function(BuildContext, Widget Function(BuildContext))
+      showChoice,
   required BuildContext context,
   required String title,
   required List<OgLSettingsChoice<T>> options,
   required T current,
 }) =>
-    ogLShowDialog<T>(
-      context: context,
-      builder: (BuildContext dialogContext) => SimpleDialog(
+    showChoice(
+      context,
+      (BuildContext dialogContext) => SimpleDialog(
         title: Text(title),
         children: <Widget>[
           for (final OgLSettingsChoice<T> option in options)

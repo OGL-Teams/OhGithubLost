@@ -21,11 +21,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
-import '../app/notifier.dart';
-import '../core/i18n/og_l_i18n.dart';
+import '../../core/i18n/og_l_i18n.dart';
 import '../theme.dart';
-import '../view/tokens/og_l_radius.dart';
-import '../view/tokens/og_l_space.dart';
+import '../tokens/og_l_radius.dart';
+import '../tokens/og_l_space.dart';
 
 /// 取 `common` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -288,6 +287,9 @@ class ReadmeView extends StatelessWidget {
   /// 为 `null` 时只认绝对地址（http/https）。
   final Future<Uint8List?> Function(String path)? imageLoader;
 
+  /// 链接无法解析时的提示回调（由页面接 OgLNotifier——view 不依赖控制器）。
+  final void Function(String message)? onInvalidLink;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -317,7 +319,7 @@ class ReadmeView extends StatelessWidget {
         if (uri == null) {
           // 打不开时**可见地**告诉用户，而不是点了没反应。
           // 走统一提示通道（样式 / 时长 / 语气全局一致）。
-          OgLNotifier.of(context).warning(_t('linkInvalid'));
+          onInvalidLink?.call(_t('linkInvalid'));
           return;
         }
         open(uri);

@@ -45,7 +45,7 @@ PAGE_BY_PREFIX = [
     ('lib/surface/pages/onboarding_page.dart', 'onboarding'),
     ('lib/surface/pages/repo_page.dart', 'repo'),
     ('lib/surface/pages/', None),
-    ('lib/surface/widgets/', 'common'),
+    ('lib/surface/view/widgets/', 'common'),
     ('lib/surface/util/', 'common'),
     ('lib/surface/', 'common'),
 ]

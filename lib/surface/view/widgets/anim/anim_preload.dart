@@ -46,7 +46,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../../app/motion.dart';
+import '../../motion/motion.dart';
 
 /// 预加载对象的**类别**：决定它在哪一档被允许（见 [kOgLAnimPreloadPolicies]）。
 enum OgLAnimPreloadKind {

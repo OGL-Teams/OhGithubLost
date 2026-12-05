@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OGL · 语义色 WCAG 对比度门禁（MD3 Accessibility 收口）。
 
-解析 `lib/surface/theme.dart` 中 OgLSemanticColors 的语义色定义，对各类
+解析 `lib/surface/view/theme.dart` 中 OgLSemanticColors 的语义色定义，对各类
 surface 底色计算 WCAG 2.1 对比度：
 - 正文级（success/warning/info 前景 on* 对 *Container 底）≥ 4.5:1
 - 大字号/图形级（success/warning 色本身对 surface）≥ 3.0:1
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-THEME = ROOT / 'lib' / 'surface' / 'theme.dart'
+THEME = ROOT / 'lib' / 'surface' / 'view' / 'theme.dart'
 
 
 def _srgb_to_linear(c: float) -> float:

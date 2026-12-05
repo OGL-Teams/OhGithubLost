@@ -21,7 +21,7 @@ import 'package:flutter/services.dart';
 
 import '../app/async.dart';
 import '../app/error_surface.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/tokens/og_l_radius.dart';

@@ -30,19 +30,19 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../kernel/kernel.dart';
 import '../../kernel/log/og_l_log_file.dart';
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/error_surface.dart';
 import '../app/font_loader.dart';
 import '../app/font_pick.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/permissions.dart';
 import '../app/project_info.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../types.dart';
 import '../util/accel.dart';
 import '../util/clipboard_x.dart';
@@ -51,16 +51,16 @@ import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/code_editor_field.dart';
-import '../widgets/flat_list.dart';
-import '../widgets/og_l_glass.dart';
-import '../widgets/settings/settings_group.dart';
-import 'about_page.dart';
-import 'legal_text_page.dart';
-import 'network_page.dart';
-import 'onboarding_page.dart';
-import 'profile_page.dart';
-import 'settings_section_page.dart';
+import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/flat_list.dart';
+import '../view/widgets/og_l_glass.dart';
+import '../view/widgets/settings/settings_group.dart';
+import './about_page.dart';
+import './legal_text_page.dart';
+import './network_page.dart';
+import './onboarding_page.dart';
+import './profile_page.dart';
+import './settings_section_page.dart';
 
 /// 设置页。
 class SettingsPage extends StatefulWidget {
@@ -2488,6 +2488,7 @@ class _SettingsChoiceRow<T> extends StatelessWidget {
       onTap: onTap ??
           () async {
             final T? picked = await ogLShowSettingsChoice<T>(
+              showChoice: ogLShowDialog<T>,
               context: context,
               title: dialogTitle ?? title,
               options: options,

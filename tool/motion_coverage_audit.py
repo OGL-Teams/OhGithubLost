@@ -22,7 +22,7 @@ BARE = re.compile(
     r'AnimatedSwitcher|AnimatedAlign|AnimatedPadding)\s*\(')
 # 允许的既有用法（每个都要登记理由）。
 ALLOWED = {
-    'lib/surface/app/animations.dart': '档位质量表实现本身',
+    'lib/surface/view/motion/animations.dart': '档位质量表实现本身',
 }
 
 CONSUMERS = ('OgLReveal(', 'OgLSurfaceSwitch(', 'OgLAnim.enabled(')

@@ -17,7 +17,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import 'animations.dart';
+import './motion/animations.dart';
 
 /// 档位感知的下拉刷新容器。
 class OgLRefreshIndicator extends StatelessWidget {

@@ -8,18 +8,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/readme_view.dart';
+import '../view/widgets/readme_view.dart';
 
 /// 取 `pull_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

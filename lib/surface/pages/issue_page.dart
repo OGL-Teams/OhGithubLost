@@ -11,11 +11,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../app/animations.dart';
+import '../view/motion/animations.dart';
 import '../app/async.dart';
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../app/og_l_app_bar.dart';
+import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -24,7 +24,7 @@ import '../util/link_opener.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../widgets/readme_view.dart';
+import '../view/widgets/readme_view.dart';
 
 /// 取 `issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -893,6 +893,8 @@ class _IssuePageState extends State<IssuePage> {
                             child: SingleChildScrollView(
                               child: ReadmeView(
                                 markdown: body,
+                                onInvalidLink: (String m) =>
+                                    OgLNotifier.of(context).warning(m),
                                 onOpenLink: (Uri uri) {
                                   // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
                                   unawaited(openExternalLink(uri, tag: '议题'));
@@ -991,6 +993,8 @@ class _IssuePageState extends State<IssuePage> {
                           padding: const EdgeInsets.all(OgLSpace.md),
                           child: ReadmeView(
                             markdown: ghStr(comment, 'body'),
+                            onInvalidLink: (String m) =>
+                                OgLNotifier.of(context).warning(m),
                             onOpenLink: (Uri uri) {
                               unawaited(
                                 openExternalLink(uri, tag: _t('comments')),

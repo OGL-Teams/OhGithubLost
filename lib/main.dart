@@ -34,7 +34,7 @@ import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_log_file.dart';
-import 'surface/app/boot_splash.dart';
+import 'surface/view/boot_splash.dart';
 import 'surface/app/error_surface.dart';
 import 'surface/app/og_l_app.dart';
 import 'surface/app/permission_selftest.dart';

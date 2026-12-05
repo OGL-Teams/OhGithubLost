@@ -21,11 +21,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
-import '../theme.dart';
+import '../view/theme.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import 'animations.dart';
-import 'error_surface.dart';
+import '../view/motion/animations.dart';
+import './error_surface.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
