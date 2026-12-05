@@ -15,10 +15,10 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../kernel/kernel.dart';
-import '../app/notifier.dart';
-import '../app/permission_selftest.dart';
-import '../app/permissions.dart';
-import '../app/project_info.dart';
+import '../controller/notifier.dart';
+import '../controller/permission_selftest.dart';
+import '../controller/permissions.dart';
+import '../controller/project_info.dart';
 import '../controller/clipboard_x.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/motion/animations.dart';

@@ -35,14 +35,14 @@ ALLOW = {
     # 数据驱动长列表：OgLLogBody 内部已是 builder 虚拟化。
     'lib/surface/pages/action_log_page.dart': 'OgLLogBody 内部已是 builder 虚拟化',
     # 通知宿主自身的窄列表。
-    'lib/surface/app/error_surface.dart': '通知宿主自身的窄列表',
+    'lib/surface/controller/notice_center.dart': '通知宿主自身的窄列表',
     # `MarkdownBody` 在 Column 里必须 shrinkWrap（父级无界）。
     'lib/surface/view/widgets/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
     'lib/surface/pages/settings_page.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',
     # 需要整份窗口指标（insets + padding + size），无法用窄选择器。
-    'lib/surface/app/keyboard_guard.dart': '需 insets/padding/size 多项指标',
+    'lib/surface/controller/keyboard_guard.dart': '需 insets/padding/size 多项指标',
     # 需要 textScaler + disableAnimations 并据此 copyWith MediaQuery。
-    'lib/surface/app/og_l_app.dart': '需 textScaler 与 disableAnimations 并 copyWith',
+    'lib/surface/pages/og_l_app.dart': '需 textScaler 与 disableAnimations 并 copyWith',
 }
 
 # 行级规则（简单、无歧义）

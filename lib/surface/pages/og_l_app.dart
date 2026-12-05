@@ -25,10 +25,10 @@ import '../view/motion/motion.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
 import './client_shell.dart';
-import './desktop_window.dart';
-import './error_surface.dart';
-import './keyboard_guard.dart';
-import './shortcuts.dart';
+import '../controller/desktop_window.dart';
+import '../controller/notice_center.dart';
+import '../controller/keyboard_guard.dart';
+import '../controller/shortcuts.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

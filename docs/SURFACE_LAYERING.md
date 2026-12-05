@@ -36,14 +36,14 @@ Heuristic: delete a file — losing *looks* means view; losing *behaviour* means
 | `animations.dart`（OgLAnim/OgLSpring/OgLReveal） | → `view/motion/` | 纯视觉动效，零业务 |
 | `motion.dart`（档位质量表） | → `view/motion/` | 视觉规格 |
 | `async.dart` | **拆二**：`AsyncController` → `controller/async_controller.dart`；`AsyncView/Skeleton/ErrorPane/EmptyPane/SoftErrorBar/Sliver` → `view/async/` | 控制器是状态机，View 是展示件；现混一文件 |
-| `error_surface.dart` | **拆二**：`OgLNoticeCenter/OgLAppLog/OgLNotice` → `controller/notice_center.dart`；`OgLNoticeHost` → `view/notice_host.dart` | 同上 |
+| `error_surface.dart` | **整份** → `controller/notice_center.dart` | `OgLNoticeHost` 需 `Navigator` / `ScaffoldMessenger`（交互 API，view 禁用）→ 宿主与中心同属交互层 |
 | `notifier.dart` | → `controller/notifier.dart` | 提示语气编排（行为） |
 | `paged_controller.dart` | → `controller/` | 分页状态机 |
 | `og_l_app_bar.dart` | → `view/` | 纯视觉应用栏 |
 | `refresh_indicator.dart` | → `view/` | 纯视觉 |
 | `boot_splash.dart` | → `view/` | 纯视觉 |
-| `og_l_app.dart` / `OgLBootFailureApp` / `OgLScrollBehavior` | → `view/app_root.dart`（OgLApp 收 SurfaceBridge 参数仅作**传递**，不消费——装配在 main.dart） | 根组件是装配接线，视觉形态归 view |
-| `client_shell.dart` | **拆二**：导航切换/滑动手势 → `controller/shell_controller.dart`；Rail/TabBar 视觉 → `view/shell/` | 外壳既有视觉又有 tab 状态 |
+| `og_l_app.dart` / `OgLBootFailureApp` / `OgLScrollBehavior` | → `pages/og_l_app.dart` | 根组件消费 `SurfaceBridge`（业务面）→ 属**装配层**，不是纯视觉 |
+| `client_shell.dart` | → `pages/client_shell.dart`（装配）；切页滑入动画 `_OgLShellSlide` → `view/shell/shell_slide.dart`（纯视觉） | 外壳消费桥并装配各页 → 装配层；动画无状态 → 视觉层 |
 | `overlays.dart` / `back_guard.dart` / `keyboard_guard.dart` / `token_exit_warning.dart` / `shortcuts.dart` / `permission_selftest.dart` / `permissions.dart` / `system_notifier.dart` | → `controller/`（`token_exit_warning` 的对话框视觉部分随页面走） | 行为守卫 |
 | `desktop_window.dart` / `font_loader.dart` / `font_pick.dart` / `project_info.dart` | → `controller/` | 平台/资产编排 |
 | `error_surface.dart` 中 `OgLAppLogEntry` 等 DTO | → `types.dart`（或 controller 文件内私有） | 数据形状 |
@@ -110,7 +110,7 @@ view → core, controller → core, pages → core
 | --- | --- | --- |
 | 1 | 建目录 + `core/`（i18n 移入）+ `view/tokens/`（七个令牌文件）+ 门禁路径同步 | ✅ 已落地 |
 | 2 | `view/` 视觉件迁移（motion / app_bar / refresh / splash / glass / widgets / theme）+ 逻辑件入 `controller/`（file_preview / gh_format / path_rules / accel / download_proxy / clipboard_x / link_opener）+ 两处**依赖倒置**（readme_view 的提示回调、settings 选择弹窗拆出） | ✅ 已落地 |
-| 3 | `app/` 内状态件迁入 `controller/`（async / notice / paged / guards / overlays / client_shell 状态部分）+ 拆 `async.dart` / `error_surface.dart` / `client_shell.dart` 三个混合文件 | ⏳ 待办 |
+| 3 | `app/` 内状态件迁入 `controller/`（async / notice / paged / guards / overlays / notifier…），`app/` 目录清空；`async.dart` 拆为 `controller/async_controller.dart` + `view/async/async_view.dart`；`client_shell.dart` 与 `og_l_app.dart` 归 `pages/`（装配），滑入动画入 `view/shell/` | ✅ 已落地 |
 | 4 | `pages/` 全量改 import + 页面内 ≥3 步流程下沉 controller | ⏳ 待办 |
 | 5 | 豁免表清零 + `ARCHITECTURE.md` §4.4 引用本文件 + 门禁纳入 `gate_of_gates` 元验证 | ✅ 门禁已上线（豁免表当前为空） |
 
@@ -127,9 +127,15 @@ lib/surface/
 │   ├── widgets/          # 组件库（含 settings/ anim/）
 │   ├── theme.dart        # 主题与语义色
 │   ├── og_l_app_bar.dart · refresh_indicator.dart · boot_splash.dart
-├── controller/           # 交互子层（格式化/校验/加速判定/剪贴板/链接/选择弹窗）
-├── app/                  # 交互子层（待批 3 收敛：状态控制器与守卫）
-├── pages/                # 装配层
+├── controller/           # 交互子层
+│   ├── async_controller.dart   # 异步状态机（AsyncController implements AsyncSource）
+│   ├── notice_center.dart      # 通知中心 + 宿主（需 Navigator/ScaffoldMessenger）
+│   ├── overlays.dart · notifier.dart · paged_controller.dart · back_guard.dart
+│   ├── keyboard_guard.dart · shortcuts.dart · permissions.dart · system_notifier.dart
+│   ├── choice_dialog.dart · font_loader.dart · font_pick.dart · desktop_window.dart
+│   ├── project_info.dart · permission_selftest.dart · token_exit_warning.dart
+│   └── accel / clipboard_x / download_proxy / file_preview / gh_format / link_opener / path_rules
+├── pages/                # 装配层（含 client_shell.dart 与 og_l_app.dart 两个应用骨架件）
 ├── types.dart · surface_bridge.dart · settings.dart
 ```
 

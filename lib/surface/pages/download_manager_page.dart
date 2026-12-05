@@ -11,8 +11,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../app/notifier.dart';
-import '../app/og_l_app.dart';
+import '../controller/notifier.dart';
+import './og_l_app.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/gh_format.dart';
 import '../core/i18n/og_l_i18n.dart';

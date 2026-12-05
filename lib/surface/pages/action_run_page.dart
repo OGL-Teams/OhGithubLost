@@ -8,12 +8,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
-import '../app/overlays.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
-import '../app/token_exit_warning.dart';
+import '../controller/token_exit_warning.dart';
 import '../controller/accel.dart';
 import '../controller/download_proxy.dart';
 import '../controller/gh_format.dart';

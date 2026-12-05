@@ -15,8 +15,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../kernel/log/og_l_log_file.dart';
-import '../app/async.dart';
-import '../app/notifier.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/notifier.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';

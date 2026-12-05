@@ -18,12 +18,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
-import '../app/overlays.dart';
-import '../app/paged_controller.dart';
-import '../app/token_exit_warning.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
+import '../controller/paged_controller.dart';
+import '../controller/token_exit_warning.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';

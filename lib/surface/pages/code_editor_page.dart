@@ -14,10 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
-import '../app/overlays.dart';
-import '../app/shortcuts.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
+import '../controller/shortcuts.dart';
 import '../controller/gh_format.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';

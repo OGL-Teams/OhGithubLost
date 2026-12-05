@@ -9,7 +9,7 @@
   权限；`permission_handler` 对旧系统返回 granted 而非报错。
 - desugaring 已注入（java.time 在低版本可用）。
 
-运行期「自动回退」已由权限网关实现（lib/surface/app/permissions.dart 的
+运行期「自动回退」已由权限网关实现（lib/surface/controller/permissions.dart 的
 requestStorage()：请求结果驱动 + 真实写入探针），本项只保证**能装**。
 """
 from __future__ import annotations

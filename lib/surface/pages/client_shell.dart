@@ -14,26 +14,28 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../view/shell/shell_slide.dart';
 import 'package:flutter/services.dart';
 
 import '../../kernel/kernel.dart';
 import '../core/i18n/og_l_i18n.dart';
-import '../pages/dashboard_page.dart';
-import '../pages/login_page.dart';
-import '../pages/onboarding_page.dart';
-import '../pages/profile_page.dart';
-import '../pages/search_page.dart';
-import '../pages/settings_page.dart';
+import 'dashboard_page.dart';
+import 'login_page.dart';
+import 'onboarding_page.dart';
+import 'profile_page.dart';
+import 'search_page.dart';
+import 'settings_page.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/motion/animations.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/anim/anim_preload.dart';
 import '../view/widgets/og_l_glass.dart';
-import './async.dart';
-import './back_guard.dart';
-import './error_surface.dart';
-import './notifier.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/back_guard.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
 
 /// 壳内的四个页面（导航值）。
 enum OgLShellTab {
@@ -324,7 +326,7 @@ class _OgLClientShellState extends State<OgLClientShell> {
     //   作为窗口级组件自然 full-bleed。
     //   待办（需改 pages，超出本批 4 文件范围）：把 720 阅读限宽下沉到各页
     //   body 内部，使长行不失控；本批先保证顶栏锚定与整块不裁切。
-    final Widget body = _OgLShellSlide(
+    final Widget body = OgLShellSlide(
       index: index,
       child: IndexedStack(index: index, children: pages),
     );
@@ -417,108 +419,6 @@ class _OgLClientShellState extends State<OgLClientShell> {
           Expanded(child: body),
         ],
       ),
-    );
-  }
-}
-
-/// R7：底部/侧边导航切换时的**左右滑动**入场。
-///
-/// 保留 [IndexedStack] 作为 child（状态与懒挂载不变），只在切换那一刻
-/// 对新页面做一次轻微水平位移 + 淡出过渡。关闭动画时（档位 0 / 系统减少动效）
-/// 不做任何位移——直接瞬时切换。
-class _OgLShellSlide extends StatefulWidget {
-  const _OgLShellSlide({required this.index, required this.child});
-
-  /// 当前索引（变化即触发一次入场）。
-  final int index;
-
-  /// 页面内容。
-  final Widget child;
-
-  @override
-  State<_OgLShellSlide> createState() => _OgLShellSlideState();
-}
-
-class _OgLShellSlideState extends State<_OgLShellSlide>
-    with SingleTickerProviderStateMixin {
-  /// 弹簧驱动的进度控制器。
-  ///
-  /// ★ G-09：上下界收回 `[0, 1]`——此前放开到 `[-1, 2]` 让欠阻尼弹簧过冲，
-  ///   切 tab 时内容会越界冲出，破坏顶边锚点。位移与透明度在 build 里再做
-  ///   一次 `[0,1]` 夹紧，保证即使 SpringSimulation 越界也不产生过冲/鬼影。
-  ///
-  /// ★ 7.4.1：改成在 `initState` 里**提前建好**（而不是 `late final` 首次
-  /// 访问才建）——这就是切 tab 这条**全屏动画**的"预加载"：`Ticker` 的创建 /
-  /// 注册（以及控制器上的一整套监听列表初始化）成本被挪到页面挂载时，
-  /// 而不是挪到你按下 tab 的那一帧里去付。语义不变（初值仍是 1 = 已落位）。
-  late AnimationController _controller;
-
-  /// 起始水平位移（正=从右进入，负=从左进入）。
-  double _from = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: Duration.zero,
-      value: 1,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _OgLShellSlide oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.index == widget.index) {
-      return;
-    }
-    final bool animate = OgLAnim.enabled(context);
-    if (!animate) {
-      _from = 0;
-      _controller.value = 1;
-      return;
-    }
-    // 上一次切换尚未落位：让它跑完，避免位置跳变（弹簧本身就是"可中断"的，
-    // 这里只是不把同一段位移硬生生打断成两段相反方向）。
-    if (_controller.isAnimating) {
-      return;
-    }
-    // 位移距离封顶 = 屏宽 2%（G-09）：shellOffset 档位最大 0.05（Fractional
-    // 比例），统一压到 0.02，切 tab 不再"整页横飞"、顶边锚点稳定。
-    final double distance = OgLAnim.shellOffset(context).clamp(0.0, 0.02);
-    _from = widget.index > oldWidget.index ? distance : -distance;
-    // **物理弹簧**驱动（不是固定时长）：更"跟手 / 丝滑"，
-    // 档位越高、回弹越明显（档位 1 临界阻尼，不振荡）。
-    OgLSpring.run(_controller, context, from: 0);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // 切 tab 也是"大体积动画"，且**基于物理**：进度由弹簧给出。
-    // ★ G-09：t 与位移都夹紧到 [0,1]，禁止过冲；透明度下限提到 0.94
-    //   （残影不可见），顶栏由外层持有保持静止。
-    return AnimatedBuilder(
-      animation: _controller,
-      // RepaintBoundary：切 tab 时只做图层位移、不重绘整页。
-      builder: (BuildContext context, Widget? child) {
-        final double t = _controller.value.clamp(0.0, 1.0);
-        return RepaintBoundary(
-          child: Opacity(
-            opacity: (0.94 + 0.06 * t).clamp(0.0, 1.0),
-            child: FractionalTranslation(
-              translation: Offset(_from * (1 - t), 0),
-              child: child,
-            ),
-          ),
-        );
-      },
-      child: widget.child,
     );
   }
 }

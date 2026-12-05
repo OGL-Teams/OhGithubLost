@@ -10,11 +10,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
-import '../app/og_l_app.dart';
-import '../app/overlays.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import './og_l_app.dart';
+import '../controller/overlays.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';

@@ -11,8 +11,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
+import './notice_center.dart';
+import './notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import './clipboard_x.dart';
 

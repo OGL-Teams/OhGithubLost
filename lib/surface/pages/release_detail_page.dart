@@ -12,10 +12,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
-import '../app/overlays.dart';
-import '../app/token_exit_warning.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
+import '../controller/overlays.dart';
+import '../controller/token_exit_warning.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';

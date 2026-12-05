@@ -66,7 +66,7 @@ ALLOW_ITEMS = {
 
 # 文件 → 页面分片 的映射（新增页面时在这里补一条）。
 PAGE_BY_PREFIX = [
-    ('lib/surface/app/', 'shell'),
+    ('lib/surface/pages/', 'shell'),
     ('lib/surface/pages/settings_page.dart', 'settings'),
     ('lib/surface/pages/login_page.dart', 'login'),
     ('lib/surface/pages/onboarding_page.dart', 'onboarding'),

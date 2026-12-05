@@ -26,7 +26,7 @@ import '../../platform/window_capability.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import './error_surface.dart';
+import './notice_center.dart';
 
 export '../../platform/window_capability.dart' show OgLWindowDecoration;
 

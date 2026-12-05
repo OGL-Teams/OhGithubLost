@@ -9,9 +9,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
-import '../app/error_surface.dart';
-import '../app/notifier.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
+import '../controller/notice_center.dart';
+import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

@@ -41,8 +41,8 @@ DOC_REF_RE = re.compile(r'docs/[A-Z0-9_.-]+\.md', re.I)
 PLATFORM_ALLOW = {
     'platform/platform.dart',
     'platform/window_capability.dart',
-    'surface/app/permissions.dart',  # 历史例外：仅用于分派，已登记
-    'surface/app/system_notifier.dart',  # 通知插件需按平台传参，属适配分派
+    'surface/controller/permissions.dart',  # 历史例外：仅用于分派，已登记
+    'surface/controller/system_notifier.dart',  # 通知插件需按平台传参，属适配分派
     'main.dart',  # 组合根：诊断展示平台名
 }
 

@@ -8,7 +8,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../core/i18n/og_l_i18n.dart';

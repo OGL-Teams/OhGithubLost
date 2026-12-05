@@ -13,7 +13,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app/async.dart';
+import '../controller/async_controller.dart';
+import '../view/async/async_view.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';

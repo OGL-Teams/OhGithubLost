@@ -41,7 +41,7 @@ import 'package:flutter/material.dart';
 
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
-import './error_surface.dart';
+import './notice_center.dart';
 
 // motion-allow: 提示驻留时长是等待语义（非动画），全局唯一常量定义处。
 const Duration kNotifierDuration = Duration(seconds: 4);

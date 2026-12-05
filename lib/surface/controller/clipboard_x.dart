@@ -31,7 +31,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../app/error_surface.dart';
+import './notice_center.dart';
 
 /// 复制文本到剪贴板（**Web 友好**：失败如实上报）。
 ///
