@@ -17,7 +17,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 import '../../kernel/log/og_l_log_file.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 
 /// 内置字体 id（与外观设置的选择行枚举一致）。

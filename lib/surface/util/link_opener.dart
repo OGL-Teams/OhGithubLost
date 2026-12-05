@@ -13,7 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app/error_surface.dart';
 import '../app/notifier.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import 'clipboard_x.dart';
 
 /// 取 `common` 分片文案。

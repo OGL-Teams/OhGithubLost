@@ -17,13 +17,13 @@ import '../app/error_surface.dart';
 import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
-import '../util/og_l_icons.dart';
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 import '../widgets/readme_view.dart';
 
 /// 取 `issue_page` 分片文案。

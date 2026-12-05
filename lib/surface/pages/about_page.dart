@@ -21,13 +21,13 @@ import '../app/og_l_app_bar.dart';
 import '../app/permission_selftest.dart';
 import '../app/permissions.dart';
 import '../app/project_info.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../theme.dart';
 import '../util/clipboard_x.dart';
-import '../util/og_l_font.dart';
-import '../util/og_l_icons.dart';
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 import '../widgets/flat_list.dart';
 
 /// 取 `about_page` 分片文案。

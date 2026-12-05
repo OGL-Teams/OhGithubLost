@@ -16,7 +16,7 @@ import '../app/overlays.dart';
 import '../app/refresh_indicator.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../app/token_exit_warning.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
@@ -24,8 +24,8 @@ import '../util/accel.dart';
 import '../util/download_proxy.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 import 'action_log_page.dart';
 import 'download_manager_page.dart';
 

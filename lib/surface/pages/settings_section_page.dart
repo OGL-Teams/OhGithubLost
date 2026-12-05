@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../app/animations.dart';
 import '../app/og_l_app_bar.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_space.dart';
 
 /// 设置子页。
 class SettingsSectionPage extends StatelessWidget {

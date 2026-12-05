@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md) | 文档体例契约 / Style contract | ✅ 自 v12.6.10 生效 |
 | [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) | 设计宪法（MD3+HIG 方向裁决，玻璃大标题规格） / Design constitution | ✅ 自 v17.0.0 生效 |
+| [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) | L3 内部双子层契约（view / controller / core） / L3 internal layering | ✅ 自 v17.1.0 生效 |
 | [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 质量原则（参考） / Reference | ✅ |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 架构说明（阐释+参考） / Explanation+Reference | ✅ 2026-11-19 修订（KNOWN 归零） |
 | [`CONSISTENCY.md`](CONSISTENCY.md) | 缓存一致性 D1–D9（参考） / Reference | ✅ |

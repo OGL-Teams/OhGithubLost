@@ -16,13 +16,13 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/refresh_indicator.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
 import '../util/clipboard_x.dart';
-import '../util/og_l_font.dart';
-import '../util/og_l_icons.dart';
+import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_icons.dart';
 import 'code_editor_page.dart';
 
 /// 取 `drafts_page` 分片文案。

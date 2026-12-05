@@ -19,8 +19,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import './util/og_l_radius.dart';
-import './util/og_l_space.dart';
+import './view/tokens/og_l_radius.dart';
+import './view/tokens/og_l_space.dart';
 import 'i18n/og_l_i18n.dart';
 
 /// 品牌种子色（GitHub 蓝）。

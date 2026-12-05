@@ -10,7 +10,7 @@
 /// - **新建文件必须有内容**：空文件没有意义（`.gitkeep` 占位例外）。
 library;
 
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 
 /// 取 `common` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

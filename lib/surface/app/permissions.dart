@@ -29,7 +29,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import 'error_surface.dart';
 
 /// 取 `shell` 分片文案。

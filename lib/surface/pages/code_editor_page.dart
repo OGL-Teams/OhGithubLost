@@ -20,13 +20,13 @@ import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../app/shortcuts.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
 import '../util/gh_format.dart';
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 import '../widgets/code_editor_field.dart';
 import '../widgets/code_editor_toolbar.dart';
 

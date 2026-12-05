@@ -20,8 +20,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 
 /// 启动占位屏。
 class OgLBootSplash extends StatelessWidget {

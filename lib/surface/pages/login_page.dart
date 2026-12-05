@@ -14,13 +14,13 @@ import 'package:flutter/material.dart';
 import '../app/animations.dart';
 import '../app/error_surface.dart';
 import '../app/og_l_app_bar.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../theme.dart';
 import '../types.dart';
 import '../util/link_opener.dart';
-import '../util/og_l_icons.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_space.dart';
 import 'onboarding_page.dart';
 import 'repo_page.dart';
 

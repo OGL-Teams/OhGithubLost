@@ -24,8 +24,8 @@ import 'package:flutter/material.dart';
 import '../../kernel/boot/trust_warnings.dart';
 import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
-import '../i18n/og_l_i18n.dart';
-import '../util/og_l_space.dart';
+import '../core/i18n/og_l_i18n.dart';
+import '../view/tokens/og_l_space.dart';
 import 'overlays.dart';
 import 'system_notifier.dart';
 

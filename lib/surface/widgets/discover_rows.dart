@@ -22,7 +22,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_space.dart';
 
 /// 动态（通知流）的一行：左侧 4px 状态竖条（未读点亮 primary / 已读同背景，
 /// 宽度恒定故行不跳动）+ 一行标题 + 一行元信息。

@@ -9,7 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_space.dart';
 import 'settings/settings_group.dart';
 
 /// 统一行内边距：与设置页 `kOgLSettingsRowPadding` 同源，左右相等。

@@ -14,11 +14,11 @@ import '../app/async.dart';
 import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/refresh_indicator.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../util/gh_format.dart';
 import '../util/link_opener.dart';
-import '../util/og_l_icons.dart';
+import '../view/tokens/og_l_icons.dart';
 import 'gist_detail_page.dart';
 import 'new_gist_page.dart';
 

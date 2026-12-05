@@ -57,7 +57,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../app/animations.dart';
 import '../app/motion.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 
 /// 取 `common` 分片文案。
 String _t(String key) => OgLI18n.instance.t('common', key);

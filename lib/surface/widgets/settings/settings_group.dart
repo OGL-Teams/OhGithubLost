@@ -23,8 +23,8 @@ import 'package:flutter/material.dart';
 import '../../app/animations.dart';
 import '../../app/overlays.dart';
 import '../../theme.dart';
-import '../../util/og_l_radius.dart';
-import '../../util/og_l_space.dart';
+import '../../view/tokens/og_l_radius.dart';
+import '../../view/tokens/og_l_space.dart';
 
 /// 行内统一内边距：左右**相等**（此前 start 16 / end 12 不对称，
 /// 同页看起来像歪的）。设置 / 关于 / 用户页共用这一个值。

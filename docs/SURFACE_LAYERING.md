@@ -1,0 +1,117 @@
+# L3 展示层内部架构：UI 与交互逻辑双子层 / L3 Internal Architecture: UI vs Interaction
+
+> **状态 / Status**：权威契约（规范域最高效力，与 [`ARCHITECTURE.md`](ARCHITECTURE.md) 同级裁决 L3 内部）
+> **生效 / Effective**：自 v17.1.0 起
+> **更新时间 / Last Updated**：2026-12-05
+
+本文件裁决 L3（`lib/surface/`）**内部**的细分架构。L3 对外的四层纪律（surface → domain → base → kernel）见 [`ARCHITECTURE.md`](ARCHITECTURE.md) §4，本文件不重复。
+
+This document governs the internal split of L3. The external four-layer discipline is out of scope here.
+
+---
+
+## 一、为什么 L3 要再分层 / Why split L3
+
+L3 是迭代最频繁的层：设计体系已经三次推倒重来（MD3→MD1→MD3+HIG），每次重写都因为**视觉件与交互逻辑混放**而伤及业务逻辑——改一处玻璃效果要 diff 一个 3000 行的 State 类，动效档位升级要重跑全部页面测试。将「会经常性迭代的 UI」从「承载业务语义的交互逻辑」中剥离，让两者**独立演进、独立测试、独立重写**。
+
+L3 iterates most often: the design system was overturned three times, and each rewrite damaged interaction logic because visuals and logic live in the same file. Splitting makes them evolve, test and rewrite independently.
+
+## 二、双子层定义 / The two sub-layers
+
+| 子层 | 目录 | 职责 | 允许依赖 | 禁止 |
+| --- | --- | --- | --- | --- |
+| **UI 层 / View** | `lib/surface/view/` | 纯视觉与纯展示件：组件库、设计令牌、主题、动效、图标、玻璃、大标题 | Flutter SDK、`view/` 内部、`core/i18n`（文案键只读） | **一切业务**：`SurfaceBridge`、`types.dart` 的服务面、`controller/`、导航、弹窗、SnackBar、持久化 |
+| **交互层 / Controller** | `lib/surface/controller/` | 交互状态与流程编排：异步状态机、分页、通知中心、设置控制器、路由守卫 | `view/`（读令牌/主题）、`types.dart`、domain 桥（经 `SurfaceBridge`，由页面注入） | 直接绘制像素级视觉（自定义 paint / 复杂布局） |
+| **页面装配层 / Pages** | `lib/surface/pages/`（现状保留） | 把两者装配成可导航页面：注入桥、绑定控制器、选视觉件 | 全部子层 + 桥 | 绕过 controller 直接 `setState` 承载业务流程（≥3 步的流程必须进 controller） |
+
+判断口诀：**一个文件被删掉后，丢的是「长相」进 view；丢的是「行为」进 controller；丢的是「长相+行为的接线」进 pages。**
+Heuristic: delete a file — losing *looks* means view; losing *behaviour* means controller; losing *wiring* means pages.
+
+## 三、分类裁决表（对存量文件的一次性判决 / Disposition of existing files)
+
+### 3.1 `app/` → 拆分去向
+
+| 文件 | 裁决 | 理由 |
+| --- | --- | --- |
+| `animations.dart`（OgLAnim/OgLSpring/OgLReveal） | → `view/motion/` | 纯视觉动效，零业务 |
+| `motion.dart`（档位质量表） | → `view/motion/` | 视觉规格 |
+| `async.dart` | **拆二**：`AsyncController` → `controller/async_controller.dart`；`AsyncView/Skeleton/ErrorPane/EmptyPane/SoftErrorBar/Sliver` → `view/async/` | 控制器是状态机，View 是展示件；现混一文件 |
+| `error_surface.dart` | **拆二**：`OgLNoticeCenter/OgLAppLog/OgLNotice` → `controller/notice_center.dart`；`OgLNoticeHost` → `view/notice_host.dart` | 同上 |
+| `notifier.dart` | → `controller/notifier.dart` | 提示语气编排（行为） |
+| `paged_controller.dart` | → `controller/` | 分页状态机 |
+| `og_l_app_bar.dart` | → `view/` | 纯视觉应用栏 |
+| `refresh_indicator.dart` | → `view/` | 纯视觉 |
+| `boot_splash.dart` | → `view/` | 纯视觉 |
+| `og_l_app.dart` / `OgLBootFailureApp` / `OgLScrollBehavior` | → `view/app_root.dart`（OgLApp 收 SurfaceBridge 参数仅作**传递**，不消费——装配在 main.dart） | 根组件是装配接线，视觉形态归 view |
+| `client_shell.dart` | **拆二**：导航切换/滑动手势 → `controller/shell_controller.dart`；Rail/TabBar 视觉 → `view/shell/` | 外壳既有视觉又有 tab 状态 |
+| `overlays.dart` / `back_guard.dart` / `keyboard_guard.dart` / `token_exit_warning.dart` / `shortcuts.dart` / `permission_selftest.dart` / `permissions.dart` / `system_notifier.dart` | → `controller/`（`token_exit_warning` 的对话框视觉部分随页面走） | 行为守卫 |
+| `desktop_window.dart` / `font_loader.dart` / `font_pick.dart` / `project_info.dart` | → `controller/` | 平台/资产编排 |
+| `error_surface.dart` 中 `OgLAppLogEntry` 等 DTO | → `types.dart`（或 controller 文件内私有） | 数据形状 |
+
+### 3.2 `util/` → 拆分去向
+
+| 文件 | 裁决 | 理由 |
+| --- | --- | --- |
+| `og_l_space.dart` / `og_l_radius.dart` / `og_l_icons.dart` / `og_l_font.dart` / `og_l_code_palette.dart` / `og_l_window_widths.dart` | → `view/tokens/` | **设计令牌**（设计宪法第一条的「唯一来源」） |
+| `file_icons.dart` | → `view/tokens/` | 图标视觉 |
+| `gh_format.dart` / `path_rules.dart` / `file_preview.dart` / `download_proxy.dart` / `accel.dart` | → `controller/`（格式化/校验/判定是**行为**） | 纯逻辑，零绘制 |
+| `clipboard_x.dart` / `link_opener.dart` | → `controller/` | 系统交互编排 |
+
+### 3.3 其余
+
+| 位置 | 裁决 |
+| --- | --- |
+| `theme.dart` | → `view/theme.dart`（主题是视觉规格） |
+| `types.dart` / `surface_bridge.dart` / `settings.dart` | 留顶层不动（门面/装配根/设置控制器——settings 是 `ChangeNotifier`，归 `controller/settings_controller.dart`，文件留顶层重导出以保 import 稳定） |
+| `widgets/`（现名） | → `view/widgets/`（全为视觉件；`code_editor_field` 的编辑器语义归 view，其持久化回调由页面注入） |
+| `settings/`、`anim/` 子目录 | 随 widgets → `view/` |
+| `i18n/` | → `core/i18n/`（见 §四） |
+
+## 四、`core/` 第三子层：被两个子层共同消费的部分 / The shared core
+
+`i18n` 与未来的「文案键契约」被 view 和 controller 双向消费，放入任一方都会造成交叉依赖。设：
+
+```
+lib/surface/
+├── core/            # 两子层共同依赖的最小内核（i18n、共享常量）
+├── view/            # UI 子层：tokens / motion / widgets / async / theme / app_root / shell
+├── controller/      # 交互子层：async / notice / paged / settings / guards / format / rules
+├── pages/           # 装配层（现状）
+├── types.dart       # 类型门面（不动）
+├── surface_bridge.dart  # 装配根（不动）
+└── settings.dart → 重导出 controller/settings_controller.dart
+```
+
+**子层依赖规则（CI 强制）**：
+```
+pages → controller → view → core
+pages → view            （页面可直接取视觉件）
+controller ↛ pages      （controller 不得认识页面）
+view ↛ controller       （view 不得认识控制器——单向！）
+view → core, controller → core, pages → core
+```
+
+**唯一例外**：`controller/` 允许读 `view/tokens/` 的**常量**（间距/圆角用于系统对话框等），但不允许实例化 view 的 Widget 类。
+
+## 五、门禁 / Gates
+
+新门禁 `tool/surface_audit.py --fatal`：
+1. `view/**` 文件出现 `SurfaceBridge|widget\.surface|\.domain\.|Navigator\.of|showDialog|showSnackBar|SharedPreferences|OgLSettingsController` 即违规；
+2. `view/**` import `controller/` 即违规；
+3. `controller/**` import `pages/` 即违规；
+4. `controller/**` 实例化 `view/` 的 Widget 类（`extends StatelessWidget|StatefulWidget` 的类型）即违规（引用常量放行）；
+5. 文档头 `/// L3-view` / `/// L3-controller` / `/// L3-page` 前缀与所在目录不符即违规（对齐 `contract_audit` 既有机制）。
+
+迁移期间豁免登记在脚本 `MIGRATION_ALLOW`（带过期版本号，逾期即失效），禁止无限期白名单。
+
+## 六、迁移路线 / Migration roadmap
+
+| 批 | 内容 | 风险 |
+| --- | --- | --- |
+| 1 | 建目录 + `core/`（i18n 移入）+ `view/tokens/`（六个令牌文件）+ 门禁上线（豁免表全量登记存量） | 低：纯移动 |
+| 2 | `view/` 视觉件迁移（motion/app_bar/refresh/splash/glass/async-view 部分） | 低 |
+| 3 | `controller/` 状态件迁移（async controller/notice/paged/settings/guards/util 逻辑件） | 中：import 面广 |
+| 4 | `pages/` 全量改 import + 拆 `async.dart`/`error_surface.dart`/`client_shell.dart` 三混合文件 | 中 |
+| 5 | 豁免表清零 + 文档定稿（ARCHITECTURE §4.4 引用本文件） | — |
+
+每批独立提交、独立过 CI；回滚单位 = 批。

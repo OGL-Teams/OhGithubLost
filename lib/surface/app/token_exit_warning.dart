@@ -39,8 +39,8 @@ import 'package:flutter/material.dart';
 
 import '../app/error_surface.dart';
 import '../app/overlays.dart';
-import '../i18n/og_l_i18n.dart';
-import '../util/og_l_space.dart';
+import '../core/i18n/og_l_i18n.dart';
+import '../view/tokens/og_l_space.dart';
 
 /// 令牌允许直发的 GitHub 主机白名单（小写、不带端口）。
 ///

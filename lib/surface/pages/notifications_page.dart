@@ -20,12 +20,12 @@ import '../app/error_surface.dart';
 import '../app/notifier.dart';
 import '../app/og_l_app_bar.dart';
 import '../app/overlays.dart';
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 import '../theme.dart';
 import '../util/clipboard_x.dart';
-import '../util/og_l_font.dart';
-import '../util/og_l_radius.dart';
-import '../util/og_l_space.dart';
+import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_radius.dart';
+import '../view/tokens/og_l_space.dart';
 import '../widgets/anim/anim_preload.dart';
 
 /// 取 `notifications_page` 分片文案。

@@ -12,7 +12,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_i18n.dart';
 
 /// 字体文件取件辅助（设置页私有字体）。
 abstract final class OgLFontPickers {
