@@ -1,34 +1,47 @@
 # 更新日志 / Changelog
 
-## 17.0.0（2026-12-03）
+> **体例与追溯边界 / Convention and retroactive boundary**
+> - 版本倒序；标题无 `v` 前缀（历史条目已统一）。版本缺省即正式版，预发布（beta / alpha / rc）必须标注。
+>   Reverse-chronological; titles carry no `v` prefix. An unmarked release is stable; pre-releases must be marked.
+> - **中英逐条对照自 12.6.0 LTS 起执行**；更早版本仅中文，作为历史档案不回译（`docs/DOCUMENT_STYLE.md` 契约成立于 12.6.10，法不溯及既往）。
+>   Line-by-line bilingual entries apply from 12.6.0 LTS onward; earlier entries remain Chinese-only as historical record.
+> - 未发布 / 跳过的版本按「跳过原因 + 并入目标」模板登记；跳过版本不建 `release_notes/` 文件。
+>   Skipped versions use the skip template; they get no release_notes file.
+> - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
+>   Claim discipline: see the audit register — evidence first, publish second.
+
+## 17.0.0（2026-12-03 · 正式版）
+
+> **主题**：设计体系第三次裁决——MD1 自绘退役，回归 MD3 + Apple HIG 融合，设计宪法生效。
 
 ### 方向调整 / Direction change
 
 - UI 设计体系从 MD1 自绘（v16）回归 **MD3 + Apple HIG 融合**：41 个 CustomPainter 自绘控件退役，`lib/surface/md1/` 删除；页面回到 MD3 组件基座。
-  UI direction reverts from MD1 self-drawing to MD3 + Apple HIG fusion; the 41 CustomPainter controls and `lib/surface/md1/` are retired.
+  The UI design system reverts from MD1 self-drawing (v16) to MD3 + Apple HIG fusion: the 41 CustomPainter controls and `lib/surface/md1/` are retired; pages return to an MD3 foundation.
 - 新增设计宪法（`docs/DESIGN_CONSTITUTION.md` + `OgLConstitution` 条款类）：令牌唯一来源、复合视觉唯一实现、玻璃大标题（色调分层法，零 BackdropFilter）、禁止清单，门禁落地。
-  Design constitution added with executable articles, enforced by gates.
+  Design constitution added (`docs/DESIGN_CONSTITUTION.md` + the `OgLConstitution` article class): single token source, one implementation per composite visual, glass large title (tonal layering, zero BackdropFilter) and a prohibited list — all gate-enforced.
 
 ### 修复 / Fixed
 
 - CI 63 项编译错清零；动效档位表升级 MD3+iOS（受控回弹/拉满档 blur）；分析器、格式门禁零告警，586+ 测试全绿。
+  All 63 CI compile errors resolved; the motion quality table upgraded to MD3+iOS (damped spring, full-power blur); analyzer, format gate and 586+ tests all green.
   63 CI compile errors resolved; motion table upgraded; analyzer/format/tests all green.
 
-## 16.0.0（2026-11-29）
+## 16.0.0（2026-11-29 · 正式版）
 
 ### 重写 / Rewrite
 
 - UI 层完全重写：41 个 CustomPainter 自绘控件（MD1 经典 2014 规范），令牌层回 MD1 色板/圆角/投影；主要页面全部迁移（943 处自绘引用），可见 Material 控件清零。
   Complete UI rewrite: 41 CustomPainter-drawn controls (MD1 classic 2014), tokens back to MD1 palette/corners/shadows; all major pages migrated (943 references), visible Material widgets fully removed.
 
-## 15.0.0（2026-11-22）
+## 15.0.0（2026-11-22 · 正式版）
 
 ### 变更 / Changed
 
 - UX 稳定性大版本：15 席交叉审计 61 条确证问题分四批修复（主题层接地/骨架与空态/外壳与转场/反馈闭环），直指空、漂浮感与不稳定感。
   UX stability release: 61 confirmed issues from fifteen cross-audits fixed in four batches (theme grounding / skeletons and states / shell and transitions / feedback closure), targeting emptiness, floating feel and instability.
 
-## 14.0.0（2026-11-20）
+## 14.0.0（2026-11-20 · 正式版）
 
 ### 新增 / Added
 
@@ -1335,14 +1348,16 @@
 
 ## v5.8.0（未发布 · 跳过 / skipped）
 
-> 未发布。5.7 → 5.8 之间没有独立变更面，直接进入 **v5.9.0**。
+> **跳过原因**：无独立变更面。**并入目标**：v5.9.0。
+> *Skipped: no independent scope; folded into v5.9.0.*
 > *Not released. No independent scope between 5.7 and 5.8; the line moved straight to v5.9.0.*
 
 ---
 
 ## v5.7.0（未发布 · 跳过 / skipped）
 
-> 未发布。版本号被保留但未投入使用（当时正在做跨平台差异面硬化，准备合并成一个大版本）。
+> **跳过原因**：版本号保留未投入使用（期间在做跨平台差异面硬化）。**并入目标**：v5.9.0。
+> *Skipped: number reserved but unused (cross-platform hardening folded into v5.9.0).*
 > *Not released. The number was reserved but never used — the cross-platform hardening was being prepared as one bigger release.*
 
 ---
@@ -2197,10 +2212,6 @@ Actions
 
 - 合并原定 v2.1.0 的内容（v2.1.0 未发布）。
 - 修复静态分析错误后重新构建，发布产物 19 个。
-
-## v2.1.0（未发布）
-
-- 内容并入 v2.2.0。
 
 ## v2.0.0（2026-10-02）
 
