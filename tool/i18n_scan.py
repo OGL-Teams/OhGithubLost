@@ -162,7 +162,7 @@ def parse_dart_locales(lib_root):
 
     读不到文件返回 None（不因此误报失败）。
     """
-    path = os.path.join(lib_root, 'surface', 'i18n', 'og_l_i18n.dart')
+    path = os.path.join(lib_root, 'surface', 'core', 'i18n', 'og_l_i18n.dart')
     if not os.path.exists(path):
         return None
     with open(path, encoding='utf-8') as handle:
