@@ -20,7 +20,6 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
-import '../view/widgets/og_l_glass.dart';
 import '../view/widgets/scroll_aware_action.dart';
 import './download_manager_page.dart';
 import './login_page.dart';
@@ -490,7 +489,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     ];
 
-    // -- 玻璃顶栏：SliverAppBar.large 收缩（GAP-01）+ 恒定玻璃层（GAP-02） --
+    // -- MD3 大标题顶栏：SliverAppBar.large 随滚动收缩（MD3 Large Top App Bar） --
     // 内容从顶栏下方滚过（extendBodyBehindAppBar），被 sigma20 blur 透出。
     // FlexibleSpaceBar 的 title 在展开态用 34pt Regular、收缩到 17pt w600。
     final double expandedHeight = kToolbarHeight + 104;
@@ -505,9 +504,10 @@ class _DashboardPageState extends State<DashboardPage> {
           elevation: 0,
           scrolledUnderElevation: 0,
           actions: actions,
-          // 玻璃材质铺满整个 AppBar 区域（不随 title 收缩改变尺寸）：
-          // OgLGlassContainer 是全库唯一 BackdropFilter 实现（perf/motion 白名单）。
-          flexibleSpace: OgLGlassContainer(
+          // MD3 大标题展开区：背景走 `surfaceContainer` 色阶，
+          // 标题在展开/收起两态间按高度插值（MD3 Large Top App Bar 语义）。
+          flexibleSpace: ColoredBox(
+            color: scheme.surfaceContainer,
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 final double t = (constraints.maxHeight - kToolbarHeight) /
@@ -573,7 +573,7 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Card(
               color: scheme.surfaceContainerLow,
               shape: RoundedRectangleBorder(
-                borderRadius: OgLRadius.cIosBorder,
+                borderRadius: OgLRadius.cLg,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(OgLSpace.md),
@@ -669,10 +669,8 @@ class _DashboardPageState extends State<DashboardPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      // 玻璃顶栏浮在内容之上：BackdropFilter 在 AppBar 层（og_l_glass.dart
-      // 是唯一 BackdropFilter 实现，这里用 SliverAppBar + 透明底 + blur 材质
-      // 由 OgLGlassContainer 提供；SliverAppBar 自身不画 BackdropFilter，
-      // 因此顶栏玻璃以 FlexibleSpaceBar 的玻璃背景呈现）。
+      // 顶栏浮在内容之上：MD3 SliverAppBar + surfaceContainer 底色，
+      // 滚动时由 scrolledUnderElevation 表达抬升。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
         child: FloatingActionButton.extended(

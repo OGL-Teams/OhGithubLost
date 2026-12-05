@@ -33,15 +33,6 @@ const Color kOgLSeedColor = Color(0xFF0969DA);
 /// 启动失败兜底主题的种子色（明确的"出错了"信号色）。
 const Color kOgLErrorSeedColor = Color(0xFFB3261E);
 
-/// ── iOS 磨砂玻璃令牌（唯一事实源，widgets/og_l_glass.dart 取用）──────
-/// 半透明底色：暗色 rgba(30,30,32,0.72) / 亮色 rgba(255,255,255,0.68)。
-/// 颜色字面值集中在此（theme.dart 是设计令牌唯一来源），控件不写字面色。
-const Color kOgLGlassDark = Color(0xB81E1E20);
-const Color kOgLGlassLight = Color(0xADFFFFFF);
-
-/// 1px 描边：白色 24% alpha（明暗同值，暗色下提供边缘分离）。
-const Color kOgLGlassBorder = Color(0x3DFFFFFF);
-
 /// 可选主题色（id → 颜色 + 展示名）。
 ///
 /// 集中在此，设置页只按 id 取用；`settings.dart` 只存 id，
@@ -218,14 +209,13 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
     borderRadius: OgLRadius.cLg,
   );
-  // ★ iOS 融合：对话框 / 底部弹层用连续圆角（16），不走 Material 的 28。
-  final RoundedRectangleBorder shapeIos = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cIosBorder,
+  // ★ MD3 形状档：对话框 / 底部弹层用 large 档（16），大圆角面板用 extra-large（28）。
+  final RoundedRectangleBorder shapeDialog = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cLg,
   );
   final RoundedRectangleBorder shapePill = RoundedRectangleBorder(
     borderRadius: OgLRadius.cPill,
   );
-  // ★ iOS 融合：对话框 / 底部弹层用连续圆角（16 / 20），不走 Material 的 28。
 
   // ★ MD3 Typography：组件主题字号一律从 textTheme 派生（audit Fix #1），
   //   不写裸 fontSize —— 主题字体缩放调整时全站联动。
@@ -282,7 +272,7 @@ ThemeData buildOgLTheme(
 
     // ── 对话框 ──────────────────────────────────────────────────────────
     dialogTheme: DialogThemeData(
-      shape: shapeIos,
+      shape: shapeDialog,
       elevation: 3,
       backgroundColor: scheme.surfaceContainerHighest,
       insetPadding: const EdgeInsets.symmetric(
@@ -305,7 +295,7 @@ ThemeData buildOgLTheme(
     // ── 底部弹层 ────────────────────────────────────────────────────────
     bottomSheetTheme: BottomSheetThemeData(
       shape: const RoundedRectangleBorder(
-        borderRadius: OgLRadius.verticalTopIos,
+        borderRadius: OgLRadius.verticalTopSheet,
       ),
       elevation: 1,
       backgroundColor: scheme.surfaceContainerHigh,

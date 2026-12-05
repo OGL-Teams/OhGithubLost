@@ -85,6 +85,17 @@ RULES = [
     ('裸动作图标', re.compile(
         r'Icon\(Icons\.(?:content_copy|copy_all_outlined|open_in_new|'
         r'delete_outline|refresh|restart_alt)\b')),
+    # ★ v17.2 纯 MD3 化（R-MD3-1）：除代码高亮（语法着色属领域数据渲染）
+    #   外，界面层零自绘 —— 一切形状由 MD3 组件表达。
+    ('自绘控件', re.compile(
+        r'\bCustomPainter\b|\bCustomPaint\b|\bCanvas\b|'
+        r'\bdrawRect\b|\bdrawPath\b|\bdrawCircle\b|\bPaint\(')),
+    # ★ v17.2 纯 MD3 化（R-MD3-2）：**已被 MD3 原生组件取代**的旧件不得再现。
+    #   这些件有 MD3 一一对应的原生组件，且项目内已无调用点 —— 保留它们
+    #   只会形成"第二套组件库"，日后改版必漏。
+    ('禁组件（MD3 已替代）', re.compile(
+        r'\bOgLGlassContainer\b|\bOgLFlatTile\b|\bOgLFlatSectionLabel\b|'
+        r'\bOgLFeedRow\b')),
 ]
 
 # 动作图标语义层本身允许用裸 Icons.* 定义常量（唯一事实源）。
@@ -102,6 +113,15 @@ CURVES_ALLOWED = {
 
 # 颜色允许清单（中性值，不属于设计漂移）
 COLOR_NEUTRAL = {'Colors.transparent'}
+
+# ★ v17.2 R-MD3-1 自绘例外：语法高亮是**领域数据渲染**（把 token 流画成彩色文字），
+#   不是控件造型；MD3 无对应物，故登记豁免并写明理由。
+PAINT_EXEMPT = {
+    'lib/surface/view/widgets/code_editor_field.dart':
+        '语法高亮渲染器：领域数据渲染（token→彩色片段），非控件造型',
+    'lib/surface/view/widgets/code_editor_view.dart':
+        '语法高亮渲染器：领域数据渲染（token→彩色片段），非控件造型',
+}
 
 
 def rel(p: Path) -> str:
@@ -187,6 +207,14 @@ def scan() -> list[tuple[str, str, int, str]]:
             # 8) 裸动作图标（OgLIcons 语义层定义自身豁免）
             if r != ICON_SEMANTIC_SOURCE and RULES[7][1].search(line):
                 hits.append(('裸动作图标', r, i, stripped[:110]))
+
+            # 9) 自绘控件（除语法高亮渲染器登记例外）
+            if r not in PAINT_EXEMPT and RULES[8][1].search(line):
+                hits.append(('自绘控件', r, i, stripped[:110]))
+
+            # 10) 禁组件（MD3 原生已替代的旧件）
+            if RULES[9][1].search(line):
+                hits.append(('禁组件（MD3 已替代）', r, i, stripped[:110]))
     return hits
 
 

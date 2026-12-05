@@ -54,7 +54,6 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
 import '../view/widgets/flat_list.dart';
-import '../view/widgets/og_l_glass.dart';
 import '../view/widgets/settings/settings_group.dart';
 import './about_page.dart';
 import './legal_text_page.dart';
@@ -420,17 +419,14 @@ class _SettingsPageState extends State<SettingsPage> {
         final String? saveError = _settings.lastError;
         return Scaffold(
           // MD3 应用栏：走统一 OgLAppBar（theme.appBarTheme 接管色阶与标题
-          // 字阶）；外层包 OgLGlassContainer（磨砂玻璃，宪法白名单三处之一
-          // ——本页无底栏/弹层玻璃，内容分组卡保持不透明，玻璃不扩散）。
+          // 字阶）；滚动抬升由 MD3 原生 scrolledUnderElevation 表达。
           // 返回键只在"确实能 pop"时出现（根路由上不摆会把整个应用退掉的
           // 箭头）。
           body: Column(
             children: <Widget>[
-              OgLGlassContainer(
-                child: OgLAppBar(
-                  title: Text(_t('title')),
-                  leading: _backLeading(context),
-                ),
+              OgLAppBar(
+                title: Text(_t('title')),
+                leading: _backLeading(context),
               ),
               if (saveError != null)
                 _SettingsRow(
@@ -526,7 +522,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 单个入口行：点进子页；子页内是原来的可折叠分组。
   ///
   /// HIG inset grouped（GAP-06）：每组建**不透明分组卡**（连续圆角
-  /// [OgLRadius.cIosBorder]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
+  /// [OgLRadius.cLg]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
   /// 缩进到文字起点（页边距 + leading 位）。
   Widget _entry(
     BuildContext context, {

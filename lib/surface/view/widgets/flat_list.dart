@@ -17,9 +17,13 @@ import './settings/settings_group.dart';
 const EdgeInsetsGeometry kOgLFlatRowPadding = kOgLSettingsRowPadding;
 
 /// 分组小标题：单行文字，无容器。
-class OgLFlatSectionLabel extends StatelessWidget {
+/// 分组标题（MD3 分节标题语义）。
+///
+/// MD3 列表分节的规范表达是**标题行 + 分割线**：标题用 `labelLarge`、
+/// 与分组内条目共享同一水平内缩。本类只做这件事，条目本身用 `ListTile`。
+class OgLSectionHeader extends StatelessWidget {
   /// 创建。
-  const OgLFlatSectionLabel(this.text, {super.key});
+  const OgLSectionHeader(this.text, {super.key});
 
   /// 标题文字。
   final String text;
@@ -51,39 +55,3 @@ List<Widget> ogLFlatRows(List<Widget> rows) {
 }
 
 /// 带说明的平铺行（统一内边距与标题/副标题排版）。
-class OgLFlatTile extends StatelessWidget {
-  /// 创建。
-  const OgLFlatTile({
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.onTap,
-    super.key,
-  });
-
-  /// 主标题。
-  final Widget title;
-
-  /// 副标题。
-  final Widget? subtitle;
-
-  /// 前置图标。
-  final Widget? leading;
-
-  /// 行尾控件。
-  final Widget? trailing;
-
-  /// 点击。
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-        contentPadding: kOgLFlatRowPadding,
-        leading: leading,
-        title: title,
-        subtitle: subtitle,
-        trailing: trailing,
-        onTap: onTap,
-      );
-}

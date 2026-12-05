@@ -23,11 +23,6 @@ import 'package:ohgithublost/surface/view/widgets/code_editor_toolbar.dart';
 import 'package:ohgithublost/surface/view/widgets/discover_rows.dart';
 
 /// 取装饰框的左侧边框（[BoxBorder] 基类没有 `left`，需先收窄成 [Border]）。
-BorderSide _leftSide(DecoratedBox box) {
-  final BoxBorder border = (box.decoration as BoxDecoration).border!;
-  return (border as Border).left;
-}
-
 // ★ 批 9 · B14：上面三组测试都只 new 组件，页面若弃用它们测试照样绿。
 //   这里用源码静态断言把「页面确实接线」也钉住 —— 不做 widget 渲染
 //   （页面依赖 SurfaceBridge，测试环境构造成本高），只查真实引用。
@@ -36,12 +31,12 @@ String _readSource(String relative) =>
 
 void main() {
   group('页面接线（组件必须真的被页面使用）', () {
-    test('发现页接入 OgLFeedRow 与 OgLIssuesFilterChips', () {
+    test('发现页接入 MD3 ListTile 与 OgLIssuesFilterChips', () {
       final String source = _readSource('search_page.dart');
       expect(
         source,
-        contains('OgLFeedRow('),
-        reason: '发现页动态 tab 必须复用 OgLFeedRow',
+        contains('ListTile('),
+        reason: '发现页动态 tab 必须复用 MD3 ListTile',
       );
       expect(
         source,
@@ -193,7 +188,7 @@ void main() {
     });
   });
 
-  group('动态行（OgLFeedRow）', () {
+  group('动态行（MD3 ListTile）', () {
     testWidgets('在无界高度里渲染不抛异常、且内容可见', (WidgetTester tester) async {
       // ★ 无界高度正是 ListView 子项的真实约束；此前 stretch 竖条在此崩掉。
       await tester.pumpWidget(
@@ -201,10 +196,10 @@ void main() {
           home: Scaffold(
             body: ListView(
               children: <Widget>[
-                OgLFeedRow(
-                  unread: true,
-                  title: '标题行',
-                  meta: '仓库 · Issue · 3 小时前',
+                ListTile(
+                  leading: const Icon(Icons.circle, size: 8),
+                  title: const Text('标题行'),
+                  subtitle: const Text('仓库 · Issue · 3 小时前'),
                   onTap: () {},
                 ),
               ],
@@ -219,27 +214,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('未读与已读都有状态竖条（宽度恒定，行不跳动）', (WidgetTester tester) async {
+    testWidgets('未读行用 leading 徽标、已读行无徽标（行高恒定不跳动）',
+        (WidgetTester tester) async {
       Widget build(bool unread) => MaterialApp(
             home: Scaffold(
-              body: OgLFeedRow(
-                  unread: unread, title: 'T', meta: 'M', onTap: () {}),
+              body: ListTile(
+                leading: unread
+                    ? const Icon(Icons.circle, size: 8)
+                    : null,
+                title: const Text('T'),
+                subtitle: const Text('M'),
+                onTap: () {},
+              ),
             ),
           );
 
       await tester.pumpWidget(build(true));
-      final DecoratedBox box = tester.widget<DecoratedBox>(
-        find.byType(DecoratedBox).first,
-      );
-      final BorderSide side = _leftSide(box);
-      expect(side.width, greaterThan(0), reason: '未读行必须有状态竖条');
+      expect(find.byIcon(Icons.circle), findsOneWidget,
+          reason: '未读行必须有状态徽标');
+      final double heightUnread = tester.getSize(find.byType(ListTile)).height;
 
       await tester.pumpWidget(build(false));
-      final DecoratedBox box2 = tester.widget<DecoratedBox>(
-        find.byType(DecoratedBox).first,
-      );
-      final BorderSide side2 = _leftSide(box2);
-      expect(side2.width, greaterThan(0), reason: '已读行宽度恒定，行不跳动');
+      expect(find.byIcon(Icons.circle), findsNothing,
+          reason: '已读行不应有状态徽标');
+      final double heightRead = tester.getSize(find.byType(ListTile)).height;
+      expect(heightRead, equals(heightUnread), reason: '行高恒定，行不跳动');
     });
   });
 

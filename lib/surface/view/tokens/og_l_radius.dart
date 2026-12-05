@@ -33,15 +33,6 @@ abstract final class OgLRadius {
   /// 大（主卡片 / 底部弹层上沿）。
   static const double lg = 16;
 
-  /// iOS 连续圆角（磨砂玻璃容器 / 对话框 / 底部弹层）。
-  ///
-  /// 与 [lg] 同为 16，但语义独立：iOS 体系用「连续圆角」（squircle 观感），
-  /// 与 Material 的 [lg] 档不是同一套视觉语言；后续单独调整不下沉到 Material 档。
-  static const double cIos = 16;
-
-  /// iOS 底部弹层上沿（20，比对话框更圆，贴近 iOS sheet 的观感）。
-  static const double iosSheet = 20;
-
   /// 浮层（对话框 / 大圆角面板，对齐 M3 extra-large 28dp）。
   static const double xl = 28;
 
@@ -54,11 +45,6 @@ abstract final class OgLRadius {
   static const BorderRadius cMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius cLg = BorderRadius.all(Radius.circular(lg));
 
-  /// iOS 连续圆角（玻璃容器 / 对话框）。
-  /// iOS 连续圆角（玻璃容器 / 对话框）。
-  static const BorderRadius cIosBorder =
-      BorderRadius.all(Radius.circular(cIos));
-
   static const BorderRadius cXl = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius cPill = BorderRadius.all(Radius.circular(pill));
 
@@ -70,9 +56,9 @@ abstract final class OgLRadius {
   static const BorderRadius verticalTopXl =
       BorderRadius.vertical(top: Radius.circular(xl));
 
-  /// 仅上沿圆角 · iOS 底部弹层（连续圆角，20）。
-  static const BorderRadius verticalTopIos =
-      BorderRadius.vertical(top: Radius.circular(iosSheet));
+  /// 仅上沿圆角 · 底部弹层（MD3 extra-large 28）。
+  static const BorderRadius verticalTopSheet =
+      BorderRadius.vertical(top: Radius.circular(xl));
 }
 
 /// 图标尺度令牌。

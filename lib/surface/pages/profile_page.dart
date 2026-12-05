@@ -241,7 +241,7 @@ class _ProfilePageState extends State<ProfilePage> {
             // ★ 批 1 · A 席 P0-1：账号摘要 + 快捷入口是**稳定锚点**，
             //   不受 accounts 异步态影响；只有账号列表那一小段随加载切换。
             //   此前整个 body 交给 AsyncView，首帧只剩居中骨架 → 整屏全白。
-            OgLFlatSectionLabel(_t('accounts')),
+            ListTile(_t('accounts')),
             if (controller.isFirstLoading)
               Padding(
                 padding: OgLSpace.pageHorizontal,
@@ -282,9 +282,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             const Divider(height: 1),
-            OgLFlatSectionLabel(_t('content')),
+            ListTile(_t('content')),
             ...ogLFlatRows(<Widget>[
-              OgLFlatTile(
+              ListTile(
                 leading: const Icon(Icons.edit_note),
                 title: Text(_t('drafts')),
                 subtitle: ListenableBuilder(
@@ -308,7 +308,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openDrafts,
               ),
-              OgLFlatTile(
+              ListTile(
                 leading: const Icon(Icons.article_outlined),
                 title: Text(_t('gists')),
                 subtitle: Text(_t('gistsDesc')),
@@ -316,15 +316,15 @@ class _ProfilePageState extends State<ProfilePage> {
                 onTap: _openGists,
               ),
             ]),
-            OgLFlatSectionLabel(_t('settings')),
-            OgLFlatTile(
+            ListTile(_t('settings')),
+            ListTile(
               leading: const Icon(Icons.settings_outlined),
               title: Text(_t('settings')),
               subtitle: Text(_t('settingsDesc')),
               trailing: const Icon(Icons.chevron_right),
               onTap: _openSettings,
             ),
-            OgLFlatSectionLabel(_t('dangerZone')),
+            ListTile(_t('dangerZone')),
             Padding(
               padding: kOgLFlatRowPadding,
               child: Column(

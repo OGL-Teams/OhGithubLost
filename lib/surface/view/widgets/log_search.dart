@@ -1,7 +1,7 @@
-/// L3 展示级 · 日志查找条（x/y 计数 + 上一处 / 下一处跳转按钮）。
+/// L3 视觉层 · 日志内查找条（MD3 `SearchBar` + 原生按钮）。
 ///
-/// 一件事一个文件：[OgLLogSearchBar] 只管"输入关键词 + 报告跳转"，
-/// 扫描与高亮在 `log_body.dart`（正文渲染端），页面状态在页面里。
+/// 纯 MD3：查找输入用 MD3 [SearchBar]，上下跳转用 MD3 [IconButton]，
+/// 命中计数用 `bodySmall` 文本。不自绘任何控件。
 library;
 
 import 'package:flutter/material.dart';
@@ -12,7 +12,7 @@ import '../tokens/og_l_space.dart';
 
 /// 日志查找条。
 class OgLLogSearchBar extends StatefulWidget {
-  /// 创建查找条。
+  /// 创建。
   const OgLLogSearchBar({
     required this.onSubmit,
     required this.onJump,
@@ -56,14 +56,26 @@ class _OgLLogSearchBarState extends State<OgLLogSearchBar> {
     return Row(
       children: <Widget>[
         Expanded(
-          child: TextField(
+          child: SearchBar(
             controller: _controller,
-            style: theme.textTheme.bodySmall,
-            decoration: InputDecoration(
-              isDense: true,
-              border: const OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.search, size: OgLIconSize.lg),
-              hintText: widget.hintText,
+            hintText: widget.hintText,
+            elevation: const WidgetStatePropertyAll<double>(0),
+            backgroundColor: WidgetStatePropertyAll<Color>(
+              theme.colorScheme.surfaceContainerHigh,
+            ),
+            side: WidgetStatePropertyAll<BorderSide>(
+              BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            padding: const WidgetStatePropertyAll<EdgeInsets>(
+              EdgeInsets.symmetric(horizontal: OgLSpace.md),
+            ),
+            leading: Icon(
+              Icons.search,
+              size: OgLIconSize.lg,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textStyle: WidgetStatePropertyAll<TextStyle?>(
+              theme.textTheme.bodySmall,
             ),
             inputFormatters: <TextInputFormatter>[
               LengthLimitingTextInputFormatter(200),

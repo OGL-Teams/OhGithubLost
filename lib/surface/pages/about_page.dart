@@ -317,7 +317,7 @@ class AboutPage extends StatelessWidget {
           .add(dep);
     }
     final List<Widget> rows = <Widget>[
-      OgLFlatSectionLabel(
+      OgLSectionHeader(
         '${_t('credits')} · ${kOgLDependencyLicenses.length}',
       ),
     ];
@@ -350,7 +350,7 @@ class AboutPage extends StatelessWidget {
 
   /// 协议说明：平铺行，与致谢同一套间距。
   List<Widget> _licenseCareRows(BuildContext context) => <Widget>[
-        OgLFlatSectionLabel(_t('licenseCare')),
+        OgLSectionHeader(_t('licenseCare')),
         _Md3Row(
           title: _t('licenseWhyApache'),
           leading: const Icon(Icons.gavel_outlined),
@@ -379,7 +379,7 @@ class AboutPage extends StatelessWidget {
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
-        OgLFlatSectionLabel(_t('contributors')),
+        ListTile(_t('contributors')),
         _Md3Row(
           title: OgLProjectInfo.mainDeveloper,
           subtitle: _t('developer'),

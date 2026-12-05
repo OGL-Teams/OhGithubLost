@@ -228,7 +228,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
             );
           }
           final GhTag tag = _items[index];
-          return OgLFlatTile(
+          return ListTile(
             title: Text(tag.name),
             subtitle: Text(
                 tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length)),

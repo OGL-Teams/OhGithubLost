@@ -765,21 +765,30 @@ class _DiscoverPageState extends State<DiscoverPage>
   /// 单条动态的紧凑行：4px 状态竖条（未读 primary / 已读透明）+
   /// 一行标题 + 一行元信息（仓库 · 类型 · 相对时间），行高 ≤64。
   ///
-  /// ★ 行渲染委托给 [OgLFeedRow]：状态竖条若用
+  /// ★ 行渲染走 MD3 ListTile：未读状态用 leading 徽标点表达；若用
   ///   `Row(crossAxisAlignment: stretch)` 撑满行高，纵向 ListView 的
   ///   **无界**子项高度会让整行在 release 下不绘制（动态 tab 整页空白）。
-  ///   详见 [OgLFeedRow] 的文档注释与回归测试。
+  ///   自绘竖条会在无界高度里崩溃（已修），徽标点无此问题。
   Widget _buildFeedRow(BuildContext context, Map<String, dynamic> item) {
     final String repoName = _feedRepoOf(item);
     final Object? subject = item['subject'];
     final String title = subject is Map<Object?, Object?>
         ? ghStr(Map<String, dynamic>.from(subject), 'title')
         : '';
-    return OgLFeedRow(
-      unread: _feedUnreadOf(item),
-      title: title.isEmpty ? _t('feedRelease') : title,
-      meta: '$repoName · ${_feedTypeOf(item)} · '
-          '${_relativeTime(ghStr(item, 'updated_at'))}',
+    // MD3 列表行：未读用 `leading` 徽标点（MD3 `Badge` 语义），
+    // 元信息走 `subtitle`。
+    final bool unread = _feedUnreadOf(item);
+    return ListTile(
+      leading: unread
+          ? Icon(
+              Icons.circle,
+              size: OgLIconSize.sm,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : null,
+      title: Text(title.isEmpty ? _t('feedRelease') : title),
+      subtitle: Text('$repoName · ${_feedTypeOf(item)} · '
+          '${_relativeTime(ghStr(item, 'updated_at'))}'),
       onTap: () => unawaited(_openFeedItem(item)),
     );
   }
