@@ -19,6 +19,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/surface/view/async/async_view.dart';
 import 'package:ohgithublost/surface/view/widgets/code_editor_toolbar.dart';
 import 'package:ohgithublost/surface/view/widgets/discover_rows.dart';
 
