@@ -12,7 +12,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/kernel/log/og_l_log_file.dart';
-import 'package:ohgithublost/surface/app/error_surface.dart';
+import 'package:ohgithublost/surface/controller/notice_center.dart';
 
 void main() {
   late Directory temp;

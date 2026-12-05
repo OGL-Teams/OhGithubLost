@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/i18n/og_l_i18n.dart';
+import 'notice_center.dart';
 import '../view/async/async_source.dart';
 
 

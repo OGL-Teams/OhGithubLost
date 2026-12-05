@@ -10,7 +10,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/async.dart';
+import 'package:ohgithublost/surface/view/async/async_view.dart';
 
 /// 推进假时钟：越过 300ms 防抖 + 300ms 最小加载时长，让异步状态真正落定。
 ///

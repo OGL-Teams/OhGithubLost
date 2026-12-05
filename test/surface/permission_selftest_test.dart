@@ -12,9 +12,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
-import 'package:ohgithublost/surface/app/error_surface.dart';
-import 'package:ohgithublost/surface/app/permission_selftest.dart';
-import 'package:ohgithublost/surface/app/permissions.dart';
+import 'package:ohgithublost/surface/controller/notice_center.dart';
+import 'package:ohgithublost/surface/controller/permission_selftest.dart';
+import 'package:ohgithublost/surface/controller/permissions.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 
 /// 假网关：让自检逻辑可被单测（真网关依赖平台通道）。

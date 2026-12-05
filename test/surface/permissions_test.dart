@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/permissions.dart';
+import 'package:ohgithublost/surface/controller/permissions.dart';
 
 void main() {
   test('工厂返回可用网关（平台名非空）', () {

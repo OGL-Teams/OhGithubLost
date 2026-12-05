@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/notifier.dart';
+import 'package:ohgithublost/surface/controller/notifier.dart';
 
 void main() {
   group('OgLNotifier', () {

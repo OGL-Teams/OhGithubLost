@@ -18,7 +18,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
 import '../view/async/async_view.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';

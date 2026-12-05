@@ -171,7 +171,7 @@ void main() {
   group('异步 Sliver 四态（批 9 · B1）', () {
     test('空/错误/加载三态统一走 OgLSurfaceSwitch，data 态保持懒加载', () {
       final String source =
-          File('lib/surface/app/async.dart').readAsStringSync();
+          File('lib/surface/controller/async_controller.dart').readAsStringSync();
       final String sliver = source.substring(
         source.indexOf('class OgLAsyncSliver'),
       );
@@ -401,7 +401,7 @@ void main() {
               reason: '$f 仍有裸等宽字号');
         }
         final String shell =
-            File('lib/surface/app/client_shell.dart').readAsStringSync();
+            File('lib/surface/pages/client_shell.dart').readAsStringSync();
         // ★ G-05（外壳锚定）：外壳**不再**把整页裁成限宽块——
         //   整页限宽（OgLWindowWidths.contentMax）已从外壳移除，
         //   阅读限宽下沉到各页 body 内部自行决定（外壳只留断点常量）。
@@ -480,7 +480,7 @@ void main() {
       expect(grp.contains('vertical: OgLSpace.md'), isTrue,
           reason: '行内上下间距必须统一');
       final String font =
-          File('lib/surface/app/font_loader.dart').readAsStringSync();
+          File('lib/surface/controller/font_loader.dart').readAsStringSync();
       expect(font.contains('systemTemp'), isFalse, reason: '字体缓存不得放临时目录');
       expect(font.contains('_looksLikeFont'), isTrue, reason: '字体必须做魔数校验');
       expect(font.contains('_inFlight'), isTrue, reason: '并发加载必须合并');

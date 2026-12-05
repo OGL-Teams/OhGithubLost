@@ -1,7 +1,6 @@
 /// L3 视觉层 · 异步数据四态渲染（加载 / 空 / 错 / 软错 + Sliver 形态）。
 ///
 /// 状态机在 `controller/async_controller.dart`；本文件只负责「长什么样」。
-import './async_view.dart';
 library;
 
 import 'package:flutter/material.dart';
@@ -12,6 +11,14 @@ import '../motion/animations.dart';
 import '../theme.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
+
+/// 取 `shell` 分片文案。
+String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
+      'shell',
+      key,
+      args:
+          args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
+    );
 
 class AsyncView<T> extends StatelessWidget {
   /// 创建视图。

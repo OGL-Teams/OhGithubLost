@@ -6,7 +6,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
 import '../view/async/async_view.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';

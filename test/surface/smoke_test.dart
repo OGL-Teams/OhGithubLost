@@ -8,8 +8,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/app/async.dart';
-import 'package:ohgithublost/surface/app/og_l_app.dart';
+import 'package:ohgithublost/surface/view/async/async_view.dart';
+import 'package:ohgithublost/surface/pages/og_l_app.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/view/widgets/readme_view.dart';
 
