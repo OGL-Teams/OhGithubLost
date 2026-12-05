@@ -33,7 +33,7 @@ import '../kernel/log/og_l_log_file.dart';
 import 'app/error_surface.dart';
 import 'app/font_loader.dart';
 import 'app/motion.dart';
-import 'i18n/og_l_i18n.dart';
+import 'core/i18n/og_l_i18n.dart';
 import 'settings.dart';
 import 'theme.dart';
 import 'types.dart';

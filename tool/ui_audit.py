@@ -44,7 +44,7 @@ ALLOW = {
     'lib/surface/util/og_l_space.dart': '间距令牌定义自身',
     'lib/surface/util/og_l_radius.dart': '圆角 / 图标令牌定义自身',
     'lib/surface/theme.dart': '组件级主题 —— 设计令牌的唯一来源',
-    'lib/surface/util/file_icons.dart': '文件类型图标色（GitHub 语言色，属数据）',
+    'lib/surface/view/tokens/file_icons.dart': '文件类型图标色（GitHub 语言色，属数据）',
     'lib/surface/util/og_l_code_palette.dart': '代码配色色板（用户可选外观，属数据）',
     'lib/surface/widgets/code_editor_field.dart': '代码高亮配色（语法着色，属数据）',
     'lib/surface/app/boot_splash.dart': '首帧占位屏 —— 渲染时主题尚未编译，只能用字面色',

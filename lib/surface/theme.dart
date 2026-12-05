@@ -21,7 +21,7 @@ import 'package:flutter/material.dart';
 
 import './view/tokens/og_l_radius.dart';
 import './view/tokens/og_l_space.dart';
-import 'i18n/og_l_i18n.dart';
+import 'core/i18n/og_l_i18n.dart';
 
 /// 品牌种子色（GitHub 蓝）。
 /// 等宽字体族（自包含打包 Ubuntu Mono；Linux 无默认等宽映射，

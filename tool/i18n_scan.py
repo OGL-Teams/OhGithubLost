@@ -53,7 +53,7 @@ LOG_CONTEXT = re.compile(
 # 有意保留中文的文件（不参与 --check 失败判定）：
 # - i18n 内核里的语言自称（「简体中文」「繁體中文」在**任何**语言下都该显示原文）。
 ALLOW_FILES = {
-    'lib/surface/i18n/og_l_i18n.dart',
+    'lib/surface/core/i18n/og_l_i18n.dart',
 }
 
 # 有意保留中文的**具体条目**（file, 文案）。
