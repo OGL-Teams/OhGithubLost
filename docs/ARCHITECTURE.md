@@ -56,7 +56,7 @@ graph TD
 | platform | [`lib/platform/`](../lib/platform) | 平台识别与窗口能力（标题栏 / 最大化 / 权限网关 / 存储裁决的选型点） | `ogLDetectPlatform()` · `window_capability.dart` · `window_*.dart` |
 | base (L1) | [`lib/base/`](../lib/base) | 网络传输（重试 / 统一重定向守卫）、磁盘存储、缓存引擎（D1–D9 一致性，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)）、DNS（含 DoH） | `NetTransport` · `ResilientTransport` · `DnsService` · `RepositoryCache` · `OgLStorage` |
 | domain (L2) | [`lib/domain/`](../lib/domain) | GitHub API 客户端、下载与预签名、仓库文件写回、设备信息等业务逻辑 | `GhApi` · `DomainBridge` · `IxPresign` · `SysInfoService` |
-| surface (L3) | [`lib/surface/`](../lib/surface) | 页面、控件、i18n、主题、用户交互与其共用构件 | `SurfaceBridge` · 页面 `pages/*_page.dart` · 共用构件 `app/`（`AsyncController` / `AsyncView` · `OgLNotifier` · `PagedController`） |
+| surface (L3) | [`lib/surface/`](../lib/surface) | 页面、控件、i18n、主题、用户交互与其共用构件 | `SurfaceBridge` · 页面 `pages/*_page.dart` · 内部四子层 `view/`（视觉）/ `controller/`（交互）/ `core/`（共享）/ `pages/`（装配），详见 SURFACE_LAYERING.md |
 
 ## 4. 详细设计
 
@@ -92,7 +92,7 @@ graph TD
 | 子层 | 目录 | 一句话职责 | 硬性禁止 |
 | --- | --- | --- | --- |
 | view | `lib/surface/view/` | 只管「长什么样」 | 不得 import controller / pages / 门面；不得调导航、弹层、提示通道 |
-| controller | `lib/surface/controller/`、`lib/surface/app/` | 只管「怎么响应」 | 不得 import pages；不得实例化 view 组件 |
+| controller | `lib/surface/controller/` | 只管「怎么响应」 | 不得 import pages；不得实例化 view 组件 |
 | core | `lib/surface/core/` | 两个子层共同依赖的最小内核 | 不得反向依赖上层 |
 | pages | `lib/surface/pages/` | 装配：注入桥、绑定控制器、选视觉件 | ≥3 步的业务流程必须下沉到 controller |
 
@@ -108,7 +108,7 @@ graph TD
 
 两处均由装配根注入 L1 实现，L2 不再认识任何底座实现类；`tool/layer_audit.py` 的 `KNOWN` 字典现为空（以脚本内登记为准，新增待收敛项须先登记于此）。D1–D9 一致性语义不变，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)。
 
-平台判定现状：`defaultTargetPlatform` 的**约定出处**为 `lib/platform/platform.dart`。历史残留的散落调用已收敛：`tool/contract_audit.py` 的 `PLATFORM_ALLOW` 现仅登记 5 个文件 —— platform 门面（`platform.dart`、`window_capability.dart`）、两个历史适配分派（`surface/app/permissions.dart`、`surface/app/system_notifier.dart`）与组合根 `main.dart`（诊断展示平台名）；白名单外使用 `defaultTargetPlatform` 即违规。**新增代码不得直接进行平台判定**，应经 platform 层门面。
+平台判定现状：`defaultTargetPlatform` 的**约定出处**为 `lib/platform/platform.dart`。历史残留的散落调用已收敛：`tool/contract_audit.py` 的 `PLATFORM_ALLOW` 现仅登记 5 个文件 —— platform 门面（`platform.dart`、`window_capability.dart`）、两个历史适配分派（`surface/controller/permissions.dart`、`surface/controller/system_notifier.dart`）与组合根 `main.dart`（诊断展示平台名）；白名单外使用 `defaultTargetPlatform` 即违规。**新增代码不得直接进行平台判定**，应经 platform 层门面。
 
 ## 5. 命名约定
 
@@ -118,7 +118,7 @@ graph TD
 | 桥（本层装配入口） | `*bridge.dart` | `base/base_bridge.dart` · `domain/domain_bridge.dart` · `surface/surface_bridge.dart`（base 层内还有 `disk/disk_bridge.dart` · `net/net_bridge.dart`） |
 | 平台实现 | `*_io.dart`（原生）· `*_web.dart`（浏览器） | `base/disk/app_dirs_fs_io.dart` · `base/net/net_dns_platform_io.dart`（web 分支已随 Web 支持一并移除，现无 `*_web.dart`；重新引入时按此命名） |
 | 服务 / 门面 | `*service.dart` · `*manager.dart` · `*api.dart` | `domain/gh/repo_file_service.dart` · `domain/gh/gh_api.dart`（`DownloadManagerPage` 是**页面**，不属此类）。**这是新增文件时的建议后缀**，供人阅读，不被脚本识别与强制 —— 存量文件（`gh_client.dart`、`ix_session.dart` 等）未按此命名，属合法现状 |
-| 共用构件（展示层） | 按"一件事一个文件"放在 `surface/app/` | `async.dart`（载 / 空 / 错 / 软错）· `notifier.dart`（提示语气）· `paged_controller.dart`（分页 + 快照） |
+| 共用构件（展示层） | 按"一件事一个文件"放在 `surface/controller/` 与 `surface/view/` | `async_controller.dart`（状态机）· `async/async_view.dart`（四态渲染）· `notifier.dart`（提示语气）· `paged_controller.dart`（分页 + 快照） |
 
 ## 6. 决策记录
 

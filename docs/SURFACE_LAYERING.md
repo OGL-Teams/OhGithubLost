@@ -111,8 +111,8 @@ view → core, controller → core, pages → core
 | 1 | 建目录 + `core/`（i18n 移入）+ `view/tokens/`（七个令牌文件）+ 门禁路径同步 | ✅ 已落地 |
 | 2 | `view/` 视觉件迁移（motion / app_bar / refresh / splash / glass / widgets / theme）+ 逻辑件入 `controller/`（file_preview / gh_format / path_rules / accel / download_proxy / clipboard_x / link_opener）+ 两处**依赖倒置**（readme_view 的提示回调、settings 选择弹窗拆出） | ✅ 已落地 |
 | 3 | `app/` 内状态件迁入 `controller/`（async / notice / paged / guards / overlays / notifier…），`app/` 目录清空；`async.dart` 拆为 `controller/async_controller.dart` + `view/async/async_view.dart`；`client_shell.dart` 与 `og_l_app.dart` 归 `pages/`（装配），滑入动画入 `view/shell/` | ✅ 已落地 |
-| 4 | `pages/` 全量改 import + 页面内 ≥3 步流程下沉 controller | ⏳ 待办 |
-| 5 | 豁免表清零 + `ARCHITECTURE.md` §4.4 引用本文件 + 门禁纳入 `gate_of_gates` 元验证 | ✅ 门禁已上线（豁免表当前为空） |
+| 4 | `pages/` 全量改 import + 页面内 ≥3 步流程下沉 controller | ⏳ 待办（页面 import 已随迁移全部同步；仅剩余流程下沉） |
+| 5 | 豁免表清零 + `ARCHITECTURE.md` §4.4 引用本文件 + 门禁纳入 `gate_of_gates` 元验证 | ✅ 门禁已上线（豁免表为空，13 支门禁全部元验证通过） |
 
 每批独立提交、独立过 CI；回滚单位 = 批。
 
