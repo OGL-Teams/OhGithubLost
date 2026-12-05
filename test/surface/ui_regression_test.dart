@@ -214,14 +214,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('未读行用 leading 徽标、已读行无徽标（行高恒定不跳动）',
-        (WidgetTester tester) async {
+    testWidgets('未读行用 leading 徽标、已读行无徽标（行高恒定不跳动）', (WidgetTester tester) async {
       Widget build(bool unread) => MaterialApp(
             home: Scaffold(
               body: ListTile(
-                leading: unread
-                    ? const Icon(Icons.circle, size: 8)
-                    : null,
+                leading: unread ? const Icon(Icons.circle, size: 8) : null,
                 title: const Text('T'),
                 subtitle: const Text('M'),
                 onTap: () {},
@@ -230,13 +227,11 @@ void main() {
           );
 
       await tester.pumpWidget(build(true));
-      expect(find.byIcon(Icons.circle), findsOneWidget,
-          reason: '未读行必须有状态徽标');
+      expect(find.byIcon(Icons.circle), findsOneWidget, reason: '未读行必须有状态徽标');
       final double heightUnread = tester.getSize(find.byType(ListTile)).height;
 
       await tester.pumpWidget(build(false));
-      expect(find.byIcon(Icons.circle), findsNothing,
-          reason: '已读行不应有状态徽标');
+      expect(find.byIcon(Icons.circle), findsNothing, reason: '已读行不应有状态徽标');
       final double heightRead = tester.getSize(find.byType(ListTile)).height;
       expect(heightRead, equals(heightUnread), reason: '行高恒定，行不跳动');
     });
