@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
-import 'package:ohgithublost/surface/view/tokens/gh_format.dart';
+import 'package:ohgithublost/surface/controller/gh_format.dart';
 import 'package:ohgithublost/surface/view/widgets/readme_view.dart';
 
 void main() {

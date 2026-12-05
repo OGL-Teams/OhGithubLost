@@ -20,7 +20,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/theme.dart';
 import '../types.dart';
-import '../util/clipboard_x.dart';
+import '../controller/clipboard_x.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import './code_editor_page.dart';

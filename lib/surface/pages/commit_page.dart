@@ -14,7 +14,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/theme.dart';
 import '../types.dart';
-import '../util/gh_format.dart';
+import '../controller/gh_format.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';

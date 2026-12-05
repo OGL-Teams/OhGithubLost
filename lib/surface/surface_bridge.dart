@@ -37,8 +37,8 @@ import './core/i18n/og_l_i18n.dart';
 import 'settings.dart';
 import 'view/theme.dart';
 import 'types.dart';
-import 'util/accel.dart';
-import 'util/download_proxy.dart';
+import './controller/accel.dart';
+import './controller/download_proxy.dart';
 
 /// 表面桥：展示层对外的唯一入口。
 class SurfaceBridge {

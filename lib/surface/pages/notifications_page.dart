@@ -22,7 +22,7 @@ import '../view/og_l_app_bar.dart';
 import '../app/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/theme.dart';
-import '../util/clipboard_x.dart';
+import '../controller/clipboard_x.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';

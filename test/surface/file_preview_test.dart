@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/view/tokens/file_preview.dart';
+import 'package:ohgithublost/surface/controller/file_preview.dart';
 
 void main() {
   group('扩展名提取', () {

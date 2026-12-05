@@ -18,7 +18,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/theme.dart';
 import '../types.dart';
-import '../util/link_opener.dart';
+import '../controller/link_opener.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import './onboarding_page.dart';

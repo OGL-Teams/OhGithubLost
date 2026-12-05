@@ -87,7 +87,7 @@ import 'package:ohgithublost/surface/pages/workflow_dispatch_page.dart';
 import 'package:ohgithublost/surface/settings.dart';
 import 'package:ohgithublost/surface/surface_bridge.dart';
 import 'package:ohgithublost/surface/view/theme.dart';
-import 'package:ohgithublost/surface/view/tokens/file_preview.dart';
+import 'package:ohgithublost/surface/controller/file_preview.dart';
 import 'package:ohgithublost/surface/view/widgets/settings/settings_group.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────

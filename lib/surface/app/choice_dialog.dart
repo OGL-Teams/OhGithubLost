@@ -6,7 +6,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../core/i18n/og_l_i18n.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 
