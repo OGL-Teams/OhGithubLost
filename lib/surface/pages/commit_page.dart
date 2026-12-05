@@ -195,7 +195,7 @@ class _CommitPageState extends State<CommitPage> {
           padding: const EdgeInsets.all(OgLSpace.md),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(OgLRadius.sm),
+            borderRadius: OgLRadius.cSm,
           ),
           child: _PatchView(patch: patch),
         ),

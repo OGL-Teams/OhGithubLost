@@ -213,7 +213,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
                       }),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(OgLRadius.xl),
+                        borderRadius: OgLRadius.cXl,
                         onTap: () => Navigator.of(dialogContext).pop(argb),
                         // 触控命中区 48dp（视觉圆仍 34dp）：34dp 低于 Material
                         // 的最小触控目标，密集点按容易点错。
@@ -2330,7 +2330,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 height: OgLSpace.lg,
                 decoration: BoxDecoration(
                   color: Color(argb),
-                  borderRadius: BorderRadius.circular(OgLRadius.sm),
+                  borderRadius: OgLRadius.cSm,
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                 ),
               ),

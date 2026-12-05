@@ -543,7 +543,7 @@ class _JobCard extends StatelessWidget {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(OgLRadius.sm),
+              borderRadius: OgLRadius.cSm,
             ),
             // 长日志分块虚拟化（几万行 Actions 日志按需排版，展开不卡顿）。
             // 查找激活：本组有命中才传关键词（高亮 + 跳转定位都在组内生效）。

@@ -208,7 +208,7 @@ class _PullPageState extends State<PullPage> {
           padding: const EdgeInsets.all(OgLSpace.md),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(OgLRadius.sm),
+            borderRadius: OgLRadius.cSm,
           ),
           child: SelectableText(
             patch,

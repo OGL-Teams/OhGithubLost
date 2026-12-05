@@ -271,7 +271,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: i <= _step
                         ? theme.colorScheme.primary
                         : theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(OgLRadius.xs),
+                    borderRadius: OgLRadius.cXs,
                   ),
                 ),
               ),
@@ -437,7 +437,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(OgLRadius.sm),
+              borderRadius: OgLRadius.cSm,
             ),
             child: Text(
               _t('licenseSimple'),
@@ -452,7 +452,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.errorContainer,
-              borderRadius: BorderRadius.circular(OgLRadius.sm),
+              borderRadius: OgLRadius.cSm,
             ),
             child: Text(
               _t('licenseAuthoritativeLine'),

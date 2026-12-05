@@ -110,6 +110,30 @@ def negative_tests() -> list[str]:
         )
         if proc.returncode == 0:
             problems.append('i18n_scan 对 dict 值仍返回 0（值类型校验失效）')
+
+        # 3) ui_audit：注入自绘（CustomPainter）与禁组件名，必须失败
+        #   （★ v17.2 纯 MD3 化的两条新规则必须被元验证覆盖，
+        #    否则「规则写了但没人验证它真能拦」＝假绿）。
+        probe = ROOT / 'lib' / 'surface' / 'view' / '__gate_probe__.dart'
+        probe.write_text(
+            "import 'package:flutter/material.dart';\n"
+            "class _Probe extends CustomPainter {\n"
+            "  @override\n"
+            "  void paint(Canvas canvas, Size size) {}\n"
+            "}\n"
+            "Widget probe() => const OgLGlassContainer(child: SizedBox());\n",
+            encoding='utf-8',
+        )
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(TOOLS / 'ui_audit.py'), '--fatal'],
+                cwd=tmp, capture_output=True, text=True, timeout=120,
+            )
+            if proc.returncode == 0:
+                problems.append(
+                    'ui_audit 对注入的自绘/禁组件仍返回 0（R-MD3 规则失效）')
+        finally:
+            probe.unlink(missing_ok=True)
     return problems
 
 
@@ -139,7 +163,8 @@ def main() -> int:
         for problem in negative_tests():
             issues.append(problem)
         if not issues:
-            print(' ✅ 空扫即失败 / dict 值即失败 两条反向验证通过')
+            print(' ✅ 空扫即失败 / dict 值即失败 / 自绘注入即失败 '
+                  '三条反向验证通过')
 
     if issues:
         print('\ngate-of-gates：发现 %d 处问题' % len(issues))

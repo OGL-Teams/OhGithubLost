@@ -394,7 +394,7 @@ class ReadmeView extends StatelessWidget {
         ),
         codeblockDecoration: BoxDecoration(
           color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(OgLRadius.sm),
+          borderRadius: OgLRadius.cSm,
         ),
         blockquoteDecoration: BoxDecoration(
           border: Border(
