@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## 17.0.0（2026-12-03）
+
+### 方向调整 / Direction change
+
+- UI 设计体系从 MD1 自绘（v16）回归 **MD3 + Apple HIG 融合**：41 个 CustomPainter 自绘控件退役，`lib/surface/md1/` 删除；页面回到 MD3 组件基座。
+  UI direction reverts from MD1 self-drawing to MD3 + Apple HIG fusion; the 41 CustomPainter controls and `lib/surface/md1/` are retired.
+- 新增设计宪法（`docs/DESIGN_CONSTITUTION.md` + `OgLConstitution` 条款类）：令牌唯一来源、复合视觉唯一实现、玻璃大标题（色调分层法，零 BackdropFilter）、禁止清单，门禁落地。
+  Design constitution added with executable articles, enforced by gates.
+
+### 修复 / Fixed
+
+- CI 63 项编译错清零；动效档位表升级 MD3+iOS（受控回弹/拉满档 blur）；分析器、格式门禁零告警，586+ 测试全绿。
+  63 CI compile errors resolved; motion table upgraded; analyzer/format/tests all green.
+
 ## 16.0.0（2026-11-29）
 
 ### 重写 / Rewrite

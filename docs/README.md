@@ -5,7 +5,7 @@
 > 历史审计报告不属四型，按目录职责归档；全部审计记录的索引见 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)。
 > 状态标注 / Status marks：✅ 现行有效 · 🕒 状态快照（结论有日期，引用前先核对现状）。
 
-> **更新时间 / Last Updated**：2026-11-29 17:39:34　**对应版本 / Version**：v16.0.0
+> **更新时间 / Last Updated**：2026-12-03 09:30:00　**对应版本 / Version**：v17.0.0
 
 ## 目录职责 / Directory responsibilities
 
@@ -22,6 +22,7 @@
 | 文件 / File | 类型 / Type | 状态 / Status |
 | --- | --- | --- |
 | [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md) | 文档体例契约 / Style contract | ✅ 自 v12.6.10 生效 |
+| [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) | 设计宪法（MD3+HIG 方向裁决，玻璃大标题规格） / Design constitution | ✅ 自 v17.0.0 生效 |
 | [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 质量原则（参考） / Reference | ✅ |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 架构说明（阐释+参考） / Explanation+Reference | ✅ 2026-11-19 修订（KNOWN 归零） |
 | [`CONSISTENCY.md`](CONSISTENCY.md) | 缓存一致性 D1–D9（参考） / Reference | ✅ |
@@ -55,8 +56,9 @@
 | [`WEB_LITE_PLAN.md`](plans/WEB_LITE_PLAN.md) | Web 版裁剪方案 / Plan | ✅ |
 | [`LTS_1260_CHECKLIST.md`](plans/LTS_1260_CHECKLIST.md) | LTS 12.6.0 验收清单 / Checklist | 🕒 发布前快照 |
 | [`CONVERGENCE_STATUS.md`](plans/CONVERGENCE_STATUS.md) | 待收敛条现状总表 / Status snapshot | 🕒 实测快照 |
-| [`MD1_REWRITE_SPEC.md`](plans/MD1_REWRITE_SPEC.md) · [`MD1_REWRITE_PROGRESS.md`](plans/MD1_REWRITE_PROGRESS.md) | MD1 重写规范与进度 / Spec and progress | 🕒 |
-| [`MD2_MIGRATION_BRIEF.md`](plans/MD2_MIGRATION_BRIEF.md) · [`MD2_MIGRATION_REPORT.md`](plans/MD2_MIGRATION_REPORT.md) | MD2 迁移任务书与报告 / Brief and report | 🕒 |
+| [`MD1_REWRITE_SPEC.md`](plans/MD1_REWRITE_SPEC.md) · [`MD1_REWRITE_PROGRESS.md`](plans/MD1_REWRITE_PROGRESS.md) | MD1 重写规范与进度（**v17 已退役**：MD1→MD3+HIG，见设计宪法） / Spec and progress (**retired in v17**) | 🕒 |
+| [`MD3_SEAT_A_PROGRESS.md`](plans/MD3_SEAT_A_PROGRESS.md) · [`MD3_SEAT_B_TASK.md`](plans/MD3_SEAT_B_TASK.md) · [`MD3_SEAT_B_PROGRESS.md`](plans/MD3_SEAT_B_PROGRESS.md) · [`MD3_SEAT_C_TASK.md`](plans/MD3_SEAT_C_TASK.md) | MD3 迁移席位任务书与进度（v17 执行记录） / MD3 migration seat briefs and progress | 🕒 |
+| [`MD2_MIGRATION_BRIEF.md`](plans/MD2_MIGRATION_BRIEF.md) · [`MD2_MIGRATION_REPORT.md`](plans/MD2_MIGRATION_REPORT.md) | MD2 迁移任务书与报告（**v17 已超越**：MD2→MD3+HIG） / Brief and report (**superseded in v17**) | 🕒 |
 | [`I18N_AUTONOMOUS_STATE.md`](plans/I18N_AUTONOMOUS_STATE.md) · [`I18N_DELTA_BRIEF.md`](plans/I18N_DELTA_BRIEF.md) · [`I18N_SHARD_TRANSLATION_BRIEF.md`](plans/I18N_SHARD_TRANSLATION_BRIEF.md) | i18n 迭代状态与子代理任务书 / State and briefs | 🕒 |
 | [`UX_STABILITY_PLAN.md`](plans/UX_STABILITY_PLAN.md) · [`UX_CROSS_AUDIT_BRIEF.md`](plans/UX_CROSS_AUDIT_BRIEF.md) · [`UI_POLISH_EXEC_BRIEF.md`](plans/UI_POLISH_EXEC_BRIEF.md) | UX 稳定性与打磨任务书 / Plans and briefs | 🕒 |
 | [`FIX_ROUND_3_BRIEF.md`](plans/FIX_ROUND_3_BRIEF.md) · [`FIX_ROUND_3_REPORT.md`](plans/FIX_ROUND_3_REPORT.md) · [`UX_FIX_AGENT_RULES.md`](plans/UX_FIX_AGENT_RULES.md) | 修复任务书与纪律 / Fix briefs and rules | 🕒 |
