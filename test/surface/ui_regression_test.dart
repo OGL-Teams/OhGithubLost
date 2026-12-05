@@ -172,7 +172,7 @@ void main() {
   group('异步 Sliver 四态（批 9 · B1）', () {
     test('空/错误/加载三态统一走 OgLSurfaceSwitch，data 态保持懒加载', () {
       final String source =
-          File('lib/surface/controller/async_controller.dart').readAsStringSync();
+          File('lib/surface/view/async/async_view.dart').readAsStringSync();
       final String sliver = source.substring(
         source.indexOf('class OgLAsyncSliver'),
       );
