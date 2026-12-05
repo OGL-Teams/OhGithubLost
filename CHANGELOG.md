@@ -10,6 +10,22 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 17.2.0（2026-12-05 · 正式版）
+
+### 变更 / Changed
+
+- UI 完成**纯 Material 3 重写**：删除磨砂玻璃容器（唯一 `BackdropFilter` 实现）与 iOS 连续圆角令牌，形状统一回 MD3 档位；扁平行/动态行改用 `ListTile`，应用栏与查找条改用 MD3 原生组件。
+  A pure-Material-3 UI rewrite: the single frosted-glass implementation and the iOS continuous-corner tokens are gone, shapes follow the MD3 scale, and flat/feed rows, the app bar and the search bar all use native MD3 components.
+- L3 展示层内部重组为 `view/`（视觉）/ `controller/`（交互）/ `core/`（共享）/ `pages/`（装配）四子层，`app/` 与 `util/` 目录清空；视图不再引用控制器（提示与弹窗改为回调注入）。
+  The L3 layer is reorganised into view / controller / core / pages, retiring the `app/` and `util/` directories; views no longer reference controllers.
+- 新增 `tool/surface_audit.py` 与两条纯 MD3 规则（自绘禁令、禁组件名单），纳入门禁元验证（13 支 / 3 条反向验证）。
+  Added the L3 sub-layer gate plus two pure-MD3 rules (no hand-drawn widgets, no superseded components), all covered by the gate meta-verification.
+
+### 修复 / Fixed
+
+- CI 编译与分析错误清零；格式、分析、测试与全部门禁在 CI 通过。
+  All CI compile and analysis errors resolved; format, analysis, tests and every gate pass.
+
 ## 17.0.0（2026-12-03 · 正式版）
 
 > **主题**：设计体系第三次裁决——MD1 自绘退役，回归 MD3 + Apple HIG 融合，设计宪法生效。
