@@ -499,7 +499,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
       case 'timed_out':
         return theme.colorScheme.error;
       default:
-        return theme.colorScheme.outline;
+        return theme.colorScheme.onSurfaceVariant;
     }
   }
 

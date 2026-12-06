@@ -31,6 +31,35 @@
 | 裸 `Animated*` 隐式动效 | 隐式动效不可降档，动效分档制度失效 | `motion_audit` |
 | 裸 `BorderRadius.circular(N)` / 裸 `EdgeInsets` | 脱离 MD3 形状与间距档位 | `ui_audit` |
 
+## 三之二、MD3 形状刻度映射（强制对齐 m3 规范）
+
+| 组件 | MD3 形状档 | 本项目令牌 |
+| --- | --- | --- |
+| 按钮（全部类型）/ Icon button / Search bar / Badge / Slider / Switch | `full`（全圆） | `OgLRadius.cPill` |
+| FAB / Extended FAB / 导航抽屉 | `large`（16） | `OgLRadius.cLg` |
+| Chip / 文本框 / 菜单 | `small`（8） | `OgLRadius.cSm` |
+| Card | `medium`（12） | `OgLRadius.cMd` |
+| Dialog / Bottom sheet / Side sheet | `extra-large`（28） | `OgLRadius.cXl` |
+| Snackbar | `extra-small`（4） | `OgLRadius.cXs` |
+| 列表项 | **无圆角**（形状归容器） | 不设 |
+
+## 三之三、色板角色边界（强制）
+
+- `outline`（3:1 对比）**只**用于交互边界：文本框边框、导航轨分隔、菜单分隔。
+- `outline-variant` 用于**装饰性**元素：分割线、卡片描边、次要图标着色。
+- `on-surface-variant` 用于次要文字与状态图标（**不得**用 `outline` 当文字色）。
+- 容器层级：`surface`（页面底）< `surface-container-low` < `surface-container` < `surface-container-high` < `surface-container-highest`（最高强调容器，如 Card）。
+
+## 三之四、窗口尺寸类（MD3 Window Size Class）
+
+| 档 | 宽度 (dp) | 本项目 | 导航形态 |
+| --- | --- | --- | --- |
+| Compact | < 600 | `OgLWindowWidths.compact` | 底部 `NavigationBar` |
+| Medium | 600–839 | `OgLWindowWidths.medium` | 侧边 `NavigationRail` |
+| Expanded | 840–1199 | `OgLWindowWidths.expanded` | 侧边 `NavigationRail`（多窗格布局） |
+| Large | 1200–1599 | `OgLWindowWidths.large` | `NavigationRail` 展开标签 |
+| Extra-large | ≥ 1600 | `OgLWindowWidths.extraLarge` | 多栏布局 |
+
 ## 四、验收权威
 
 - UI 批次验收 = **MD3 合规**（组件、令牌、形状、字号、动效容器全部 MD3）+ 特色至少体现一件 + 「毛坯三问」（有锚点吗 / 有呼吸吗 / 有身份吗）。

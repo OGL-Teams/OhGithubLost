@@ -374,7 +374,7 @@ class _OgLClientShellState extends State<OgLClientShell> {
     }
 
     // ── 平板 / 桌面：导航轨 ──
-    final bool extended = width >= OgLWindowWidths.expanded;
+    final bool extended = width >= OgLWindowWidths.large;
     return Scaffold(
       key: _scaffoldKey,
       body: Row(

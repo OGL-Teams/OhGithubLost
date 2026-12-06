@@ -246,7 +246,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                         Icon(
                           Icons.download_outlined,
                           size: OgLIconSize.empty,
-                          color: theme.colorScheme.outline,
+                          color: theme.colorScheme.outlineVariant,
                         ),
                         const SizedBox(height: OgLSpace.md),
                         Text(_t('empty')),

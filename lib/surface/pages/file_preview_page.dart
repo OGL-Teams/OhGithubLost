@@ -386,7 +386,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             Icon(
               Icons.data_usage,
               size: OgLIconSize.avatar,
-              color: theme.colorScheme.outline,
+              color: theme.colorScheme.outlineVariant,
             ),
             const SizedBox(height: OgLSpace.md),
             Text(
@@ -549,7 +549,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               Icon(
                 Icons.music_note_outlined,
                 size: OgLIconSize.avatar,
-                color: theme.colorScheme.outline,
+                color: theme.colorScheme.outlineVariant,
               ),
               const SizedBox(height: OgLSpace.md),
               Text(
@@ -654,7 +654,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               Icon(
                 icon,
                 size: OgLIconSize.avatar,
-                color: theme.colorScheme.outline,
+                color: theme.colorScheme.outlineVariant,
               ),
               const SizedBox(height: OgLSpace.md),
               Text(

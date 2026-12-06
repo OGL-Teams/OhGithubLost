@@ -90,6 +90,10 @@ RULES = [
     ('自绘控件', re.compile(
         r'\bCustomPainter\b|\bCustomPaint\b|\bCanvas\b|'
         r'\bdrawRect\b|\bdrawPath\b|\bdrawCircle\b|\bPaint\(')),
+    # ★ v17.2 MD3 规范对齐（R-MD3-3）：形状档必须走 MD3 刻度，
+    #   禁止在主题层用非 MD3 数值（形状归 MD3 档位，见 m3 规范形状表）。
+    ('非 MD3 形状档', re.compile(
+        r'BorderRadius\.circular\(\s*(?:5|6|7|9|1[0-5]|1[7-9]|2[0-7]|29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9])\s*\)')),
     # ★ v17.2 纯 MD3 化（R-MD3-2）：**已被 MD3 原生组件取代**的旧件不得再现。
     #   这些件有 MD3 一一对应的原生组件，且项目内已无调用点 —— 保留它们
     #   只会形成"第二套组件库"，日后改版必漏。

@@ -206,12 +206,24 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
     borderRadius: OgLRadius.cMd,
   );
+  // ★ MD3 形状档映射（严格对齐 m3 规范 · Component Shape Mapping）：
+  //   Cards → medium(12) · Dialogs → extra-large(28) · Snackbar → extra-small(4)
+  //   Chips → small(8) · Text fields → small(8) · Menus → small(8)
+  //   FAB / Extended FAB → large(16) · Buttons / Icon button / Search bar → full
+  final RoundedRectangleBorder shapeXs = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cXs,
+  );
+  final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cMd,
+  );
   final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
     borderRadius: OgLRadius.cLg,
   );
-  // ★ MD3 形状档：对话框 / 底部弹层用 large 档（16），大圆角面板用 extra-large（28）。
+  final RoundedRectangleBorder shapeXl = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cXl,
+  );
   final RoundedRectangleBorder shapeDialog = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cLg,
+    borderRadius: OgLRadius.cXl,
   );
   final RoundedRectangleBorder shapePill = RoundedRectangleBorder(
     borderRadius: OgLRadius.cPill,
@@ -257,12 +269,12 @@ ThemeData buildOgLTheme(
     // Material 3 靠 tonal elevation 而非投影：色阶 + 描边 + 轻投影。
     // 卡片底色 surfaceContainer（对 scaffold surface 明确深一档）+ 强描边
     // + elevation 1，使卡片真正"接地"而非与页面同色漂浮。
+    // ★ MD3 Card 变体：采用 **filled**（surface-container-highest 底色、
+    //   无边框、elevation 0）。层级由色调表达而非阴影——这是 MD3 的核心。
     cardTheme: CardThemeData(
-      color: scheme.surfaceContainer,
-      shape: shapeLg.copyWith(
-        side: BorderSide(color: outlineStrong),
-      ),
-      elevation: 1,
+      color: scheme.surfaceContainerHighest,
+      shape: shapeMd,
+      elevation: 0,
       margin: const EdgeInsets.symmetric(
         horizontal: OgLSpace.lg,
         vertical: OgLSpace.sm,
@@ -307,7 +319,7 @@ ThemeData buildOgLTheme(
     // ── SnackBar ────────────────────────────────────────────────────────
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: shapeMd,
+      shape: shapeXs,
       elevation: 3,
       backgroundColor: brightness == Brightness.dark
           ? scheme.surfaceContainerHighest
@@ -391,8 +403,9 @@ ThemeData buildOgLTheme(
     ),
 
     // ── 列表项 ──────────────────────────────────────────────────────────
+    // ★ MD3：列表项**不设圆角**（level 0 elevation，形状归容器）——
+    //   行是连续的，容器才分节。
     listTileTheme: ListTileThemeData(
-      shape: shapeMd,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.lg,
         vertical: OgLSpace.xxs,
@@ -430,7 +443,44 @@ ThemeData buildOgLTheme(
       ),
     ),
 
-    // ── 分段控件（M3 收敛：默认胶囊过高过圆，截图实证错位感）──────
+    // ── 浮动操作按钮（MD3：FAB / Extended FAB 形状为 large 16）──────
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: scheme.onPrimaryContainer,
+      elevation: 3,
+      focusElevation: 3,
+      hoverElevation: 4,
+      highlightElevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+    ),
+
+    // ── 菜单（MD3：Menus 形状为 small 8）────────────────────────────
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll<OutlinedBorder>(
+          RoundedRectangleBorder(borderRadius: OgLRadius.cSm),
+        ),
+      ),
+    ),
+
+    // ── 搜索栏（MD3：Search bar 形状为 full）────────────────────────
+    searchBarTheme: SearchBarThemeData(
+      backgroundColor: WidgetStatePropertyAll<Color>(
+        scheme.surfaceContainerHigh,
+      ),
+      elevation: const WidgetStatePropertyAll<double>(0),
+      side: WidgetStatePropertyAll<BorderSide>(
+        BorderSide(color: scheme.outlineVariant),
+      ),
+      shape: WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(borderRadius: OgLRadius.cPill),
+      ),
+      padding: const WidgetStatePropertyAll<EdgeInsets>(
+        EdgeInsets.symmetric(horizontal: OgLSpace.md),
+      ),
+    ),
+
+    // ── 分段控件（MD3：按钮类一律 full 形状）──────────────────────
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         textStyle: const WidgetStatePropertyAll<TextStyle>(
@@ -438,7 +488,7 @@ ThemeData buildOgLTheme(
         ),
         visualDensity: VisualDensity.compact,
         shape: WidgetStatePropertyAll<OutlinedBorder>(
-          RoundedRectangleBorder(borderRadius: OgLRadius.cSm),
+          RoundedRectangleBorder(borderRadius: OgLRadius.cPill),
         ),
         side: WidgetStatePropertyAll<BorderSide>(
           BorderSide(color: outlineStrong),
@@ -522,7 +572,8 @@ ThemeData buildOgLTheme(
         minimumSize: minTouch,
         iconSize: OgLIconSize.xl,
         disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.60),
-        shape: shapeSm,
+        // MD3：Icon button 形状为 full（圆形）。
+        shape: shapePill,
       ),
     ),
   );

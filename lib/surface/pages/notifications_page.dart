@@ -348,7 +348,7 @@ class _NotificationTile extends StatelessWidget {
                       '${read ? '' : ' · ${_t('unread')}'}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: read
-                            ? theme.colorScheme.outline
+                            ? theme.colorScheme.onSurfaceVariant
                             : theme.colorScheme.primary,
                       ),
                     ),
@@ -427,7 +427,7 @@ class _NotificationTile extends StatelessWidget {
                   child: Icon(
                     Icons.expand_more,
                     size: OgLIconSize.md,
-                    color: theme.colorScheme.outline,
+                    color: theme.colorScheme.outlineVariant,
                   ),
                 ),
               ),
