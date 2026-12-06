@@ -199,19 +199,16 @@ ThemeData buildOgLTheme(
         brightness: brightness,
       );
 
-  // 统一的边框形状（按组件体量分三档，与 OgLRadius 对齐）。
-  final RoundedRectangleBorder shapeSm = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cSm,
-  );
-  final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cMd,
-  );
   // ★ MD3 形状档映射（严格对齐 m3 规范 · Component Shape Mapping）：
-  //   Cards → medium(12) · Dialogs → extra-large(28) · Snackbar → extra-small(4)
-  //   Chips → small(8) · Text fields → small(8) · Menus → small(8)
-  //   FAB / Extended FAB → large(16) · Buttons / Icon button / Search bar → full
+  //   Snackbar → extra-small(4) · Chips / Text fields / Menus → small(8)
+  //   Cards → medium(12) · FAB / Extended FAB / Nav drawer → large(16)
+  //   Dialogs / Bottom sheets / Side sheets → extra-large(28)
+  //   Buttons / Icon button / Search bar / Badge → full（pill）
   final RoundedRectangleBorder shapeXs = RoundedRectangleBorder(
     borderRadius: OgLRadius.cXs,
+  );
+  final RoundedRectangleBorder shapeSm = RoundedRectangleBorder(
+    borderRadius: OgLRadius.cSm,
   );
   final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
     borderRadius: OgLRadius.cMd,

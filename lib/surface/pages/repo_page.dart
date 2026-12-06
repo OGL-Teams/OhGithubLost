@@ -3659,7 +3659,9 @@ class _ActionsTabState extends State<_ActionsTab> {
                                 : conclusion == 'failure' ||
                                         conclusion == 'timed_out'
                                     ? Theme.of(context).colorScheme.error
-                                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                           ),
                           title: ghStr(run, 'display_title').isEmpty
                               ? ghStr(run, 'name')
