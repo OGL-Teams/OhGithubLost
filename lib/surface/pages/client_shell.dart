@@ -335,37 +335,33 @@ class _OgLClientShellState extends State<OgLClientShell> {
         body: body,
         // 内容延伸到导航栏下方（内容在栏下滚过时仍可见）。
         extendBody: true,
-        // MD3 导航栏（Material 3 `NavigationBar` 形态）：底色走
-        // `surfaceContainer` 色阶，图标与标签取 `primary` / `onSurfaceVariant`。
-        bottomNavigationBar: BottomNavigationBar(
+        // MD3 导航栏（Material 3 `NavigationBar`）：选中态走 indicator pill，
+        // 颜色与字号由 `NavigationBarThemeData` 统一给出（不在这里裸写）。
+        bottomNavigationBar: NavigationBar(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
           elevation: 0,
-          currentIndex: index,
-          onTap: (int value) => _select(OgLShellTab.values[value]),
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: Theme.of(context).colorScheme.primary,
-          unselectedItemColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          selectedFontSize: 14,
-          unselectedFontSize: 12,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
+          selectedIndex: index,
+          onDestinationSelected: (int value) =>
+              _select(OgLShellTab.values[value]),
+          destinations: <NavigationDestination>[
+            NavigationDestination(
               icon: const Icon(Icons.folder_outlined),
-              activeIcon: const Icon(Icons.folder),
+              selectedIcon: const Icon(Icons.folder),
               label: OgLI18n.instance.t('shell', 'home'),
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: const Icon(Icons.search),
               label: OgLI18n.instance.t('shell', 'discover'),
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: const Icon(Icons.person_outline),
-              activeIcon: const Icon(Icons.person),
+              selectedIcon: const Icon(Icons.person),
               label: OgLI18n.instance.t('shell', 'profile'),
             ),
             // U1：设置升为一级入口（最不抢眼，符合"功能而非主操作"）。
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: const Icon(Icons.settings_outlined),
-              activeIcon: const Icon(Icons.settings),
+              selectedIcon: const Icon(Icons.settings),
               label: OgLI18n.instance.t('shell', 'settings'),
             ),
           ],

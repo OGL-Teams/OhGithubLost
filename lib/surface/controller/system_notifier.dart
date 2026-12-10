@@ -111,7 +111,7 @@ class OgLSystemNotifier {
       _unavailableReason = ogLUserError(error);
       OgLAppLog.instance.add(
         _t('notification'),
-        _t('systemNotifUnavailable', {'error': ogLUserError(error)}),
+        _t('systemNotifUnavailable', {'error': _unavailableReason}),
         severity: OgLNoticeSeverity.warning,
       );
       return false;

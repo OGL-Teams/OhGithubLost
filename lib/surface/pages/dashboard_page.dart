@@ -562,7 +562,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
           ),
         ),
-        // -- 摘要带（Dashboard 阅读序锚点；内容层保持不透明）--
+        // -- 搜索入口（真实可点；此前是"长得像搜索框却不可点"的静态卡片）--
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -571,24 +571,43 @@ class _DashboardPageState extends State<DashboardPage> {
               OgLSpace.lg,
               OgLSpace.lg,
             ),
-            child: Card(
-              color: scheme.surfaceContainerLow,
-              shape: RoundedRectangleBorder(
+            child: Semantics(
+              button: true,
+              label: _t('searchHint'),
+              child: Material(
+                color: scheme.surfaceContainerHigh,
                 borderRadius: OgLRadius.cLg,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(OgLSpace.md),
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.inbox_outlined,
-                        size: OgLIconSize.lg, color: scheme.primary),
-                    const SizedBox(width: OgLSpace.sm),
-                    Expanded(
-                      child: Text(_t('searchHint'),
-                          style: text.bodyMedium
-                              ?.copyWith(color: scheme.onSurface)),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: _openRepoSearch,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: OgLSpace.lg,
+                      vertical: OgLSpace.md,
                     ),
-                  ],
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.search,
+                          size: OgLIconSize.lg,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: OgLSpace.md),
+                        Expanded(
+                          child: Text(
+                            _t('searchHint'),
+                            style: text.bodyMedium
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward,
+                          size: OgLIconSize.sm,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

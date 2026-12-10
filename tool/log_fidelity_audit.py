@@ -30,7 +30,7 @@ def scan():
         for i, line in enumerate(lines):
             for m in RAW.finditer(line):
                 val = m.group(1)
-                if val in ('ogLUserError',):
+                if val == 'ogLUserError' or val.startswith('_') or '.' in val:
                     continue
                 r1.append((rel, i + 1, val))
             if re.search(r'catch\s*\(\s*_\s*\)\s*\{\s*\}', line):

@@ -77,7 +77,7 @@ RULES = [
     ('裸 EdgeInsets', re.compile(r'EdgeInsets\.(?:all|symmetric|only|fromLTRB)\(([^)]*)\)')),
     ('裸 SizedBox', re.compile(r'SizedBox\((?:height|width): ' + NUM + r'\)')),
     ('裸 BorderRadius', re.compile(r'BorderRadius\.circular\(' + NUM + r'\)')),
-    ('裸 fontSize', re.compile(r'fontSize: ' + NUM)),
+    ('裸 fontSize', re.compile(r'(?:fontSize|selectedFontSize|unselectedFontSize): ' + NUM)),
     ('字面色', re.compile(r'(?:Colors\.[a-z]+|Color\(0x[0-9A-Fa-f]{6,8}\))')),
     ('裸动画时长', re.compile(r'Duration\(milliseconds: ' + NUM + r'\)')),
     ('裸曲线', re.compile(r'Curves\.([a-zA-Z]+)')),
@@ -99,7 +99,8 @@ RULES = [
     #   只会形成"第二套组件库"，日后改版必漏。
     ('禁组件（MD3 已替代）', re.compile(
         r'\bOgLGlassContainer\b|\bOgLFlatTile\b|\bOgLFlatSectionLabel\b|'
-        r'\bOgLFeedRow\b')),
+        r'\bOgLFeedRow\b|\bBottomNavigationBar\b|\bElevatedButton\b|'
+        r'\bRaisedButton\b')),
 ]
 
 # 动作图标语义层本身允许用裸 Icons.* 定义常量（唯一事实源）。

@@ -106,7 +106,7 @@ class OgLApp extends StatelessWidget {
                 // 若在外层包 MediaQuery，会被 WidgetsApp 的 MediaQuery 覆盖掉。
                 builder: (BuildContext context, Widget? child) {
                   final MediaQueryData query = MediaQuery.of(context);
-                  // 系统字号 × 用户系数，再夹紧到 [0.85, 2.0]：
+                  // 系统字号 × 用户系数，再夹紧到 [0.85, 3.2]：
                   // 既尊重系统无障碍设置，又允许用户再微调。
                   final double systemScale = query.textScaler.scale(1.0);
                   final double scale = (systemScale * current.fontScale)
