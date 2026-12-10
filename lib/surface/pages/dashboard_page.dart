@@ -9,9 +9,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/paged_controller.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
+import '../controller/paged_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

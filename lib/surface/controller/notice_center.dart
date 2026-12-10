@@ -325,7 +325,8 @@ class OgLAppLog extends ChangeNotifier {
     final String where = _firstFrame(stack ?? StackTrace.current);
     final String ctx =
         (context == null || context.isEmpty) ? '' : ' | $context';
-    final String message = '$action失败（$type）：$detail | at $where$ctx'; // i18n-allow: 日志正文
+    final String message =
+        '$action失败（$type）：$detail | at $where$ctx'; // i18n-allow: 日志正文
     // 同一处 catch 常同时「落日志 + 弹提示」，两次都会经过这里；
     // 连续完全相同的一条不重复写盘（保留首条即可）。
     if (_entries.isNotEmpty && _entries.last.message == message) {
