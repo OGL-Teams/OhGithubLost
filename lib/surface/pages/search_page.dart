@@ -786,9 +786,17 @@ class _DiscoverPageState extends State<DiscoverPage>
               color: Theme.of(context).colorScheme.primary,
             )
           : null,
-      title: Text(title.isEmpty ? _t('feedRelease') : title),
-      subtitle: Text('$repoName · ${_feedTypeOf(item)} · '
-          '${_relativeTime(ghStr(item, 'updated_at'))}'),
+      title: Text(
+        title.isEmpty ? _t('feedRelease') : title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        '$repoName · ${_feedTypeOf(item)} · '
+        '${_relativeTime(ghStr(item, 'updated_at'))}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       onTap: () => unawaited(_openFeedItem(item)),
     );
   }
