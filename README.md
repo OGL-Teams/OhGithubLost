@@ -13,7 +13,7 @@ Android · Windows · Linux · Web
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#贡献)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#平台支持)
-[![i18n](https://img.shields.io/badge/i18n-6%20languages-informational)](docs/guides/I18N.md)
+[![i18n](https://img.shields.io/badge/i18n-30%20languages-informational)](docs/guides/I18N.md)
 
 <br>
 
@@ -25,8 +25,6 @@ Android · Windows · Linux · Web
 </div>
 
 <br>
-
-> 截图待补：主界面（首页 / 仓库页 / 代码编辑器）三联图，置于本文件中部。
 
 ## 贡献
 
@@ -50,7 +48,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 - **多账号与令牌安全**：自由切换账号；令牌只存本机系统密钥库，界面与日志中脱敏，退出登录即删除。
 - **下载与草稿**：内置多连接分片下载，支持断点续传；编辑器自动保存未提交草稿，再次打开同一文件自动恢复。
 - **网络韧性**：内置 DoH、自动重试与限流避让；失败如实报错，不静默降级。Release 附件下载可走**用户自备的加速通道**（默认关闭，应用不预置任何代理）。
-- **国际化与动效**：6 种界面语言（简体中文 / 繁體中文 / English / Deutsch / Français / Русский），文案零硬编码，由 CI 强制校验；动效分四档（静默 / 保守 / 标准 / 拉满），降档降低开销、不删效果。
+- **国际化与动效**：30 种界面语言（含简体中文 / 繁體中文 / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español 等），文案零硬编码，由 CI 强制校验；动效分四档（静默 / 保守 / 标准 / 拉满），降档降低开销、不删效果。
 
 ## 平台支持
 
@@ -127,6 +125,11 @@ lib/
 ## 许可证与致谢
 
 本项目使用 [Apache License 2.0](LICENSE)。第三方运行时依赖共 18 项，按协议分组：BSD-3-Clause 8 项、MIT 9 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
+
+<br>
+
+<sub>星标与提交历史见页首图表，数据源为 `stats` 分支的 `history.json`。</sub>
+(NOTICE) 与应用内「许可」页面。
 
 <br>
 
