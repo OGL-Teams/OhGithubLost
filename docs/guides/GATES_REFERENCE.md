@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`tool/*_audit.py`、`changed/check_content.py`、`tool/gate_of_gates.py` 及配套检查脚本
 
-> **更新时间 / Last Updated**：2026-11-21 16:14:39　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-11-21 16:14:39　**对应版本 / Version**：v17.2.0
 
 本目录逐项给出：名称、扫描对象、判据、退出语义。所有参数取自各脚本 `--help` 与源码；
 未实现 `--help` 的脚本（如 `contrast_audit.py`）按源码记录。
@@ -27,6 +27,16 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | UI 令牌 / ui | `python3 tool/ui_audit.py --fatal` | `lib/**/*.dart` | 裸 `EdgeInsets`/`SizedBox`/`BorderRadius`/`fontSize` 须在 `SPACE_SCALE`/`RADIUS_SCALE`；字面色须 `colorScheme`/`OgLSemanticColors`；曲线仅 `CURVES_ALLOWED`；`ALLOW` 登记例外须写理由 | 命中>0 且 `--fatal`→1；否则 0 |
 | 性能反模式 / perf | `python3 tool/perf_audit.py --fatal` | `lib/surface/**/*.dart` | 报告急加载长列表（含 `for (` 的 `ListView(`）、`shrinkWrap: true`、宽 `MediaQuery.of(context)`、`Opacity(`、四类 saveLayer（`BackdropFilter`/`ImageFilter.blur`/`ColorFiltered`/`ShaderMask`）；**fatal 仅**未登记 `SHADER_ALLOW` 的 saveLayer + 未登记 `ALLOW` 的 shrinkWrap/宽 MediaQuery | 有 fatal 命中且 `--fatal`→1；否则 0 |
 | 语义色对比度 / contrast | `python3 tool/contrast_audit.py` | `lib/surface/theme.dart` 的 `OgLSemanticColors` | WCAG 2.1：on*/Container 底 ≥4.5:1；success/warning/info 对 surface ≥3.0:1；信息色缺省按 `#0969DA` 近似 | 问题>0→1（无参数）；否则 0。输出「语义色对比度审计」 |
+
+## 1b. 用户可见质量门禁（v17.2 新增）
+
+| 名称 / Name | 命令 / Command | 扫描什么 / Scans | 判据 / Criterion |
+| --- | --- | --- | --- |
+| 用户文案 / copy | `python3 tool/ux_copy_audit.py --fatal` | `lib/surface/**/*.dart` | `{'error': X}` / `{'detail': X}` 的 X 必须是 `ogLUserError(...)`；`'$error'` 字符串插值同样违规 |
+| 日志保真 / log fidelity | `python3 tool/log_fidelity_audit.py --fatal` | `lib/**/*.dart` | `catch` 后用户异常必须经 `ogLUserError`；原始异常与堆栈由 `OgLAppLog.failure` 落盘（凭证脱敏） |
+| 体积 / size | `python3 tool/size_audit.py --fatal` | `lib/**/*.dart` | 新文件 >1500 行失败；存量按 `BASELINE`（+5 容差）只许下降；>800 行提醒 |
+| README 事实 / readme | `python3 tool/readme_fact_audit.py --fatal` | `README*.md`、`assets/i18n/`、CI | 语言数一致、无「截图待补」、Flutter 版本与 CI 一致 |
+| 文档规整 / docs | `python3 tool/docs_audit.py --fatal` | `docs/**`、`pubspec.yaml` | 规范文档版本戳一致、本地相对链接无死链；考古层超限仅提醒 |
 
 ## 2. 辅助检查与工具 / Supporting checks
 

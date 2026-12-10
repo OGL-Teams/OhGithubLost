@@ -39,6 +39,11 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 8. **boot_manifest.py**：四层目录逐文件 sha256 聚合 → coreDigest，Ed25519 签名（私钥仅 CI）；canonical JSON 与 `boot_manifest.dart` 的 `canonicalJsonEncode` 逐字节一致，改动须跑 `test/kernel/boot_release_chain_test.dart`。
 9. **inject_platform_spec.py + platform_spec.yaml**：平台私有文件注入（每条必须写 why；**spec 没写的能力必须在 lib/platform/ 用 Dart 实现，注入不是逃生舱**）。
 10. **verify_apk_cert.py**：发布后 APK 证书校验。
+11. **ux_copy_audit.py --fatal**：用户可见文案不得直接插值原始异常（`{'error': error}` / `'$error'` 均违规），必须是 `ogLUserError(...)` 产物——技术黑话只进日志。
+12. **log_fidelity_audit.py --fatal**：用户异常必须经 `ogLUserError`（原始异常 + 堆栈由 `OgLAppLog.failure` 落盘并脱敏）。
+13. **size_audit.py --fatal**：防 God 文件增长——新文件 >1500 行失败，存量按 `BASELINE`（+5 容差）只许下降。
+14. **readme_fact_audit.py --fatal**：README 语言数 = `assets/i18n` 目录数、无「截图待补」占位、Flutter 版本与 CI 一致。
+15. **docs_audit.py --fatal**：规范文档版本戳 = pubspec、本地相对链接无死链；`docs/{archive,audits,plans}` 超限仅提醒（§56 考古层）。
 
 CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：**gate_of_gates.py --fatal**（门禁之门禁：切到临时空 CWD 验证每支门禁确实扫到了对象、并能拦下注入缺陷）、**facade_audit.py --fatal**（门面类型面审计）、**motion_coverage_audit.py --fatal**（动效档位覆盖守卫）、**action_pin_audit.py --fatal**（GitHub Actions 版本钉死）、**ci_config_audit.py --fatal**（workflow 配置契约）、**stats_chart.py --selftest**、**inject_platform_spec_selftest.py**、**sort_imports.py --dry-run --fatal**、**flutter analyze --fatal-infos --fatal-warnings**。各门禁以脚本内登记为准，本文不复制计数。
 

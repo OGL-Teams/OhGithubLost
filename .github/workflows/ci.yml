@@ -141,6 +141,36 @@ jobs:
           python3 tool/perf_audit.py --fatal || echo "FAIL: perf_audit" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ 用户文案门禁：异常对象不得直接插进用户可见文案（技术黑话直出）。
+      - name: 用户文案门禁（异常不得直出用户文案）
+        run: >-
+          python3 tool/ux_copy_audit.py --fatal || echo "FAIL: ux_copy_audit" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ★ 日志保真：用户看人话，原始异常与堆栈必须进日志。
+      - name: 日志保真门禁（原始异常进日志）
+        run: >-
+          python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ★ God 文件防膨胀：新增 >1500 行或超过登记基线即失败。
+      - name: 文件体积门禁（防 God 文件增长）
+        run: >-
+          python3 tool/size_audit.py --fatal || echo "FAIL: size_audit" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ★ README 事实：语言数 / Flutter 版本 / 未完成占位必须与代码一致。
+      - name: README 事实门禁（语言数 / 版本 / 占位）
+        run: >-
+          python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ★ 文档规整：考古层提醒 + 版本戳漂移 + 死链。
+      - name: 文档规整门禁（版本戳 / 死链 / 考古层）
+        run: >-
+          python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       - name: 图表自检（统计曲线的坐标系 / 刻度 / 降采样）
         run: >-
           python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
