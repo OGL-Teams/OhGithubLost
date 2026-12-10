@@ -29,6 +29,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/flat_list.dart';
+import '../view/widgets/og_l_md3_row.dart';
 
 /// 取 `about_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -131,7 +132,7 @@ class AboutPage extends StatelessWidget {
               children: OgLRevealList.of(context, <Widget>[
                 Column(
                   children: <Widget>[
-                    _Md3Row(
+                    OgLMd3Row(
                       title:
                           '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
                       subtitle: _t('version', {
@@ -141,12 +142,12 @@ class AboutPage extends StatelessWidget {
                       leading: const Icon(Icons.apps),
                     ),
                     const Divider(),
-                    _Md3Row(
+                    OgLMd3Row(
                       title: _t('developer'),
                       subtitle: OgLProjectInfo.mainDeveloper,
                       leading: const Icon(Icons.person_outline),
                     ),
-                    _Md3Row(
+                    OgLMd3Row(
                       title: _t('repo'),
                       subtitle: OgLProjectInfo.repositoryUrl,
                       leading: const Icon(OgLIcons.openExternal),
@@ -163,7 +164,7 @@ class AboutPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _Md3Row(
+                    OgLMd3Row(
                       title: _t('license'),
                       subtitle:
                           '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
@@ -183,7 +184,7 @@ class AboutPage extends StatelessWidget {
                 ),
                 const Divider(),
                 // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
-                _Md3Row(
+                OgLMd3Row(
                   title: OgLI18n.instance.t('settings', 'donateHeart'),
                   subtitle: OgLI18n.instance.t(
                     'settings',
@@ -239,13 +240,13 @@ class AboutPage extends StatelessWidget {
                           }),
                     children: <Widget>[
                       if (snapshot.trustWarnings.isEmpty)
-                        _Md3Row(
+                        OgLMd3Row(
                           title: _t('trustChainOk'),
                           leading: const Icon(Icons.verified_outlined),
                         )
                       else
                         for (final Object warning in snapshot.trustWarnings)
-                          _Md3Row(
+                          OgLMd3Row(
                             title: warning.toString(),
                             leading: Icon(
                               Icons.warning_amber_rounded,
@@ -338,7 +339,7 @@ class AboutPage extends StatelessWidget {
         ),
       );
       for (final OgLDependencyLicense dep in group.value) {
-        rows.add(_Md3Row(title: dep.name, subtitle: dep.purpose));
+        rows.add(OgLMd3Row(title: dep.name, subtitle: dep.purpose));
         rows.add(const Divider());
       }
       if (rows.isNotEmpty) {
@@ -351,22 +352,22 @@ class AboutPage extends StatelessWidget {
   /// 协议说明：平铺行，与致谢同一套间距。
   List<Widget> _licenseCareRows(BuildContext context) => <Widget>[
         OgLSectionHeader(_t('licenseCare')),
-        _Md3Row(
+        OgLMd3Row(
           title: _t('licenseWhyApache'),
           leading: const Icon(Icons.gavel_outlined),
         ),
         const Divider(),
-        _Md3Row(
+        OgLMd3Row(
           title: _t('licenseWhyOthers'),
           leading: const Icon(Icons.description_outlined),
         ),
         const Divider(),
-        _Md3Row(
+        OgLMd3Row(
           title: _t('licenseWhyNoCopyleft'),
           leading: const Icon(Icons.verified_outlined),
         ),
         const Divider(),
-        _Md3Row(
+        OgLMd3Row(
           title: 'Ubuntu Mono · UFL 1.0',
           subtitle: _t('viewLicenses'),
           leading: const Icon(Icons.font_download_outlined),
@@ -380,19 +381,19 @@ class AboutPage extends StatelessWidget {
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
   List<Widget> _contributorsRows() => <Widget>[
         OgLSectionHeader(_t('contributors')),
-        _Md3Row(
+        OgLMd3Row(
           title: OgLProjectInfo.mainDeveloper,
           subtitle: _t('developer'),
           leading: const Icon(Icons.manage_accounts_outlined),
         ),
         const Divider(),
-        _Md3Row(
+        OgLMd3Row(
           title: 'OGL Bot',
           subtitle: _t('contributorAutomation'),
           leading: const Icon(Icons.smart_toy_outlined),
         ),
         const Divider(),
-        _Md3Row(
+        OgLMd3Row(
           title: 'yingo-server',
           subtitle: _t('contributorCommit'),
           leading: const Icon(Icons.person_outline),
@@ -467,7 +468,7 @@ class AboutPage extends StatelessWidget {
       subtitle: subtitle,
       children: <Widget>[
         if (last == null)
-          _Md3Row(
+          OgLMd3Row(
             title: OgLI18n.instance.t('shell', 'permSelfTestPending'),
             leading: const Icon(Icons.hourglass_empty),
           )
@@ -477,7 +478,7 @@ class AboutPage extends StatelessWidget {
             value: last.platform,
           ),
           for (final OgLPermissionInfo info in last.infos)
-            _Md3Row(
+            OgLMd3Row(
               title: info.permission.name,
               subtitle: info.actionable
                   ? '${info.status.name} · '
@@ -502,59 +503,6 @@ class AboutPage extends StatelessWidget {
 ///
 /// 走 Material 3 [ListTile]：56/72dp、leading 40dp、bodyLarge/bodyMedium
 /// 字阶；行尾控件（复制按钮 / 外链箭头）由 ListTile 的 trailing 承载。
-class _Md3Row extends StatelessWidget {
-  /// 创建。
-  const _Md3Row({
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.onTap,
-  });
-
-  /// 主文。
-  final String title;
-
-  /// 副文（可空）。
-  final String? subtitle;
-
-  /// 前置图标（可空）。
-  final Widget? leading;
-
-  /// 行尾控件（可空）。
-  final Widget? trailing;
-
-  /// 整行点击（可空）。
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return ListTile(
-      minTileHeight: subtitle == null ? 56 : 72,
-      leading: leading,
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-      trailing: trailing,
-      onTap: onTap,
-    );
-  }
-}
-
 /// 键值一行（左列标签、右列等宽值）。
 class _KeyValueRow extends StatelessWidget {
   const _KeyValueRow({required this.label, required this.value});

@@ -1,0 +1,83 @@
+/// L3-view · 通用 MD3 列表行（标题 / 副标题 / 前后置 / 长按 / 禁用）。
+///
+/// 此前 `repo_page` 与 `about_page` 各私养一份 `_Md3Row`，行为几乎相同、
+/// 却在两处独立演化（一处有长按/禁用，一处没有）。抽成视觉子层公共件后，
+/// 页面只负责传值，样式只有一处定义。
+library;
+
+import 'package:flutter/material.dart';
+
+import '../tokens/og_l_space.dart';
+
+/// MD3 列表行。
+class OgLMd3Row extends StatelessWidget {
+  /// 创建。
+  const OgLMd3Row({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.enabled = true,
+    this.contentPadding,
+    super.key,
+  });
+
+  /// 主文。
+  final String title;
+
+  /// 副文（可空）。
+  final String? subtitle;
+
+  /// 前置图标（可空）。
+  final Widget? leading;
+
+  /// 行尾控件（可空）。
+  final Widget? trailing;
+
+  /// 整行点击（可空）。
+  final VoidCallback? onTap;
+
+  /// 长按（可空）。
+  final GestureLongPressCallback? onLongPress;
+
+  /// 是否可用（禁用时标题降透明度）。
+  final bool enabled;
+
+  /// 自定义内边距；默认左右 [OgLSpace.lg]。
+  final EdgeInsetsGeometry? contentPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color titleColor = enabled
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onSurface.withAlpha(97);
+    return ListTile(
+      contentPadding:
+          contentPadding ?? const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+      minTileHeight: subtitle == null ? 56 : 72,
+      enabled: enabled,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      leading: leading,
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge?.copyWith(color: titleColor),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+      trailing: trailing,
+    );
+  }
+}

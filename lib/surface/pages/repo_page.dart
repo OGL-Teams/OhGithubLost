@@ -48,6 +48,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
 import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/og_l_md3_row.dart';
 import '../view/widgets/readme_view.dart';
 import '../view/widgets/scroll_aware_action.dart';
 import '../view/widgets/settings/settings_group.dart';
@@ -115,55 +116,6 @@ const int _kReadmeImageLeads = 2;
 /// README 图片地址的提取正则（形状与渲染层解析 `![alt](url "title")` 一致）。
 final RegExp _kReadmeImageSource =
     RegExp(r'!\[[^\]]*\]\(([^)\s]*)(?:\s+"[^"]*")?\)');
-
-/// 本页 MD3 列表行（subtitle/trailing/onLongPress 语义保持）。
-class _Md3Row extends StatelessWidget {
-  const _Md3Row({
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.onTap,
-    this.onLongPress,
-    this.enabled = true,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget? leading;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final GestureLongPressCallback? onLongPress;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final Color titleColor = enabled
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.onSurface.withAlpha(97);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-      minTileHeight: subtitle == null ? 56 : 72,
-      enabled: enabled,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      leading: leading,
-      title: Text(title,
-          style: theme.textTheme.bodyLarge?.copyWith(color: titleColor),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle!,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
-      trailing: trailing,
-    );
-  }
-}
 
 /// 菜单项（label + onSelected；onSelected 为 null 表示禁用）。
 typedef Md3MenuItem = ({String label, VoidCallback? onSelected});
@@ -826,7 +778,7 @@ class _BranchSheetState extends State<_BranchSheet> {
                         final bool isCurrent = branch.name == widget.current;
                         final bool isDefault =
                             branch.name == widget.defaultBranch;
-                        return _Md3Row(
+                        return OgLMd3Row(
                           leading: Icon(
                             branch.isProtected
                                 ? Icons.lock_outline
@@ -1386,14 +1338,14 @@ class _CodeTabState extends State<_CodeTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            _Md3Row(
+            OgLMd3Row(
               leading: const Icon(OgLIcons.openExternal),
               title: OgLI18n.instance.t('common', 'openWith'),
               subtitle: ghPathName(entry.path),
             ),
             const Divider(height: 1, thickness: 1),
             // ① 内置预览（默认项）
-            _Md3Row(
+            OgLMd3Row(
               leading: Icon(
                 ogLCanRenderInline(kind)
                     ? Icons.image_outlined
@@ -1409,7 +1361,7 @@ class _CodeTabState extends State<_CodeTab> {
             // ② 编辑器：**仅文本类**可进。位图 / 音频等二进制按文本解码
             //（`allowMalformed`）会产出乱码，保存后就是"用乱码覆盖原文件" ——
             // 这是数据损坏路径，必须拦在入口。
-            _Md3Row(
+            OgLMd3Row(
               enabled: ogLCanEditAsText(kind),
               leading: const Icon(Icons.edit_outlined),
               title: OgLI18n.instance.t('common', 'openInEditor'),
@@ -1422,7 +1374,7 @@ class _CodeTabState extends State<_CodeTab> {
                   : null,
             ),
             // ③ 浏览器
-            _Md3Row(
+            OgLMd3Row(
               leading: const Icon(Icons.public),
               title: _t('openInBrowser'),
               onTap: () {
@@ -2644,7 +2596,7 @@ class _CodeTabState extends State<_CodeTab> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             if (_path.isNotEmpty)
-                              _Md3Row(
+                              OgLMd3Row(
                                 leading: const Icon(Icons.arrow_upward),
                                 title: _t('parentDir'),
                                 onTap: () {
@@ -2669,7 +2621,7 @@ class _CodeTabState extends State<_CodeTab> {
                         itemBuilder: (BuildContext context, int index) =>
                             OgLReveal(
                           delay: OgLAnim.staggerOf(context, index),
-                          child: _Md3Row(
+                          child: OgLMd3Row(
                             leading: Icon(
                               ogLFileVisualFor(shown[index].path,
                                       isDirectory: shown[index].isDirectory)
@@ -2883,7 +2835,7 @@ class _IssuesTabState extends State<_IssuesTab> {
                 _paged,
                 (BuildContext context, Map<String, dynamic> item, int index) {
                   final int number = ghInt(item, 'number');
-                  return _Md3Row(
+                  return OgLMd3Row(
                     leading: const Icon(Icons.bug_report_outlined),
                     title: '#$number ${ghStr(item, 'title')}',
                     subtitle: _t('issueMeta', <String, Object?>{
@@ -3001,7 +2953,7 @@ class _PullsTabState extends State<_PullsTab> {
               context,
               _paged,
               (BuildContext context, Map<String, dynamic> item, int index) =>
-                  _Md3Row(
+                  OgLMd3Row(
                 leading: const Icon(Icons.call_merge),
                 title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
                 subtitle: 'by ${ghLogin(item)} · ${ghDate(item, 'created_at')}',
@@ -3147,7 +3099,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
               if (release.isDraft) _t('draft'),
               if (release.isPrerelease) _t('prerelease'),
             ];
-            return _Md3Row(
+            return OgLMd3Row(
               leading: const Icon(Icons.new_releases_outlined),
               title: release.tagName +
                   (release.name == null || release.name!.isEmpty
@@ -3379,7 +3331,7 @@ class _BranchesTabState extends State<_BranchesTab> {
           _paged,
           (BuildContext context, GhBranch branch, int index) {
             final bool isDefault = branch.name == widget.defaultBranch;
-            return _Md3Row(
+            return OgLMd3Row(
               leading: Icon(
                 branch.isProtected
                     ? Icons.lock_outline
@@ -3468,7 +3420,7 @@ class _CommitsTabState extends State<_CommitsTab> {
       builder: (BuildContext context, Widget? _) => _pagedBody<GhCommit>(
         context,
         _paged,
-        (BuildContext context, GhCommit commit, int index) => _Md3Row(
+        (BuildContext context, GhCommit commit, int index) => OgLMd3Row(
           leading: const Icon(Icons.history),
           title: commit.subject,
           subtitle: '${ghCommitAuthor(commit)} · '
@@ -3658,7 +3610,7 @@ class _ActionsTabState extends State<_ActionsTab> {
                           int index) {
                         final String status = ghStr(run, 'status');
                         final String conclusion = ghStr(run, 'conclusion');
-                        return _Md3Row(
+                        return OgLMd3Row(
                           leading: Icon(
                             _iconFor(status, conclusion),
                             color: conclusion == 'success'
