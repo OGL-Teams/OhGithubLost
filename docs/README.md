@@ -69,6 +69,7 @@
 
 | 文件 / File | 类型 / Type | 状态 / Status |
 | --- | --- | --- |
+| [`DEEP_AUDIT_2026-12-11.md`](audits/DEEP_AUDIT_2026-12-11.md) | v18 全面审计（架构 / UX / UI / 门禁盲区） / v18 deep audit | ✅ 2026-12-11 |
 | [`FUNC_AUDIT_BRIEF.md`](audits/FUNC_AUDIT_BRIEF.md) · [`FUNC_AUDIT_REPORT.md`](audits/FUNC_AUDIT_REPORT.md) · [`FUNC_AUDIT/`](audits/FUNC_AUDIT/) | 功能交叉审计 / Functional cross-audit | 🕒 |
 | [`UI_AUDIT_V2_BRIEF.md`](audits/UI_AUDIT_V2_BRIEF.md) · [`UI_AUDIT_V2_REPORT.md`](audits/UI_AUDIT_V2_REPORT.md) · [`UI_AUDIT_V2/`](audits/UI_AUDIT_V2/) | UI 深度复审 / UI deep review | 🕒 |
 | [`TEN_BATCH_AUDIT_REPORT.md`](audits/TEN_BATCH_AUDIT_REPORT.md) · [`TEN_BATCH_FIX_REPORT.md`](audits/TEN_BATCH_FIX_REPORT.md) | 十批审计与修复报告 / Ten-batch audit and fix | 🕒 |

@@ -19,11 +19,11 @@ LIB = ROOT / 'lib'
 
 # 存量基线（行数）——只许下降。达到目标后从表中删除。
 BASELINE = {
-    'lib/surface/pages/repo_page.dart': 4642,
+    'lib/surface/pages/repo_page.dart': 4593,
     'lib/surface/pages/settings_page.dart': 2681,
     'lib/domain/gh/gh_api.dart': 2312,
-    'lib/domain/gh/repo_file_service.dart': 2042,
-    'lib/domain/ix/ix_download.dart': 1766,
+    'lib/domain/gh/repo_file_service.dart': 1837,
+    'lib/domain/ix/ix_download.dart': 1478,
     'lib/surface/pages/search_page.dart': 1455,
     'lib/surface/pages/issue_page.dart': 1287,
     'lib/base/net/net_dns.dart': 1224,
