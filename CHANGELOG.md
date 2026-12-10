@@ -22,6 +22,8 @@
   Pagination state unified: the dashboard's private second pager is gone and both repository feeds use the shared `PagedController`, leaving a single implementation of refresh queueing, request generations and disposal guards.
 - **视觉件收口**：仓库页与关于页各自私养的 MD3 列表行合并为共享组件；四个表单页重复的错误卡片合并为统一错误卡片（图标 + 文案），样式只在一处定义。
   Visual components consolidated: the duplicated MD3 row in the repository and about pages is now one shared widget, and four form pages share a single error card (icon + message) defined once.
+- **领域数据类型拆分**：仓库文件操作与下载管理的数据类型从服务实现中拆到独立文件，服务文件重新导出、调用方 import 不变；两个超长文件合计减少约 500 行。
+  Domain types split out: repository file-operation and download data types now live in dedicated files and are re-exported by the services, so call sites keep their imports; the two oversized files shrink by roughly 500 lines combined.
 - **MD3 导航栏**：手机底栏由旧版 `BottomNavigationBar` 改为 Material 3 `NavigationBar`，字号与配色统一由主题给出，不再裸写字号。
   MD3 navigation: the phone bottom bar now uses Material 3 `NavigationBar`; typography and colour come from the theme instead of hard-coded sizes.
 
