@@ -213,12 +213,6 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
     borderRadius: OgLRadius.cMd,
   );
-  final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cLg,
-  );
-  final RoundedRectangleBorder shapeXl = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cXl,
-  );
   final RoundedRectangleBorder shapeDialog = RoundedRectangleBorder(
     borderRadius: OgLRadius.cXl,
   );

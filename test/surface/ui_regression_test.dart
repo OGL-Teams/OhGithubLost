@@ -403,8 +403,9 @@ void main() {
             reason: '外壳不得再把整页裁成限宽块（限宽已下沉到各页 body）');
         expect(shell.contains('OgLWindowWidths.compact'), isTrue,
             reason: '断点常量应统一引用');
-        expect(shell.contains('OgLWindowWidths.expanded'), isTrue,
-            reason: '断点常量应统一引用');
+        // 导航轨展开标签的断点对齐 MD3 Window Size Class 的 large 档（≥1200）。
+        expect(shell.contains('OgLWindowWidths.large'), isTrue,
+            reason: '断点常量应统一引用（导航轨展开用 large 档）');
         final String login =
             File('lib/surface/pages/login_page.dart').readAsStringSync();
         final int submit = login.indexOf('onSubmitted:');
