@@ -9,7 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/error_presenter.dart';
+import '../controller/paged_controller.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -152,19 +152,21 @@ class _DashboardPageState extends State<DashboardPage> {
 
   /// 列表滚动位置：交给 [ScrollAwareAction] 判定"下滑收边 / 上滑弹回 / 近底部收起"。
   final ScrollController _scroll = ScrollController();
-  late final _RepoPaged _mine = _RepoPaged(
+  late final PagedController<GhRepo> _mine = PagedController<GhRepo>(
+    pageSize: _kPageSize,
     loader: (int page) => widget.surface.domain.api.myRepos(
       perPage: _kPageSize,
       page: page,
       sort: 'updated',
     ),
   );
-  late final _RepoPaged _starred = _RepoPaged(
+  late final PagedController<GhRepo> _starred = PagedController<GhRepo>(
+    pageSize: _kPageSize,
     loader: (int page) =>
         widget.surface.domain.api.starredRepos(perPage: _kPageSize, page: page),
   );
 
-  _RepoPaged get _active => _segment == 0 ? _mine : _starred;
+  PagedController<GhRepo> get _active => _segment == 0 ? _mine : _starred;
 
   @override
   void initState() {
@@ -232,7 +234,7 @@ class _DashboardPageState extends State<DashboardPage> {
   /// loading/done 由分页控制器自身闸门防重入。
   void _onScroll() {
     if (!_scroll.hasClients) return;
-    final _RepoPaged p = _segment == 0 ? _mine : _starred;
+    final PagedController<GhRepo> p = _segment == 0 ? _mine : _starred;
     if (p.loading || p.done) return;
     if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 300) {
       unawaited(p.loadMore());
@@ -276,7 +278,7 @@ class _DashboardPageState extends State<DashboardPage> {
     setState(() => _segment = value);
     // 已有数据就不再重拉：每次切段都 refresh 会让列表先清空、再重新请求，
     // 用户看到的是"一切回就白一下"。空或出错时才自动去取。
-    final _RepoPaged active = _active;
+    final PagedController<GhRepo> active = _active;
     if (active.items.isEmpty && !active.loading) {
       unawaited(_refreshActive());
     }
@@ -617,7 +619,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ListenableBuilder(
           listenable: _active,
           builder: (BuildContext context, Widget? _) {
-            final _RepoPaged p = _active;
+            final PagedController<GhRepo> p = _active;
             if (p.items.isEmpty && p.loading) {
               return const SliverToBoxAdapter(
                 child: OgLAsyncTopSkeleton(
@@ -718,106 +720,3 @@ class _DashboardPageState extends State<DashboardPage> {
     return '${meta.join(' · ')} — $desc';
   }
 }
-
-/// 分页仓库源。
-class _RepoPaged extends ChangeNotifier {
-  _RepoPaged({required this.loader});
-
-  final Future<List<GhRepo>> Function(int page) loader;
-
-  final List<GhRepo> items = <GhRepo>[];
-  int _page = 1;
-  bool loading = false;
-  bool done = false;
-  String? error;
-
-  bool _disposed = false;
-
-  /// 刷新排队标记：刷新请求在途时置位，等当前请求结束后**重放**。
-  bool _refreshQueued = false;
-
-  /// 请求代次：每次刷新 +1；过期响应（旧代次）一律丢弃。
-  ///
-  /// 这解决两个真实竞态：快速下拉刷新时「第一页永久缺失」，
-  /// 以及切换筛选 / 加载更多交错时的「重复条目、显示与筛选不符的数据」。
-  int _generation = 0;
-
-  /// 释放后不再通知（在途回写静默丢弃）。
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
-
-  void _notify() {
-    if (_disposed) {
-      return;
-    }
-    notifyListeners();
-  }
-
-  Future<void> loadMore() async {
-    if (_disposed || loading || done) {
-      return;
-    }
-    final int generation = _generation;
-    loading = true;
-    error = null;
-    _notify();
-    try {
-      final List<GhRepo> list = await loader(_page);
-      if (_disposed || generation != _generation) {
-        return;
-      }
-      items.addAll(list);
-      if (list.length < _kPageSize) {
-        done = true;
-      }
-      _page++;
-    } catch (e) {
-      if (_disposed || generation != _generation) {
-        return;
-      }
-      error = ogLUserError(e);
-    } finally {
-      loading = false;
-      _notify();
-      if (_refreshQueued && !_disposed) {
-        _refreshQueued = false;
-        unawaited(refresh());
-      }
-    }
-  }
-
-  Future<void> refresh() async {
-    // 先作废在途请求：它的响应属于"上一代"数据（旧筛选 / 旧快照）。
-    _generation++;
-    if (loading) {
-      // 在途请求还没回来：**排队重放**，而不是静默丢弃这次刷新
-      // （否则快速操作会表现成"点了没反应 / 第一页缺失"）。
-      _refreshQueued = true;
-      return;
-    }
-    items.clear();
-    _page = 1;
-    done = false;
-    error = null;
-    await loadMore();
-  }
-}
-
-// 消息面板：Phase 5 后半已收敛到 `surface/app/async.dart` —— 空态用
-// [OgLAsyncEmptyPane]、失败用 [OgLAsyncErrorPane]（自带重试）；原私有
-// `_RepoMessage` 与前者实现逐字相同，属重复代码，已删除。
-
-/// 首页顶部的**搜索框样式入口按钮**。
-///
-/// ## 为什么长得像输入框却是个按钮
-/// 用户对"搜索"的心理模型是一根输入条（搜索引擎 / 文件管理器都这样）；
-/// 把入口做成同款外观，可发现性远高于一枚 IconButton。但**语义仍是导航**：
-/// 点击跳转 `SearchResultsPage`，输入发生在那边（本页不持输入状态）。
-///
-/// ## 实现取舍
-/// - 用 `InkWell` + 主题输入框同款底色（`surfaceContainerHighest`）+ 描边，
-///   视觉与真输入框一致；圆角 / 间距 / 颜色全部走令牌；
-/// - 文案用 `onSurfaceVariant`（占位符的"灰"），不抢真输入框的戏。
