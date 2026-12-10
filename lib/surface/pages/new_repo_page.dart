@@ -16,6 +16,7 @@ import '../types.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/scroll_aware_action.dart';
 
 /// 取 `new_repo_page` 分片文案。
@@ -173,18 +174,7 @@ class _NewRepoPageState extends State<NewRepoPage> {
                 ),
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: OgLSpace.md),
-                  Card(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(OgLSpace.md),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
-                      ),
-                    ),
-                  ),
+                  OgLFormErrorCard(_error!),
                 ],
                 const SizedBox(height: OgLSpace.lg),
                 // 「创建」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），

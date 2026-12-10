@@ -22,6 +22,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_form_error.dart';
 import './onboarding_page.dart';
 import './repo_page.dart';
 
@@ -433,21 +434,12 @@ class _LoginPageState extends State<LoginPage> {
               ],
               if (_error != null) ...<Widget>[
                 const SizedBox(height: OgLSpace.md),
-                Card(
-                  color: Theme.of(context).colorScheme.errorContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(OgLSpace.md),
-                    child: Text(
-                      // 错误详情：保留原始异常 + 引导去「关于」页复制。
-                      OgLI18n.instance.t(
-                        'login',
-                        'errorDetail',
-                        args: <String, String>{'error': _error ?? ''},
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onErrorContainer,
-                      ),
-                    ),
+                OgLFormErrorCard(
+                  // 错误详情：保留原始异常 + 引导去「关于」页复制。
+                  OgLI18n.instance.t(
+                    'login',
+                    'errorDetail',
+                    args: <String, String>{'error': _error ?? ''},
                   ),
                 ),
               ],
