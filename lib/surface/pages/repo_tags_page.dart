@@ -229,7 +229,11 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
           }
           final GhTag tag = _items[index];
           return ListTile(
-            title: Text(tag.name),
+            title: Text(
+              tag.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             subtitle: Text(
                 tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length)),
             leading:

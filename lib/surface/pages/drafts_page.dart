@@ -156,7 +156,11 @@ class _DraftsPageState extends State<DraftsPage> {
     ogLShowDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(draft.fileName),
+        title: Text(
+          draft.fileName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(

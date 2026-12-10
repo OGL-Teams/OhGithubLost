@@ -2090,7 +2090,11 @@ class _CodeTabState extends State<_CodeTab> {
                     ogLFileVisualFor(entry.path, isDirectory: entry.isDirectory)
                         .color,
               ),
-              title: Text(ghPathName(entry.path)),
+              title: Text(
+                ghPathName(entry.path),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: Text(entry.isDirectory ? _t('dir') : _t('file')),
             ),
             const Divider(height: 1),
