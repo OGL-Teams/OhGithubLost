@@ -2562,15 +2562,10 @@ class _CodeTabState extends State<_CodeTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: Container(
-                width: OgLIconSize.hero,
-                height: OgLIconSize.hero,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF4081),
-                  shape: BoxShape.circle,
-                ),
-                child: FilledButton(
-                    onPressed: _createFile, child: Text(_t('newFileOrDir'))),
+              child: FloatingActionButton.extended(
+                onPressed: _createFile,
+                icon: const Icon(Icons.add),
+                label: Text(_t('newFileOrDir')),
               ),
             )
           : null,

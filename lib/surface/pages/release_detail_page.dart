@@ -330,12 +330,13 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
               const SizedBox(height: OgLSpace.md),
-              _assetKeyRow(_t('size'), ghSizeText(asset.size)),
-              _assetKeyRow(_t('downloadCount'), '${asset.downloadCount}'),
+              _assetKeyRow(context, _t('size'), ghSizeText(asset.size)),
+              _assetKeyRow(
+                  context, _t('downloadCount'), '${asset.downloadCount}'),
               if (asset.contentType != null && asset.contentType!.isNotEmpty)
-                _assetKeyRow(_t('type'), asset.contentType!),
+                _assetKeyRow(context, _t('type'), asset.contentType!),
               if (asset.downloadUrl != null && asset.downloadUrl!.isNotEmpty)
-                _assetKeyRow(_t('directLink'), asset.downloadUrl!),
+                _assetKeyRow(context, _t('directLink'), asset.downloadUrl!),
               const SizedBox(height: OgLSpace.lg),
               Row(
                 children: <Widget>[
@@ -424,16 +425,33 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     }
   }
 
-  Widget _assetKeyRow(String key, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(width: 72, child: Text(key)),
-            Expanded(child: SelectableText(value)),
-          ],
-        ),
-      );
+  Widget _assetKeyRow(BuildContext context, String key, String value) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // 键列弹性收缩（长语言标签省略），值列拿更多宽度。
+          Flexible(
+            flex: 2,
+            child: Text(
+              key,
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: OgLSpace.md),
+          Expanded(
+            flex: 3,
+            child: SelectableText(value, style: theme.textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _copyNotes() async {
     final String text = _release.body ?? '';
