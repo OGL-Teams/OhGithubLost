@@ -33,6 +33,7 @@ import '../../kernel/log/og_l_log_file.dart';
 import '../controller/accel.dart';
 import '../controller/choice_dialog.dart';
 import '../controller/clipboard_x.dart';
+import '../controller/error_presenter.dart';
 import '../controller/font_loader.dart';
 import '../controller/font_pick.dart';
 import '../controller/notice_center.dart';
@@ -392,7 +393,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('actionFailed', {'error': error}));
+        _notifier.warning(_t('actionFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -767,7 +768,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       await _settings.setUiFont(id);
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': '$error'}));
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
     }
   }
 
@@ -779,7 +780,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await _settings.setUiFont(OgLBuiltinFonts.notoSerifSc);
       _notifier.success(_t('uiFontDone'));
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': '$error'}));
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
     }
   }
 
@@ -830,7 +831,7 @@ class _SettingsPageState extends State<SettingsPage> {
         await _settings.removeCustomFont(id);
         _notifier.success(_t('uiFontRemoved'));
       } catch (error) {
-        _notifier.warning(_t('uiFontFailed', {'error': '$error'}));
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -844,7 +845,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       await _registerPickedFont(bytes, source: 'local');
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': '$error'}));
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
     }
   }
 
@@ -889,7 +890,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final Uint8List bytes = await OgLFontLoader.instance.bytesOf(probe);
       await _registerPickedFont(bytes, source: link);
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': '$error'}));
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
     }
   }
 

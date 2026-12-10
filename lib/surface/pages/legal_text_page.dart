@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -75,7 +76,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
         body = '${json['onboardingLicenseBody'] ?? ''}';
       }
     } catch (e) {
-      error = _t('actionFailed', {'error': e});
+      error = _t('actionFailed', {'error': ogLUserError(e)});
       body = '';
       OgLAppLog.instance.add(
         '法律文本',

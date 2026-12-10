@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
+import '../controller/error_presenter.dart';
 import '../controller/file_preview.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
@@ -286,7 +287,7 @@ class _RepoPageState extends State<RepoPage> {
       // 拿不到详情**不静默**：留痕（通知中心可见）；此时按"不可写"处理。
       OgLAppLog.instance.add(
         '仓库',
-        _t('readFailedWritePerm', {'error': error}),
+        _t('readFailedWritePerm', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.warning,
       );
     }
@@ -328,7 +329,7 @@ class _RepoPageState extends State<RepoPage> {
       // 页面可能已在请求返回前退出（星标后立刻返回列表是高频操作）：
       // 在已 dispose 的 State 上弹通知会抛异常。
       if (mounted) {
-        _notifier.warning(_t('actionFailed', {'error': error}));
+        _notifier.warning(_t('actionFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -398,7 +399,8 @@ class _RepoPageState extends State<RepoPage> {
           message: _t('downloadQueuedZip', {'branch': _branch}));
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('downloadFailedZip', {'error': '$error'}));
+        _notifier
+            .warning(_t('downloadFailedZip', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -454,7 +456,7 @@ class _RepoPageState extends State<RepoPage> {
       _notifier.success(_t('forkedAs', {'name': forked.fullName}));
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('forkFailed', {'error': error}));
+        _notifier.warning(_t('forkFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -483,7 +485,7 @@ class _RepoPageState extends State<RepoPage> {
     } catch (error) {
       // await 之后弹通知：页面可能已退出（UI 审计 U4）。
       if (mounted) {
-        _notifier.warning(_t('branchesFailed', {'error': error}));
+        _notifier.warning(_t('branchesFailed', {'error': ogLUserError(error)}));
       }
       return;
     }
@@ -1336,7 +1338,7 @@ class _CodeTabState extends State<_CodeTab> {
         }
       }
     } catch (error) {
-      _notifier.warning(_t('readFailed', {'error': error}));
+      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -1455,7 +1457,7 @@ class _CodeTabState extends State<_CodeTab> {
       }
       setState(() => _file = content);
     } catch (error) {
-      _notifier.warning(_t('readFailed', {'error': error}));
+      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -1651,7 +1653,8 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchCreateFailed', {'error': error}),
+          (String error) =>
+              _t('branchCreateFailed', {'error': ogLUserError(error)}),
         );
         return;
       }
@@ -1668,7 +1671,8 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier.warning(_t('branchCreateFailed', {'error': error}));
+      _notifier
+          .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
     } finally {
       content.dispose();
       if (mounted) {
@@ -1729,7 +1733,8 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchDeleteFailed', {'error': error}),
+          (String error) =>
+              _t('branchDeleteFailed', {'error': ogLUserError(error)}),
         );
         return;
       }
@@ -1741,7 +1746,8 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier.warning(_t('branchDeleteFailed', {'error': error}));
+      _notifier
+          .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -1774,7 +1780,7 @@ class _CodeTabState extends State<_CodeTab> {
         }
       }
     } catch (error) {
-      _notifier.warning(_t('readDirFailed', {'error': error}));
+      _notifier.warning(_t('readDirFailed', {'error': ogLUserError(error)}));
       return;
     }
     if (paths.isEmpty) {
@@ -1831,7 +1837,8 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('deleteDirFailed', {'error': error}),
+          (String error) =>
+              _t('deleteDirFailed', {'error': ogLUserError(error)}),
         );
         return;
       }
@@ -1841,7 +1848,7 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier.warning(_t('deleteDirFailed', {'error': error}));
+      _notifier.warning(_t('deleteDirFailed', {'error': ogLUserError(error)}));
     } finally {
       if (mounted) {
         setState(() {
@@ -1932,7 +1939,8 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchRenameFailed', {'error': error}),
+          (String error) =>
+              _t('branchRenameFailed', {'error': ogLUserError(error)}),
         );
         return;
       }
@@ -1942,7 +1950,8 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier.warning(_t('branchRenameFailed', {'error': error}));
+      _notifier
+          .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
     } finally {
       if (mounted) {
         setState(() {
@@ -2002,7 +2011,8 @@ class _CodeTabState extends State<_CodeTab> {
       OgLDownloadNotice.instance.show(context, widget.surface,
           message: _t('addedToDownload', {'name': ghPathName(entry.path)}));
     } catch (error) {
-      _notifier.warning(_t('addDownloadFailed', {'error': error}));
+      _notifier
+          .warning(_t('addDownloadFailed', {'error': ogLUserError(error)}));
     }
   }
 
@@ -2811,7 +2821,8 @@ class _IssuesTabState extends State<_IssuesTab> {
       await _paged.refresh();
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('closeFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('closeFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -3266,7 +3277,7 @@ class _BranchesTabState extends State<_BranchesTab> {
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('branchCreateFailed', {'error': error}));
+            .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -3307,7 +3318,7 @@ class _BranchesTabState extends State<_BranchesTab> {
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('branchRenameFailed', {'error': error}));
+            .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -3345,7 +3356,7 @@ class _BranchesTabState extends State<_BranchesTab> {
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('branchDeleteFailed', {'error': error}));
+            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -3820,7 +3831,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -3991,7 +4003,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4057,7 +4070,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('transferFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('transferFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4086,7 +4100,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4133,7 +4148,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4191,7 +4207,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('cnameSaveFailed', {'error': error}));
+            .warning(_t('cnameSaveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4215,7 +4231,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('enableFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('enableFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4238,7 +4255,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
     } catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('disableFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('disableFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -4286,7 +4304,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('branchDeleteFailed', {'error': error}));
+            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {

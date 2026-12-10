@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../controller/accel.dart';
 import '../controller/async_controller.dart';
 import '../controller/download_proxy.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
@@ -146,11 +147,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('rerunFailed', {'error': error}),
+        _t('rerunFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('rerunFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('rerunFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -198,11 +200,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('cancelFailed', {'error': error}),
+        _t('cancelFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('cancelFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('cancelFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -265,12 +268,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('rerunFailedJobError', {'error': error}),
+        _t('rerunFailedJobError', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('rerunFailedJobError', {'error': error}));
+            .warning(_t('rerunFailedJobError', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -329,12 +332,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('logDownloadFailed', {'error': error}),
+        _t('logDownloadFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('logDownloadFailed', {'error': error}));
+            .warning(_t('logDownloadFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -445,7 +448,8 @@ class _ActionRunPageState extends State<ActionRunPage> {
     } catch (error) {
       if (mounted) {
         _notifier.warning(
-          _t('artifactAddFailed', <String, Object?>{'error': error}),
+          _t('artifactAddFailed',
+              <String, Object?>{'error': ogLUserError(error)}),
         );
       }
     }

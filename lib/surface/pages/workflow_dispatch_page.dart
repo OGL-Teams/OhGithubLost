@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:yaml/yaml.dart';
 
 import '../controller/async_controller.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
@@ -246,7 +247,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       }
       setState(() {
         _loadingForm = false;
-        _formError = _t('parseFailed', {'error': error});
+        _formError = _t('parseFailed', {'error': ogLUserError(error)});
       });
     }
   }
@@ -363,11 +364,12 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('triggerFailed', {'error': error}),
+        _t('triggerFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        _notifier.warning(_t('triggerFailedNoDispatch', {'error': error}));
+        _notifier.warning(
+            _t('triggerFailedNoDispatch', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {

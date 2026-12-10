@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -158,7 +159,7 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
       setState(() {
-        _oauthError = '$error';
+        _oauthError = ogLUserError(error);
         _busy = false;
       });
     }
@@ -207,7 +208,7 @@ class _LoginPageState extends State<LoginPage> {
     } on Object catch (error) {
       if (mounted) {
         setState(() {
-          _oauthError = '$error';
+          _oauthError = ogLUserError(error);
           _busy = false;
           _oauthCode = null;
         });
@@ -296,7 +297,7 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) {
         setState(() {
           _error = OgLI18n.instance.t('login', 'verifyFailed',
-              args: <String, String>{'error': '$error'});
+              args: <String, String>{'error': ogLUserError(error)});
           _phase = '';
         });
       }

@@ -18,6 +18,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 import './notice_center.dart';
+import 'error_presenter.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -107,10 +108,10 @@ class OgLSystemNotifier {
       return true;
     } catch (error) {
       _unavailable = true;
-      _unavailableReason = '$error';
+      _unavailableReason = ogLUserError(error);
       OgLAppLog.instance.add(
         _t('notification'),
-        _t('systemNotifUnavailable', {'error': error}),
+        _t('systemNotifUnavailable', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.warning,
       );
       return false;

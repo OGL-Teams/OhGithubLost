@@ -26,6 +26,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'error_presenter.dart';
+
 /// 默认每页条数（调用方未显式传 [PagedController.pageSize] 时生效）。
 ///
 /// **必须与调用方实际请求的 `per_page` 一致**。
@@ -218,7 +220,7 @@ class PagedController<T> extends ChangeNotifier {
       if (_disposed || generation != _generation) {
         return;
       }
-      error = '$e';
+      error = ogLUserError(e);
       _everFailed = true;
     } finally {
       loading = false;

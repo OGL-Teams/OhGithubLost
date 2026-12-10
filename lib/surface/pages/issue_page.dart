@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
@@ -252,11 +253,12 @@ class _IssuePageState extends State<IssuePage> {
     } catch (error) {
       OgLAppLog.instance.add(
         okLogDomain,
-        _t('actionFailed', {'error': error}),
+        _t('actionFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('actionFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('actionFailed', {'error': ogLUserError(error)}));
       }
       return false;
     } finally {
@@ -693,11 +695,12 @@ class _IssuePageState extends State<IssuePage> {
       OgLAppLog.instance.add(
         // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
         '议题',
-        _t('commentPostFailed', {'error': error}),
+        _t('commentPostFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('commentFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('commentFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {

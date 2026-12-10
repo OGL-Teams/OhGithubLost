@@ -22,6 +22,7 @@ import 'package:flutter/foundation.dart';
 
 import './controller/accel.dart';
 import './core/i18n/og_l_i18n.dart';
+import 'controller/error_presenter.dart';
 
 /// 解析历史 / 手改配置里的下载并发（非法值 → 默认）。
 int _asDownloadConnections(Object? raw) {
@@ -830,7 +831,7 @@ class OgLSettingsController extends ChangeNotifier {
       }
       _settings = OgLSettings.defaults;
       _lastError = OgLI18n.instance.t('settings', 'errorLoad',
-          args: <String, String>{'error': '$error'});
+          args: <String, String>{'error': ogLUserError(error)});
     } finally {
       _loaded = true;
       notifyListeners();
@@ -855,7 +856,7 @@ class OgLSettingsController extends ChangeNotifier {
       }
     } catch (error) {
       _lastError = OgLI18n.instance.t('settings', 'errorSave',
-          args: <String, String>{'error': '$error'});
+          args: <String, String>{'error': ogLUserError(error)});
       notifyListeners();
     }
   }
@@ -1119,7 +1120,7 @@ class OgLSettingsController extends ChangeNotifier {
       await _persistence.clear();
     } catch (error) {
       _lastError = OgLI18n.instance.t('settings', 'errorReset',
-          args: <String, String>{'error': '$error'});
+          args: <String, String>{'error': ogLUserError(error)});
     }
   }
 }

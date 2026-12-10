@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import '../../kernel/diagnostics.dart';
 import '../core/i18n/og_l_i18n.dart';
 import './permissions.dart';
+import 'error_presenter.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key) => OgLI18n.instance.t('shell', key);
@@ -121,7 +122,7 @@ Future<OgLPermissionSelfTestReport> ogLRunPermissionSelfTest({
       code: kOgLPermSelfTestFailed,
       data: <String, Object?>{
         'platform': use.platformLabel,
-        'error': '$error',
+        'error': ogLUserError(error),
       },
     );
     final OgLPermissionSelfTestReport report = OgLPermissionSelfTestReport(

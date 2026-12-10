@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -132,13 +133,13 @@ class _NewReleasePageState extends State<NewReleasePage> {
     } catch (error) {
       OgLAppLog.instance.add(
         '发布',
-        _t('createFailed', {'error': error}),
+        _t('createFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = _t('createFailed', {'error': error});
+          _error = _t('createFailed', {'error': ogLUserError(error)});
         });
       }
     }

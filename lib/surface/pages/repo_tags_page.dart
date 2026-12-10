@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -120,7 +121,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
       }
     } on Object catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning('$error');
+        OgLNotifier.of(context).warning(ogLUserError(error));
       }
     } finally {
       if (mounted) {
@@ -150,7 +151,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
       }
     } on Object catch (error) {
       if (mounted) {
-        OgLNotifier.of(context).warning('$error');
+        OgLNotifier.of(context).warning(ogLUserError(error));
       }
     } finally {
       if (mounted) {

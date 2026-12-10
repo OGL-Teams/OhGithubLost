@@ -14,6 +14,7 @@ import '../controller/accel.dart';
 import '../controller/async_controller.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
@@ -239,11 +240,12 @@ class _GistDetailPageState extends State<GistDetailPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Gist',
-        _t('updateFailed', {'error': error}),
+        _t('updateFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('saveFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -272,11 +274,12 @@ class _GistDetailPageState extends State<GistDetailPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Gist',
-        _t('deleteFailed', {'error': error}),
+        _t('deleteFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('deleteFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('deleteFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -329,7 +332,8 @@ class _GistDetailPageState extends State<GistDetailPage> {
       }
       OgLNotifier.of(
         context,
-      ).warning(_t('downloadFailed', {'name': file.name, 'error': '$error'}));
+      ).warning(_t(
+          'downloadFailed', {'name': file.name, 'error': ogLUserError(error)}));
     }
   }
 

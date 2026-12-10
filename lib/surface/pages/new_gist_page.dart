@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
@@ -114,11 +115,12 @@ class _NewGistPageState extends State<NewGistPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Gist',
-        _t('createFailed', {'error': error}),
+        _t('createFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('createFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('createFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {

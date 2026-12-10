@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
@@ -344,11 +345,12 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         title,
-        _t('commitFailedDetail', {'detail': error}),
+        _t('commitFailedDetail', {'detail': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (_notifierMounted) {
-        _notifier.warning(_t('commitFailedDetail', {'detail': error}));
+        _notifier
+            .warning(_t('commitFailedDetail', {'detail': ogLUserError(error)}));
       }
     }
   }

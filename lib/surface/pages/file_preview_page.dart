@@ -20,6 +20,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../controller/accel.dart';
 import '../controller/download_proxy.dart';
+import '../controller/error_presenter.dart';
 import '../controller/file_preview.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
@@ -190,7 +191,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = '$error';
+          _error = ogLUserError(error);
         });
       }
     }
@@ -636,7 +637,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       if (mounted) {
         OgLNotifier.of(
           context,
-        ).warning(_t('addDownloadFailed', <String, Object?>{'error': error}));
+        ).warning(_t('addDownloadFailed',
+            <String, Object?>{'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {

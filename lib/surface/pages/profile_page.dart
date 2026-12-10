@@ -13,6 +13,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
@@ -133,11 +134,12 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (error) {
       OgLAppLog.instance.add(
         _t('accounts'),
-        _t('switchFailed', {'error': error}),
+        _t('switchFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('switchFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('switchFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -167,11 +169,12 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (error) {
       OgLAppLog.instance.add(
         _t('accounts'),
-        _t('removeFailed', {'error': error}),
+        _t('removeFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context).warning(_t('removeFailed', {'error': error}));
+        OgLNotifier.of(context)
+            .warning(_t('removeFailed', {'error': ogLUserError(error)}));
       }
     }
   }

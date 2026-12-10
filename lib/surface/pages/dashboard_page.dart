@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -758,7 +759,7 @@ class _RepoPaged extends ChangeNotifier {
       if (_disposed || generation != _generation) {
         return;
       }
-      error = '$e';
+      error = ogLUserError(e);
     } finally {
       loading = false;
       _notify();

@@ -305,6 +305,55 @@ class OgLAppLog extends ChangeNotifier {
     add(area, '$what$suffix');
   }
 
+  /// 记录一次**失败**：原始异常类型 / 消息 / 堆栈首帧进日志。
+  ///
+  /// 与 UI 严格分层：用户看到的是 `ogLUserError()` 返回的人话，
+  /// 日志保留可定位的技术细节（异常类名、原始 message、调用点）。
+  /// 这正是 `QUALITY_STANDARD §38` 要求的「错误信息面向用户，堆栈留给日志」。
+  ///
+  /// [action] 是动作名（如「读取目录」）；[context] 可带请求路径 / 状态码。
+  /// 凭证类片段（`Bearer …` / `ghp_…` 等）在落盘前脱敏（§39）。
+  void failure(
+    String area,
+    String action,
+    Object error, [
+    StackTrace? stack,
+    String? context,
+  ]) {
+    final String type = error.runtimeType.toString();
+    final String detail = _redact(error.toString());
+    final String where = _firstFrame(stack ?? StackTrace.current);
+    final String ctx =
+        (context == null || context.isEmpty) ? '' : ' | $context';
+    add(
+      area,
+      '$action失败（$type）：$detail | at $where$ctx',
+      severity: OgLNoticeSeverity.warning,
+      logLevel: 'ERR',
+    );
+  }
+
+  /// 凭证脱敏：日志里绝不出现明文令牌（§39）。
+  static String _redact(String text) => text
+      .replaceAll(RegExp(r'Bearer\s+[A-Za-z0-9._\-]+'), 'Bearer ***')
+      .replaceAll(RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+'), r'$1_***');
+
+  /// 取堆栈里第一个可定位帧（跳过本文件与 Flutter 框架帧）。
+  static String _firstFrame(StackTrace stack) {
+    for (final String line in stack.toString().split('\n')) {
+      final String t = line.trim();
+      if (t.isEmpty || t.startsWith('package:flutter/')) {
+        continue;
+      }
+      if (t.contains('notice_center.dart') ||
+          t.contains('error_presenter.dart')) {
+        continue;
+      }
+      return t.length > 160 ? '${t.substring(0, 160)}…' : t;
+    }
+    return '-';
+  }
+
   /// 记录**一个步骤的开始**（与 [result] 配对，形成"开始→结果"两行）。
   ///
   /// 用独立的 `STEP` 级别区分"开始"与"结果"，而不是在正文里加 `▶`。

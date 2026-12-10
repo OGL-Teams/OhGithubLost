@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 import '../view/async/async_source.dart';
+import 'error_presenter.dart';
 import 'notice_center.dart';
 
 /// 取 `shell` 分片文案。
@@ -166,12 +167,11 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
           _summarize(result),
         );
       } else {
-        _error = ogLDescribeError(label, loadError);
-        OgLAppLog.instance.add(
-          _t('loading'),
-          _error!,
-          severity: OgLNoticeSeverity.critical,
-        );
+        _error = _t('failedWith', {
+          'label': label,
+          'text': ogLUserError(loadError,
+              area: '加载', action: label), // i18n-allow: 日志区域名
+        });
       }
     } finally {
       _loading = false;
@@ -221,39 +221,6 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     }
     return value.runtimeType.toString();
   }
-}
-
-/// 用户提示只保留可理解的原因，原始异常与堆栈由日志负责。
-///
-/// 顶层版供页面直接复用（`_describe` 原为 [AsyncController] 私有方法，
-/// 页面拿到原始异常后只能裸显示；调用方替换留给后续任务）。
-/// 分类依据**同时看中文与英文**：既有系统级英文（SocketException / timeout），
-/// 也有本地中文提示。
-String ogLDescribeError(String label, Object error) {
-  final String text = error.toString().replaceFirst('Exception: ', '');
-  final String lower = text.toLowerCase();
-  // i18n-allow: 这些是**匹配用的关键词**，不是界面文案。
-  const String mentionsNetwork = '网络';
-  const String mentionsAuth = '权限';
-  const String mentionsMissing = '不存在';
-  final bool network = lower.contains('socket') ||
-      lower.contains('network') ||
-      lower.contains('timeout') ||
-      text.contains(mentionsNetwork);
-  final bool auth = lower.contains('401') ||
-      lower.contains('403') ||
-      lower.contains('auth') ||
-      lower.contains('permission') ||
-      text.contains(mentionsAuth);
-  final bool missing = lower.contains('404') || text.contains(mentionsMissing);
-  final String reason = network
-      ? _t('errorNetwork')
-      : auth
-          ? _t('errorAuth')
-          : missing
-              ? _t('errorNotFound')
-              : _t('errorUnknown');
-  return _t('failedWith', {'label': label, 'text': reason});
 }
 
 /// 把 [AsyncController] 的四态渲染成 Material 组件（页面不再自己判状态）。

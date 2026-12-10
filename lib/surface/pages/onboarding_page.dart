@@ -19,6 +19,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
@@ -108,12 +109,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
       }
       setState(() {
         // 读 permissions 失败必须让用户看见并可重试，不能伪装成"没有权限项"。
-        _error = _t('permissionListFailed', {'error': error});
+        _error = _t('permissionListFailed', {'error': ogLUserError(error)});
         _infos = null;
       });
       OgLAppLog.instance.add(
         _t('title'),
-        _t('permissionListFailed', {'error': error}),
+        _t('permissionListFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.warning,
       );
     }
@@ -135,7 +136,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         _t('title'),
-        _t('permissionRequestFailed', {'error': error}),
+        _t('permissionRequestFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.warning,
       );
       status = OgLPermissionStatus.needsUserAction;

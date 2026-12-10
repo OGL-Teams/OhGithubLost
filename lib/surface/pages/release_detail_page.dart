@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import '../controller/accel.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
@@ -174,11 +175,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         _t('publish'),
-        _t('updateFailed', {'error': error}),
+        _t('updateFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        _notifier.warning(_t('saveFailed', {'error': error}));
+        _notifier.warning(_t('saveFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -222,11 +223,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         _t('publish'),
-        _t('deleteFailed', {'error': error}),
+        _t('deleteFailed', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        _notifier.warning(_t('deleteFailed', {'error': error}));
+        _notifier.warning(_t('deleteFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -300,7 +301,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       }
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('addDownloadFailed', {'error': error}));
+        _notifier
+            .warning(_t('addDownloadFailed', {'error': ogLUserError(error)}));
       }
     }
   }

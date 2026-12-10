@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
 import '../controller/clipboard_x.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
@@ -202,12 +203,12 @@ class _ActionLogPageState extends State<ActionLogPage> {
     } catch (error) {
       OgLAppLog.instance.add(
         'Actions',
-        _t('downloadFailed', <String, Object?>{'error': error}),
+        _t('downloadFailed', <String, Object?>{'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('downloadFailed', <String, Object?>{'error': error}));
+        OgLNotifier.of(context).warning(_t(
+            'downloadFailed', <String, Object?>{'error': ogLUserError(error)}));
       }
     }
   }
