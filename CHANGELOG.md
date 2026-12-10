@@ -10,6 +10,39 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.0（2026-12-11 · 正式版）
+
+### 变更 / Changed
+
+- **错误提示回归用户语言**：操作失败时，界面只展示可理解的原因与下一步建议，不再出现异常类名、HTTP 状态码或系统英文报错；原始异常、调用位置与堆栈改为只写入运行日志，并在落盘前自动脱敏令牌。
+  User-facing errors now speak the user's language: failures show a readable reason and next step instead of exception class names, HTTP status codes or raw system errors. The original exception, call site and stack go to the log only, with credentials redacted before writing.
+- **新增五道用户可见质量门禁并接入 CI**：用户文案（禁止原始异常直出）、日志保真（用户看人话、日志留原文）、文件体积（防 God 文件增长）、README 事实（语言数 / 版本 / 占位）、文档规整（版本戳 / 死链 / 考古层）。
+  Five user-facing quality gates are added to CI: copy (no raw exceptions in UI), log fidelity (readable UI, raw detail in logs), file size (no God-file growth), README facts (language count / version / placeholders) and docs hygiene (version stamps / dead links / archive sprawl).
+- **分页状态机收口**：首页仓库列表删除私有的第二套分页实现，统一使用公共 `PagedController`；刷新排队、请求代次与释放保护只剩一份实现。
+  Pagination state unified: the dashboard's private second pager is gone and both repository feeds use the shared `PagedController`, leaving a single implementation of refresh queueing, request generations and disposal guards.
+- **视觉件收口**：仓库页与关于页各自私养的 MD3 列表行合并为共享组件；四个表单页重复的错误卡片合并为统一错误卡片（图标 + 文案），样式只在一处定义。
+  Visual components consolidated: the duplicated MD3 row in the repository and about pages is now one shared widget, and four form pages share a single error card (icon + message) defined once.
+- **MD3 导航栏**：手机底栏由旧版 `BottomNavigationBar` 改为 Material 3 `NavigationBar`，字号与配色统一由主题给出，不再裸写字号。
+  MD3 navigation: the phone bottom bar now uses Material 3 `NavigationBar`; typography and colour come from the theme instead of hard-coded sizes.
+
+### 修复 / Fixed
+
+- **首页搜索入口真正可点**：此前是一条"长得像搜索框却不可点"的静态卡片，现在点击直达仓库搜索，并带按钮语义供读屏使用。
+  The dashboard search entry is now genuinely tappable: previously a static card that looked like a search field, it now opens repository search and exposes button semantics to screen readers.
+- **仓库页悬浮按钮文字不再被裁切**：原先把带长文案的按钮塞进 56×56 的圆形容器，文字必然溢出；改为标准的扩展浮动按钮。
+  The repository FAB no longer clips its label: a text button inside a 56×56 circle is replaced by the standard extended floating action button.
+- **发行附件键值行不再溢出**：键列改为可收缩并省略，值列获得更多宽度；键与值建立字号层级。
+  Release asset key/value rows no longer overflow: the key column shrinks and ellipsizes, the value column gets the remaining width, and a type hierarchy separates keys from values.
+- **动态列表标题统一单行省略**：文件路径、标签名、草稿文件名与发现流标题不再因长文本撑破行。
+  Dynamic list titles now truncate to one line: file paths, tag names, draft file names and discovery-feed titles no longer break the row.
+- **README 事实校正**：界面语言数由误写的 6 种更正为实际的 30 种，中英文 badge 同步；移除「截图待补」占位。
+  README facts corrected: the interface language count is fixed from 6 to the actual 30 in both Chinese and English badges, and the "screenshots pending" placeholder is removed.
+
+### 规范 / Specification
+
+- 新增门禁说明见 [`docs/guides/GATES_REFERENCE.md`](docs/guides/GATES_REFERENCE.md)；审计与重构计划见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 与 `docs/SURFACE_LAYERING.md`。
+  Gate documentation lives in `docs/guides/GATES_REFERENCE.md`; architecture and layering contracts remain in `docs/ARCHITECTURE.md` and `docs/SURFACE_LAYERING.md`.
+
 ## 17.2.0（2026-12-05 · 正式版）
 
 ### 变更 / Changed
