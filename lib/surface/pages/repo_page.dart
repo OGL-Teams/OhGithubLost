@@ -569,7 +569,14 @@ class _RepoPageState extends State<RepoPage> {
         // `bottom`，不再用 body Column + Builder hack。
         appBar: OgLAppBar(
           title: Text(_repo.fullName),
-          bottom: TabBar(tabs: tabs),
+          // 9 个标签在窄屏放不下：MD3 用 isScrollable + 每页最小宽度，
+          // 让标签横向滚动而不是把文字挤成竖排/裁切（截图实证）。
+          bottom: TabBar(
+            tabs: tabs,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+          ),
           actions: <Widget>[
             IconButton(
               icon: const Icon(Icons.search),
