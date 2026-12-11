@@ -328,7 +328,8 @@ class OgLAsyncErrorPane extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(OgLSpace.xl),
+          padding: const EdgeInsets.fromLTRB(
+              OgLSpace.xl, OgLSpace.xl, OgLSpace.xl, OgLSpace.huge),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
