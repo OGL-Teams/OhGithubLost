@@ -10,6 +10,17 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.1（2026-12-11 · 正式版）
+
+### 修复 / Fixed
+
+- 仓库页顶部 9 个标签在 390dp 窄屏被挤成竖排/裁切，改为 MD3 可滚动 `TabBar`（`isScrollable` + `TabAlignment.start`），标签文字完整可读。
+  The repository page's nine tabs were squeezed into vertical slivers on 390dp screens; the tab bar is now scrollable (MD3 `isScrollable` + `TabAlignment.start`) so every label stays readable.
+- 横屏表单页（新建 Issue / 仓库 / Release / Gist）底部提交按钮贴边被裁切，列表底部留白 16→48dp；新建 Issue 正文框按视口高度自适应收窄，按钮完整进入首屏。
+  Landscape form submit buttons were clipped at the viewport edge; bottom padding is increased and the new-issue body field adapts to viewport height so the button is fully visible.
+- 横屏错误面板的「重试」按钮此前被底边裁到屏幕外，增加底部安全留白。
+  The retry button in the landscape error pane was pushed off-screen; bottom safe padding is added.
+
 ## 18.0.0（2026-12-11 · 正式版）
 
 ### 变更 / Changed
