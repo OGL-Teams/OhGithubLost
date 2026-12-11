@@ -29,4 +29,7 @@ abstract final class OgLWindowWidths {
 
   /// 内容限宽：宽屏一级页内容最大宽度（medium 档阅读宽度）。
   static const double contentMax = 720;
+
+  /// 表单限宽：新建类表单在宽屏下的最大内容宽度（避免整行拉到 844dp）。
+  static const double formMax = 560;
 }

@@ -15,6 +15,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
+import '../view/widgets/og_l_form_padding.dart';
 
 /// 取 `new_issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -146,8 +147,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
               // 竖屏保持 8 行。按可用高度而非平台判定（MD3 窗口尺寸类精神）。
               final int bodyLines = constraints.maxHeight < 500 ? 4 : 8;
               return ListView(
-                padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.huge),
+                padding: ogLFormPadding(context),
                 children: <Widget>[
                   TextField(
                     controller: _title,

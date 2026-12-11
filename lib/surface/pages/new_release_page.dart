@@ -17,6 +17,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
+import '../view/widgets/og_l_form_padding.dart';
 import '../view/widgets/scroll_aware_action.dart';
 
 /// 取 `new_release_page` 分片文案。
@@ -166,8 +167,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
             delay: Duration.zero,
             child: ListView(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.huge),
+              padding: ogLFormPadding(context),
               children: <Widget>[
                 TextField(
                   controller: _tag,

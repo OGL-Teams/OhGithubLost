@@ -17,6 +17,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_form_padding.dart';
 
 /// 取 `new_gist_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -149,8 +150,7 @@ class _NewGistPageState extends State<NewGistPage> {
         body: OgLReveal(
           delay: Duration.zero,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.huge),
+            padding: ogLFormPadding(context),
             children: <Widget>[
               TextField(
                 controller: _description,
