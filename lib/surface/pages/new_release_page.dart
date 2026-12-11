@@ -166,7 +166,8 @@ class _NewReleasePageState extends State<NewReleasePage> {
             delay: Duration.zero,
             child: ListView(
               controller: _scroll,
-              padding: const EdgeInsets.all(OgLSpace.lg),
+              padding: const EdgeInsets.fromLTRB(
+                  OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.huge),
               children: <Widget>[
                 TextField(
                   controller: _tag,

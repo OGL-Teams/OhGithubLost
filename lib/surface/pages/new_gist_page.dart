@@ -157,7 +157,8 @@ class _NewGistPageState extends State<NewGistPage> {
         body: OgLReveal(
           delay: Duration.zero,
           child: ListView(
-            padding: const EdgeInsets.all(OgLSpace.lg),
+            padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.huge),
             children: <Widget>[
               TextField(
                 controller: _description,
