@@ -243,6 +243,18 @@ def main():
         zh_dir = os.path.join(args.i18n, 'zh')
         all_pages = sorted(name[:-5] for name in os.listdir(zh_dir)
                            if name.endswith('.json'))
+        # ★ 加载清单必须覆盖全部分片：分片存在但未列入 `OgLI18n.pages` 时，
+        #   运行时会回退成键名（实测 repo_tags 曾显示 "title"/"loadFailed"）。
+        _i18n_src = (REPO_ROOT / 'lib/surface/core/i18n/og_l_i18n.dart').read_text(
+            encoding='utf-8')
+        _m = re.search(r'static const List<String> pages = <String>\[(.*?)\];',
+                       _i18n_src, re.S)
+        if _m:
+            _loaded = set(re.findall(r"'([^']+)'", _m.group(1)))
+            _unloaded = sorted(set(all_pages) - _loaded)
+            if _unloaded:
+                shard_problems.append('分片未列入 OgLI18n.pages（运行时显示键名）：'
+                                      + '、'.join(_unloaded))
         zh_all = {page: set((load_shard(zh_dir, page) or {}).keys())
                   for page in all_pages}
         for locale in locales:

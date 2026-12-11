@@ -189,7 +189,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
                 const SizedBox(height: OgLSpace.md),
                 TextField(
                   controller: _body,
-                  maxLines: 6,
+                  maxLines: MediaQuery.sizeOf(context).height < 500 ? 4 : 6,
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
                     border: OutlineInputBorder(),
@@ -228,9 +228,12 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   controller: _scroll,
                   edge: AxisDirection.down,
                   bottomReserve: 0,
-                  child: FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? _t('publishing') : _t('publish')),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _busy ? null : _submit,
+                      child: Text(_busy ? _t('publishing') : _t('publish')),
+                    ),
                   ),
                 ),
               ],

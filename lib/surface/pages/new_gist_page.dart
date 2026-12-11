@@ -182,7 +182,7 @@ class _NewGistPageState extends State<NewGistPage> {
               TextField(
                 controller: _content,
                 minLines: 8,
-                maxLines: 20,
+                maxLines: MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
                 style: const TextStyle(
                   fontFamily: kOglMonoFamily,
                   fontSize: OgLFont.monoMd,

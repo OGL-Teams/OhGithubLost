@@ -188,9 +188,12 @@ class _NewRepoPageState extends State<NewRepoPage> {
                   controller: _scroll,
                   edge: AxisDirection.down,
                   bottomReserve: 0,
-                  child: FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? _t('creating') : _t('create')),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _busy ? null : _submit,
+                      child: Text(_busy ? _t('creating') : _t('create')),
+                    ),
                   ),
                 ),
               ],

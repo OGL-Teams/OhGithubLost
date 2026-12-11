@@ -152,6 +152,7 @@ class OgLI18n extends ChangeNotifier {
     'pull_page',
     'release_detail_page',
     'repo',
+    'repo_tags',
     'search_page',
     'settings',
     'shell',
