@@ -10,6 +10,15 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.2（2026-12-11 · 正式版）
+
+### 修复 / Fixed
+
+- **仓库 Tags 页在所有语言下显示键名**：`repo_tags` 的翻译分片存在但未被加载清单收录，运行时回退为 `title` / `loadFailed` 等键名。已将 `repo_tags` 加入加载清单，并给 i18n 门禁增加「分片必须被加载」的回归规则（已反向验证）。
+  The repository Tags page showed raw keys in every language: its translation shard existed but was missing from the load list, so `title` / `loadFailed` leaked. The shard is now loaded, and the i18n gate rejects any shard missing from the load list.
+- 新建 Release / 仓库的提交按钮改为全宽，与其他表单页一致；长文本框按视口高度自适应，横屏下主操作按钮可达。
+  Submit buttons on new release / repository forms are now full width, consistent with other forms; tall text fields adapt to viewport height so the primary action stays reachable in landscape.
+
 ## 18.0.1（2026-12-11 · 正式版）
 
 ### 修复 / Fixed
