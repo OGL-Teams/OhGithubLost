@@ -145,15 +145,7 @@ class _NewGistPageState extends State<NewGistPage> {
         }
       },
       child: Scaffold(
-        appBar: OgLAppBar(
-          title: Text(_t('title')),
-          actions: <Widget>[
-            TextButton(
-              onPressed: _busy ? null : _submit,
-              child: Text(_busy ? _t('creating') : _t('create')),
-            ),
-          ],
-        ),
+        appBar: OgLAppBar(title: Text(_t('title'))),
         body: OgLReveal(
           delay: Duration.zero,
           child: ListView(
@@ -201,6 +193,14 @@ class _NewGistPageState extends State<NewGistPage> {
               ),
               const SizedBox(height: OgLSpace.sm),
               Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
+              const SizedBox(height: OgLSpace.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy ? _t('creating') : _t('create')),
+                ),
+              ),
             ],
           ),
         ),

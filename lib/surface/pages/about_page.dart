@@ -150,6 +150,7 @@ class AboutPage extends StatelessWidget {
                     OgLMd3Row(
                       title: _t('repo'),
                       subtitle: OgLProjectInfo.repositoryUrl,
+                      subtitleMaxLines: 2,
                       leading: const Icon(OgLIcons.openExternal),
                       // 整行可点：仓库地址是"想去看一眼"的东西，只能复制太别扭。
                       onTap: () =>
@@ -186,6 +187,7 @@ class AboutPage extends StatelessWidget {
                 // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
                 OgLMd3Row(
                   title: OgLI18n.instance.t('settings', 'donateHeart'),
+                  subtitleMaxLines: 2,
                   subtitle: OgLI18n.instance.t(
                     'settings',
                     'donateTileDesc',

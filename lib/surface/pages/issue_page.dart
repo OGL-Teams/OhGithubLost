@@ -882,6 +882,8 @@ class _IssuePageState extends State<IssuePage> {
                       '${open ? _t('openNow') : _t('closed')}'
                       '${_locked ? ' · ${_t('locked')}' : ''}',
                       style: theme.textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: OgLSpace.sm),
                     // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar

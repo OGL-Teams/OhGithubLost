@@ -21,6 +21,7 @@ class OgLMd3Row extends StatelessWidget {
     this.onLongPress,
     this.enabled = true,
     this.contentPadding,
+    this.subtitleMaxLines = 1,
     super.key,
   });
 
@@ -48,6 +49,9 @@ class OgLMd3Row extends StatelessWidget {
   /// 自定义内边距；默认左右 [OgLSpace.lg]。
   final EdgeInsetsGeometry? contentPadding;
 
+  /// 副标题最大行数（默认 1；URL / 长说明可放宽到 2）。
+  final int subtitleMaxLines;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -74,7 +78,7 @@ class OgLMd3Row extends StatelessWidget {
               subtitle!,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              maxLines: 1,
+              maxLines: subtitleMaxLines,
               overflow: TextOverflow.ellipsis,
             ),
       trailing: trailing,
