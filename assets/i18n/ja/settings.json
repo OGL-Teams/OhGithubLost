@@ -206,5 +206,7 @@
   "tokenFoundBody": "{where} にシークレットの可能性が {count} 件あります。アップロードするとリポジトリに公開されます。続行しますか？",
   "tokenScanFoundHint": "{where} にシークレットの可能性があります。これはプライベートリポジトリです。共有する前に確認してください。",
   "uploadAnyway": "それでもアップロード",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

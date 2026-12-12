@@ -19,6 +19,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
+import '../view/motion/animations.dart';
 
 String _t(String key, [Map<String, String>? args]) =>
     OgLI18n.instance.t('repo_tags', key, args: args);
@@ -232,33 +233,36 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
           }
           final GhTag tag = _items[index];
           final ThemeData theme = Theme.of(context);
-          return ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: OgLSpace.lg,
-              vertical: OgLSpace.xxs,
-            ),
-            minTileHeight: 64,
-            title: Text(
-              tag.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyLarge,
-            ),
-            subtitle: Text(
-              tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length),
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: kOglMonoFamily,
-                color: theme.colorScheme.onSurfaceVariant,
+          return OgLReveal(
+            delay: OgLAnim.staggerOf(context, index),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: OgLSpace.lg,
+                vertical: OgLSpace.xxs,
               ),
+              minTileHeight: 64,
+              title: Text(
+                tag.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge,
+              ),
+              subtitle: Text(
+                tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: kOglMonoFamily,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              leading: const OgLTonalIcon(Icons.local_offer_outlined),
+              trailing: widget.canWrite
+                  ? IconButton(
+                      tooltip: _t('delete'),
+                      icon: const Icon(OgLIcons.delete, size: OgLIconSize.md),
+                      onPressed: _busy ? null : () => _delete(tag),
+                    )
+                  : null,
             ),
-            leading: const OgLTonalIcon(Icons.local_offer_outlined),
-            trailing: widget.canWrite
-                ? IconButton(
-                    tooltip: _t('delete'),
-                    icon: const Icon(OgLIcons.delete, size: OgLIconSize.md),
-                    onPressed: _busy ? null : () => _delete(tag),
-                  )
-                : null,
           );
         },
       ),

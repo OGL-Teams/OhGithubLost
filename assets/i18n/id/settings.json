@@ -206,5 +206,7 @@
   "tokenFoundBody": "Ditemukan {count} kemungkinan kunci rahasia di {where}. Mengunggah akan mempublikasikannya ke repositori. Lanjutkan?",
   "tokenScanFoundHint": "Ditemukan kemungkinan kunci rahasia di {where}. Ini repositori privat — periksa sebelum dibagikan.",
   "uploadAnyway": "Tetap unggah",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

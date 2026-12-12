@@ -34,6 +34,7 @@ import '../view/widgets/code_editor_field.dart';
 import '../view/widgets/og_l_list.dart';
 import './download_manager_page.dart';
 import './og_l_app.dart';
+import '../view/motion/animations.dart';
 
 /// 取 `gist_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -389,7 +390,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
               ),
               builder: (BuildContext context, _GistDetail detail) => ListView(
                 padding: const EdgeInsets.all(OgLSpace.lg),
-                children: <Widget>[
+                children: OgLRevealList.of(context, <Widget>[
                   Text(
                     detail.description.isEmpty
                         ? _t('noDescription')
@@ -558,7 +559,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                       ),
                     ),
                   const SizedBox(height: OgLSpace.xl),
-                ],
+                ]),
               ),
             ),
           ),

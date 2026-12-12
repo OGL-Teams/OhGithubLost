@@ -206,5 +206,7 @@
   "tokenFoundBody": "A {where} helyen {count} lehetséges titkos kulcsot találtunk. A feltöltés közzéteszi őket a tárolóban. Folytatja?",
   "tokenScanFoundHint": "Lehetséges titkos kulcs található: {where}. Ez egy privát tároló — ellenőrizze a megosztás előtt.",
   "uploadAnyway": "Feltöltés mindenképp",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

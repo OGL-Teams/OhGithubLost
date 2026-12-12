@@ -206,5 +206,7 @@
   "tokenFoundBody": "{where}에서 시크릿 의심 항목 {count}개를 찾았습니다. 업로드하면 저장소에 공개됩니다. 계속할까요?",
   "tokenScanFoundHint": "{where}에서 시크릿 의심 항목을 찾았습니다. 비공개 저장소이니 공유 전에 확인하세요.",
   "uploadAnyway": "그래도 업로드",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

@@ -35,6 +35,7 @@ import '../view/tokens/og_l_space.dart';
 import '../view/widgets/log_body.dart';
 import '../view/widgets/log_search.dart';
 import '../view/widgets/og_l_list.dart';
+import '../view/motion/animations.dart';
 
 /// 取 `action_log_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -475,15 +476,18 @@ class _JobGroupList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(OgLSpace.md),
       children: <Widget>[
-        for (final String key in ordered)
-          _JobCard(
-            name: key,
-            text: logs[key] ?? '',
-            conclusion: conclusions[key] ?? '',
-            initiallyExpanded: open.contains(key),
-            search: search,
-            searchIndex: searchIndex,
-            jumpToken: jumpToken,
+        for (int i = 0; i < ordered.length; i++)
+          OgLReveal(
+            delay: OgLAnim.staggerOf(context, i),
+            child: _JobCard(
+              name: ordered[i],
+              text: logs[ordered[i]] ?? '',
+              conclusion: conclusions[ordered[i]] ?? '',
+              initiallyExpanded: open.contains(ordered[i]),
+              search: search,
+              searchIndex: searchIndex,
+              jumpToken: jumpToken,
+            ),
           ),
       ],
     );

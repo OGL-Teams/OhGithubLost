@@ -206,5 +206,7 @@
   "tokenFoundBody": "V {where} nalezeno {count} možných tajných klíčů. Nahrání je zveřejní v repozitáři. Pokračovat?",
   "tokenScanFoundHint": "V {where} nalezen možný tajný klíč. Toto je soukromý repozitář — před sdílením ho zkontrolujte.",
   "uploadAnyway": "Přesto nahrát",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

@@ -206,5 +206,7 @@
   "tokenFoundBody": "{count} mulige hemmelige nøkler funnet i {where}. Opplasting publiserer dem i repoet. Fortsette?",
   "tokenScanFoundHint": "Mulig hemmelig nøkkel funnet i {where}. Dette er et privat repo — se over før deling.",
   "uploadAnyway": "Last opp likevel",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

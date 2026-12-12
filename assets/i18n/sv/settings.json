@@ -206,5 +206,7 @@
   "tokenFoundBody": "{count} möjliga hemliga nycklar hittades i {where}. Uppladdning publicerar dem i förvaret. Fortsätta?",
   "tokenScanFoundHint": "Möjlig hemlig nyckel hittades i {where}. Det här är ett privat förvar — granska innan du delar.",
   "uploadAnyway": "Ladda upp ändå",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

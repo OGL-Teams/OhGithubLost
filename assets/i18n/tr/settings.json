@@ -206,5 +206,7 @@
   "tokenFoundBody": "{where} konumunda {count} olası gizli anahtar bulundu. Yükleme bunları depoya yayınlayacak. Devam edilsin mi?",
   "tokenScanFoundHint": "{where} konumunda olası gizli anahtar bulundu. Bu özel depodur — paylaşmadan önce gözden geçirin.",
   "uploadAnyway": "Yine de yükle",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

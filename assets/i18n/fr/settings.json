@@ -206,5 +206,7 @@
   "tokenFoundBody": "{count} secrets potentiels détectés dans {where}. L'envoi les publiera dans le dépôt. Continuer ?",
   "tokenScanFoundHint": "Secret potentiel détecté dans {where}. Il s'agit d'un dépôt privé : vérifiez avant de partager.",
   "uploadAnyway": "Téléverser quand même",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

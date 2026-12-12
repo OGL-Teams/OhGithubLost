@@ -206,5 +206,7 @@
   "tokenFoundBody": "В {where} обнаружено возможных секретов: {count}. При выгрузке они будут опубликованы в репозитории. Продолжить?",
   "tokenScanFoundHint": "В {where} обнаружен возможный секрет. Это приватный репозиторий — проверьте перед публикацией.",
   "uploadAnyway": "Всё равно загрузить",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

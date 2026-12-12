@@ -206,5 +206,7 @@
   "tokenFoundBody": "พบข้อมูลลับที่อาจเป็นไปได้ {count} รายการที่ {where} การอัปโหลดจะเผยแพร่ข้อมูลเหล่านั้นไปยังที่เก็บ ต้องการดำเนินการต่อหรือไม่?",
   "tokenScanFoundHint": "พบข้อมูลลับที่อาจเป็นไปได้ที่ {where} นี่คือที่เก็บส่วนตัว — ควรตรวจสอบก่อนแชร์",
   "uploadAnyway": "อัปโหลดต่อไป",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

@@ -33,6 +33,7 @@ import './gists_page.dart';
 import './login_page.dart';
 import './repo_page.dart';
 import './settings_page.dart';
+import '../view/motion/animations.dart';
 
 /// 取 `profile_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -242,7 +243,7 @@ class _ProfilePageState extends State<ProfilePage> {
       body: OgLRefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          children: <Widget>[
+          children: OgLRevealList.of(context, <Widget>[
             // ★ 批 1 · A 席 P0-1：账号摘要 + 快捷入口是**稳定锚点**，
             //   不受 accounts 异步态影响；只有账号列表那一小段随加载切换。
             //   此前整个 body 交给 AsyncView，首帧只剩居中骨架 → 整屏全白。
@@ -388,7 +389,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(height: OgLSpace.xl),
-          ],
+          ]),
         ),
       ),
     );

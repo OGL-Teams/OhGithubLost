@@ -187,6 +187,38 @@ class _SettingsPageState extends State<SettingsPage> {
         _t('motionFull'),
       ];
 
+  /// 动效档位的说明文案（0 静默 / 1 保守 / 2 标准 / 3 拉满）。
+  String _motionDesc(int level) {
+    switch (level) {
+      case 0:
+        return _t('motionMinDesc');
+      case 1:
+        return _t('motionCurrentDesc');
+      case 2:
+        return _t('motionStandardDesc');
+      default:
+        return _t('motionEnhancedDesc');
+    }
+  }
+
+  /// 预览当前动效档位：用一张临时卡片做一次入场动画。
+  Future<void> _previewMotion() => showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: Text(_t('motionPreview')),
+          content: OgLReveal(
+            delay: OgLAnim.staggerOf(dialogContext, 0),
+            child: Text(_t('motionPreviewBody')),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(_t('close')),
+            ),
+          ],
+        ),
+      );
+
   Future<void> _pickCodeColor(String field, int current, String title) async {
     final int? picked = await _showOgLDialog<int>(
       builder: (BuildContext dialogContext) => SimpleDialog(
@@ -672,10 +704,22 @@ class _SettingsPageState extends State<SettingsPage> {
           // 档位语义（"静默 / 保守 / 标准 / 拉满"各是什么）收进选项说明：
           // 平铺时这四行说明是页面变长最大的来源之一。
           options: <OgLSettingsChoice<int>>[
+            // 每档带一句"它到底做了什么"，让分档可理解而不是抽象数字。
             for (int i = 0; i < _motionShort.length; i++)
-              OgLSettingsChoice<int>(value: i, label: _motionShort[i]),
+              OgLSettingsChoice<int>(
+                value: i,
+                label: _motionShort[i],
+                hint: _motionDesc(i),
+              ),
           ],
           onSelected: (int level) => unawaited(_settings.setMotionLevel(level)),
+        ),
+        const _SettingsInsetDivider(),
+        // 预览：切档后立即重放一次"列表入场 + 抽屉"演示，避免用户"改了看不出差别"。
+        _SettingsActionRow(
+          title: _t('motionPreview'),
+          icon: Icons.play_circle_outline,
+          onTap: () => unawaited(_previewMotion()),
         ),
         const _SettingsInsetDivider(),
         // ★ MD3 dynamic color：跟随系统动态配色（Android 12+ Material You）。

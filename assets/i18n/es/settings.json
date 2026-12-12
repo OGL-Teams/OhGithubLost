@@ -206,5 +206,7 @@
   "tokenFoundBody": "Se han encontrado {count} posibles secretos en {where}. Al subir los archivos, se publicarán en el repositorio. ¿Continuar?",
   "tokenScanFoundHint": "Se ha encontrado un posible secreto en {where}. Es un repositorio privado: revísalo antes de compartir.",
   "uploadAnyway": "Subir de todos modos",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

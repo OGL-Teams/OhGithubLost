@@ -206,5 +206,7 @@
   "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥。继续上传将把它们写入仓库，是否继续？",
   "tokenScanFoundHint": "在 {where} 发现疑似密钥；这是私有仓库，请确认后再分享。",
   "uploadAnyway": "仍然上传",
-  "uiFontMixed": "混合（英文等宽 · 中文继承）"
+  "uiFontMixed": "混合（英文等宽 · 中文继承）",
+  "motionPreview": "预览动效",
+  "motionPreviewBody": "这就是当前档位的入场动画。"
 }

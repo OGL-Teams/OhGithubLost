@@ -206,5 +206,7 @@
   "tokenFoundBody": "Đã tìm thấy {count} khóa bí mật có thể có tại {where}. Việc tải lên sẽ công khai chúng trong kho lưu trữ. Tiếp tục?",
   "tokenScanFoundHint": "Đã tìm thấy khóa bí mật có thể có tại {where}. Đây là kho lưu trữ riêng — hãy kiểm tra trước khi chia sẻ.",
   "uploadAnyway": "Vẫn tải lên",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }

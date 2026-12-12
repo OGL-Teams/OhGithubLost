@@ -206,5 +206,7 @@
   "tokenFoundBody": "Znaleziono {count} możliwych sekretów w {where}. Przesłanie opublikuje je w repozytorium. Kontynuować?",
   "tokenScanFoundHint": "Znaleziono możliwy sekret w {where}. To repozytorium prywatne — sprawdź przed udostępnieniem.",
   "uploadAnyway": "Wyślij mimo to",
-  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
+  "motionPreview": "Preview motion",
+  "motionPreviewBody": "This is the entrance animation at the current tier."
 }
