@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "Explore",
   "emptyActionRetry": "Reload",
   "emptyActionClearFilter": "Clear filter",
-  "emptyActionWriteComment": "Write a comment",
-  "emptyActionViewOnWeb": "View on web",
+  "emptyActionWriteComment": "टिप्पणी लिखें",
+  "emptyActionViewOnWeb": "वेब पर देखें",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account"
 }

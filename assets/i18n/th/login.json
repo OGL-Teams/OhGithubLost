@@ -29,7 +29,7 @@
   "stepVerifyTitle": "ตรวจสอบ Token (GET /user)",
   "title": "เข้าสู่ระบบ",
   "tokenHint": "วาง Token ที่มีสิทธิ์ repo",
-  "tokenLabel": "Personal Access Token",
+  "tokenLabel": "โทเค็น",
   "tokenRequired": "โปรดวาง Token ก่อน",
   "tokenShapeInvalid": "รูปแบบ Token ไม่ถูกต้อง (ควรขึ้นต้นด้วย ghp_, gho_, ghu_, ghs_, ghr_ หรือ github_pat_)",
   "vaultNote": "Token ถูกเก็บไว้เฉพาะในที่เก็บข้อมูลปลอดภัยของเครื่อง (Android Keystore / iOS Keychain / บริการกุญแจของเดสก์ท็อป) และคำขอจะถูกส่งไปยัง api.github.com เท่านั้น",

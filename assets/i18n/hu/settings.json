@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Lehetséges titkos kulcs a kódban",
   "tokenFoundBody": "A {where} helyen {count} lehetséges titkos kulcsot találtunk. A feltöltés közzéteszi őket a tárolóban. Folytatja?",
   "tokenScanFoundHint": "Lehetséges titkos kulcs található: {where}. Ez egy privát tároló — ellenőrizze a megosztás előtt.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Feltöltés mindenképp"
 }

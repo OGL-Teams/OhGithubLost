@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Možný tajný klíč v kódu",
   "tokenFoundBody": "V {where} nalezeno {count} možných tajných klíčů. Nahrání je zveřejní v repozitáři. Pokračovat?",
   "tokenScanFoundHint": "V {where} nalezen možný tajný klíč. Toto je soukromý repozitář — před sdílením ho zkontrolujte.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Přesto nahrát"
 }

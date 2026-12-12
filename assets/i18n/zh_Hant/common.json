@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "去发现",
   "emptyActionRetry": "重新加载",
   "emptyActionClearFilter": "清除筛选",
-  "emptyActionWriteComment": "写评论",
-  "emptyActionViewOnWeb": "在网页查看",
+  "emptyActionWriteComment": "寫評論",
+  "emptyActionViewOnWeb": "在網頁上檢視",
   "emptyActionRefresh": "刷新",
   "emptyActionAddAccount": "添加账号"
 }

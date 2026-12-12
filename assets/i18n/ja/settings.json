@@ -205,5 +205,5 @@
   "tokenFoundTitle": "コード内にシークレットの可能性",
   "tokenFoundBody": "{where} にシークレットの可能性が {count} 件あります。アップロードするとリポジトリに公開されます。続行しますか？",
   "tokenScanFoundHint": "{where} にシークレットの可能性があります。これはプライベートリポジトリです。共有する前に確認してください。",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "それでもアップロード"
 }

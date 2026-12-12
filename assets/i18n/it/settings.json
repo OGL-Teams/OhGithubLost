@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Possibile segreto nel codice",
   "tokenFoundBody": "Trovati {count} possibili segreti in {where}. Il caricamento li pubblicherà nel repository. Continuare?",
   "tokenScanFoundHint": "Trovato un possibile segreto in {where}. Questo è un repository privato: controlla prima di condividere.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Carica comunque"
 }

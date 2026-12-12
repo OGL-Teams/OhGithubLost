@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "Explore",
   "emptyActionRetry": "Reload",
   "emptyActionClearFilter": "Clear filter",
-  "emptyActionWriteComment": "Write a comment",
-  "emptyActionViewOnWeb": "View on web",
+  "emptyActionWriteComment": "댓글 작성",
+  "emptyActionViewOnWeb": "웹에서 보기",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account"
 }

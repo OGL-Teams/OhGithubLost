@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "Explore",
   "emptyActionRetry": "Reload",
   "emptyActionClearFilter": "Clear filter",
-  "emptyActionWriteComment": "Write a comment",
-  "emptyActionViewOnWeb": "View on web",
+  "emptyActionWriteComment": "Γράψτε ένα σχόλιο",
+  "emptyActionViewOnWeb": "Προβολή στον ιστό",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account"
 }

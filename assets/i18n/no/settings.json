@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Mulig hemmelig nøkkel i koden",
   "tokenFoundBody": "{count} mulige hemmelige nøkler funnet i {where}. Opplasting publiserer dem i repoet. Fortsette?",
   "tokenScanFoundHint": "Mulig hemmelig nøkkel funnet i {where}. Dette er et privat repo — se over før deling.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Last opp likevel"
 }

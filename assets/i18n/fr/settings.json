@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Secret potentiel dans le code",
   "tokenFoundBody": "{count} secrets potentiels détectés dans {where}. L'envoi les publiera dans le dépôt. Continuer ?",
   "tokenScanFoundHint": "Secret potentiel détecté dans {where}. Il s'agit d'un dépôt privé : vérifiez avant de partager.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Téléverser quand même"
 }

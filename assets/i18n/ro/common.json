@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "Explore",
   "emptyActionRetry": "Reload",
   "emptyActionClearFilter": "Clear filter",
-  "emptyActionWriteComment": "Write a comment",
-  "emptyActionViewOnWeb": "View on web",
+  "emptyActionWriteComment": "Scrie un comentariu",
+  "emptyActionViewOnWeb": "Vezi pe web",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account"
 }

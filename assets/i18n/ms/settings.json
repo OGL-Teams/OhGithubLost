@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Kemungkinan kunci rahsia dalam kod",
   "tokenFoundBody": "{count} kemungkinan kunci rahsia ditemui di {where}. Memuat naik akan menerbitkannya ke repositori. Teruskan?",
   "tokenScanFoundHint": "Kemungkinan kunci rahsia ditemui di {where}. Ini repositori persendirian — semak sebelum dikongsi.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Muat naik juga"
 }

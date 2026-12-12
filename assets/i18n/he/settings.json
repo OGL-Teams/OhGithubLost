@@ -205,5 +205,5 @@
   "tokenFoundTitle": "מפתח סודי אפשרי בקוד",
   "tokenFoundBody": "נמצאו {count} מפתחות סודיים אפשריים במיקום {where}. העלאה תפרסם אותם במאגר. להמשיך?",
   "tokenScanFoundHint": "נמצא מפתח סודי אפשרי במיקום {where}. זהו מאגר פרטי — יש לבדוק לפני שיתוף.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "העלה בכל זאת"
 }

@@ -136,7 +136,7 @@
   "emptyActionRetry": "重新加载",
   "emptyActionClearFilter": "清除筛选",
   "emptyActionWriteComment": "写评论",
-  "emptyActionViewOnWeb": "在网页查看",
+  "emptyActionViewOnWeb": "在网页上查看",
   "emptyActionRefresh": "刷新",
   "emptyActionAddAccount": "添加账号"
 }

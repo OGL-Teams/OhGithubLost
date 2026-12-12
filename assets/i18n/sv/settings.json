@@ -205,5 +205,5 @@
   "tokenFoundTitle": "Möjlig hemlig nyckel i koden",
   "tokenFoundBody": "{count} möjliga hemliga nycklar hittades i {where}. Uppladdning publicerar dem i förvaret. Fortsätta?",
   "tokenScanFoundHint": "Möjlig hemlig nyckel hittades i {where}. Det här är ett privat förvar — granska innan du delar.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Ladda upp ändå"
 }

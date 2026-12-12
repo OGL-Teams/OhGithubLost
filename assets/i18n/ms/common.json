@@ -135,8 +135,8 @@
   "emptyActionGoDiscover": "Explore",
   "emptyActionRetry": "Reload",
   "emptyActionClearFilter": "Clear filter",
-  "emptyActionWriteComment": "Write a comment",
-  "emptyActionViewOnWeb": "View on web",
+  "emptyActionWriteComment": "Tulis komen",
+  "emptyActionViewOnWeb": "Lihat di web",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account"
 }
