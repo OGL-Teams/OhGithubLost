@@ -54,6 +54,8 @@ LOG_CONTEXT = re.compile(
 # - i18n 内核里的语言自称（「简体中文」「繁體中文」在**任何**语言下都该显示原文）。
 ALLOW_FILES = {
     'lib/surface/core/i18n/og_l_i18n.dart',
+    # 结构化日志诊断串：只写磁盘日志文件，用户永远看不到。
+    'lib/surface/controller/og_l_diagnostics.dart',
 }
 
 # 有意保留中文的**具体条目**（file, 文案）。

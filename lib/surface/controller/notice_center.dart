@@ -27,6 +27,7 @@ import '../../kernel/log/og_l_log_file.dart';
 import '../core/i18n/og_l_i18n.dart';
 import './overlays.dart';
 import './system_notifier.dart';
+import 'og_l_diagnostics.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -304,14 +305,17 @@ class OgLAppLog extends ChangeNotifier {
     add(area, '$what$suffix');
   }
 
-  /// 记录一次**失败**：原始异常类型 / 消息 / 堆栈首帧进日志。
+  /// 记录一次**失败**：结构化诊断 + 调用点进日志（人话留给 UI）。
   ///
-  /// 与 UI 严格分层：用户看到的是 `ogLUserError()` 返回的人话，
-  /// 日志保留可定位的技术细节（异常类名、原始 message、调用点）。
-  /// 这正是 `QUALITY_STANDARD §38` 要求的「错误信息面向用户，堆栈留给日志」。
+  /// 与 UI 严格分层：用户看到 [ogLUserError] 返回的人话；日志用
+  /// [ogLDiagnose] 提取**可定位字段**——认证状态码、限流重置时间、
+  /// 404 的请求路径、冲突的期望/实际 SHA、解析异常的 offset/源码片段、
+  /// 网络异常的类别/重试等待/响应体。只记 `toString()` 等于没记。
   ///
-  /// [action] 是动作名（如「读取目录」）；[context] 可带请求路径 / 状态码。
-  /// 凭证类片段（`Bearer …` / `ghp_…` 等）在落盘前脱敏（§39）。
+  /// 这正是 `QUALITY_STANDARD §38` 要求的「错误信息面向用户，细节留给日志」。
+  /// 凭证片段（`Bearer …` / `ghp_…`）在落盘前脱敏（§39）。
+  ///
+  /// [action] 是动作名（如「读取目录」）；[context] 可带额外上下文。
   void failure(
     String area,
     String action,
@@ -319,13 +323,17 @@ class OgLAppLog extends ChangeNotifier {
     StackTrace? stack,
     String? context,
   ]) {
-    final String type = error.runtimeType.toString();
-    final String detail = _redact(error.toString());
-    final String where = _firstFrame(stack ?? StackTrace.current);
+    final String diagnose = ogLDiagnose(error);
+    final StackTrace effectiveStack = stack ?? StackTrace.current;
+    final String where = _firstFrame(effectiveStack);
     final String ctx =
         (context == null || context.isEmpty) ? '' : ' | $context';
+    // action 没给（调用点约 100 处）时，用堆栈首个调用帧当动作标识：
+    // 至少能定位到「哪个页面的哪一行」失败，而不是 100 条同名「操作失败」。
+    final String effectiveAction =
+        (action == null || action.isEmpty) ? where : action;
     final String message =
-        '$action失败（$type）：$detail | at $where$ctx'; // i18n-allow: 日志正文
+        '$effectiveAction失败 | $diagnose | at $where$ctx'; // i18n-allow: 日志正文
     // 同一处 catch 常同时「落日志 + 弹提示」，两次都会经过这里；
     // 连续完全相同的一条不重复写盘（保留首条即可）。
     if (_entries.isNotEmpty && _entries.last.message == message) {
