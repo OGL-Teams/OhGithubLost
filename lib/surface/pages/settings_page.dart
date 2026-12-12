@@ -63,6 +63,7 @@ import './network_page.dart';
 import './onboarding_page.dart';
 import './profile_page.dart';
 import './settings_section_page.dart';
+import '../controller/star_signal.dart';
 
 /// 设置页。
 class SettingsPage extends StatefulWidget {
@@ -389,6 +390,7 @@ class _SettingsPageState extends State<SettingsPage> {
         OgLProjectInfo.repoFullName,
         true,
       );
+      ogLStarChanged();
       if (mounted) {
         _notifier.success(_t('starredThanks'));
       }

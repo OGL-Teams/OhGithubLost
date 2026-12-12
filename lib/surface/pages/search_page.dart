@@ -781,6 +781,26 @@ class _DiscoverPageState extends State<DiscoverPage>
   ///   `Row(crossAxisAlignment: stretch)` 撑满行高，纵向 ListView 的
   ///   **无界**子项高度会让整行在 release 下不绘制（动态 tab 整页空白）。
   ///   自绘竖条会在无界高度里崩溃（已修），徽标点无此问题。
+  /// 动态标题兜底：关闭的 PR / Issue 的 `subject.title` 可能为空，
+  /// 此时按类型 + 编号给出可读标题（此前一律回落成「Release」，语义错误）。
+  String _feedDisplayTitle(Map<String, dynamic> item, String title) {
+    if (title.isNotEmpty) {
+      return title;
+    }
+    final String url = _feedSubjectUrlOf(item);
+    final String number = url.contains('/issues/') || url.contains('/pulls/')
+        ? url.split('/').last
+        : '';
+    final String type = _feedSubjectTypeOf(item);
+    final String label = switch (type) {
+      'PullRequest' => _t('feedPull'),
+      'Issue' => _t('feedIssue'),
+      'Release' => _t('feedRelease'),
+      _ => _feedTypeOf(item),
+    };
+    return number.isEmpty ? label : '$label #$number';
+  }
+
   Widget _buildFeedRow(BuildContext context, Map<String, dynamic> item) {
     final String repoName = _feedRepoOf(item);
     final Object? subject = item['subject'];
@@ -799,7 +819,7 @@ class _DiscoverPageState extends State<DiscoverPage>
             )
           : null,
       title: Text(
-        title.isEmpty ? _t('feedRelease') : title,
+        _feedDisplayTitle(item, title),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

@@ -66,6 +66,7 @@ import './release_detail_page.dart';
 import './repo_tags_page.dart';
 import './search_page.dart';
 import './workflow_dispatch_page.dart';
+import '../controller/star_signal.dart';
 
 /// 取 `repo` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -274,6 +275,7 @@ class _RepoPageState extends State<RepoPage> {
       await widget.surface.domain.api.setStarred(_full, target);
       OgLAppLog.instance
           .result('仓库', target ? _t('starred') : _t('unstarred'), _full);
+      ogLStarChanged();
       if (mounted) {
         setState(() => _starred = target);
         _notifier.success(target ? _t('starred') : _t('unstarred'));
@@ -874,42 +876,55 @@ Widget _pagedBody<T>(
       action: emptyAction,
     );
   }
+  final Widget list = ListView.separated(
+    controller: controller,
+    physics: const AlwaysScrollableScrollPhysics(),
+    itemCount: list.length + (paged.done ? 0 : 1),
+    separatorBuilder: (BuildContext context, int index) => const Divider(
+      height: 1,
+      thickness: 1,
+    ),
+    itemBuilder: (BuildContext context, int index) {
+      if (index == list.length) {
+        return Padding(
+          padding: const EdgeInsets.all(OgLSpace.md),
+          child: Center(
+            child: paged.loading
+                ? const Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                  )
+                : OutlinedButton(
+                    onPressed: paged.loadMore,
+                    child: Text(_t('loadMore', {'count': paged.items.length})),
+                  ),
+          ),
+        );
+      }
+      return OgLReveal(
+        delay: OgLAnim.staggerOf(context, index),
+        child: itemBuilder(context, list[index], index),
+      );
+    },
+  );
+  // 移动端国际惯例：滚动到距底部约一屏 1/3 时自动取下一页；
+  // 仍保留下拉刷新与"加载更多"按钮（失败/手动兜底）。
   return OgLRefreshIndicator(
     onRefresh: paged.refresh,
-    child: ListView.separated(
-      controller: controller,
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: list.length + (paged.done ? 0 : 1),
-      separatorBuilder: (BuildContext context, int index) => const Divider(
-        height: 1,
-        thickness: 1,
-      ),
-      itemBuilder: (BuildContext context, int index) {
-        if (index == list.length) {
-          return Padding(
-            padding: const EdgeInsets.all(OgLSpace.md),
-            child: Center(
-              child: paged.loading
-                  ? const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    )
-                  : OutlinedButton(
-                      onPressed: paged.loadMore,
-                      child:
-                          Text(_t('loadMore', {'count': paged.items.length})),
-                    ),
-            ),
-          );
+    child: NotificationListener<ScrollNotification>(
+      onNotification: (ScrollNotification notification) {
+        if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 300 &&
+            !paged.loading &&
+            !paged.done) {
+          unawaited(paged.loadMore());
         }
-        return OgLReveal(
-          delay: OgLAnim.staggerOf(context, index),
-          child: itemBuilder(context, list[index], index),
-        );
+        return false;
       },
+      child: list,
     ),
   );
 }
@@ -3075,11 +3090,24 @@ class _ReleasesTab extends StatefulWidget {
 
 class _ReleasesTabState extends State<_ReleasesTab> {
   late final PagedController<GhRelease> _paged = PagedController<GhRelease>(
-    loader: (int page) => widget.surface.domain.api.releases(
-      widget.fullName,
-      perPage: _kHeavyPageSize,
-      page: page,
-    ),
+    loader: (int page) async {
+      final List<GhRelease> list = await widget.surface.domain.api.releases(
+        widget.fullName,
+        perPage: _kHeavyPageSize,
+        page: page,
+      );
+      // 严格从新到旧：publishedAt 优先，草稿回落到 createdAt。
+      list.sort((GhRelease a, GhRelease b) {
+        final DateTime da = a.publishedAt ??
+            a.createdAt ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final DateTime db = b.publishedAt ??
+            b.createdAt ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return db.compareTo(da);
+      });
+      return list;
+    },
     cacheKey: 'releases:${widget.fullName}',
     // 必须与 loader 的 per_page 一致：否则 done 判定（list.length < pageSize）
     // 会在第一页就成立（10 < 30），列表被截断到 10 条且永远不出「加载更多」。
@@ -3090,6 +3118,10 @@ class _ReleasesTabState extends State<_ReleasesTab> {
   /// 列表滚动位置：`ScrollAwareAction` 读它判定「收边 / 弹回 / 近底部」。
   final ScrollController _scroll = ScrollController();
 
+  /// 版本搜索（按 tag / 标题过滤，客户端筛选，不影响分页）。
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+
   @override
   void initState() {
     super.initState();
@@ -3099,6 +3131,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
 
   @override
   void dispose() {
+    _search.dispose();
     _paged.dispose();
     _scroll.dispose();
     super.dispose();
@@ -3148,43 +3181,93 @@ class _ReleasesTabState extends State<_ReleasesTab> {
                   onPressed: _create, child: Text(_t('newRelease'))),
             )
           : null,
-      body: ListenableBuilder(
-        listenable: _paged,
-        builder: (BuildContext context, Widget? _) => _pagedBody<GhRelease>(
-          context,
-          _paged,
-          (BuildContext context, GhRelease release, int index) {
-            final List<String> marks = <String>[
-              if (release.isDraft) _t('draft'),
-              if (release.isPrerelease) _t('prerelease'),
-            ];
-            return OgLMd3Row(
-              leading: const Icon(Icons.new_releases_outlined),
-              title: release.tagName +
-                  (release.name == null || release.name!.isEmpty
-                      ? ''
-                      : ' · ${release.name}'),
-              subtitle: <String>[
-                if (release.publishedAt != null)
-                  _t('releasePublishedAt', {
-                    'date':
-                        release.publishedAt!.toIso8601String().split('T').first,
-                  }),
-                if (marks.isNotEmpty) marks.join(' / '),
-                _t('releaseAssetsCount', {'count': release.assets.length}),
-              ].join(' · '),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => unawaited(_openDetail(release)),
-            );
-          },
-          emptyIcon: Icons.new_releases_outlined,
-          emptyText: _t('noReleases'),
-          controller: _scroll,
-          emptyAction: widget.canWrite
-              ? FilledButton.tonal(
-                  onPressed: _create, child: Text(_t('newRelease')))
-              : null,
-        ),
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, OgLSpace.xxs),
+            child: TextField(
+              controller: _search,
+              onChanged: (String value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+              style: Theme.of(context).textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: OgLI18n.instance.t('shell', 'search'),
+                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close, size: OgLIconSize.md),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _paged,
+              builder: (BuildContext context, Widget? _) {
+                final List<GhRelease> filtered = _query.isEmpty
+                    ? _paged.items
+                    : _paged.items
+                        .where((GhRelease r) =>
+                            r.tagName.toLowerCase().contains(_query) ||
+                            (r.name ?? '').toLowerCase().contains(_query))
+                        .toList();
+                if (filtered.isEmpty && _query.isNotEmpty) {
+                  return OgLAsyncEmptyPane(
+                    icon: Icons.search_off,
+                    text: _t('noMatchingEntries'),
+                  );
+                }
+                return _pagedBody<GhRelease>(
+                  context,
+                  _paged,
+                  (BuildContext context, GhRelease release, int index) {
+                    final List<String> marks = <String>[
+                      if (release.isDraft) _t('draft'),
+                      if (release.isPrerelease) _t('prerelease'),
+                    ];
+                    return OgLMd3Row(
+                      leading: const Icon(Icons.new_releases_outlined),
+                      title: release.tagName +
+                          (release.name == null || release.name!.isEmpty
+                              ? ''
+                              : ' · ${release.name}'),
+                      subtitle: <String>[
+                        if (release.publishedAt != null)
+                          _t('releasePublishedAt', {
+                            'date': release.publishedAt!
+                                .toIso8601String()
+                                .split('T')
+                                .first,
+                          }),
+                        if (marks.isNotEmpty) marks.join(' / '),
+                        _t('releaseAssetsCount',
+                            {'count': release.assets.length}),
+                      ].join(' · '),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => unawaited(_openDetail(release)),
+                    );
+                  },
+                  emptyIcon: Icons.new_releases_outlined,
+                  emptyText: _t('noReleases'),
+                  controller: _scroll,
+                  emptyAction: widget.canWrite
+                      ? FilledButton.tonal(
+                          onPressed: _create,
+                          child: Text(_t('newRelease')),
+                        )
+                      : null,
+                  items: filtered,
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

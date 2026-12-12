@@ -29,6 +29,7 @@ import './new_repo_page.dart';
 import './notifications_page.dart';
 import './repo_page.dart';
 import './search_page.dart';
+import '../controller/star_signal.dart';
 
 /// 取 `dashboard_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -168,6 +169,9 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   int _segment = 0;
 
+  /// 星标页脏标记：在别处加/取消星后，下次进入星标页强制刷新一次。
+  bool _starredDirty = false;
+
   /// 游客判定缓存（首帧后由 [_resolveGuest] 填）：true = 未登录。
   /// 只影响空态 CTA 文案与分流；建仓入口本身再做一次实时判定，不依赖它。
   bool _guestNoAccount = true;
@@ -195,6 +199,7 @@ class _DashboardPageState extends State<DashboardPage> {
     super.initState();
     // ★ 自动加载：滚动到距底部 300px 时触发当前分页控制器的 loadMore。
     _scroll.addListener(_onScroll);
+    ogLStarRevision.addListener(_onStarChanged);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_bootstrap()),
     );
@@ -266,6 +271,7 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   void dispose() {
     _mine.dispose();
+    ogLStarRevision.removeListener(_onStarChanged);
     _starred.dispose();
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
@@ -298,11 +304,30 @@ class _DashboardPageState extends State<DashboardPage> {
 
   void _segmentChanged(int value) {
     setState(() => _segment = value);
+    // 切到星标页且期间发生过加/取消星：强制刷新一次（缓存随后回源，
+    // 与 PagedController 的快照/过期逻辑不冲突）。
+    if (value == 1 && _starredDirty && !_starred.loading) {
+      _starredDirty = false;
+      unawaited(_starred.refresh());
+      return;
+    }
     // 已有数据就不再重拉：每次切段都 refresh 会让列表先清空、再重新请求，
     // 用户看到的是"一切回就白一下"。空或出错时才自动去取。
     final PagedController<GhRepo> active = _active;
     if (active.items.isEmpty && !active.loading) {
       unawaited(_refreshActive());
+    }
+  }
+
+  /// 其它页面加/取消星：正在星标页 → 立即刷新；否则记脏，下次进入刷新。
+  void _onStarChanged() {
+    if (!mounted) {
+      return;
+    }
+    if (_segment == 1) {
+      unawaited(_starred.refresh());
+    } else {
+      _starredDirty = true;
     }
   }
 
