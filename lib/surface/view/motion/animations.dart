@@ -161,13 +161,25 @@ abstract final class OgLSpring {
 /// - 动画期间子控件包在 `RepaintBoundary` 里：每帧只重合成，不重绘列表项内容。
 class OgLReveal extends StatefulWidget {
   /// 创建入场包装。
-  const OgLReveal({required this.child, this.delay, super.key});
+  const OgLReveal({
+    required this.child,
+    this.delay,
+    this.horizontal = false,
+    this.slideDirection = 1,
+    super.key,
+  });
 
   /// 子控件。
   final Widget child;
 
   /// 延迟（用于列表错峰）；`null` = 不播放动画。
   final Duration? delay;
+
+  /// 是否从**侧方**滑入（默认纵向）。
+  final bool horizontal;
+
+  /// 侧滑方向：1 = 从右/下进入，-1 = 从左/上进入。
+  final int slideDirection;
 
   @override
   State<OgLReveal> createState() => _OgLRevealState();
@@ -263,8 +275,11 @@ class _OgLRevealState extends State<OgLReveal> {
       );
     }
     if (offset > 0) {
+      final Offset from = widget.horizontal
+          ? Offset(offset * (widget.slideDirection >= 0 ? 1 : -1), 0)
+          : Offset(0, offset);
       result = AnimatedSlide(
-        offset: _shown ? Offset.zero : Offset(0, offset),
+        offset: _shown ? Offset.zero : from,
         duration: duration,
         curve: settle,
         child: result,

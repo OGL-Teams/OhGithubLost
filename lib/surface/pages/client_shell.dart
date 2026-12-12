@@ -8,7 +8,7 @@
 /// 1. **懒挂载**：只构建访问过的标签页，避免冷启动时多个页面同时发请求；
 /// 2. **登录门**：未登录时展示登录页；游客模式可跳过（只读浏览公开内容）。
 ///
-/// "关于"不再是独立标签，而是设置页内的全屏子页面（见 [SettingsPage]）。
+/// "设置"不再是独立标签，而是「我的」页内的入口（打开设置页）。
 library;
 
 import 'dart:async';
@@ -24,6 +24,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/shell/shell_slide.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/anim/anim_preload.dart';
@@ -32,7 +33,6 @@ import 'login_page.dart';
 import 'onboarding_page.dart';
 import 'profile_page.dart';
 import 'search_page.dart';
-import 'settings_page.dart';
 
 /// 壳内的四个页面（导航值）。
 enum OgLShellTab {
@@ -42,14 +42,8 @@ enum OgLShellTab {
   /// 发现（搜索 / 星标动态 / 推荐）。
   discover,
 
-  /// 我的（账户管理 / 多账号切换 / Gist / 草稿 / 危险区）。
+  /// 我的（账户管理 / 多账号切换 / Gist / 草稿 / 危险区 / 设置入口）。
   profile,
-
-  /// 设置（外观 / 代码 / 网络 / 关于 / 日志）。
-  ///
-  /// U1：从「我的」页底二次点击提到一级入口 —— 设置是高频页，
-  /// 不该埋在账户管理里再点一次。
-  settings,
 }
 
 /// 客户端主壳（含登录门）。
@@ -219,6 +213,8 @@ class _OgLClientShellState extends State<OgLClientShell> {
     if (tab == _tab) {
       return;
     }
+    // 触感反馈：移动端切 tab 的"物理确认"（桌面无触感时静默无效）。
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _tab = tab;
       _visited.add(tab);
@@ -240,8 +236,6 @@ class _OgLClientShellState extends State<OgLClientShell> {
         );
       case OgLShellTab.profile:
         return ProfilePage(surface: widget.surface, onAccountsChanged: _check);
-      case OgLShellTab.settings:
-        return SettingsPage(surface: widget.surface, report: widget.report);
     }
   }
 
@@ -341,6 +335,8 @@ class _OgLClientShellState extends State<OgLClientShell> {
         bottomNavigationBar: NavigationBar(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
           elevation: 0,
+          // indicator pill 的移动时长跟随动效档位（低档直接落位）。
+          animationDuration: OgLAnim.medium(context),
           selectedIndex: index,
           onDestinationSelected: (int value) =>
               _select(OgLShellTab.values[value]),
@@ -358,12 +354,6 @@ class _OgLClientShellState extends State<OgLClientShell> {
               icon: const Icon(Icons.person_outline),
               selectedIcon: const Icon(Icons.person),
               label: OgLI18n.instance.t('shell', 'profile'),
-            ),
-            // U1：设置升为一级入口（最不抢眼，符合"功能而非主操作"）。
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: OgLI18n.instance.t('shell', 'settings'),
             ),
           ],
         ),
@@ -398,11 +388,6 @@ class _OgLClientShellState extends State<OgLClientShell> {
                 icon: const Icon(Icons.person_outline),
                 selectedIcon: const Icon(Icons.person),
                 label: Text(OgLI18n.instance.t('shell', 'profile')),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings),
-                label: Text(OgLI18n.instance.t('shell', 'settings')),
               ),
             ],
           ),

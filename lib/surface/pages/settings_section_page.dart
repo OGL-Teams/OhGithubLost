@@ -45,7 +45,13 @@ class SettingsSectionPage extends StatelessWidget {
                 side,
                 OgLSpace.xl,
               ),
-              children: OgLRevealList.of(context, sections),
+              children: OgLRevealList.of(context, <Widget>[
+                for (final Widget section in sections)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: OgLSpace.lg),
+                    child: section,
+                  ),
+              ]),
             );
           },
         ),

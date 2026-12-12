@@ -41,6 +41,7 @@ import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../controller/permissions.dart';
 import '../controller/project_info.dart';
+import '../controller/star_signal.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
@@ -63,7 +64,6 @@ import './network_page.dart';
 import './onboarding_page.dart';
 import './profile_page.dart';
 import './settings_section_page.dart';
-import '../controller/star_signal.dart';
 
 /// 设置页。
 class SettingsPage extends StatefulWidget {

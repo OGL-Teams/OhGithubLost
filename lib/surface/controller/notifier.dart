@@ -42,6 +42,7 @@ import 'package:flutter/material.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
 import './notice_center.dart';
+import '../view/tokens/og_l_radius.dart';
 
 // motion-allow: 提示驻留时长是等待语义（非动画），全局唯一常量定义处。
 const Duration kNotifierDuration = Duration(seconds: 4);
@@ -147,6 +148,9 @@ class OgLNotifier {
         ),
         // 悬浮样式：不压住底部导航栏（也符合 Material 3 的默认推荐）。
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
+        showCloseIcon: true,
+        closeIconColor: foreground,
         // 宽度统一：floating SnackBar 的实际宽度由最近的 Scaffold 决定，
         // 不同页面（发现页 / 设置页）的留隙因此不一致。margin 全局只有
         // 这里一处定义——发现页与设置页同款（左右 16 / 上下 12）。

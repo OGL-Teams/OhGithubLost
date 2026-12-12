@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/paged_controller.dart';
+import '../controller/star_signal.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
@@ -29,7 +30,6 @@ import './new_repo_page.dart';
 import './notifications_page.dart';
 import './repo_page.dart';
 import './search_page.dart';
-import '../controller/star_signal.dart';
 
 /// 取 `dashboard_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -113,8 +113,11 @@ class _RepoRow extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
         minTileHeight: 76,
-        leading: OgLTonalIcon(
+        // 普通仓库行用裸图标：音调方块在密集列表中过于抢眼（用户反馈）。
+        leading: Icon(
           repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
+          size: OgLIconSize.md,
+          color: scheme.onSurfaceVariant,
         ),
         title: Text.rich(
           TextSpan(
@@ -504,6 +507,12 @@ class _DashboardPageState extends State<DashboardPage> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final List<Widget> actions = <Widget>[
+      // 新建仓库常驻入口：不依赖 FAB 的滚动收边（用户反馈"入口消失"）。
+      IconButton(
+        icon: const Icon(Icons.add),
+        tooltip: _t('newRepo'),
+        onPressed: _createRepoOrLogin,
+      ),
       // ★ 搜索入口（全局可发现性）：顶栏图标一步直达仓库搜索结果页。
       IconButton(
         icon: const Icon(Icons.search),
@@ -688,6 +697,8 @@ class _DashboardPageState extends State<DashboardPage> {
                 final GhRepo repo = p.items[index];
                 return OgLReveal(
                   delay: OgLAnim.staggerOf(context, index),
+                  horizontal: true,
+                  slideDirection: index.isEven ? 1 : -1,
                   child: _RepoRow(
                     repo: repo,
                     title: repo.fullName,

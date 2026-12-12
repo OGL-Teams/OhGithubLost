@@ -625,13 +625,40 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
       OgLNoticeCenter.instance.requeueFront(notice);
       return;
     }
-    messenger.showSnackBar(SnackBar(
-      content: Text(text),
-      // 与 OgLNotifier 同款规格：悬浮 + 统一留隙（宽度只有一处出处）。
-      behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.symmetric(
-          horizontal: OgLSpace.lg, vertical: OgLSpace.md),
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool severe = notice.severity == OgLNoticeSeverity.critical;
+    // 顶部小横条：MaterialBanner 天然贴 Scaffold 顶部（AppBar 下方），
+    // 不遮挡底部导航与主操作；4 秒后自动收起，也可手动关闭。
+    messenger.showMaterialBanner(MaterialBanner(
+      backgroundColor:
+          severe ? scheme.errorContainer : scheme.secondaryContainer,
+      leading: Icon(
+        severe ? Icons.error_outline : Icons.warning_amber_rounded,
+        color: severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+      ),
+      content: Text(
+        text,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+        ),
+      ),
+      actions: <Widget>[
+        IconButton(
+          tooltip: OgLI18n.instance.t('common', 'close'),
+          icon: Icon(
+            Icons.close,
+            color:
+                severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+          ),
+          onPressed: messenger.hideCurrentMaterialBanner,
+        ),
+      ],
     ));
+    Timer(const Duration(seconds: 4), () {
+      messenger.hideCurrentMaterialBanner();
+    });
     _showing = false;
     WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
   }

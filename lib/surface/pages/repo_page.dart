@@ -30,6 +30,7 @@ import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../controller/paged_controller.dart';
 import '../controller/path_rules.dart';
+import '../controller/star_signal.dart';
 import '../controller/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
@@ -66,7 +67,6 @@ import './release_detail_page.dart';
 import './repo_tags_page.dart';
 import './search_page.dart';
 import './workflow_dispatch_page.dart';
-import '../controller/star_signal.dart';
 
 /// 取 `repo` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -172,6 +172,9 @@ class _RepoPageState extends State<RepoPage> {
   late GhRepo _repo = widget.repo;
   late String _branch = widget.repo.defaultBranch;
   bool _starred = false;
+  DateTime? _lastCommitAt;
+  String _latestReleaseTag = '';
+  DateTime? _latestReleaseAt;
   bool _starBusy = false;
   bool _forkBusy = false;
 
@@ -191,6 +194,7 @@ class _RepoPageState extends State<RepoPage> {
     _codeInitialPath = widget.initialPath;
     unawaited(_loadStarred());
     unawaited(_loadRepoPermissions());
+    unawaited(_loadRepoMeta());
     // 分级预加载：本页主视觉的图片资源 = 仓库 owner 头像（`currentPage`：档位 ≥1）。
     // 只登记**一项** —— 目录 / 列表里的图片交给 `OgLReveal` 的视口驱动，
     // 逐项登记既会打满上限，也和视口驱动重复。
@@ -635,11 +639,76 @@ class _RepoPageState extends State<RepoPage> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // 分支条（保持 56dp）。
+            // 分支条（保持 56dp）+ 仓库元信息（最后提交 / 最新 Release）。
             _branchBar(theme),
+            _repoMetaBar(theme),
             Expanded(child: TabBarView(children: tabViews)),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 懒加载「最后提交 / 最新 Release」；失败静默（元信息不是主功能）。
+  Future<void> _loadRepoMeta() async {
+    try {
+      final List<GhCommit> commits = await widget.surface.domain.api.commits(
+        _full,
+        branch: _branch,
+        perPage: 1,
+      );
+      final List<GhRelease> releases =
+          await widget.surface.domain.api.releases(_full, perPage: 1);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _lastCommitAt = commits.isEmpty ? null : commits.first.date;
+        if (releases.isNotEmpty) {
+          _latestReleaseTag = releases.first.tagName;
+          _latestReleaseAt =
+              releases.first.publishedAt ?? releases.first.createdAt;
+        }
+      });
+    } on Object {
+      // 元信息失败不影响浏览；不弹错误、不落噪日志。
+    }
+  }
+
+  /// 分支条下的仓库元信息：最后提交时间 + 最新 Release。
+  Widget _repoMetaBar(ThemeData theme) {
+    if (_lastCommitAt == null && _latestReleaseTag.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    String date(DateTime? value) =>
+        value == null ? '—' : value.toIso8601String().split('T').first;
+    final TextStyle? style = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Container(
+      color: theme.colorScheme.surfaceContainerLow,
+      padding: const EdgeInsets.symmetric(
+        horizontal: OgLSpace.lg,
+        vertical: OgLSpace.xxs,
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.commit, size: OgLIconSize.xs, color: style?.color),
+          const SizedBox(width: OgLSpace.xxs),
+          Text('${_t('commits')} ${date(_lastCommitAt)}', style: style),
+          const SizedBox(width: OgLSpace.lg),
+          Icon(Icons.local_offer_outlined,
+              size: OgLIconSize.xs, color: style?.color),
+          const SizedBox(width: OgLSpace.xxs),
+          Expanded(
+            child: Text(
+              '${_t('releases')} '
+              '${_latestReleaseTag.isEmpty ? '—' : '$_latestReleaseTag · ${date(_latestReleaseAt)}'}',
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2883,6 +2952,7 @@ class _IssuesTabState extends State<_IssuesTab> {
             padding: const EdgeInsets.fromLTRB(
                 OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
             child: SegmentedButton<String>(
+              expandedInsets: EdgeInsets.zero,
               segments: <ButtonSegment<String>>[
                 ButtonSegment<String>(
                     value: 'open', label: Text(_t('openState'))),
@@ -3002,6 +3072,7 @@ class _PullsTabState extends State<_PullsTab> {
           padding: const EdgeInsets.fromLTRB(
               OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
           child: SegmentedButton<String>(
+            expandedInsets: EdgeInsets.zero,
             segments: <ButtonSegment<String>>[
               ButtonSegment<String>(
                   value: 'open', label: Text(_t('openState'))),

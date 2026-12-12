@@ -58,10 +58,19 @@ class OgLSettingsGroup extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    // 与设置根页同一套"扁平卡片"：子页分组不再是一排裸行。
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
-      );
+      ),
+    );
+  }
 }
 
 /// 选择行：标题 + （可选）说明 + 当前值 + 箭头；点开 [ogLShowSettingsChoice]。
