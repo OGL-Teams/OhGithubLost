@@ -105,14 +105,18 @@ class _LegalTextPageState extends State<LegalTextPage> {
           // ── 权威声明：唯一具法律效力的是仓库根目录 LICENSE 全文 ──
           Container(
             width: double.infinity,
-            color: theme.colorScheme.errorContainer,
+            margin: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
             padding: const EdgeInsets.all(OgLSpace.md),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.errorContainer.withAlpha(28),
+              borderRadius: OgLRadius.cLg,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Icon(Icons.gavel,
-                    size: OgLIconSize.md,
-                    color: theme.colorScheme.onErrorContainer),
+                    size: OgLIconSize.md, color: theme.colorScheme.error),
                 const SizedBox(width: OgLSpace.sm),
                 Expanded(
                   child: Text(
@@ -129,8 +133,13 @@ class _LegalTextPageState extends State<LegalTextPage> {
           // ── 效力与译本：以英文原文为准 ──
           Container(
             width: double.infinity,
-            color: theme.colorScheme.secondaryContainer,
+            margin: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.xxs, OgLSpace.lg, OgLSpace.sm),
             padding: const EdgeInsets.all(OgLSpace.md),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.secondaryContainer.withAlpha(28),
+              borderRadius: OgLRadius.cLg,
+            ),
             child: Text(
               OgLI18n.instance.t('onboarding', 'licenseOfficialLine'),
               style: theme.textTheme.bodySmall?.copyWith(

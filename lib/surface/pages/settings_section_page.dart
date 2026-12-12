@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/tokens/og_l_window_widths.dart';
 
 /// 设置子页。
 class SettingsSectionPage extends StatelessWidget {
@@ -29,14 +30,24 @@ class SettingsSectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: OgLAppBar(title: Text(title)),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg,
-            OgLSpace.md,
-            OgLSpace.lg,
-            OgLSpace.xl,
-          ),
-          children: OgLRevealList.of(context, sections),
+        body: Builder(
+          builder: (BuildContext context) {
+            // 宽屏限宽居中：设置子页在 844dp 横屏不再把开关行拉到整屏。
+            final double width = MediaQuery.sizeOf(context).width;
+            final double side = width > OgLWindowWidths.compact
+                ? ((width - OgLWindowWidths.formMax) / 2)
+                    .clamp(OgLSpace.lg, double.infinity)
+                : OgLSpace.lg;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                OgLSpace.md,
+                side,
+                OgLSpace.xl,
+              ),
+              children: OgLRevealList.of(context, sections),
+            );
+          },
         ),
       );
 }

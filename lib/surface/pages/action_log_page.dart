@@ -329,13 +329,30 @@ class _ActionLogPageState extends State<ActionLogPage> {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                OgLSpace.md, OgLSpace.md, OgLSpace.md, OgLSpace.sm),
+                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.sm),
             child: TextField(
               controller: _query,
+              style: Theme.of(context).textTheme.bodyMedium,
               decoration: InputDecoration(
                 isDense: true,
-                border: OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                border: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1.5,
+                  ),
+                ),
+                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
                 hintText: _t('searchJobHint'),
               ),
               onChanged: (String value) => setState(() => _filter = value),
