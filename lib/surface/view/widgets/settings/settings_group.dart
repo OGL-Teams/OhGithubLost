@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../motion/animations.dart';
 import '../../tokens/og_l_radius.dart';
 import '../../tokens/og_l_space.dart';
 
@@ -337,9 +338,8 @@ class _GroupDivider extends StatelessWidget {
   final Color outline;
 
   @override
-  Widget build(BuildContext context) => Divider(
+  Widget build(BuildContext context) => OgLDivider(
         height: 1,
-        thickness: 1,
         color: outline,
         indent: OgLSpace.lg,
         endIndent: OgLSpace.lg,

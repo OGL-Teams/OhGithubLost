@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../motion/animations.dart';
 import '../tokens/og_l_space.dart';
 import './settings/settings_group.dart';
 
@@ -39,12 +40,15 @@ class OgLSectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
           OgLSpace.lg, OgLSpace.xl, OgLSpace.lg, OgLSpace.sm),
-      child: Text(
-        text,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: color ?? theme.colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
+      child: OgLReveal(
+        delay: Duration.zero,
+        child: Text(
+          text,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: color ?? theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
+          ),
         ),
       ),
     );

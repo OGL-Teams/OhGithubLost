@@ -231,7 +231,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 return ListView.separated(
                   itemCount: entries.length,
                   separatorBuilder: (BuildContext context, int index) =>
-                      const Divider(height: 1),
+                      const OgLDivider(height: 1),
                   itemBuilder: (BuildContext context, int index) {
                     final OgLAppLogEntry entry = entries[index];
                     final String id = _idOf(entry);

@@ -565,7 +565,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                 ),
               ],
               const SizedBox(height: OgLSpace.lg),
-              const Divider(height: 1),
+              const OgLDivider(height: 1),
               Text(_t('assets'), style: theme.textTheme.titleMedium),
               const SizedBox(height: OgLSpace.sm),
               if (_release.assets.isEmpty)

@@ -399,3 +399,58 @@ class OgLSharedTitle extends StatelessWidget {
     );
   }
 }
+
+/// 动画分隔线：从左向右展开 + 淡入（列表/分组统一使用）。
+///
+/// 放在动效工具箱内，时长为 0 时直接返回静态分隔线；不使用 Shader，
+/// 只是单层 Opacity + Transform，列表重绘成本可控。
+class OgLDivider extends StatelessWidget {
+  /// 创建。
+  const OgLDivider({
+    this.height = 1,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.color,
+    super.key,
+  });
+
+  /// 高度。
+  final double height;
+
+  /// 左缩进。
+  final double indent;
+
+  /// 右缩进。
+  final double endIndent;
+
+  /// 颜色（默认主题 outlineVariant）。
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget line = Divider(
+      height: height,
+      thickness: height,
+      indent: indent,
+      endIndent: endIndent,
+      color: color,
+    );
+    if (!OgLAnim.enabled(context)) {
+      return line;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: OgLAnim.medium(context),
+      curve: OgLAnim.curve(context),
+      builder: (BuildContext context, double value, Widget? child) => Opacity(
+        opacity: value.clamp(0.0, 1.0),
+        child: Transform.scale(
+          scaleX: value.clamp(0.0, 1.0),
+          alignment: AlignmentDirectional.centerStart,
+          child: child,
+        ),
+      ),
+      child: line,
+    );
+  }
+}

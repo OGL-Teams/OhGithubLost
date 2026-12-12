@@ -2595,18 +2595,13 @@ class _SettingsInsetDivider extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final OgLSemanticColors semantic =
-        Theme.of(context).extension<OgLSemanticColors>()!;
-    return Padding(
-      padding: EdgeInsets.only(left: OgLSpace.lg, top: height > 1 ? 0 : 0),
-      child: Divider(
-        height: height,
-        thickness: 1,
-        color: semantic.outlineVariantStrong,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: OgLSpace.lg),
+        child: OgLDivider(
+          height: height,
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
+      );
 }
 
 /// 危险区卡片：不透明分组卡（[OgLSettingsInsetGroup] 语义色变体）+
