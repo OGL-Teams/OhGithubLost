@@ -769,6 +769,18 @@ class _SettingsPageState extends State<SettingsPage> {
               value: OgLBuiltinFonts.notoSerifSc,
               label: _t('uiFontNotoSerif'),
             ),
+            OgLSettingsChoice<String>(
+              value: OgLBuiltinFonts.notoSansSc,
+              label: _t('uiFontNotoSans'),
+            ),
+            OgLSettingsChoice<String>(
+              value: OgLBuiltinFonts.lxgwWenkai,
+              label: _t('uiFontLxgw'),
+            ),
+            OgLSettingsChoice<String>(
+              value: OgLBuiltinFonts.jetbrainsMono,
+              label: 'JetBrains Mono',
+            ),
             for (final OgLCustomFont font in value.customFonts)
               OgLSettingsChoice<String>(value: font.id, label: font.name),
           ],
@@ -776,13 +788,14 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         // ★ 字体管理子项：仅当字体为思源宋体（需下载）或已添加私有字体时
         //   展开——层级跟随父项（OgLSettingsIndent.step），归属一眼可见。
-        if (value.uiFontId == OgLBuiltinFonts.notoSerifSc) ...<Widget>[
+        if (OgLBuiltinFonts.urlsOf(value.uiFontId).isNotEmpty &&
+            !OgLFontLoader.instance.isLoaded(value.uiFontId)) ...<Widget>[
           const _SettingsInsetDivider(),
           _SettingsActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontDownload'),
             icon: Icons.download,
-            onTap: () => unawaited(_downloadNotoSerif(theme)),
+            onTap: () => unawaited(_downloadBuiltinFont(theme, value.uiFontId)),
           ),
         ],
         if (value.customFonts.isNotEmpty) ...<Widget>[
@@ -840,13 +853,19 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 下载并注册思源宋体（设置页入口；正文随主题重建生效）。
-  Future<void> _downloadNotoSerif(ThemeData theme) async {
+  /// 下载并应用一个"链接加载"的内置字体（多镜像顺序尝试）。
+  Future<void> _downloadBuiltinFont(ThemeData theme, String id) async {
     try {
       _notifier.info(_t('uiFontLoading'));
-      await OgLFontLoader.instance.ensureNotoSerifSc();
-      await _settings.setUiFont(OgLBuiltinFonts.notoSerifSc);
+      await OgLFontLoader.instance.ensureLoaded(OgLCustomFont(
+        id: id,
+        name: id,
+        source: OgLBuiltinFonts.urlsOf(id).first,
+      ));
+      await _settings.setUiFont(id);
       _notifier.success(_t('uiFontDone'));
     } catch (error) {
+      // 下载失败不假装成功：提示可改为本地导入。
       _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
     }
   }

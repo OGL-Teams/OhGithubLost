@@ -21,6 +21,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -33,7 +34,6 @@ import './gists_page.dart';
 import './login_page.dart';
 import './repo_page.dart';
 import './settings_page.dart';
-import '../view/motion/animations.dart';
 
 /// 取 `profile_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

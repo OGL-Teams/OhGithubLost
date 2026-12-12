@@ -208,5 +208,7 @@
   "uploadAnyway": "仍然上傳",
   "uiFontMixed": "混合（英文等寬 · 中文繼承）",
   "motionPreview": "預覽動效",
-  "motionPreviewBody": "這就是目前檔位的入場動畫。"
+  "motionPreviewBody": "這就是目前檔位的入場動畫。",
+  "uiFontNotoSans": "思源黑體",
+  "uiFontLxgw": "霞鶩文楷"
 }

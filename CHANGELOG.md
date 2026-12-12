@@ -10,6 +10,35 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.0.0（2026-12-13 · 正式版）
+
+### 安全 / Security
+
+- 提交前密钥检测（默认开启）：19 类前缀，公开仓库确认、私有仅提示；日志只记位置不记正文。
+  Pre-commit secret scan (default on); only location logged, never the secret.
+- 不能复刻自己的仓库；复刻弹窗支持自定义名称与「仅默认分支」。
+  Cannot fork your own repo; fork dialog supports name and default-branch-only.
+- 发布构建强制关闭 `developmentBypass`；跨主机镜像剥离 Authorization。
+  Release builds force bypass off; Authorization stripped on cross-host mirrors.
+
+### 修复 / Fixed
+
+- 设置页 13 处开关行恢复整行可点；修复 `LateInitializationError` 崩溃；
+  个人页账号加载加缓存；首页按 `pushed_at` 降序。
+  Toggle rows tappable again; LateInitializationError fixed; profile accounts cached; home sorted by last push.
+
+### 视觉与动效 / Visual & Motion
+
+- 动效档位带说明 + 「预览」；补齐 profile/repo_tags/action_log/gist_detail 入场动画。
+  Motion tiers explained with preview; entrance animations completed.
+- 新增思源黑体/霞鹜文楷/JetBrains Mono/混合字体；多镜像下载；字号滑块常显百分比。
+  New fonts incl. Mixed; multi-mirror download; size slider shows percentage.
+
+### 本地化与合规 / i18n & Compliance
+
+- 30 语言翻译补全，历史 release_notes 补英文对照；仅 LICENSE 具法律效力。
+  Translations completed; historical notes bilingual; only LICENSE is legally binding.
+
 ## 18.0.5（2026-12-12 · 正式版）
 
 ### 安全 / Security

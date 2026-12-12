@@ -37,14 +37,71 @@ abstract final class OgLBuiltinFonts {
   /// 时优先用它）。这是唯一"选完立刻生效、离线可用"的非系统方案。
   static const String mixed = 'mixed';
 
-  /// 思源宋体的获取地址（发布时不内置，首次选择时下载）。
-  static const String notoSerifScUrl =
-      'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Serif/OTF/'
-      'SimplifiedChinese/NotoSerifCJKsc-Regular.otf';
+  /// 思源黑体（链接加载，正文无衬线；与宋体互补）。
+  static const String notoSansSc = 'noto-sans-sc';
+
+  /// 霞鹜文楷（链接加载，手写感中文）。
+  static const String lxgwWenkai = 'lxgw-wenkai';
+
+  /// JetBrains Mono（链接加载，英文等宽）。
+  static const String jetbrainsMono = 'jetbrains-mono';
+
+  /// 思源宋体的获取地址（首个成功即用；多镜像见下方）。
+  ///
+  /// 单一 raw.githubusercontent 在国内常不可达，故给出多镜像顺序尝试。
+  /// 全部失败时由设置页提示"可从本地导入字体文件"（不假装能下载）。
+  static const List<String> notoSerifScUrls = <String>[
+    'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Serif/OTF/'
+        'SimplifiedChinese/NotoSerifCJKsc-Regular.otf',
+    'https://ghproxy.net/https://raw.githubusercontent.com/googlefonts/'
+        'noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf',
+  ];
+
+  /// 兼容旧字段（单地址）。
+  static String get notoSerifScUrl => notoSerifScUrls.first;
+
+  /// 思源黑体多镜像。
+  static const List<String> notoSansScUrls = <String>[
+    'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Sans/OTF/'
+        'SimplifiedChinese/NotoSansCJKsc-Regular.otf',
+    'https://ghproxy.net/https://raw.githubusercontent.com/googlefonts/'
+        'noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',
+  ];
+
+  /// 霞鹜文楷多镜像（LXGW WenKai，约 20MB）。
+  static const List<String> lxgwWenkaiUrls = <String>[
+    'https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/'
+        'LXGWWenKai-Regular.ttf',
+    'https://ghproxy.net/https://raw.githubusercontent.com/lxgw/LxgwWenKai/'
+        'main/fonts/TTF/LXGWWenKai-Regular.ttf',
+  ];
+
+  /// JetBrains Mono 多镜像。
+  static const List<String> jetbrainsMonoUrls = <String>[
+    'https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/'
+        'ttf/JetBrainsMono-Regular.ttf',
+    'https://ghproxy.net/https://raw.githubusercontent.com/JetBrains/'
+        'JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf',
+  ];
+
+  /// id → 下载候选地址（按顺序尝试）。
+  static List<String> urlsOf(String id) => switch (id) {
+        notoSerifSc => notoSerifScUrls,
+        notoSansSc => notoSansScUrls,
+        lxgwWenkai => lxgwWenkaiUrls,
+        jetbrainsMono => jetbrainsMonoUrls,
+        _ => const <String>[],
+      };
 
   /// 判断是否内置 id。
   static bool isBuiltin(String id) =>
-      id == system || id == ubuntuMono || id == notoSerifSc || id == mixed;
+      id == system ||
+      id == ubuntuMono ||
+      id == notoSerifSc ||
+      id == notoSansSc ||
+      id == lxgwWenkai ||
+      id == jetbrainsMono ||
+      id == mixed;
 }
 
 /// 私有字体的运行时 family 名（与内置 id 区分）。
@@ -83,45 +140,53 @@ class OgLFontLoader {
         OgLLogFile.line('UI', '字体缓存损坏，已丢弃：${cached.path}', level: 'ERR');
         await cached.delete();
       }
-      final HttpClient client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 20);
-      try {
-        final HttpClientRequest request =
-            await client.getUrl(Uri.parse(font.source));
-        final HttpClientResponse response = await request.close();
-        if (response.statusCode != 200) {
-          throw StateError('字体下载失败：HTTP ${response.statusCode}');
-        }
-        const int maxBytes = 64 * 1024 * 1024; // 思源宋体 ~24MB
-        final BytesBuilder builder = BytesBuilder(copy: false);
-        int total = 0;
-        await for (final List<int> chunk in response) {
-          total += chunk.length;
-          if (total > maxBytes) {
-            throw StateError('字体下载超出大小上限');
-          }
-          builder.add(chunk);
-        }
-        final Uint8List bytes = builder.takeBytes();
-        if (!_looksLikeFont(bytes)) {
-          throw StateError('下载内容不是有效字体文件（HTML / 截断？）');
-        }
-        // ★ 原子落盘：先 .part 再 rename，中断不留半截缓存。
+      // 多镜像顺序尝试：单一下载源在国内常不可达（实测 raw 超时、
+      // jsDelivr 403）。任一成功即落盘缓存并返回；全部失败如实留痕并抛出，
+      // 由设置页提示「可从本地导入字体文件」，绝不假装成功。
+      final List<String> candidates = OgLBuiltinFonts.urlsOf(font.id);
+      final List<String> sources =
+          candidates.isEmpty ? <String>[font.source] : candidates;
+      Object? lastError;
+      for (final String source in sources) {
+        final HttpClient client = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 20);
         try {
-          final File part = File('${cached.path}.part');
-          await part.writeAsBytes(bytes, flush: true);
-          await part.rename(cached.path);
+          final HttpClientRequest request =
+              await client.getUrl(Uri.parse(source));
+          final HttpClientResponse response = await request.close();
+          if (response.statusCode != 200) {
+            throw StateError('字体下载失败：HTTP ${response.statusCode}');
+          }
+          const int maxBytes = 64 * 1024 * 1024;
+          final BytesBuilder builder = BytesBuilder(copy: false);
+          int total = 0;
+          await for (final List<int> chunk in response) {
+            total += chunk.length;
+            if (total > maxBytes) {
+              throw StateError('字体下载超出大小上限');
+            }
+            builder.add(chunk);
+          }
+          final Uint8List bytes = builder.takeBytes();
+          if (!_looksLikeFont(bytes)) {
+            throw StateError('下载内容不是有效字体文件（HTML / 截断？）');
+          }
+          try {
+            final File part = File('${cached.path}.part');
+            await part.writeAsBytes(bytes, flush: true);
+            await part.rename(cached.path);
+          } on Object catch (error) {
+            OgLLogFile.line('UI', '字体缓存落盘失败：$error', level: 'ERR');
+          }
+          return bytes;
         } on Object catch (error) {
-          OgLLogFile.line('UI', '字体缓存落盘失败：$error', level: 'ERR');
+          lastError = error;
+          OgLLogFile.line('UI', '字体下载失败：$source · $error', level: 'WARN');
+        } finally {
+          client.close(force: true);
         }
-        return bytes;
-      } on Object catch (error) {
-        // ★ 失败如实留痕（此前静默抛给上层）。
-        OgLLogFile.line('UI', '字体下载失败：${font.source} · $error', level: 'ERR');
-        rethrow;
-      } finally {
-        client.close(force: true);
       }
+      throw StateError('字体下载失败（全部镜像不可用）：$lastError');
     }
     throw StateError('字体文件不可读：${font.filePath}');
   }
@@ -164,6 +229,25 @@ class OgLFontLoader {
         name: OgLI18n.instance.t('settings', 'uiFontNotoSerif'),
         source: OgLBuiltinFonts.notoSerifScUrl,
       ));
+
+  /// 按内置字体 id 下载并注册（多镜像依次尝试，全失败抛出便于上层提示）。
+  Future<void> ensureBuiltinFont(String id) async {
+    final List<String> urls = OgLBuiltinFonts.urlsOf(id);
+    if (urls.isEmpty) {
+      throw StateError('无下载地址：$id');
+    }
+    Object? lastError;
+    for (final String url in urls) {
+      try {
+        await ensureLoaded(OgLCustomFont(id: id, name: id, source: url));
+        return;
+      } on Object catch (error) {
+        lastError = error;
+        OgLLogFile.line('UI', '字体镜像失败，尝试下一个：$url · $error', level: 'ERR');
+      }
+    }
+    throw StateError('全部镜像不可用：$lastError');
+  }
 
   /// OTF/TTF 魔数粗校验：拦下 HTML 错误页 / 空文件 / 截断文件。
   static bool _looksLikeFont(Uint8List bytes) {

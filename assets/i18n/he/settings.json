@@ -208,5 +208,7 @@
   "uploadAnyway": "העלה בכל זאת",
   "uiFontMixed": "Mixed (mono Latin · inherit CJK)",
   "motionPreview": "Preview motion",
-  "motionPreviewBody": "This is the entrance animation at the current tier."
+  "motionPreviewBody": "This is the entrance animation at the current tier.",
+  "uiFontNotoSans": "Noto Sans SC",
+  "uiFontLxgw": "LXGW WenKai"
 }
