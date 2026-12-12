@@ -144,24 +144,23 @@ class AboutPage extends StatelessWidget {
         borderRadius: OgLRadius.cLg,
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              children: stats
-                  .map((Widget w) => Expanded(child: w))
-                  .toList(growable: false),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            Wrap(
-              spacing: OgLSpace.sm,
-              runSpacing: OgLSpace.sm,
-              children: <Widget>[
-                for (final MapEntry<String, int> e in breakdown.entries)
-                  OgLStatusPill('${e.key} ×${e.value}'),
-              ],
-            ),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: stats
+                .map((Widget w) => Expanded(child: w))
+                .toList(growable: false),
+          ),
+          const SizedBox(height: OgLSpace.md),
+          Wrap(
+            spacing: OgLSpace.sm,
+            runSpacing: OgLSpace.sm,
+            children: <Widget>[
+              for (final MapEntry<String, int> e in breakdown.entries)
+                OgLStatusPill('${e.key} ×${e.value}'),
+            ],
+          ),
+        ],
       ),
     );
   }

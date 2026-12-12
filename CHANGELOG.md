@@ -10,6 +10,41 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.5（2026-12-12 · 正式版）
+
+### 安全 / Security
+
+- **提交前 Token 检测（默认开启）**：编辑器扫描 19 类密钥前缀；公开仓库需确认、私有仓库仅提示；只记行号/列号/前缀，不记正文、不上传；可在设置关闭。
+  Pre-commit secret scan (on by default): 19 prefixes; public repos require confirmation, private ones only a notice; only line/column/prefix logged, never the secret.
+- **信任链**：发布构建强制关闭 `developmentBypass`。Mirror-guard: Authorization stripped on cross-host mirror rewrite; release builds force bypass off.
+
+### 修复 / Fixed
+
+- **可定位日志**：结构化诊断记录认证/限流/404/写冲突/网络/解析的关键字段，凭证脱敏。
+  Actionable logs: structured per-type diagnostics with masked credentials.
+- **通知中心逐文件记录**：批量失败每个文件各一条带路径日志，用户提示按因聚合但列出文件。
+  Per-file notices: each failed file logged with its path; prompt groups by cause and lists files.
+- **错误直出门禁补强**：拦截「异常存状态后直显」与 `.message` 直出。Copy gate strengthened against stored-exception and .message leaks.
+- **首页按最后推送排序**（`pushed_at` 降序），星标同序。Home sorted by last push.
+- 关于页新增统计概览；修复其语法错误与 6 处失效文档链接。About overview added; syntax error and 6 broken doc links fixed.
+
+### 本地化 / Localization
+
+- 新增文案 30 语言翻译；修复阿语损坏与 27 语言英文残留；i18n 英文占位/缺键归零；修复 58 处占位符不一致。
+  New strings in 30 languages; Arabic corruption and 27-locale English leftovers fixed; zero placeholders missing; 58 placeholder mismatches fixed.
+
+### 合规 / Compliance
+
+- **仅仓库 LICENSE（Apache-2.0）具法律效力**，其余均为说明性声明（30 语言全文与摘要显式声明「不构成许可」）。
+  Only the repository LICENSE (Apache-2.0) is legally binding; all other copy is explanatory and states it grants no rights.
+- 用户协议新增「提交前密钥检测」条款；新增 `legal_audit.py` 门禁。
+  User agreement documents the secret scan; new legal_audit gate.
+
+### 工程 / Engineering
+
+- 新增 `dart_syntax_audit.py`（全仓语法可解析），门禁总数 25 支。
+  New dart_syntax_audit gate; 25 gates total.
+
 ## 18.0.4（2026-12-12 · 正式版）
 
 ### 变更 / Changed

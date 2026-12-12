@@ -45,6 +45,7 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 14. **readme_fact_audit.py --fatal**：README 语言数 = `assets/i18n` 目录数、无「截图待补」占位、Flutter 版本与 CI 一致。
 15. **docs_audit.py --fatal**：规范文档版本戳 = pubspec、本地相对链接无死链；`docs/{archive,audits,plans}` 超限仅提醒（§56 考古层）。
 16. **legal_audit.py --fatal**：全语种许可文案必须声明「仅仓库根目录 LICENSE 具法律效力，其余均为说明性声明，不构成许可」；仓库 LICENSE 必须为 Apache-2.0。
+17. **dart_syntax_audit.py --fatal**：全仓 .dart 语法可解析（`dart format --output=none` 兜底；本地 analyze 跳过缺依赖文件，语法错误只有 CI 才报，此门禁补上本地防线）。
 
 CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：**gate_of_gates.py --fatal**（门禁之门禁：切到临时空 CWD 验证每支门禁确实扫到了对象、并能拦下注入缺陷）、**facade_audit.py --fatal**（门面类型面审计）、**motion_coverage_audit.py --fatal**（动效档位覆盖守卫）、**action_pin_audit.py --fatal**（GitHub Actions 版本钉死）、**ci_config_audit.py --fatal**（workflow 配置契约）、**stats_chart.py --selftest**、**inject_platform_spec_selftest.py**、**sort_imports.py --dry-run --fatal**、**flutter analyze --fatal-infos --fatal-warnings**。各门禁以脚本内登记为准，本文不复制计数。
 

@@ -165,6 +165,12 @@ jobs:
           python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ Dart 语法门禁：全仓可解析（本地 analyze 会跳过缺依赖文件，这里兜底）。
+      - name: Dart 语法门禁（全仓可解析）
+        run: >-
+          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       # ★ 法律声明门禁：仅仓库 LICENSE 有效力，其它文案必须声明为说明性。
       - name: 法律声明门禁（仅 LICENSE 有效力）
         run: >-
