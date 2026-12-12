@@ -152,6 +152,7 @@ class _NewRepoPageState extends State<NewRepoPage> {
                   decoration: InputDecoration(
                     labelText: _t('nameLabel'),
                     hintText: 'my-project',
+                    prefixIcon: const Icon(Icons.folder_outlined),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -160,6 +161,7 @@ class _NewRepoPageState extends State<NewRepoPage> {
                   maxLines: 3,
                   decoration: InputDecoration(
                     labelText: _t('description'),
+                    prefixIcon: const Icon(Icons.notes),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),

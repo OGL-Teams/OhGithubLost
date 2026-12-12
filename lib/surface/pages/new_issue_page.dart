@@ -154,6 +154,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     autofocus: true,
                     decoration: InputDecoration(
                       labelText: _t('titleLabel'),
+                      prefixIcon: const Icon(Icons.title),
                     ),
                   ),
                   const SizedBox(height: OgLSpace.md),
@@ -163,6 +164,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     decoration: InputDecoration(
                       labelText: _t('bodyLabel'),
                       alignLabelWithHint: true,
+                      prefixIcon: const Icon(Icons.notes),
                     ),
                   ),
                   if (_error != null) ...<Widget>[

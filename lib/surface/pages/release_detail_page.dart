@@ -546,8 +546,13 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   _release.body!.trim().isNotEmpty) ...<Widget>[
                 const SizedBox(height: OgLSpace.lg),
                 Card(
+                  elevation: 0,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: OgLRadius.cLg,
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(OgLSpace.md),
+                    padding: const EdgeInsets.all(OgLSpace.lg),
                     child: ReadmeView(
                       markdown: _release.body!,
                       onInvalidLink: (String m) =>

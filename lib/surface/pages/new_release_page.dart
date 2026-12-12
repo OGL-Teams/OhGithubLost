@@ -175,6 +175,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   decoration: InputDecoration(
                     labelText: _t('tagLabel'),
                     hintText: 'v1.0.0',
+                    prefixIcon: const Icon(Icons.local_offer_outlined),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -182,6 +183,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   controller: _name,
                   decoration: InputDecoration(
                     labelText: _t('titleLabel'),
+                    prefixIcon: const Icon(Icons.title),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -191,6 +193,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
                     alignLabelWithHint: true,
+                    prefixIcon: const Icon(Icons.notes),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),

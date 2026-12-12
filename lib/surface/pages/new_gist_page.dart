@@ -156,6 +156,7 @@ class _NewGistPageState extends State<NewGistPage> {
                 controller: _description,
                 decoration: InputDecoration(
                   labelText: _t('description'),
+                  prefixIcon: const Icon(Icons.notes),
                 ),
               ),
               const SizedBox(height: OgLSpace.md),
