@@ -649,26 +649,42 @@ class _RepoPageState extends State<RepoPage> {
       button: true,
       label: _t('selectBranch'),
       child: Material(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: ListTile(
-          // 固定单行 56dp。
-          minTileHeight: 56,
-          title: Text(_branch.isEmpty ? _t('defaultBranch') : _branch),
-          leading:
-              const Icon(Icons.account_tree_outlined, size: OgLIconSize.md),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (_branch == _repo.defaultBranch)
-                Padding(
-                  padding: const EdgeInsets.only(right: OgLSpace.sm),
-                  child: Text(_t('defaultLabel'),
-                      style: theme.textTheme.bodySmall),
-                ),
-              const Icon(Icons.expand_more),
-            ],
-          ),
+        color: theme.colorScheme.surfaceContainer,
+        child: InkWell(
           onTap: _pickBranch,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: OgLSpace.lg,
+              vertical: OgLSpace.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Icons.account_tree_outlined,
+                  size: OgLIconSize.md,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: OgLSpace.sm),
+                Expanded(
+                  child: Text(
+                    _branch.isEmpty ? _t('defaultBranch') : _branch,
+                    style: theme.textTheme.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (_branch == _repo.defaultBranch) ...<Widget>[
+                  OgLStatusPill(_t('defaultLabel')),
+                  const SizedBox(width: OgLSpace.sm),
+                ],
+                Icon(
+                  Icons.expand_more,
+                  size: OgLIconSize.md,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -2551,11 +2567,37 @@ class _CodeTabState extends State<_CodeTab> {
           if (_path.isNotEmpty) _breadcrumb(context),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
+                OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, OgLSpace.xxs),
             child: TextFormField(
               controller: _filter,
               onChanged: (String value) => setState(() {}),
-              decoration: InputDecoration(labelText: _t('filterCurrentDir')),
+              style: theme.textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: _t('filterCurrentDir'),
+                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                isDense: true,
+                filled: true,
+                fillColor: theme.colorScheme.surfaceContainerHigh,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.md,
+                  vertical: OgLSpace.md,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: OgLRadius.cLg,
+                  borderSide: BorderSide(
+                    color: theme.colorScheme.primary,
+                    width: 1.5,
+                  ),
+                ),
+              ),
             ),
           ),
           Expanded(

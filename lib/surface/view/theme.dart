@@ -445,6 +445,16 @@ ThemeData buildOgLTheme(
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
     ),
 
+    // ── Tab（仓库页 9 个标签）：短下划线 + 无整条分隔线 ───────────────
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: Colors.transparent,
+      labelStyle: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      unselectedLabelStyle: tt.titleSmall,
+      labelColor: scheme.primary,
+      unselectedLabelColor: scheme.onSurfaceVariant,
+    ),
+
     // ── 菜单（MD3：Menus 形状为 small 8）────────────────────────────
     menuTheme: MenuThemeData(
       style: MenuStyle(
