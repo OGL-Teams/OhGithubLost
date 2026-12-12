@@ -567,12 +567,15 @@ class SurfaceBridge {
       textTheme: base.textTheme.copyWith(
         bodyLarge: base.textTheme.bodyLarge?.copyWith(
           fontFamily: _uiFontFamilyOf(uiFontId),
+          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
         ),
         bodyMedium: base.textTheme.bodyMedium?.copyWith(
           fontFamily: _uiFontFamilyOf(uiFontId),
+          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
         ),
         bodySmall: base.textTheme.bodySmall?.copyWith(
           fontFamily: _uiFontFamilyOf(uiFontId),
+          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
         ),
       ),
       pageTransitionsTheme: OgLMotion.pageTransitions(motionLevel),
@@ -608,11 +611,27 @@ class SurfaceBridge {
     if (uiFontId == OgLBuiltinFonts.ubuntuMono) {
       return kOglMonoFamily;
     }
+    if (uiFontId == OgLBuiltinFonts.mixed) {
+      return kOglMonoFamily; // 英文/数字等宽
+    }
     // ★ B7-A-04：私有/思源宋体未注册（启动早期或下载失败）时回落系统
     //   字体——回落必须留痕，否则用户"选了字体却没变化"无从排查。
     final String family = ogLCustomFontFamily(uiFontId);
     OgLLogFile.line('UI', '字体未注册，回落系统字体：$uiFontId', level: 'ERR');
     return family;
+  }
+
+  /// 混合字体的中文回退：思源宋体已注册则用它，否则交给平台默认中文字体。
+  /// 顺序即渲染优先级，未注册的 family 会被 Flutter 跳过。
+  List<String>? _uiFontFallbackOf(String uiFontId) {
+    if (uiFontId != OgLBuiltinFonts.mixed) {
+      return null;
+    }
+    final bool notoReady =
+        OgLFontLoader.instance.isLoaded(OgLBuiltinFonts.notoSerifSc);
+    return <String>[
+      if (notoReady) ogLCustomFontFamily(OgLBuiltinFonts.notoSerifSc),
+    ];
   }
 
   @override

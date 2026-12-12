@@ -205,5 +205,6 @@
   "tokenFoundTitle": "程式碼中疑似包含金鑰",
   "tokenFoundBody": "在 {where} 發現 {count} 處疑似金鑰。繼續上傳將把它們寫入儲存庫，是否繼續？",
   "tokenScanFoundHint": "在 {where} 發現疑似金鑰；這是私人儲存庫，請確認後再分享。",
-  "uploadAnyway": "仍然上傳"
+  "uploadAnyway": "仍然上傳",
+  "uiFontMixed": "混合（英文等寬 · 中文繼承）"
 }

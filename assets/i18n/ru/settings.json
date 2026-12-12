@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Возможный секрет в коде",
   "tokenFoundBody": "В {where} обнаружено возможных секретов: {count}. При выгрузке они будут опубликованы в репозитории. Продолжить?",
   "tokenScanFoundHint": "В {where} обнаружен возможный секрет. Это приватный репозиторий — проверьте перед публикацией.",
-  "uploadAnyway": "Всё равно загрузить"
+  "uploadAnyway": "Всё равно загрузить",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

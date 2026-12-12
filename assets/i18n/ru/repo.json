@@ -243,5 +243,8 @@
   "visibilityChanged": "Видимость обновлена",
   "workflowTriggered": "Запущен рабочий процесс",
   "tags": "Теги",
-  "andNMoreFiles": "и ещё файлов: {count}"
+  "andNMoreFiles": "и ещё файлов: {count}",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

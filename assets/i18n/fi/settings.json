@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Mahdollinen salainen avain koodissa",
   "tokenFoundBody": "{count} mahdollista salaista avainta löytyi kohdasta {where}. Lähettäminen julkaisee ne repositoriossa. Jatketaanko?",
   "tokenScanFoundHint": "Mahdollinen salainen avain löytyi kohdasta {where}. Tämä on yksityinen repositorio — tarkista ennen jakamista.",
-  "uploadAnyway": "Lähetä silti"
+  "uploadAnyway": "Lähetä silti",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

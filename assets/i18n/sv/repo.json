@@ -243,5 +243,8 @@
   "visibilityChanged": "Synligheten har uppdaterats",
   "workflowTriggered": "Workflow har utlösts",
   "tags": "Taggar",
-  "andNMoreFiles": "och {count} fler filer"
+  "andNMoreFiles": "och {count} fler filer",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

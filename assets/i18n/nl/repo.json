@@ -243,5 +243,8 @@
   "visibilityChanged": "Zichtbaarheid bijgewerkt",
   "workflowTriggered": "Workflow getriggerd",
   "tags": "Tags",
-  "andNMoreFiles": "en nog {count} bestanden"
+  "andNMoreFiles": "en nog {count} bestanden",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

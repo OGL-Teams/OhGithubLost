@@ -31,6 +31,12 @@ abstract final class OgLBuiltinFonts {
   /// 思源宋体（链接加载，正文衬线）。
   static const String notoSerifSc = 'noto-serif-sc';
 
+  /// 混合字体：英文与数字用等宽（Ubuntu Mono），中文回落系统/宋体。
+  ///
+  /// 不依赖任何下载——等宽字体随包内置，中文走平台字体（已注册思源宋体
+  /// 时优先用它）。这是唯一"选完立刻生效、离线可用"的非系统方案。
+  static const String mixed = 'mixed';
+
   /// 思源宋体的获取地址（发布时不内置，首次选择时下载）。
   static const String notoSerifScUrl =
       'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Serif/OTF/'
@@ -38,7 +44,7 @@ abstract final class OgLBuiltinFonts {
 
   /// 判断是否内置 id。
   static bool isBuiltin(String id) =>
-      id == system || id == ubuntuMono || id == notoSerifSc;
+      id == system || id == ubuntuMono || id == notoSerifSc || id == mixed;
 }
 
 /// 私有字体的运行时 family 名（与内置 id 区分）。

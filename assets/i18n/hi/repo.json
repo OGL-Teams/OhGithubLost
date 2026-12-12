@@ -243,5 +243,8 @@
   "visibilityChanged": "दृश्यता अपडेट हो गई",
   "workflowTriggered": "वर्कफ़्लो ट्रिगर हो गया",
   "tags": "टैग",
-  "andNMoreFiles": "और {count} फ़ाइलें"
+  "andNMoreFiles": "और {count} फ़ाइलें",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

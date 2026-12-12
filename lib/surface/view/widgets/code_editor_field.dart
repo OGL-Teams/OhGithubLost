@@ -682,8 +682,13 @@ class OgLCodeViewer extends StatefulWidget {
 }
 
 class _OgLCodeViewerState extends State<OgLCodeViewer> {
-  late CodeLineEditingController _controller =
-      CodeLineEditingController.fromText(widget.code);
+  late CodeLineEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = CodeLineEditingController.fromText(widget.code);
+  }
 
   @override
   void didUpdateWidget(OgLCodeViewer oldWidget) {

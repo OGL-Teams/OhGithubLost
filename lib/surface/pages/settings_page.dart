@@ -718,6 +718,10 @@ class _SettingsPageState extends State<SettingsPage> {
               label: 'Ubuntu Mono',
             ),
             OgLSettingsChoice<String>(
+              value: OgLBuiltinFonts.mixed,
+              label: _t('uiFontMixed'),
+            ),
+            OgLSettingsChoice<String>(
               value: OgLBuiltinFonts.notoSerifSc,
               label: _t('uiFontNotoSerif'),
             ),
@@ -757,6 +761,8 @@ class _SettingsPageState extends State<SettingsPage> {
         return _t('uiFontSystem');
       case OgLBuiltinFonts.ubuntuMono:
         return 'Ubuntu Mono';
+      case OgLBuiltinFonts.mixed:
+        return _t('uiFontMixed');
       case OgLBuiltinFonts.notoSerifSc:
         return _t('uiFontNotoSerif');
     }
@@ -2559,6 +2565,9 @@ class _SettingsSwitchRow extends StatelessWidget {
         leading: leading,
         indent: indent,
         trailing: Switch(value: value, onChanged: onChanged),
+        // 整行可点：与 iOS / Material 分组列表一致。此前只有尾部开关可点，
+        // 用户点标题文字毫无反应，被普遍反馈为"条目失去交互能力"。
+        onTap: () => onChanged(!value),
       );
 }
 

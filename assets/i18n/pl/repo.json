@@ -243,5 +243,8 @@
   "visibilityChanged": "Widoczność zaktualizowana",
   "workflowTriggered": "Wyzwolono workflow",
   "tags": "Tagi",
-  "andNMoreFiles": "i jeszcze {count} plików"
+  "andNMoreFiles": "i jeszcze {count} plików",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

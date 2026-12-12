@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Mogelijk secret in code",
   "tokenFoundBody": "{count} mogelijke secrets gevonden in {where}. Bij uploaden worden ze openbaar in de repository. Doorgaan?",
   "tokenScanFoundHint": "Mogelijk secret gevonden in {where}. Dit is een privé-repository — controleer voordat je deelt.",
-  "uploadAnyway": "Toch uploaden"
+  "uploadAnyway": "Toch uploaden",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

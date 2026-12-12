@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Mulig hemmelig nøgle i koden",
   "tokenFoundBody": "{count} mulige hemmelige nøgler fundet i {where}. Upload vil offentliggøre dem i repositoryet. Fortsætte?",
   "tokenScanFoundHint": "Mulig hemmelig nøgle fundet i {where}. Dette er et privat repository — gennemgå før deling.",
-  "uploadAnyway": "Upload alligevel"
+  "uploadAnyway": "Upload alligevel",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

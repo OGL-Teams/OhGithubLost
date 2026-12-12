@@ -243,5 +243,8 @@
   "visibilityChanged": "הנראות עודכנה",
   "workflowTriggered": "התהליך הופעל",
   "tags": "תגיות",
-  "andNMoreFiles": "ועוד {count} קבצים"
+  "andNMoreFiles": "ועוד {count} קבצים",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

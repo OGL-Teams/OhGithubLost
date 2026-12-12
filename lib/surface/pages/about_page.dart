@@ -126,7 +126,7 @@ class AboutPage extends StatelessWidget {
   }
 
   /// 概览卡：一个眼睛能扫完的"这是什么版本、用了什么、什么构建"。
-  Widget _overviewCard(ThemeData theme, KernelReport? snapshot) {
+  Widget _overview(ThemeData theme, KernelReport? snapshot) {
     final Map<String, int> breakdown = _licenseBreakdown;
     final List<Widget> stats = <Widget>[
       _stat(theme, '$_depCount', _t('dependencies')),
@@ -247,7 +247,7 @@ class AboutPage extends StatelessWidget {
                 const SizedBox(height: OgLSpace.md),
                 OgLReveal(
                   delay: OgLAnim.staggerOf(context, 1),
-                  child: _overviewCard(theme, snapshot),
+                  child: _overview(theme, snapshot),
                 ),
                 const SizedBox(height: OgLSpace.lg),
                 const Divider(height: 1),

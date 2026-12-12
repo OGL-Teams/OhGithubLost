@@ -243,5 +243,8 @@
   "visibilityChanged": "Видимість оновлено",
   "workflowTriggered": "Workflow запущено",
   "tags": "Теги",
-  "andNMoreFiles": "і ще {count} файлів"
+  "andNMoreFiles": "і ще {count} файлів",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

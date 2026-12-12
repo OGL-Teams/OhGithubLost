@@ -243,5 +243,8 @@
   "visibilityChanged": "공개 범위가 업데이트되었습니다",
   "workflowTriggered": "워크플로를 트리거했습니다",
   "tags": "태그",
-  "andNMoreFiles": "외 {count}개 파일"
+  "andNMoreFiles": "외 {count}개 파일",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

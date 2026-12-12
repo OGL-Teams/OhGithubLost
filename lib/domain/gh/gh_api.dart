@@ -286,10 +286,22 @@ class GhApi implements CacheRemote {
       .then((_) {});
 
   /// 复刻。
-  Future<GhRepo> fork(String fullName) async {
+  Future<GhRepo> fork(
+    String fullName, {
+    String? name,
+    bool defaultBranchOnly = false,
+    String? organization,
+  }) async {
+    final Map<String, Object?> body = <String, Object?>{
+      if (name != null && name.isNotEmpty) 'name': name,
+      if (defaultBranchOnly) 'default_branch_only': true,
+      if (organization != null && organization.isNotEmpty)
+        'organization': organization,
+    };
     final response = await client.send(GhRequest(
       path: '/repos/$fullName/forks',
       method: NetMethod.post,
+      body: body.isEmpty ? null : body,
       label: 'POST /repos/$fullName/forks',
     ));
     return GhRepo.fromJson(response.jsonObject ?? const <String, dynamic>{});

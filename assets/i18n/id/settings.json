@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Kemungkinan kunci rahasia dalam kode",
   "tokenFoundBody": "Ditemukan {count} kemungkinan kunci rahasia di {where}. Mengunggah akan mempublikasikannya ke repositori. Lanjutkan?",
   "tokenScanFoundHint": "Ditemukan kemungkinan kunci rahasia di {where}. Ini repositori privat — periksa sebelum dibagikan.",
-  "uploadAnyway": "Tetap unggah"
+  "uploadAnyway": "Tetap unggah",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

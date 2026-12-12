@@ -182,6 +182,11 @@ class GhAuthService extends ChangeNotifier {
   GhAuthState _state = GhAuthState.unknown;
   String? _stateReason;
 
+  /// 账号元数据内存缓存：安全存储逐 key 读取很慢（几十 ms/次），
+  /// 每次进入个人页都全量重读会明显卡顿。写操作（保存/删除）时失效，
+  /// 因此不会出现"新增账号看不到"的陈旧。
+  List<GhAccount>? _accountsCache;
+
   /// 当前认证状态。
   GhAuthState get state => _state;
 
@@ -210,6 +215,10 @@ class GhAuthService extends ChangeNotifier {
 
   /// 全部账号（按添加时间升序）。
   Future<List<GhAccount>> accounts() async {
+    final List<GhAccount>? cached = _accountsCache;
+    if (cached != null) {
+      return cached;
+    }
     final result = <GhAccount>[];
     for (final key in await _store.keys()) {
       if (!key.startsWith(accountPrefix)) {
@@ -244,6 +253,7 @@ class GhAuthService extends ChangeNotifier {
       }
       return left.compareTo(right);
     });
+    _accountsCache = result;
     return result;
   }
 
@@ -252,6 +262,7 @@ class GhAuthService extends ChangeNotifier {
   /// 两个存储是分开写的：即使 KV 写失败，令牌也不会丢；
   /// 反之令牌写失败则**不落元数据**——避免出现"账号在、令牌不在"的假象。
   Future<void> saveAccount(GhAccount account, GhToken token) async {
+    _accountsCache = null; // 写操作：失效缓存
     await _vault.writeSecret('$secretPrefix${account.id}', token.value);
     await _store.write(
       '$accountPrefix${account.id}',
@@ -382,6 +393,7 @@ class GhAuthService extends ChangeNotifier {
   /// 顺序很关键：若先删元数据而令牌删除失败，
   /// 就会留下一个"看不见但还在"的令牌——那是安全事故。
   Future<void> removeAccount(String id) async {
+    _accountsCache = null; // 写操作：失效缓存
     await _vault.deleteSecret('$secretPrefix$id');
     await _store.remove('$accountPrefix$id');
     final wasActive = await activeAccountId() == id;

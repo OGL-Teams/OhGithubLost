@@ -205,5 +205,6 @@
   "tokenFoundTitle": "بيانات سرية محتملة في الكود",
   "tokenFoundBody": "تم العثور على {count} من البيانات السرية المحتملة في {where}. سيؤدي الرفع إلى نشرها في المستودع. هل تريد المتابعة؟",
   "tokenScanFoundHint": "تم العثور على بيانات سرية محتملة في {where}. هذا مستودع خاص — راجعه قبل المشاركة.",
-  "uploadAnyway": "الرفع على أي حال"
+  "uploadAnyway": "الرفع على أي حال",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

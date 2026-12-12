@@ -243,5 +243,8 @@
   "visibilityChanged": "Khả năng hiển thị đã cập nhật",
   "workflowTriggered": "Đã kích hoạt workflow",
   "tags": "Nhãn",
-  "andNMoreFiles": "và {count} tệp nữa"
+  "andNMoreFiles": "và {count} tệp nữa",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

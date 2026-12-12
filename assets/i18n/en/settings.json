@@ -205,5 +205,6 @@
   "tokenFoundTitle": "Possible secret in code",
   "tokenFoundBody": "{count} possible secret(s) found at {where}. Uploading will publish them to the repository. Continue?",
   "tokenScanFoundHint": "Possible secret found at {where}. This is a private repo — review before sharing.",
-  "uploadAnyway": "Upload anyway"
+  "uploadAnyway": "Upload anyway",
+  "uiFontMixed": "Mixed (mono Latin · inherit CJK)"
 }

@@ -243,5 +243,8 @@
   "visibilityChanged": "อัปเดตการมองเห็นแล้ว",
   "workflowTriggered": "เรียกใช้เวิร์กโฟลว์แล้ว",
   "tags": "แท็ก",
-  "andNMoreFiles": "และอีก {count} ไฟล์"
+  "andNMoreFiles": "และอีก {count} ไฟล์",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

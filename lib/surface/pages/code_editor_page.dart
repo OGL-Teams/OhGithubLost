@@ -89,12 +89,13 @@ class CodeEditorPage extends StatefulWidget {
 }
 
 class _CodeEditorPageState extends State<CodeEditorPage> {
-  /// 编辑器内核（库）。
-  late final CodeLineEditingController _controller =
-      CodeLineEditingController.fromText(widget.initialText);
+  /// 编辑器内核（库）。在 initState 显式创建：
+  /// `late final` 懒初始化时，若页面在首帧前被移除，dispose() 访问未初始化
+  /// 字段会抛 LateInitializationError（线上实测崩溃）。
+  late final CodeLineEditingController _controller;
 
   /// 查找 / 替换（库）。
-  late final CodeFindController _find = CodeFindController(_controller);
+  late final CodeFindController _find;
 
   /// 草稿自动保存（防抖）。
   Timer? _draftTimer;
@@ -135,6 +136,8 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
   @override
   void initState() {
     super.initState();
+    _controller = CodeLineEditingController.fromText(widget.initialText);
+    _find = CodeFindController(_controller);
     _controller.addListener(_onEdit);
     unawaited(_restoreDraft());
   }

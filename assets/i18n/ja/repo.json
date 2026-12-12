@@ -243,5 +243,8 @@
   "visibilityChanged": "公開範囲を更新しました",
   "workflowTriggered": "ワークフローをトリガーしました",
   "tags": "タグ",
-  "andNMoreFiles": "他 {count} ファイル"
+  "andNMoreFiles": "他 {count} ファイル",
+  "forkName": "Fork name",
+  "forkDefaultBranchOnly": "Only the default branch",
+  "forkSelfNotAllowed": "You cannot fork your own repository"
 }

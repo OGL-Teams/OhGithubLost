@@ -421,6 +421,18 @@ class _OgLSettingsSliderRowState extends State<OgLSettingsSliderRow> {
                 Expanded(
                   child: Text(widget.title, style: theme.textTheme.labelLarge),
                 ),
+                // 当前值常驻显示（此前只在拖动气泡里，松手就看不到，
+                // 用户无法确认"现在到底是多少"）。
+                Text(
+                  widget.display(current),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
               ],
             ),
             Slider(

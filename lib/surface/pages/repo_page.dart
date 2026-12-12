@@ -389,30 +389,88 @@ class _RepoPageState extends State<RepoPage> {
     if (_forkBusy) {
       return;
     }
+    // ★ 前置校验：GitHub 不允许 fork 自己的仓库（返回 422，且此前错误被
+    //   静默吞掉，用户看到"没反应"）。这里先判断 owner 是否当前账号。
+    final String owner = _full.split('/').first;
+    String? me;
+    try {
+      me = (await widget.surface.domain.api.currentUser()).login;
+    } catch (error) {
+      if (mounted) {
+        _notifier.warning(_t('forkFailed', {'error': ogLUserError(error)}));
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (me != null && me.toLowerCase() == owner.toLowerCase()) {
+      _notifier.warning(_t('forkSelfNotAllowed'));
+      return;
+    }
+    // ★ 弹窗带参数（和新建仓库一样）：目标名称 + 是否只复刻默认分支。
+    final TextEditingController nameCtl = TextEditingController(
+      text: _full.split('/').last,
+    );
+    bool defaultBranchOnly = false;
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('forkTitle')),
-        content: Text(_t('forkDesc', {'full': _full})),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext dialogContext, StateSetter setDialogState) =>
+            AlertDialog(
+          title: Text(_t('forkTitle')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(_t('forkDesc', {'full': _full})),
+              const SizedBox(height: OgLSpace.md),
+              TextField(
+                controller: nameCtl,
+                decoration: InputDecoration(
+                  labelText: _t('forkName'),
+                  prefixIcon: const Icon(Icons.drive_file_rename_outline),
+                ),
+              ),
+              const SizedBox(height: OgLSpace.sm),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  _t('forkDefaultBranchOnly'),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                value: defaultBranchOnly,
+                onChanged: (bool v) =>
+                    setDialogState(() => defaultBranchOnly = v),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('fork')),
-          ),
-        ],
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(_t('cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(_t('fork')),
+            ),
+          ],
+        ),
       ),
     );
+    final String targetName = nameCtl.text.trim();
+    nameCtl.dispose();
     if (confirmed != true || !mounted) {
       return;
     }
     setState(() => _forkBusy = true);
     try {
-      final GhRepo forked = await widget.surface.domain.api.fork(_full);
-      OgLAppLog.instance.result('仓库', _t('forked'), forked.fullName);
+      final GhRepo forked = await widget.surface.domain.api.fork(
+        _full,
+        name: targetName.isEmpty ? null : targetName,
+        defaultBranchOnly: defaultBranchOnly,
+      );
+      OgLAppLog.instance.result(_t('repo'), _t('forked'), forked.fullName);
       _notifier.success(_t('forkedAs', {'name': forked.fullName}));
     } catch (error) {
       if (mounted) {

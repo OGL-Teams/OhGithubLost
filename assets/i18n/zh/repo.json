@@ -243,5 +243,8 @@
   "visibilityChanged": "可见性已更新",
   "workflowTriggered": "已触发工作流",
   "tags": "标签",
-  "andNMoreFiles": "等 {count} 个文件"
+  "andNMoreFiles": "等 {count} 个文件",
+  "forkName": "复刻后的名称",
+  "forkDefaultBranchOnly": "只复刻默认分支",
+  "forkSelfNotAllowed": "不能复刻自己的仓库"
 }

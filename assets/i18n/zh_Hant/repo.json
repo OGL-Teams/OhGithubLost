@@ -243,5 +243,8 @@
   "visibilityChanged": "可見性已更新",
   "workflowTriggered": "已觸發工作流程",
   "tags": "標籤",
-  "andNMoreFiles": "等 {count} 個檔案"
+  "andNMoreFiles": "等 {count} 個檔案",
+  "forkName": "複製後的名稱",
+  "forkDefaultBranchOnly": "僅複製預設分支",
+  "forkSelfNotAllowed": "不能複製自己的儲存庫"
 }
