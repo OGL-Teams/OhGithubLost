@@ -10,6 +10,31 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.4（2026-12-12 · 正式版）
+
+### 变更 / Changed
+
+- **全组件进出场动画**：路由（M3 `FadeForwards`）、切页（`OgLShellSlide` + 触感反馈）、列表行（`OgLReveal` 支持左右交替侧滑）、分组标题、分隔线（`OgLDivider` 从左展开淡入）形成完整动画层级；静默档位下全部直接落位。
+  Motion at every level: route transitions (Material 3 `FadeForwards`), tab switches (spring slide + haptics), list rows (bidirectional reveal), section headers and animated dividers — all respecting the reduce-motion tier.
+- **导航调整**：设置不再是底部一级标签，合入「我的」页入口；底栏保留 3 项。
+  Navigation: Settings is no longer a top-level bottom tab; it lives in the Profile page.
+- **加载占位重做**：全站骨架改为低对比无描边、默认 4 行文字条、顶部对齐；只有真实带头像的列表才画头像占位。
+  Loading placeholders: lightweight low-contrast skeletons, top-aligned, no outlines; avatar tiles only where the real list has one.
+- **排版设计感**：全局字阶收紧（标题 w600 / 收紧字距、正文 1.45 行高）、分组标题降为次级小字、输入框标签统一浮动样式。
+  Typography refined: tighter display scale, quieter section captions, consistent floating input labels.
+
+### 修复 / Fixed
+
+- 星标操作后「星标」页自动刷新（在页内立即刷新，离开则下次进入刷新一次，与缓存不冲突）。
+- 动态流里已关闭 PR/Issue 空标题不再一律显示成 Release，改为「类型 + 编号」兜底。
+- Release 列表严格从新到旧排序，新增版本搜索；分支页新增分支名搜索。
+- 长列表滚动到距底 300px 自动加载下一页。
+- 顶部警告改 `MaterialBanner` 小横条（4s 自动收起/可关闭），底部 SnackBar 加圆角与关闭按钮。
+- 仓库详情新增最后提交日期与最新 Release 元信息。
+- 首页新建仓库入口常驻顶栏；文件夹改裸图标；分隔线对齐文字起点。
+- 修复多处 CI analyze 报错（未用 import/变量、重复 hintStyle、Cupertino builder import）。
+  Fixed starring refresh, empty feed titles, release ordering/search, branch search, auto-load, banner/snackbars, repository meta, home entry, and several CI analyze regressions.
+
 ## 18.0.3（2026-12-11 · 正式版）
 
 ### 变更 / Changed
