@@ -7,6 +7,10 @@
      不允许裸变量（`error` / `e` / `ex` …）——裸变量会被 `'$v'` 渲染成
      `GhAuthException(401): …` 这类技术黑话。
   R2 `{'detail': X}` 同样不得为裸异常变量（`detail` 允许为字符串变量）。
+  R3 不得把 catch 变量裸存进 `*Error` 状态（`_xError = error;`）——后面
+     往往直接 `Text('$_xError')` 直出；正确写法是 `= ogLUserError(error)`。
+  R4 不得把 `error.message` / `e.message` 直出用户（notifier / Text / _t args）；
+     异常 message 可含状态码 / 原始 body / CSRF token，必须经 presenter。
 
 豁免：`error_presenter.dart` 自身与注释行。
 """
@@ -27,6 +31,13 @@ EXEMPT = {'lib/surface/controller/error_presenter.dart'}
 SAFE = re.compile(r"^(ogLUserError\s*\(|'|\"|_t\s*\(|errorText|detailText|_[A-Za-z]|result\.|conflict)")
 # 字符串字面量里插值原始异常同样会泄露（`'$error'` / `'${e}'`）
 INTERP = re.compile(r"\$\{?\s*(error|e)\s*\}?")
+# R3: catch 变量裸存进 *Error / *Message 状态
+RAW_STATE = re.compile(
+    r"(\b_[A-Za-z0-9]*(?:Error|Message))\s*=\s*(error|e|ex)\s*;")
+# R4: 异常 .message 直出用户
+RAW_MESSAGE = re.compile(
+    r"(notifier\.(?:warning|error|info|success)|_t\s*\(|Text\s*\(|\b_[A-Za-z0-9]*(?:Error|Message)\s*=)"
+    r"[^;\n]*\b(?:error|e|ex)\.message\b")
 
 
 def unsafe(val):
@@ -54,6 +65,10 @@ def scan():
                 val = m.group(1).strip()
                 if unsafe(val):
                     hits.append((rel, i, 'detail', val[:80]))
+            if RAW_STATE.search(line):
+                hits.append((rel, i, 'state', line.strip()[:80]))
+            if RAW_MESSAGE.search(line):
+                hits.append((rel, i, 'message', line.strip()[:80]))
     return hits
 
 

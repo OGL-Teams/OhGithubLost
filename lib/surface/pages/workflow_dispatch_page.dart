@@ -345,7 +345,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         ..._parseManualInputs(),
       };
     } on FormatException catch (error) {
-      _notifier.warning(error.message);
+      _notifier.warning(ogLUserError(error,
+          area: "工作流", // i18n-allow: 日志区域名
+          action: "解析输入")); // i18n-allow: 日志动作名
       return;
     }
     if (_busy) {
