@@ -533,8 +533,8 @@ class _DiscoverPageState extends State<DiscoverPage>
     } on Object catch (error) {
       _repoError = ogLUserError(
         error,
-        area: "发现", // i18n-allow: 日志区域名
-        action: "加载仓库", // i18n-allow: 日志动作名
+        area: '发现', // i18n-allow: 日志区域名
+        action: '加载仓库', // i18n-allow: 日志动作名
       );
     } finally {
       _repoLoading = false;

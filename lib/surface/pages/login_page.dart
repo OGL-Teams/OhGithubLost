@@ -157,8 +157,8 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         _oauthError = ogLUserError(
           error,
-          area: "登录", // i18n-allow: 日志区域名
-          action: "OAuth 授权", // i18n-allow: 日志动作名
+          area: '登录', // i18n-allow: 日志区域名
+          action: 'OAuth 授权', // i18n-allow: 日志动作名
         );
         _busy = false;
       });
@@ -210,8 +210,8 @@ class _LoginPageState extends State<LoginPage> {
         setState(() {
           _oauthError = ogLUserError(
             error,
-            area: "登录", // i18n-allow: 日志区域名
-            action: "OAuth 授权", // i18n-allow: 日志动作名
+            area: '登录', // i18n-allow: 日志区域名
+            action: 'OAuth 授权', // i18n-allow: 日志动作名
           );
           _busy = false;
           _oauthCode = null;
