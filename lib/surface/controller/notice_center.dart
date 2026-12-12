@@ -330,8 +330,7 @@ class OgLAppLog extends ChangeNotifier {
         (context == null || context.isEmpty) ? '' : ' | $context';
     // action 没给（调用点约 100 处）时，用堆栈首个调用帧当动作标识：
     // 至少能定位到「哪个页面的哪一行」失败，而不是 100 条同名「操作失败」。
-    final String effectiveAction =
-        (action == null || action.isEmpty) ? where : action;
+    final String effectiveAction = action.isEmpty ? where : action;
     final String message =
         '$effectiveAction失败 | $diagnose | at $where$ctx'; // i18n-allow: 日志正文
     // 同一处 catch 常同时「落日志 + 弹提示」，两次都会经过这里；
@@ -346,11 +345,6 @@ class OgLAppLog extends ChangeNotifier {
       logLevel: 'ERR',
     );
   }
-
-  /// 凭证脱敏：日志里绝不出现明文令牌（§39）。
-  static String _redact(String text) => text
-      .replaceAll(RegExp(r'Bearer\s+[A-Za-z0-9._\-]+'), 'Bearer ***')
-      .replaceAll(RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+'), r'$1_***');
 
   /// 取堆栈里第一个可定位帧（跳过本文件与 Flutter 框架帧）。
   static String _firstFrame(StackTrace stack) {
