@@ -557,7 +557,6 @@ ThemeData buildOgLTheme(
         color: scheme.primary,
         fontWeight: FontWeight.w600,
       ),
-      hintStyle: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.md,
         vertical: OgLSpace.md,

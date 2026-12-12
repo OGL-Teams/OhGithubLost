@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/i18n/og_l_i18n.dart';
 import '../motion/animations.dart';
-import '../theme.dart';
 import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
@@ -136,7 +135,7 @@ class AsyncView<T> extends StatelessWidget {
 ///
 /// 来自 `search_page.dart` 的 `_SkeletonBox`/`_SkeletonRow` 模式，提到统一出口，
 /// 供 [AsyncView]、[OgLAsyncSliver] 与页面共用（D-06）。色阶按第一批主题 token 取
-/// `surfaceContainerHighest` / `OgLSemanticColors.outlineStrong`，
+/// `onSurface` 14% 低对比填充（不描边），
 /// 与列表底色同调、不发亮。
 class OgLAsyncSkeleton extends StatelessWidget {
   /// 创建。

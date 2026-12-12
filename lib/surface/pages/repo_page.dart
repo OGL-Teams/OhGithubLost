@@ -945,7 +945,7 @@ Widget _pagedBody<T>(
       action: emptyAction,
     );
   }
-  final Widget list = ListView.separated(
+  final Widget listView = ListView.separated(
     controller: controller,
     physics: const AlwaysScrollableScrollPhysics(),
     itemCount: list.length + (paged.done ? 0 : 1),
@@ -993,7 +993,7 @@ Widget _pagedBody<T>(
         }
         return false;
       },
-      child: list,
+      child: listView,
     ),
   );
 }
