@@ -208,6 +208,7 @@ class GhRepo extends GhRecord {
     this.language,
     this.sizeKb = 0,
     this.updatedAt,
+    this.pushedAt,
     this.isFork = false,
     this.isArchived = false,
     this.htmlUrl,
@@ -250,6 +251,7 @@ class GhRepo extends GhRecord {
       language: GhJson.strOrNull(json, 'language'),
       sizeKb: GhJson.integer(json, 'size'),
       updatedAt: GhJson.date(json, 'updated_at'),
+      pushedAt: GhJson.date(json, 'pushed_at'),
       isFork: GhJson.boolean(json, 'fork'),
       isArchived: GhJson.boolean(json, 'archived'),
       htmlUrl: GhJson.strOrNull(json, 'html_url'),
@@ -296,8 +298,11 @@ class GhRepo extends GhRecord {
   /// 体积（KB）。
   final int sizeKb;
 
-  /// 更新时间。
+  /// 更新时间（含元数据变更：star / 改描述等）。
   final DateTime? updatedAt;
+
+  /// 最后推送时间（任何分支的代码推送，排序「越新越前」用它）。
+  final DateTime? pushedAt;
 
   /// 是否复刻。
   final bool isFork;
@@ -353,6 +358,7 @@ class GhRepo extends GhRecord {
         if (language != null) 'language': language,
         'sizeKb': sizeKb,
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
+        if (pushedAt != null) 'pushedAt': pushedAt!.toIso8601String(),
         'isFork': isFork,
         'isArchived': isArchived,
         if (htmlUrl != null) 'htmlUrl': htmlUrl,

@@ -185,13 +185,23 @@ class _DashboardPageState extends State<DashboardPage> {
     loader: (int page) => widget.surface.domain.api.myRepos(
       perPage: _kPageSize,
       page: page,
-      sort: 'updated',
+      sort: 'pushed',
     ),
   );
   late final PagedController<GhRepo> _starred = PagedController<GhRepo>(
     pageSize: _kPageSize,
-    loader: (int page) =>
-        widget.surface.domain.api.starredRepos(perPage: _kPageSize, page: page),
+    loader: (int page) async {
+      final List<GhRepo> rows = await widget.surface.domain.api
+          .starredRepos(perPage: _kPageSize, page: page);
+      // 星标接口不支持服务端 sort：按最后推送时间降序（越新越前），
+      // 缺 pushedAt 时回落 updatedAt，稳定排序。
+      rows.sort((GhRepo a, GhRepo b) {
+        final DateTime ta = a.pushedAt ?? a.updatedAt ?? DateTime(1970);
+        final DateTime tb = b.pushedAt ?? b.updatedAt ?? DateTime(1970);
+        return tb.compareTo(ta);
+      });
+      return rows;
+    },
   );
 
   PagedController<GhRepo> get _active => _segment == 0 ? _mine : _starred;
