@@ -296,24 +296,22 @@ class OgLSettingsInsetGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color outline = danger
-        ? theme.colorScheme.error
-        : Theme.of(context)
-            .extension<OgLSemanticColors>()!
-            .outlineVariantStrong;
+    // MD3 填充卡片：靠色阶表达层级，不画整圈描边（outlineVariantStrong 是
+    // 对比度校准的强描边，用在这里会变成一圈黑框）。分隔线用装饰性的
+    // outlineVariant。
+    final Color divider = theme.colorScheme.outlineVariant;
     final List<Widget> stacked = <Widget>[];
     for (int i = 0; i < children.length; i++) {
       stacked.add(children[i]);
       if (i != children.length - 1) {
-        stacked.add(_GroupDivider(outline: outline));
+        stacked.add(_GroupDivider(outline: divider));
       }
     }
     return Material(
-      color: theme.colorScheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: OgLRadius.cLg,
-        side: BorderSide(color: outline),
-      ),
+      color: danger
+          ? theme.colorScheme.errorContainer.withAlpha(28)
+          : theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

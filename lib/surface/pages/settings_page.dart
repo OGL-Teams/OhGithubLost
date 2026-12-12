@@ -55,6 +55,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
 import '../view/widgets/flat_list.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/settings/settings_group.dart';
 import './about_page.dart';
 import './legal_text_page.dart';
@@ -441,72 +442,76 @@ class _SettingsPageState extends State<SettingsPage> {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(
+                    OgLSpace.lg,
                     OgLSpace.md,
-                    OgLSpace.md,
-                    OgLSpace.md,
+                    OgLSpace.lg,
                     OgLSpace.xl,
                   ),
                   children: OgLRevealList.of(context, <Widget>[
-                    _entry(
-                      context,
-                      icon: Icons.person_outline,
-                      title: _t('account'),
-                      subtitle: _accountSummary(),
-                      sections: <Widget>[_accountCard(theme)],
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    _entry(
-                      context,
-                      icon: Icons.tune,
-                      title: _t('groupInterface'),
-                      subtitle: _interfaceSummary(value),
-                      sections: <Widget>[_interfaceGroup(theme, value)],
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    _entry(
-                      context,
-                      icon: Icons.code,
-                      title: _t('codeAndFiles'),
-                      subtitle: _codeSummary(value),
-                      sections: <Widget>[_codeGroup(context, theme, value)],
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    _entry(
-                      context,
-                      icon: Icons.storage,
-                      title: _t('groupStorageNetwork'),
-                      subtitle: _storageSummary(value),
-                      sections: <Widget>[_storageGroup(value)],
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    _entry(
-                      context,
-                      icon: Icons.help_outline,
-                      title: _t('groupAboutHelp'),
-                      subtitle: _aboutSummary(),
-                      sections: <Widget>[_aboutGroup()],
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    _entry(
-                      context,
-                      icon: Icons.description_outlined,
-                      title: _t('logs'),
-                      subtitle: _logsSummary(),
-                      sections: <Widget>[_logsGroup(theme)],
+                    OgLSettingsInsetGroup(
+                      children: <Widget>[
+                        _entryRow(
+                          context,
+                          icon: Icons.person_outline,
+                          title: _t('account'),
+                          subtitle: _accountSummary(),
+                          sections: <Widget>[_accountCard(theme)],
+                        ),
+                        _entryRow(
+                          context,
+                          icon: Icons.tune,
+                          title: _t('groupInterface'),
+                          subtitle: _interfaceSummary(value),
+                          sections: <Widget>[_interfaceGroup(theme, value)],
+                        ),
+                        _entryRow(
+                          context,
+                          icon: Icons.code,
+                          title: _t('codeAndFiles'),
+                          subtitle: _codeSummary(value),
+                          sections: <Widget>[_codeGroup(context, theme, value)],
+                        ),
+                        _entryRow(
+                          context,
+                          icon: Icons.storage,
+                          title: _t('groupStorageNetwork'),
+                          subtitle: _storageSummary(value),
+                          sections: <Widget>[_storageGroup(value)],
+                        ),
+                        _entryRow(
+                          context,
+                          icon: Icons.help_outline,
+                          title: _t('groupAboutHelp'),
+                          subtitle: _aboutSummary(),
+                          sections: <Widget>[_aboutGroup()],
+                        ),
+                        _entryRow(
+                          context,
+                          icon: Icons.description_outlined,
+                          title: _t('logs'),
+                          subtitle: _logsSummary(),
+                          sections: <Widget>[_logsGroup(theme)],
+                        ),
+                      ],
                     ),
                     const SizedBox(height: OgLSpace.lg),
-                    _entry(
-                      context,
-                      icon: Icons.warning_amber_outlined,
-                      title: _t('dangerZone'),
-                      subtitle: _t('resetSettings'),
+                    OgLSettingsInsetGroup(
                       danger: true,
-                      sections: <Widget>[
-                        _SettingsDangerCard(
+                      children: <Widget>[
+                        _entryRow(
+                          context,
+                          icon: Icons.warning_amber_outlined,
                           title: _t('dangerZone'),
-                          actionTitle: _t('resetSettings'),
-                          actionSubtitle: _t('restoreDefaults'),
-                          onTap: _reset,
+                          subtitle: _t('resetSettings'),
+                          danger: true,
+                          sections: <Widget>[
+                            _SettingsDangerCard(
+                              title: _t('dangerZone'),
+                              actionTitle: _t('resetSettings'),
+                              actionSubtitle: _t('restoreDefaults'),
+                              onTap: _reset,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -525,7 +530,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// HIG inset grouped（GAP-06）：每组建**不透明分组卡**（连续圆角
   /// [OgLRadius.cLg]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
   /// 缩进到文字起点（页边距 + leading 位）。
-  Widget _entry(
+  Widget _entryRow(
     BuildContext context, {
     required IconData icon,
     required String title,
@@ -536,31 +541,38 @@ class _SettingsPageState extends State<SettingsPage> {
     final ThemeData theme = Theme.of(context);
     final Color fg =
         danger ? theme.colorScheme.error : theme.colorScheme.onSurface;
-    return OgLSettingsInsetGroup(
-      children: <Widget>[
-        ListTile(
-          contentPadding: kOgLFlatRowPadding,
-          leading: Icon(icon, color: fg),
-          // 危险区换语义色；普通入口行走标准主题字色。
-          title: Text(
-            title,
-            style: theme.textTheme.bodyLarge?.copyWith(color: fg),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: theme.textTheme.bodySmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: const Icon(Icons.chevron_right, size: OgLIconSize.md),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (BuildContext _) =>
-                  SettingsSectionPage(title: title, sections: sections),
-            ),
-          ),
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: OgLSpace.lg,
+        vertical: OgLSpace.xxs,
+      ),
+      minTileHeight: 72,
+      leading: OgLTonalIcon(
+        icon,
+        tone: danger ? OgLTone.error : OgLTone.neutral,
+      ),
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge?.copyWith(color: fg),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: OgLIconSize.sm,
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext _) =>
+              SettingsSectionPage(title: title, sections: sections),
         ),
-      ],
+      ),
     );
   }
 
