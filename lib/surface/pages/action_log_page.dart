@@ -515,21 +515,6 @@ class _JobCard extends StatelessWidget {
   /// 跳转令牌。
   final int jumpToken;
 
-  /// 状态点颜色（与运行详情页 `_statusColor` 同规则；进行中看状态字段之外的
-  /// 信号不可得，故非 completed 的结论一律未知灰——诚实优于猜测）。
-  Color _dotColor(ThemeData theme) {
-    switch (conclusion) {
-      case 'success':
-        return theme.extension<OgLSemanticColors>()?.success ??
-            theme.colorScheme.primary;
-      case 'failure':
-      case 'timed_out':
-        return theme.colorScheme.error;
-      default:
-        return theme.colorScheme.onSurfaceVariant;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
