@@ -225,7 +225,40 @@ ThemeData buildOgLTheme(
   //   映射：对话框标题=titleLarge、正文=bodyMedium；应用栏=titleLarge；
   //   SnackBar=bodyMedium；导航栏标签=labelMedium；Chip=labelSmall；
   //   按钮=labelLarge（M3 规范值）。
-  final TextTheme tt = ThemeData(brightness: brightness).textTheme;
+  final TextTheme baseTt = ThemeData(brightness: brightness).textTheme;
+  // 国际通行字阶：标题收紧字距并加 600 字重；正文统一 1.45 行高；
+  // label 轻微正字距（小字号可读性）。组件主题全部从这份 tt 派生。
+  final TextTheme tt = baseTt.copyWith(
+    titleLarge: baseTt.titleLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
+      height: 1.25,
+    ),
+    titleMedium: baseTt.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.1,
+      height: 1.3,
+    ),
+    titleSmall: baseTt.titleSmall?.copyWith(
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    ),
+    bodyLarge: baseTt.bodyLarge?.copyWith(height: 1.45),
+    bodyMedium: baseTt.bodyMedium?.copyWith(height: 1.45),
+    bodySmall: baseTt.bodySmall?.copyWith(height: 1.35, letterSpacing: 0.1),
+    labelLarge: baseTt.labelLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.1,
+    ),
+    labelMedium: baseTt.labelMedium?.copyWith(
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0.2,
+    ),
+    labelSmall: baseTt.labelSmall?.copyWith(
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0.3,
+    ),
+  );
 
   // 触摸目标下限：48×48（MD3 / WCAG 2.1 推荐，audit Recommended Fix #3）。
   const Size minTouch = Size(48, 48);
@@ -239,6 +272,7 @@ ThemeData buildOgLTheme(
   final Color shadow12 = scheme.shadow.withValues(alpha: 0.12);
 
   return ThemeData(
+    textTheme: tt,
     useMaterial3: true,
     colorScheme: scheme.copyWith(shadow: shadow12),
     scaffoldBackgroundColor: scheme.surface,
@@ -505,6 +539,12 @@ ThemeData buildOgLTheme(
       filled: true,
       fillColor: scheme.surfaceContainerHigh,
       isDense: true,
+      labelStyle: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+      floatingLabelStyle: tt.labelMedium?.copyWith(
+        color: scheme.primary,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.md,
         vertical: OgLSpace.md,

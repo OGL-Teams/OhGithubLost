@@ -903,8 +903,13 @@ class _IssuePageState extends State<IssuePage> {
                     const SizedBox(height: OgLSpace.md),
                     if (body.trim().isNotEmpty)
                       Card(
+                        elevation: 0,
+                        color: theme.colorScheme.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: OgLRadius.cLg,
+                        ),
                         child: Padding(
-                          padding: const EdgeInsets.all(OgLSpace.sm),
+                          padding: const EdgeInsets.all(OgLSpace.md),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxHeight: 160),
                             child: SingleChildScrollView(

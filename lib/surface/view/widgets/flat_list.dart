@@ -32,14 +32,23 @@ class OgLSectionHeader extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.sm),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    // 国际分组列表惯例：小节标题比正文更小、更安静，靠字重与字距区分，
+    // 而不是靠大字号（iOS Settings / Material 分组列表同理）。
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          OgLSpace.lg, OgLSpace.xl, OgLSpace.lg, OgLSpace.sm),
+      child: Text(
+        text,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: color ?? theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.4,
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// 把若干行拼成「行 → 分隔线 → 行」的平铺列表片段。

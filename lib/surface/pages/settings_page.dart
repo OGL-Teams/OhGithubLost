@@ -553,7 +553,10 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       title: Text(
         title,
-        style: theme.textTheme.bodyLarge?.copyWith(color: fg),
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       subtitle: Text(
         subtitle,

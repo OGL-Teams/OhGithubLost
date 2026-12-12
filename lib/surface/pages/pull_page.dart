@@ -152,8 +152,13 @@ class _PullPageState extends State<PullPage> {
                       const SizedBox(height: OgLSpace.md),
                       if (body.trim().isNotEmpty)
                         Card(
+                          elevation: 0,
+                          color: theme.colorScheme.surfaceContainerLow,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: OgLRadius.cLg,
+                          ),
                           child: Padding(
-                            padding: const EdgeInsets.all(OgLSpace.md),
+                            padding: const EdgeInsets.all(OgLSpace.lg),
                             child: ReadmeView(
                               markdown: body,
                               onOpenLink: (Uri uri) {
