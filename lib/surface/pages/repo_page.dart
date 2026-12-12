@@ -392,7 +392,7 @@ class _RepoPageState extends State<RepoPage> {
     // ★ 前置校验：GitHub 不允许 fork 自己的仓库（返回 422，且此前错误被
     //   静默吞掉，用户看到"没反应"）。这里先判断 owner 是否当前账号。
     final String owner = _full.split('/').first;
-    String? me;
+    final String me;
     try {
       me = (await widget.surface.domain.api.currentUser()).login;
     } catch (error) {
@@ -404,7 +404,7 @@ class _RepoPageState extends State<RepoPage> {
     if (!mounted) {
       return;
     }
-    if (me != null && me.toLowerCase() == owner.toLowerCase()) {
+    if (me.toLowerCase() == owner.toLowerCase()) {
       _notifier.warning(_t('forkSelfNotAllowed'));
       return;
     }
