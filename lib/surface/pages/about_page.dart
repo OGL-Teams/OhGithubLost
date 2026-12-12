@@ -29,6 +29,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/flat_list.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/og_l_md3_row.dart';
 
 /// 取 `about_page` 分片文案。
@@ -130,28 +131,60 @@ class AboutPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(OgLSpace.lg),
               children: OgLRevealList.of(context, <Widget>[
+                // 身份卡：应用名 / 版本是「关于」页的视觉锚点，先给一张
+                // 克制的音调卡，再进入键值行。
+                Card(
+                  elevation: 0,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(OgLSpace.lg),
+                    child: Row(
+                      children: <Widget>[
+                        const OgLTonalIcon(
+                          Icons.apps,
+                          tone: OgLTone.primary,
+                          size: 56,
+                          iconSize: 28,
+                        ),
+                        const SizedBox(width: OgLSpace.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                OgLProjectInfo.name,
+                                style: theme.textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: OgLSpace.xxs),
+                              OgLStatusPill(
+                                _t('version', {
+                                  'version': snapshot?.appVersion ??
+                                      OgLI18n.instance.t('common', 'unknown'),
+                                }),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: OgLSpace.lg),
                 Column(
                   children: <Widget>[
                     OgLMd3Row(
-                      title:
-                          '${OgLProjectInfo.name}（${OgLProjectInfo.abbreviation}）',
-                      subtitle: _t('version', {
-                        'version': snapshot?.appVersion ??
-                            OgLI18n.instance.t('common', 'unknown'),
-                      }),
-                      leading: const Icon(Icons.apps),
-                    ),
-                    const Divider(),
-                    OgLMd3Row(
                       title: _t('developer'),
                       subtitle: OgLProjectInfo.mainDeveloper,
-                      leading: const Icon(Icons.person_outline),
+                      leading: const OgLTonalIcon(Icons.person_outline),
                     ),
                     OgLMd3Row(
                       title: _t('repo'),
                       subtitle: OgLProjectInfo.repositoryUrl,
                       subtitleMaxLines: 2,
-                      leading: const Icon(OgLIcons.openExternal),
+                      leading: const OgLTonalIcon(OgLIcons.openExternal),
                       // 整行可点：仓库地址是"想去看一眼"的东西，只能复制太别扭。
                       onTap: () =>
                           _openUrl(context, OgLProjectInfo.repositoryUrl),
@@ -169,7 +202,7 @@ class AboutPage extends StatelessWidget {
                       title: _t('license'),
                       subtitle:
                           '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-                      leading: const Icon(Icons.gavel_outlined),
+                      leading: const OgLTonalIcon(Icons.gavel_outlined),
                       // 许可全文有链接却没给出口：点开即看官方原文。
                       onTap: OgLProjectInfo.licenseUrl.isEmpty
                           ? null
@@ -183,7 +216,8 @@ class AboutPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const Divider(),
+                const Divider(
+                    height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
                 // 设置页另有「加星」入口，此处为赞助跳转（用户已拍板两个入口都保留）。
                 OgLMd3Row(
                   title: OgLI18n.instance.t('settings', 'donateHeart'),
@@ -193,14 +227,16 @@ class AboutPage extends StatelessWidget {
                     'donateTileDesc',
                     args: <String, String>{'repo': OgLProjectInfo.repoFullName},
                   ),
-                  leading: Icon(Icons.favorite, color: theme.colorScheme.error),
+                  leading:
+                      const OgLTonalIcon(Icons.favorite, tone: OgLTone.error),
                   trailing: const Icon(
                     OgLIcons.openExternal,
                     size: OgLIconSize.md,
                   ),
                   onTap: () => _openSponsor(context),
                 ),
-                const Divider(),
+                const Divider(
+                    height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
                 // ★ 真实内容（替代此前删掉的占位卡片）：致谢 / 协议说明 / 贡献者。
                 //   依赖列表取自 project_info.dart 的 kOgLDependencyLicenses
                 //   （设置页「开源许可」同一份事实源），不手写第二份。
@@ -358,17 +394,17 @@ class AboutPage extends StatelessWidget {
           title: _t('licenseWhyApache'),
           leading: const Icon(Icons.gavel_outlined),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: _t('licenseWhyOthers'),
           leading: const Icon(Icons.description_outlined),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: _t('licenseWhyNoCopyleft'),
           leading: const Icon(Icons.verified_outlined),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'Ubuntu Mono · UFL 1.0',
           subtitle: _t('viewLicenses'),
@@ -377,7 +413,7 @@ class AboutPage extends StatelessWidget {
           onTap: () =>
               unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
       ];
 
   /// 贡献者：平铺行（据 git 提交记录，如实列出）。
@@ -388,19 +424,19 @@ class AboutPage extends StatelessWidget {
           subtitle: _t('developer'),
           leading: const Icon(Icons.manage_accounts_outlined),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'OGL Bot',
           subtitle: _t('contributorAutomation'),
           leading: const Icon(Icons.smart_toy_outlined),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'yingo-server',
           subtitle: _t('contributorCommit'),
           leading: const Icon(Icons.person_outline),
         ),
-        const Divider(),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
       ];
 
   /// 诊断折叠组：**零气泡**——直接用 ExpansionTile，不加 Card / margin。

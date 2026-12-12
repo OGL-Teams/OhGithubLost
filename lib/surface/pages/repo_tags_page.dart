@@ -14,6 +14,7 @@ import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
@@ -228,16 +229,27 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
             );
           }
           final GhTag tag = _items[index];
+          final ThemeData theme = Theme.of(context);
           return ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: OgLSpace.lg,
+              vertical: OgLSpace.xxs,
+            ),
+            minTileHeight: 64,
             title: Text(
               tag.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge,
             ),
             subtitle: Text(
-                tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length)),
-            leading:
-                const Icon(Icons.local_offer_outlined, size: OgLIconSize.md),
+              tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontFamily: kOglMonoFamily,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            leading: const OgLTonalIcon(Icons.local_offer_outlined),
             trailing: widget.canWrite
                 ? IconButton(
                     tooltip: _t('delete'),

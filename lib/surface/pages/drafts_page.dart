@@ -227,19 +227,13 @@ class _DraftsPageState extends State<DraftsPage> {
               final GhDraft draft = drafts[index];
               return OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
-                child: ListTile(
-                  leading: const Icon(Icons.edit_note),
-                  title: Text(
-                    draft.path,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
-                    'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                child: OgLListRow(
+                  leading: const OgLTonalIcon(Icons.edit_note),
+                  title: draft.path,
+                  titleMono: true,
+                  subtitle:
+                      '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
+                      'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
                   trailing: IconButton(
                     tooltip: _t('delete'),
                     icon: const Icon(OgLIcons.delete),

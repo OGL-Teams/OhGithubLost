@@ -24,8 +24,10 @@ import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/flat_list.dart';
+import '../view/widgets/og_l_list.dart';
 import './drafts_page.dart';
 import './gists_page.dart';
 import './login_page.dart';
@@ -288,7 +290,11 @@ class _ProfilePageState extends State<ProfilePage> {
             OgLSectionHeader(_t('content')),
             ...ogLFlatRows(<Widget>[
               ListTile(
-                leading: const Icon(Icons.edit_note),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.lg,
+                  vertical: OgLSpace.xxs,
+                ),
+                leading: const OgLTonalIcon(Icons.edit_note),
                 title: Text(_t('drafts')),
                 subtitle: ListenableBuilder(
                   listenable: widget.surface.domain.api.draftsChanged,
@@ -312,7 +318,11 @@ class _ProfilePageState extends State<ProfilePage> {
                 onTap: _openDrafts,
               ),
               ListTile(
-                leading: const Icon(Icons.article_outlined),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.lg,
+                  vertical: OgLSpace.xxs,
+                ),
+                leading: const OgLTonalIcon(Icons.article_outlined),
                 title: Text(_t('gists')),
                 subtitle: Text(_t('gistsDesc')),
                 trailing: const Icon(Icons.chevron_right),
@@ -321,7 +331,11 @@ class _ProfilePageState extends State<ProfilePage> {
             ]),
             OgLSectionHeader(_t('settings')),
             ListTile(
-              leading: const Icon(Icons.settings_outlined),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: OgLSpace.lg,
+                vertical: OgLSpace.xxs,
+              ),
+              leading: const OgLTonalIcon(Icons.settings_outlined),
               title: Text(_t('settings')),
               subtitle: Text(_t('settingsDesc')),
               trailing: const Icon(Icons.chevron_right),
@@ -329,24 +343,46 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             OgLSectionHeader(_t('dangerZone')),
             Padding(
-              padding: kOgLFlatRowPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(_t('logoutDesc')),
-                  const SizedBox(height: OgLSpace.md),
-                  OutlinedButton(
-                    onPressed: accounts.isEmpty
-                        ? null
-                        : () async {
-                            final GhAccount? current = _currentOf(accounts);
-                            if (current != null) {
-                              await _remove(current);
-                            }
-                          },
-                    child: Text(_t('logout')),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.sm,
+                OgLSpace.lg,
+                OgLSpace.lg,
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(OgLSpace.lg),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer.withAlpha(28),
+                  borderRadius: OgLRadius.cLg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _t('logoutDesc'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: OgLSpace.md),
+                    OutlinedButton.icon(
+                      onPressed: accounts.isEmpty
+                          ? null
+                          : () async {
+                              final GhAccount? current = _currentOf(accounts);
+                              if (current != null) {
+                                await _remove(current);
+                              }
+                            },
+                      icon: const Icon(Icons.logout),
+                      label: Text(_t('logout')),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                        side: BorderSide(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: OgLSpace.xl),
@@ -360,12 +396,24 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _accountTile(ThemeData theme, GhAccount account) {
     final bool active = account.id == _activeId;
     return ListTile(
-      leading: Icon(
-        active ? Icons.check_circle : Icons.account_circle_outlined,
-        color: active ? theme.colorScheme.primary : null,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: OgLSpace.lg,
+        vertical: OgLSpace.xxs,
       ),
-      title: Text('@${account.login}'),
-      subtitle: Text(active ? _t('currentAccount') : _t('switchable')),
+      minTileHeight: 72,
+      leading: OgLTonalIcon(
+        active ? Icons.check_circle : Icons.account_circle_outlined,
+        tone: active ? OgLTone.primary : OgLTone.neutral,
+      ),
+      title: Text(
+        '@${account.login}',
+        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        active ? _t('currentAccount') : _t('switchable'),
+        style: theme.textTheme.bodySmall
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
       onTap: active ? null : () => _switchTo(account),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

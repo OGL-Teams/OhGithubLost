@@ -343,34 +343,33 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
     final bool active = task.status == IxDownloadStatus.running;
     final bool paused = task.status == IxDownloadStatus.paused;
     final bool done = task.status == IxDownloadStatus.completed;
+    final bool failed = task.status == IxDownloadStatus.failed;
+    final OgLTone tone =
+        failed ? OgLTone.error : (active ? OgLTone.primary : OgLTone.neutral);
     return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          OgLSpace.md,
-          OgLSpace.md,
-          OgLSpace.sm,
-          OgLSpace.sm,
-        ),
+        padding: const EdgeInsets.all(OgLSpace.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(_iconFor(task.category), size: OgLIconSize.lg),
-                const SizedBox(width: OgLSpace.sm),
+                OgLTonalIcon(_iconFor(task.category), tone: tone),
+                const SizedBox(width: OgLSpace.md),
                 Expanded(
                   child: Text(
                     task.fileName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                Text(
-                  _statusLabel(task.status),
-                  style: theme.textTheme.bodySmall,
-                ),
+                const SizedBox(width: OgLSpace.sm),
+                OgLStatusPill(_statusLabel(task.status), tone: tone),
               ],
             ),
             const SizedBox(height: OgLSpace.sm),

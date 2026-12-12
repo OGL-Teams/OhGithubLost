@@ -56,17 +56,10 @@ class NetworkSettingsPage extends StatelessWidget {
           builder: (BuildContext context, Widget? _) => ListView(
             padding: OgLSpace.pageHorizontal,
             children: <Widget>[
-              // 常驻摘要：首帧即告诉用户"这页管什么、当前状态是什么"。
-              Padding(
-                padding: const EdgeInsets.only(top: OgLSpace.lg),
-                child: Text(
-                  _t('network'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              const SizedBox(height: OgLSpace.sm),
+              const SizedBox(height: OgLSpace.md),
+              // 常驻摘要：首帧即给出当前网络状态（不再重复 AppBar 标题）。
               _summaryTile(context),
-              const Divider(height: 1),
+              const SizedBox(height: OgLSpace.md),
               if (!surface.settings.isLoaded)
                 Padding(
                   padding: const EdgeInsets.only(top: OgLSpace.lg),
@@ -95,14 +88,39 @@ class NetworkSettingsPage extends StatelessWidget {
             : value.dnsCustomIp
         : OgLI18n.instance.t('common', 'systemResolve');
     final ThemeData theme = Theme.of(context);
-    return ListTile(
-      contentPadding: kOgLSettingsRowPadding,
-      leading: const Icon(Icons.public_outlined),
-      title: Text(_t('dnsMode')),
-      subtitle: Text(dns, style: theme.textTheme.bodySmall),
-      trailing: Text(
-        _t('connectionsCount', {'count': value.downloadConnections}),
-        style: theme.textTheme.bodySmall,
+    return Container(
+      padding: const EdgeInsets.all(OgLSpace.lg),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cLg,
+      ),
+      child: Row(
+        children: <Widget>[
+          const OgLTonalIcon(Icons.public_outlined, tone: OgLTone.primary),
+          const SizedBox(width: OgLSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(_t('dnsMode'), style: theme.textTheme.bodyLarge),
+                const SizedBox(height: OgLSpace.xxs),
+                Text(
+                  dns,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: OgLSpace.sm),
+          Text(
+            _t('connectionsCount', {'count': value.downloadConnections}),
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

@@ -154,10 +154,42 @@ jobs:
             boot_manifest.json
           retention-days: 14
 
+  plan:
+    name: 构建计划（增量）
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - id: plan
+        shell: bash
+        run: |
+          python3 - "${{ github.event_name }}" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          full = [
+            {"label":"Android · arm64-v8a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm64","artifact":"build/app/outputs/flutter-apk/*arm64-v8a*.apk"},
+            {"label":"Android · armeabi-v7a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm","artifact":"build/app/outputs/flutter-apk/*armeabi-v7a*.apk"},
+            {"label":"Android · x86_64","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-x64","artifact":"build/app/outputs/flutter-apk/*x86_64*.apk"},
+            {"label":"Android · universal-APK","os":"ubuntu-latest","build":"apk","args":"--release","artifact":"build/app/outputs/flutter-apk/app-release.apk"},
+            {"label":"Android · AAB","os":"ubuntu-latest","build":"appbundle","args":"--release","artifact":"build/app/outputs/bundle/release/*.aab"},
+            {"label":"Windows · x64","os":"windows-latest","build":"windows","args":"--release","artifact":"build/windows/x64/runner/Release/**"},
+            {"label":"Windows · arm64","os":"windows-11-arm","build":"windows","args":"--release","artifact":"build/windows/arm64/runner/Release/**"},
+            {"label":"Linux · x64","os":"ubuntu-22.04","build":"linux","args":"--release","artifact":"build/linux/x64/release/bundle/**"},
+            {"label":"Linux · arm64","os":"ubuntu-24.04-arm","build":"linux","args":"--release","artifact":"build/linux/arm64/release/bundle/**"}
+          ]
+          mode = "full" if sys.argv[1] == "workflow_dispatch" else "smoke"
+          # 增量：push / PR 只验 3 条代表腿（Android arm64 + Windows x64 + Linux x64），
+          # 全矩阵只在正式发布（workflow_dispatch）执行。
+          smoke = [full[0], full[5], full[7]]
+          m = full if mode == "full" else smoke
+          print("mode=" + mode)
+          print("matrix=" + json.dumps({"include": m}, separators=(",", ":")))
+          PY
+
   build:
     name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
-    needs: [manifest]
+    needs: [manifest, plan]
     # ★ 6.0.1 起加超时兜底：Linux 腿曾因容器源超时挂死 5h50m，
     #   托管 runner 默认上限 6h，等于白烧配额。45 分钟足够跑完全平台。
     timeout-minutes: 45
@@ -165,70 +197,7 @@ jobs:
     #   任何平台的构建问题都必须暴露并修复，而不是被静默吞掉。
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - label: Android · arm64-v8a
-            os: ubuntu-latest
-            build: apk
-            args: --release --split-per-abi --target-platform android-arm64
-            artifact: build/app/outputs/flutter-apk/*arm64-v8a*.apk
-          - label: Android · armeabi-v7a
-            os: ubuntu-latest
-            build: apk
-            args: --release --split-per-abi --target-platform android-arm
-            artifact: build/app/outputs/flutter-apk/*armeabi-v7a*.apk
-          - label: Android · x86_64
-            os: ubuntu-latest
-            build: apk
-            args: --release --split-per-abi --target-platform android-x64
-            artifact: build/app/outputs/flutter-apk/*x86_64*.apk
-          - label: Android · universal-APK
-            os: ubuntu-latest
-            build: apk
-            args: --release
-            artifact: build/app/outputs/flutter-apk/app-release.apk
-          - label: Android · AAB
-            os: ubuntu-latest
-            build: appbundle
-            args: --release
-            artifact: build/app/outputs/bundle/release/*.aab
-          - label: Windows · x64
-            os: windows-latest
-            build: windows
-            args: --release
-            artifact: build/windows/x64/runner/Release/**
-          - label: Windows · arm64
-            # `flutter build windows` 无 --target-platform 选项（CI 实证：
-            # "Could not find an option named --target-platform"），
-            # 只能在 arm64 宿主上原生构建 → 使用 windows-11-arm runner。
-            # 5.6.0 起**不再 best-effort**：这条腿失败即阻塞发布。
-            os: windows-11-arm
-            build: windows
-            args: --release
-            artifact: build/windows/arm64/runner/Release/**
-          # 注：Windows/Linux **没有 32 位桌面目标**（Flutter 桌面只提供
-          # x64 与 arm64，官方无 ia32 引擎）——32 位仅 Android 有（armeabi-v7a）。
-          - label: Linux · x64
-            # ★ 6.0.1 起不再用 ubuntu:20.04 容器构建（20.04 已 EOL，archive 源
-            #   极慢/超时，曾把 Linux 腿挂死 5h50m）。改为在 **ubuntu-22.04**
-            #   宿主上直接构建：glibc 下限由 2.31 抬到 **2.35**
-            #   （Ubuntu 22.04 / Debian 12 / Fedora 36 及以后满足）。
-            os: ubuntu-22.04
-            build: linux
-            args: --release
-            artifact: build/linux/x64/release/bundle/**
-          - label: Linux · arm64
-            # Flutter 官方不发布 linux-arm64 宿主 SDK（releases 404）；
-            # 且 x64→arm64 交叉构建不受支持（CI 实证："Cross-build from
-            # Linux x64 host to Linux arm64 target is not currently supported"）。
-            # 因此改为 arm64 宿主原生构建 + git 方式装 Flutter（绕过归档缺失）。
-            # 5.6.0 起**不再 best-effort**：这条腿失败即阻塞发布。
-            os: ubuntu-24.04-arm
-            build: linux
-            args: --release
-            artifact: build/linux/arm64/release/bundle/**
-          # macOS / iOS 自 5.6.0 起**弃用**（不再构建、不再发布）；
-          # 最后支持的版本是 **v5.3.0**（README 已标注）。
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
     steps:
       - name: 拉取代码
