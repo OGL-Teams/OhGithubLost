@@ -279,7 +279,8 @@ class _OgLClientShellState extends State<OgLClientShell> {
     if (!_checked) {
       // 批 1b：登录态检查的中间态骨架化（不再裸转圈）。
       return const Scaffold(
-        body: Center(child: OgLAsyncSkeleton()),
+        body: Align(
+            alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4)),
       );
     }
     if ((_accountId == null ||

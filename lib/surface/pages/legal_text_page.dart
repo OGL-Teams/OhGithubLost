@@ -195,7 +195,9 @@ class _LegalTextPageState extends State<LegalTextPage> {
                   )
                 : _loading
                     // 批 1b：正文加载骨架化。
-                    ? const Center(child: OgLAsyncSkeleton())
+                    ? const Align(
+                        alignment: Alignment.topCenter,
+                        child: OgLAsyncSkeleton(rows: 4))
                     : (_body == null || _body!.isEmpty)
                         ? Center(
                             child: Padding(

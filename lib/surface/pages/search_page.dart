@@ -1417,7 +1417,9 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           ),
           Expanded(
             child: controller == null
-                ? const Center(child: OgLAsyncSkeleton())
+                ? const Align(
+                    alignment: Alignment.topCenter,
+                    child: OgLAsyncSkeleton(rows: 4))
                 : AsyncView<List<_SearchHit>>(
                     controller: controller,
                     emptyIcon: Icons.search_off,

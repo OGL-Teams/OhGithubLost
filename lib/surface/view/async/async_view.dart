@@ -85,7 +85,11 @@ class AsyncView<T> extends StatelessWidget {
             return _animatedState(
               context,
               'loading',
-              const Center(child: OgLAsyncSkeleton()),
+              // 顶部对齐：加载占位不该在整屏里垂直居中（会留下大片空白）。
+              const Align(
+                alignment: Alignment.topCenter,
+                child: OgLAsyncSkeleton(rows: 4),
+              ),
             );
           }
           if (controller.isEmptyResult) {
@@ -141,51 +145,40 @@ class OgLAsyncSkeleton extends StatelessWidget {
   /// [rowHeight] / [leadingSize] 可覆盖默认 60 / 36，贴近真实行型。
   const OgLAsyncSkeleton({
     super.key,
-    this.rows = 6,
-    this.rowHeight = 60,
-    this.leadingSize = 36,
+    this.rows = 4,
+    this.rowHeight = 48,
+    this.leadingSize = 32,
+    this.showLeading = false,
   });
 
-  /// 骨架行数（5-8 行最接近一屏列表）。
+  /// 骨架行数（默认 4 行：足够表达"有内容在路上"，不假装一屏数据）。
   final int rows;
 
-  /// 单行高度（默认 60dp；传入时按真实行型给值，如设置 56 / 通知 72）。
+  /// 单行高度（默认 48dp）。
   final double rowHeight;
 
-  /// leading 方块尺寸（默认 36dp）。
+  /// leading 方块尺寸（仅 [showLeading] 为真时使用）。
   final double leadingSize;
+
+  /// 是否画 leading 圆块：只有真实列表确实带头像/图标时才开。
+  final bool showLeading;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    // 测试用的裸 MaterialApp 可能未挂 OgLSemanticColors 扩展——容错回落，
-    // 生产主题（buildOgLTheme）始终注册该扩展。
-    final OgLSemanticColors semantic =
-        Theme.of(context).extension<OgLSemanticColors>() ??
-            (scheme.brightness == Brightness.dark
-                    ? OgLSemanticColors.dark
-                    : OgLSemanticColors.light)
-                .copyWith(
-              success: scheme.primary,
-              onSuccess: scheme.onPrimary,
-              warning: scheme.secondary,
-              onWarning: scheme.onSecondary,
-              info: scheme.primary,
-              onInfo: scheme.onPrimary,
-              outlineVariantStrong: scheme.outline,
-            );
     // 矮窗（横屏）下 8 行固定高度会溢出：外包 SingleChildScrollView，
     // 高窗不滚动（内容小于约束），矮窗可滚（加载占位也应可看全）。
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(OgLSpace.lg),
+        padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            for (int i = 0; i < rows.clamp(1, 8); i++) ...<Widget>[
-              if (i > 0) const SizedBox(height: OgLSpace.md),
-              _row(scheme, semantic),
+            for (int i = 0; i < rows.clamp(1, 6); i++) ...<Widget>[
+              if (i > 0) const SizedBox(height: OgLSpace.lg),
+              _row(scheme),
             ],
           ],
         ),
@@ -194,34 +187,33 @@ class OgLAsyncSkeleton extends StatelessWidget {
   }
 
   /// 单行：左侧圆形块（leading）+ 右侧两行文字条（标题 / 副标题）。
-  Widget _row(ColorScheme scheme, OgLSemanticColors semantic) {
+  Widget _row(ColorScheme scheme) {
     return SizedBox(
       height: rowHeight,
       child: Row(
         children: <Widget>[
-          _block(
-            scheme,
-            semantic,
-            width: leadingSize,
-            height: leadingSize,
-            circular: true,
-          ),
-          const SizedBox(width: OgLSpace.lg),
+          if (showLeading) ...<Widget>[
+            _block(
+              scheme,
+              width: leadingSize,
+              height: leadingSize,
+              circular: true,
+            ),
+            const SizedBox(width: OgLSpace.md),
+          ],
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // 标题条：约 70% 宽度（余量由 Expanded 吃掉）。
                 FractionallySizedBox(
-                  widthFactor: 0.7,
-                  child: _block(scheme, semantic, height: OgLSpace.md),
+                  widthFactor: 0.62,
+                  child: _block(scheme, height: OgLSpace.md),
                 ),
                 const SizedBox(height: OgLSpace.sm),
-                // 副标题条：约 45% 宽度，短一截更像真实列表行。
                 FractionallySizedBox(
-                  widthFactor: 0.45,
-                  child: _block(scheme, semantic, height: OgLSpace.sm),
+                  widthFactor: 0.38,
+                  child: _block(scheme, height: OgLSpace.sm),
                 ),
               ],
             ),
@@ -233,8 +225,7 @@ class OgLAsyncSkeleton extends StatelessWidget {
 
   /// 单个圆角骨架块（色阶来自主题 token）。
   Widget _block(
-    ColorScheme scheme,
-    OgLSemanticColors semantic, {
+    ColorScheme scheme, {
     required double height,
     double? width,
     bool circular = false,
@@ -243,10 +234,9 @@ class OgLAsyncSkeleton extends StatelessWidget {
       height: height,
       width: width,
       decoration: BoxDecoration(
-        // 底色用 surfaceContainerHighest（与列表底色同调），描边用
-        // outlineStrong —— 骨架块既不发光也不糊成一片。
-        color: scheme.surfaceContainerHighest,
-        border: Border.all(color: semantic.outlineVariantStrong),
+        // 国际通行做法：骨架是**低对比填充**，不描边、不发光。
+        // 之前每块加 outlineStrong 边框，观感像一排空输入框。
+        color: scheme.onSurface.withAlpha(14),
         borderRadius:
             circular ? BorderRadius.circular(height / 2) : OgLRadius.cSm,
       ),
@@ -592,7 +582,9 @@ class OgLAsyncSliver<T> extends StatelessWidget {
               );
             } else {
               state = 'loading';
-              stateChild = const Center(child: OgLAsyncSkeleton());
+              stateChild = const Align(
+                  alignment: Alignment.topCenter,
+                  child: OgLAsyncSkeleton(rows: 4));
             }
           }
           return SliverToBoxAdapter(

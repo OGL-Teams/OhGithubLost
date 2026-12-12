@@ -201,7 +201,8 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     }
     if (_items.isEmpty && _loading) {
       // 批 1b：标签列表加载骨架化。
-      return const Center(child: OgLAsyncSkeleton());
+      return const Align(
+          alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4));
     }
     if (_items.isEmpty) {
       return Center(

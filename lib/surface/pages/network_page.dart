@@ -64,11 +64,7 @@ class NetworkSettingsPage extends StatelessWidget {
               if (!surface.settings.isLoaded)
                 Padding(
                   padding: const EdgeInsets.only(top: OgLSpace.lg),
-                  child: OgLAsyncSkeleton(
-                    rows: 3,
-                    rowHeight: 56,
-                    leadingSize: 28,
-                  ),
+                  child: OgLAsyncSkeleton(rows: 3),
                 )
               else
                 builder(context, surface.settings.settings),

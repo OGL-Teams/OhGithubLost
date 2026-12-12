@@ -227,7 +227,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       ),
       body: _loading
           // 批 1b：内容区加载骨架化（非行内小 spinner）。
-          ? const Center(child: OgLAsyncSkeleton())
+          ? const Align(
+              alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4))
           : Column(
               children: <Widget>[
                 // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。

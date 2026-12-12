@@ -254,6 +254,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   rows: 1,
                   rowHeight: 72,
                   leadingSize: 40,
+                  showLeading: true,
                 ),
               )
             else if (controller.failureMessage != null)

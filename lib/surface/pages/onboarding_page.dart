@@ -377,7 +377,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
           else if (_infos == null)
             const Padding(
               padding: EdgeInsets.all(OgLSpace.xl),
-              child: Center(child: OgLAsyncSkeleton()),
+              child: Align(
+                  alignment: Alignment.topCenter,
+                  child: OgLAsyncSkeleton(rows: 4)),
             )
           else
             for (final OgLPermissionInfo info in _infos!)

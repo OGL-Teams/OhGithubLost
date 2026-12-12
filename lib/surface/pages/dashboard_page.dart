@@ -614,11 +614,7 @@ class _DashboardPageState extends State<DashboardPage> {
             final PagedController<GhRepo> p = _active;
             if (p.items.isEmpty && p.loading) {
               return const SliverToBoxAdapter(
-                child: OgLAsyncTopSkeleton(
-                  rows: 4,
-                  rowHeight: 72,
-                  leadingSize: 40,
-                ),
+                child: OgLAsyncTopSkeleton(rows: 4),
               );
             }
             if (p.items.isEmpty && p.error != null) {
