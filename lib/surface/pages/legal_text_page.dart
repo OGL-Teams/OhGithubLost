@@ -148,29 +148,39 @@ class _LegalTextPageState extends State<LegalTextPage> {
             ),
           ),
           // ── 语言选择：列出**全部可用语言** ──
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
+          Container(
+            margin: const EdgeInsets.fromLTRB(
                 OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
+            padding: const EdgeInsets.symmetric(
+              horizontal: OgLSpace.md,
+              vertical: OgLSpace.xxs,
+            ),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: OgLRadius.cLg,
+            ),
             child: Row(
               children: <Widget>[
                 Text(_t('legalLanguages'), style: theme.textTheme.labelLarge),
                 const SizedBox(width: OgLSpace.md),
                 Expanded(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value: _locale,
-                    onChanged: (String? value) {
-                      if (value != null && value != _locale) {
-                        unawaited(_load(value));
-                      }
-                    },
-                    items: <DropdownMenuItem<String>>[
-                      for (final OgLLocale item in OgLI18n.locales)
-                        DropdownMenuItem<String>(
-                          value: item.code,
-                          child: Text('${item.label}（${item.code}）'),
-                        ),
-                    ],
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: _locale,
+                      onChanged: (String? value) {
+                        if (value != null && value != _locale) {
+                          unawaited(_load(value));
+                        }
+                      },
+                      items: <DropdownMenuItem<String>>[
+                        for (final OgLLocale item in OgLI18n.locales)
+                          DropdownMenuItem<String>(
+                            value: item.code,
+                            child: Text('${item.label}（${item.code}）'),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],

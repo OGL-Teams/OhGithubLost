@@ -767,20 +767,41 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                       builder: (BuildContext context) {
                                         final Map<String, dynamic> step =
                                             Map<String, dynamic>.from(rawStep);
+                                        final String stepConclusion =
+                                            ghStr(step, 'conclusion');
+                                        final String stepDuration =
+                                            _durationText(step);
                                         return ListTile(
                                           dense: true,
-                                          leading: Icon(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                            horizontal: OgLSpace.sm,
+                                          ),
+                                          leading: OgLTonalIcon(
                                             _statusIcon(
                                               ghStr(step, 'status'),
-                                              ghStr(step, 'conclusion'),
+                                              stepConclusion,
                                             ),
-                                            size: OgLIconSize.md,
                                             color: _statusColor(
                                               theme,
                                               ghStr(step, 'status'),
-                                              ghStr(step, 'conclusion'),
+                                              stepConclusion,
                                             ),
+                                            size: 28,
+                                            iconSize: 14,
                                           ),
+                                          trailing: stepDuration.isEmpty
+                                              ? null
+                                              : Text(
+                                                  stepDuration,
+                                                  style: theme
+                                                      .textTheme.bodySmall
+                                                      ?.copyWith(
+                                                    fontFamily: kOglMonoFamily,
+                                                    color: theme.colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                                ),
                                           title: Text(
                                             '${ghInt(step, 'number')}. ${ghStr(step, 'name')}',
                                             maxLines: 1,
@@ -794,9 +815,6 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                                 'conclusion',
                                               ).isNotEmpty)
                                                 ghStr(step, 'conclusion'),
-                                              if (_durationText(step)
-                                                  .isNotEmpty)
-                                                _durationText(step),
                                             ].join(' · '),
                                           ),
                                         );

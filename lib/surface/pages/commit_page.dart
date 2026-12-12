@@ -19,6 +19,7 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `commit_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -182,29 +183,43 @@ class _CommitPageState extends State<CommitPage> {
     final String subtitle =
         '${ghFileStatusText(ghStr(file, 'status'))} · +$additions / -$deletions';
     if (patch == null || patch.trim().isEmpty) {
-      return ListTile(
-        leading: const Icon(Icons.description_outlined),
-        title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle),
+      return OgLListRow(
+        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
+        title: name,
+        titleMono: true,
+        subtitle: subtitle,
       );
     }
-    return ExpansionTile(
-      leading: const Icon(Icons.description_outlined),
-      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(subtitle),
-      childrenPadding:
-          const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
-      children: <Widget>[
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(OgLSpace.md),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: OgLRadius.cSm,
+    return Card(
+      elevation: 0,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      child: ExpansionTile(
+        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
+        title: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: kOglMonoFamily,
+            fontWeight: FontWeight.w500,
           ),
-          child: _PatchView(patch: patch),
         ),
-      ],
+        subtitle: Text(subtitle),
+        childrenPadding:
+            const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
+        children: <Widget>[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(OgLSpace.md),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: OgLRadius.cSm,
+            ),
+            child: _PatchView(patch: patch),
+          ),
+        ],
+      ),
     );
   }
 }

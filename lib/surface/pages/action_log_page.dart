@@ -35,6 +35,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/log_body.dart';
 import '../view/widgets/log_search.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `action_log_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -534,15 +535,44 @@ class _JobCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final List<int>? hits =
         search.query.isEmpty ? null : (search.matches[name] ?? const <int>[]);
+    final bool failed = conclusion == 'failure' || conclusion == 'timed_out';
+    final bool ok = conclusion == 'success';
     return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         // key 含初始展开态：失败置顶重排后能以正确展开态重建。
         key: ValueKey<String>('log-job-$name-$initiallyExpanded'),
         initiallyExpanded: initiallyExpanded,
-        leading:
-            Icon(Icons.circle, size: OgLIconSize.mini, color: _dotColor(theme)),
+        leading: OgLTonalIcon(
+          ok
+              ? Icons.check_circle_outline
+              : failed
+                  ? Icons.error_outline
+                  : Icons.schedule,
+          tone: failed
+              ? OgLTone.error
+              : ok
+                  ? OgLTone.primary
+                  : OgLTone.neutral,
+          size: 36,
+          iconSize: 18,
+        ),
         title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Row(
+          children: <Widget>[
+            OgLStatusPill(
+              conclusion.isEmpty ? '—' : conclusion,
+              tone: failed
+                  ? OgLTone.error
+                  : ok
+                      ? OgLTone.primary
+                      : OgLTone.neutral,
+            ),
+          ],
+        ),
         trailing: hits != null && hits.isNotEmpty
             ? Padding(
                 padding: const EdgeInsets.only(right: OgLSpace.sm),
@@ -561,7 +591,7 @@ class _JobCard extends StatelessWidget {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: OgLRadius.cSm,
+              borderRadius: OgLRadius.cMd,
             ),
             // 长日志分块虚拟化（几万行 Actions 日志按需排版，展开不卡顿）。
             // 查找激活：本组有命中才传关键词（高亮 + 跳转定位都在组内生效）。
