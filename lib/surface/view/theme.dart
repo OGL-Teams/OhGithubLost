@@ -509,13 +509,15 @@ ThemeData buildOgLTheme(
         horizontal: OgLSpace.md,
         vertical: OgLSpace.md,
       ),
+      // MD3 填充式输入：默认无描边，靠色阶与聚焦态表达边界
+      // （强描边留给按钮/选择器等真正需要边界的控件）。
       border: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,
-        borderSide: BorderSide(color: outlineStrong),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,
-        borderSide: BorderSide(color: outlineStrong),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: OgLRadius.cSm,

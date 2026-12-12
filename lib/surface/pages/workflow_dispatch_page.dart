@@ -491,7 +491,6 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                 TextField(
                   controller: _ref,
                   decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
                     hintText: 'main',
                   ),
                 ),
@@ -534,7 +533,6 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                         fontSize: OgLFont.monoMd,
                       ),
                       decoration: InputDecoration(
-                        border: OutlineInputBorder(),
                         hintText: _t('jsonHint'),
                       ),
                     ),
@@ -589,7 +587,6 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         decoration: InputDecoration(
           labelText: label,
           helperText: helper,
-          border: const OutlineInputBorder(),
         ),
         items: <DropdownMenuItem<String>>[
           for (final String option in input.options)
@@ -621,7 +618,6 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       decoration: InputDecoration(
         labelText: label,
         helperText: helper,
-        border: const OutlineInputBorder(),
       ),
     );
   }

@@ -154,7 +154,6 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     autofocus: true,
                     decoration: InputDecoration(
                       labelText: _t('titleLabel'),
-                      border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: OgLSpace.md),
@@ -163,7 +162,6 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     maxLines: bodyLines,
                     decoration: InputDecoration(
                       labelText: _t('bodyLabel'),
-                      border: OutlineInputBorder(),
                       alignLabelWithHint: true,
                     ),
                   ),

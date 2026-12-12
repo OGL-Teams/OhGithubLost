@@ -91,7 +91,6 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   controller: tag,
                   decoration: InputDecoration(
                     labelText: _t('tagLabel'),
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -99,7 +98,6 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   controller: name,
                   decoration: InputDecoration(
                     labelText: _t('titleLabel'),
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -109,7 +107,6 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   maxLines: 12,
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
-                    border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
                 ),

@@ -1538,7 +1538,6 @@ class _CodeTabState extends State<_CodeTab> {
                       hintText: _t('pathHint'),
                       helperText: _t('pathHintSlash'),
                       errorText: pathError,
-                      border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: OgLSpace.md),
@@ -1555,7 +1554,6 @@ class _CodeTabState extends State<_CodeTab> {
                       ),
                       decoration: InputDecoration(
                         labelText: _t('contentRequired'),
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   const SizedBox(height: OgLSpace.sm),
@@ -1860,7 +1858,6 @@ class _CodeTabState extends State<_CodeTab> {
           decoration: InputDecoration(
             labelText: _t('newPath'),
             helperText: _t('pathCharsetHintShort'),
-            border: OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
@@ -3902,7 +3899,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
           keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: hint,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
@@ -4357,7 +4353,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               controller: _name,
               decoration: InputDecoration(
                 labelText: _t('repoName'),
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -4476,7 +4471,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                   initialValue: exists ? current : null,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
                   ),
                   items: <DropdownMenuItem<String>>[
                     for (final GhBranch b in list)
@@ -4564,7 +4558,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               decoration: InputDecoration(
                 labelText: _t('customDomain'),
                 hintText: 'example.com',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: OgLSpace.sm),

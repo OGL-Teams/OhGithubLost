@@ -397,7 +397,6 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: InputDecoration(
                   labelText: OgLI18n.instance.t('login', 'tokenLabel'),
                   hintText: 'ghp_… / github_pat_…',
-                  border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.key),
                   suffixIcon: IconButton(
                     icon: Icon(

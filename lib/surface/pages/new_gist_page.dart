@@ -156,7 +156,6 @@ class _NewGistPageState extends State<NewGistPage> {
                 controller: _description,
                 decoration: InputDecoration(
                   labelText: _t('description'),
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: OgLSpace.md),
@@ -164,7 +163,6 @@ class _NewGistPageState extends State<NewGistPage> {
                 controller: _filename,
                 decoration: InputDecoration(
                   labelText: _t('fileName'),
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.insert_drive_file_outlined),
                 ),
               ),
@@ -180,7 +178,6 @@ class _NewGistPageState extends State<NewGistPage> {
                   fontSize: OgLFont.monoMd,
                 ),
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
                   hintText: _t('contentHint'),
                 ),
               ),

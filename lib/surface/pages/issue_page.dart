@@ -1043,7 +1043,6 @@ class _IssuePageState extends State<IssuePage> {
                       maxLines: 8,
                       enabled: !_posting,
                       decoration: InputDecoration(
-                        border: const OutlineInputBorder(),
                         hintText: _t('commentHint'),
                       ),
                     ),
@@ -1135,7 +1134,6 @@ class _EditIssueDialog extends StatelessWidget {
               controller: titleController,
               decoration: InputDecoration(
                 labelText: _t('title'),
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -1145,7 +1143,6 @@ class _EditIssueDialog extends StatelessWidget {
               maxLines: 10,
               decoration: InputDecoration(
                 labelText: _t('bodyHint'),
-                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -1249,7 +1246,6 @@ class _AssigneesDialog extends StatelessWidget {
         controller: controller,
         decoration: InputDecoration(
           hintText: _t('assigneesHint'),
-          border: const OutlineInputBorder(),
         ),
       ),
       actions: <Widget>[
@@ -1285,7 +1281,6 @@ class _EditCommentDialog extends StatelessWidget {
         maxLines: 10,
         decoration: InputDecoration(
           hintText: _t('bodyHint'),
-          border: const OutlineInputBorder(),
         ),
       ),
       actions: <Widget>[

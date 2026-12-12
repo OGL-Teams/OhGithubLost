@@ -175,7 +175,6 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   decoration: InputDecoration(
                     labelText: _t('tagLabel'),
                     hintText: 'v1.0.0',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -183,7 +182,6 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   controller: _name,
                   decoration: InputDecoration(
                     labelText: _t('titleLabel'),
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -192,7 +190,6 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   maxLines: MediaQuery.sizeOf(context).height < 500 ? 4 : 6,
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
-                    border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
                 ),

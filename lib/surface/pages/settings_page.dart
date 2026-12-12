@@ -1204,7 +1204,6 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: InputDecoration(
                 labelText: _t('dnsCustomIpLabel'),
                 hintText: '223.5.5.5',
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -1214,7 +1213,6 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: InputDecoration(
                 labelText: _t('dnsCustomDohLabel'),
                 hintText: 'https://dns.example.com/resolve',
-                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -1918,7 +1916,6 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: InputDecoration(
                 labelText: _t('channelName'),
                 hintText: _t('channelNameHint'),
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -1927,7 +1924,6 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: InputDecoration(
                 labelText: _t('channelUrl'),
                 hintText: 'https://example.com/',
-                border: OutlineInputBorder(),
               ),
             ),
           ],

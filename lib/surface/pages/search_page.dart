@@ -1407,7 +1407,6 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: _t('queryHint'),
-                    border: const OutlineInputBorder(),
                     prefixIcon: const Icon(Icons.search),
                   ),
                   onChanged: (String _) => _scheduleSearch(),
