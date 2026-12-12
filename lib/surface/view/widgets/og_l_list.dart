@@ -9,7 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/og_l_font.dart';
+import '../theme.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 

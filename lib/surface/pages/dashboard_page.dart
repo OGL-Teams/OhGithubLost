@@ -514,125 +514,95 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     ];
 
-    // -- MD3 大标题顶栏：SliverAppBar.large 随滚动收缩（MD3 Large Top App Bar） --
-    // 内容从顶栏下方滚过（extendBodyBehindAppBar），被 sigma20 blur 透出。
-    // FlexibleSpaceBar 的 title 在展开态用 34pt Regular、收缩到 17pt w600。
-    final double expandedHeight = kToolbarHeight + 104;
+    // 顶栏：紧凑标题（大标题在滚动时只占空间）；信息顺序 = 搜索 → 筛选 → 列表。
     Widget content = CustomScrollView(
       controller: _scroll,
       slivers: <Widget>[
-        SliverAppBar.large(
+        SliverAppBar(
           pinned: true,
-          expandedHeight: expandedHeight,
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
+          title: Text(
+            _t('home'),
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
           actions: actions,
-          // MD3 大标题展开区：背景走 `surfaceContainer` 色阶，
-          // 标题在展开/收起两态间按高度插值（MD3 Large Top App Bar 语义）。
-          flexibleSpace: ColoredBox(
-            color: scheme.surfaceContainer,
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double t = (constraints.maxHeight - kToolbarHeight) /
-                    (expandedHeight - kToolbarHeight);
-                final double clamped = t.clamp(0.0, 1.0).toDouble();
-                final TextStyle? collapsed = text.titleMedium?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                );
-                final TextStyle? expanded = text.displaySmall?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w400,
-                );
-                // t=1 展开：大标题；t=0 收缩：标准 AppBar 标题。
-                // 操作区由 SliverAppBar.actions 绘制，这里只画大标题。
-                return FlexibleSpaceBar(
-                  title: Text(
-                    _t('home'),
-                    style: TextStyle.lerp(collapsed, expanded, clamped),
-                  ),
-                  titlePadding: const EdgeInsetsDirectional.only(
-                    start: OgLSpace.lg,
-                    bottom: OgLSpace.md,
-                  ),
-                );
-              },
-            ),
-          ),
         ),
-        // -- 分段控件 --
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              OgLSpace.lg,
-              OgLSpace.md,
-              OgLSpace.lg,
-              OgLSpace.xxs,
-            ),
-            child: SegmentedButton<int>(
-              segments: <ButtonSegment<int>>[
-                ButtonSegment<int>(value: 0, label: Text(_t('mine'))),
-                ButtonSegment<int>(value: 1, label: Text(_t('starred'))),
-              ],
-              selected: <int>{_segment},
-              showSelectedIcon: false,
-              onSelectionChanged: (Set<int> selection) {
-                if (selection.isNotEmpty) {
-                  _segmentChanged(selection.first);
-                }
-              },
-            ),
-          ),
-        ),
-        // -- 搜索入口（真实可点；此前是"长得像搜索框却不可点"的静态卡片）--
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              OgLSpace.lg,
-              OgLSpace.sm,
-              OgLSpace.lg,
-              OgLSpace.lg,
-            ),
-            child: Semantics(
-              button: true,
-              label: _t('searchHint'),
-              child: Material(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: OgLRadius.cLg,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _openRepoSearch,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OgLSpace.lg,
-                      vertical: OgLSpace.md,
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        Icon(
-                          Icons.search,
-                          size: OgLIconSize.lg,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: OgLSpace.md),
-                        Expanded(
-                          child: Text(
-                            _t('searchHint'),
-                            style: text.bodyMedium
-                                ?.copyWith(color: scheme.onSurfaceVariant),
+          child: OgLReveal(
+            delay: Duration.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.md,
+                OgLSpace.lg,
+                OgLSpace.sm,
+              ),
+              child: Semantics(
+                button: true,
+                label: _t('searchHint'),
+                child: Material(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: OgLRadius.cLg,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _openRepoSearch,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: OgLSpace.lg,
+                        vertical: OgLSpace.md,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.search,
+                            size: OgLIconSize.lg,
+                            color: scheme.onSurfaceVariant,
                           ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: OgLIconSize.sm,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ],
+                          const SizedBox(width: OgLSpace.md),
+                          Expanded(
+                            child: Text(
+                              _t('searchHint'),
+                              style: text.bodyMedium
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward,
+                            size: OgLIconSize.sm,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: OgLReveal(
+            delay: Duration.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.sm,
+                OgLSpace.lg,
+                OgLSpace.md,
+              ),
+              child: SegmentedButton<int>(
+                segments: <ButtonSegment<int>>[
+                  ButtonSegment<int>(value: 0, label: Text(_t('mine'))),
+                  ButtonSegment<int>(value: 1, label: Text(_t('starred'))),
+                ],
+                selected: <int>{_segment},
+                showSelectedIcon: false,
+                onSelectionChanged: (Set<int> selection) {
+                  if (selection.isNotEmpty) {
+                    _segmentChanged(selection.first);
+                  }
+                },
               ),
             ),
           ),
@@ -712,9 +682,6 @@ class _DashboardPageState extends State<DashboardPage> {
     content = OgLRefreshIndicator(onRefresh: _refreshActive, child: content);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      // 顶栏浮在内容之上：MD3 SliverAppBar + surfaceContainer 底色，
-      // 滚动时由 scrolledUnderElevation 表达抬升。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
         child: FloatingActionButton.extended(
