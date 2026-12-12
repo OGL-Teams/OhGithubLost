@@ -22,6 +22,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import './gist_detail_page.dart';
 import './new_gist_page.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `gists_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -165,24 +166,25 @@ class _GistsPageState extends State<GistsPage> {
               final bool isPublic = gist['public'] == true;
               return OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
-                child: ListTile(
-                  leading: const Icon(Icons.article_outlined),
-                  title: Text(
-                    _titleOf(gist),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    '${_t('fileCount', {'count': _fileCountOf(gist)})}'
-                    '${isPublic ? _t('public') : _t('private')} · '
-                    '${ghDate(gist, 'updated_at')}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(OgLIcons.openExternal),
-                    tooltip: _t('openInBrowser'),
-                    onPressed: () => unawaited(_openInBrowser(gist)),
+                child: OgLListRow(
+                  leading: const OgLTonalIcon(Icons.article_outlined),
+                  title: _titleOf(gist),
+                  subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
+                      '${isPublic ? _t('public') : _t('private')} · '
+                      '${ghDate(gist, 'updated_at')}',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      OgLStatusPill(
+                        isPublic ? _t('public') : _t('private'),
+                        tone: isPublic ? OgLTone.primary : OgLTone.neutral,
+                      ),
+                      IconButton(
+                        icon: const Icon(OgLIcons.openExternal),
+                        tooltip: _t('openInBrowser'),
+                        onPressed: () => unawaited(_openInBrowser(gist)),
+                      ),
+                    ],
                   ),
                   onTap: () => unawaited(_openDetail(gist)),
                 ),

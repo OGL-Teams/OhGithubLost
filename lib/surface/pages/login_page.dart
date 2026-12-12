@@ -25,6 +25,9 @@ import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
 import './onboarding_page.dart';
 import './repo_page.dart';
+import '../view/widgets/og_l_list.dart';
+import '../view/widgets/og_l_form_padding.dart';
+import '../view/tokens/og_l_radius.dart';
 
 /// 取 `login` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -355,25 +358,34 @@ class _LoginPageState extends State<LoginPage> {
       body: OgLReveal(
           delay: Duration.zero,
           child: ListView(
-            padding: const EdgeInsets.all(OgLSpace.lg),
+            padding: ogLFormPadding(context),
             children: <Widget>[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(OgLSpace.lg),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(Icons.security,
-                          color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(width: OgLSpace.md),
-                      Expanded(
-                        child: Text(
-                          // 保险库说明：`vaultNote`（含平台与域名等专有名词，不译）。
-                          OgLI18n.instance.t('login', 'vaultNote'),
-                        ),
+              Container(
+                padding: const EdgeInsets.all(OgLSpace.lg),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer
+                      .withAlpha(28),
+                  borderRadius: OgLRadius.cLg,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const OgLTonalIcon(Icons.security, tone: OgLTone.primary),
+                    const SizedBox(width: OgLSpace.md),
+                    Expanded(
+                      child: Text(
+                        // 保险库说明：`vaultNote`（含平台与域名等专有名词，不译）。
+                        OgLI18n.instance.t('login', 'vaultNote'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: OgLSpace.lg),

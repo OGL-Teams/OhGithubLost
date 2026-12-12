@@ -27,6 +27,7 @@ import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `notifications_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -314,124 +315,132 @@ class _NotificationTile extends StatelessWidget {
       label: entry.message,
       child: InkWell(
         onTap: onToggle,
-        // 横向 padding 与 kOgLSettingsRowPadding 同源（lg/md），行距统一。
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg,
-            OgLSpace.md,
-            OgLSpace.sm,
-            OgLSpace.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: OgLSpace.xxs),
-                child: Icon(icon, color: color, size: OgLIconSize.lg),
-              ),
-              const SizedBox(width: OgLSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      entry.message,
-                      maxLines: expanded ? null : 3,
-                      overflow: expanded ? null : TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: read ? FontWeight.normal : FontWeight.w600,
+        // 未读行给一层极淡的主色底：不靠加粗字重也能一眼扫出未读。
+        child: ColoredBox(
+          color: read
+              ? Colors.transparent
+              : theme.colorScheme.primaryContainer.withAlpha(16),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              OgLSpace.md,
+              OgLSpace.sm,
+              OgLSpace.md,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                OgLTonalIcon(
+                  icon,
+                  color: color,
+                  size: 36,
+                  iconSize: 18,
+                ),
+                const SizedBox(width: OgLSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        entry.message,
+                        maxLines: expanded ? null : 3,
+                        overflow: expanded ? null : TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight:
+                              read ? FontWeight.normal : FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: OgLSpace.xxs),
-                    Text(
-                      '${entry.area} · $timeText'
-                      '${read ? '' : ' · ${_t('unread')}'}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: read
-                            ? theme.colorScheme.onSurfaceVariant
-                            : theme.colorScheme.primary,
+                      const SizedBox(height: OgLSpace.xxs),
+                      Text(
+                        '${entry.area} · $timeText'
+                        '${read ? '' : ' · ${_t('unread')}'}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: read
+                              ? theme.colorScheme.onSurfaceVariant
+                              : theme.colorScheme.primary,
+                        ),
                       ),
-                    ),
-                    // 5.0：详情展开带动画（此前是「啪」地出现）。
-                    // 用 AnimatedSize 让高度平滑变化；关闭动画时直接跳变。
-                    AnimatedSize(
-                      duration: OgLAnim.enabled(context)
-                          ? OgLAnim.fast(context)
-                          : Duration.zero,
-                      curve: OgLAnim.curve(context),
-                      alignment: Alignment.topCenter,
-                      child: expanded
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                const SizedBox(height: OgLSpace.sm),
-                                // 完整详情：不截断，可选中复制。
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(OgLSpace.md),
-                                  decoration: BoxDecoration(
-                                    color: theme
-                                        .colorScheme.surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(
-                                      OgLRadius.sm,
+                      // 5.0：详情展开带动画（此前是「啪」地出现）。
+                      // 用 AnimatedSize 让高度平滑变化；关闭动画时直接跳变。
+                      AnimatedSize(
+                        duration: OgLAnim.enabled(context)
+                            ? OgLAnim.fast(context)
+                            : Duration.zero,
+                        curve: OgLAnim.curve(context),
+                        alignment: Alignment.topCenter,
+                        child: expanded
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  const SizedBox(height: OgLSpace.sm),
+                                  // 完整详情：不截断，可选中复制。
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(OgLSpace.md),
+                                    decoration: BoxDecoration(
+                                      color: theme
+                                          .colorScheme.surfaceContainerHighest,
+                                      borderRadius: BorderRadius.circular(
+                                        OgLRadius.sm,
+                                      ),
+                                    ),
+                                    child: SelectableText(
+                                      entry.toDisplay(),
+                                      style: const TextStyle(
+                                        fontFamily: kOglMonoFamily,
+                                        fontSize: OgLFont.monoSm,
+                                      ),
                                     ),
                                   ),
-                                  child: SelectableText(
-                                    entry.toDisplay(),
-                                    style: const TextStyle(
-                                      fontFamily: kOglMonoFamily,
-                                      fontSize: OgLFont.monoSm,
-                                    ),
+                                  const SizedBox(height: OgLSpace.sm),
+                                  Row(
+                                    children: <Widget>[
+                                      TextButton(
+                                        onPressed: () {
+                                          unawaited(
+                                            ogLCopyText(
+                                              entry.toDisplay(),
+                                              tag: '日志条目',
+                                            ),
+                                          );
+                                          if (context.mounted) {
+                                            OgLNotifier.of(context)
+                                                .info(_t('copiedEvent'));
+                                          }
+                                        },
+                                        child: Text(_t('copy')),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(height: OgLSpace.sm),
-                                Row(
-                                  children: <Widget>[
-                                    TextButton(
-                                      onPressed: () {
-                                        unawaited(
-                                          ogLCopyText(
-                                            entry.toDisplay(),
-                                            tag: '日志条目',
-                                          ),
-                                        );
-                                        if (context.mounted) {
-                                          OgLNotifier.of(context)
-                                              .info(_t('copiedEvent'));
-                                        }
-                                      },
-                                      child: Text(_t('copy')),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            )
-                          : const SizedBox(width: double.infinity),
-                    ),
-                  ],
-                ),
-              ),
-              if (!read)
-                IconButton(
-                  tooltip: _t('markRead'),
-                  icon: const Icon(Icons.done, size: OgLIconSize.md),
-                  onPressed: onMarkRead,
-                ),
-              // 展开指示：图标旋转（不用任何 emoji / 符号字形）。
-              IgnorePointer(
-                child: AnimatedRotation(
-                  duration: OgLAnim.enabled(context)
-                      ? OgLAnim.fast(context)
-                      : Duration.zero,
-                  turns: expanded ? 0.5 : 0,
-                  child: Icon(
-                    Icons.expand_more,
-                    size: OgLIconSize.md,
-                    color: theme.colorScheme.outlineVariant,
+                                ],
+                              )
+                            : const SizedBox(width: double.infinity),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                if (!read)
+                  IconButton(
+                    tooltip: _t('markRead'),
+                    icon: const Icon(Icons.done, size: OgLIconSize.md),
+                    onPressed: onMarkRead,
+                  ),
+                // 展开指示：图标旋转（不用任何 emoji / 符号字形）。
+                IgnorePointer(
+                  child: AnimatedRotation(
+                    duration: OgLAnim.enabled(context)
+                        ? OgLAnim.fast(context)
+                        : Duration.zero,
+                    turns: expanded ? 0.5 : 0,
+                    child: Icon(
+                      Icons.expand_more,
+                      size: OgLIconSize.md,
+                      color: theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

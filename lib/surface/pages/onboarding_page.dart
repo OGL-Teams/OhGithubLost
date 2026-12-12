@@ -31,6 +31,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `onboarding` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -344,11 +345,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: OgLSpace.lg),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.phone_android),
-              title: Text(
-                  _t('currentPlatform', {'platform': _gateway.platformLabel})),
+          Container(
+            padding: const EdgeInsets.all(OgLSpace.md),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: OgLRadius.cLg,
+            ),
+            child: Row(
+              children: <Widget>[
+                const OgLTonalIcon(Icons.phone_android, tone: OgLTone.primary),
+                const SizedBox(width: OgLSpace.md),
+                Expanded(
+                  child: Text(
+                    _t('currentPlatform', {'platform': _gateway.platformLabel}),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -368,15 +381,25 @@ class _OnboardingPageState extends State<OnboardingPage> {
             )
           else
             for (final OgLPermissionInfo info in _infos!)
-              Card(
-                child: Padding(
+              Padding(
+                padding: const EdgeInsets.only(bottom: OgLSpace.sm),
+                child: Container(
                   padding: const EdgeInsets.all(OgLSpace.md),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    borderRadius: OgLRadius.cLg,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Icon(_statusIcon(info.status), size: OgLIconSize.lg),
+                          OgLTonalIcon(
+                            _statusIcon(info.status),
+                            tone: info.status == OgLPermissionStatus.granted
+                                ? OgLTone.primary
+                                : OgLTone.neutral,
+                          ),
                           const SizedBox(width: OgLSpace.sm),
                           Expanded(
                             child: Text(
@@ -384,9 +407,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               style: theme.textTheme.titleSmall,
                             ),
                           ),
-                          Chip(
-                            label: Text(_statusText(info.status)),
-                            visualDensity: VisualDensity.compact,
+                          OgLStatusPill(
+                            _statusText(info.status),
+                            tone: info.status == OgLPermissionStatus.granted
+                                ? OgLTone.primary
+                                : OgLTone.neutral,
                           ),
                         ],
                       ),
@@ -471,9 +496,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
           // 条款全文默认折叠；细节一条不少。
           Card(
             margin: EdgeInsets.zero,
+            elevation: 0,
+            color: theme.colorScheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
             child: ExpansionTile(
-              leading: Icon(Icons.description_outlined,
-                  color: theme.colorScheme.onSurfaceVariant),
+              leading: const OgLTonalIcon(Icons.description_outlined),
               title: Text(
                 _t('licenseFullText'),
                 style: theme.textTheme.titleSmall,

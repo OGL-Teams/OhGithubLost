@@ -33,6 +33,7 @@ import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
 import './download_manager_page.dart';
 import './og_l_app.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `gist_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -396,12 +397,21 @@ class _GistDetailPageState extends State<GistDetailPage> {
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: OgLSpace.xxs),
-                  Text(
-                    '${detail.isPublic ? _t('public') : _t('private')} · '
-                    '${_t('fileCount', <String, Object?>{
-                          'count': detail.files.length
-                        })}',
-                    style: theme.textTheme.bodySmall,
+                  Row(
+                    children: <Widget>[
+                      OgLStatusPill(
+                        detail.isPublic ? _t('public') : _t('private'),
+                        tone:
+                            detail.isPublic ? OgLTone.primary : OgLTone.neutral,
+                      ),
+                      const SizedBox(width: OgLSpace.sm),
+                      Text(
+                        _t('fileCount', <String, Object?>{
+                          'count': detail.files.length,
+                        }),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                   if (detail.htmlUrl.isNotEmpty) ...<Widget>[
                     const SizedBox(height: OgLSpace.sm),
@@ -426,7 +436,12 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   const Divider(),
                   for (final _GistFile file in detail.files)
                     Card(
+                      elevation: 0,
+                      color: theme.colorScheme.surfaceContainerLow,
                       clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: OgLRadius.cLg,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
@@ -439,9 +454,10 @@ class _GistDetailPageState extends State<GistDetailPage> {
                             ),
                             child: Row(
                               children: <Widget>[
-                                Icon(
+                                const OgLTonalIcon(
                                   Icons.description_outlined,
-                                  size: OgLIconSize.md,
+                                  size: 36,
+                                  iconSize: 18,
                                 ),
                                 const SizedBox(width: OgLSpace.sm),
                                 Expanded(

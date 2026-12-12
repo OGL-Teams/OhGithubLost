@@ -34,6 +34,7 @@ import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/discover_rows.dart';
 import './issue_page.dart';
 import './repo_page.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 取 `search_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -213,6 +214,9 @@ class _RepoCardState extends State<_RepoCard> {
     final GhRepo repo = widget.repo;
     return Card(
       margin: EdgeInsets.zero,
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       // a11y：可点击仓库行补 button 语义，读屏用户知道「这行能点」
       // 并念出标题与副标题（F-22 / 5-B A-S4）。
       child: Semantics(
@@ -232,6 +236,14 @@ class _RepoCardState extends State<_RepoCard> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
+                    OgLTonalIcon(
+                      repo.isPrivate
+                          ? Icons.lock_outline
+                          : Icons.folder_outlined,
+                      size: 36,
+                      iconSize: 18,
+                    ),
+                    const SizedBox(width: OgLSpace.sm),
                     Expanded(
                       child: Text(
                         repo.fullName,
