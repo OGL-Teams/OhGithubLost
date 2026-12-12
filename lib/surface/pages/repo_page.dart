@@ -48,6 +48,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
 import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/og_l_md3_row.dart';
 import '../view/widgets/readme_view.dart';
 import '../view/widgets/scroll_aware_action.dart';
@@ -2625,36 +2626,45 @@ class _CodeTabState extends State<_CodeTab> {
                       // 数据行：按需构建（长目录不再一次性构建）。
                       SliverList.builder(
                         itemCount: shown.length,
-                        itemBuilder: (BuildContext context, int index) =>
-                            OgLReveal(
-                          delay: OgLAnim.staggerOf(context, index),
-                          child: OgLMd3Row(
-                            leading: Icon(
-                              ogLFileVisualFor(shown[index].path,
-                                      isDirectory: shown[index].isDirectory)
-                                  .icon,
-                              color: ogLFileVisualFor(shown[index].path,
-                                      isDirectory: shown[index].isDirectory)
-                                  .color,
+                        itemBuilder: (BuildContext context, int index) {
+                          final GhContent entry = shown[index];
+                          final OgLFileVisual visual = ogLFileVisualFor(
+                            entry.path,
+                            isDirectory: entry.isDirectory,
+                          );
+                          return OgLReveal(
+                            delay: OgLAnim.staggerOf(context, index),
+                            child: OgLListRow(
+                              leading: OgLTonalIcon(
+                                visual.icon,
+                                color: visual.color,
+                              ),
+                              title: ghPathName(entry.path),
+                              titleMono: true,
+                              subtitle: entry.isDirectory
+                                  ? null
+                                  : ghSizeText(entry.size),
+                              trailing: entry.isDirectory
+                                  ? Icon(
+                                      Icons.chevron_right,
+                                      size: OgLIconSize.sm,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    )
+                                  : null,
+                              onTap: () {
+                                if (entry.isDirectory) {
+                                  unawaited(_goTo(entry.path));
+                                } else {
+                                  _openEntryDefault(entry);
+                                }
+                              },
+                              onLongPress: () =>
+                                  unawaited(_showEntryMenu(entry)),
                             ),
-                            title: ghPathName(shown[index].path),
-                            subtitle: shown[index].isDirectory
-                                ? null
-                                : ghSizeText(shown[index].size),
-                            trailing: shown[index].isDirectory
-                                ? const Icon(Icons.chevron_right)
-                                : null,
-                            onTap: () {
-                              if (shown[index].isDirectory) {
-                                unawaited(_goTo(shown[index].path));
-                              } else {
-                                _openEntryDefault(shown[index]);
-                              }
-                            },
-                            onLongPress: () =>
-                                unawaited(_showEntryMenu(shown[index])),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ],
                   ),

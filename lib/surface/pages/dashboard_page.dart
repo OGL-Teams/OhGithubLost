@@ -21,6 +21,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/scroll_aware_action.dart';
 import './download_manager_page.dart';
 import './login_page.dart';
@@ -103,29 +104,50 @@ class _RepoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
+    final int slash = title.indexOf('/');
+    final String owner = slash > 0 ? title.substring(0, slash) : '';
+    final String name = slash > 0 ? title.substring(slash + 1) : title;
     return OgLSharedTitle(
       tag: 'ogl-repo:${repo.fullName}',
-      child: Material(
-        color: scheme.surface,
-        child: ListTile(
-          leading: Icon(
-            repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
-          ),
-          title: Text(
-            title,
-            style: text.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            subtitle,
-            style: text.bodySmall,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+        minTileHeight: 76,
+        leading: OgLTonalIcon(
+          repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
         ),
+        title: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              if (owner.isNotEmpty)
+                TextSpan(
+                  text: '$owner / ',
+                  style:
+                      text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              TextSpan(
+                text: name,
+                style: text.bodyLarge?.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          subtitle,
+          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: Icon(
+          Icons.chevron_right,
+          size: OgLIconSize.sm,
+          color: scheme.onSurfaceVariant,
+        ),
+        onTap: onTap,
       ),
     );
   }

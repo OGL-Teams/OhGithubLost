@@ -8,8 +8,10 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/og_l_i18n.dart';
 import '../motion/animations.dart';
 import '../theme.dart';
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
+import '../widgets/og_l_list.dart';
 import 'async_source.dart';
 
 /// 取 `shell` 分片文案。
@@ -330,23 +332,33 @@ class OgLAsyncErrorPane extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
               OgLSpace.xl, OgLSpace.xl, OgLSpace.xl, OgLSpace.huge),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.error_outline,
-                size: OgLIconSize.avatar,
-                color: scheme.error,
-              ),
-              const SizedBox(height: OgLSpace.md),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.error),
-              ),
-              const SizedBox(height: OgLSpace.lg),
-              TextButton(onPressed: onRetry, child: Text(_t('retry'))),
-            ],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const OgLTonalIcon(
+                  Icons.error_outline,
+                  tone: OgLTone.error,
+                  size: 64,
+                  iconSize: 30,
+                ),
+                const SizedBox(height: OgLSpace.lg),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurface,
+                      ),
+                ),
+                const SizedBox(height: OgLSpace.lg),
+                FilledButton.tonalIcon(
+                  onPressed: onRetry,
+                  icon: const Icon(OgLIcons.refresh),
+                  label: Text(_t('retry')),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -388,9 +400,13 @@ class OgLAsyncEmptyPane extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: OgLIconSize.xl, color: scheme.outline),
-            const SizedBox(height: OgLSpace.md),
-            Text(text, textAlign: TextAlign.center),
+            OgLTonalIcon(icon, size: 64, iconSize: 30),
+            const SizedBox(height: OgLSpace.lg),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             if (subtitle != null) ...<Widget>[
               const SizedBox(height: OgLSpace.sm),
               Text(
