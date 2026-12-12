@@ -20,6 +20,7 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 
 /// 取 `pull_page` 分片文案。
@@ -130,11 +131,23 @@ class _PullPageState extends State<PullPage> {
                     children: <Widget>[
                       Text(title, style: theme.textTheme.titleLarge),
                       const SizedBox(height: OgLSpace.sm),
-                      Text(
-                        'by ${ghLogin(widget.pull)} · '
-                        '${ghDate(widget.pull, 'created_at')} · '
-                        '${_stateText()}',
-                        style: theme.textTheme.bodySmall,
+                      Row(
+                        children: <Widget>[
+                          OgLStatusPill(
+                            _stateText(),
+                            tone: ghStr(widget.pull, 'state') == 'open'
+                                ? OgLTone.primary
+                                : OgLTone.neutral,
+                          ),
+                          const SizedBox(width: OgLSpace.sm),
+                          Expanded(
+                            child: Text(
+                              'by ${ghLogin(widget.pull)} · '
+                              '${ghDate(widget.pull, 'created_at')}',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: OgLSpace.md),
                       if (body.trim().isNotEmpty)

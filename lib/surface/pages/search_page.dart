@@ -32,9 +32,9 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/discover_rows.dart';
+import '../view/widgets/og_l_list.dart';
 import './issue_page.dart';
 import './repo_page.dart';
-import '../view/widgets/og_l_list.dart';
 
 /// 取 `search_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

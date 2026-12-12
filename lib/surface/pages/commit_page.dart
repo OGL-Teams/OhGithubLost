@@ -113,8 +113,13 @@ class _CommitPageState extends State<CommitPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Card(
+                        elevation: 0,
+                        color: theme.colorScheme.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: OgLRadius.cLg,
+                        ),
                         child: Padding(
-                          padding: const EdgeInsets.all(OgLSpace.md),
+                          padding: const EdgeInsets.all(OgLSpace.lg),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[

@@ -31,6 +31,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 import './download_manager_page.dart';
 
@@ -512,19 +513,37 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: OgLSpace.sm),
-              Text(
-                <String>[
-                  if (_release.publishedAt != null)
-                    _t('publishedAt', {
-                      'date': _release.publishedAt!
-                          .toIso8601String()
-                          .split('T')
-                          .first,
-                    }),
-                  if (marks.isNotEmpty) marks.join(' / '),
-                  _t('assetsCount', {'count': _release.assets.length}),
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
+              Row(
+                children: <Widget>[
+                  if (marks.isNotEmpty) ...<Widget>[
+                    for (final String mark in marks) ...<Widget>[
+                      OgLStatusPill(
+                        mark,
+                        tone: mark == _t('prerelease')
+                            ? OgLTone.primary
+                            : OgLTone.neutral,
+                      ),
+                      const SizedBox(width: OgLSpace.sm),
+                    ],
+                  ],
+                  Expanded(
+                    child: Text(
+                      <String>[
+                        if (_release.publishedAt != null)
+                          _t('publishedAt', {
+                            'date': _release.publishedAt!
+                                .toIso8601String()
+                                .split('T')
+                                .first,
+                          }),
+                        _t('assetsCount', {'count': _release.assets.length}),
+                      ].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
               if (_release.body != null &&
                   _release.body!.trim().isNotEmpty) ...<Widget>[
@@ -555,8 +574,15 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
               else
                 for (final GhAsset asset in _release.assets)
                   Card(
+                    elevation: 0,
+                    color: theme.colorScheme.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: OgLRadius.cLg,
+                    ),
                     child: ListTile(
-                      leading: const Icon(Icons.inventory_2_outlined),
+                      leading: const OgLTonalIcon(
+                        Icons.inventory_2_outlined,
+                      ),
                       title: Text(
                         asset.name,
                         maxLines: 1,

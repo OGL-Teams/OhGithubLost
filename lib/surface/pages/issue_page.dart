@@ -26,6 +26,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 
 /// 取 `issue_page` 分片文案。
@@ -876,14 +877,24 @@ class _IssuePageState extends State<IssuePage> {
                   children: <Widget>[
                     Text(_title, style: theme.textTheme.titleLarge),
                     const SizedBox(height: OgLSpace.sm),
-                    Text(
-                      'by ${ghLogin(widget.issue)} · '
-                      '${ghDate(widget.issue, 'created_at')} · '
-                      '${open ? _t('openNow') : _t('closed')}'
-                      '${_locked ? ' · ${_t('locked')}' : ''}',
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: <Widget>[
+                        OgLStatusPill(
+                          open ? _t('openNow') : _t('closed'),
+                          tone: open ? OgLTone.primary : OgLTone.neutral,
+                        ),
+                        const SizedBox(width: OgLSpace.sm),
+                        Expanded(
+                          child: Text(
+                            'by ${ghLogin(widget.issue)} · '
+                            '${ghDate(widget.issue, 'created_at')}'
+                            '${_locked ? ' · ${_t('locked')}' : ''}',
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: OgLSpace.sm),
                     // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar

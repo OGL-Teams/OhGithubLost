@@ -24,7 +24,9 @@ import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_form_padding.dart';
 
 /// 取 `workflow_dispatch_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -449,11 +451,16 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
               });
             }
             return ListView(
-              padding: const EdgeInsets.all(OgLSpace.lg),
+              padding: ogLFormPadding(context),
               children: <Widget>[
                 Text(_t('title'), style: theme.textTheme.titleSmall),
                 const SizedBox(height: OgLSpace.sm),
                 Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: OgLRadius.cLg,
+                  ),
                   child: Column(
                     children: <Widget>[
                       for (final Map<String, dynamic> wf in workflows)

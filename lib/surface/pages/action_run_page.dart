@@ -28,6 +28,7 @@ import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_list.dart';
 import './action_log_page.dart';
 import './download_manager_page.dart';
 
@@ -703,27 +704,52 @@ class _ActionRunPageState extends State<ActionRunPage> {
                         itemCount: ordered.length,
                         itemBuilder: (BuildContext context, int index) {
                           final Map<String, dynamic> job = ordered[index];
+                          final String conclusion = ghStr(job, 'conclusion');
+                          final OgLTone tone = conclusion == 'success'
+                              ? OgLTone.primary
+                              : conclusion == 'failure'
+                                  ? OgLTone.error
+                                  : OgLTone.neutral;
                           return Card(
+                            elevation: 0,
+                            color: theme.colorScheme.surfaceContainerLow,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: OgLRadius.cLg,
+                            ),
                             child: ExpansionTile(
-                              leading: Icon(
+                              leading: OgLTonalIcon(
                                 _statusIcon(
                                   ghStr(job, 'status'),
-                                  ghStr(job, 'conclusion'),
+                                  conclusion,
                                 ),
                                 color: _statusColor(
                                   theme,
                                   ghStr(job, 'status'),
-                                  ghStr(job, 'conclusion'),
+                                  conclusion,
                                 ),
+                                size: 36,
+                                iconSize: 18,
                               ),
                               title: Text(
                                 ghStr(job, 'name'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              subtitle: Text(
-                                '${ghStr(job, 'status')} · '
-                                '${ghStr(job, 'conclusion').isEmpty ? '—' : ghStr(job, 'conclusion')}',
+                              subtitle: Row(
+                                children: <Widget>[
+                                  OgLStatusPill(
+                                    conclusion.isEmpty ? '—' : conclusion,
+                                    tone: tone,
+                                  ),
+                                  const SizedBox(width: OgLSpace.sm),
+                                  Expanded(
+                                    child: Text(
+                                      ghStr(job, 'status'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                               childrenPadding: const EdgeInsets.fromLTRB(
                                 OgLSpace.lg,
