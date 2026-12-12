@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../../kernel/log/og_l_log_file.dart';
 import '../controller/async_controller.dart';
 import '../controller/clipboard_x.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notifier.dart';
@@ -530,7 +531,11 @@ class _DiscoverPageState extends State<DiscoverPage>
         }
       }
     } on Object catch (error) {
-      _repoError = error;
+      _repoError = ogLUserError(
+        error,
+        area: "发现", // i18n-allow: 日志区域名
+        action: "加载仓库", // i18n-allow: 日志动作名
+      );
     } finally {
       _repoLoading = false;
       if (mounted) {

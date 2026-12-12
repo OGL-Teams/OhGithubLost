@@ -127,9 +127,9 @@ class _LoginPageState extends State<LoginPage> {
             tag: '登录',
           );
           if (!ok) {
-            // i18n-allow: auth-failure —— 授权失败诊断消息，UI 侧经 _oauthError 展示。
+            // 抛出认证异常；UI 侧经 ogLUserError 转成原因文案（不直出 message）。
             throw const GhAuthException(
-              '无法打开浏览器完成授权',
+              'browser-open-failed',
               statusCode: 400,
             );
           }
@@ -155,7 +155,11 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
       setState(() {
-        _oauthError = error.message;
+        _oauthError = ogLUserError(
+          error,
+          area: "登录", // i18n-allow: 日志区域名
+          action: "OAuth 授权", // i18n-allow: 日志动作名
+        );
         _busy = false;
       });
     } catch (error) {
@@ -204,7 +208,11 @@ class _LoginPageState extends State<LoginPage> {
     } on GhAuthException catch (error) {
       if (mounted) {
         setState(() {
-          _oauthError = error.message;
+          _oauthError = ogLUserError(
+            error,
+            area: "登录", // i18n-allow: 日志区域名
+            action: "OAuth 授权", // i18n-allow: 日志动作名
+          );
           _busy = false;
           _oauthCode = null;
         });
