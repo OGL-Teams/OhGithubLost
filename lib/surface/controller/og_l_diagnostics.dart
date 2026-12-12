@@ -30,6 +30,29 @@ String _snippet(String? text) {
   return oneLine.length > 160 ? '${oneLine.substring(0, 160)}…' : oneLine;
 }
 
+/// 写操作返回"结果对象"而非抛异常（永不抛），冲突细节也必须能查。
+/// 这里记录期望基线 / 远端指纹 / 三类内容可用性 / 是否可强制覆盖。
+String ogLDiagnoseWrite(GhWriteResult result) => '写结果 ok=${result.ok}'
+    ' · 冲突=${result.conflict.name}'
+    ' · 基线sha=${_short(result.baseSha)}'
+    ' · 远端sha=${_short(result.sha)}'
+    ' · 差异可用=${result.canViewDiff}'
+    ' · 可强覆=${result.canForceOverwrite}'
+    ' · ${_snippet(result.detail)}';
+
+/// 批量仓库文件写回结果：逐项失败摘要（防"整批 aborted 只报一条"）。
+String ogLDiagnoseBatch(RepoFileResult result) {
+  final List<RepoFileItemResult> failed =
+      result.items.where((RepoFileItemResult item) => !item.ok).toList();
+  final String items = failed
+      .take(5)
+      .map((RepoFileItemResult item) =>
+          '${item.path}:${_snippet(item.error ?? '?')}')
+      .join(' | ');
+  return '批量写回 ok=${result.ok} · 失败${failed.length}/${result.items.length}'
+      ' · $items${failed.length > 5 ? ' …' : ''}';
+}
+
 /// 把异常转成**日志可读的结构化诊断**（人话文案请用 error_presenter）。
 String ogLDiagnose(Object error) {
   if (error is GhAuthException) {

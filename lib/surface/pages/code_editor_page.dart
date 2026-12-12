@@ -18,6 +18,7 @@ import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
+import '../controller/og_l_diagnostics.dart';
 import '../controller/overlays.dart';
 import '../controller/shortcuts.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -296,10 +297,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
         final String conflict = ghWriteConflictText(result.conflict);
         OgLAppLog.instance.add(
           title,
-          _t('commitFailedConflict', {
-            'conflict': conflict,
-            'detail': result.detail ?? '',
-          }),
+          ogLDiagnoseWrite(result), // 结构化诊断：基线/远端 sha、差异可用性
           severity: OgLNoticeSeverity.warning,
         );
         if (_notifierMounted) {
@@ -316,10 +314,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
         final String conflict = ghWriteConflictText(result.conflict);
         OgLAppLog.instance.add(
           title,
-          _t('commitFailedConflict', {
-            'conflict': conflict,
-            'detail': result.detail ?? '',
-          }),
+          ogLDiagnoseWrite(result), // 结构化诊断：基线/远端 sha、差异可用性
           severity: OgLNoticeSeverity.critical,
         );
         if (_notifierMounted) {

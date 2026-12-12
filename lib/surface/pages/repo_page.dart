@@ -27,6 +27,7 @@ import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
+import '../controller/og_l_diagnostics.dart';
 import '../controller/overlays.dart';
 import '../controller/paged_controller.dart';
 import '../controller/path_rules.dart';
@@ -1214,6 +1215,15 @@ class _CodeTabState extends State<_CodeTab> {
     RepoFileResult result,
     String Function(String error) wrap,
   ) {
+    // 失败项逐条落日志（含前 5 条路径与原因）；用户侧仍只弹去重后的人话。
+    if (!result.ok) {
+      OgLAppLog.instance.add(
+        _t('repo'),
+        ogLDiagnoseBatch(result),
+        severity: OgLNoticeSeverity.warning,
+        logLevel: 'ERR',
+      );
+    }
     final Set<String> reported = <String>{};
     for (final RepoFileItemResult item in result.items) {
       if (item.ok) {
