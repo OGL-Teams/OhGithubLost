@@ -4470,8 +4470,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                 return DropdownButtonFormField<String>(
                   initialValue: exists ? current : null,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                  ),
+                  decoration: const InputDecoration(),
                   items: <DropdownMenuItem<String>>[
                     for (final GhBranch b in list)
                       DropdownMenuItem<String>(
