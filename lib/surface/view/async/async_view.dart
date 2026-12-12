@@ -326,7 +326,9 @@ class OgLAsyncErrorPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    // 矮窗（横屏）下图标+文案+按钮竖排会溢出：外包可滚（与骨架同手法）。
+    final bool short = MediaQuery.sizeOf(context).height < 400;
+    // 矮窗（横屏）下图标+文案+按钮竖排会溢出：外包可滚（与骨架同手法），
+    // 并压缩图标与间距，让「重试」在首屏内完整可见。
     return Center(
       child: SingleChildScrollView(
         child: Padding(
@@ -344,13 +346,13 @@ class OgLAsyncErrorPane extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const OgLTonalIcon(
+                OgLTonalIcon(
                   Icons.error_outline,
                   tone: OgLTone.error,
-                  size: 64,
-                  iconSize: 30,
+                  size: short ? 48 : 64,
+                  iconSize: short ? 24 : 30,
                 ),
-                const SizedBox(height: OgLSpace.lg),
+                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
                 Text(
                   message,
                   textAlign: TextAlign.center,
@@ -358,12 +360,18 @@ class OgLAsyncErrorPane extends StatelessWidget {
                         color: scheme.onSurface,
                       ),
                 ),
-                const SizedBox(height: OgLSpace.lg),
-                FilledButton.tonalIcon(
-                  onPressed: onRetry,
-                  icon: const Icon(OgLIcons.refresh),
-                  label: Text(_t('retry')),
-                ),
+                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
+                if (short)
+                  FilledButton.tonal(
+                    onPressed: onRetry,
+                    child: Text(_t('retry')),
+                  )
+                else
+                  FilledButton.tonalIcon(
+                    onPressed: onRetry,
+                    icon: const Icon(OgLIcons.refresh),
+                    label: Text(_t('retry')),
+                  ),
               ],
             ),
           ),
