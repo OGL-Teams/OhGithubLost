@@ -17,6 +17,7 @@
 /// （4/8/12/16/24/32/48/64）。两者是**唯二**的几何刻度来源。
 library;
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
