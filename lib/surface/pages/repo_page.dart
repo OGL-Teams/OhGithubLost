@@ -3379,6 +3379,8 @@ class _BranchesTabState extends State<_BranchesTab> {
   );
   final TextEditingController _createName = TextEditingController();
   final TextEditingController _renameName = TextEditingController();
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
 
   /// 列表滚动位置：`ScrollAwareAction` 读它判定「收边 / 弹回 / 近底部」。
   final ScrollController _scroll = ScrollController();
@@ -3395,6 +3397,7 @@ class _BranchesTabState extends State<_BranchesTab> {
     _paged.dispose();
     _createName.dispose();
     _renameName.dispose();
+    _search.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -3537,45 +3540,91 @@ class _BranchesTabState extends State<_BranchesTab> {
                   onPressed: _create, child: Text(_t('newBranch'))),
             )
           : null,
-      body: ListenableBuilder(
-        listenable: _paged,
-        builder: (BuildContext context, Widget? _) => _pagedBody<GhBranch>(
-          context,
-          _paged,
-          (BuildContext context, GhBranch branch, int index) {
-            final bool isDefault = branch.name == widget.defaultBranch;
-            return OgLMd3Row(
-              leading: Icon(
-                branch.isProtected
-                    ? Icons.lock_outline
-                    : Icons.account_tree_outlined,
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, OgLSpace.xxs),
+            child: TextField(
+              controller: _search,
+              onChanged: (String value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+              style: Theme.of(context).textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: OgLI18n.instance.t('shell', 'search'),
+                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close, size: OgLIconSize.md),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
               ),
-              title: branch.name,
-              subtitle: '${ghShortSha(branch.sha)}'
-                  '${isDefault ? _t('defaultBranchTag') : ''}'
-                  '${branch.isProtected ? _t('protectedTag') : ''}',
-              trailing: _Md3MenuAction(
-                items: <Md3MenuItem>[
-                  (
-                    label: _t('rename'),
-                    onSelected:
-                        isDefault ? null : () => unawaited(_rename(branch)),
-                  ),
-                  (
-                    label: _t('delete'),
-                    onSelected:
-                        isDefault ? null : () => unawaited(_delete(branch)),
-                  ),
-                ],
-              ),
-            );
-          },
-          emptyIcon: Icons.account_tree_outlined,
-          emptyText: _t('noBranches'),
-          controller: _scroll,
-          emptyAction: FilledButton.tonal(
-              onPressed: _create, child: Text(_t('newBranch'))),
-        ),
+            ),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _paged,
+              builder: (BuildContext context, Widget? _) {
+                final List<GhBranch> filtered = _query.isEmpty
+                    ? _paged.items
+                    : _paged.items
+                        .where((GhBranch b) =>
+                            b.name.toLowerCase().contains(_query))
+                        .toList();
+                if (filtered.isEmpty && _query.isNotEmpty) {
+                  return OgLAsyncEmptyPane(
+                    icon: Icons.search_off,
+                    text: _t('noMatchingBranch'),
+                  );
+                }
+                return _pagedBody<GhBranch>(
+                  context,
+                  _paged,
+                  (BuildContext context, GhBranch branch, int index) {
+                    final bool isDefault = branch.name == widget.defaultBranch;
+                    return OgLMd3Row(
+                      leading: Icon(
+                        branch.isProtected
+                            ? Icons.lock_outline
+                            : Icons.account_tree_outlined,
+                      ),
+                      title: branch.name,
+                      subtitle: '${ghShortSha(branch.sha)}'
+                          '${isDefault ? _t('defaultBranchTag') : ''}'
+                          '${branch.isProtected ? _t('protectedTag') : ''}',
+                      trailing: _Md3MenuAction(
+                        items: <Md3MenuItem>[
+                          (
+                            label: _t('rename'),
+                            onSelected: isDefault
+                                ? null
+                                : () => unawaited(_rename(branch)),
+                          ),
+                          (
+                            label: _t('delete'),
+                            onSelected: isDefault
+                                ? null
+                                : () => unawaited(_delete(branch)),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  emptyIcon: Icons.account_tree_outlined,
+                  emptyText: _t('noBranches'),
+                  controller: _scroll,
+                  emptyAction: FilledButton.tonal(
+                      onPressed: _create, child: Text(_t('newBranch'))),
+                  items: filtered,
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
