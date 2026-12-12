@@ -474,8 +474,11 @@ ThemeData buildOgLTheme(
     // ── 分段控件（MD3：按钮类一律 full 形状）──────────────────────
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        textStyle: const WidgetStatePropertyAll<TextStyle>(
-          TextStyle(fontWeight: FontWeight.w500),
+        // 从 textTheme 派生（字阶 + 字体族一起继承）；裸 TextStyle 会在
+        // 测试字体/自定义字体下丢字形（实测渲染成实心块）。
+        textStyle: WidgetStatePropertyAll<TextStyle>(
+          (tt.labelLarge ?? const TextStyle())
+              .copyWith(fontWeight: FontWeight.w500),
         ),
         visualDensity: VisualDensity.compact,
         shape: WidgetStatePropertyAll<OutlinedBorder>(

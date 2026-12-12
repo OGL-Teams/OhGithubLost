@@ -622,7 +622,8 @@ class _DashboardPageState extends State<DashboardPage> {
               );
             }
             if (p.items.isEmpty && p.error != null) {
-              return SliverToBoxAdapter(
+              return SliverFillRemaining(
+                hasScrollBody: false,
                 child: OgLAsyncErrorPane(
                   message: p.error!,
                   onRetry: p.refresh,
@@ -630,7 +631,8 @@ class _DashboardPageState extends State<DashboardPage> {
               );
             }
             if (p.items.isEmpty) {
-              return SliverToBoxAdapter(
+              return SliverFillRemaining(
+                hasScrollBody: false,
                 child: OgLAsyncEmptyPane(
                   topAligned: true,
                   icon: Icons.folder_outlined,
