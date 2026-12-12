@@ -137,13 +137,13 @@ class AboutPage extends StatelessWidget {
         _t('buildMode'),
       ),
     ];
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
-      child: Padding(
-        padding: const EdgeInsets.all(OgLSpace.lg),
-        child: Column(
+    return Container(
+      padding: const EdgeInsets.all(OgLSpace.lg),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cLg,
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Row(
