@@ -133,46 +133,46 @@ class AboutPage extends StatelessWidget {
               children: OgLRevealList.of(context, <Widget>[
                 // 身份卡：应用名 / 版本是「关于」页的视觉锚点，先给一张
                 // 克制的音调卡，再进入键值行。
-                Card(
-                  elevation: 0,
-                  color: theme.colorScheme.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(OgLSpace.lg),
-                    child: Row(
-                      children: <Widget>[
-                        const OgLTonalIcon(
-                          Icons.apps,
-                          tone: OgLTone.primary,
-                          size: 56,
-                          iconSize: 28,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: OgLSpace.lg,
+                    vertical: OgLSpace.md,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const OgLTonalIcon(
+                        Icons.apps,
+                        tone: OgLTone.primary,
+                        size: 56,
+                        iconSize: 28,
+                      ),
+                      const SizedBox(width: OgLSpace.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              OgLProjectInfo.name,
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: OgLSpace.xxs),
+                            OgLStatusPill(
+                              _t('version', {
+                                'version': snapshot?.appVersion ??
+                                    OgLI18n.instance.t('common', 'unknown'),
+                              }),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: OgLSpace.lg),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                OgLProjectInfo.name,
-                                style: theme.textTheme.titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: OgLSpace.xxs),
-                              OgLStatusPill(
-                                _t('version', {
-                                  'version': snapshot?.appVersion ??
-                                      OgLI18n.instance.t('common', 'unknown'),
-                                }),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: OgLSpace.lg),
+                const Divider(height: 1),
                 Column(
                   children: <Widget>[
                     OgLMd3Row(
