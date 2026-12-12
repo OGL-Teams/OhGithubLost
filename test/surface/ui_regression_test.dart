@@ -351,10 +351,10 @@ void main() {
       // 根 build 内不得直接把 OgLSettingsGroup 平铺进 ListView
       final int buildStart =
           source.indexOf('Widget build(BuildContext context)');
-      final int entryStart = source.indexOf('Widget _entry(', buildStart);
+      final int entryStart = source.indexOf('Widget _entryRow(', buildStart);
       final String rootBuild = source.substring(buildStart, entryStart);
-      expect(rootBuild.contains('_entry('), isTrue,
-          reason: '根页必须全部分类走 _entry 入口');
+      expect(rootBuild.contains('_entryRow('), isTrue,
+          reason: '根页必须全部分类走 _entryRow 入口');
       expect(rootBuild.contains('OgLSettingsGroup('), isFalse,
           reason: '根页不得再出现可折叠分组（应移到子页）');
       expect(rootBuild.contains('SettingsSectionPage('), isFalse,
@@ -370,7 +370,7 @@ void main() {
       expect(groupBuild.contains('return Card('), isFalse,
           reason: '设置分组不得再使用卡片气泡');
       expect(groupBuild.contains('onToggle'), isFalse, reason: '设置页不再有可折叠分组');
-      expect(source.contains('OgLSettingsGroup('), isTrue);
+      expect(source.contains('OgLSettingsInsetGroup('), isTrue);
       expect(source.contains('_toggleGroup('), isFalse, reason: '折叠状态机制应已移除');
       // 法律正文：十七节齐备（含适用法律、不可抗力、第三方链接、知识产权等）
       final String legal =
