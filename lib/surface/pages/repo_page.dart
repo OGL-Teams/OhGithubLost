@@ -1215,7 +1215,8 @@ class _CodeTabState extends State<_CodeTab> {
     RepoFileResult result,
     String Function(String error) wrap,
   ) {
-    // 失败项逐条落日志（含前 5 条路径与原因）；用户侧仍只弹去重后的人话。
+    // ① 通知中心 / 调试日志：**每个失败项各记一条**，带文件路径，不去重、
+    //    不截断数量——这是普通用户能看到的"最大日志源"，丢了就没处查。
     if (!result.ok) {
       OgLAppLog.instance.add(
         _t('repo'),
@@ -1223,16 +1224,33 @@ class _CodeTabState extends State<_CodeTab> {
         severity: OgLNoticeSeverity.warning,
         logLevel: 'ERR',
       );
+      for (final RepoFileItemResult item in result.items) {
+        if (item.ok) {
+          continue;
+        }
+        OgLAppLog.instance.add(
+          _t('repo'),
+          ogLDiagnoseItem(item),
+          severity: OgLNoticeSeverity.warning,
+          logLevel: 'ERR',
+        );
+      }
     }
-    final Set<String> reported = <String>{};
+    // ② 用户提示：同因失败聚合，但**列出受影响文件**，让人分得清
+    //    「002 错误」发生在哪些文件上（此前按文案去重，文件全丢了）。
+    final Map<String, List<String>> byError = <String, List<String>>{};
     for (final RepoFileItemResult item in result.items) {
-      if (item.ok) {
-        continue;
-      }
-      final String message = wrap(item.error ?? 'failed');
-      if (reported.add(message)) {
-        _notifier.warning(message);
-      }
+      if (item.ok) continue;
+      final String code = item.error ?? 'failed';
+      byError.putIfAbsent(code, () => <String>[]).add(item.path);
+    }
+    for (final MapEntry<String, List<String>> entry in byError.entries) {
+      final String files = entry.value.length <= 3
+          ? entry.value.join(' / ')
+          : '${entry.value.take(3).join(' / ')} '
+              '${_t('andNMoreFiles', {'count': '${entry.value.length}'})}';
+      final String message = '${wrap(entry.key)}（$files）';
+      _notifier.warning(message);
     }
   }
 
@@ -1560,6 +1578,7 @@ class _CodeTabState extends State<_CodeTab> {
           initialText: latest.text!,
           baseSha: latest.sha,
           branch: widget.branch,
+          repoPrivate: widget.repoPrivate,
         ),
       ),
     );

@@ -989,6 +989,14 @@ class _SettingsPageState extends State<SettingsPage> {
             onChanged: (bool on) => unawaited(_settings.setCodeHighlight(on)),
           ),
           const _SettingsInsetDivider(),
+          _SettingsSwitchRow(
+            title: _t('tokenScan'),
+            subtitle: _t('tokenScanDesc'),
+            value: value.tokenScanEnabled,
+            onChanged: (bool on) =>
+                unawaited(_settings.setTokenScanEnabled(on)),
+          ),
+          const _SettingsInsetDivider(),
           _SettingsChoiceRow<String>(
             title: _t('highlightTheme'),
             valueLabel: ogLCodePresetLabel(value.codeThemePreset),

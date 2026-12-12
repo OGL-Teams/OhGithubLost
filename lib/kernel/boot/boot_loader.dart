@@ -17,6 +17,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 import '../diagnostics.dart';
 import 'boot_fs.dart';
 import 'boot_manifest.dart';
@@ -138,9 +140,19 @@ class BootLoader {
     required this.warnings,
     this.policy = const BootTrustPolicy(),
     this.manifestPath = 'assets/boot/manifest.json',
-    this.developmentBypass = false,
+    bool developmentBypass = false,
     this.deferModuleIntegrity = false,
-  });
+  }) : developmentBypass = _guardBypass(developmentBypass);
+
+  /// 发布构建绝不信任调用方传来的 bypass：即使误配也强制关闭（§48 信任链不容旁路）。
+  static bool _guardBypass(bool requested) {
+    if (kReleaseMode && requested) {
+      // 不在 release 抛异常（那会让应用启动失败）；强制关闭 + 告警。
+      // 告警由 load() 中的 developmentBypass 分支产生，这里只降级为 false。
+      return false;
+    }
+    return requested;
+  }
 
   /// 文件系统（校验模块指纹用）。
   final BootFileSystem fileSystem;

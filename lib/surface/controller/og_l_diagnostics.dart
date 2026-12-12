@@ -44,14 +44,18 @@ String ogLDiagnoseWrite(GhWriteResult result) => '写结果 ok=${result.ok}'
 String ogLDiagnoseBatch(RepoFileResult result) {
   final List<RepoFileItemResult> failed =
       result.items.where((RepoFileItemResult item) => !item.ok).toList();
+  // 调试日志：无巨细——每个失败项一条，路径 + 原始错误码全留，不截断数量。
   final String items = failed
-      .take(5)
       .map((RepoFileItemResult item) =>
           '${item.path}:${_snippet(item.error ?? '?')}')
       .join(' | ');
   return '批量写回 ok=${result.ok} · 失败${failed.length}/${result.items.length}'
-      ' · $items${failed.length > 5 ? ' …' : ''}';
+      ' · $items';
 }
+
+/// 单个失败项的结构化诊断（通知中心逐条记，带文件路径，不去重）。
+String ogLDiagnoseItem(RepoFileItemResult item) =>
+    '文件失败 path=${item.path} · ${_snippet(item.error ?? '?')}';
 
 /// 把异常转成**日志可读的结构化诊断**（人话文案请用 error_presenter）。
 String ogLDiagnose(Object error) {

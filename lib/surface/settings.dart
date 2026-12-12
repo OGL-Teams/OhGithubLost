@@ -133,6 +133,7 @@ class OgLSettings {
     this.releaseProxyConsentAt,
     this.foldersFirst = true,
     this.codeHighlight = true,
+    this.tokenScanEnabled = true, // 默认开启：提交前检测疑似密钥
     this.codeFontSize = 13,
     this.codeWrap = false,
     this.codeThemePreset = 'theme',
@@ -216,6 +217,7 @@ class OgLSettings {
           : null,
       foldersFirst: _asBool(raw['foldersFirst'], fallback: true),
       codeHighlight: _asBool(raw['codeHighlight'], fallback: true),
+      tokenScanEnabled: _asBool(raw['tokenScanEnabled'], fallback: true),
       codeFontSize: _clampDouble(
         raw['codeFontSize'],
         fallback: 13,
@@ -536,6 +538,9 @@ class OgLSettings {
   /// 代码查看是否启用语法高亮。
   final bool codeHighlight;
 
+  /// 提交前扫描疑似 Token / 密钥（默认开启，可在设置关闭）。
+  final bool tokenScanEnabled;
+
   /// 代码字号。
   final double codeFontSize;
 
@@ -616,6 +621,7 @@ class OgLSettings {
     String? releaseProxyConsentAt,
     bool? foldersFirst,
     bool? codeHighlight,
+    bool? tokenScanEnabled,
     double? codeFontSize,
     bool? codeWrap,
     String? codeThemePreset,
@@ -659,6 +665,7 @@ class OgLSettings {
             releaseProxyConsentAt ?? this.releaseProxyConsentAt,
         foldersFirst: foldersFirst ?? this.foldersFirst,
         codeHighlight: codeHighlight ?? this.codeHighlight,
+        tokenScanEnabled: tokenScanEnabled ?? this.tokenScanEnabled,
         codeFontSize: codeFontSize ?? this.codeFontSize,
         codeWrap: codeWrap ?? this.codeWrap,
         codeThemePreset: codeThemePreset ?? this.codeThemePreset,
@@ -706,6 +713,7 @@ class OgLSettings {
           'releaseProxyConsentAt': releaseProxyConsentAt,
         'foldersFirst': foldersFirst,
         'codeHighlight': codeHighlight,
+        'tokenScanEnabled': tokenScanEnabled,
         'codeFontSize': codeFontSize,
         'codeWrap': codeWrap,
         'codeThemePreset': codeThemePreset,
@@ -1036,6 +1044,10 @@ class OgLSettingsController extends ChangeNotifier {
   /// 便捷：设置代码高亮。
   Future<void> setCodeHighlight(bool enabled) =>
       apply(_settings.copyWith(codeHighlight: enabled));
+
+  /// 便捷：设置提交前 Token 检测（默认开启）。
+  Future<void> setTokenScanEnabled(bool enabled) =>
+      apply(_settings.copyWith(tokenScanEnabled: enabled));
 
   /// 便捷：设置代码字号。
   Future<void> setCodeFontSize(double size) => apply(_settings.copyWith(

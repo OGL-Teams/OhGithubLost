@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "将 {full} 设为公开：所有代码与提交对任何人可见。确定继续？",
   "visibilityChanged": "可见性已更新",
   "workflowTriggered": "已触发工作流",
-  "tags": "标签"
+  "tags": "标签",
+  "andNMoreFiles": "等 {count} 个文件"
 }

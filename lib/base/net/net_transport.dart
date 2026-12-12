@@ -150,7 +150,17 @@ class ResilientTransport implements NetTransport {
       final mirror = _mirrors.mirrorFor(original.url, skip: triedMirrors);
       if (mirror != null) {
         triedMirrors.add(mirror.id);
-        current = original.copyWith(url: mirror.url);
+        // 跨主机改写时必须剥掉凭证：否则 GitHub token 会被发给用户自定义
+        // 镜像域名。这是"改写到第三方"的最后一道防线（§40 令牌只在必要跳使用一次）。
+        final String originalHost = Uri.parse(original.url).host.toLowerCase();
+        final String mirrorHost = Uri.parse(mirror.url).host.toLowerCase();
+        final Map<String, String> hopHeaders =
+            Map<String, String>.from(original.headers);
+        if (originalHost != mirrorHost) {
+          hopHeaders.removeWhere((String key, String value) =>
+              key.toLowerCase() == 'authorization');
+        }
+        current = original.copyWith(url: mirror.url, headers: hopHeaders);
         _observer.onMirror(current, mirror.id);
         return true;
       }

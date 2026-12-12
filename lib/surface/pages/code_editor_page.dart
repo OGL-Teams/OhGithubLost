@@ -21,6 +21,7 @@ import '../controller/notifier.dart';
 import '../controller/og_l_diagnostics.dart';
 import '../controller/overlays.dart';
 import '../controller/shortcuts.dart';
+import '../controller/token_scanner.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
@@ -49,6 +50,7 @@ class CodeEditorPage extends StatefulWidget {
     required this.baseSha,
     this.initialTextIsRemote = true,
     this.branch,
+    this.repoPrivate = false,
     super.key,
   });
 
@@ -77,6 +79,10 @@ class CodeEditorPage extends StatefulWidget {
 
   /// 分支。
   final String? branch;
+
+  /// 是否私有仓库：私有仓库的 Token 检测只做底部提示（内容不上公开网络），
+  /// 公开仓库则必须二次确认"仍要上传"。
+  final bool repoPrivate;
 
   @override
   State<CodeEditorPage> createState() => _CodeEditorPageState();
@@ -263,6 +269,29 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     if (_saving) {
       return;
     }
+    // 提交前 Token 检测（设置默认开启；私有仓库只提示、公开仓库需确认）。
+    if (widget.surface.settings.settings.tokenScanEnabled) {
+      final List<OgLTokenHit> hits = ogLScanTokens(_controller.text);
+      if (hits.isNotEmpty) {
+        final String where = ogLTokenSummary(hits);
+        OgLAppLog.instance.add(
+          _t('editTitle'),
+          '提交前检测到疑似密钥 $where（${widget.repoPrivate ? '私有仓库仅提示' : '公开仓库需确认'}）', // i18n-allow: 日志正文
+          severity: OgLNoticeSeverity.warning,
+          logLevel: 'WARN',
+        );
+        if (widget.repoPrivate) {
+          // 私有仓库：内容本就不对外公开，只做底部 toast 提醒。
+          _notifier.warning(_t('tokenScanFoundHint', {'where': where}));
+        } else {
+          final bool proceed =
+              await _confirmTokenUpload(hits.length, where) ?? false;
+          if (!proceed) {
+            return; // 用户取消：不提交、不落草稿之外的任何东西。
+          }
+        }
+      }
+    }
     _saving = true;
     final String text = _controller.text;
     final String baseSha = _draftBaseSha ?? widget.baseSha;
@@ -351,6 +380,32 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
   }
 
   /// 后台回调可用性：页面 State 已 dispose 后不再弹 UI（日志仍会记录）。
+  /// 公开仓库发现疑似密钥时的二次确认（取消则不上传）。
+  Future<bool?> _confirmTokenUpload(int count, String where) =>
+      showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          icon: const Icon(Icons.warning_amber_rounded, size: 32),
+          title: Text(_t('tokenFoundTitle')),
+          content: Text(
+            _t('tokenFoundBody', {'count': '$count', 'where': where}),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(_t('cancel')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(_t('uploadAnyway')),
+            ),
+          ],
+        ),
+      );
+
   bool get _notifierMounted => mounted;
 
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
