@@ -330,8 +330,15 @@ class OgLAsyncErrorPane extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-              OgLSpace.xl, OgLSpace.xl, OgLSpace.xl, OgLSpace.huge),
+          // 矮窗（横屏）压缩留白，保证 64px 图标 + 文案 + 重试按钮同屏可见。
+          padding: EdgeInsets.fromLTRB(
+            OgLSpace.xl,
+            MediaQuery.sizeOf(context).height < 500 ? OgLSpace.md : OgLSpace.xl,
+            OgLSpace.xl,
+            MediaQuery.sizeOf(context).height < 500
+                ? OgLSpace.xl
+                : OgLSpace.huge,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: Column(
