@@ -165,6 +165,12 @@ jobs:
           python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ 法律声明门禁：仅仓库 LICENSE 有效力，其它文案必须声明为说明性。
+      - name: 法律声明门禁（仅 LICENSE 有效力）
+        run: >-
+          python3 tool/legal_audit.py --fatal || echo "FAIL: legal_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       # ★ 文档规整：考古层提醒 + 版本戳漂移 + 死链。
       - name: 文档规整门禁（版本戳 / 死链 / 考古层）
         run: >-
