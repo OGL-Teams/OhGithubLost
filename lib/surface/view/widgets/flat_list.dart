@@ -23,10 +23,13 @@ const EdgeInsetsGeometry kOgLFlatRowPadding = kOgLSettingsRowPadding;
 /// 与分组内条目共享同一水平内缩。本类只做这件事，条目本身用 `ListTile`。
 class OgLSectionHeader extends StatelessWidget {
   /// 创建。
-  const OgLSectionHeader(this.text, {super.key});
+  const OgLSectionHeader(this.text, {this.color, super.key});
 
   /// 标题文字。
   final String text;
+
+  /// 可选标题色（危险区用 error）。
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -34,7 +37,7 @@ class OgLSectionHeader extends StatelessWidget {
             OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, OgLSpace.sm),
         child: Text(
           text,
-          style: Theme.of(context).textTheme.labelLarge,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
         ),
       );
 }
@@ -48,7 +51,8 @@ List<Widget> ogLFlatRows(List<Widget> rows) {
   for (int i = 0; i < rows.length; i++) {
     out.add(rows[i]);
     if (i != rows.length - 1) {
-      out.add(const Divider(height: 1));
+      out.add(const Divider(
+          height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg));
     }
   }
   return out;

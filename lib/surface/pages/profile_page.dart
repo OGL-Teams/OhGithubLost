@@ -286,7 +286,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     _accountTile(theme, account),
                 ],
               ),
-            const Divider(height: 1),
+            const Divider(
+                height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
             OgLSectionHeader(_t('content')),
             ...ogLFlatRows(<Widget>[
               ListTile(
@@ -341,7 +342,7 @@ class _ProfilePageState extends State<ProfilePage> {
               trailing: const Icon(Icons.chevron_right),
               onTap: _openSettings,
             ),
-            OgLSectionHeader(_t('dangerZone')),
+            OgLSectionHeader(_t('dangerZone'), color: theme.colorScheme.error),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 OgLSpace.lg,

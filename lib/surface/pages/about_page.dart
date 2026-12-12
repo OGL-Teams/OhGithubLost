@@ -378,7 +378,8 @@ class AboutPage extends StatelessWidget {
       );
       for (final OgLDependencyLicense dep in group.value) {
         rows.add(OgLMd3Row(title: dep.name, subtitle: dep.purpose));
-        rows.add(const Divider());
+        rows.add(const Divider(
+            height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg));
       }
       if (rows.isNotEmpty) {
         rows.removeLast(); // 组尾不留分隔线（下组标题自带间距）
