@@ -55,7 +55,7 @@
   "compact": "Padat",
   "connectionsCount": "{count} sambungan",
   "consented": "Telah bersetuju (v{version})",
-  "consentedAt": "Telah bersetuju v{version}",
+  "consentedAt": "Telah bersetuju v{version} ({at})",
   "copiedLogLines": "{count} baris log telah disalin",
   "copyAllLogs": "Salin semua log",
   "currentAccount": "Akaun yang sedang log masuk",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Mengikut kemas kini",
   "tagsPerPage": "Bilangan tag setiap halaman",
   "tagDeleteConfirm": "Sahkan sebelum memadam",
-  "tagDeleteConfirmDesc": "Tunjukkan pengesahan kedua sebelum memadam tag"
+  "tagDeleteConfirmDesc": "Tunjukkan pengesahan kedua sebelum memadam tag",
+  "tokenScan": "Imbas kunci rahsia sebelum commit",
+  "tokenScanDesc": "Amaran tentang kunci API / token dalam fail yang diedit sebelum dimuat naik (contoh. sk-, ghp_). Didayakan secara lalai.",
+  "tokenFoundTitle": "Kemungkinan kunci rahsia dalam kod",
+  "tokenFoundBody": "{count} kemungkinan kunci rahsia ditemui di {where}. Memuat naik akan menerbitkannya ke repositori. Teruskan?",
+  "tokenScanFoundHint": "Kemungkinan kunci rahsia ditemui di {where}. Ini repositori persendirian — semak sebelum dikongsi.",
+  "uploadAnyway": "Upload anyway"
 }

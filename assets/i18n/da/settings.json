@@ -55,7 +55,7 @@
   "compact": "Kompakt",
   "connectionsCount": "{count} forbindelser",
   "consented": "Accepteret (v{version})",
-  "consentedAt": "Accepteret (v{version})",
+  "consentedAt": "Accepteret (v{version} · {at})",
   "copiedLogLines": "Kopierede {count} loglinjer",
   "copyAllLogs": "Kopiér alle logs",
   "currentAccount": "Aktuel konto",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Efter opdatering",
   "tagsPerPage": "Tags pr. side",
   "tagDeleteConfirm": "Bekræft sletning",
-  "tagDeleteConfirmDesc": "Spørg før sletning af et tag"
+  "tagDeleteConfirmDesc": "Spørg før sletning af et tag",
+  "tokenScan": "Søg efter hemmelige nøgler før commit",
+  "tokenScanDesc": "Advarer om API-nøgler / tokens i ændrede filer før upload (f.eks. sk-, ghp_). Aktiveret som standard.",
+  "tokenFoundTitle": "Mulig hemmelig nøgle i koden",
+  "tokenFoundBody": "{count} mulige hemmelige nøgler fundet i {where}. Upload vil offentliggøre dem i repositoryet. Fortsætte?",
+  "tokenScanFoundHint": "Mulig hemmelig nøgle fundet i {where}. Dette er et privat repository — gennemgå før deling.",
+  "uploadAnyway": "Upload anyway"
 }

@@ -36,5 +36,10 @@
   "roleCommit": "कोड कमिट",
   "commitCount": "{count} कमिट",
   "licenseSection": "लाइसेंस अनुसार",
-  "viewLicenses": "सभी लाइसेंस देखें"
+  "viewLicenses": "सभी लाइसेंस देखें",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

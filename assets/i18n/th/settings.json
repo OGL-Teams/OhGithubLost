@@ -55,7 +55,7 @@
   "compact": "กระชับ",
   "connectionsCount": "{count} การเชื่อมต่อ",
   "consented": "ยอมรับแล้ว (v{version})",
-  "consentedAt": "ยอมรับ v{version} แล้ว",
+  "consentedAt": "ยอมรับ v{version} แล้ว ({at})",
   "copiedLogLines": "คัดลอกล็อกแล้ว {count} บรรทัด",
   "copyAllLogs": "คัดลอกล็อกทั้งหมด",
   "currentAccount": "บัญชีที่เข้าสู่ระบบอยู่",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "ตามเวลาอัปเดต",
   "tagsPerPage": "จำนวนแท็กต่อหน้า",
   "tagDeleteConfirm": "ยืนยันก่อนลบ",
-  "tagDeleteConfirmDesc": "แสดงข้อความยืนยันก่อนลบแท็ก"
+  "tagDeleteConfirmDesc": "แสดงข้อความยืนยันก่อนลบแท็ก",
+  "tokenScan": "สแกนหาข้อมูลลับก่อนคอมมิต",
+  "tokenScanDesc": "แจ้งเตือนคีย์ API / โทเค็นในไฟล์ที่แก้ไขก่อนอัปโหลด (เช่น sk-, ghp_) เปิดใช้งานตามค่าเริ่มต้น",
+  "tokenFoundTitle": "พบข้อมูลลับที่อาจเป็นไปได้ในโค้ด",
+  "tokenFoundBody": "พบข้อมูลลับที่อาจเป็นไปได้ {count} รายการที่ {where} การอัปโหลดจะเผยแพร่ข้อมูลเหล่านั้นไปยังที่เก็บ ต้องการดำเนินการต่อหรือไม่?",
+  "tokenScanFoundHint": "พบข้อมูลลับที่อาจเป็นไปได้ที่ {where} นี่คือที่เก็บส่วนตัว — ควรตรวจสอบก่อนแชร์",
+  "uploadAnyway": "Upload anyway"
 }

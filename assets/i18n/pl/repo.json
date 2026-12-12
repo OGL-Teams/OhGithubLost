@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Repozytorium {full} zostanie ustawione jako publiczne: cały kod i commity będą widoczne dla każdego. Kontynuować?",
   "visibilityChanged": "Widoczność zaktualizowana",
   "workflowTriggered": "Wyzwolono workflow",
-  "tags": "Tagi"
+  "tags": "Tagi",
+  "andNMoreFiles": "i jeszcze {count} plików"
 }

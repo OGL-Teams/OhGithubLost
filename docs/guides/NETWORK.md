@@ -19,11 +19,11 @@
 | `raw.githubusercontent.com` | raw 族 / 仓库内图片直链 | 私有时必须带 | [`SurfaceBridge.planRepoFileDownload`](../../lib/surface/surface_bridge.dart) |
 | `github.com/{o}/{r}/archive/...` | 仓库归档 ZIP（可能重定向到 codeload） | 私有时必须带 | [`repo_page.dart`](../../lib/surface/pages/repo_page.dart) |
 | `gist.githubusercontent.com` | Gist 原始文件 | 由 raw 地址决定 | [`gist_detail_page.dart`](../../lib/surface/pages/gist_detail_page.dart) |
-| 用户自建加速通道 | 仅当用户开通对应类别 | 私有 raw 类可能带令牌（有不可关闭警告） | [`download_proxy.dart`](../../lib/surface/util/download_proxy.dart) |
+| 用户自建加速通道 | 仅当用户开通对应类别 | 私有 raw 类可能带令牌（有不可关闭警告） | [`download_proxy.dart`](../../lib/surface/controller/download_proxy.dart) |
 | `github.com/login/*` | OAuth Device Flow（申请 device_code / 轮询换令牌） | OAuth client_id | [`lib/domain/gh/gh_oauth_io.dart`](../../lib/domain/gh/gh_oauth_io.dart) |
 | `objects.githubusercontent.com` / `release-assets.githubusercontent.com` | Release 附件 / Action 产物 | 否（仅用签名） | [`lib/domain/ix/ix_presign.dart`](../../lib/domain/ix/ix_presign.dart) |
 | DoH 解析器 | DNS 被污染时的加密解析 | 否 | [`DnsService`](../../lib/base/net/net_dns.dart) |
-| **用户自备的加速通道** | **仅当用户自行添加通道、开启加速、且该类资源在适用范围内** | 见 §四 | [`ogLAccelCandidates`](../../lib/surface/util/download_proxy.dart) |
+| **用户自备的加速通道** | **仅当用户自行添加通道、开启加速、且该类资源在适用范围内** | 见 §四 | [`ogLAccelCandidates`](../../lib/surface/controller/download_proxy.dart) |
 
 **传输层**：[`NetTransport`](../../lib/base/net/net_transport.dart)（抽象）
 → [`ResilientTransport`](../../lib/base/net/net_transport.dart)（重试 / 换通道）。
@@ -50,11 +50,11 @@
 | `readmeImage` | README 仓库内图片 | [`repo_page.dart`](../../lib/surface/pages/repo_page.dart) | raw |
 | `gistFile` | Gist 原始文件 | [`gist_detail_page.dart`](../../lib/surface/pages/gist_detail_page.dart) | raw |
 | `repoArchive` | 仓库归档 ZIP / tarball | [`repo_page.dart`](../../lib/surface/pages/repo_page.dart) | raw |
-| `readmeExternalImage` | README 外链图片（第三方图床） | [`readme_view.dart`](../../lib/surface/widgets/readme_view.dart) | raw |
+| `readmeExternalImage` | README 外链图片（第三方图床） | [`readme_view.dart`](../../lib/surface/view/widgets/readme_view.dart) | raw |
 | `actionLog` | Actions 运行日志（预留，未接入取数链路） | — | — |
 | `avatarImage` | 用户 / 组织头像（预留，未接入取数链路） | — | — |
 
-- 枚举定义：[`OgLAccelScope`](../../lib/surface/util/accel.dart)（**共 9 类**，v10.4.0 起扩展）。
+- 枚举定义：[`OgLAccelScope`](../../lib/surface/controller/accel.dart)（**共 9 类**，v10.4.0 起扩展）。
 - 默认仅开启既有 4 类；**新增 5 类默认关闭**，需用户逐项启用（老配置升级不会
   悄悄打开会经过第三方的区域）。全关也合法（等于不加速）。
 - `actionLog` / `avatarImage` 目前只是开关位，**未接入**取数链路；日志仍由
@@ -87,7 +87,7 @@ Release 附件 / Action 构建产物结构相同：先拿 API 地址，**在设�
 
 ### 3.3 无降级、无兜底
 
-[`ogLAccelCandidates`](../../lib/surface/util/download_proxy.dart) 现**至多返回一项**：
+[`ogLAccelCandidates`](../../lib/surface/controller/download_proxy.dart) 现**至多返回一项**：
 启用加速即 `前缀 + 原址`，不启用即原址。
 
 此前实现会返回「前缀 + 原址，再追加一个直连」候选，下载器逐个探测、静默降级 —— 这使得

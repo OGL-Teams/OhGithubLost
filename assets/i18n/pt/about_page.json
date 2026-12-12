@@ -36,5 +36,10 @@
   "roleCommit": "Envio de código",
   "commitCount": "{count} commit(s)",
   "licenseSection": "Por licença",
-  "viewLicenses": "Ver todas as licenças"
+  "viewLicenses": "Ver todas as licenças",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

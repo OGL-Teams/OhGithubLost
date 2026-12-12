@@ -55,7 +55,7 @@
   "compact": "Compact",
   "connectionsCount": "{count} verbindingen",
   "consented": "Ingestemd (v{version})",
-  "consentedAt": "Ingestemd met v{version}",
+  "consentedAt": "Ingestemd met v{version} ({at})",
   "copiedLogLines": "{count} regels uit het log gekopieerd",
   "copyAllLogs": "Alle logs kopiëren",
   "currentAccount": "Huidig aangemeld account",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Op bijwerkdatum",
   "tagsPerPage": "Tags per pagina",
   "tagDeleteConfirm": "Bevestigen voor verwijderen",
-  "tagDeleteConfirmDesc": "Toon een extra bevestiging voordat een tag wordt verwijderd"
+  "tagDeleteConfirmDesc": "Toon een extra bevestiging voordat een tag wordt verwijderd",
+  "tokenScan": "Vóór commit scannen op secrets",
+  "tokenScanDesc": "Waarschuwt voor API-sleutels en tokens in bewerkte bestanden voordat je uploadt (bijv. sk-, ghp_). Standaard ingeschakeld.",
+  "tokenFoundTitle": "Mogelijk secret in code",
+  "tokenFoundBody": "{count} mogelijke secrets gevonden in {where}. Bij uploaden worden ze openbaar in de repository. Doorgaan?",
+  "tokenScanFoundHint": "Mogelijk secret gevonden in {where}. Dit is een privé-repository — controleer voordat je deelt.",
+  "uploadAnyway": "Upload anyway"
 }

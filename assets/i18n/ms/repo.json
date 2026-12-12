@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full} akan ditetapkan sebagai awam: semua kod dan komit menjadi kelihatan kepada sesiapa sahaja. Teruskan?",
   "visibilityChanged": "Keterlihatan telah dikemas kini",
   "workflowTriggered": "Aliran kerja telah dicetuskan",
-  "tags": "Tag"
+  "tags": "Tag",
+  "andNMoreFiles": "dan {count} fail lagi"
 }

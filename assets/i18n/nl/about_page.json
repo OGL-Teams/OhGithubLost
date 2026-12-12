@@ -36,5 +36,10 @@
   "roleCommit": "Committen van code",
   "commitCount": "{count} commits gemaakt",
   "licenseSection": "Per licentie",
-  "viewLicenses": "Alle licenties bekijken"
+  "viewLicenses": "Alle licenties bekijken",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

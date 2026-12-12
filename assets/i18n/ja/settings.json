@@ -55,7 +55,7 @@
   "compact": "コンパクト",
   "connectionsCount": "{count} 接続",
   "consented": "同意済み（v{version}）",
-  "consentedAt": "v{version} に同意済み",
+  "consentedAt": "v{version} に同意済み ({at})",
   "copiedLogLines": "{count} 行のログをコピーしました",
   "copyAllLogs": "すべてのログをコピー",
   "currentAccount": "現在ログイン中のアカウント",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "更新日時順",
   "tagsPerPage": "1 ページあたりのタグ数",
   "tagDeleteConfirm": "削除前に確認する",
-  "tagDeleteConfirmDesc": "タグを削除する前に再確認を表示します"
+  "tagDeleteConfirmDesc": "タグを削除する前に再確認を表示します",
+  "tokenScan": "コミット前にシークレットをスキャン",
+  "tokenScanDesc": "アップロード前に、編集したファイル内の API キーやトークン（sk-、ghp_ など）を警告します。デフォルトでオンです。",
+  "tokenFoundTitle": "コード内にシークレットの可能性",
+  "tokenFoundBody": "{where} にシークレットの可能性が {count} 件あります。アップロードするとリポジトリに公開されます。続行しますか？",
+  "tokenScanFoundHint": "{where} にシークレットの可能性があります。これはプライベートリポジトリです。共有する前に確認してください。",
+  "uploadAnyway": "Upload anyway"
 }

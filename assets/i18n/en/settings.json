@@ -118,7 +118,7 @@
   "loggedOut": "Logged out (token removed from this device)",
   "logout": "Sign out",
   "logoutConfirm": "Sign out",
-  "logoutDesc": "This will remove the token for \"@{login}\" saved on this device.",
+  "logoutDesc": "This will remove the token saved on this device.",
   "logoutDesc2": "Remote data is unaffected; signing in again requires the token.",
   "logoutFailed": "Logout failed: {error}",
   "logs": "Logs",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "By update",
   "tagsPerPage": "Tags per page",
   "tagDeleteConfirm": "Confirm deletion",
-  "tagDeleteConfirmDesc": "Ask before deleting a tag"
+  "tagDeleteConfirmDesc": "Ask before deleting a tag",
+  "tokenScan": "Scan for secrets before commit",
+  "tokenScanDesc": "Warns about API keys / tokens in edited files before uploading (e.g. sk-, ghp_). On by default.",
+  "tokenFoundTitle": "Possible secret in code",
+  "tokenFoundBody": "{count} possible secret(s) found at {where}. Uploading will publish them to the repository. Continue?",
+  "tokenScanFoundHint": "Possible secret found at {where}. This is a private repo — review before sharing.",
+  "uploadAnyway": "Upload anyway"
 }

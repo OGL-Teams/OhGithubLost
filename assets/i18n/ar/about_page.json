@@ -36,5 +36,10 @@
   "roleCommit": "إيداع الشيفرة",
   "commitCount": "‏{count} التزامًا",
   "licenseSection": "حسب الترخيص",
-  "viewLicenses": "عرض كل التراخيص"
+  "viewLicenses": "عرض كل التراخيص",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

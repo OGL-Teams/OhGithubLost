@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full} openbaar maken: alle code en commits worden voor iedereen zichtbaar. Toch doorgaan?",
   "visibilityChanged": "Zichtbaarheid bijgewerkt",
   "workflowTriggered": "Workflow getriggerd",
-  "tags": "Tags"
+  "tags": "Tags",
+  "andNMoreFiles": "en nog {count} bestanden"
 }

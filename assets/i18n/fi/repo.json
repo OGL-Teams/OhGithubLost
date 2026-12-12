@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Asetetaanko {full} julkiseksi: kaikki koodi ja commitit tulevat kaikkien nähtäville. Jatketaanko?",
   "visibilityChanged": "Näkyvyys päivitetty",
   "workflowTriggered": "Työnkulku käynnistetty",
-  "tags": "Tunnisteet"
+  "tags": "Tunnisteet",
+  "andNMoreFiles": "ja {count} muuta tiedostoa"
 }

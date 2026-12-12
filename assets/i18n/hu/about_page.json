@@ -36,5 +36,10 @@
   "roleCommit": "Kód hozzájárulás",
   "commitCount": "{count} commit",
   "licenseSection": "Licenc szerint",
-  "viewLicenses": "Összes licenc megtekintése"
+  "viewLicenses": "Összes licenc megtekintése",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

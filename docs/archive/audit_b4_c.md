@@ -179,7 +179,7 @@
 
 ## B4-C-10 · 注释引用两份未落地文档（自带「未落地」标注），且文档存在性门禁不扫 lib 注释
 
-- **文件:行号**：`lib/domain/ix/ix_conflict.dart:6`（`[DURABILITY.md](../docs/DURABILITY.md（该文件未落地，以源码为准）)`）、
+- **文件:行号**：`lib/domain/ix/ix_conflict.dart:6`（`DURABILITY.md（该文件未落地，以源码为准）`）、
   `lib/domain/ix/ix_notify.dart:4`（`docs/BOOT.md（该文件未落地，以源码为准）`）；
   `tool/contract_audit.py:100-114`（`check_doc_refs` 只扫 `docs/*.md` 内的 `docs/` 引用）
 - **问题**：两处 lib 注释引用不存在的契约文档。代码侧已自我标注「未落地，以源码为准」

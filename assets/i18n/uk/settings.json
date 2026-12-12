@@ -55,7 +55,7 @@
   "compact": "Компактний",
   "connectionsCount": "З'єднань: {count}",
   "consented": "Прийнято (v{version})",
-  "consentedAt": "Прийнято v{version}",
+  "consentedAt": "Прийнято v{version} ({at})",
   "copiedLogLines": "Скопійовано рядків журналу: {count}",
   "copyAllLogs": "Копіювати весь журнал",
   "currentAccount": "Поточний обліковий запис",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "За оновленням",
   "tagsPerPage": "Тегів на сторінку",
   "tagDeleteConfirm": "Підтверджувати видалення",
-  "tagDeleteConfirmDesc": "Показувати повторне підтвердження перед видаленням тегу"
+  "tagDeleteConfirmDesc": "Показувати повторне підтвердження перед видаленням тегу",
+  "tokenScan": "Сканувати на наявність секретів перед комітом",
+  "tokenScanDesc": "Попереджає про ключі API / токени у змінених файлах перед завантаженням (напр. sk-, ghp_). Увімкнено за замовчуванням.",
+  "tokenFoundTitle": "Можливий секрет у коді",
+  "tokenFoundBody": "Знайдено {count} можливих секретів у {where}. Завантаження опублікує їх у репозиторії. Продовжити?",
+  "tokenScanFoundHint": "Знайдено можливий секрет у {where}. Це приватний репозиторій — перевірте перед поширенням.",
+  "uploadAnyway": "Upload anyway"
 }

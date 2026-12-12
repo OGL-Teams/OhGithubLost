@@ -36,5 +36,10 @@
   "roleCommit": "코드 커밋",
   "commitCount": "커밋 {count}회",
   "licenseSection": "라이선스별",
-  "viewLicenses": "모든 라이선스 보기"
+  "viewLicenses": "모든 라이선스 보기",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

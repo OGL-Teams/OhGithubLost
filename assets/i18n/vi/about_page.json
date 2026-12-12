@@ -36,5 +36,10 @@
   "roleCommit": "Đóng góp mã",
   "commitCount": "{count} commit",
   "licenseSection": "Theo giấy phép",
-  "viewLicenses": "Xem tất cả giấy phép"
+  "viewLicenses": "Xem tất cả giấy phép",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

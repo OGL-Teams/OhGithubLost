@@ -55,7 +55,7 @@
   "compact": "Tiivis",
   "connectionsCount": "{count} yhteyttä",
   "consented": "Hyväksytty (v{version})",
-  "consentedAt": "Hyväksytty v{version}",
+  "consentedAt": "Hyväksytty v{version} ({at})",
   "copiedLogLines": "Kopioitiin {count} lokiriviä",
   "copyAllLogs": "Kopioi kaikki lokit",
   "currentAccount": "Nykyisin kirjautunut tili",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Päivityksen mukaan",
   "tagsPerPage": "Tunnisteita sivulla",
   "tagDeleteConfirm": "Vahvista ennen poistamista",
-  "tagDeleteConfirmDesc": "Näytä toinen vahvistus ennen tunnisteen poistamista"
+  "tagDeleteConfirmDesc": "Näytä toinen vahvistus ennen tunnisteen poistamista",
+  "tokenScan": "Etsi salaisia avaimia ennen commitointia",
+  "tokenScanDesc": "Varoittaa API-avaimista / tokeneista muokatuissa tiedostoissa ennen lähetystä (esim. sk-, ghp_). Oletuksena päällä.",
+  "tokenFoundTitle": "Mahdollinen salainen avain koodissa",
+  "tokenFoundBody": "{count} mahdollista salaista avainta löytyi kohdasta {where}. Lähettäminen julkaisee ne repositoriossa. Jatketaanko?",
+  "tokenScanFoundHint": "Mahdollinen salainen avain löytyi kohdasta {where}. Tämä on yksityinen repositorio — tarkista ennen jakamista.",
+  "uploadAnyway": "Upload anyway"
 }

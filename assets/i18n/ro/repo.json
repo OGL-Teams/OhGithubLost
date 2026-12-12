@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Setarea {full} ca public: tot codul și toate commiturile vor deveni vizibile pentru oricine. Continuați?",
   "visibilityChanged": "Vizibilitatea a fost actualizată",
   "workflowTriggered": "Workflow declanșat",
-  "tags": "Etichete"
+  "tags": "Etichete",
+  "andNMoreFiles": "și încă {count} fișiere"
 }

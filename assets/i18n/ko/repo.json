@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full}을(를) 공개로 설정하면 모든 코드와 커밋이 누구에게나 보입니다. 계속할까요?",
   "visibilityChanged": "공개 범위가 업데이트되었습니다",
   "workflowTriggered": "워크플로를 트리거했습니다",
-  "tags": "태그"
+  "tags": "태그",
+  "andNMoreFiles": "외 {count}개 파일"
 }

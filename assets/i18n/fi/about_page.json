@@ -36,5 +36,10 @@
   "roleCommit": "Commitit",
   "commitCount": "{count} committia",
   "licenseSection": "Lisenssien mukaan",
-  "viewLicenses": "Näytä kaikki lisenssit"
+  "viewLicenses": "Näytä kaikki lisenssit",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

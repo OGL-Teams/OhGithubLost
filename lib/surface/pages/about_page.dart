@@ -115,6 +115,80 @@ class AboutPage extends StatelessWidget {
     );
   }
 
+  /// 许可族分布（BSD / MIT / Apache）——给「关于」页一个概览级信息锚点。
+  Map<String, int> get _licenseBreakdown {
+    final Map<String, int> out = <String, int>{};
+    for (final OgLDependencyLicense dep in kOgLDependencyLicenses) {
+      final String family = dep.license.split('-').first;
+      out[family] = (out[family] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  /// 概览卡：一个眼睛能扫完的"这是什么版本、用了什么、什么构建"。
+  Widget _overviewCard(ThemeData theme, KernelReport? snapshot) {
+    final Map<String, int> breakdown = _licenseBreakdown;
+    final List<Widget> stats = <Widget>[
+      _stat(theme, '$_depCount', _t('dependencies')),
+      _stat(theme, '${breakdown.length}', _t('licenseFamilies')),
+      _stat(
+        theme,
+        snapshot?.safeMode == true ? _t('safeMode') : _t('normalMode'),
+        _t('buildMode'),
+      ),
+    ];
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      child: Padding(
+        padding: const EdgeInsets.all(OgLSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: stats
+                  .map((Widget w) => Expanded(child: w))
+                  .toList(growable: false),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            Wrap(
+              spacing: OgLSpace.sm,
+              runSpacing: OgLSpace.sm,
+              children: <Widget>[
+                for (final MapEntry<String, int> e in breakdown.entries)
+                  OgLStatusPill('${e.key} ×${e.value}'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  int get _depCount => kOgLDependencyLicenses.length;
+
+  Widget _stat(ThemeData theme, String value, String label) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            value,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: OgLSpace.xxs),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -170,6 +244,11 @@ class AboutPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: OgLSpace.md),
+                OgLReveal(
+                  delay: OgLAnim.staggerOf(context, 1),
+                  child: _overviewCard(theme, snapshot),
                 ),
                 const SizedBox(height: OgLSpace.lg),
                 const Divider(height: 1),

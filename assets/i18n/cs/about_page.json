@@ -36,5 +36,10 @@
   "roleCommit": "Commitování kódu",
   "commitCount": "Počet commitů: {count}",
   "licenseSection": "Podle licence",
-  "viewLicenses": "Zobrazit všechny licence"
+  "viewLicenses": "Zobrazit všechny licence",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

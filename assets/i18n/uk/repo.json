@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Зробити {full} публічним: увесь код і коміти стануть видимими для всіх. Продовжити?",
   "visibilityChanged": "Видимість оновлено",
   "workflowTriggered": "Workflow запущено",
-  "tags": "Теги"
+  "tags": "Теги",
+  "andNMoreFiles": "і ще {count} файлів"
 }

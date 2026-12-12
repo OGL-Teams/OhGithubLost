@@ -36,5 +36,10 @@
   "roleCommit": "Komit kod",
   "commitCount": "{count} komit",
   "licenseSection": "Mengikut lesen",
-  "viewLicenses": "Lihat semua lesen"
+  "viewLicenses": "Lihat semua lesen",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

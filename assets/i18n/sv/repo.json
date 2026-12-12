@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Sätt {full} till offentligt: all kod och alla commits blir synliga för alla. Vill du fortsätta?",
   "visibilityChanged": "Synligheten har uppdaterats",
   "workflowTriggered": "Workflow har utlösts",
-  "tags": "Taggar"
+  "tags": "Taggar",
+  "andNMoreFiles": "och {count} fler filer"
 }

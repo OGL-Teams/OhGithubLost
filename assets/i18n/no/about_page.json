@@ -36,5 +36,10 @@
   "roleCommit": "Kodecommits",
   "commitCount": "Antall commits: {count}",
   "licenseSection": "Etter lisens",
-  "viewLicenses": "Se alle lisenser"
+  "viewLicenses": "Se alle lisenser",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

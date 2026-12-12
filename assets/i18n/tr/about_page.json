@@ -36,5 +36,10 @@
   "roleCommit": "Kod katkısı",
   "commitCount": "{count} commit",
   "licenseSection": "Lisansa göre",
-  "viewLicenses": "Tüm lisansları görüntüle"
+  "viewLicenses": "Tüm lisansları görüntüle",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

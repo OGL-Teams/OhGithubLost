@@ -55,7 +55,7 @@
   "compact": "Compact",
   "connectionsCount": "{count} connexions",
   "consented": "Accepté (v{version})",
-  "consentedAt": "Accepté v{version}",
+  "consentedAt": "Accepté v{version} ({at})",
   "copiedLogLines": "{count} lignes de journal copiées",
   "copyAllLogs": "Copier tous les journaux",
   "currentAccount": "Compte actuel",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Par mise à jour",
   "tagsPerPage": "Étiquettes par page",
   "tagDeleteConfirm": "Confirmer la suppression",
-  "tagDeleteConfirmDesc": "Demander avant de supprimer une étiquette"
+  "tagDeleteConfirmDesc": "Demander avant de supprimer une étiquette",
+  "tokenScan": "Rechercher les secrets avant le commit",
+  "tokenScanDesc": "Signale les clés d'API et les jetons présents dans les fichiers modifiés avant l'envoi (par ex. sk-, ghp_). Activé par défaut.",
+  "tokenFoundTitle": "Secret potentiel dans le code",
+  "tokenFoundBody": "{count} secrets potentiels détectés dans {where}. L'envoi les publiera dans le dépôt. Continuer ?",
+  "tokenScanFoundHint": "Secret potentiel détecté dans {where}. Il s'agit d'un dépôt privé : vérifiez avant de partager.",
+  "uploadAnyway": "Upload anyway"
 }

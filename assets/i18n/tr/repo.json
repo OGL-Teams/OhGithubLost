@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full} herkese açık yapılacak: tüm kod ve commit'ler herkes tarafından görülebilir. Devam edilsin mi?",
   "visibilityChanged": "Görünürlük güncellendi",
   "workflowTriggered": "İş akışı tetiklendi",
-  "tags": "Etiketler"
+  "tags": "Etiketler",
+  "andNMoreFiles": "ve {count} dosya daha"
 }

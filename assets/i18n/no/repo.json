@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Dette gjør {full} offentlig: all kode og alle commits blir synlige for alle. Vil du fortsette?",
   "visibilityChanged": "Synligheten er oppdatert",
   "workflowTriggered": "Arbeidsflyten er utløst",
-  "tags": "Merker"
+  "tags": "Merker",
+  "andNMoreFiles": "og {count} flere filer"
 }

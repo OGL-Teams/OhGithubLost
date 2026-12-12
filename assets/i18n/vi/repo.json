@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Đặt {full} thành công khai: mọi mã nguồn và commit sẽ hiển thị với tất cả mọi người. Tiếp tục?",
   "visibilityChanged": "Khả năng hiển thị đã cập nhật",
   "workflowTriggered": "Đã kích hoạt workflow",
-  "tags": "Nhãn"
+  "tags": "Nhãn",
+  "andNMoreFiles": "và {count} tệp nữa"
 }

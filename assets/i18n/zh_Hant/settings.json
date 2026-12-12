@@ -55,7 +55,7 @@
   "compact": "緊湊",
   "connectionsCount": "{count} 個連接",
   "consented": "已接受 (v{version})",
-  "consentedAt": "已同意 v{version}",
+  "consentedAt": "已同意 v{version}（{at}）",
   "copiedLogLines": "已複製 {count} 行日誌",
   "copyAllLogs": "複製所有日誌",
   "currentAccount": "目前帳號",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "按更新",
   "tagsPerPage": "每頁標籤數",
   "tagDeleteConfirm": "刪除前確認",
-  "tagDeleteConfirmDesc": "刪除標籤前顯示二次確認"
+  "tagDeleteConfirmDesc": "刪除標籤前顯示二次確認",
+  "tokenScan": "提交前偵測疑似金鑰",
+  "tokenScanDesc": "提交前檢查編輯內容中的 API 金鑰 / 令牌（如 sk-、ghp_ 等），預設開啟。",
+  "tokenFoundTitle": "程式碼中疑似包含金鑰",
+  "tokenFoundBody": "在 {where} 發現 {count} 處疑似金鑰。繼續上傳將把它們寫入儲存庫，是否繼續？",
+  "tokenScanFoundHint": "在 {where} 發現疑似金鑰；這是私人儲存庫，請確認後再分享。",
+  "uploadAnyway": "仍然上傳"
 }

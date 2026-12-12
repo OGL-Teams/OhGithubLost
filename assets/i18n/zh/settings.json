@@ -55,7 +55,7 @@
   "compact": "紧凑",
   "connectionsCount": "{count} 连接",
   "consented": "已同意（v{version}）",
-  "consentedAt": "已同意 v{version}",
+  "consentedAt": "已同意 v{version}（{at}）",
   "copiedLogLines": "已复制 {count} 行日志",
   "copyAllLogs": "复制全部日志",
   "currentAccount": "当前登录账号",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "按更新",
   "tagsPerPage": "每页标签数",
   "tagDeleteConfirm": "删除前确认",
-  "tagDeleteConfirmDesc": "删除标签前显示二次确认"
+  "tagDeleteConfirmDesc": "删除标签前显示二次确认",
+  "tokenScan": "提交前检测疑似密钥",
+  "tokenScanDesc": "提交前检查编辑内容中的 API 密钥 / 令牌（如 sk-、ghp_ 等），默认开启。",
+  "tokenFoundTitle": "代码中疑似包含密钥",
+  "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥。继续上传将把它们写入仓库，是否继续？",
+  "tokenScanFoundHint": "在 {where} 发现疑似密钥；这是私有仓库，请确认后再分享。",
+  "uploadAnyway": "仍然上传"
 }

@@ -55,7 +55,7 @@
   "compact": "Nhỏ gọn",
   "connectionsCount": "{count} kết nối",
   "consented": "Đã đồng ý (v{version})",
-  "consentedAt": "Đã đồng ý v{version}",
+  "consentedAt": "Đã đồng ý v{version} ({at})",
   "copiedLogLines": "Đã sao chép {count} dòng nhật ký",
   "copyAllLogs": "Sao chép tất cả nhật ký",
   "currentAccount": "Tài khoản đang đăng nhập",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Theo thời gian cập nhật",
   "tagsPerPage": "Số nhãn mỗi trang",
   "tagDeleteConfirm": "Xác nhận trước khi xóa",
-  "tagDeleteConfirmDesc": "Hiện hộp xác nhận lại trước khi xóa nhãn"
+  "tagDeleteConfirmDesc": "Hiện hộp xác nhận lại trước khi xóa nhãn",
+  "tokenScan": "Quét tìm khóa bí mật trước khi commit",
+  "tokenScanDesc": "Cảnh báo về khóa API / token trong các tệp đã chỉnh sửa trước khi tải lên (ví dụ: sk-, ghp_). Mặc định bật.",
+  "tokenFoundTitle": "Có thể chứa khóa bí mật trong mã",
+  "tokenFoundBody": "Đã tìm thấy {count} khóa bí mật có thể có tại {where}. Việc tải lên sẽ công khai chúng trong kho lưu trữ. Tiếp tục?",
+  "tokenScanFoundHint": "Đã tìm thấy khóa bí mật có thể có tại {where}. Đây là kho lưu trữ riêng — hãy kiểm tra trước khi chia sẻ.",
+  "uploadAnyway": "Upload anyway"
 }

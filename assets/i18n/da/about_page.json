@@ -36,5 +36,10 @@
   "roleCommit": "Kodebidrag",
   "commitCount": "{count} commits foretaget",
   "licenseSection": "Efter licens",
-  "viewLicenses": "Se alle licenser"
+  "viewLicenses": "Se alle licenser",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

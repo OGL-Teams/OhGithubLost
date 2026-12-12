@@ -55,7 +55,7 @@
   "compact": "Kompaktní",
   "connectionsCount": "Připojení: {count}",
   "consented": "Souhlas udělen (v{version})",
-  "consentedAt": "Souhlas udělen pro v{version}",
+  "consentedAt": "Souhlas udělen pro v{version} ({at})",
   "copiedLogLines": "Zkopírováno {count} řádků logu",
   "copyAllLogs": "Kopírovat všechny logy",
   "currentAccount": "Aktuálně přihlášený účet",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Podle aktualizace",
   "tagsPerPage": "Počet štítků na stránku",
   "tagDeleteConfirm": "Potvrzení před smazáním",
-  "tagDeleteConfirmDesc": "Před smazáním štítku se zobrazí potvrzení"
+  "tagDeleteConfirmDesc": "Před smazáním štítku se zobrazí potvrzení",
+  "tokenScan": "Kontrola tajných klíčů před commitem",
+  "tokenScanDesc": "Před nahráním upozorňuje na API klíče / tokeny v upravených souborech (např. sk-, ghp_). Ve výchozím nastavení zapnuto.",
+  "tokenFoundTitle": "Možný tajný klíč v kódu",
+  "tokenFoundBody": "V {where} nalezeno {count} možných tajných klíčů. Nahrání je zveřejní v repozitáři. Pokračovat?",
+  "tokenScanFoundHint": "V {where} nalezen možný tajný klíč. Toto je soukromý repozitář — před sdílením ho zkontrolujte.",
+  "uploadAnyway": "Upload anyway"
 }

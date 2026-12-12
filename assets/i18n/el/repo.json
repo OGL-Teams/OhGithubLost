@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Ορισμός του {full} ως δημόσιου: όλος ο κώδικας και τα commit θα γίνουν ορατά σε οποιονδήποτε. Να συνεχιστεί;",
   "visibilityChanged": "Η ορατότητα ενημερώθηκε",
   "workflowTriggered": "Το workflow ενεργοποιήθηκε",
-  "tags": "Ετικέτες"
+  "tags": "Ετικέτες",
+  "andNMoreFiles": "και {count} ακόμη αρχεία"
 }

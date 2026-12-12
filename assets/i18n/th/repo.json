@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "จะตั้ง {full} เป็นแบบสาธารณะ: โค้ดและคอมมิตทั้งหมดจะเห็นได้โดยทุกคน ยืนยันต่อหรือไม่?",
   "visibilityChanged": "อัปเดตการมองเห็นแล้ว",
   "workflowTriggered": "เรียกใช้เวิร์กโฟลว์แล้ว",
-  "tags": "แท็ก"
+  "tags": "แท็ก",
+  "andNMoreFiles": "และอีก {count} ไฟล์"
 }

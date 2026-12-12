@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full} को सार्वजनिक बनाया जाएगा: सभी कोड और कमिट हर किसी को दिखेंगे। जारी रखें?",
   "visibilityChanged": "दृश्यता अपडेट हो गई",
   "workflowTriggered": "वर्कफ़्लो ट्रिगर हो गया",
-  "tags": "टैग"
+  "tags": "टैग",
+  "andNMoreFiles": "और {count} फ़ाइलें"
 }

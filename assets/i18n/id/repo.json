@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Jadikan {full} publik: semua kode dan commit dapat dilihat siapa pun. Lanjutkan?",
   "visibilityChanged": "Visibilitas diperbarui",
   "workflowTriggered": "Workflow dipicu",
-  "tags": "Tag"
+  "tags": "Tag",
+  "andNMoreFiles": "dan {count} file lainnya"
 }

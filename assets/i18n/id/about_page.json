@@ -36,5 +36,10 @@
   "roleCommit": "Kontribusi kode",
   "commitCount": "{count} commit",
   "licenseSection": "Berdasarkan lisensi",
-  "viewLicenses": "Lihat semua lisensi"
+  "viewLicenses": "Lihat semua lisensi",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

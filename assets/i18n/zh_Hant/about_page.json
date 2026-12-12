@@ -36,5 +36,10 @@
   "roleCommit": "程式碼提交",
   "commitCount": "{count} 次提交",
   "licenseSection": "依授權",
-  "viewLicenses": "查看全部授權"
+  "viewLicenses": "查看全部授權",
+  "dependencies": "執行期依賴",
+  "licenseFamilies": "授權族",
+  "buildMode": "建置模式",
+  "safeMode": "安全模式",
+  "normalMode": "正常"
 }

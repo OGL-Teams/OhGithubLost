@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "{full} を公開します。すべてのコードとコミットが誰にも見えるようになります。続けますか？",
   "visibilityChanged": "公開範囲を更新しました",
   "workflowTriggered": "ワークフローをトリガーしました",
-  "tags": "タグ"
+  "tags": "タグ",
+  "andNMoreFiles": "他 {count} ファイル"
 }

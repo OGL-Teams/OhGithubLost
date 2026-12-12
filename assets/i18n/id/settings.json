@@ -55,7 +55,7 @@
   "compact": "Kompak",
   "connectionsCount": "{count} koneksi",
   "consented": "Telah disetujui (v{version})",
-  "consentedAt": "Telah menyetujui v{version}",
+  "consentedAt": "Telah menyetujui v{version} ({at})",
   "copiedLogLines": "{count} baris log disalin",
   "copyAllLogs": "Salin semua log",
   "currentAccount": "Akun yang sedang masuk",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Berdasarkan pembaruan",
   "tagsPerPage": "Jumlah tag per halaman",
   "tagDeleteConfirm": "Konfirmasi sebelum menghapus",
-  "tagDeleteConfirmDesc": "Tampilkan konfirmasi kedua sebelum menghapus tag"
+  "tagDeleteConfirmDesc": "Tampilkan konfirmasi kedua sebelum menghapus tag",
+  "tokenScan": "Pindai kunci rahasia sebelum commit",
+  "tokenScanDesc": "Memperingatkan tentang kunci API / token pada file yang diedit sebelum diunggah (mis. sk-, ghp_). Aktif secara default.",
+  "tokenFoundTitle": "Kemungkinan kunci rahasia dalam kode",
+  "tokenFoundBody": "Ditemukan {count} kemungkinan kunci rahasia di {where}. Mengunggah akan mempublikasikannya ke repositori. Lanjutkan?",
+  "tokenScanFoundHint": "Ditemukan kemungkinan kunci rahasia di {where}. Ini repositori privat — periksa sebelum dibagikan.",
+  "uploadAnyway": "Upload anyway"
 }

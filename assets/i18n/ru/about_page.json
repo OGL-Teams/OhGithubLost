@@ -36,5 +36,10 @@
   "roleCommit": "Вклад в код",
   "commitCount": "{count} коммитов",
   "licenseSection": "По лицензии",
-  "viewLicenses": "Все лицензии"
+  "viewLicenses": "Все лицензии",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Bude {full} nastaven jako veřejný: všechen kód a commity uvidí kdokoli. Pokračovat?",
   "visibilityChanged": "Viditelnost byla aktualizována",
   "workflowTriggered": "Workflow byl spuštěn",
-  "tags": "Štítky"
+  "tags": "Štítky",
+  "andNMoreFiles": "a {count} dalších souborů"
 }

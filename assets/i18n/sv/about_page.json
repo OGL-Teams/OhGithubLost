@@ -36,5 +36,10 @@
   "roleCommit": "Commit",
   "commitCount": "{count} commitar",
   "licenseSection": "Efter licens",
-  "viewLicenses": "Visa alla licenser"
+  "viewLicenses": "Visa alla licenser",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

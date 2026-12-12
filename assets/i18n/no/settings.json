@@ -55,7 +55,7 @@
   "compact": "Kompakt",
   "connectionsCount": "{count} tilkoblinger",
   "consented": "Godtatt (v{version})",
-  "consentedAt": "Godtatt v{version}",
+  "consentedAt": "Godtatt v{version} ({at})",
   "copiedLogLines": "Kopierte {count} logglinjer",
   "copyAllLogs": "Kopier alle loggene",
   "currentAccount": "Innlogget konto",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Etter oppdatering",
   "tagsPerPage": "Merker per side",
   "tagDeleteConfirm": "Bekreft før sletting",
-  "tagDeleteConfirmDesc": "Vis en ekstra bekreftelse før et merke slettes"
+  "tagDeleteConfirmDesc": "Vis en ekstra bekreftelse før et merke slettes",
+  "tokenScan": "Søk etter hemmelige nøkler før commit",
+  "tokenScanDesc": "Advarer om API-nøkler / tokens i endrede filer før opplasting (f.eks. sk-, ghp_). Aktivert som standard.",
+  "tokenFoundTitle": "Mulig hemmelig nøkkel i koden",
+  "tokenFoundBody": "{count} mulige hemmelige nøkler funnet i {where}. Opplasting publiserer dem i repoet. Fortsette?",
+  "tokenScanFoundHint": "Mulig hemmelig nøkkel funnet i {where}. Dette er et privat repo — se over før deling.",
+  "uploadAnyway": "Upload anyway"
 }

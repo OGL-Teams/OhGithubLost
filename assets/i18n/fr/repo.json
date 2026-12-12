@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "Rendre {full} public : tout le code et les commits deviennent visibles par tous. Continuer ?",
   "visibilityChanged": "Visibilité mise à jour",
   "workflowTriggered": "Le workflow a été déclenché",
-  "tags": "Étiquettes"
+  "tags": "Étiquettes",
+  "andNMoreFiles": "et {count} autres fichiers"
 }

@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "سيؤدي هذا إلى جعل {full} عامًا: تصبح كل الشيفرة والالتزامات ظاهرة لأي شخص. هل تريد المتابعة؟",
   "visibilityChanged": "تم تحديث الظهور",
   "workflowTriggered": "تم تشغيل المسار",
-  "tags": "الوسوم"
+  "tags": "الوسوم",
+  "andNMoreFiles": "و{count} ملفات أخرى"
 }

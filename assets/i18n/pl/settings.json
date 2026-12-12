@@ -55,7 +55,7 @@
   "compact": "Kompaktowy",
   "connectionsCount": "{count} połączeń",
   "consented": "Zgoda udzielona (v{version})",
-  "consentedAt": "Zgoda na v{version}",
+  "consentedAt": "Zgoda na v{version} ({at})",
   "copiedLogLines": "Skopiowano {count} wierszy logu",
   "copyAllLogs": "Kopiuj wszystkie logi",
   "currentAccount": "Aktualnie zalogowane konto",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Według aktualizacji",
   "tagsPerPage": "Tagów na stronę",
   "tagDeleteConfirm": "Potwierdzenie przed usunięciem",
-  "tagDeleteConfirmDesc": "Pokaż dodatkowe potwierdzenie przed usunięciem tagu"
+  "tagDeleteConfirmDesc": "Pokaż dodatkowe potwierdzenie przed usunięciem tagu",
+  "tokenScan": "Skanuj w poszukiwaniu sekretów przed commitem",
+  "tokenScanDesc": "Ostrzega o kluczach API / tokenach w edytowanych plikach przed przesłaniem (np. sk-, ghp_). Domyślnie włączone.",
+  "tokenFoundTitle": "Możliwy sekret w kodzie",
+  "tokenFoundBody": "Znaleziono {count} możliwych sekretów w {where}. Przesłanie opublikuje je w repozytorium. Kontynuować?",
+  "tokenScanFoundHint": "Znaleziono możliwy sekret w {where}. To repozytorium prywatne — sprawdź przed udostępnieniem.",
+  "uploadAnyway": "Upload anyway"
 }

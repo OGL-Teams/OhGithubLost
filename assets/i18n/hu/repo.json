@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "A(z) {full} nyilvánossá tétele: minden kód és commit bárki számára láthatóvá válik. Biztosan folytatja?",
   "visibilityChanged": "A láthatóság frissítve",
   "workflowTriggered": "Munkafolyamat elindítva",
-  "tags": "Címkék"
+  "tags": "Címkék",
+  "andNMoreFiles": "és {count} további fájl"
 }

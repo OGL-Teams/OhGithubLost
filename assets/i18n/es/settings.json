@@ -55,7 +55,7 @@
   "compact": "Compacta",
   "connectionsCount": "{count} conexiones",
   "consented": "Aceptado (v{version})",
-  "consentedAt": "Has aceptado la v{version}",
+  "consentedAt": "Has aceptado la v{version} ({at})",
   "copiedLogLines": "Se han copiado {count} líneas de registro",
   "copyAllLogs": "Copiar todos los registros",
   "currentAccount": "Cuenta con sesión iniciada",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Por actualización",
   "tagsPerPage": "Etiquetas por página",
   "tagDeleteConfirm": "Confirmación antes de eliminar",
-  "tagDeleteConfirmDesc": "Pedir una segunda confirmación antes de eliminar una etiqueta"
+  "tagDeleteConfirmDesc": "Pedir una segunda confirmación antes de eliminar una etiqueta",
+  "tokenScan": "Buscar secretos antes del commit",
+  "tokenScanDesc": "Avisa de claves de API y tokens en los archivos editados antes de subirlos (p. ej., sk-, ghp_). Activado de forma predeterminada.",
+  "tokenFoundTitle": "Posible secreto en el código",
+  "tokenFoundBody": "Se han encontrado {count} posibles secretos en {where}. Al subir los archivos, se publicarán en el repositorio. ¿Continuar?",
+  "tokenScanFoundHint": "Se ha encontrado un posible secreto en {where}. Es un repositorio privado: revísalo antes de compartir.",
+  "uploadAnyway": "Upload anyway"
 }

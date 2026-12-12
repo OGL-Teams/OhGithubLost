@@ -36,5 +36,10 @@
   "roleCommit": "Υποβολή κώδικα",
   "commitCount": "{count} commit",
   "licenseSection": "Ανά άδεια",
-  "viewLicenses": "Προβολή όλων των αδειών"
+  "viewLicenses": "Προβολή όλων των αδειών",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

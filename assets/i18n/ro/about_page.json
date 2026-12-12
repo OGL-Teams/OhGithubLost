@@ -36,5 +36,10 @@
   "roleCommit": "Contribuție de cod",
   "commitCount": "{count} commituri",
   "licenseSection": "Pe licență",
-  "viewLicenses": "Vezi toate licențele"
+  "viewLicenses": "Vezi toate licențele",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

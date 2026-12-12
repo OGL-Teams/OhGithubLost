@@ -36,5 +36,10 @@
   "roleCommit": "commit בקוד",
   "commitCount": "{count} commit-ים",
   "licenseSection": "לפי רישיון",
-  "viewLicenses": "הצגת כל הרישיונות"
+  "viewLicenses": "הצגת כל הרישיונות",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

@@ -55,7 +55,7 @@
   "compact": "Kompakt",
   "connectionsCount": "{count} anslutningar",
   "consented": "Godkänt (v{version})",
-  "consentedAt": "Godkänt v{version}",
+  "consentedAt": "Godkänt v{version} ({at})",
   "copiedLogLines": "{count} rader av loggen har kopierats",
   "copyAllLogs": "Kopiera alla loggar",
   "currentAccount": "Inloggat konto",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Efter uppdatering",
   "tagsPerPage": "Taggar per sida",
   "tagDeleteConfirm": "Bekräfta före borttagning",
-  "tagDeleteConfirmDesc": "Visa en extra bekräftelse innan en tagg tas bort"
+  "tagDeleteConfirmDesc": "Visa en extra bekräftelse innan en tagg tas bort",
+  "tokenScan": "Sök efter hemliga nycklar före commit",
+  "tokenScanDesc": "Varnar för API-nycklar / tokens i ändrade filer före uppladdning (t.ex. sk-, ghp_). Aktiverat som standard.",
+  "tokenFoundTitle": "Möjlig hemlig nyckel i koden",
+  "tokenFoundBody": "{count} möjliga hemliga nycklar hittades i {where}. Uppladdning publicerar dem i förvaret. Fortsätta?",
+  "tokenScanFoundHint": "Möjlig hemlig nyckel hittades i {where}. Det här är ett privat förvar — granska innan du delar.",
+  "uploadAnyway": "Upload anyway"
 }

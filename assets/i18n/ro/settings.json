@@ -55,7 +55,7 @@
   "compact": "Compact",
   "connectionsCount": "{count} conexiuni",
   "consented": "Acceptat (v{version})",
-  "consentedAt": "Acceptat v{version}",
+  "consentedAt": "Acceptat v{version} ({at})",
   "copiedLogLines": "Copiate {count} linii de jurnal",
   "copyAllLogs": "Copiază toate jurnalele",
   "currentAccount": "Contul autentificat curent",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "După actualizare",
   "tagsPerPage": "Etichete pe pagină",
   "tagDeleteConfirm": "Confirmare la ștergere",
-  "tagDeleteConfirmDesc": "Afișează o confirmare înainte de ștergerea unei etichete"
+  "tagDeleteConfirmDesc": "Afișează o confirmare înainte de ștergerea unei etichete",
+  "tokenScan": "Caută chei secrete înainte de commit",
+  "tokenScanDesc": "Avertizează cu privire la cheile API / tokenurile din fișierele editate înainte de încărcare (de ex. sk-, ghp_). Activ în mod implicit.",
+  "tokenFoundTitle": "Posibilă cheie secretă în cod",
+  "tokenFoundBody": "{count} posibile chei secrete găsite la {where}. Încărcarea le va publica în depozit. Continuați?",
+  "tokenScanFoundHint": "Posibilă cheie secretă găsită la {where}. Acesta este un depozit privat — verificați înainte de partajare.",
+  "uploadAnyway": "Upload anyway"
 }

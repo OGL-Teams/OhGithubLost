@@ -36,5 +36,10 @@
   "roleCommit": "Code-Beitrag",
   "commitCount": "{count} Commits",
   "licenseSection": "Nach Lizenz",
-  "viewLicenses": "Alle Lizenzen ansehen"
+  "viewLicenses": "Alle Lizenzen ansehen",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

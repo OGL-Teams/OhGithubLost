@@ -55,7 +55,7 @@
   "compact": "Kompakt",
   "connectionsCount": "{count} kapcsolat",
   "consented": "Elfogadva (v{version})",
-  "consentedAt": "Elfogadva: v{version}",
+  "consentedAt": "Elfogadva: v{version} ({at})",
   "copiedLogLines": "{count} sor napló másolva",
   "copyAllLogs": "Összes napló másolása",
   "currentAccount": "Jelenleg bejelentkezett fiók",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Frissítés szerint",
   "tagsPerPage": "Címkék száma oldalanként",
   "tagDeleteConfirm": "Megerősítés törlés előtt",
-  "tagDeleteConfirmDesc": "Másodlagos megerősítés megjelenítése címke törlése előtt"
+  "tagDeleteConfirmDesc": "Másodlagos megerősítés megjelenítése címke törlése előtt",
+  "tokenScan": "Titkos kulcsok keresése commit előtt",
+  "tokenScanDesc": "Figyelmeztet az API-kulcsokra / tokenekre a módosított fájlokban feltöltés előtt (pl. sk-, ghp_). Alapértelmezés szerint bekapcsolva.",
+  "tokenFoundTitle": "Lehetséges titkos kulcs a kódban",
+  "tokenFoundBody": "A {where} helyen {count} lehetséges titkos kulcsot találtunk. A feltöltés közzéteszi őket a tárolóban. Folytatja?",
+  "tokenScanFoundHint": "Lehetséges titkos kulcs található: {where}. Ez egy privát tároló — ellenőrizze a megosztás előtt.",
+  "uploadAnyway": "Upload anyway"
 }

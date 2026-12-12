@@ -55,7 +55,7 @@
   "compact": "צפוף",
   "connectionsCount": "{count} חיבורים",
   "consented": "נתן הסכמה (v{version})",
-  "consentedAt": "נתן הסכמה ל-v{version}",
+  "consentedAt": "נתן הסכמה ל-v{version} ({at})",
   "copiedLogLines": "הועתקו {count} שורות יומן",
   "copyAllLogs": "העתקת כל היומנים",
   "currentAccount": "חשבון מחובר נוכחי",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "לפי עדכון",
   "tagsPerPage": "מספר תגיות בעמוד",
   "tagDeleteConfirm": "אישור לפני מחיקה",
-  "tagDeleteConfirmDesc": "הצגת אישור נוסף לפני מחיקת תגית"
+  "tagDeleteConfirmDesc": "הצגת אישור נוסף לפני מחיקת תגית",
+  "tokenScan": "סריקה אחר מפתחות סודיים לפני commit",
+  "tokenScanDesc": "מתריע על מפתחות API / טוקנים בקבצים שנערכו לפני העלאה (למשל sk-, ghp_). מופעל כברירת מחדל.",
+  "tokenFoundTitle": "מפתח סודי אפשרי בקוד",
+  "tokenFoundBody": "נמצאו {count} מפתחות סודיים אפשריים במיקום {where}. העלאה תפרסם אותם במאגר. להמשיך?",
+  "tokenScanFoundHint": "נמצא מפתח סודי אפשרי במיקום {where}. זהו מאגר פרטי — יש לבדוק לפני שיתוף.",
+  "uploadAnyway": "Upload anyway"
 }

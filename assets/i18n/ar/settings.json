@@ -55,7 +55,7 @@
   "compact": "مضغوط",
   "connectionsCount": "‏{count} اتصالًا",
   "consented": "تمت الموافقة (إصدار {version})",
-  "consentedAt": "تمت الموافقة على الإصدار {version}",
+  "consentedAt": "تمت الموافقة على الإصدار {version} ({at})",
   "copiedLogLines": "تم نسخ {count} سطرًا من السجل",
   "copyAllLogs": "نسخ كل السجلات",
   "currentAccount": "الحساب المسجَّل دخوله حاليًا",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "حسب التحديث",
   "tagsPerPage": "عدد الوسوم في الصفحة",
   "tagDeleteConfirm": "تأكيد قبل الحذف",
-  "tagDeleteConfirmDesc": "إظهار رسالة تأكيد ثانية قبل حذف الوسم"
+  "tagDeleteConfirmDesc": "إظهار رسالة تأكيد ثانية قبل حذف الوسم",
+  "tokenScan": "افحص عنidata السرية قبل الإيداع",
+  "tokenScanDesc": "يحذّر من مفاتيح API / الرموز المميزة في الملفات المعدّلة قبل الرفع (مثل sk-، ghp_). مفعّل افتراضيًا.",
+  "tokenFoundTitle": "بيانات سرية محتملة في الكود",
+  "tokenFoundBody": "تم العثور على {count} من البيانات السرية المحتملة في {where}. سيؤدي الرفع إلى نشرها في المستودع. هل تريد المتابعة؟",
+  "tokenScanFoundHint": "تم العثور على بيانات سرية محتملة في {where}. هذا مستودع خاص — راجعه قبل المشاركة.",
+  "uploadAnyway": "Upload anyway"
 }

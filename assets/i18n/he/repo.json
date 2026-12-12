@@ -242,5 +242,6 @@
   "visibilityChangeConfirmPublic": "המאגר {full} יוגדר כציבורי: כל הקוד וכל ה-commit-ים יהיו גלויים לכל אחד. להמשיך?",
   "visibilityChanged": "הנראות עודכנה",
   "workflowTriggered": "התהליך הופעל",
-  "tags": "תגיות"
+  "tags": "תגיות",
+  "andNMoreFiles": "ועוד {count} קבצים"
 }

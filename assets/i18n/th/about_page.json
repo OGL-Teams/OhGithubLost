@@ -36,5 +36,10 @@
   "roleCommit": "การส่งคอมมิตโค้ด",
   "commitCount": "คอมมิต {count} ครั้ง",
   "licenseSection": "จัดกลุ่มตามสัญญาอนุญาต",
-  "viewLicenses": "ดูสัญญาอนุญาตทั้งหมด"
+  "viewLicenses": "ดูสัญญาอนุญาตทั้งหมด",
+  "dependencies": "Dependencies",
+  "licenseFamilies": "License families",
+  "buildMode": "Build mode",
+  "safeMode": "Safe mode",
+  "normalMode": "Normal"
 }

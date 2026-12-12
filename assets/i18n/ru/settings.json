@@ -55,7 +55,7 @@
   "compact": "Компактный",
   "connectionsCount": "{count} подключений",
   "consented": "Принято (v{version})",
-  "consentedAt": "Принято v{version}",
+  "consentedAt": "Принято v{version} ({at})",
   "copiedLogLines": "Скопировано {count} строк лога",
   "copyAllLogs": "Скопировать все логи",
   "currentAccount": "Текущий аккаунт",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "По обновлению",
   "tagsPerPage": "Тегов на странице",
   "tagDeleteConfirm": "Подтверждение удаления",
-  "tagDeleteConfirmDesc": "Спрашивать перед удалением тега"
+  "tagDeleteConfirmDesc": "Спрашивать перед удалением тега",
+  "tokenScan": "Проверять секреты перед коммитом",
+  "tokenScanDesc": "Предупреждает об API-ключах и токенах в изменённых файлах перед выгрузкой (например, sk-, ghp_). Включено по умолчанию.",
+  "tokenFoundTitle": "Возможный секрет в коде",
+  "tokenFoundBody": "В {where} обнаружено возможных секретов: {count}. При выгрузке они будут опубликованы в репозитории. Продолжить?",
+  "tokenScanFoundHint": "В {where} обнаружен возможный секрет. Это приватный репозиторий — проверьте перед публикацией.",
+  "uploadAnyway": "Upload anyway"
 }

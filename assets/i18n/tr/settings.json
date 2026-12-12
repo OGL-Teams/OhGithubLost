@@ -55,7 +55,7 @@
   "compact": "Sıkışık",
   "connectionsCount": "{count} bağlantı",
   "consented": "Kabul edildi (v{version})",
-  "consentedAt": "v{version} kabul edildi",
+  "consentedAt": "v{version} kabul edildi ({at})",
   "copiedLogLines": "{count} satır günlük kopyalandı",
   "copyAllLogs": "Tüm günlükleri kopyala",
   "currentAccount": "Geçerli giriş hesabı",
@@ -199,5 +199,11 @@
   "tagSortUpdated": "Güncellemeye göre",
   "tagsPerPage": "Sayfa başına etiket sayısı",
   "tagDeleteConfirm": "Silmeden önce onay iste",
-  "tagDeleteConfirmDesc": "Etiketi silmeden önce ikinci bir onay göster"
+  "tagDeleteConfirmDesc": "Etiketi silmeden önce ikinci bir onay göster",
+  "tokenScan": "Commit öncesi gizli anahtarları tara",
+  "tokenScanDesc": "Yüklemeden önce düzenlenen dosyalardaki API anahtarlarını / token'ları uyarır (ör. sk-, ghp_). Varsayılan olarak açık.",
+  "tokenFoundTitle": "Kodda olası gizli anahtar",
+  "tokenFoundBody": "{where} konumunda {count} olası gizli anahtar bulundu. Yükleme bunları depoya yayınlayacak. Devam edilsin mi?",
+  "tokenScanFoundHint": "{where} konumunda olası gizli anahtar bulundu. Bu özel depodur — paylaşmadan önce gözden geçirin.",
+  "uploadAnyway": "Upload anyway"
 }
