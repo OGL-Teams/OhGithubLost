@@ -479,6 +479,19 @@ ThemeData buildOgLTheme(
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
     ),
 
+    // ── 页面转场（控件级进出场）─────────────────────────────────────
+    // Material 3 的 FadeForwards：新页淡入+轻微前移、旧页淡出；
+    // iOS/macOS 保留平台原生 Cupertino 侧滑返回。
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+
     // ── Tab（仓库页 9 个标签）：短下划线 + 无整条分隔线 ───────────────
     tabBarTheme: TabBarThemeData(
       indicatorSize: TabBarIndicatorSize.label,
