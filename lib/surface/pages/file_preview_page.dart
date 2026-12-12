@@ -32,10 +32,12 @@ import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/og_l_list.dart';
 import './download_manager_page.dart';
 import './settings_page.dart';
 
@@ -210,6 +212,9 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
           ghPathName(widget.path),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontFamily: kOglMonoFamily,
+              ),
         ),
         actions: <Widget>[
           IconButton(
@@ -223,7 +228,35 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       body: _loading
           // 批 1b：内容区加载骨架化（非行内小 spinner）。
           ? const Center(child: OgLAsyncSkeleton())
-          : _buildBody(theme),
+          : Column(
+              children: <Widget>[
+                // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: OgLSpace.lg,
+                    vertical: OgLSpace.sm,
+                  ),
+                  color: theme.colorScheme.surfaceContainerLow,
+                  child: Row(
+                    children: <Widget>[
+                      OgLStatusPill(
+                        widget.branch.isEmpty ? '—' : widget.branch,
+                      ),
+                      const Spacer(),
+                      if (_bytes != null)
+                        Text(
+                          ghSizeText(_bytes!.length),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontFamily: kOglMonoFamily,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(child: _buildBody(theme)),
+              ],
+            ),
     );
   }
 

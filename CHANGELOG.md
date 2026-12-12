@@ -10,6 +10,26 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 18.0.3（2026-12-11 · 正式版）
+
+### 变更 / Changed
+
+- **全站视觉强化**：约 30 个页面统一到同一套视觉语言——音调图标容器（`OgLTonalIcon`）、统一列表行（`OgLListRow`）、状态胶囊（`OgLStatusPill`）、扁平 `surfaceContainerLow` 卡片、16dp 网格、宽屏限宽居中；列表/详情/设置/关于/个人/下载/表单等页面全部重写。
+  A site-wide visual pass: roughly 30 pages now share one visual language — tonal icon tiles, a unified list row, status pills, flat tonal cards, a 16dp grid and centred max-width content on wide screens. Lists, details, settings, about, profile, downloads and forms were all rewritten.
+- **首页与仓库页重构**：移除滚动时只占空间的 36sp 大标题，改紧凑应用栏；信息顺序改为搜索 → 筛选 → 列表；仓库页 9 个标签改为可滚动短下划线；分支条与目录筛选框重做。
+  Home and repository rebuilt: the oversized collapsing title is gone in favour of a compact app bar, the order is search → filter → list, the repository's nine tabs scroll with a short underline, and the branch bar and directory filter were redesigned.
+- **输入框全局轻量化**：默认填充式无描边、聚焦才出现主色边界；清理 11 个页面 36 处覆盖式方角描边。
+  Inputs are lighter everywhere: filled with no default outline, showing a primary border only on focus; 36 per-field overrides across 11 pages were removed.
+- **CI 增量构建**：push / PR 只跑 Android arm64、Windows x64、Linux x64 三条冒烟腿，正式发布（workflow_dispatch）仍跑全矩阵。
+  Incremental CI: push / PR builds only three smoke legs (Android arm64, Windows x64, Linux x64); official releases still run the full matrix.
+
+### 修复 / Fixed
+
+- 分段控件文字渲染为实心块（`segmentedButtonTheme` 丢字体族/字阶）。
+- 仓库页窄屏标签被裁切、横屏表单提交按钮与错误面板重试按钮被裁切。
+- 设置页七张厚描边卡片改为单组扁平卡片；关于页身份头部与 Credits 对齐；个人页危险区语义色。
+  Fixed solid-block segmented labels, clipped repository tabs, clipped landscape submit/retry buttons, heavy outlined settings cards, and about/profile alignment and semantic colours.
+
 ## 18.0.2（2026-12-11 · 正式版）
 
 ### 修复 / Fixed

@@ -5,7 +5,7 @@
 > 历史审计报告不属四型，按目录职责归档；全部审计记录的索引见 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)。
 > 状态标注 / Status marks：✅ 现行有效 · 🕒 状态快照（结论有日期，引用前先核对现状）。
 
-> **更新时间 / Last Updated**：2026-12-03 09:30:00　**对应版本 / Version**：v18.0.2
+> **更新时间 / Last Updated**：2026-12-03 09:30:00　**对应版本 / Version**：v18.0.3
 
 ## 目录职责 / Directory responsibilities
 

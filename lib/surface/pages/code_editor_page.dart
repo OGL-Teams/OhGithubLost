@@ -590,7 +590,9 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
               widget.path,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontFamily: kOglMonoFamily,
+              ),
             ),
             actions: <Widget>[
               // 其余全部动作收进可横向滑动的工具栏：窄屏不挤压、不重叠。

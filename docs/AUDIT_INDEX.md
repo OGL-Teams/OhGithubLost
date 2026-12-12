@@ -6,7 +6,7 @@
 > 近期系统性审计（任务书 / 报告 / 席位子目录）在 [`audits/`](audits/)；审计方法与计划快照在 [`plans/`](plans/)；
 > 使用与运维手册在 [`guides/`](guides/)；顶层仅留长期规范与本索引（见 [`README.md`](README.md)）。
 
-> **更新时间 / Last Updated**：2026-11-29 17:39:34　**对应版本 / Version**：v18.0.2
+> **更新时间 / Last Updated**：2026-11-29 17:39:34　**对应版本 / Version**：v18.0.3
 
 ## 汇总表
 
