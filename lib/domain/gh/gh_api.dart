@@ -45,6 +45,15 @@ class GhApiBase {
   /// 请求客户端。
   final GhClient client;
 
+  /// 读场景把 404（不存在）/ 409（空仓库 "Git Repository is empty"）/
+  /// 422（功能未启用）折成"这里没有东西"。
+  ///
+  /// ★ 经 CI 测试裁决（gh_absent_test.dart「空仓库 409 ⇒ 没有提交」）：
+  ///   409 在读展示场景是**合法空**，不是冲突。写链路的严格性由
+  ///   `CacheRemote.read` 独立保证（B2-A-05 P0），不经此函数。
+  static bool _isAbsentStatus(int? statusCode) =>
+      statusCode == 404 || statusCode == 409 || statusCode == 422;
+
   static const int _contentSizeLimit = 1024 * 1024; // Contents API 的 1 MB 红线
 
   /// 目录列表在缓存里的 SHA 标记前缀。
@@ -1104,15 +1113,6 @@ class GhApiBase {
 
   // ───────────────────────── 内部辅助 ─────────────────────────
 
-  /// 读场景把 404（不存在）/ 409（空仓库 "Git Repository is empty"）/
-  /// 422（功能未启用）折成"这里没有东西"。
-  ///
-  /// ★ 经 CI 测试裁决（gh_absent_test.dart「空仓库 409 ⇒ 没有提交」）：
-  ///   409 在读展示场景是**合法空**，不是冲突。写链路的严格性由
-  ///   `CacheRemote.read` 独立保证（B2-A-05 P0），不经此函数。
-  static bool _isAbsentStatus(int? statusCode) =>
-      statusCode == 404 || statusCode == 409 || statusCode == 422;
-
   /// 读取仓库的默认分支（带**进程内记忆**）。
   ///
   /// **不猜 `main`**：拿不到就返回空串，由调用方给出明确错误——
@@ -1174,7 +1174,8 @@ class GhApi extends GhApiBase
         GhApiReleasesMixin,
         GhApiSearchMixin,
         GhApiPagesMixin,
-        GhApiIssuesMixin {
+        GhApiIssuesMixin
+    implements CacheRemote {
   /// 创建。
   GhApi({required super.client});
 }
