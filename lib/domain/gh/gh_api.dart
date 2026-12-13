@@ -38,7 +38,7 @@ String _ghPath(String path) =>
 /// [GhApi] 的共享骨架：客户端、读穿透缓存、内部辅助。
 ///
 /// 单独成类只是为各端点域 mixin 提供 `on` 约束；它不是对外 API。
-class GhApiBase {
+class GhApiBase implements CacheRemote {
   /// 创建。
   GhApiBase({required this.client});
 
@@ -51,7 +51,9 @@ class GhApiBase {
   /// ★ 经 CI 测试裁决（gh_absent_test.dart「空仓库 409 ⇒ 没有提交」）：
   ///   409 在读展示场景是**合法空**，不是冲突。写链路的严格性由
   ///   `CacheRemote.read` 独立保证（B2-A-05 P0），不经此函数。
-  static bool _isAbsentStatus(int? statusCode) =>
+  // 实例方法（非 static）：各端点域 mixin 里可直接调用 `_isAbsentStatus`，
+  // 不必写 `GhApiBase.` 前缀。它不依赖实例状态，但可访问性优先。
+  bool _isAbsentStatus(int? statusCode) =>
       statusCode == 404 || statusCode == 409 || statusCode == 422;
 
   static const int _contentSizeLimit = 1024 * 1024; // Contents API 的 1 MB 红线
