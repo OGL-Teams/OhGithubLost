@@ -25,32 +25,40 @@ abstract final class OgLFontPickers {
       return null;
     }
     final TextEditingController controller = TextEditingController();
-    final String? ok = await showDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(OgLI18n.instance.t('settings', 'uiFontPickTitle')),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: '/storage/emulated/0/ogl/fonts/MyFont.ttf',
+    final String? ok;
+    final String path;
+    try {
+      ok = await showDialog<String>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: Text(OgLI18n.instance.t('settings', 'uiFontPickTitle')),
+          content: TextField(
+            controller: controller,
+            decoration: const InputDecoration(
+              hintText: '/storage/emulated/0/ogl/fonts/MyFont.ttf',
+            ),
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(OgLI18n.instance.t('common', 'cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop('ok'),
+              child: Text(OgLI18n.instance.t('common', 'ok')),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(OgLI18n.instance.t('common', 'cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop('ok'),
-            child: Text(OgLI18n.instance.t('common', 'ok')),
-          ),
-        ],
-      ),
-    );
+      );
+      path = controller.text.trim();
+    } finally {
+      // 所有返回路径都要释放：此前取消 / 空输入两条提前 return 会泄漏
+      // controller（连同 TextField 的焦点节点与选择区）。
+      controller.dispose();
+    }
     if (ok != 'ok') {
       return null;
     }
-    final String path = controller.text.trim();
     if (path.isEmpty) {
       return null;
     }

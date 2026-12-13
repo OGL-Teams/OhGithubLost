@@ -465,6 +465,9 @@ class _DiscoverPageState extends State<DiscoverPage>
 
   @override
   void dispose() {
+    // 显式移除再释放：ScrollController.dispose() 虽会清监听，但顺序写清楚
+    // 可避免以后有人改成复用 controller 时静默泄漏。
+    _repoScroll.removeListener(_onRepoScroll);
     _tab.dispose();
     _repoScroll.dispose();
     _feed?.dispose();
