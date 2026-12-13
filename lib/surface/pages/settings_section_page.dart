@@ -13,31 +13,63 @@ import '../view/tokens/og_l_space.dart';
 import '../view/tokens/og_l_window_widths.dart';
 
 /// 设置子页。
-class SettingsSectionPage extends StatelessWidget {
+///
+/// ## 为什么传「构建回调」而不是「Widget 列表」
+/// 此前本页接收的是**推送那一刻构建好的 sections 快照**：在子页里拨开关时
+/// 根页虽然重建了，但本页是独立路由、手里仍是旧实例——开关视觉状态因此
+/// 永远停在进入时的值（用户反馈「按钮不刷新」）。
+///
+/// 现在只传 [listenable]（设置控制器）+ [buildSections]（回调）：
+/// 控制器一变，本页自己重建，开关立即反映新状态。
+class SettingsSectionPage extends StatefulWidget {
   /// 创建。
   const SettingsSectionPage({
     required this.title,
-    required this.sections,
+    required this.listenable,
+    required this.buildSections,
     super.key,
   });
 
   /// 标题（简短）。
   final String title;
 
-  /// 本分类下的可折叠分组。
-  final List<Widget> sections;
+  /// 需要监听的设置控制器（变化即重建本页）。
+  final Listenable listenable;
+
+  /// 构建本分类下的分组（每次重建都重新执行，拿到最新设置）。
+  final List<Widget> Function(BuildContext context) buildSections;
+
+  @override
+  State<SettingsSectionPage> createState() => _SettingsSectionPageState();
+}
+
+class _SettingsSectionPageState extends State<SettingsSectionPage> {
+  /// 入场动画只在**首次**挂载时播放：之后每次重建（拨开关）直接落位，
+  /// 否则每拨一次都会重放整页错峰动画，变成刺眼的闪烁。
+  bool _revealed = false;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: OgLAppBar(title: Text(title)),
-        body: Builder(
-          builder: (BuildContext context) {
+        appBar: OgLAppBar(title: Text(widget.title)),
+        body: ListenableBuilder(
+          listenable: widget.listenable,
+          builder: (BuildContext context, Widget? _) {
             // 宽屏限宽居中：设置子页在 844dp 横屏不再把开关行拉到整屏。
             final double width = MediaQuery.sizeOf(context).width;
             final double side = width > OgLWindowWidths.compact
                 ? ((width - OgLWindowWidths.formMax) / 2)
                     .clamp(OgLSpace.lg, double.infinity)
                 : OgLSpace.lg;
+            final List<Widget> wrapped = <Widget>[
+              for (final Widget section in widget.buildSections(context))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: OgLSpace.lg),
+                  child: section,
+                ),
+            ];
+            final List<Widget> children =
+                _revealed ? wrapped : OgLRevealList.of(context, wrapped);
+            _revealed = true;
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 side,
@@ -45,13 +77,7 @@ class SettingsSectionPage extends StatelessWidget {
                 side,
                 OgLSpace.xl,
               ),
-              children: OgLRevealList.of(context, <Widget>[
-                for (final Widget section in sections)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: OgLSpace.lg),
-                    child: section,
-                  ),
-              ]),
+              children: children,
             );
           },
         ),

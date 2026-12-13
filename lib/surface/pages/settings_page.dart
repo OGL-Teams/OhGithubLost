@@ -489,42 +489,50 @@ class _SettingsPageState extends State<SettingsPage> {
                           icon: Icons.person_outline,
                           title: _t('account'),
                           subtitle: _accountSummary(),
-                          sections: <Widget>[_accountCard(theme)],
+                          buildSections: (BuildContext c) =>
+                              <Widget>[_accountCard(Theme.of(c))],
                         ),
                         _entryRow(
                           context,
                           icon: Icons.tune,
                           title: _t('groupInterface'),
                           subtitle: _interfaceSummary(value),
-                          sections: <Widget>[_interfaceGroup(theme, value)],
+                          buildSections: (BuildContext c) => <Widget>[
+                            _interfaceGroup(Theme.of(c), _settings.settings),
+                          ],
                         ),
                         _entryRow(
                           context,
                           icon: Icons.code,
                           title: _t('codeAndFiles'),
                           subtitle: _codeSummary(value),
-                          sections: <Widget>[_codeGroup(context, theme, value)],
+                          buildSections: (BuildContext c) => <Widget>[
+                            _codeGroup(c, Theme.of(c), _settings.settings),
+                          ],
                         ),
                         _entryRow(
                           context,
                           icon: Icons.storage,
                           title: _t('groupStorageNetwork'),
                           subtitle: _storageSummary(value),
-                          sections: <Widget>[_storageGroup(value)],
+                          buildSections: (BuildContext c) =>
+                              <Widget>[_storageGroup(_settings.settings)],
                         ),
                         _entryRow(
                           context,
                           icon: Icons.help_outline,
                           title: _t('groupAboutHelp'),
                           subtitle: _aboutSummary(),
-                          sections: <Widget>[_aboutGroup()],
+                          buildSections: (BuildContext c) =>
+                              <Widget>[_aboutGroup()],
                         ),
                         _entryRow(
                           context,
                           icon: Icons.description_outlined,
                           title: _t('logs'),
                           subtitle: _logsSummary(),
-                          sections: <Widget>[_logsGroup(theme)],
+                          buildSections: (BuildContext c) =>
+                              <Widget>[_logsGroup(Theme.of(c))],
                         ),
                       ],
                     ),
@@ -538,7 +546,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           title: _t('dangerZone'),
                           subtitle: _t('resetSettings'),
                           danger: true,
-                          sections: <Widget>[
+                          buildSections: (BuildContext c) => <Widget>[
                             _SettingsDangerCard(
                               title: _t('dangerZone'),
                               actionTitle: _t('resetSettings'),
@@ -569,7 +577,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required IconData icon,
     required String title,
     required String subtitle,
-    required List<Widget> sections,
+    required List<Widget> Function(BuildContext context) buildSections,
     bool danger = false,
   }) {
     final ThemeData theme = Theme.of(context);
@@ -606,8 +614,13 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (BuildContext _) =>
-              SettingsSectionPage(title: title, sections: sections),
+          // 传「监听 + 回调」：子页自己重建，拨开关立即反映新状态
+          // （此前传快照，子页里的开关永远停在进入时的值）。
+          builder: (BuildContext _) => SettingsSectionPage(
+            title: title,
+            listenable: _settings,
+            buildSections: buildSections,
+          ),
         ),
       ),
     );
