@@ -589,9 +589,12 @@ Widget? _pageOf(
         ),
       );
     case 'settings_section':
-      return const SettingsSectionPage(
+      return SettingsSectionPage(
         title: 'Settings Section',
-        sections: <Widget>[Text('Section placeholder')],
+        // 子页已改为「监听 + 构建回调」：截图用常量控制器即可。
+        listenable: ValueNotifier<int>(0),
+        buildSections: (BuildContext _) =>
+            <Widget>[const Text('Section placeholder')],
       );
     case 'repo_tags':
       return RepoTagsPage(surface: bridge, fullName: fullName);
