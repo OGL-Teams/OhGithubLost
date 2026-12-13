@@ -240,19 +240,26 @@ const Set<String> _kReservedDeviceNames = <String>{
 ///
 /// 注：Web 上文件名只用于界面展示（真正落盘由浏览器决定），但净化逻辑
 /// 仍然照跑——保持两个平台的展示一致，并避免把带路径分隔符的名字带进 URL。
+/// 文件名净化用正则：**静态常量**（每条下载都会调用本函数，
+/// 写在函数体里等于每个文件名重新编译 4 次）。
+final RegExp _rePathSep = RegExp(r'[/\\]');
+final RegExp _reIllegal = RegExp(r'[\x00-\x1F\x7F<>:"/\\|?*]');
+final RegExp _reSpaces = RegExp(r'\s+');
+final RegExp _reLeadDots = RegExp(r'^[.]+');
+final RegExp _reTrailDotsSpaces = RegExp(r'[. ]+$');
+
 String ogLSafeDownloadFileName(String raw, {String fallback = 'download'}) {
   // ① 只取末段：任何路径分隔符都在此切断（`\` 在 Windows 上同样是分隔符）。
   String name = raw.trim();
-  final int cut = name.lastIndexOf(RegExp(r'[/\\]'));
+  final int cut = name.lastIndexOf(_rePathSep);
   if (cut >= 0) {
     name = name.substring(cut + 1);
   }
   // ② 剔除控制字符、Shell/Windows 非法字符，并把连续空白收敛成一个空格。
-  name = name.replaceAll(RegExp(r'[\x00-\x1F\x7F<>:"/\\|?*]'), '');
-  name = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+  name = name.replaceAll(_reIllegal, '');
+  name = name.trim().replaceAll(_reSpaces, ' ');
   // ③ 去掉前导点（隐藏文件）与尾部的点/空格（Windows 不允许尾随点与空格）。
-  name =
-      name.replaceAll(RegExp(r'^[.]+'), '').replaceAll(RegExp(r'[. ]+$'), '');
+  name = name.replaceAll(_reLeadDots, '').replaceAll(_reTrailDotsSpaces, '');
   if (name.isEmpty) {
     return fallback;
   }

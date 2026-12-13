@@ -254,14 +254,15 @@ class OgLI18n extends ChangeNotifier {
       // B8-A-04：插值来自外部数据（文件名 / 用户名 / 路径…），过滤
       // 控制字符 —— 分片文案中的换行占位是排版设计，外部值里的
       // \n / \t / \u0000 只会破坏布局或被用于伪造多行提示。
-      final String safe = entry.value.replaceAll(
-        RegExp(r'[\x00-\x08\x0B-\x1F\x7F]'),
-        '',
-      );
+      final String safe = entry.value.replaceAll(_controlChars, '');
       out = out.replaceAll('{${entry.key}}', safe);
     }
     return out;
   }
+
+  /// 控制字符正则：**必须**是静态常量——写在插值循环里会每次重新编译，
+  /// 列表页每帧几十次 `_t()` 时这笔开销可观。
+  static final RegExp _controlChars = RegExp(r'[\x00-\x08\x0B-\x1F\x7F]');
 
   /// 原始文案（当前语言 → 英文基线 → 键名）。
   String _raw(String page, String key) {
