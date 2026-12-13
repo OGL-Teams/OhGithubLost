@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Skriv en kommentar",
   "emptyActionViewOnWeb": "Se på nettet",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

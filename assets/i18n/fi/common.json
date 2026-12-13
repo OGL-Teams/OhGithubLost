@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Kirjoita kommentti",
   "emptyActionViewOnWeb": "Näytä verkossa",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

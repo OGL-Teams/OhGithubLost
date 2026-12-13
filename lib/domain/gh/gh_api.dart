@@ -52,6 +52,12 @@ class GhApi implements CacheRemote {
   // ───────────────────────── 读穿透缓存（装配期绑定）─────────────────────────
 
   ConsistencyCache? _cache;
+
+  /// 已通过只读缓存读过的 key：`invalidateReadCache` 需要逐条失效，
+  /// 而 [ConsistencyCache] 契约只提供单键 `invalidate`（无 clear）。
+  /// 有界：只保留最近 [_kTrackedKeysLimit] 个，避免长会话无限增长。
+  final Set<CacheKey> _trackedKeys = <CacheKey>{};
+  static const int _kTrackedKeysLimit = 256;
   Future<String> Function()? _accountIdProvider;
   final Map<String, String> _defaultBranchMemo = <String, String>{};
 
@@ -122,7 +128,29 @@ class GhApi implements CacheRemote {
   ///
   /// ★ 席 C：同时失效 L1 HTTP 读缓存——"用户要回源"只在这里表达一次。
   Future<void> invalidateReadCache() async {
+    final ConsistencyCache? cache = _cache;
+    if (cache != null && _trackedKeys.isNotEmpty) {
+      // 逐条失效（契约只有单键 invalidate）。失败不阻断——缓存是加速层，
+      // 失效失败最多读到陈旧数据，不能因此让「刷新」整体报错。
+      for (final CacheKey key in _trackedKeys) {
+        try {
+          await cache.invalidate(key);
+        } catch (_) {
+          // 单键失效失败继续处理其余键。
+        }
+      }
+      _trackedKeys.clear();
+    }
     await client.invalidateHttpReadCache();
+  }
+
+  /// 登记一个读取过的缓存键（有界 LRU：超限时丢最早的一半）。
+  Future<void> _trackCacheKey(CacheKey key) async {
+    if (_trackedKeys.length >= _kTrackedKeysLimit) {
+      final List<CacheKey> list = _trackedKeys.toList(growable: false);
+      _trackedKeys.removeAll(list.take(_kTrackedKeysLimit ~/ 2));
+    }
+    _trackedKeys.add(key);
   }
 
   // ───────────────────────── 认证 ─────────────────────────
@@ -668,6 +696,7 @@ class GhApi implements CacheRemote {
     final CacheKey? key = await _cacheKeyFor(fullName, path, branch);
     if (key != null) {
       try {
+        await _trackCacheKey(key);
         final CacheEntry? entry =
             await _cache!.read(key, refresh: refresh, maxAge: _contentMaxAge);
         if (entry == null) {
@@ -745,6 +774,7 @@ class GhApi implements CacheRemote {
     final CacheKey? key = await _cacheKeyFor(fullName, path, branch);
     if (key != null) {
       try {
+        await _trackCacheKey(key);
         final CacheEntry? entry =
             await _cache!.read(key, refresh: refresh, maxAge: _dirMaxAge);
         if (entry != null && entry.sha.startsWith(_dirShaPrefix)) {

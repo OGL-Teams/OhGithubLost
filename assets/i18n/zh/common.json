@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "写评论",
   "emptyActionViewOnWeb": "在网页上查看",
   "emptyActionRefresh": "刷新",
-  "emptyActionAddAccount": "添加账号"
+  "emptyActionAddAccount": "添加账号",
+  "shaderWarmUpDone": "着色器预热完成"
 }

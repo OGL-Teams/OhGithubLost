@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "टिप्पणी लिखें",
   "emptyActionViewOnWeb": "वेब पर देखें",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

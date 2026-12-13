@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "コメントを書く",
   "emptyActionViewOnWeb": "ウェブで見る",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

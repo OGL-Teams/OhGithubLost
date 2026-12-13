@@ -15,6 +15,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
+import 'package:ohgithublost/surface/view/motion/shader_warmup.dart';
 
 import './surface/controller/notice_center.dart';
 import './surface/controller/permission_selftest.dart';
@@ -83,8 +85,14 @@ void main() async {
   // ── 日志落盘：**任何后续日志都必须先能写盘** ──────────────────────────
   // 候选顺序：sdcard/logging → 应用外部目录 → 文档目录 → 支持目录；
   // 全失败也不静默——把原因写进内存日志（关于页可见）。
+  // ★ 并行：日志目录探测与平台存储解析同时发起（两者都只是 path_provider
+  //   查询，互不依赖）。日志 init 仍先完成——后续日志必须能落盘。
+  final Future<List<String>> logDirsFuture = ogLLogDirectoryCandidates();
+  final Future<({List<OgLModule> modules, Object? storageError})>
+      storageFuture = baseLayerModulesOnPlatform();
+
   await OgLLogFile.init(
-    candidates: await ogLLogDirectoryCandidates(),
+    candidates: await logDirsFuture,
     appVersion: kOgLAppVersion,
     buildMode: kReleaseMode ? 'release' : (kProfileMode ? 'profile' : 'debug'),
     platform: _ogLPlatformName(),
@@ -210,7 +218,7 @@ void main() async {
 
   // ★ 组合根：装配 L1 —— 解析平台存储（登录 / 设置 / 缓存真正落盘）；
   // 失败退回内存并把错误原样带上来（下面大声上报，绝不静默）。
-  final bootstrap = await baseLayerModulesOnPlatform();
+  final bootstrap = await storageFuture;
   lap('平台存储');
 
   final List<OgLModule> modules = <OgLModule>[
@@ -312,6 +320,23 @@ void main() async {
     //   （模块已装配，无法事后排除，故比安全模式更严格），并已由
     //   BootLoader 写 diagnostics.error + 信任告警（OGL-BOOT-102）触达通知中心。
     unawaited(_verifyDeferredIntegrityLater(kernel));
+
+    // ★ 着色器预热（游戏级"启动即编译"）：首帧之后在离屏画布把本项目
+    //   实际用到的绘制效果各画一遍并强制光栅化，让驱动提前编译着色器，
+    //   消除"首次进入某页 / 首次弹对话框"的卡顿帧。静默档位不执行。
+    OgLShaderWarmUp.onDone = (int ms) => OgLAppLog.instance.result(
+          '启动', // i18n-allow: 日志区域名
+          OgLI18n.instance.t('common', 'shaderWarmUpDone'),
+          '${ms}ms',
+        );
+    OgLShaderWarmUp.onFail = (Object error) => OgLAppLog.instance.failure(
+          '启动', // i18n-allow: 日志区域名
+          '着色器预热', // i18n-allow: 日志动作名
+          error,
+        );
+    OgLShaderWarmUp.schedule(
+      level: surfaceModule.bridge.settings.settings.motionLevel,
+    );
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，
@@ -463,5 +488,11 @@ class _OgLErrorBox extends StatelessWidget {
 /// 这里刻意**不使用 `dart:io` 的 `Platform`**，只用 Flutter 的
 /// `defaultTargetPlatform`（Web 检查已随 Web 支持一并移除）。
 String _ogLPlatformName() {
+  // ★ Web 必须优先判定：`defaultTargetPlatform` 在浏览器里返回的是**宿主
+  //   系统**（如 Chrome on Android → "android"），会让诊断日志与门禁把
+  //   Web 构建误判为原生平台（"看起来支持 dart:io" 的假象就是这么来的）。
+  if (kIsWeb) {
+    return 'web';
+  }
   return defaultTargetPlatform.name.toLowerCase();
 }

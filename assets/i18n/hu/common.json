@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Megjegyzés írása",
   "emptyActionViewOnWeb": "Megtekintés a weben",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

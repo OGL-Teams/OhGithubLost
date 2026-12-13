@@ -1228,13 +1228,27 @@ class IxDownloadManager extends ChangeNotifier {
     }
   }
 
+  /// 正在收尾的任务 id：`_onEvent` 与 `_runRanged` 可能并发进入，
+  /// 仅靠 status 判断挡不住（校验是 await，两个调用都能通过检查）。
+  final Set<String> _finishing = <String>{};
+
   Future<void> _finishTaskInner(String id) async {
-    // ★ 幂等守卫：库事件（`_onEvent`）与分片路径（`_runRanged`）**两个入口**
-    //   都会走到这里；已判定完成的任务不再重复收尾（否则同一份成品会被重复
-    //   校验、重复触发导出）。
-    if (_snapshots[id]?.status == IxDownloadStatus.completed) {
+    // ★ 幂等守卫（双保险）：
+    //   ① 已完成 → 直接返回；
+    //   ② 正在收尾 → 直接返回（**这个才是并发安全的**：校验要 await，
+    //      两个入口会同时通过 status 检查，导致同一成品被重复校验/导出）。
+    if (_snapshots[id]?.status == IxDownloadStatus.completed ||
+        !_finishing.add(id)) {
       return;
     }
+    try {
+      await _finishTaskBody(id);
+    } finally {
+      _finishing.remove(id);
+    }
+  }
+
+  Future<void> _finishTaskBody(String id) async {
     final bool ok = await _verifyIntegrity(id);
     if (!ok) {
       final IxDownloadTask? snap = _snapshots[id];

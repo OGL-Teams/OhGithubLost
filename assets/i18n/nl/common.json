@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Een reactie schrijven",
   "emptyActionViewOnWeb": "Bekijken op het web",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Écrire un commentaire",
   "emptyActionViewOnWeb": "Voir sur le web",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

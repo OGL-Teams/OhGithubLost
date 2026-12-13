@@ -26,6 +26,10 @@ class OgLLogBackend {
   String? _filePath;
   String? _dirPath;
   String _dayStamp = '';
+
+  /// 跨天切换是否在途：并发写入会重复触发 [ensureCurrentDay]，不加锁会
+  /// 同时打开多个 sink（旧句柄泄漏 + 日志交错）。
+  bool _rolling = false;
   Future<void> _flushTail = Future<void>.value();
 
   /// 是否已成功落盘。
@@ -151,9 +155,10 @@ class OgLLogBackend {
       return;
     }
     final String today = _stamp(DateTime.now());
-    if (today == _dayStamp) {
+    if (today == _dayStamp || _rolling) {
       return;
     }
+    _rolling = true;
     final String prefix =
         File(_filePath!).uri.pathSegments.last.split('-').first;
     final String next = '$dir/$prefix-$today.log';
@@ -174,7 +179,7 @@ class OgLLogBackend {
     }).catchError((Object error) {
       // 切换失败：保持旧句柄继续用（不能丢日志）；下一条写入会再次尝试。
       onError?.call('$error');
-    });
+    }).whenComplete(() => _rolling = false);
   }
 
   static String _stamp(DateTime at) {

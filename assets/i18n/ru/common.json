@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Написать комментарий",
   "emptyActionViewOnWeb": "Открыть в браузере",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

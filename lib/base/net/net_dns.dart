@@ -1073,9 +1073,11 @@ class DnsService {
     }
 
     if (policy.raceServers && servers.length > 1) {
-      return _race(<Future<({List<String> addresses, String serverId})>>[
-        for (final server in servers) _attemptServer(server, host),
-      ]);
+      // ★ 快乐眼球式竞速：首个服务器先发，[raceStaggerDelay] 后才并发其余。
+      //   此前是一次性并发全部——常见情况（首选服务器 ~20ms 命中）下，
+      //   其余 socket 纯属浪费（移动网络下还会唤醒射频增加耗电），
+      //   且败者无法取消、只能空跑到底。
+      return _raceStaggered(servers, host);
     }
 
     final failures = <String>[];
@@ -1137,29 +1139,47 @@ class DnsService {
   }
 
   /// 并发竞速：取最先成功者；全部失败才抛错。
-  Future<({List<String> addresses, String serverId})> _race(
-    List<Future<({List<String> addresses, String serverId})>> attempts,
+  /// 第二个及以后服务器的启动延迟（首个先发；命中即不再发起后者）。
+  // ui-allow: debounce —— 网络竞速时序，不是动画时长
+  static const Duration raceStaggerDelay = Duration(milliseconds: 200);
+
+  /// 快乐眼球式竞速：首个立即发，其余延迟并发；已胜出则不再发起新的。
+  Future<({List<String> addresses, String serverId})> _raceStaggered(
+    List<DnsServer> servers,
+    String host,
   ) {
-    final completer = Completer<({List<String> addresses, String serverId})>();
-    var remaining = attempts.length;
+    final Completer<({List<String> addresses, String serverId})> completer =
+        Completer<({List<String> addresses, String serverId})>();
+    var remaining = servers.length;
     Object? lastError;
-    for (final attempt in attempts) {
-      attempt.then(
+
+    void settleError(Object error) {
+      lastError = error;
+      remaining--;
+      if (remaining == 0 && !completer.isCompleted) {
+        completer.completeError(DnsException('并发解析全部失败：$lastError'));
+      }
+    }
+
+    void start(DnsServer server) {
+      // 已胜出 / 已结束：不再发起新的查询（省掉无用 socket）。
+      if (completer.isCompleted) {
+        remaining--;
+        return;
+      }
+      _attemptServer(server, host).then(
         (({List<String> addresses, String serverId}) value) {
           if (!completer.isCompleted) {
             completer.complete(value);
           }
         },
-        onError: (Object error) {
-          lastError = error;
-          remaining--;
-          if (remaining == 0 && !completer.isCompleted) {
-            completer.completeError(
-              DnsException('并发解析全部失败：$lastError'),
-            );
-          }
-        },
+        onError: settleError,
       );
+    }
+
+    start(servers.first);
+    for (final DnsServer server in servers.skip(1)) {
+      Future<void>.delayed(raceStaggerDelay, () => start(server));
     }
     return completer.future;
   }

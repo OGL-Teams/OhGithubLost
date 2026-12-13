@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "寫評論",
   "emptyActionViewOnWeb": "在網頁上檢視",
   "emptyActionRefresh": "刷新",
-  "emptyActionAddAccount": "添加账号"
+  "emptyActionAddAccount": "添加账号",
+  "shaderWarmUpDone": "著色器預熱完成"
 }

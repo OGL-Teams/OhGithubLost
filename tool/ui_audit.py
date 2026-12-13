@@ -48,6 +48,7 @@ ALLOW = {
     'lib/surface/view/tokens/og_l_code_palette.dart': '代码配色色板（用户可选外观，属数据）',
     'lib/surface/view/widgets/code_editor_field.dart': '代码高亮配色（语法着色，属数据）',
     'lib/surface/view/boot_splash.dart': '首帧占位屏 —— 渲染时主题尚未编译，只能用字面色',
+    'lib/surface/view/motion/shader_warmup.dart': '着色器预热 —— 离屏绘制色值只为触发驱动编译，用户不可见',
     'lib/surface/pages/settings_page.dart': '设置页含代码字体 / 字号选择器（用户可调，非设计令牌）',
     'lib/surface/pages/code_editor_page.dart': '代码编辑器 —— 字号由设置驱动且为等宽字体',
     'lib/surface/pages/file_preview_page.dart': '代码预览 —— 字号由设置驱动',

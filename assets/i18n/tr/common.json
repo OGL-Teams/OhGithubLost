@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "Yorum yaz",
   "emptyActionViewOnWeb": "Web'de görüntüle",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }

@@ -138,5 +138,6 @@
   "emptyActionWriteComment": "เขียนความคิดเห็น",
   "emptyActionViewOnWeb": "ดูบนเว็บ",
   "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account"
+  "emptyActionAddAccount": "Add account",
+  "shaderWarmUpDone": "Shader warm-up complete"
 }
