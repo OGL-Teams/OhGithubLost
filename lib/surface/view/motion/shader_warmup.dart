@@ -162,7 +162,7 @@ abstract final class OgLShaderWarmUp {
         text: 'OgL',
         style: TextStyle(
           color: Color(0xFF111111),
-          fontSize: OgLFontSize.monoMd,
+          fontSize: OgLFont.monoMd,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -173,9 +173,9 @@ abstract final class OgLShaderWarmUp {
     final TextPainter painter = TextPainter(
       text: const TextSpan(
         text: 'OgL shader warm-up 0123',
-        style: const TextStyle(
+        style: TextStyle(
           color: Color(0xFF111111),
-          fontSize: OgLFontSize.monoMd,
+          fontSize: OgLFont.monoMd,
         ),
       ),
       textDirection: TextDirection.ltr,

@@ -381,7 +381,7 @@ void main() {
       expect(await service.resolve('a.com'), <String>['7.7.7.7']);
     });
 
-    test('custom 模式：并发竞速取最先成功者', () async {
+    test('custom 模式：错峰竞速——首个先发，胜出即不再等后者', () async {
       final service = DnsService(
         policy: DnsPolicy(
           mode: NetDnsMode.custom,
@@ -394,6 +394,24 @@ void main() {
                 delay: const Duration(milliseconds: 50),
                 addresses: const <String>['1.1.1.1'],
               )
+            : _FakeResolver(
+                id: server.id, addresses: const <String>['2.2.2.2']),
+      );
+      // 新语义（快乐眼球式）：首个服务器先发且 50ms 就返回，
+      // 第二个要等 raceStaggerDelay(200ms) 才启动——所以是首个胜出。
+      // 这不是退化：常见情况下首选服务器本来就最快，错峰省掉了无用 socket。
+      expect(await service.resolve('a.com'), <String>['1.1.1.1']);
+    });
+
+    test('custom 模式：首个失败时，错峰启动的第二个仍能胜出', () async {
+      final service = DnsService(
+        policy: DnsPolicy(
+          mode: NetDnsMode.custom,
+          raceServers: true,
+          servers: builtinDnsServers.take(2).toList(),
+        ),
+        resolverFactory: (DnsServer server) => server.id == 'alidns'
+            ? _FakeResolver(id: server.id, error: const DnsException('首个失败'))
             : _FakeResolver(
                 id: server.id, addresses: const <String>['2.2.2.2']),
       );

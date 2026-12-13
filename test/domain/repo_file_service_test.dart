@@ -38,7 +38,7 @@ RepoFileService _service(_RecordingTransport transport) {
 
 void main() {
   group('RepoFileService · 额度保护', () {
-    test('空批次不产生任何请求，并返回成功空结果', () async {
+    test('空批次不产生任何请求，并如实返回 invalidOp 失败项', () async {
       final _RecordingTransport transport = _RecordingTransport();
       final RepoFileService service = _service(transport);
 
@@ -49,7 +49,8 @@ void main() {
         message: 'test',
       );
 
-      expect(result.items, isEmpty);
+      expect(result.ok, isFalse, reason: '空批次是非法操作，不能报成功');
+      expect(result.items.single.error, contains('invalidOp'));
       expect(transport.received, isEmpty, reason: '空批次不该发请求');
     });
 
