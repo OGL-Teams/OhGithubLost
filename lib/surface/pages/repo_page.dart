@@ -2610,6 +2610,11 @@ class _CodeTabState extends State<_CodeTab> {
           child: Image.network(
             url,
             fit: BoxFit.contain,
+            // ★ 按屏幕宽度降采样解码：README 里常引用 4K 截图，全分辨率解码
+            //   既吃内存（一张 12MP ≈ 48MB）又在首帧卡一次；按视口宽 ×3
+            //   （最大 4x 缩放需留余量）解码即可。
+            cacheWidth:
+                (MediaQuery.sizeOf(context).width * 3).clamp(360, 2048).toInt(),
             loadingBuilder: (BuildContext context, Widget child,
                     ImageChunkEvent? progress) =>
                 progress == null
