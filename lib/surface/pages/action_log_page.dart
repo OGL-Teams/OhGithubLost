@@ -432,7 +432,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
 /// - **失败 job 置顶 + 默认展开**：失败的现场不该被收起来；
 /// - 全部成功 → 默认全部折叠（展开一份几百 KB 的日志是有成本的动作）；
 /// - 组前状态点：成功 / 失败 / 进行中 / 未知（与运行详情页同规则）。
-class _JobGroupList extends StatelessWidget {
+class _JobGroupList extends StatefulWidget {
   const _JobGroupList({
     required this.logs,
     required this.keys,
@@ -460,19 +460,47 @@ class _JobGroupList extends StatelessWidget {
   /// 跳转令牌（透传给正文触发滚动）。
   final int jumpToken;
 
-  /// 是否失败结论。
+  @override
+  State<_JobGroupList> createState() => _JobGroupListState();
+}
+
+class _JobGroupListState extends State<_JobGroupList> {
+  /// 排序结果缓存：此前每帧都 where+sort 两遍（日志页滚动时会重复触发
+  /// 父级重建）。只有 keys / conclusions 变化才需要重算。
+  List<String>? _ordered;
+  Set<String>? _open;
+  List<String>? _byKeys;
+  Map<String, String>? _byConclusions;
+
   static bool _isFailed(String conclusion) =>
       conclusion == 'failure' || conclusion == 'timed_out';
 
+  void _ensureSorted() {
+    if (identical(_byKeys, widget.keys) &&
+        identical(_byConclusions, widget.conclusions) &&
+        _ordered != null) {
+      return;
+    }
+    final Map<String, String> c = widget.conclusions;
+    bool failed(String name) => _isFailed(c[name] ?? '');
+    final List<String> bad = widget.keys.where(failed).toList()..sort();
+    final List<String> rest =
+        widget.keys.where((String k) => !failed(k)).toList()..sort();
+    _ordered = <String>[...bad, ...rest];
+    _open = <String>{...bad};
+    _byKeys = widget.keys;
+    _byConclusions = widget.conclusions;
+  }
+
   @override
   Widget build(BuildContext context) {
-    bool failed(String name) => _isFailed(conclusions[name] ?? '');
-    final List<String> bad = keys.where(failed).toList()..sort();
-    final List<String> rest = keys.where((String k) => !failed(k)).toList()
-      ..sort();
-    final List<String> ordered = <String>[...bad, ...rest];
-    // 初始展开集合：有失败 job → 只展开失败组；否则全折叠。
-    final Set<String> open = <String>{...bad};
+    _ensureSorted();
+    final Map<String, String> logs = widget.logs;
+    final Map<String, String> conclusions = widget.conclusions;
+    final List<String> ordered = _ordered!;
+    final Set<String> open = _open!;
+    final int searchIndex = widget.searchIndex;
+    final int jumpToken = widget.jumpToken;
     return ListView(
       padding: const EdgeInsets.all(OgLSpace.md),
       children: <Widget>[
@@ -484,7 +512,7 @@ class _JobGroupList extends StatelessWidget {
               text: logs[ordered[i]] ?? '',
               conclusion: conclusions[ordered[i]] ?? '',
               initiallyExpanded: open.contains(ordered[i]),
-              search: search,
+              search: widget.search,
               searchIndex: searchIndex,
               jumpToken: jumpToken,
             ),

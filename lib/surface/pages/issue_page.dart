@@ -847,7 +847,7 @@ class _IssuePageState extends State<IssuePage> {
               child: SizedBox(
                 width: OgLIconSize.sm,
                 height: OgLIconSize.sm,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+                child: OgLInlineSpinner(),
               ),
             ),
           if (canWrite)
@@ -1075,7 +1075,7 @@ class _IssuePageState extends State<IssuePage> {
 
 /// 对话框「保存」按钮：忙碌时原地显示 spinner 并禁用，不立即 pop（F-01）。
 ///
-/// 复用现有 `CircularProgressIndicator(strokeWidth: 2)` 规格（对齐
+/// 复用现有 `OgLInlineSpinner()` 规格（对齐
 /// `code_editor_page.dart:601`），文案复用 common 分片已有的 `loading` 键，
 /// 不新增键。忙碌时 `onPressed: null` 同时防重入。
 Widget _dialogSaveButton(
@@ -1095,7 +1095,7 @@ Widget _dialogSaveButton(
                   SizedBox(
                     width: OgLIconSize.sm,
                     height: OgLIconSize.sm,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: OgLInlineSpinner(),
                   ),
                   const SizedBox(width: OgLSpace.xxs),
                   Text(OgLI18n.instance.t('common', 'loading')),

@@ -46,6 +46,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -2103,7 +2104,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: const SizedBox(
                         width: OgLIconSize.md,
                         height: OgLIconSize.md,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: OgLInlineSpinner(),
                       ),
                     ),
                   );

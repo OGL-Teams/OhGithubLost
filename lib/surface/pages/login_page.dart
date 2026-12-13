@@ -17,6 +17,7 @@ import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -439,7 +440,7 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: OgLInlineSpinner(),
                           ),
                           SizedBox(width: OgLSpace.sm),
                           Text(OgLI18n.instance.t('login', 'verifying')),

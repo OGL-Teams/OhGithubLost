@@ -546,7 +546,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: OgLInlineSpinner(),
                   )
                 : const Icon(Icons.download_outlined),
             tooltip: _t('downloadLog'),

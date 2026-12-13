@@ -595,3 +595,26 @@ class OgLAsyncSliver<T> extends StatelessWidget {
         },
       );
 }
+
+/// 统一的小型进度环（行内 / 按钮旁的"正在做"指示）。
+///
+/// 此前 15 处各写各的：`strokeWidth` 2 / 2.5 / 默认、尺寸有的 24 有的不写，
+/// 观感不齐；默认尺寸的 `CircularProgressIndicator` 是 36dp，放进列表行
+/// 会把行高撑开。这里固定为 20dp / 2.4dp 描边（视觉重量与 16dp 图标相当）。
+class OgLInlineSpinner extends StatelessWidget {
+  /// 创建。
+  const OgLInlineSpinner({this.size = 20, this.strokeWidth = 2.4, super.key});
+
+  /// 直径。
+  final double size;
+
+  /// 描边宽度。
+  final double strokeWidth;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CircularProgressIndicator(strokeWidth: strokeWidth),
+      );
+}

@@ -1018,13 +1018,7 @@ Widget _pagedBody<T>(
           padding: const EdgeInsets.all(OgLSpace.md),
           child: Center(
             child: paged.loading
-                ? const Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                  )
+                ? const Center(child: OgLInlineSpinner())
                 : OutlinedButton(
                     onPressed: paged.loadMore,
                     child: Text(_t('loadMore', {'count': paged.items.length})),
@@ -4901,8 +4895,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                                 child: SizedBox(
                                   width: OgLIconSize.sm,
                                   height: OgLIconSize.sm,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                  child: OgLInlineSpinner(),
                                 ),
                               )
                             : const Icon(OgLIcons.delete, size: OgLIconSize.md),

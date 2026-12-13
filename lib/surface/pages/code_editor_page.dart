@@ -25,6 +25,7 @@ import '../controller/token_scanner.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -662,7 +663,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
                       ? const SizedBox(
                           width: OgLIconSize.sm,
                           height: OgLIconSize.sm,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: OgLInlineSpinner(),
                         )
                       : const Icon(Icons.save_outlined, size: OgLIconSize.md),
                   label: Text(_t('save')),
