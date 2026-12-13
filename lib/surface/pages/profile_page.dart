@@ -10,6 +10,8 @@
 /// 只局部替换账号列表那一段，绝不让整个 body 退回居中骨架（首帧全白）。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
@@ -66,12 +68,27 @@ class _ProfilePageState extends State<ProfilePage> {
   AsyncController<List<GhAccount>>? _accounts;
   String? _activeId;
 
+  /// 草稿数量缓存：`draftCount()` 会读盘，绝不能放在 build/ListenableBuilder
+  /// 里（每次重建都会重新读）。只在进入页面与"草稿变更"信号时刷新一次。
+  int _draftCount = 0;
+  Future<void> _loadDraftCount() async {
+    try {
+      final int n = await widget.surface.domain.api.draftCount();
+      if (mounted && n != _draftCount) {
+        setState(() => _draftCount = n);
+      }
+    } catch (_) {
+      // 计数失败不打扰用户：保持上一次的值（0 就是"没有草稿"）。
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _accountsC().loadIfNeeded();
     // 草稿变更可观察：编辑保存 / 提交清稿后角标实时刷新。
     widget.surface.domain.api.draftsChanged.addListener(_onDraftsChanged);
+    unawaited(_loadDraftCount());
   }
 
   @override
@@ -82,6 +99,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _onDraftsChanged() {
+    unawaited(_loadDraftCount());
     if (mounted) {
       setState(() {});
     }
@@ -299,23 +317,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 leading: const OgLTonalIcon(Icons.edit_note),
                 title: Text(_t('drafts')),
-                subtitle: ListenableBuilder(
-                  listenable: widget.surface.domain.api.draftsChanged,
-                  builder: (BuildContext context, Widget? _) =>
-                      FutureBuilder<int>(
-                    future: widget.surface.domain.api.draftCount(),
-                    builder: (
-                      BuildContext context,
-                      AsyncSnapshot<int> snapshot,
-                    ) {
-                      final int count = snapshot.data ?? 0;
-                      return Text(
-                        count == 0
-                            ? _t('noDrafts')
-                            : _t('draftCount', {'count': count}),
-                      );
-                    },
-                  ),
+                subtitle: Text(
+                  _draftCount == 0
+                      ? _t('noDrafts')
+                      : _t('draftCount', {'count': '$_draftCount'}),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openDrafts,
