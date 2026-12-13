@@ -1,8 +1,11 @@
 /// L2 中枢级 · GhApi 端点域：Repos
+///
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Repos 端点（extension 拆分）。
-extension GhApiRepos on GhApi {
+/// Repos 端点。
+mixin GhApiReposMixin on GhApiBase {
   /// 我的仓库。
   Future<List<GhRepo>> myRepos({
     int perPage = 100,

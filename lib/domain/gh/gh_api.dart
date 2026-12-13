@@ -22,23 +22,25 @@ import 'gh_client.dart';
 import 'gh_draft.dart';
 import 'gh_models.dart';
 
-part 'gh_api_pages.dart';
+part 'gh_api_auth.dart';
+part 'gh_api_repos.dart';
+part 'gh_api_drafts.dart';
+part 'gh_api_commits.dart';
 part 'gh_api_releases.dart';
 part 'gh_api_search.dart';
-part 'gh_api_auth.dart';
-part 'gh_api_commits.dart';
-part 'gh_api_drafts.dart';
-part 'gh_api_repos.dart';
+part 'gh_api_pages.dart';
 part 'gh_api_issues.dart';
 
 /// 仓库路径按段编码，保留 `/` 分隔且不会把 `#` / `?` 当成 URL 语法。
 String _ghPath(String path) =>
     path.split('/').map(Uri.encodeComponent).join('/');
 
-/// GitHub 端点封装。
-class GhApi implements CacheRemote {
-  /// 创建封装。
-  GhApi({required this.client});
+/// [GhApi] 的共享骨架：客户端、读穿透缓存、内部辅助。
+///
+/// 单独成类只是为各端点域 mixin 提供 `on` 约束；它不是对外 API。
+class GhApiBase {
+  /// 创建。
+  GhApiBase({required this.client});
 
   /// 请求客户端。
   final GhClient client;
@@ -1155,4 +1157,24 @@ class GhApi implements CacheRemote {
     }
     return '';
   }
+}
+
+/// GitHub 端点封装：端点按域拆到同库 `part` 的 mixin，本类只做组合。
+///
+/// 为什么用 `part` + `mixin on GhApiBase` 而不是 class 拆分：
+/// 各域需要共用 `client` / `_cache` / `_defaultBranchOf` 等成员，
+/// 公有化会让"绕过门面直接打 API"变得顺手；同库 part 既保住封装，
+/// 又让每个域文件可独立阅读。
+class GhApi extends GhApiBase
+    with
+        GhApiAuthMixin,
+        GhApiReposMixin,
+        GhApiDraftsMixin,
+        GhApiCommitsMixin,
+        GhApiReleasesMixin,
+        GhApiSearchMixin,
+        GhApiPagesMixin,
+        GhApiIssuesMixin {
+  /// 创建。
+  GhApi({required super.client});
 }

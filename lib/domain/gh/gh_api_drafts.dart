@@ -1,8 +1,11 @@
 /// L2 中枢级 · GhApi 端点域：Drafts
+///
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Drafts 端点（extension 拆分）。
-extension GhApiDrafts on GhApi {
+/// Drafts 端点。
+mixin GhApiDraftsMixin on GhApiBase {
   /// 列出本机草稿（草稿箱数据源）。
   Future<List<GhDraft>> drafts() async {
     final store = _cache?.drafts;

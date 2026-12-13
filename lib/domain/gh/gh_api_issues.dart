@@ -1,8 +1,11 @@
-/// L2 中枢级 · GhApi 端点域：Issues / PR / Gist / Actions
+/// L2 中枢级 · GhApi 端点域：Issues
+///
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Issues / PR / Gist / Actions 端点（extension 拆分）。
-extension GhApiIssues on GhApi {
+/// Issues 端点。
+mixin GhApiIssuesMixin on GhApiBase {
   /// Issues 列表（不含 PR）。
   Future<List<Map<String, dynamic>>> issues(
     String fullName, {

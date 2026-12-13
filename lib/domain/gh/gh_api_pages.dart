@@ -1,10 +1,11 @@
 /// L2 中枢级 · GhApi 端点域：Pages
 ///
-/// 由 `gh_api.dart` 以 `part` 引入，共享 [GhApi] 的客户端 / 缓存 / 辅助。
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Pages 端点：以 extension 拆分，避免 GhApi 单文件无限膨胀。
-extension GhApiPages on GhApi {
+/// Pages 端点。
+mixin GhApiPagesMixin on GhApiBase {
   /// 查询 Pages 状态（未启用返回 `null`）。
   Future<Map<String, dynamic>?> pagesInfo(String fullName) async {
     try {

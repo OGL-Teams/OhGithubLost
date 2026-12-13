@@ -1,8 +1,11 @@
 /// L2 中枢级 · GhApi 端点域：Auth
+///
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Auth 端点（extension 拆分）。
-extension GhApiAuth on GhApi {
+/// Auth 端点。
+mixin GhApiAuthMixin on GhApiBase {
   /// 当前用户。
   Future<GhUser> currentUser() async {
     final object = await client.getObject('/user', label: 'GET /user');

@@ -1,10 +1,11 @@
-/// L2 中枢级 · GhApi 端点域：搜索
+/// L2 中枢级 · GhApi 端点域：Search
 ///
-/// 由 `gh_api.dart` 以 `part` 引入，共享 [GhApi] 的客户端 / 缓存 / 辅助。
+/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
+/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
 part of 'gh_api.dart';
 
-/// Search 端点：以 extension 拆分，避免 GhApi 单文件无限膨胀。
-extension GhApiSearch on GhApi {
+/// Search 端点。
+mixin GhApiSearchMixin on GhApiBase {
   /// 搜仓库。
   Future<List<GhRepo>> searchRepos(
     String query, {
