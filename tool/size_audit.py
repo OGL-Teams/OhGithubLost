@@ -21,7 +21,7 @@ LIB = ROOT / 'lib'
 BASELINE = {
     'lib/surface/pages/repo_page.dart': 4937,
     'lib/surface/pages/settings_page.dart': 2782,
-    'lib/domain/gh/gh_api.dart': 2354,
+    'lib/domain/gh/gh_api.dart': 1158,
     'lib/domain/gh/repo_file_service.dart': 1837,
     'lib/domain/ix/ix_download.dart': 1492,
     'lib/surface/pages/search_page.dart': 1496,
