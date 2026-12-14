@@ -96,6 +96,17 @@ def sort_file(path, apply_changes):
     return 0
 
 
+PART_GUARD = True
+
+
+def _has_parts(path):
+    try:
+        text = path.read_text(encoding='utf-8')
+    except Exception:
+        return False
+    return any(line.startswith('part ') for line in text.splitlines())
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dry-run', action='store_true')
@@ -113,6 +124,13 @@ def main():
                 if not name.endswith('.dart'):
                     continue
                 path = os.path.join(dirpath, name)
+                # part 文件必须 import 在 part 之前，重排会破坏解析顺序。
+                try:
+                    _txt = open(path, encoding='utf-8').read()
+                except Exception:
+                    _txt = ''
+                if any(l.startswith('part ') for l in _txt.splitlines()):
+                    continue
                 if sort_file(path, not args.dry_run):
                     changed += 1
                     print('sorted', os.path.relpath(path, ROOT))

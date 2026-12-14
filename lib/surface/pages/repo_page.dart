@@ -895,13 +895,34 @@ class _BranchSheetState extends State<_BranchSheet> {
     super.dispose();
   }
 
+  /// 过滤结果缓存：分支可能有上千条，`build` 里每帧全量 where + toLowerCase
+  /// 是纯浪费（输入框每敲一个字也只该过滤一次）。
+  List<GhBranch>? _shownCache;
+  String? _shownForFilter;
+  List<GhBranch>? _shownForBranches;
+
+  List<GhBranch> _shown() {
+    final List<GhBranch>? cached = _shownCache;
+    if (cached != null &&
+        _shownForFilter == _filter &&
+        identical(_shownForBranches, widget.branches)) {
+      return cached;
+    }
+    final String needle = _filter.trim().toLowerCase();
+    final List<GhBranch> out = needle.isEmpty
+        ? widget.branches
+        : widget.branches
+            .where((GhBranch b) => b.name.toLowerCase().contains(needle))
+            .toList();
+    _shownCache = out;
+    _shownForFilter = _filter;
+    _shownForBranches = widget.branches;
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<GhBranch> shown = widget.branches
-        .where((GhBranch b) =>
-            _filter.isEmpty ||
-            b.name.toLowerCase().contains(_filter.toLowerCase()))
-        .toList();
+    final List<GhBranch> shown = _shown();
     // 底部让位：弹层一直延伸到屏幕底边（useSafeArea 只管顶部 / 左右），
     // 内容不让开下沿时，最后一条分支会被手势条 / 浏览器下沿盖住。
     return SafeArea(

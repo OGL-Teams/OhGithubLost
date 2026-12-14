@@ -9,6 +9,10 @@
 /// 没有它，底座再严密也只是空转。
 library;
 
+/// 注意：`part` 指令必须位于**全部 import 之后**。
+/// `tool/sort_imports.py` 会把 import 重新排序从而破坏此顺序——
+/// 遇到解析失败时先跑 `tool/dart_syntax_audit.py` 定位。
+
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -23,13 +27,13 @@ import 'gh_draft.dart';
 import 'gh_models.dart';
 
 part 'gh_api_auth.dart';
-part 'gh_api_repos.dart';
-part 'gh_api_drafts.dart';
 part 'gh_api_commits.dart';
-part 'gh_api_releases.dart';
-part 'gh_api_search.dart';
-part 'gh_api_pages.dart';
+part 'gh_api_drafts.dart';
 part 'gh_api_issues.dart';
+part 'gh_api_pages.dart';
+part 'gh_api_releases.dart';
+part 'gh_api_repos.dart';
+part 'gh_api_search.dart';
 
 /// 仓库路径按段编码，保留 `/` 分隔且不会把 `#` / `?` 当成 URL 语法。
 String _ghPath(String path) =>

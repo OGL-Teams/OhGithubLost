@@ -81,6 +81,13 @@ void main() async {
   // 安全边界：占位屏不读磁盘、不碰内核、不显示任何用户数据，因此**不削弱**
   // 引导清单的信任链语义（校验仍在下面的 `kernel.boot` 里、仍在显示真实
   // 界面之前完成）。
+  // ★ 图片缓存上限（默认 1000 项 / 100MB 对本应用偏小：README 常引用多张
+  //   大图，滚动回来就重新解码）。按"约 200 张中等图"给到 2000 项 / 160MB；
+  //   解码尺寸已被 cacheWidth 压到视口宽，所以单张成本可控。
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 2000
+    ..maximumSizeBytes = 160 << 20;
+
   runApp(const OgLBootSplash());
   // ── 日志落盘：**任何后续日志都必须先能写盘** ──────────────────────────
   // 候选顺序：sdcard/logging → 应用外部目录 → 文档目录 → 支持目录；
