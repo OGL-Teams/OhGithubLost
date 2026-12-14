@@ -10,6 +10,29 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.1.0（2026-12-13 · 正式版）
+
+### 性能 / Performance
+
+- 着色器预热（离屏重绘 + 强制光栅化）；启动两处并行；README 图片按视口降采样（4K 截图 48MB → 3.5MB）。
+  Shader warm-up, parallel startup, downsampled README images.
+- 列表排序按身份缓存；草稿计数去 build 内 FutureBuilder；i18n 与文件名净化正则提升为常量。
+  Cached list sorting; no per-build FutureBuilder; hoisted hot-path regexes.
+
+### 修复 / Fixed
+
+- 设置子页开关不刷新（快照 → 监听 + 构建回调）；字体选择弹窗控制器泄漏；缓存整体失效；日志跨天竞态；下载收尾并发守卫；DNS 错峰竞速；Web 平台识别。
+  Settings sub-page refresh, controller leak, cache invalidation, log rollover race, download finish guard, DNS racing, Web platform detection.
+
+### 重构 / Refactor
+
+- `GhApi` 拆分为 9 文件（2354 → 1180 行骨架）。行内进度环统一为 `OgLInlineSpinner`。
+  `GhApi` split into nine files; unified inline spinner.
+
+### 测试 / Tests
+
+- `RepoFileService` 首次补测。
+
 ## 26.0.0（2026-12-13 · 正式版）
 
 ### 安全 / Security
