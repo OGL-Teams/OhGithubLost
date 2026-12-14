@@ -352,15 +352,41 @@ class OgLSurfaceSwitch extends StatelessWidget {
 /// 用法：`children: OgLRevealList.of(context, <Widget>[a, b, c])`。
 abstract final class OgLRevealList {
   /// 返回包好入场动画的子控件列表。
+  ///
+  /// ★ `Expanded` / `Flexible` 必须保持 **Flex 的直接子节点**，否则
+  ///   `ParentData` 会套到错误的 RenderObject 上（线上实测：
+  ///   "Incorrect use of ParentDataWidget"）。检测到这类子项时把整个
+  ///   Reveal 结果交回给外层 Flex（用 `Expanded` 包 Reveal，flex 透传），
+  ///   而不是简单再包一层。
   static List<Widget> of(BuildContext context, List<Widget> children) {
     final List<Widget> out = <Widget>[];
     for (int i = 0; i < children.length; i++) {
-      out.add(
-        OgLReveal(
-          delay: OgLAnim.staggerOf(context, i),
-          child: children[i],
-        ),
+      final Widget child = children[i];
+      final OgLReveal reveal = OgLReveal(
+        delay: OgLAnim.staggerOf(context, i),
+        child: child,
       );
+      if (child is Expanded) {
+        // Expanded 保持在 Flex 直接子节点位置，Reveal 下沉到它的 child。
+        out.add(Expanded(
+          flex: child.flex,
+          child: OgLReveal(
+            delay: OgLAnim.staggerOf(context, i),
+            child: child.child,
+          ),
+        ));
+      } else if (child is Flexible) {
+        out.add(Flexible(
+          flex: child.flex,
+          fit: child.fit,
+          child: OgLReveal(
+            delay: OgLAnim.staggerOf(context, i),
+            child: child.child,
+          ),
+        ));
+      } else {
+        out.add(reveal);
+      }
     }
     return out;
   }
