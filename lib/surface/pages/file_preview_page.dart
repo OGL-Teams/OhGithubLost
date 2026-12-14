@@ -31,6 +31,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -230,7 +231,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
           ? const Align(
               alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4))
           : Column(
-              children: <Widget>[
+              children: OgLRevealList.of(context, <Widget>[
                 // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -256,7 +257,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                   ),
                 ),
                 Expanded(child: _buildBody(theme)),
-              ],
+              ]),
             ),
     );
   }

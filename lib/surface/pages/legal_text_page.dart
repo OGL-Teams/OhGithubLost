@@ -24,6 +24,7 @@ import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
@@ -101,7 +102,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('legalText'))),
       body: Column(
-        children: <Widget>[
+        children: OgLRevealList.of(context, <Widget>[
           // ── 权威声明：唯一具法律效力的是仓库根目录 LICENSE 全文 ──
           Container(
             width: double.infinity,
@@ -216,7 +217,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
                             ),
                           ),
           ),
-        ],
+        ]),
       ),
     );
   }
