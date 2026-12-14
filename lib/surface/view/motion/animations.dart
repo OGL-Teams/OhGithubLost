@@ -454,3 +454,113 @@ class OgLDivider extends StatelessWidget {
     );
   }
 }
+
+/// 按压缩放反馈：点下去轻微收缩、松手回弹。
+///
+/// 为什么需要它：列表行 / 卡片此前只有 Material 的涟漪（水波），在
+/// 触屏上"按住了"的确认感很弱；iOS / 现代 Android 都用 0.97 级别的
+/// 缩放给出即时反馈。档位 0（静默）完全不缩放。
+class OgLPressScale extends StatefulWidget {
+  /// 创建。
+  const OgLPressScale({
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.scale = 0.97,
+    super.key,
+  });
+
+  /// 子控件。
+  final Widget child;
+
+  /// 点击回调（可为空，仅要视觉反馈时传 null）。
+  final VoidCallback? onTap;
+
+  /// 长按回调。
+  final VoidCallback? onLongPress;
+
+  /// 按下时的缩放比例。
+  final double scale;
+
+  @override
+  State<OgLPressScale> createState() => _OgLPressScaleState();
+}
+
+class _OgLPressScaleState extends State<OgLPressScale> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final double target = _down ? widget.scale : 1.0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (TapDownDetails details) {
+        if (OgLAnim.enabled(context)) {
+          setState(() => _down = true);
+        }
+      },
+      onTapUp: (TapUpDetails details) => setState(() => _down = false),
+      onTapCancel: () => setState(() => _down = false),
+      onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
+      child: AnimatedScale(
+        scale: target,
+        duration: OgLAnim.fast(context),
+        curve: OgLAnim.curve(context),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// 列表条目的增删动画：新增淡入并轻微上移，删除淡出并收缩。
+///
+/// 直接换 `children` 列表时，Flutter 只能整体重建，观感是"啪"地跳一下；
+/// 包一层 `AnimatedSize` + 逐项 `OgLReveal` 后，插入和移除都有过渡。
+/// [itemKeys] 必须与 [children] 一一对应且稳定（通常是路径 / id）。
+class OgLAnimatedList extends StatelessWidget {
+  /// 创建。
+  const OgLAnimatedList({
+    required this.itemKeys,
+    required this.children,
+    this.spacing = 0,
+    super.key,
+  });
+
+  /// 稳定键（与 [children] 一一对应）。
+  final List<String> itemKeys;
+
+  /// 子控件。
+  final List<Widget> children;
+
+  /// 条目间距。
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(itemKeys.length == children.length, 'itemKeys 与 children 长度必须一致');
+    final List<Widget> out = <Widget>[];
+    for (int i = 0; i < children.length; i++) {
+      out.add(
+        AnimatedSize(
+          key: ValueKey<String>('size-${itemKeys[i]}'),
+          duration: OgLAnim.medium(context),
+          curve: OgLAnim.curve(context),
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: spacing),
+            child: OgLReveal(
+              key: ValueKey<String>('reveal-${itemKeys[i]}'),
+              delay: OgLAnim.staggerOf(context, i),
+              child: children[i],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: out,
+    );
+  }
+}

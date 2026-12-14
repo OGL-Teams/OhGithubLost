@@ -66,9 +66,23 @@ class OgLSettingsGroup extends StatelessWidget {
       color: theme.colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+      // ★ 增删动画：子页里「字体管理」「自定义配色」这类可展开区段会让
+      //   行数变化，直接换 children 是"啪"地跳一下；AnimatedSize 给出
+      //   高度过渡，逐项 Reveal 给出进入淡入。
+      child: AnimatedSize(
+        duration: OgLAnim.medium(context),
+        curve: OgLAnim.curve(context),
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (int i = 0; i < children.length; i++)
+              OgLReveal(
+                delay: OgLAnim.staggerOf(context, i),
+                child: children[i],
+              ),
+          ],
+        ),
       ),
     );
   }

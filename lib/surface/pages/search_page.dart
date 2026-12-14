@@ -224,148 +224,155 @@ class _RepoCardState extends State<_RepoCard> {
         button: true,
         label: '${repo.fullName}, $_subtitle',
         excludeSemantics: true,
-        child: InkWell(
-          // ★ 批 9 · B18：Card 有圆角，水波纹必须同圆角裁剪，
-          //   否则按下时方角溢出卡片轮廓。
-          borderRadius: OgLRadius.cMd,
+        child: OgLPressScale(
+          // 整卡可点：Material 水波在卡片上偏弱，补按压缩放给出更明确的
+          // "按住了"反馈；静默档位 OgLPressScale 内部不缩放。
           onTap: () => unawaited(widget.onOpen(repo)),
           onLongPress: () => unawaited(widget.onActions(context, repo)),
-          child: Padding(
-            padding: const EdgeInsets.all(OgLSpace.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    OgLTonalIcon(
-                      repo.isPrivate
-                          ? Icons.lock_outline
-                          : Icons.folder_outlined,
-                      size: 36,
-                      iconSize: 18,
-                    ),
-                    const SizedBox(width: OgLSpace.sm),
-                    Expanded(
-                      child: Text(
-                        repo.fullName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
+          child: InkWell(
+            // ★ 批 9 · B18：Card 有圆角，水波纹必须同圆角裁剪，
+            //   否则按下时方角溢出卡片轮廓。
+            borderRadius: OgLRadius.cMd,
+            onTap: () => unawaited(widget.onOpen(repo)),
+            onLongPress: () => unawaited(widget.onActions(context, repo)),
+            child: Padding(
+              padding: const EdgeInsets.all(OgLSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      OgLTonalIcon(
+                        repo.isPrivate
+                            ? Icons.lock_outline
+                            : Icons.folder_outlined,
+                        size: 36,
+                        iconSize: 18,
                       ),
-                    ),
-                    // ★ IN-02：动作面板必须有**可见入口**——旧实现只留
-                    //   onLongPress，桌面鼠标没有长按习惯 → 事实不可达。
-                    //   双入口模式对齐 issue_page 评论操作（长按 + IconButton）。
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.more_horiz, size: OgLIconSize.md),
-                      tooltip: OgLI18n.instance.t('search_page', 'actions'),
-                      onPressed: () =>
-                          unawaited(widget.onActions(context, repo)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: OgLSpace.xxs),
-                Text(
-                  _subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-                // README 切片：默认折叠（点击展开 / 再点收起），长文本不刷屏。
-                if (widget.excerpt.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: OgLSpace.xxs),
-                    child: Semantics(
-                      button: true,
-                      expanded: _readmeExpanded,
-                      label: widget.excerpt,
-                      child: InkWell(
-                        onTap: () =>
-                            setState(() => _readmeExpanded = !_readmeExpanded),
-                        borderRadius: OgLRadius.cXs,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: OgLSpace.xxs,
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  widget.excerpt,
-                                  maxLines: _readmeExpanded ? null : 2,
-                                  overflow: _readmeExpanded
-                                      ? null
-                                      : TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                      const SizedBox(width: OgLSpace.sm),
+                      Expanded(
+                        child: Text(
+                          repo.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      // ★ IN-02：动作面板必须有**可见入口**——旧实现只留
+                      //   onLongPress，桌面鼠标没有长按习惯 → 事实不可达。
+                      //   双入口模式对齐 issue_page 评论操作（长按 + IconButton）。
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        icon:
+                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                        tooltip: OgLI18n.instance.t('search_page', 'actions'),
+                        onPressed: () =>
+                            unawaited(widget.onActions(context, repo)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: OgLSpace.xxs),
+                  Text(
+                    _subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  // README 切片：默认折叠（点击展开 / 再点收起），长文本不刷屏。
+                  if (widget.excerpt.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: OgLSpace.xxs),
+                      child: Semantics(
+                        button: true,
+                        expanded: _readmeExpanded,
+                        label: widget.excerpt,
+                        child: InkWell(
+                          onTap: () => setState(
+                              () => _readmeExpanded = !_readmeExpanded),
+                          borderRadius: OgLRadius.cXs,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: OgLSpace.xxs,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    widget.excerpt,
+                                    maxLines: _readmeExpanded ? null : 2,
+                                    overflow: _readmeExpanded
+                                        ? null
+                                        : TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: OgLSpace.xxs),
-                              Icon(
-                                _readmeExpanded
-                                    ? Icons.expand_less
-                                    : Icons.expand_more,
-                                size: OgLIconSize.sm,
+                                const SizedBox(width: OgLSpace.xxs),
+                                Icon(
+                                  _readmeExpanded
+                                      ? Icons.expand_less
+                                      : Icons.expand_more,
+                                  size: OgLIconSize.sm,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ), // Semantics README 折叠切片
+                    ),
+                  const SizedBox(height: OgLSpace.sm),
+                  // meta 行：★数 · 语言 · 版本号。
+                  // ★ 批 11 信息密度：★ 数用紧凑记法（12.3k），语言与版本
+                  //   都折叠省略——此前语言占 Expanded、版本不折叠，长版本号
+                  //   （如 v1.2.3-beta.1+build）会把语言挤没。
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.star_border,
+                        size: OgLIconSize.sm,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: OgLSpace.xxs),
+                      Text(
+                        _compactCount(repo.stars),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (repo.language != null && repo.language!.isNotEmpty)
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: OgLSpace.xxs),
+                            child: Text(
+                              ' · ${repo.language!}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ), // Semantics README 折叠切片
+                      if (widget.version != null && widget.version!.isNotEmpty)
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: OgLSpace.xxs),
+                            child: Text(
+                              widget.version!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                const SizedBox(height: OgLSpace.sm),
-                // meta 行：★数 · 语言 · 版本号。
-                // ★ 批 11 信息密度：★ 数用紧凑记法（12.3k），语言与版本
-                //   都折叠省略——此前语言占 Expanded、版本不折叠，长版本号
-                //   （如 v1.2.3-beta.1+build）会把语言挤没。
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.star_border,
-                      size: OgLIconSize.sm,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: OgLSpace.xxs),
-                    Text(
-                      _compactCount(repo.stars),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (repo.language != null && repo.language!.isNotEmpty)
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: OgLSpace.xxs),
-                          child: Text(
-                            ' · ${repo.language!}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (widget.version != null && widget.version!.isNotEmpty)
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: OgLSpace.xxs),
-                          child: Text(
-                            widget.version!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.right,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
