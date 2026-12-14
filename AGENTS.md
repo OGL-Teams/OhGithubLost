@@ -38,7 +38,13 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 7. **version_sync.py**：main.dart `kOgLAppVersion` 必须等于 pubspec `version`，`--fix` 可自动改写。
 8. **boot_manifest.py**：四层目录逐文件 sha256 聚合 → coreDigest，Ed25519 签名（私钥仅 CI）；canonical JSON 与 `boot_manifest.dart` 的 `canonicalJsonEncode` 逐字节一致，改动须跑 `test/kernel/boot_release_chain_test.dart`。
 9. **inject_platform_spec.py + platform_spec.yaml**：平台私有文件注入（每条必须写 why；**spec 没写的能力必须在 lib/platform/ 用 Dart 实现，注入不是逃生舱**）。
-10. **verify_apk_cert.py**：发布后 APK 证书校验。
+10. **local_analyze.py**（**仅本地**，不进 CI）：环境缺 Flutter SDK 时跑
+    `python3 tool/local_analyze.py`。它过滤掉"缺 dart:ui 导致的全文件无法
+    类型检查"噪声，但**只放行真正的外部符号**——任何指向本项目已定义
+    `OgL*` 符号的 undefined 都会被报出（漏 import / 漏定义）。
+    这是"缺 import 一路混到 CI"的本地兜底：`dart format` 只解析语法、
+    不做名称解析，`dart analyze` 又会因缺依赖整文件跳过，两者都抓不到。
+11. **verify_apk_cert.py**：发布后 APK 证书校验。
 11. **ux_copy_audit.py --fatal**：用户可见文案不得直接插值原始异常（`{'error': error}` / `'$error'` 均违规），必须是 `ogLUserError(...)` 产物——技术黑话只进日志。
 12. **log_fidelity_audit.py --fatal**：用户异常必须经 `ogLUserError`（原始异常 + 堆栈由 `OgLAppLog.failure` 落盘并脱敏）。
 13. **size_audit.py --fatal**：防 God 文件增长——新文件 >1500 行失败，存量按 `BASELINE`（+5 容差）只许下降。
