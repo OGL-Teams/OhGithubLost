@@ -564,3 +564,64 @@ class OgLAnimatedList extends StatelessWidget {
     );
   }
 }
+
+/// Sliver 版入场：整块淡入 + 轻微位移。
+///
+/// 为什么需要：列表型详情的条目嵌在 `SliverList` 里，深层嵌套处再包一层
+/// `OgLReveal` 容易破坏括号结构（且每条都要 new 一个隐式动画）。整块入场
+/// 是这类页面的合适粒度——用户感知到的是"内容到了"，而不是逐条蹦。
+class OgLSliverReveal extends StatefulWidget {
+  /// 创建。
+  const OgLSliverReveal({required this.sliver, super.key});
+
+  /// 被包裹的 sliver。
+  final Widget sliver;
+
+  @override
+  State<OgLSliverReveal> createState() => _OgLSliverRevealState();
+}
+
+class _OgLSliverRevealState extends State<OgLSliverReveal>
+    with SingleTickerProviderStateMixin {
+  // 构造期读不到 context：用档位表的**标准档**取值作默认，
+  // didChangeDependencies 再按用户实际档位校正。
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: OgLOAnimQuality.of(2).medium,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _c.duration = OgLAnim.medium(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // 首帧后再播，避免与路由过渡叠成双重动画。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _c.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!OgLAnim.enabled(context)) {
+      return widget.sliver;
+    }
+    final Curve curve = OgLAnim.curve(context);
+    return SliverFadeTransition(
+      opacity: CurvedAnimation(parent: _c, curve: curve),
+      sliver: widget.sliver,
+    );
+  }
+}

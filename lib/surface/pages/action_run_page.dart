@@ -23,6 +23,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
@@ -700,130 +701,134 @@ class _ActionRunPageState extends State<ActionRunPage> {
                       final List<Map<String, dynamic>> ordered = _orderedJobs(
                         detail.jobs,
                       );
-                      return SliverList.builder(
-                        itemCount: ordered.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final Map<String, dynamic> job = ordered[index];
-                          final String conclusion = ghStr(job, 'conclusion');
-                          final OgLTone tone = conclusion == 'success'
-                              ? OgLTone.primary
-                              : conclusion == 'failure'
-                                  ? OgLTone.error
-                                  : OgLTone.neutral;
-                          return Card(
-                            elevation: 0,
-                            color: theme.colorScheme.surfaceContainerLow,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: OgLRadius.cLg,
-                            ),
-                            child: ExpansionTile(
-                              leading: OgLTonalIcon(
-                                _statusIcon(
-                                  ghStr(job, 'status'),
-                                  conclusion,
-                                ),
-                                color: _statusColor(
-                                  theme,
-                                  ghStr(job, 'status'),
-                                  conclusion,
-                                ),
-                                size: 36,
-                                iconSize: 18,
+                      return OgLSliverReveal(
+                        sliver: SliverList.builder(
+                          itemCount: ordered.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final Map<String, dynamic> job = ordered[index];
+                            final String conclusion = ghStr(job, 'conclusion');
+                            final OgLTone tone = conclusion == 'success'
+                                ? OgLTone.primary
+                                : conclusion == 'failure'
+                                    ? OgLTone.error
+                                    : OgLTone.neutral;
+                            return Card(
+                              elevation: 0,
+                              color: theme.colorScheme.surfaceContainerLow,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: OgLRadius.cLg,
                               ),
-                              title: Text(
-                                ghStr(job, 'name'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Row(
-                                children: <Widget>[
-                                  OgLStatusPill(
-                                    conclusion.isEmpty ? '—' : conclusion,
-                                    tone: tone,
+                              child: ExpansionTile(
+                                leading: OgLTonalIcon(
+                                  _statusIcon(
+                                    ghStr(job, 'status'),
+                                    conclusion,
                                   ),
-                                  const SizedBox(width: OgLSpace.sm),
-                                  Expanded(
-                                    child: Text(
-                                      ghStr(job, 'status'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                  color: _statusColor(
+                                    theme,
+                                    ghStr(job, 'status'),
+                                    conclusion,
+                                  ),
+                                  size: 36,
+                                  iconSize: 18,
+                                ),
+                                title: Text(
+                                  ghStr(job, 'name'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Row(
+                                  children: <Widget>[
+                                    OgLStatusPill(
+                                      conclusion.isEmpty ? '—' : conclusion,
+                                      tone: tone,
                                     ),
-                                  ),
+                                    const SizedBox(width: OgLSpace.sm),
+                                    Expanded(
+                                      child: Text(
+                                        ghStr(job, 'status'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                childrenPadding: const EdgeInsets.fromLTRB(
+                                  OgLSpace.lg,
+                                  0,
+                                  OgLSpace.lg,
+                                  OgLSpace.md,
+                                ),
+                                children: <Widget>[
+                                  for (final Object? rawStep
+                                      in (job['steps'] is List
+                                          ? job['steps'] as List<Object?>
+                                          : const <Object?>[]))
+                                    if (rawStep is Map<Object?, Object?>)
+                                      Builder(
+                                        builder: (BuildContext context) {
+                                          final Map<String, dynamic> step =
+                                              Map<String, dynamic>.from(
+                                                  rawStep);
+                                          final String stepConclusion =
+                                              ghStr(step, 'conclusion');
+                                          final String stepDuration =
+                                              _durationText(step);
+                                          return ListTile(
+                                            dense: true,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                              horizontal: OgLSpace.sm,
+                                            ),
+                                            leading: OgLTonalIcon(
+                                              _statusIcon(
+                                                ghStr(step, 'status'),
+                                                stepConclusion,
+                                              ),
+                                              color: _statusColor(
+                                                theme,
+                                                ghStr(step, 'status'),
+                                                stepConclusion,
+                                              ),
+                                              size: 28,
+                                              iconSize: 14,
+                                            ),
+                                            trailing: stepDuration.isEmpty
+                                                ? null
+                                                : Text(
+                                                    stepDuration,
+                                                    style: theme
+                                                        .textTheme.bodySmall
+                                                        ?.copyWith(
+                                                      fontFamily:
+                                                          kOglMonoFamily,
+                                                      color: theme.colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
+                                                  ),
+                                            title: Text(
+                                              '${ghInt(step, 'number')}. ${ghStr(step, 'name')}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            subtitle: Text(
+                                              <String>[
+                                                ghStr(step, 'status'),
+                                                if (ghStr(
+                                                  step,
+                                                  'conclusion',
+                                                ).isNotEmpty)
+                                                  ghStr(step, 'conclusion'),
+                                              ].join(' · '),
+                                            ),
+                                          );
+                                        },
+                                      ),
                                 ],
                               ),
-                              childrenPadding: const EdgeInsets.fromLTRB(
-                                OgLSpace.lg,
-                                0,
-                                OgLSpace.lg,
-                                OgLSpace.md,
-                              ),
-                              children: <Widget>[
-                                for (final Object? rawStep
-                                    in (job['steps'] is List
-                                        ? job['steps'] as List<Object?>
-                                        : const <Object?>[]))
-                                  if (rawStep is Map<Object?, Object?>)
-                                    Builder(
-                                      builder: (BuildContext context) {
-                                        final Map<String, dynamic> step =
-                                            Map<String, dynamic>.from(rawStep);
-                                        final String stepConclusion =
-                                            ghStr(step, 'conclusion');
-                                        final String stepDuration =
-                                            _durationText(step);
-                                        return ListTile(
-                                          dense: true,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                            horizontal: OgLSpace.sm,
-                                          ),
-                                          leading: OgLTonalIcon(
-                                            _statusIcon(
-                                              ghStr(step, 'status'),
-                                              stepConclusion,
-                                            ),
-                                            color: _statusColor(
-                                              theme,
-                                              ghStr(step, 'status'),
-                                              stepConclusion,
-                                            ),
-                                            size: 28,
-                                            iconSize: 14,
-                                          ),
-                                          trailing: stepDuration.isEmpty
-                                              ? null
-                                              : Text(
-                                                  stepDuration,
-                                                  style: theme
-                                                      .textTheme.bodySmall
-                                                      ?.copyWith(
-                                                    fontFamily: kOglMonoFamily,
-                                                    color: theme.colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
-                                                ),
-                                          title: Text(
-                                            '${ghInt(step, 'number')}. ${ghStr(step, 'name')}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          subtitle: Text(
-                                            <String>[
-                                              ghStr(step, 'status'),
-                                              if (ghStr(
-                                                step,
-                                                'conclusion',
-                                              ).isNotEmpty)
-                                                ghStr(step, 'conclusion'),
-                                            ].join(' · '),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                              ],
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       );
                     },
                   ),

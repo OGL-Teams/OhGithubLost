@@ -318,7 +318,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Widget _stepBody(ThemeData theme, {required List<Widget> children}) =>
-      ListView(padding: const EdgeInsets.all(OgLSpace.xl), children: children);
+      ListView(
+        padding: const EdgeInsets.all(OgLSpace.xl),
+        // 三个步骤共用此入口：逐项错峰入场，翻页时内容不再整块"啪"地出现。
+        children: OgLRevealList.of(context, children),
+      );
 
   /// 第 1 步：**语言与外观**。
   ///

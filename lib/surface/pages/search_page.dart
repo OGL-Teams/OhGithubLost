@@ -862,8 +862,10 @@ class _DiscoverPageState extends State<DiscoverPage>
               itemCount: items.length,
               separatorBuilder: (BuildContext context, int index) =>
                   const Divider(height: 1),
-              itemBuilder: (BuildContext context, int index) =>
-                  _buildFeedRow(context, items[index]),
+              itemBuilder: (BuildContext context, int index) => OgLReveal(
+                delay: OgLAnim.staggerOf(context, index),
+                child: _buildFeedRow(context, items[index]),
+              ),
             ),
           ),
         );
@@ -1474,23 +1476,26 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                           const Divider(height: 1),
                       itemBuilder: (BuildContext context, int index) {
                         final _SearchHit hit = hits[index];
-                        return ListTile(
-                          leading: Icon(
-                            hit.initialPath == null
-                                ? Icons.folder_outlined
-                                : Icons.description_outlined,
+                        return OgLReveal(
+                          delay: OgLAnim.staggerOf(context, index),
+                          child: ListTile(
+                            leading: Icon(
+                              hit.initialPath == null
+                                  ? Icons.folder_outlined
+                                  : Icons.description_outlined,
+                            ),
+                            title: Text(
+                              hit.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              hit.subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onTap: () => unawaited(_open(hit)),
                           ),
-                          title: Text(
-                            hit.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            hit.subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onTap: () => unawaited(_open(hit)),
                         );
                       },
                     ),

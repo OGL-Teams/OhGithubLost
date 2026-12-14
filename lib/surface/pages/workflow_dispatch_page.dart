@@ -454,7 +454,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
             }
             return ListView(
               padding: ogLFormPadding(context),
-              children: <Widget>[
+              children: OgLRevealList.of(context, <Widget>[
                 Text(_t('title'), style: theme.textTheme.titleSmall),
                 const SizedBox(height: OgLSpace.sm),
                 Card(
@@ -545,7 +545,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                   _t('dispatchHint') + _t('dispatchHint2'),
                   style: theme.textTheme.bodySmall,
                 ),
-              ],
+              ]),
             );
           },
         ),
