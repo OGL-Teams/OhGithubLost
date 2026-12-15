@@ -22,6 +22,7 @@ class OgLMd3Row extends StatelessWidget {
     this.enabled = true,
     this.contentPadding,
     this.subtitleMaxLines = 1,
+    this.titleWidget,
     super.key,
   });
 
@@ -52,6 +53,12 @@ class OgLMd3Row extends StatelessWidget {
   /// 副标题最大行数（默认 1；URL / 长说明可放宽到 2）。
   final int subtitleMaxLines;
 
+  /// 自定义标题控件（优先于 [title]）。
+  ///
+  /// 用于需要给标题加**跨页共享元素**包裹的场景（`title` 是 `String`，
+  /// 无法内嵌 widget）。为 null 时仍按 [title] 渲染普通 `Text`。
+  final Widget? titleWidget;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -66,12 +73,13 @@ class OgLMd3Row extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       leading: leading,
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge?.copyWith(color: titleColor),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: titleWidget ??
+          Text(
+            title,
+            style: theme.textTheme.bodyLarge?.copyWith(color: titleColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
       subtitle: subtitle == null
           ? null
           : Text(

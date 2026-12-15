@@ -54,6 +54,22 @@ void main() {
           reason: '两侧 tag 必须由同一个 scope 生成，否则永不匹配');
     });
 
+    test('议题标题 tag：仓库议题行与议题详情页都必须使用', () {
+      final String repo = _src('repo_page.dart');
+      final String issue = _src('issue_page.dart');
+      expect(repo.contains('ogLSharedTagIssueTitle'), isTrue,
+          reason: '仓库议题列表行应把标题包成共享元素（来源侧）');
+      expect(issue.contains('ogLSharedTagIssueTitle'), isTrue,
+          reason: '议题详情应用栏应使用同一 tag（目标侧）');
+    });
+
+    test('发现页打开议题时不传 sharedTitleKey（无来源行可接力）', () {
+      // 发现页的议题没有对应的列表行，传 key 会让目标侧有 Hero 而来源侧
+      // 没有 → 仍然只是"单向死代码"，不如明确不传。
+      final String search = _src('search_page.dart');
+      expect(search.contains('sharedTitleKey'), isFalse);
+    });
+
     test('共享 tag 由函数生成（不写裸字符串，避免两侧拼写不一致）', () {
       // 裸字符串 tag 是"单向死代码"最常见的成因：两侧各写各的。
       expect(_src('dashboard_page.dart').contains("'ogl-repo"), isFalse,

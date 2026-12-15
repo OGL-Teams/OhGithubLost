@@ -539,6 +539,10 @@ String ogLSharedTagGistIcon(String gistId) => 'ogl-gist-icon:$gistId';
 String ogLSharedTagSettingsTitle(String sectionId) =>
     'ogl-settings-title:$sectionId';
 
+/// 仓库议题列表行 → 议题详情应用栏：标题接力用 tag。
+String ogLSharedTagIssueTitle(String repoFullName, int number) =>
+    'ogl-issue-title:$repoFullName#$number';
+
 /// 设置根页入口行 → 设置子页应用栏：图标接力用 tag。
 String ogLSharedTagSettingsIcon(String sectionId) =>
     'ogl-settings-icon:$sectionId';

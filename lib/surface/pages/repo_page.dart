@@ -3072,6 +3072,7 @@ class _IssuesTabState extends State<_IssuesTab> {
           surface: widget.surface,
           fullName: widget.fullName,
           issue: item,
+          sharedTitleKey: '${widget.fullName}#${ghInt(item, 'number')}',
         ),
       ),
     );
@@ -3122,6 +3123,16 @@ class _IssuesTabState extends State<_IssuesTab> {
                   return OgLMd3Row(
                     leading: const Icon(Icons.bug_report_outlined),
                     title: '#$number ${ghStr(item, 'title')}',
+                    // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
+                    titleWidget: OgLSharedTitle(
+                      tag: ogLSharedTagIssueTitle(widget.fullName, number),
+                      child: Text(
+                        '#$number ${ghStr(item, 'title')}',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     subtitle: _t('issueMeta', <String, Object?>{
                       'author': ghLogin(item),
                       'comments': ghInt(item, 'comments'),

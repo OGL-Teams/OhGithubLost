@@ -88,8 +88,12 @@ class IssuePage extends StatefulWidget {
     required this.surface,
     required this.fullName,
     required this.issue,
+    this.sharedTitleKey,
     super.key,
   });
+
+  /// 与来源列表行共享的 key（通常为 `<repo>#<number>`）；为空则不参与接力。
+  final String? sharedTitleKey;
 
   /// 表面桥。
   final SurfaceBridge surface;
@@ -837,7 +841,13 @@ class _IssuePageState extends State<IssuePage> {
       // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），原生返回键 +
       // actions（进度 / 更多操作），不再用 body Column + Builder hack。
       appBar: OgLAppBar(
-        title: Text('#$_number', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: widget.sharedTitleKey == null
+            ? Text('#$_number', maxLines: 1, overflow: TextOverflow.ellipsis)
+            : OgLSharedTitle(
+                tag: ogLSharedTagIssueTitle(widget.fullName, _number),
+                child: Text('#$_number',
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
         actions: <Widget>[
           // 写操作异步期的页面级进度（锁/删评/开关等确认型写用；
           // 编辑/标签/指派/编评四类还在对话框内原地显示 spinner，F-01）。
