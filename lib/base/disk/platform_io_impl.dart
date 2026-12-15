@@ -174,8 +174,15 @@ class IoDiskFileStore implements DiskFileStore {
 
   Future<void> _saveIndex(Map<String, String> index) async {
     try {
-      await File(winLong('$_root/$tooLongIndexName'))
-          .writeAsString(jsonEncode(index), flush: true);
+      // ★ 必须原子写（tmp → rename）：这是所有超长路径收纳包（KV / Journal /
+      //   草稿）唯一的反查表。直写覆盖时一旦掉电/中断写坏，_index() 会
+      //   catch 成空 Map → 所有收纳内容被当作"不存在"静默清空。
+      final File target = File(winLong('$_root/$tooLongIndexName'));
+      final File tmp = File(
+        '${target.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
+      );
+      await tmp.writeAsString(jsonEncode(index), flush: true);
+      await tmp.rename(target.path);
     } catch (_) {
       // 索引写不进去只能放弃：内容仍在包里，只是无法自动还原。
     }

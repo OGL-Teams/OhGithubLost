@@ -18,6 +18,13 @@ import 'log_dirs_platform_io.dart';
 /// 首次调用照常探测，之后直接复用（组合根与权限自检等后续探测共享）。
 List<String>? _cachedCandidates;
 
+/// 清掉候选链缓存（权限变化 / 存储探针重跑后调用）。
+///
+/// 没有它的话：冷启动时探测失败一次，`_cachedCandidates` 会**永久**固化
+/// 成空列表 —— 之后权限恢复了，日志仍然全程禁用（注释里说的"由
+/// OgLAppDirs.invalidate() 覆盖"其实不成立：那个只清存储根缓存）。
+void ogLInvalidateLogDirectoryCandidates() => _cachedCandidates = null;
+
 /// 解析日志目录候选清单（去重、规整为正斜杠路径）。
 ///
 /// 返回的**第一个**可写目录会被 `OgLLogFile` 采用；结果按进程缓存

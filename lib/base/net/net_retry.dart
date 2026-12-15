@@ -69,7 +69,14 @@ class RetryPolicy {
 
     // 服务端说了算，但不超过本地上限（避免被异常头拖死）。
     if (retryAfter != null && retryAfter > Duration.zero) {
-      return retryAfter > maxDelay ? maxDelay : retryAfter;
+      // ★ 限流例外：429 / rateLimited 时服务端明确要求等多久就照办。
+      //   截到 maxDelay（默认 8s）后重试只会继续撞限流，甚至触发封禁。
+      //   上限放宽到 5 分钟——只用来挡极端恶意头，不改变正常语义。
+      final bool rateLimited =
+          statusCode == 429 || kind == NetErrorKind.rateLimited;
+      final Duration hardCap =
+          rateLimited ? const Duration(minutes: 5) : maxDelay;
+      return retryAfter > hardCap ? hardCap : retryAfter;
     }
 
     final exponential =

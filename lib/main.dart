@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/view/motion/shader_warmup.dart';
 
+import './surface/controller/error_presenter.dart';
 import './surface/controller/notice_center.dart';
 import './surface/controller/permission_selftest.dart';
 import './surface/pages/og_l_app.dart';
@@ -264,14 +265,13 @@ void main() async {
     final storageError = bootstrap.storageError;
     if (storageError != null) {
       // 不静默：进应用级日志（关于页可见），并弹窗提醒。
-      OgLAppLog.instance.add(
-        '存储',
-        '平台存储不可用，本次会话不保存任何数据：$storageError',
-        severity: OgLNoticeSeverity.critical,
-      );
+      // 日志：结构化诊断（异常类型 / 字段都进日志，可排查）。
+      OgLAppLog.instance.failure('存储', '初始化平台存储', storageError);
+      // 用户：只要人话——不把 StateError / SocketException 原文糊到脸上。
       OgLNoticeCenter.instance.report(
         title: '存储不可用',
-        detail: '平台存储初始化失败，登录与设置将无法保存到本机。\n$storageError',
+        detail: '平台存储初始化失败，登录与设置将无法保存到本机。\n'
+            '${ogLUserError(storageError, area: '存储', action: '初始化平台存储', log: false)}',
         severity: OgLNoticeSeverity.critical,
       );
     }

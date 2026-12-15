@@ -780,7 +780,22 @@ class RepositoryCache implements ConsistencyCache {
             journalId: journalRecord?.id,
           );
         }
-        content = intent.rebase!(fresh?.content ?? '', intent.content);
+        // ★ 拿不到远端最新内容就绝不能重定基：`fresh?.content ?? ''` 会把
+        //   空串当"远端最新版"喂给合并函数，合并结果基于错误基线写出，
+        //   等于顶掉他人改动（违背 D3「绝不盲写」）。没有权威基线 → 停止。
+        if (fresh == null) {
+          return _fail(
+            intent,
+            WriteConflict.staleSha,
+            '冲突后读不到远端内容，拒绝以空基线重定基（D3）',
+            sha: error.currentSha,
+            baseSha: intent.baseSha,
+            code: 'OGL-CONS-203',
+            attempts: attempt,
+            journalId: journalRecord?.id,
+          );
+        }
+        content = intent.rebase!(fresh.content, intent.content);
         expectedSha = nextBase;
         _diagnostics.warn(
           'CACHE',

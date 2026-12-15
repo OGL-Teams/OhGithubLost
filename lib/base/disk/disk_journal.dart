@@ -107,6 +107,8 @@ class JournalRecord {
     int? attempts,
     JournalStatus? status,
     String? lastError,
+    bool? force,
+    bool? hadRebase,
   }) =>
       JournalRecord(
         id: id,
@@ -116,6 +118,11 @@ class JournalRecord {
         createdAt: createdAt,
         baseSha: baseSha,
         dangerous: dangerous,
+        // ★ 必须透传 force / hadRebase：fail() / abandon() 都用 copyWith 重写
+        //   记录，漏掉它们会让"用户已二次确认的强制覆盖"在落盘后变回 false，
+        //   重放时撞 staleSha 被 abandon —— 排队写入凭空消失。
+        force: force ?? this.force,
+        hadRebase: hadRebase ?? this.hadRebase,
         attempts: attempts ?? this.attempts,
         status: status ?? this.status,
         lastError: lastError ?? this.lastError,

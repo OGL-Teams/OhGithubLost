@@ -25,6 +25,7 @@ import 'dart:io';
 
 import 'net_dns.dart';
 import 'net_self_test.dart';
+import 'net_sensitive.dart';
 import 'net_transport.dart';
 import 'net_types.dart';
 
@@ -51,14 +52,8 @@ const Set<String> _kBodyBoundHeaders = <String>{
   'if-none-match',
 };
 
-const Set<String> _kSensitiveHeaders = <String>{
-  'authorization',
-  'proxy-authorization',
-  'cookie',
-  'x-auth-token',
-  'api-key',
-  'x-api-key',
-};
+/// 跨主机跳转不得外泄的凭证头：与换跳层共用同一份（见 net_sensitive.dart）。
+const Set<String> _kSensitiveHeaders = kOgLNetSensitiveHeaders;
 
 /// 字面量 IP 是否为**禁止直连**的地址（私网 / 回环 / 链路本地 /
 /// 运营商级 NAT / 云元数据 / 未指定）。

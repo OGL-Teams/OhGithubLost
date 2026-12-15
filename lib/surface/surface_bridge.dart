@@ -22,6 +22,7 @@ import '../base/disk/disk_cache.dart';
 import '../base/disk/disk_guard.dart';
 import '../base/disk/disk_store.dart';
 import '../base/disk/og_l_storage.dart';
+import '../base/log/log_dirs.dart';
 import '../base/net/net_bridge.dart';
 import '../base/net/net_guard.dart';
 import '../domain/domain_bridge.dart';
@@ -790,6 +791,8 @@ Future<String> _storageRoot() async {
 
 Future<bool> _probeStorage() async {
   OgLAppDirs.invalidate();
+  // 日志目录候选链同样要重探（否则探测失败一次后被永久缓存成空列表）。
+  ogLInvalidateLogDirectoryCandidates();
   try {
     final OgLStoragePlan plan = await OgLStorage.plan();
     if (!plan.userVisible) {

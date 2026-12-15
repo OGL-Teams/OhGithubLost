@@ -24,6 +24,7 @@ import 'dart:math';
 
 import 'net_mirror.dart';
 import 'net_retry.dart';
+import 'net_sensitive.dart';
 import 'net_types.dart';
 
 /// 字面量 IP 是否为**禁止直连**的地址（私网 / 回环 / 链路本地 /
@@ -150,15 +151,18 @@ class ResilientTransport implements NetTransport {
       final mirror = _mirrors.mirrorFor(original.url, skip: triedMirrors);
       if (mirror != null) {
         triedMirrors.add(mirror.id);
-        // 跨主机改写时必须剥掉凭证：否则 GitHub token 会被发给用户自定义
-        // 镜像域名。这是"改写到第三方"的最后一道防线（§40 令牌只在必要跳使用一次）。
-        final String originalHost = Uri.parse(original.url).host.toLowerCase();
-        final String mirrorHost = Uri.parse(mirror.url).host.toLowerCase();
+        // 跨主机改写时必须剥掉**整批**凭证头：否则 GitHub token（以及
+        // cookie / x-auth-token 等）会被发给用户自定义镜像域名。
+        // 这是"改写到第三方"的最后一道防线（§40 令牌只在必要跳使用一次）。
+        //
+        // ★ 同源判定用 ogLIsSameOriginUrl（scheme+host+port，且忽略大小写与
+        //   末尾点）：此前只比 host，于是「同主机换端口」被当同源（凭证外泄），
+        //   而「GitHub.com. 与 github.com」被当异源（凭证被误剥）。
         final Map<String, String> hopHeaders =
             Map<String, String>.from(original.headers);
-        if (originalHost != mirrorHost) {
+        if (!ogLIsSameOriginUrl(original.url, mirror.url)) {
           hopHeaders.removeWhere((String key, String value) =>
-              key.toLowerCase() == 'authorization');
+              kOgLNetSensitiveHeaders.contains(key.toLowerCase()));
         }
         current = original.copyWith(url: mirror.url, headers: hopHeaders);
         _observer.onMirror(current, mirror.id);
