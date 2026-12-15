@@ -634,7 +634,34 @@ class _RepoPageState extends State<RepoPage> {
         // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），TabBar 走
         // `bottom`，不再用 body Column + Builder hack。
         appBar: OgLAppBar(
-          title: Text(_repo.fullName),
+          // ★ 与首页 / 搜索页的仓库行**共享同一组 tag**：图标与标题从列表行
+          //   生长到应用栏（跨页组件变形）。低档位 OgLSharedElement 直接透传，
+          //   不影响导航。
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              OgLSharedElement(
+                tag: ogLSharedTagRepoIcon(_full),
+                material: false,
+                child: Icon(
+                  _repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
+                  size: OgLIconSize.md,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: OgLSpace.sm),
+              Flexible(
+                child: OgLSharedTitle(
+                  tag: ogLSharedTagRepoTitle(_full),
+                  child: Text(
+                    _repo.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
           // 9 个标签在窄屏放不下：MD3 用 isScrollable + 每页最小宽度，
           // 让标签横向滚动而不是把文字挤成竖排/裁切（截图实证）。
           bottom: TabBar(

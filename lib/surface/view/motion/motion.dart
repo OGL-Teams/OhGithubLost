@@ -273,7 +273,7 @@ class OgLOAnimQuality {
           revealOffset: 0.055,
           revealScaleFrom: 0.975,
           transitionOffset: 0.04,
-          transitionScaleFrom: 1.004,
+          transitionScaleFrom: 1, // 页面/内容切换从不缩放（见类注释）
           blurSigma: 8,
           curve: Curves.easeOutQuart,
           largeCurve: Curves.easeOutQuint,
@@ -299,7 +299,7 @@ class OgLOAnimQuality {
           revealOffset: 0.07,
           revealScaleFrom: 0.968,
           transitionOffset: 0.045,
-          transitionScaleFrom: 1.008,
+          transitionScaleFrom: 1, // 页面/内容切换从不缩放（见类注释）
           blurSigma: 10,
           curve: Curves.easeOutQuart,
           largeCurve: Curves.easeOutQuint,
@@ -325,7 +325,7 @@ class OgLOAnimQuality {
           revealOffset: 0.085,
           revealScaleFrom: 0.96,
           transitionOffset: 0.055,
-          transitionScaleFrom: 1.012,
+          transitionScaleFrom: 1, // 页面/内容切换从不缩放（见类注释）
           blurSigma: 12,
           curve: Curves.easeOutQuint,
           largeCurve: Curves.easeOutExpo,
@@ -395,17 +395,25 @@ abstract final class OgLMotion {
   ///   反复重新光栅化；转场只用横向 shared-axis 位移 + 淡入淡出；
   /// - 过渡始终包 `RepaintBoundary`：过渡期间只重合成、不重绘页面内容。
   ///
-  /// ## 7.4.1：**有界**记忆化
-  /// 档位只有 `0–3` 四个值，这里为它们各缓存一份过渡主题（**最多 4 项，
-  /// 只增到 4 就停**——它不是"随时间累积"的缓存）。这样 `ThemeData` 重建时
+  /// ## 7.4.1 / 7.6：**有界**记忆化
+  /// 档位现有 `0–6` 七档，这里为它们各缓存一份过渡主题（**最多 7 项**，
+  /// 只增到 7 就停——它不是"随时间累积"的缓存）。这样 `ThemeData` 重建时
   /// 不会每次都新造一批过渡构建器对象（`ThemeData` 比较过渡主题时也才能命中
-  /// 同一个实例）。**越界档位一律现算、不写缓存**：缓存规模与档位表的语义都
-  /// 不变（`OgLOAnimQuality.of(level)` 对越界值的处理保持原样）。
+  /// 同一个实例）。**越界档位一律现算、不写缓存**。
+  ///
+  /// ★ 曾出错：档位从 4 档扩到 7 档时忘记同步此常量，导致 high 以上档位
+  ///   每帧都重建 `PageTransitionsTheme`（对象不相等 → 主题比较永不命中
+  ///   → 整树重建）。`OgLMotion.transitionCacheCovers(level)` 与单测锁住二者同步。
   static final Map<int, PageTransitionsTheme> _transitionCache =
       <int, PageTransitionsTheme>{};
 
-  /// 缓存规模上限（档位 `0–3`），仅用于自检与注释说明。
-  static const int transitionCacheLimit = 4;
+  /// 缓存规模上限（= 档位数，档位 `0–6`）。必须与 `OgLOAnimQuality` 覆盖
+  /// 的档位范围一致：`tool` 与单测会校验二者同步（见 [transitionCacheCovers]）。
+  static const int transitionCacheLimit = 7;
+
+  /// 该档位是否落在过渡主题缓存范围内（供测试与自检使用）。
+  static bool transitionCacheCovers(int level) =>
+      level >= 0 && level < transitionCacheLimit;
 
   static PageTransitionsTheme pageTransitions(int level) {
     final bool cacheable = level >= 0 && level < transitionCacheLimit;

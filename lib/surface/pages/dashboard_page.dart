@@ -107,18 +107,24 @@ class _RepoRow extends StatelessWidget {
     final int slash = title.indexOf('/');
     final String owner = slash > 0 ? title.substring(0, slash) : '';
     final String name = slash > 0 ? title.substring(slash + 1) : title;
-    return OgLSharedTitle(
-      tag: 'ogl-repo:${repo.fullName}',
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-        minTileHeight: 76,
-        // 普通仓库行用裸图标：音调方块在密集列表中过于抢眼（用户反馈）。
-        leading: Icon(
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+      minTileHeight: 76,
+      // 普通仓库行用裸图标：音调方块在密集列表中过于抢眼（用户反馈）。
+      // ★ 该图标与仓库页标题左侧图标**共享同一 tag**：跳转时图标从行内
+      //   生长到应用栏（图形接力，无文字重排问题）。
+      leading: OgLSharedElement(
+        tag: ogLSharedTagRepoIcon(repo.fullName),
+        material: false,
+        child: Icon(
           repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
           size: OgLIconSize.md,
           color: scheme.onSurfaceVariant,
         ),
-        title: Text.rich(
+      ),
+      title: OgLSharedTitle(
+        tag: ogLSharedTagRepoTitle(repo.fullName),
+        child: Text.rich(
           TextSpan(
             children: <InlineSpan>[
               if (owner.isNotEmpty)
@@ -139,19 +145,19 @@ class _RepoRow extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          subtitle,
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Icon(
-          Icons.chevron_right,
-          size: OgLIconSize.sm,
-          color: scheme.onSurfaceVariant,
-        ),
-        onTap: onTap,
       ),
+      subtitle: Text(
+        subtitle,
+        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: OgLIconSize.sm,
+        color: scheme.onSurfaceVariant,
+      ),
+      onTap: onTap,
     );
   }
 }
@@ -182,6 +188,9 @@ class _DashboardPageState extends State<DashboardPage> {
   final ScrollController _scroll = ScrollController();
   late final PagedController<GhRepo> _mine = PagedController<GhRepo>(
     pageSize: _kPageSize,
+    // 按 fullName 去重：翻页期间有新提交会让游标位移、上一页末尾在下一页
+    // 重复出现（重复行 + 同 tag Hero 冲突）。
+    keyOf: (GhRepo r) => r.fullName,
     loader: (int page) => widget.surface.domain.api.myRepos(
       perPage: _kPageSize,
       page: page,
@@ -190,6 +199,7 @@ class _DashboardPageState extends State<DashboardPage> {
   );
   late final PagedController<GhRepo> _starred = PagedController<GhRepo>(
     pageSize: _kPageSize,
+    keyOf: (GhRepo r) => r.fullName,
     loader: (int page) async {
       final List<GhRepo> rows = await widget.surface.domain.api
           .starredRepos(perPage: _kPageSize, page: page);
@@ -706,6 +716,8 @@ class _DashboardPageState extends State<DashboardPage> {
                 final GhRepo repo = p.items[index];
                 return OgLReveal(
                   delay: OgLAnim.staggerOf(context, index),
+                  // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
+                  allowBlur: index < 6,
                   horizontal: true,
                   slideDirection: index.isEven ? 1 : -1,
                   child: _RepoRow(

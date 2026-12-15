@@ -82,20 +82,21 @@ class OgLShellSlideState extends State<OgLShellSlide>
   @override
   Widget build(BuildContext context) {
     // 切 tab 也是"大体积动画"，且**基于物理**：进度由弹簧给出。
-    // ★ G-09：t 与位移都夹紧到 [0,1]，禁止过冲；透明度下限提到 0.94
-    //   （残影不可见），顶栏由外层持有保持静止。
+    //
+    // ★ 只做位移，**不做整页透明度**：`Opacity` 只要不是 1.0 就要为整页开一次
+    //   `saveLayer`（全屏离屏合成），而这里透明度只在 0.94→1.0 之间变化——
+    //   6% 的差异几乎看不出来，却要在整段动画的每一帧付全屏合成的成本。
+    //   位移（≤2% 屏宽）+ `RepaintBoundary` 是纯图层变换，代价低一个量级。
+    //   t 与位移仍夹紧到 [0,1]：禁止弹簧过冲破坏顶边锚点（G-09）。
     return AnimatedBuilder(
       animation: _controller,
       // RepaintBoundary：切 tab 时只做图层位移、不重绘整页。
       builder: (BuildContext context, Widget? child) {
         final double t = _controller.value.clamp(0.0, 1.0);
         return RepaintBoundary(
-          child: Opacity(
-            opacity: (0.94 + 0.06 * t).clamp(0.0, 1.0),
-            child: FractionalTranslation(
-              translation: Offset(_from * (1 - t), 0),
-              child: child,
-            ),
+          child: FractionalTranslation(
+            translation: Offset(_from * (1 - t), 0),
+            child: child,
           ),
         );
       },

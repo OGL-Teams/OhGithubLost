@@ -864,6 +864,8 @@ class _DiscoverPageState extends State<DiscoverPage>
                   const Divider(height: 1),
               itemBuilder: (BuildContext context, int index) => OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
+                // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
+                allowBlur: index < 6,
                 child: _buildFeedRow(context, items[index]),
               ),
             ),
@@ -1478,6 +1480,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                         final _SearchHit hit = hits[index];
                         return OgLReveal(
                           delay: OgLAnim.staggerOf(context, index),
+                          // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
+                          allowBlur: index < 6,
                           child: ListTile(
                             leading: Icon(
                               hit.initialPath == null

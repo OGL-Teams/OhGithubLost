@@ -74,7 +74,19 @@ class PagedController<T> extends ChangeNotifier {
     this.pageSize = kPagedPageSize,
     this.cacheKey,
     this.onManualRefresh,
+    this.keyOf,
   });
+
+  /// 去重键（可选）。给出时，追加页里**已存在**的条目不重复加入。
+  ///
+  /// 为什么必须有：分页接口在「翻页期间有新提交」时会整体位移，上一页的最后
+  /// 几条会在下一页重复出现。后果有两层：
+  /// 1. 用户看到重复行（真实 UX 缺陷）；
+  /// 2. 展示层按该条目做**跨页共享元素**（Hero）时，同一路由内出现两个同
+  ///    tag 的 Hero → debug 断言「multiple heroes share the same tag」直接崩溃。
+  ///
+  /// 传 `null` 表示不去重（保持原有行为，逐条追加）。
+  final Object? Function(T item)? keyOf;
 
   /// 清空所有"按目标缓存"的分页快照。
   ///
@@ -123,6 +135,29 @@ class PagedController<T> extends ChangeNotifier {
   /// 刷新被静默丢弃（按钮与数据不符）；写后重载与在途加载交错 →
   /// 重复条目 / 第一页缺失。
   int _generation = 0;
+
+  /// 追加一页，按 [keyOf] 跳过已存在的条目（保持原有顺序）。
+  void _appendDeduped(List<T> page) {
+    final Object? Function(T item)? keyOf = this.keyOf;
+    if (keyOf == null) {
+      items.addAll(page);
+      return;
+    }
+    final Set<Object?> seen = <Object?>{};
+    for (final T item in items) {
+      final Object? k = keyOf(item);
+      if (k != null) {
+        seen.add(k);
+      }
+    }
+    for (final T item in page) {
+      final Object? k = keyOf(item);
+      if (k != null && !seen.add(k)) {
+        continue; // 已有同键条目：跳过（不重复、也不覆盖原位置）
+      }
+      items.add(item);
+    }
+  }
 
   /// 释放后不再通知（在途回写静默丢弃）。
   @override
@@ -199,7 +234,7 @@ class PagedController<T> extends ChangeNotifier {
         // 过期响应：期间用户已刷新 / 切换筛选，这份数据不再可信。
         return;
       }
-      items.addAll(list);
+      _appendDeduped(list);
       if (list.length < pageSize) {
         done = true;
       }

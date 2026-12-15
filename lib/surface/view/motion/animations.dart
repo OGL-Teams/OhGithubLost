@@ -173,6 +173,7 @@ class OgLReveal extends StatefulWidget {
     this.delay,
     this.horizontal = false,
     this.slideDirection = 1,
+    this.allowBlur = true,
     super.key,
   });
 
@@ -187,6 +188,14 @@ class OgLReveal extends StatefulWidget {
 
   /// 侧滑方向：1 = 从右/下进入，-1 = 从左/上进入。
   final int slideDirection;
+
+  /// 是否允许模糊入场。默认 `true`；列表里**尾部的项**应关掉。
+  ///
+  /// 为什么需要：模糊是 `ImageFiltered` → 一次 `saveLayer`。一个长列表在
+  /// `high` 以上档位会同时出现十几到几十层离屏合成，滚动直接掉帧——这正是
+  /// "动画越用越卡"的典型来源。只有前几项（用户真正会看到"入场"的那几项）
+  /// 才值得付这笔钱，见 [OgLRevealList.of] 的 [_kBlurItemLimit]。
+  final bool allowBlur;
 
   @override
   State<OgLReveal> createState() => _OgLRevealState();
@@ -274,7 +283,7 @@ class _OgLRevealState extends State<OgLReveal> {
     // 由内到外叠：模糊 → 淡入 → （可选）位移 → （可选）缩放。
     // ★ 模糊只在 xhigh 及以上档位启用（blurSigma > 0）：`ImageFiltered` 是
     //   一次额外 saveLayer，低档位开它反而掉帧，因此按档位严格门控。
-    final double blur = OgLAnim.blurSigma(context);
+    final double blur = widget.allowBlur ? OgLAnim.blurSigma(context) : 0;
     Widget result = widget.child;
     if (blur > 0) {
       result = AnimatedBlur(
@@ -368,6 +377,9 @@ class OgLSurfaceSwitch extends StatelessWidget {
 /// [OgLOAnimQuality.revealAll]）。
 ///
 /// 用法：`children: OgLRevealList.of(context, <Widget>[a, b, c])`。
+/// 列表里允许"模糊入场"的最大序号（含）。超过的项只做淡入 / 位移 / 缩放。
+const int _kBlurItemLimit = 6;
+
 abstract final class OgLRevealList {
   /// 返回包好入场动画的子控件列表。
   ///
@@ -386,6 +398,9 @@ abstract final class OgLRevealList {
         delay: OgLAnim.staggerOf(context, i),
         horizontal: alternate,
         slideDirection: i.isEven ? -1 : 1,
+        // 模糊只给前几项：每一层 ImageFiltered 都是一次 saveLayer，
+        // 长列表全开会把滚动帧率打垮。
+        allowBlur: i < _kBlurItemLimit,
         child: child,
       );
       if (child is Expanded) {
@@ -424,28 +439,98 @@ abstract final class OgLRevealList {
 ///
 /// 档位分级：标准档及以上才启用；低档位 / 系统"减少动效"直接返回 child
 /// （退回普通页面过渡）——"降档 = 降质量"，而不是砍掉导航。
-class OgLSharedTitle extends StatelessWidget {
+/// **共享元素**（组件跨页变形）。
+///
+/// 两侧（来源页 / 目标页）用**同一个 [tag]** 包住要"接力"的控件：跳转时该控件
+/// 从来源位置生长到目标位置，用一次连续的位形变化替代"整页切走再切来"。
+///
+/// ## 为什么必须成对
+/// `Hero` 只有在**当前路由**与**目标路由**上同时存在同 tag 的实例时才会飞。
+/// 只在单侧包一层是**死代码**——不报错、也永远不动。本项目曾只在首页包了、
+/// 仓库页没包，于是"共享元素"看起来"没实现"。新增用法时务必两边一起加，
+/// `tool/motion_coverage_audit.py` 会校验已知 tag 前缀的成对出现。
+///
+/// ## 降档语义
+/// 低档位直接返回原控件（无 Hero）——"降档 = 降质量"，导航本身不受影响。
+class OgLSharedElement extends StatelessWidget {
   /// 创建。
-  const OgLSharedTitle({required this.tag, required this.child, super.key});
+  const OgLSharedElement({
+    required this.tag,
+    required this.child,
+    this.material = true,
+    super.key,
+  });
 
-  /// 两侧必须一致的标识（如 `ogl-repo:owner/name`）。
-  final String tag;
+  /// 两侧必须一致的标识（约定见 [ogLSharedTagRepoIcon] 等常量）。
+  final Object tag;
 
-  /// 标题内容。
+  /// 参与接力的内容。
   final Widget child;
+
+  /// 是否套一层透明 `Material`。
+  ///
+  /// 飞行期间子控件被搬进 Overlay：文字需要 `Material` 提供文本样式上下文，
+  /// 否则会掉到默认样式（字号/颜色突变）。纯图形（图标）可关掉省一层。
+  final bool material;
 
   @override
   Widget build(BuildContext context) {
     if (!OgLAnim.sharedElement(context)) {
       return child;
     }
+    final Widget content = material
+        ? Material(type: MaterialType.transparency, child: child)
+        : child;
     return Hero(
       tag: tag,
-      // 飞行时子控件会被搬进 Overlay：套一层透明 Material，
-      // 飞行途中的文字样式 / 裁剪才正常。
-      child: Material(type: MaterialType.transparency, child: child),
+      // 手势返回（iOS 侧滑 / Android 预测性返回）也要参与接力。
+      transitionOnUserGestures: true,
+      // ★ 默认 flight shuttle 会把**目标**子控件塞进被动画驱动的 Positioned
+      //   （约束随矩形每帧变化）：文字会重新排版而不是缩放。这里只做淡入，
+      //   几何仍由 Hero 的矩形插值负责——短标题（owner/name、图标）观感干净，
+      //   也不会出现"字被拉宽"的畸变。
+      flightShuttleBuilder: _ogLSharedFlight,
+      child: content,
     );
   }
+}
+
+/// 共享元素的飞行外壳：纯淡入（几何由 Hero 负责）。
+Widget _ogLSharedFlight(
+  BuildContext flightContext,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext fromHeroContext,
+  BuildContext toHeroContext,
+) {
+  final Hero toHero = toHeroContext.widget as Hero;
+  return FadeTransition(
+    // 用前置一点的曲线：飞行前段就基本不透明，避免"半透明字迹飘过"。
+    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    child: toHero.child,
+  );
+}
+
+/// 首页仓库行 → 仓库页标题：文字接力用 tag。
+String ogLSharedTagRepoTitle(String fullName) => 'ogl-repo-title:$fullName';
+
+/// 首页仓库行 → 仓库页标题左侧图标：图形接力用 tag。
+String ogLSharedTagRepoIcon(String fullName) => 'ogl-repo-icon:$fullName';
+
+/// 兼容旧名（仅文字接力）。新代码请直接用 [OgLSharedElement]。
+class OgLSharedTitle extends StatelessWidget {
+  /// 创建。
+  const OgLSharedTitle({required this.tag, required this.child, super.key});
+
+  /// 两侧必须一致的标识。
+  final Object tag;
+
+  /// 标题内容。
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      OgLSharedElement(tag: tag, child: child);
 }
 
 /// 动画分隔线：从左向右展开 + 淡入（列表/分组统一使用）。
@@ -557,58 +642,6 @@ class _OgLPressScaleState extends State<OgLPressScale> {
         curve: OgLAnim.curve(context),
         child: widget.child,
       ),
-    );
-  }
-}
-
-/// 列表条目的增删动画：新增淡入并轻微上移，删除淡出并收缩。
-///
-/// 直接换 `children` 列表时，Flutter 只能整体重建，观感是"啪"地跳一下；
-/// 包一层 `AnimatedSize` + 逐项 `OgLReveal` 后，插入和移除都有过渡。
-/// [itemKeys] 必须与 [children] 一一对应且稳定（通常是路径 / id）。
-class OgLAnimatedList extends StatelessWidget {
-  /// 创建。
-  const OgLAnimatedList({
-    required this.itemKeys,
-    required this.children,
-    this.spacing = 0,
-    super.key,
-  });
-
-  /// 稳定键（与 [children] 一一对应）。
-  final List<String> itemKeys;
-
-  /// 子控件。
-  final List<Widget> children;
-
-  /// 条目间距。
-  final double spacing;
-
-  @override
-  Widget build(BuildContext context) {
-    assert(itemKeys.length == children.length, 'itemKeys 与 children 长度必须一致');
-    final List<Widget> out = <Widget>[];
-    for (int i = 0; i < children.length; i++) {
-      out.add(
-        AnimatedSize(
-          key: ValueKey<String>('size-${itemKeys[i]}'),
-          duration: OgLAnim.medium(context),
-          curve: OgLAnim.curve(context),
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: spacing),
-            child: OgLReveal(
-              key: ValueKey<String>('reveal-${itemKeys[i]}'),
-              delay: OgLAnim.staggerOf(context, i),
-              child: children[i],
-            ),
-          ),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: out,
     );
   }
 }

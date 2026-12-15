@@ -102,13 +102,41 @@ void main() {
   });
 
   group('档位质量表（降档 = 降质量，而不是砍掉效果）', () {
-    test('逐级单调：1 不比 2 重、2 不比 3 重、0 不比 1 重', () {
-      for (int level = 0; level <= 2; level++) {
+    test('逐级单调：0..6 每一档都不比下一档更重', () {
+      // ★ 档位已扩到 0..6：此前只测到 2，导致 4–6 档的单调性无人把关。
+      for (int level = 0; level <= 5; level++) {
         expect(
           OgLOAnimQuality.of(level)
               .isNotHeavierThan(OgLOAnimQuality.of(level + 1)),
           isTrue,
           reason: '档位 $level 应不比 ${level + 1} 更重',
+        );
+      }
+    });
+
+    test('过渡主题缓存覆盖全部档位（缓存上限与档位数同步）', () {
+      // ★ 曾出错：档位从 4 扩到 7 时忘记同步 transitionCacheLimit，
+      //   high 以上每帧重建 PageTransitionsTheme（主题比较永不命中）。
+      int highest = 0;
+      while (OgLOAnimQuality.of(highest + 1).level > highest) {
+        highest++;
+      }
+      expect(
+        OgLMotion.transitionCacheLimit,
+        highest + 1,
+        reason: '缓存上限必须等于档位总数（0..$highest）',
+      );
+      for (int level = 0; level <= highest; level++) {
+        expect(OgLMotion.transitionCacheCovers(level), isTrue,
+            reason: '档位 $level 必须落在缓存范围');
+        // 同一档位必须拿到**同一个实例**（ThemeData 比较才能命中）。
+        expect(
+          identical(
+            OgLMotion.pageTransitions(level),
+            OgLMotion.pageTransitions(level),
+          ),
+          isTrue,
+          reason: '档位 $level 的过渡主题应被缓存复用',
         );
       }
     });
