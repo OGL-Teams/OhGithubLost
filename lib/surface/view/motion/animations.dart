@@ -517,11 +517,17 @@ Widget _ogLSharedFlight(
   );
 }
 
-/// 首页仓库行 → 仓库页标题：文字接力用 tag。
-String ogLSharedTagRepoTitle(String fullName) => 'ogl-repo-title:$fullName';
+/// 仓库列表行 → 仓库页应用栏：文字接力用 tag。
+///
+/// `scope` 区分**来源页**：底栏用 `IndexedStack`，首页与发现页同路由同时存活，
+/// 若两页用同一 tag 会触发「multiple heroes share the same tag」。
+/// 约定：首页 `home`、搜索/发现 `search`；仓库页按来源传入相同 scope 才能接力。
+String ogLSharedTagRepoTitle(String fullName, {String scope = 'home'}) =>
+    'ogl-repo-title:$scope:$fullName';
 
-/// 首页仓库行 → 仓库页标题左侧图标：图形接力用 tag。
-String ogLSharedTagRepoIcon(String fullName) => 'ogl-repo-icon:$fullName';
+/// 仓库列表行 → 仓库页应用栏左侧图标：图形接力用 tag。
+String ogLSharedTagRepoIcon(String fullName, {String scope = 'home'}) =>
+    'ogl-repo-icon:$scope:$fullName';
 
 /// 设置根页入口行 → 设置子页应用栏：标题接力用 tag。
 String ogLSharedTagSettingsTitle(String sectionId) =>

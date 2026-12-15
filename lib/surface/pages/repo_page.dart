@@ -153,8 +153,14 @@ class RepoPage extends StatefulWidget {
     required this.surface,
     required this.repo,
     this.initialPath,
+    this.sharedScope = 'home',
     super.key,
   });
+
+  /// 共享元素来源域（`home` / `search`）。
+  ///
+  /// 必须与**打开本页的那个列表**一致，否则 tag 不匹配、Hero 静默不飞。
+  final String sharedScope;
 
   /// 表面桥。
   final SurfaceBridge surface;
@@ -641,7 +647,7 @@ class _RepoPageState extends State<RepoPage> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               OgLSharedElement(
-                tag: ogLSharedTagRepoIcon(_full),
+                tag: ogLSharedTagRepoIcon(_full, scope: widget.sharedScope),
                 material: false,
                 child: Icon(
                   _repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
@@ -652,7 +658,7 @@ class _RepoPageState extends State<RepoPage> {
               const SizedBox(width: OgLSpace.sm),
               Flexible(
                 child: OgLSharedTitle(
-                  tag: ogLSharedTagRepoTitle(_full),
+                  tag: ogLSharedTagRepoTitle(_full, scope: widget.sharedScope),
                   child: Text(
                     _repo.fullName,
                     maxLines: 1,

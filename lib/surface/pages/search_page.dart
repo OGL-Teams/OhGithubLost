@@ -242,20 +242,31 @@ class _RepoCardState extends State<_RepoCard> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      OgLTonalIcon(
-                        repo.isPrivate
-                            ? Icons.lock_outline
-                            : Icons.folder_outlined,
-                        size: 36,
-                        iconSize: 18,
+                      // ★ 与仓库页应用栏共享（scope: search）：底栏 IndexedStack
+                      //   让首页与本页同时存活，必须用**独立 tag 组**才不会撞车。
+                      OgLSharedElement(
+                        tag: ogLSharedTagRepoIcon(repo.fullName,
+                            scope: 'search'),
+                        material: false,
+                        child: OgLTonalIcon(
+                          repo.isPrivate
+                              ? Icons.lock_outline
+                              : Icons.folder_outlined,
+                          size: 36,
+                          iconSize: 18,
+                        ),
                       ),
                       const SizedBox(width: OgLSpace.sm),
                       Expanded(
-                        child: Text(
-                          repo.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
+                        child: OgLSharedTitle(
+                          tag: ogLSharedTagRepoTitle(repo.fullName,
+                              scope: 'search'),
+                          child: Text(
+                            repo.fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
                       ),
                       // ★ IN-02：动作面板必须有**可见入口**——旧实现只留
@@ -687,8 +698,11 @@ class _DiscoverPageState extends State<DiscoverPage>
         if (mounted) {
           await Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  RepoPage(surface: widget.surface, repo: repo),
+              builder: (BuildContext context) => RepoPage(
+                surface: widget.surface,
+                repo: repo,
+                sharedScope: 'search',
+              ),
             ),
           );
         }
@@ -720,8 +734,11 @@ class _DiscoverPageState extends State<DiscoverPage>
     }
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) =>
-            RepoPage(surface: widget.surface, repo: repo),
+        builder: (BuildContext context) => RepoPage(
+          surface: widget.surface,
+          repo: repo,
+          sharedScope: 'search',
+        ),
       ),
     );
   }

@@ -33,15 +33,25 @@ void main() {
       expect(repo.contains('ogLSharedTagRepoIcon'), isTrue);
     });
 
-    test('仓库 tag 只允许在首页声明（底栏 IndexedStack 同时存活多页）', () {
+    test('首页与发现页必须使用**不同的 scope**（底栏 IndexedStack 同时存活）', () {
       // ★ 关键风险：client_shell 用 IndexedStack，首页 / 发现页**同时挂载**在
-      //   同一个路由里。如果两页都声明同一个 Hero tag，Flutter 会断言
-      //   "multiple heroes share the same tag"。所以同一 tag 只能由一个
-      //   底栏页声明；发现页若也要接力，必须换成**另一组** tag。
+      //   同一个路由里。两页若用同一 Hero tag，Flutter 会断言
+      //   "multiple heroes share the same tag"。
+      //
+      //   解法不是"发现页不准用"，而是**按来源分 scope**：tag = 前缀 + scope +
+      //   key。这样两页可以各自接力，互不冲突。
+      final String dashboard = _src('dashboard_page.dart');
       final String search = _src('search_page.dart');
-      expect(search.contains('ogLSharedTagRepoTitle'), isFalse,
-          reason: '发现页与首页同路由存活，复用 repo tag 会触发重复 tag 断言');
-      expect(search.contains('ogLSharedTagRepoIcon'), isFalse, reason: '同上');
+      expect(dashboard.contains("scope: 'search'"), isFalse,
+          reason: '首页必须用默认 scope（home）');
+      expect(search.contains("scope: 'search'"), isTrue,
+          reason: '发现页必须显式使用 search scope');
+    });
+
+    test('仓库页按来源 scope 解析 tag（否则 Hero 静默不飞）', () {
+      final String repo = _src('repo_page.dart');
+      expect(repo.contains('widget.sharedScope'), isTrue,
+          reason: '两侧 tag 必须由同一个 scope 生成，否则永不匹配');
     });
 
     test('共享 tag 由函数生成（不写裸字符串，避免两侧拼写不一致）', () {
