@@ -257,7 +257,7 @@ class OgLSettings {
     );
   }
 
-  /// 动效档位解析（0–3；旧键 `reduceMotion` 为真时视为最小动效）。
+  /// 动效档位解析（0–6：关闭/low/middle/high/xhigh/max/ultra；旧键 `reduceMotion` 为真时视为最小动效）。
   static int _motionLevelOf(Map<dynamic, dynamic> raw) {
     final Object? level = raw['motionLevel'];
     if (level is num) {
@@ -267,7 +267,9 @@ class OgLSettings {
         return 1;
       }
       final int v = level.toInt();
-      return v < 0 ? 0 : (v > 3 ? 3 : v);
+      // ★ 上限取档位表的最后一档（现为 6）：此前写死 3，于是 4–6 档
+      //   存下来读回去会被静默压成 3（设置页能选、实际不生效）。
+      return v < 0 ? 0 : (v > motionLevelIds.last ? motionLevelIds.last : v);
     }
     if (_asBool(raw['reduceMotion'], fallback: false)) {
       return 0;
@@ -1003,7 +1005,7 @@ class OgLSettingsController extends ChangeNotifier {
   Future<void> setReduceMotion(bool enabled) =>
       apply(_settings.copyWith(reduceMotion: enabled));
 
-  /// 便捷：设置全局动效档位（越界夹紧到 0–3）。
+  /// 便捷：设置全局动效档位（越界夹紧到 0–6）。
   /// 切换界面字体（外观字体管理）。
   Future<void> setUiFont(String fontId) =>
       apply(_settings.copyWith(uiFontId: fontId));
@@ -1033,7 +1035,10 @@ class OgLSettingsController extends ChangeNotifier {
 
   Future<void> setMotionLevel(int level) => apply(
         _settings.copyWith(
-          motionLevel: level < 0 ? 0 : (level > 3 ? 3 : level),
+          // ★ 同上：按档位表末档夹紧（写死 3 会让 high 以上选不上去）。
+          motionLevel: level < 0
+              ? 0
+              : (level > motionLevelIds.last ? motionLevelIds.last : level),
         ),
       );
 

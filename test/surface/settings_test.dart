@@ -428,6 +428,32 @@ void main() {
     });
   });
 
+  group('动效档位 7 档 · 存取往返不丢档', () {
+    test('0..6 每一档都能存下去并原样读回', () {
+      // ★ 曾出错：解析与 setter 都把上限写死成 3，于是设置页能选
+      //   high / xhigh / max / ultra，实际一存就被静默压回 3。
+      for (final int level in OgLSettings.motionLevelIds) {
+        final OgLSettings back =
+            OgLSettings.fromJson(<String, Object?>{'motionLevel': level});
+        expect(back.motionLevel, level,
+            reason: '档位 $level 读回应保持 $level（不被上限压回）');
+      }
+    });
+
+    test('越界档位夹紧到最后一档（不越界、也不静默回落到 0）', () {
+      final int last = OgLSettings.motionLevelIds.last;
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'motionLevel': last + 5})
+            .motionLevel,
+        last,
+      );
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'motionLevel': -3}).motionLevel,
+        0,
+      );
+    });
+  });
+
   group('P1 回归 · fromJson 永不抛', () {
     test('Infinity/NaN 数字 → 回落默认，不抛（S1）', () {
       // 1e999 经 jsonDecode 得 double.infinity；num.toInt() 对它抛

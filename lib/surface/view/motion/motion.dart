@@ -52,7 +52,7 @@ class OgLOAnimQuality {
     required this.sheetDuration,
   });
 
-  /// 档位（0–3）。
+  /// 档位（0–6：关闭 / low / middle / high / xhigh / max / ultra）。
   final int level;
 
   /// 短反馈时长。
@@ -596,7 +596,7 @@ class OgLMotionScope extends InheritedWidget {
   /// 创建作用域。
   const OgLMotionScope({required this.level, required super.child, super.key});
 
-  /// 当前动效档位（0–3）。
+  /// 当前动效档位（0–6）。
   final int level;
 
   /// 读取当前档位（未挂载作用域时按 1 处理）。

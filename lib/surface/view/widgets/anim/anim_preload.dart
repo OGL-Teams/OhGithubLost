@@ -73,7 +73,7 @@ class OgLAnimPreloadPolicy {
     required this.jobsPerIdleSlot,
   });
 
-  /// 档位（0–3）。
+  /// 档位（0–6）。
   final int level;
 
   /// 档位名称（诊断用，非界面文案）。
