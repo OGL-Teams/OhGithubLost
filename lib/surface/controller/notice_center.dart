@@ -507,6 +507,11 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     // 回到前台：把后台期间积压的通知补发出来（绝不静默丢弃）。
     if (nowForeground) {
       _drain();
+    } else {
+      // ★ 离开前台就把日志刷盘：写入是排队 flush 的异步落盘，生产侧此前
+      //   没有任何 flush 调用点 —— 被系统杀后台 / native 崩溃时，尚未刷盘
+      //   的行会静默丢失。
+      unawaited(OgLLogFile.flush());
     }
   }
 

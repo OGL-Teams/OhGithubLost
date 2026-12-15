@@ -211,6 +211,9 @@ class OgLKernel {
       }
       bus.register(module);
     }
+    // ★ 封存前显式校验（依赖缺失 / 循环 / 能力标识格式）：此前只调 seal()
+    //   然后 resolveOrder()，能力格式校验（_verifyCapabilities）从未执行。
+    bus.verify();
     bus.seal();
 
     // ★ 5.0（探针发现）：**清单 ↔ 运行期模块**交叉校验。
@@ -254,13 +257,28 @@ class OgLKernel {
       probes: probes,
     );
 
-    await lifecycle.registerAll(ordered, context);
-    di.seal();
-    // ★ 批 9 交叉 X-04：真实装配根在 main.dart 声明期望的三座层桥；
-    //   内核保持通用（最小测试台不传 expectedBridges，行为与旧版一致）。
-    bridges.seal(expected: expectedBridges);
-    probes.seal();
-    await lifecycle.startAll(ordered);
+    // ★ 装配/启动期的错误统一转成 KernelBootException：lifecycle 抛的是
+    //   KernelStartupError extends Error（不是 Exception），DI/桥的 Error
+    //   同理——组合根按 `on KernelBootException` 捕获会全部漏网，最后掉进
+    //   通用兜底，模块 ID / 回滚结果等语义丢失。
+    try {
+      await lifecycle.registerAll(ordered, context);
+      di.seal();
+      // ★ 批 9 交叉 X-04：真实装配根在 main.dart 声明期望的三座层桥；
+      //   内核保持通用（最小测试台不传 expectedBridges，行为与旧版一致）。
+      bridges.seal(expected: expectedBridges);
+      probes.seal();
+      await lifecycle.startAll(ordered);
+    } on KernelStartupError catch (error) {
+      throw KernelBootException(
+        '模块装配/启动失败（${error.moduleId}）：${error.message}',
+        cause: error,
+      );
+    } on KernelBootException {
+      rethrow;
+    } on Object catch (error) {
+      throw KernelBootException('模块装配/启动失败：$error', cause: error);
+    }
 
     final report = KernelReport(
       generatedAt: DateTime.now(),

@@ -83,6 +83,9 @@ class KernelDi {
     _factories[key] = factory;
   }
 
+  /// 正在解析中的工厂键（用于循环依赖检测）。
+  final Set<_ServiceKey> _resolving = <_ServiceKey>{};
+
   /// 解析服务；未注册时抛出 [KernelDiError]。
   T resolve<T extends Object>({String? tag}) {
     final key = _ServiceKey(T, tag);
@@ -92,15 +95,28 @@ class KernelDi {
     }
     final factory = _factories[key];
     if (factory != null) {
-      final created = factory(this);
-      if (created is! T) {
-        throw KernelDiError('工厂返回类型不匹配: $key');
+      // ★ 循环依赖检测：工厂在内部 resolve 自己 / A→B→A 会无限递归到
+      //   StackOverflowError（无任何可读诊断）。这里记录"正在解析中"，
+      //   重复进入同一键立刻抛出可读错误。
+      if (!_resolving.add(key)) {
+        final String chain = <String>[
+          ..._resolving.map((_ServiceKey k) => k.toString()),
+        ].join(' -> ');
+        throw KernelDiError('检测到循环依赖: $chain');
       }
-      _instances[key] = created;
-      // 工厂使命完成：实例已缓存，移除惰性条目——
-      // 否则 describe() 会把同一个键同时列为"实例"和"(factory)"（重复且误导）。
-      _factories.remove(key);
-      return created;
+      try {
+        final created = factory(this);
+        if (created is! T) {
+          throw KernelDiError('工厂返回类型不匹配: $key');
+        }
+        _instances[key] = created;
+        // 工厂使命完成：实例已缓存，移除惰性条目——
+        // 否则 describe() 会把同一个键同时列为"实例"和"(factory)"（重复且误导）。
+        _factories.remove(key);
+        return created;
+      } finally {
+        _resolving.remove(key);
+      }
     }
     throw KernelDiError('未注册的服务: $key');
   }

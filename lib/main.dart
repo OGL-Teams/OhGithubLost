@@ -160,6 +160,9 @@ void main() async {
   // ★ 通知系统贯穿全局：把内核诊断的 error 与引导层信任告警转发到通知中心，
   //   这样"任何一层"的告警都能触达用户，而不是只躺在日志里。
   diagnostics.addSink(const OgLDiagnosticsNoticeSink());
+  // ★ 结构化诊断必须落盘：此前只有"转通知中心"的 sink，引导 / 生命周期 /
+  //   信任链的失败（含事件码与 data）进程一死全丢。
+  diagnostics.addSink(const OgLDiagnosticsFileSink());
   warnings.addSink(const OgLTrustNoticeSink());
 
   // ★ R11：系统「减少动效 / 开发者选项 → 动画缩放」被关闭时，应用内的过渡与
@@ -414,8 +417,10 @@ void main() async {
       '启动流程异常：$error',
       severity: OgLNoticeSeverity.critical,
     );
-    runApp(OgLBootFailureApp(
-      message: '启动流程出现未预期异常：$error\n\n$stackTrace',
+    // ★ 用户只看到人话：堆栈进日志（上一行已写 ERR），不进失败页。
+    runApp(const OgLBootFailureApp(
+      message: '启动流程出现未预期异常，已停止加载。\n'
+          '请重启应用；若反复出现，请在「关于 → 日志」中导出日志反馈。',
     ));
   }
 }

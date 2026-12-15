@@ -21,6 +21,7 @@
 library;
 
 import 'og_l_log_file_io.dart';
+import 'og_l_log_redact.dart';
 
 /// 日志落盘器（单例；组合根在 `runApp` 之前 `init`）。
 abstract final class OgLLogFile {
@@ -93,10 +94,14 @@ abstract final class OgLLogFile {
   /// 已落盘 → 写入文件；未落盘 → 走后端兜底（控制台），
   /// 因此"日志永远留下痕迹"，而不是被静默丢弃。
   static void raw(String text) {
+    // ★ 落盘前统一脱敏：磁盘日志此前是"原样写入调用方拼好的字符串"，
+    //   脱敏只在 surface 的内存诊断串里——error.body / 异常串里的 token、
+    //   Bearer 头会原样落盘。这里是一道兜底（纯函数、绝不抛）。
+    final String safe = ogLRedactSecrets(text);
     if (_backend.isEnabled) {
-      _backend.write(text);
+      _backend.write(safe);
     } else {
-      _backend.fallback(text);
+      _backend.fallback(safe);
     }
   }
 
