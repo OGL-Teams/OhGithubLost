@@ -66,14 +66,32 @@ class AboutPage extends StatelessWidget {
     if (url.isEmpty) {
       return;
     }
+    // ★ launchUrl 在"没有应用能处理"时是**返回 false** 而不是抛异常；
+    //   此前只 catch 异常 → 返回 false 时静默无动作。另外复制本身也会失败
+    //   （ogLCopyText 返回 bool），此前忽略返回值 → 复制失败仍提示"已复制"。
+    bool launched = false;
     try {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } catch (error) {
-      await ogLCopyText(url, tag: 'link');
-      if (context.mounted) {
-        _notifier(context)
-            .warning(_t('copied', {'label': Uri.decodeFull(url)}));
-      }
+      launched =
+          await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (launched) {
+      return;
+    }
+    await _copyFallback(context, url);
+  }
+
+  /// 外链打不开时的兜底：真的复制，并按复制结果如实提示。
+  Future<void> _copyFallback(BuildContext context, String url) async {
+    final bool copied = await ogLCopyText(url, tag: 'link');
+    if (!context.mounted) {
+      return;
+    }
+    if (copied) {
+      _notifier(context).warning(_t('copied', {'label': url}));
+    } else {
+      _notifier(context).warning(OgLI18n.instance.t('common', 'copyFailed'));
     }
   }
 
@@ -81,25 +99,31 @@ class AboutPage extends StatelessWidget {
   Future<void> _openSponsor(BuildContext context) async {
     final String url = OgLProjectInfo.repositoryUrl;
     final Uri uri = Uri.parse(url);
+    bool launched = false;
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (error) {
-      // 打不开外部浏览器时的兜底：**先真的把链接写进剪贴板**，再提示「已复制」
-      // —— 此前只弹提示不复制，属于谎报成功。
-      await ogLCopyText(url, tag: '链接');
-      if (context.mounted) {
-        _notifier(context)
-            .warning(_t('copied', {'label': Uri.decodeFull(url)}));
-      }
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
     }
+    if (launched) {
+      return;
+    }
+    // 打不开外部浏览器时的兜底：**先真的把链接写进剪贴板**，再按结果如实提示
+    // —— 此前只弹提示不复制，属于谎报成功；tag 也与此前统一。
+    await _copyFallback(context, url);
   }
 
   Future<void> _copy(BuildContext context, String text, String label) async {
-    await ogLCopyText(text, tag: label);
+    final bool ok = await ogLCopyText(text, tag: label);
     if (!context.mounted) {
       return;
     }
-    _notifier(context).success(_t('copied', {'label': label}));
+    // ★ 按真实结果提示：此前忽略 ogLCopyText 的返回值，复制失败也说"已复制"。
+    if (ok) {
+      _notifier(context).success(_t('copied', {'label': label}));
+    } else {
+      _notifier(context).warning(OgLI18n.instance.t('common', 'copyFailed'));
+    }
   }
 
   /// OgLAppBar 的返回键：只在"确实能 pop"时出现 —— 根路由上摆一个会把整个

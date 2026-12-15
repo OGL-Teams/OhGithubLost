@@ -241,8 +241,17 @@ class _LoginPageState extends State<LoginPage> {
     final api = widget.surface.domain.api;
     final String pendingId = 'pending-${DateTime.now().millisecondsSinceEpoch}';
     // 记住登录前的激活账号：失败回滚时要回到**它**，而不是"最旧的账号"。
-    final String? previousActive = await auth.activeAccountId();
+    // ★ 读它也必须包在保护内：此前这一行在 try 之外，一旦抛异常
+    //   catch/finally 都不执行 → _busy 永久 true（按钮永久禁用、也无提示）。
+    String? previousActive;
+    String? promotedId;
+    bool verified = false;
     try {
+      try {
+        previousActive = await auth.activeAccountId();
+      } on Object catch (error) {
+        OgLAppLog.instance.add(_t('signIn'), '读取当前激活账号失败：$error');
+      }
       OgLAppLog.instance.add(_t('signIn'), '1/4 暂存待验证账户（$pendingId）');
       await auth.saveAccount(
           GhAccount(
@@ -265,11 +274,14 @@ class _LoginPageState extends State<LoginPage> {
           _phase = OgLI18n.instance.t('login', 'phasePromote');
         });
       }
+      // ★ 记下转正后的账号 id：回读失败回滚时要连它一起清掉（此前只清
+      //   了 pendingId，失败登录会在保险库留下读不回 token 的半成品账号）。
+      promotedId = 'user-${me.id}';
       await auth.saveAccount(
-        GhAccount(id: 'user-${me.id}', login: me.login, name: me.name),
+        GhAccount(id: promotedId, login: me.login, name: me.name),
         token,
       );
-      await auth.switchTo('user-${me.id}');
+      await auth.switchTo(promotedId);
       await auth.removeAccount(pendingId);
       await widget.surface.clearAllCaches();
       clearOgLRepoPageCaches();
@@ -289,16 +301,20 @@ class _LoginPageState extends State<LoginPage> {
       if (readBack == null) {
         throw StateError(OgLI18n.instance.t('login', 'vaultReadBackFailed'));
       }
-      if (mounted) {
-        await widget.onLoggedIn();
-      }
+      // ★ 验证已全部通过：打上标记后退出 try。
+      //   此前 onLoggedIn() 在 try 内——它若抛错会被当成"登录失败"回滚，
+      //   可 token 其实已经正确落库。
+      verified = true;
     } on Object catch (error) {
       try {
         // 回滚到登录前的激活账号（若有），再清掉本次的临时/半成品账号。
         // 顺序：先恢复激活态，避免 removeAccount 把 activeKey 清成"最旧账号"。
-        await auth.removeAccount(pendingId);
         if (previousActive != null && previousActive != pendingId) {
           await auth.switchTo(previousActive);
+        }
+        await auth.removeAccount(pendingId);
+        if (promotedId != null && promotedId != previousActive) {
+          await auth.removeAccount(promotedId);
         }
       } on Object catch (cleanupError) {
         OgLAppLog.instance.add(
@@ -317,6 +333,19 @@ class _LoginPageState extends State<LoginPage> {
     } finally {
       if (mounted) {
         setState(() => _busy = false);
+      }
+    }
+    // ★ 登录成功后的宿主回调（通常 pop / 切页）放在 try 之外：它失败不该
+    //   触发上面的回滚。这里只记日志。
+    if (verified && mounted) {
+      try {
+        await widget.onLoggedIn();
+      } on Object catch (error) {
+        OgLAppLog.instance.add(
+          _t('signIn'),
+          '登录后跳转失败：$error',
+          severity: OgLNoticeSeverity.warning,
+        );
       }
     }
   }

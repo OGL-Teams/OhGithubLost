@@ -220,7 +220,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _finish() async {
     if (!widget.review) {
-      await widget.surface.settings.setOnboardingDone(true);
+      // ★ 写"已引导"标志失败不能把用户卡在引导页：此前无 try，抛错后
+      //   onFinished() 永不调用，用户进不去应用也没提示。
+      try {
+        await widget.surface.settings.setOnboardingDone(true);
+      } on Object catch (error) {
+        OgLAppLog.instance.add(
+          _t('onboardingTitle'),
+          '写入引导完成标志失败（仍进入应用）：$error',
+          severity: OgLNoticeSeverity.warning,
+        );
+      }
     }
     if (mounted) {
       widget.onFinished();
