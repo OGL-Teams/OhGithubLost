@@ -748,6 +748,26 @@ class GhApiBase implements CacheRemote {
           detail: '远端版本已变化（HTTP ${error.statusCode}）',
           localContent: content,
         );
+      } on GhAuthException catch (error) {
+        // ★ 契约「永不抛」：限流/权限/网络等其他异常也必须折成结构化结果，
+        //   否则会击穿到 widget 层，UI 的冲突对话框拿不到 GhWriteResult。
+        return GhWriteResult(
+          ok: false,
+          conflict: error.statusCode == 403 || error.statusCode == 401
+              ? GhWriteConflict.forbidden
+              : GhWriteConflict.server,
+          baseSha: baseSha,
+          detail: error.message,
+          localContent: content,
+        );
+      } on Object catch (error) {
+        return GhWriteResult(
+          ok: false,
+          conflict: GhWriteConflict.server,
+          baseSha: baseSha,
+          detail: '写入失败：$error',
+          localContent: content,
+        );
       }
     }
     final WriteOutcome outcome = await cache.write(
@@ -836,6 +856,22 @@ class GhApiBase implements CacheRemote {
           sha: error.currentSha,
           baseSha: baseSha,
           detail: '远端版本已变化（HTTP ${error.statusCode}）',
+        );
+      } on GhAuthException catch (error) {
+        return GhWriteResult(
+          ok: false,
+          conflict: error.statusCode == 403 || error.statusCode == 401
+              ? GhWriteConflict.forbidden
+              : GhWriteConflict.server,
+          baseSha: baseSha,
+          detail: error.message,
+        );
+      } on Object catch (error) {
+        return GhWriteResult(
+          ok: false,
+          conflict: GhWriteConflict.server,
+          baseSha: baseSha,
+          detail: '删除失败：$error',
         );
       }
       return GhWriteResult(

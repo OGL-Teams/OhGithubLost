@@ -39,6 +39,11 @@ abstract class DraftRepository {
 
   /// 清空全部草稿，返回删除条数。
   Future<int> clear();
+
+  /// 只清某一个账号的草稿，返回删除条数。
+  ///
+  /// 草稿是用户数据：移除账号 A 时不得连带删掉账号 B 的草稿。
+  Future<int> clearAccount(String accountId);
 }
 
 /// 草稿记录的**只读视图**（L0 数据形状，不暴露底座实现类型）。

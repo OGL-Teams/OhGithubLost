@@ -88,13 +88,16 @@ class GhReadCache {
     Map<String, String> query,
     Duration maxAge, {
     bool bypass = false,
+    String? account,
   }) async {
     if (bypass) {
       return null;
     }
     try {
-      final String account = await _accountOrGuest();
-      final String key = await _key(path, query, account);
+      // ★ 传入 account 时用它（发请求时捕获的身份），不再现取——
+      //   否则"读缓存→发请求→写缓存"期间切号会把 A 的数据写进 B 的键。
+      final String acct = account ?? await _accountOrGuest();
+      final String key = await _key(path, query, acct);
       final String? raw = await store.read(key);
       if (raw == null) {
         return null;
@@ -130,10 +133,11 @@ class GhReadCache {
     Map<String, String> query,
     String body, {
     String link = '',
+    String? account,
   }) async {
     try {
-      final String account = await _accountOrGuest();
-      final String key = await _key(path, query, account);
+      final String acct = account ?? await _accountOrGuest();
+      final String key = await _key(path, query, acct);
       await store.write(
         key,
         jsonEncode(<String, Object?>{
@@ -150,6 +154,9 @@ class GhReadCache {
       );
     }
   }
+
+  /// 当前账号（无账号时 'guest'）。供发送层在请求开始时捕获一次身份。
+  Future<String> accountOrGuest() => _accountOrGuest();
 
   Future<String> _accountOrGuest() async {
     try {

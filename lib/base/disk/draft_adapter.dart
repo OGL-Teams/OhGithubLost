@@ -57,4 +57,7 @@ class DraftRepositoryAdapter implements DraftRepository {
 
   @override
   Future<int> clear() => _store.clear();
+
+  @override
+  Future<int> clearAccount(String accountId) => _store.clearAccount(accountId);
 }

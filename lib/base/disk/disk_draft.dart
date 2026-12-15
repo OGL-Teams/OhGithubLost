@@ -221,6 +221,23 @@ class DraftStore extends ChangeNotifier {
   /// 草稿数量（UI 角标数据源）。
   Future<int> count() async => (await all()).length;
 
+  /// 只清某一个账号的草稿（**移除账号**时调用）。
+  ///
+  /// 为什么要按账号清：`clear()` 会清空**全部**账号的草稿而草稿是用户数据
+  /// （不是缓存）——移除 A 不应连带删掉 B 的草稿。
+  Future<int> clearAccount(String accountId) async {
+    final List<DraftRecord> records = await all();
+    int removed = 0;
+    for (final DraftRecord record in records) {
+      if (record.key.scope.accountId != accountId) {
+        continue;
+      }
+      await discard(record.key);
+      removed++;
+    }
+    return removed;
+  }
+
   /// 清空全部草稿。
   Future<int> clear() async {
     final removed = await all();

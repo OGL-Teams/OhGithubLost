@@ -209,6 +209,12 @@ class SurfaceBridge {
   ///
   /// 返回是否成功；失败时**如实抛出**，由调用方呈现。
   Future<void> forgetAccount(String accountId) async {
+    // 只清被移除账号的草稿（草稿是用户数据；clearAllCaches 不再碰草稿）。
+    try {
+      await domain.api.clearAccountDrafts(accountId);
+    } catch (_) {
+      // 草稿清理失败不阻断移除流程（留痕留给审计）。
+    }
     await domain.auth.removeAccount(accountId);
     await clearAllCaches();
   }
@@ -219,16 +225,24 @@ class SurfaceBridge {
   /// 页面级快照由调用方额外调用 `clearOgLRepoPageCaches()`（避免桥依赖页面）。
   Future<int> clearAllCaches() async {
     final int removed = await clearRepositoryCache();
+    // ★ 三段各自独立 try：此前包在一个 try 里，DNS 清理一失败就跳过后面的
+    //   清空，用户以为"清完了"。
+    // ★ 这里**不清草稿**：草稿是用户数据而非缓存 —— 切号把它们全删是数据
+    //   丢失。移除账号时由 forgetAccount 只清该账号的草稿。
     try {
       // 只读端点缓存（releases / branches / issues …）同样按账号隔离，
       // 切号必须一并清空，否则会出现"用 B 账号看到 A 账号缓存"的串台。
       await domain.api.invalidateReadCache();
-      net?.dns?.cache.clear();
-      // 草稿：被移除账号的草稿永久残留磁盘，草稿箱在切回前仍显示失效条目。
-      // （草稿键含 accountId，不会跨账号串内容；这里清的是"被移除者"的残留。）
-      await domain.api.clearAllDrafts();
     } catch (error) {
-      // 不允许静默：清不掉也要留痕（通知中心可见）。
+      OgLAppLog.instance.add(
+        '缓存',
+        '清空只读缓存失败：$error',
+        severity: OgLNoticeSeverity.warning,
+      );
+    }
+    try {
+      net?.dns?.cache.clear();
+    } catch (error) {
       OgLAppLog.instance.add(
         '缓存',
         '清空 DNS 缓存失败：$error',

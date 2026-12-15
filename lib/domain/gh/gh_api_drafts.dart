@@ -71,15 +71,17 @@ mixin GhApiDraftsMixin on GhApiBase {
     await store.save(key, content, baseSha: baseSha);
   }
 
-  /// 清空全部草稿（账号移除 / 切号时调用）。
+  /// 清空**指定账号**的草稿（移除该账号时调用）。
   ///
-  /// 返回删除的条数；存储未接线时返回 0（无草稿可清）。
-  Future<int> clearAllDrafts() async {
+  /// ★ 只清这一个账号：此前 `clearAllDrafts()` 会清空全部账号的草稿，而
+  ///   切号也会调到它 —— 切换账号等于把**所有人的草稿删光**（数据丢失）。
+  ///   草稿是用户数据，不是缓存。
+  Future<int> clearAccountDrafts(String accountId) async {
     final store = _cache?.drafts;
     if (store == null) {
       return 0;
     }
-    return store.clear();
+    return store.clearAccount(accountId);
   }
 
   /// 丢弃某文件的草稿（提交成功后缓存引擎也会自动清理）。

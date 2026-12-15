@@ -582,9 +582,17 @@ class GhClient {
         (request.method == NetMethod.get && !request.cacheBypass)
             ? ttlForPath(request.path)
             : null;
+    // ★ 账号身份在请求开始时捕获一次并贯穿到写回：此前 get / put 各自现取
+    //   activeAccountId，切号竞态下 A 的私有响应会以 B 的键落盘（越权可见）。
+    final String? cacheAccount =
+        cacheTtl != null ? await _readCache?.accountOrGuest() : null;
     if (cacheTtl != null) {
-      final ({String body, String link})? cached =
-          await _readCache?.get(request.path, request.query, cacheTtl);
+      final ({String body, String link})? cached = await _readCache?.get(
+        request.path,
+        request.query,
+        cacheTtl,
+        account: cacheAccount,
+      );
       if (cached != null) {
         _diagnostics?.debug(
           'CACHE',
@@ -676,12 +684,18 @@ class GhClient {
       //   写侧已由 putContent 回读远端兜底，这里只拒收 GET 的 206。
       if (response.isSuccess && response.statusCode != 206) {
         if (request.method == NetMethod.get && cacheTtl != null) {
-          await _readCache?.put(
-            request.path,
-            request.query,
-            response.body,
-            link: response.headers['link'] ?? '',
-          );
+          // 写回前再确认身份没变：期间切号则丢弃这次响应，不污染新账号缓存。
+          final bool sameAccount = cacheAccount == null ||
+              await _readCache?.accountOrGuest() == cacheAccount;
+          if (sameAccount) {
+            await _readCache?.put(
+              request.path,
+              request.query,
+              response.body,
+              link: response.headers['link'] ?? '',
+              account: cacheAccount,
+            );
+          }
         }
       }
       if (request.method != NetMethod.get && response.isSuccess) {
