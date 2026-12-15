@@ -122,8 +122,15 @@ abstract final class OgLAnim {
     return q.revealAll ? Duration.zero : null;
   }
 
-  /// **覆盖面**：是否每个控件都参与入场动画（档位 2 / 3 为真）。
+  /// **覆盖面**：是否每个控件都参与入场动画。
   static bool revealAll(BuildContext context) => quality(context).revealAll;
+
+  /// 列表交错方向：奇数项从右、偶数项从左淡入。
+  ///
+  /// 只在 `max` / `ultra`（level ≥ 5）启用——交错是有"编排感"的表达，
+  /// 在中低档位会显得花哨，也会让长列表的视觉噪音变大。
+  static bool alternateSlide(BuildContext context) =>
+      quality(context).level >= 5;
 }
 
 /// 物理弹簧驱动器（"厂商级"动效 · 基础版）。
@@ -264,8 +271,19 @@ class _OgLRevealState extends State<OgLReveal> {
     final double offset = OgLAnim.revealOffset(context);
     final double scaleFrom = OgLAnim.revealScale(context);
 
-    // 由内到外叠：淡入 → （可选）位移 → （可选）缩放。
+    // 由内到外叠：模糊 → 淡入 → （可选）位移 → （可选）缩放。
+    // ★ 模糊只在 xhigh 及以上档位启用（blurSigma > 0）：`ImageFiltered` 是
+    //   一次额外 saveLayer，低档位开它反而掉帧，因此按档位严格门控。
+    final double blur = OgLAnim.blurSigma(context);
     Widget result = widget.child;
+    if (blur > 0) {
+      result = AnimatedBlur(
+        sigma: _shown ? 0 : blur,
+        duration: duration,
+        curve: curve,
+        child: result,
+      );
+    }
     if (scaleFrom < 1) {
       result = AnimatedScale(
         scale: _shown ? 1 : scaleFrom,
@@ -360,10 +378,14 @@ abstract final class OgLRevealList {
   ///   而不是简单再包一层。
   static List<Widget> of(BuildContext context, List<Widget> children) {
     final List<Widget> out = <Widget>[];
+    // 高阶档位：相邻项左右交错淡入（偶数 → 左，奇数 → 右）。
+    final bool alternate = OgLAnim.alternateSlide(context);
     for (int i = 0; i < children.length; i++) {
       final Widget child = children[i];
       final OgLReveal reveal = OgLReveal(
         delay: OgLAnim.staggerOf(context, i),
+        horizontal: alternate,
+        slideDirection: i.isEven ? -1 : 1,
         child: child,
       );
       if (child is Expanded) {
@@ -648,6 +670,62 @@ class _OgLSliverRevealState extends State<OgLSliverReveal>
     return SliverFadeTransition(
       opacity: CurvedAnimation(parent: _c, curve: curve),
       sliver: widget.sliver,
+    );
+  }
+}
+
+/// 入场模糊：`sigma` 从大收敛到 0（"对焦"感）。
+///
+/// 为什么自建而不是 `AnimatedOpacity + ImageFiltered`：`ImageFiltered` 的
+/// filter 变化不会插值，必须自己用 `Tween<double>` 驱动每帧重建，
+/// 且**必须**在 sigma≈0 时彻底移除 filter（残留 saveLayer 会一直拖慢绘制）。
+class AnimatedBlur extends ImplicitlyAnimatedWidget {
+  /// 创建。
+  const AnimatedBlur({
+    required this.child,
+    required this.sigma,
+    required super.duration,
+    super.curve,
+    super.onEnd,
+    super.key,
+  });
+
+  /// 被模糊的内容。
+  final Widget child;
+
+  /// 目标模糊半径（0 = 无模糊）。
+  final double sigma;
+
+  @override
+  AnimatedWidgetBaseState<AnimatedBlur> createState() => _AnimatedBlurState();
+}
+
+class _AnimatedBlurState extends AnimatedWidgetBaseState<AnimatedBlur> {
+  Tween<double>? _sigma;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) {
+    _sigma = visitor(
+      _sigma,
+      widget.sigma,
+      (dynamic value) => Tween<double>(begin: value as double),
+    ) as Tween<double>?;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double sigma = _sigma?.evaluate(animation) ?? widget.sigma;
+    // sigma 收敛到极小值时去掉 filter：即便 0.01 也会持续触发 saveLayer。
+    if (sigma < 0.05) {
+      return widget.child;
+    }
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: sigma,
+        sigmaY: sigma,
+        tileMode: TileMode.decal,
+      ),
+      child: widget.child,
     );
   }
 }

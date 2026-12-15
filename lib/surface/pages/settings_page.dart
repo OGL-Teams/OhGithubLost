@@ -177,28 +177,37 @@ class _SettingsPageState extends State<SettingsPage> {
     return '${_t('logsSaving')} · $lines';
   }
 
-  /// 动效档位的短标签（与 [OgLSettings.motionLevelIds] 一一对应）。
+  /// 动效档位短标签（与 [OgLSettings.motionLevelIds] 一一对应）。
   ///
-  /// 5.2：档位语义改为**质量**（静默 / 保守 / 标准 / 拉满），
-  /// 不再复用界面密度的「最小 / 当前 / 标准 / 增强」字样。
+  /// 七档：关闭 / low / middle / high / xhigh / max / ultra——按"质量"分级，
+  /// 越高动画越丰富（时长、位移、错峰、模糊、弹性都递增）。
   List<String> get _motionShort => <String>[
         _t('motionMin'),
-        _t('motionConservative'),
-        _t('motionStandard'),
-        _t('motionFull'),
+        _t('motionLow'),
+        _t('motionMiddle'),
+        _t('motionHigh'),
+        _t('motionXHigh'),
+        _t('motionMax'),
+        _t('motionUltra'),
       ];
 
-  /// 动效档位的说明文案（0 静默 / 1 保守 / 2 标准 / 3 拉满）。
+  /// 动效档位说明（0 关闭 … 6 ultra）。
   String _motionDesc(int level) {
     switch (level) {
       case 0:
         return _t('motionMinDesc');
       case 1:
-        return _t('motionCurrentDesc');
+        return _t('motionLowDesc');
       case 2:
-        return _t('motionStandardDesc');
+        return _t('motionMiddleDesc');
+      case 3:
+        return _t('motionHighDesc');
+      case 4:
+        return _t('motionXHighDesc');
+      case 5:
+        return _t('motionMaxDesc');
       default:
-        return _t('motionEnhancedDesc');
+        return _t('motionUltraDesc');
     }
   }
 

@@ -210,5 +210,17 @@
   "motionPreview": "預覽動效",
   "motionPreviewBody": "這就是目前檔位的入場動畫。",
   "uiFontNotoSans": "思源黑體",
-  "uiFontLxgw": "霞鶩文楷"
+  "uiFontLxgw": "霞鶩文楷",
+  "motionLow": "Low",
+  "motionMiddle": "Middle",
+  "motionHigh": "High",
+  "motionXHigh": "Extra High",
+  "motionMax": "Max",
+  "motionUltra": "Ultra",
+  "motionLowDesc": "Fade only, shortest",
+  "motionMiddleDesc": "Fade and slight movement",
+  "motionHighDesc": "Fade, movement, scale",
+  "motionXHighDesc": "Adds stagger and light blur",
+  "motionMaxDesc": "Stronger spring, longer stagger",
+  "motionUltraDesc": "Richest: large travel, long stagger, springy"
 }

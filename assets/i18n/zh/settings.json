@@ -210,5 +210,17 @@
   "motionPreview": "预览动效",
   "motionPreviewBody": "这就是当前档位的入场动画。",
   "uiFontNotoSans": "思源黑体",
-  "uiFontLxgw": "霞鹜文楷"
+  "uiFontLxgw": "霞鹜文楷",
+  "motionLow": "低",
+  "motionMiddle": "中",
+  "motionHigh": "高",
+  "motionXHigh": "极高",
+  "motionMax": "最大",
+  "motionUltra": "极致",
+  "motionLowDesc": "仅淡入，时长最短",
+  "motionMiddleDesc": "淡入与轻位移",
+  "motionHighDesc": "淡入、位移、缩放",
+  "motionXHighDesc": "追加错峰与轻模糊",
+  "motionMaxDesc": "更强回弹与更长错峰",
+  "motionUltraDesc": "最丰富：大幅度、长错峰、明显弹性"
 }

@@ -332,7 +332,7 @@ class OgLSettings {
   ];
 
   /// 动效档位可选值（0 最小、1 当前、2 标准、3 增强）。
-  static const List<int> motionLevelIds = <int>[0, 1, 2, 3];
+  static const List<int> motionLevelIds = <int>[0, 1, 2, 3, 4, 5, 6];
 
   static String _asPreset(Object? value) =>
       value is String && codeThemePresetIds.contains(value) ? value : 'theme';
