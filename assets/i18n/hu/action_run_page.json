@@ -34,5 +34,6 @@
   "runNumber": "Futtatás #{number}",
   "status": "Állapot: {status}",
   "title": "Futtatás részletei",
-  "viewLogs": "Naplók megtekintése"
+  "viewLogs": "Naplók megtekintése",
+  "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek"
 }

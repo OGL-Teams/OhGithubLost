@@ -14,5 +14,6 @@
   "searchJobHint": "Пошук назви job",
   "searchLogHint": "Пошук у журналі (без урахування регістру)",
   "title": "Журнал запуску",
-  "toggleSearch": "Шукати в журналі"
+  "toggleSearch": "Шукати в журналі",
+  "copied": "Скопійовано: {label}"
 }

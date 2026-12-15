@@ -246,5 +246,7 @@
   "andNMoreFiles": "외 {count}개 파일",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "다운로드를 취소했습니다. 토큰이 호스트 {host}로 전송되지 않습니다",
+  "repo": "Repository"
 }

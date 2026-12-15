@@ -246,5 +246,7 @@
   "andNMoreFiles": "và {count} tệp nữa",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Đã hủy tải xuống: Token sẽ không được gửi tới máy chủ {host}",
+  "repo": "Repository"
 }

@@ -14,5 +14,6 @@
   "searchJobHint": "Hledat podle názvu úlohy",
   "searchLogHint": "Hledat v logu (bez rozlišování velikosti písmen)",
   "title": "Log běhu",
-  "toggleSearch": "Hledat v logu"
+  "toggleSearch": "Hledat v logu",
+  "copied": "Zkopírováno{label}"
 }

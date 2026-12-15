@@ -34,5 +34,6 @@
   "runNumber": "การทำงานครั้งที่ #{number}",
   "status": "สถานะ: {status}",
   "title": "รายละเอียดการทำงาน",
-  "viewLogs": "ดูล็อก"
+  "viewLogs": "ดูล็อก",
+  "tokenExitCancelled": "ยกเลิกการดาวน์โหลดแล้ว: Token จะไม่ถูกส่งไปยังโฮสต์ {host}"
 }

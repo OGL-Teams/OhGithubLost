@@ -40,5 +40,10 @@
   "unsaved": " ·sin guardar",
   "unsavedDot": "●",
   "wrapOff": "Desactivar el ajuste de línea",
-  "wrapOn": "Activar el ajuste de línea"
+  "wrapOn": "Activar el ajuste de línea",
+  "cancel": "Cancelar",
+  "tokenFoundBody": "Se han encontrado {count} posibles secretos en {where}. Al subir los archivos, se publicarán en el repositorio. ¿Continuar?",
+  "tokenFoundTitle": "Posible secreto en el código",
+  "tokenScanFoundHint": "Se ha encontrado un posible secreto en {where}. Es un repositorio privado: revísalo antes de compartir.",
+  "uploadAnyway": "Subir de todos modos"
 }

@@ -34,5 +34,6 @@
   "runNumber": "実行 #{number}",
   "status": "ステータス：{status}",
   "title": "実行の詳細",
-  "viewLogs": "ログを表示"
+  "viewLogs": "ログを表示",
+  "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません"
 }

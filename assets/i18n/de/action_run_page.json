@@ -34,5 +34,6 @@
   "runNumber": "Ausführung #{number}",
   "status": "Aktueller Status: {status}",
   "title": "Ausführungsdetails",
-  "viewLogs": "Protokolle anzeigen"
+  "viewLogs": "Protokolle anzeigen",
+  "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet"
 }

@@ -34,5 +34,6 @@
   "runNumber": "Запуск №{number}",
   "status": "Стан: {status}",
   "title": "Деталі запуску",
-  "viewLogs": "Переглянути журнал"
+  "viewLogs": "Переглянути журнал",
+  "tokenExitCancelled": "Завантаження скасовано: Token не буде надіслано на хост {host}"
 }

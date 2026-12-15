@@ -38,5 +38,6 @@
   "updateFailed": "Kunne ikke oppdatere: {error}",
   "updated": "Oppdatert",
   "viewFileDetail": "Se fildetaljer",
-  "assetActions": "Flere handlinger"
+  "assetActions": "Flere handlinger",
+  "tokenExitCancelled": "Nedlastingen er avbrutt: tokenen sendes ikke til verten {host}"
 }

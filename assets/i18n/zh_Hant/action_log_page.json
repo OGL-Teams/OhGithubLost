@@ -14,5 +14,6 @@
   "searchJobHint": "搜尋工作名稱",
   "searchLogHint": "在日誌中搜尋（不分大小寫）",
   "title": "執行日誌",
-  "toggleSearch": "搜尋日誌內容"
+  "toggleSearch": "搜尋日誌內容",
+  "copied": "已複製 {label}"
 }

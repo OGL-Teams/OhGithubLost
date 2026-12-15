@@ -40,5 +40,10 @@
   "unsaved": " · 未儲存",
   "unsavedDot": "●",
   "wrapOff": "停用文字自動換行",
-  "wrapOn": "啟用文字自動換行"
+  "wrapOn": "啟用文字自動換行",
+  "cancel": "取消",
+  "tokenFoundBody": "在 {where} 發現 {count} 處疑似金鑰。繼續上傳將把它們寫入儲存庫，是否繼續？",
+  "tokenFoundTitle": "程式碼中疑似包含金鑰",
+  "tokenScanFoundHint": "在 {where} 發現疑似金鑰；這是私人儲存庫，請確認後再分享。",
+  "uploadAnyway": "仍然上傳"
 }

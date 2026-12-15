@@ -38,5 +38,6 @@
   "updateFailed": "Η ενημέρωση απέτυχε: {error}",
   "updated": "Ενημερώθηκε",
   "viewFileDetail": "Προβολή λεπτομερειών αρχείου",
-  "assetActions": "Περισσότερες ενέργειες"
+  "assetActions": "Περισσότερες ενέργειες",
+  "tokenExitCancelled": "Η λήψη ακυρώθηκε· το Token δεν θα σταλεί στον διακομιστή {host}"
 }

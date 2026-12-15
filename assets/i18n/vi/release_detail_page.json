@@ -38,5 +38,6 @@
   "updateFailed": "Cập nhật thất bại: {error}",
   "updated": "Đã cập nhật",
   "viewFileDetail": "Xem chi tiết tệp",
-  "assetActions": "Thêm thao tác"
+  "assetActions": "Thêm thao tác",
+  "tokenExitCancelled": "Đã hủy tải xuống: Token sẽ không được gửi tới máy chủ {host}"
 }

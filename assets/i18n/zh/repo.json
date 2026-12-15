@@ -246,5 +246,7 @@
   "andNMoreFiles": "等 {count} 个文件",
   "forkName": "复刻后的名称",
   "forkDefaultBranchOnly": "只复刻默认分支",
-  "forkSelfNotAllowed": "不能复刻自己的仓库"
+  "forkSelfNotAllowed": "不能复刻自己的仓库",
+  "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}",
+  "repo": "仓库"
 }

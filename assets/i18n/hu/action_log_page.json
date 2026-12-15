@@ -14,5 +14,6 @@
   "searchJobHint": "Job név keresése",
   "searchLogHint": "Keresés a naplóban (kis- és nagybetűk nem számítanak)",
   "title": "Futtatási napló",
-  "toggleSearch": "Keresés a napló tartalmában"
+  "toggleSearch": "Keresés a napló tartalmában",
+  "copied": "{label} másolva"
 }

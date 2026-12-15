@@ -14,5 +14,6 @@
   "searchJobHint": "Jobname suchen",
   "searchLogHint": "In Logs suchen (Groß-/Kleinschreibung egal)",
   "title": "Ausführungsprotokolle",
-  "toggleSearch": "In Logs suchen"
+  "toggleSearch": "In Logs suchen",
+  "copied": "{label} kopiert"
 }

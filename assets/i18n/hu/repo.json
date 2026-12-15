@@ -246,5 +246,7 @@
   "andNMoreFiles": "és {count} további fájl",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek",
+  "repo": "Repository"
 }

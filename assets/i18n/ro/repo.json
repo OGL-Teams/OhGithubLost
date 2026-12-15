@@ -246,5 +246,7 @@
   "andNMoreFiles": "și încă {count} fișiere",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}",
+  "repo": "Repository"
 }

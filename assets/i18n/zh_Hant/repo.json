@@ -246,5 +246,7 @@
   "andNMoreFiles": "等 {count} 個檔案",
   "forkName": "複製後的名稱",
   "forkDefaultBranchOnly": "僅複製預設分支",
-  "forkSelfNotAllowed": "不能複製自己的儲存庫"
+  "forkSelfNotAllowed": "不能複製自己的儲存庫",
+  "tokenExitCancelled": "已取消下載：權杖不會傳送給主機 {host}",
+  "repo": "仓库"
 }

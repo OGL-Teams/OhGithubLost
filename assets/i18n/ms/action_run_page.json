@@ -34,5 +34,6 @@
   "runNumber": "Larian #{number}",
   "status": "Status {status}",
   "title": "Butiran larian",
-  "viewLogs": "Lihat log"
+  "viewLogs": "Lihat log",
+  "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}"
 }

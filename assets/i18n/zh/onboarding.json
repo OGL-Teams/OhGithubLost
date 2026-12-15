@@ -51,5 +51,6 @@
   "welcomeDesc": "一款 GitHub 仓库管理客户端，支持手机、平板与电脑。",
   "welcomeDesc2": "登录 GitHub 账号后即可开始。",
   "welcomeLine": "你的文件只属于你。我们不收集数据，也不替你做决定。",
-  "welcomeTitle": "欢迎使用 OhGithubLost"
+  "welcomeTitle": "欢迎使用 OhGithubLost",
+  "onboardingTitle": "欢迎使用 OGL"
 }

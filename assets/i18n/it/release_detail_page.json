@@ -38,5 +38,6 @@
   "updateFailed": "Aggiornamento non riuscito: {error}",
   "updated": "Aggiornato",
   "viewFileDetail": "Visualizza i dettagli del file",
-  "assetActions": "Altre azioni"
+  "assetActions": "Altre azioni",
+  "tokenExitCancelled": "Download annullato: il token non verrà inviato all'host {host}"
 }

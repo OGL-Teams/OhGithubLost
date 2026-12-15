@@ -34,5 +34,6 @@
   "runNumber": "Rularea #{number}",
   "status": "Stare: {status}",
   "title": "Detalii rulare",
-  "viewLogs": "Vezi jurnalele"
+  "viewLogs": "Vezi jurnalele",
+  "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}"
 }

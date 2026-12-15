@@ -14,5 +14,6 @@
   "searchJobHint": "Sök efter jobbnamn",
   "searchLogHint": "Sök i loggen (utan avseende på skiftläge)",
   "title": "Körningslogg",
-  "toggleSearch": "Sök i logginnehållet"
+  "toggleSearch": "Sök i logginnehållet",
+  "copied": "{label} kopierad"
 }

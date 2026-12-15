@@ -34,5 +34,6 @@
   "runNumber": "Běh č. {number}",
   "status": "Stav: {status}",
   "title": "Podrobnosti běhu",
-  "viewLogs": "Zobrazit logy"
+  "viewLogs": "Zobrazit logy",
+  "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}"
 }

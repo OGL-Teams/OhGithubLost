@@ -38,5 +38,6 @@
   "updateFailed": "อัปเดตไม่สำเร็จ: {error}",
   "updated": "อัปเดตแล้ว",
   "viewFileDetail": "ดูรายละเอียดไฟล์",
-  "assetActions": "การดำเนินการอื่น ๆ"
+  "assetActions": "การดำเนินการอื่น ๆ",
+  "tokenExitCancelled": "ยกเลิกการดาวน์โหลดแล้ว: Token จะไม่ถูกส่งไปยังโฮสต์ {host}"
 }

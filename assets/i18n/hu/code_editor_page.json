@@ -40,5 +40,10 @@
   "unsaved": " ·nem mentve",
   "unsavedDot": "●",
   "wrapOff": "Automatikus sortörés kikapcsolása",
-  "wrapOn": "Automatikus sortörés bekapcsolása"
+  "wrapOn": "Automatikus sortörés bekapcsolása",
+  "cancel": "Mégse",
+  "tokenFoundBody": "A {where} helyen {count} lehetséges titkos kulcsot találtunk. A feltöltés közzéteszi őket a tárolóban. Folytatja?",
+  "tokenFoundTitle": "Lehetséges titkos kulcs a kódban",
+  "tokenScanFoundHint": "Lehetséges titkos kulcs található: {where}. Ez egy privát tároló — ellenőrizze a megosztás előtt.",
+  "uploadAnyway": "Feltöltés mindenképp"
 }

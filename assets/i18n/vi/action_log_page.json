@@ -14,5 +14,6 @@
   "searchJobHint": "Tìm theo tên job",
   "searchLogHint": "Tìm trong nhật ký (không phân biệt chữ hoa/thường)",
   "title": "Nhật ký chạy",
-  "toggleSearch": "Tìm nội dung nhật ký"
+  "toggleSearch": "Tìm nội dung nhật ký",
+  "copied": "Đã sao chép {label}"
 }

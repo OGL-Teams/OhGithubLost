@@ -14,5 +14,6 @@
   "searchJobHint": "Rechercher le nom du travail",
   "searchLogHint": "Rechercher dans les logs (insensible à la casse)",
   "title": "Journaux d’exécution",
-  "toggleSearch": "Rechercher dans les logs"
+  "toggleSearch": "Rechercher dans les logs",
+  "copied": "{label} copié"
 }

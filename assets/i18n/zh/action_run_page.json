@@ -34,5 +34,6 @@
   "runNumber": "运行 #{number}",
   "status": "状态：{status}",
   "title": "运行详情",
-  "viewLogs": "查看日志"
+  "viewLogs": "查看日志",
+  "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}"
 }

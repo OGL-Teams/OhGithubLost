@@ -51,5 +51,6 @@
   "welcomeDesc": "一款適用於手機、平板與電腦的 GitHub 儲存庫管理應用程式。",
   "welcomeDesc2": "使用您的 GitHub 帳號登入，即可開始使用。",
   "welcomeLine": "你的檔案只屬於你。我們不收集資料，也不替你做決定。",
-  "welcomeTitle": "歡迎來到 OhGithubLost"
+  "welcomeTitle": "歡迎來到 OhGithubLost",
+  "onboardingTitle": "欢迎使用 OGL"
 }

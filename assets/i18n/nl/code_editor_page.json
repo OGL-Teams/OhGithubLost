@@ -40,5 +40,10 @@
   "unsaved": " ·niet opgeslagen",
   "unsavedDot": "●",
   "wrapOff": "Automatische regelafbreking uitzetten",
-  "wrapOn": "Automatische regelafbreking aanzetten"
+  "wrapOn": "Automatische regelafbreking aanzetten",
+  "cancel": "Annuleren",
+  "tokenFoundBody": "{count} mogelijke secrets gevonden in {where}. Bij uploaden worden ze openbaar in de repository. Doorgaan?",
+  "tokenFoundTitle": "Mogelijk secret in code",
+  "tokenScanFoundHint": "Mogelijk secret gevonden in {where}. Dit is een privé-repository — controleer voordat je deelt.",
+  "uploadAnyway": "Toch uploaden"
 }

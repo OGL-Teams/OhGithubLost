@@ -14,5 +14,6 @@
   "searchJobHint": "Søg efter jobnavn",
   "searchLogHint": "Søg i logs (ikke casesensitivt)",
   "title": "Kørelseslogs",
-  "toggleSearch": "Søg i logindhold"
+  "toggleSearch": "Søg i logindhold",
+  "copied": "Kopierede {label}"
 }

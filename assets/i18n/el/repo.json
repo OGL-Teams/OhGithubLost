@@ -246,5 +246,7 @@
   "andNMoreFiles": "και {count} ακόμη αρχεία",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Η λήψη ακυρώθηκε· το Token δεν θα σταλεί στον διακομιστή {host}",
+  "repo": "Repository"
 }

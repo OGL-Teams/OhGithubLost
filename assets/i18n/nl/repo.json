@@ -246,5 +246,7 @@
   "andNMoreFiles": "en nog {count} bestanden",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd",
+  "repo": "Repository"
 }

@@ -51,5 +51,6 @@
   "welcomeDesc": "GitHub リポジトリを管理するクライアントです。スマートフォン、タブレット、パソコンに対応しています。",
   "welcomeDesc2": "GitHub アカウントにログインすれば、すぐに使い始められます。",
   "welcomeLine": "あなたのファイルはあなたのものです。私たちはデータを収集せず、代わりに判断もしません。",
-  "welcomeTitle": "OhGithubLost へようこそ"
+  "welcomeTitle": "OhGithubLost へようこそ",
+  "onboardingTitle": "Welcome to OGL"
 }

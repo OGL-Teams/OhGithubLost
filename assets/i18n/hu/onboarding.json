@@ -51,5 +51,6 @@
   "welcomeDesc": "GitHub repository-kat kezelő kliens telefonra, tabletre és számítógépre.",
   "welcomeDesc2": "A GitHub-fiókba való bejelentkezés után minden készen áll.",
   "welcomeLine": "A fájljai csak az Önéi. Mi nem gyűjtünk adatokat, és nem döntünk Ön helyett.",
-  "welcomeTitle": "Üdvözlük az OhGithubLostban"
+  "welcomeTitle": "Üdvözlük az OhGithubLostban",
+  "onboardingTitle": "Welcome to OGL"
 }

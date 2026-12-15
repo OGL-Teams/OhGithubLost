@@ -38,5 +38,6 @@
   "updateFailed": "Det gick inte att uppdatera: {error}",
   "updated": "Uppdaterad",
   "viewFileDetail": "Visa filinformation",
-  "assetActions": "Fler åtgärder"
+  "assetActions": "Fler åtgärder",
+  "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}"
 }

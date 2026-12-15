@@ -14,5 +14,6 @@
   "searchJobHint": "Cari nama job",
   "searchLogHint": "Cari dalam log (tidak peka huruf besar/kecil)",
   "title": "Log running",
-  "toggleSearch": "Cari isi log"
+  "toggleSearch": "Cari isi log",
+  "copied": "{label} disalin"
 }

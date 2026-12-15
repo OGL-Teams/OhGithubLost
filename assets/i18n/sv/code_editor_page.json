@@ -40,5 +40,10 @@
   "unsaved": " ·osparat",
   "unsavedDot": "●",
   "wrapOff": "Stäng av radbrytning",
-  "wrapOn": "Slå på radbrytning"
+  "wrapOn": "Slå på radbrytning",
+  "cancel": "Avbryt",
+  "tokenFoundBody": "{count} möjliga hemliga nycklar hittades i {where}. Uppladdning publicerar dem i förvaret. Fortsätta?",
+  "tokenFoundTitle": "Möjlig hemlig nyckel i koden",
+  "tokenScanFoundHint": "Möjlig hemlig nyckel hittades i {where}. Det här är ett privat förvar — granska innan du delar.",
+  "uploadAnyway": "Ladda upp ändå"
 }

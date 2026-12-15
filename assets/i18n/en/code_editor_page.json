@@ -40,5 +40,10 @@
   "unsaved": " · Unsaved",
   "unsavedDot": "●",
   "wrapOff": "Disable word wrap",
-  "wrapOn": "Enable word wrap"
+  "wrapOn": "Enable word wrap",
+  "cancel": "Cancel",
+  "tokenFoundBody": "{count} possible secret(s) found at {where}. Uploading will publish them to the repository. Continue?",
+  "tokenFoundTitle": "Possible secret in code",
+  "tokenScanFoundHint": "Possible secret found at {where}. This is a private repo — review before sharing.",
+  "uploadAnyway": "Upload anyway"
 }

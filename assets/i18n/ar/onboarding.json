@@ -51,5 +51,6 @@
   "welcomeDesc": "عميل لإدارة مستودعات GitHub، يعمل على الهاتف واللوحية والحاسوب.",
   "welcomeDesc2": "سجّل الدخول بحساب GitHub لتبدأ.",
   "welcomeLine": "ملفاتك ملكك وحدك. نحن لا نجمع البيانات، ولا نتّخذ عنك القرارات.",
-  "welcomeTitle": "أهلًا بك في OhGithubLost"
+  "welcomeTitle": "أهلًا بك في OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

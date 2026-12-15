@@ -34,5 +34,6 @@
   "runNumber": "הרצה #{number}",
   "status": "מצב: {status}",
   "title": "פרטי הרצה",
-  "viewLogs": "הצגת יומנים"
+  "viewLogs": "הצגת יומנים",
+  "tokenExitCancelled": "ההורדה בוטלה: האסימון לא יישלח למארח {host}"
 }

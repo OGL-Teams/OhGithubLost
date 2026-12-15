@@ -246,5 +246,7 @@
   "andNMoreFiles": "他 {count} ファイル",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません",
+  "repo": "Repository"
 }

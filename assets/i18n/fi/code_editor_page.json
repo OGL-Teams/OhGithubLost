@@ -40,5 +40,10 @@
   "unsaved": " ·tallentamaton",
   "unsavedDot": "●",
   "wrapOff": "Poista rivien automaattinen rivitüs käytöstä",
-  "wrapOn": "Ota rivien automaattinen rivitüs käyttöön"
+  "wrapOn": "Ota rivien automaattinen rivitüs käyttöön",
+  "cancel": "Peruuta",
+  "tokenFoundBody": "{count} mahdollista salaista avainta löytyi kohdasta {where}. Lähettäminen julkaisee ne repositoriossa. Jatketaanko?",
+  "tokenFoundTitle": "Mahdollinen salainen avain koodissa",
+  "tokenScanFoundHint": "Mahdollinen salainen avain löytyi kohdasta {where}. Tämä on yksityinen repositorio — tarkista ennen jakamista.",
+  "uploadAnyway": "Lähetä silti"
 }

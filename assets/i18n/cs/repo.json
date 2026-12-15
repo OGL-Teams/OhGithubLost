@@ -246,5 +246,7 @@
   "andNMoreFiles": "a {count} dalších souborů",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}",
+  "repo": "Repository"
 }

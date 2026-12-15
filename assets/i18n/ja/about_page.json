@@ -41,5 +41,7 @@
   "licenseFamilies": "License families",
   "buildMode": "Build mode",
   "safeMode": "Safe mode",
-  "normalMode": "Normal"
+  "normalMode": "Normal",
+  "contributorAutomation": "Automation",
+  "contributorCommit": "Commits"
 }

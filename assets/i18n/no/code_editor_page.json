@@ -40,5 +40,10 @@
   "unsaved": " ·ikke lagret",
   "unsavedDot": "●",
   "wrapOff": "Slå av automatisk linjebrudd",
-  "wrapOn": "Slå på automatisk linjebrudd"
+  "wrapOn": "Slå på automatisk linjebrudd",
+  "cancel": "Avbryt",
+  "tokenFoundBody": "{count} mulige hemmelige nøkler funnet i {where}. Opplasting publiserer dem i repoet. Fortsette?",
+  "tokenFoundTitle": "Mulig hemmelig nøkkel i koden",
+  "tokenScanFoundHint": "Mulig hemmelig nøkkel funnet i {where}. Dette er et privat repo — se over før deling.",
+  "uploadAnyway": "Last opp likevel"
 }

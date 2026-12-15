@@ -38,5 +38,6 @@
   "updateFailed": "更新に失敗しました：{error}",
   "updated": "更新しました",
   "viewFileDetail": "ファイルの詳細を表示",
-  "assetActions": "その他の操作"
+  "assetActions": "その他の操作",
+  "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません"
 }

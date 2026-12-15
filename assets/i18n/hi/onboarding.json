@@ -51,5 +51,6 @@
   "welcomeDesc": "GitHub रिपॉजिटरी प्रबंधन के लिए एक क्लाइंट, जो फ़ोन, टैबलेट और कंप्यूटर पर काम करता है।",
   "welcomeDesc2": "GitHub खाते से लॉगिन करते ही शुरू करें।",
   "welcomeLine": "आपकी फ़ाइलें केवल आपकी हैं। हम डेटा एकत्र नहीं करते और आपकी ओर से निर्णय नहीं लेते।",
-  "welcomeTitle": "OhGithubLost में आपका स्वागत है"
+  "welcomeTitle": "OhGithubLost में आपका स्वागत है",
+  "onboardingTitle": "Welcome to OGL"
 }

@@ -51,5 +51,6 @@
   "welcomeDesc": "แอปจัดการคลังเก็บ GitHub รองรับทั้งโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์",
   "welcomeDesc2": "เข้าสู่ระบบด้วยบัญชี GitHub แล้วเริ่มใช้งานได้ทันที",
   "welcomeLine": "ไฟล์ของคุณเป็นของคุณ เราไม่เก็บข้อมูล และไม่ตัดสินใจแทนคุณ",
-  "welcomeTitle": "ยินดีต้อนรับสู่ OhGithubLost"
+  "welcomeTitle": "ยินดีต้อนรับสู่ OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

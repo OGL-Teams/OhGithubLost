@@ -38,5 +38,6 @@
   "updateFailed": "Frissítés nem sikerült: {error}",
   "updated": "Frissítve",
   "viewFileDetail": "Fájl részleteinek megtekintése",
-  "assetActions": "További műveletek"
+  "assetActions": "További műveletek",
+  "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek"
 }

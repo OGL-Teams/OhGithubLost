@@ -38,5 +38,6 @@
   "updateFailed": "Nie udało się zaktualizować: {error}",
   "updated": "Zaktualizowano",
   "viewFileDetail": "Zobacz szczegóły pliku",
-  "assetActions": "Więcej opcji"
+  "assetActions": "Więcej opcji",
+  "tokenExitCancelled": "Anulowano pobieranie: token nie zostanie wysłany do hosta {host}"
 }

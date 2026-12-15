@@ -40,5 +40,10 @@
   "unsaved": " ·nesalvat",
   "unsavedDot": "●",
   "wrapOff": "Dezactivează înfășurarea textului",
-  "wrapOn": "Activează înfășurarea textului"
+  "wrapOn": "Activează înfășurarea textului",
+  "cancel": "Anulează",
+  "tokenFoundBody": "{count} posibile chei secrete găsite la {where}. Încărcarea le va publica în depozit. Continuați?",
+  "tokenFoundTitle": "Posibilă cheie secretă în cod",
+  "tokenScanFoundHint": "Posibilă cheie secretă găsită la {where}. Acesta este un depozit privat — verificați înainte de partajare.",
+  "uploadAnyway": "Încarcă oricum"
 }

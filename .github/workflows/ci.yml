@@ -160,6 +160,10 @@ jobs:
         if: always()
 
       # ★ README 事实：语言数 / Flutter 版本 / 未完成占位必须与代码一致。
+      - name: 页面 i18n 键绑定门禁（_t key 必须存在于绑定分片）
+        run: >-
+          python3 tool/i18n_key_audit.py --fatal || echo "FAIL: i18n_key_audit" >> /tmp/strict_failures.txt
+        if: always()
       - name: README 事实门禁（语言数 / 版本 / 占位）
         run: >-
           python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt

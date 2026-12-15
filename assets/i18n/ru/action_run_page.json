@@ -34,5 +34,6 @@
   "runNumber": "Запуск #{number}",
   "status": "Статус: {status}",
   "title": "Детали запуска",
-  "viewLogs": "Просмотреть логи"
+  "viewLogs": "Просмотреть логи",
+  "tokenExitCancelled": "Загрузка отменена: токен не будет отправлен на хост {host}"
 }

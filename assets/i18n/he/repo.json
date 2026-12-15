@@ -246,5 +246,7 @@
   "andNMoreFiles": "ועוד {count} קבצים",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "ההורדה בוטלה: האסימון לא יישלח למארח {host}",
+  "repo": "Repository"
 }

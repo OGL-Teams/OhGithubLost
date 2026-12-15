@@ -40,5 +40,10 @@
   "unsaved": " ·Belum disimpan",
   "unsavedDot": "●",
   "wrapOff": "Matikan pembungkusan baris otomatis",
-  "wrapOn": "Aktifkan pembungkusan baris otomatis"
+  "wrapOn": "Aktifkan pembungkusan baris otomatis",
+  "cancel": "Batal",
+  "tokenFoundBody": "Ditemukan {count} kemungkinan kunci rahasia di {where}. Mengunggah akan mempublikasikannya ke repositori. Lanjutkan?",
+  "tokenFoundTitle": "Kemungkinan kunci rahasia dalam kode",
+  "tokenScanFoundHint": "Ditemukan kemungkinan kunci rahasia di {where}. Ini repositori privat — periksa sebelum dibagikan.",
+  "uploadAnyway": "Tetap unggah"
 }

@@ -38,5 +38,6 @@
   "updateFailed": "Actualizarea a eșuat: {error}",
   "updated": "Actualizat",
   "viewFileDetail": "Vezi detaliile fișierului",
-  "assetActions": "Mai multe acțiuni"
+  "assetActions": "Mai multe acțiuni",
+  "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}"
 }

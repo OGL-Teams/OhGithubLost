@@ -34,5 +34,6 @@
   "runNumber": "Kjøring #{number}",
   "status": "Tilstand: {status}",
   "title": "Kjøringsdetaljer",
-  "viewLogs": "Se logger"
+  "viewLogs": "Se logger",
+  "tokenExitCancelled": "Nedlastingen er avbrutt: tokenen sendes ikke til verten {host}"
 }

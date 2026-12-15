@@ -110,12 +110,15 @@ class _ActionLogPageState extends State<ActionLogPage> {
   void initState() {
     super.initState();
     _logsC().loadIfNeeded();
+    // jobs 结论表必须加载，否则失败 job 置顶/默认展开永不触发（B7-B P1-4）。
+    _jobsC().loadIfNeeded();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _logs?.dispose();
+    _jobs?.dispose(); // 此前遗漏：在途 jobs 请求返回后仍 notifyListeners
     _query.dispose();
     super.dispose();
   }
@@ -365,7 +368,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
               child: OgLLogSearchBar(
                 hintText: _t('searchLogHint'),
                 total: _search.total,
-                current: _search.total > 0 ? _searchIndex + 1 : 0,
+                current: _search.total > 0 ? _searchIndex : 0,
                 onSubmit: _onSearchChanged,
                 onJump: _jumpTo,
               ),

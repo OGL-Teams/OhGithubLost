@@ -34,5 +34,6 @@
   "runNumber": "التشغيل ‎#{number}",
   "status": "الحالة: {status}",
   "title": "تفاصيل التشغيل",
-  "viewLogs": "عرض السجلات"
+  "viewLogs": "عرض السجلات",
+  "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}"
 }

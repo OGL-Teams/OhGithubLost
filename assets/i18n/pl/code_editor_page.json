@@ -40,5 +40,10 @@
   "unsaved": " ·niezapisane",
   "unsavedDot": "●",
   "wrapOff": "Wyłącz zawijanie wierszy",
-  "wrapOn": "Włącz zawijanie wierszy"
+  "wrapOn": "Włącz zawijanie wierszy",
+  "cancel": "Anuluj",
+  "tokenFoundBody": "Znaleziono {count} możliwych sekretów w {where}. Przesłanie opublikuje je w repozytorium. Kontynuować?",
+  "tokenFoundTitle": "Możliwy sekret w kodzie",
+  "tokenScanFoundHint": "Znaleziono możliwy sekret w {where}. To repozytorium prywatne — sprawdź przed udostępnieniem.",
+  "uploadAnyway": "Wyślij mimo to"
 }

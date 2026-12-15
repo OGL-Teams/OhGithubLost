@@ -34,5 +34,6 @@
   "runNumber": "Uruchomienie #{number}",
   "status": "Stan: {status}",
   "title": "Szczegóły uruchomienia",
-  "viewLogs": "Zobacz logi"
+  "viewLogs": "Zobacz logi",
+  "tokenExitCancelled": "Anulowano pobieranie: token nie zostanie wysłany do hosta {host}"
 }

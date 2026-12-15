@@ -14,5 +14,6 @@
   "searchJobHint": "搜索 job 名",
   "searchLogHint": "在日志中查找（大小写不敏感）",
   "title": "运行日志",
-  "toggleSearch": "查找日志内容"
+  "toggleSearch": "查找日志内容",
+  "copied": "已复制{label}"
 }

@@ -246,5 +246,7 @@
   "andNMoreFiles": "и ещё файлов: {count}",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Загрузка отменена: токен не будет отправлен на хост {host}",
+  "repo": "Repository"
 }

@@ -14,5 +14,6 @@
   "searchJobHint": "חיפוש לפי שם job",
   "searchLogHint": "חיפוש בתוך היומן (ללא רגישות לאותיות גדולות וקטנות)",
   "title": "יומן הרצה",
-  "toggleSearch": "חיפוש בתוך תוכן היומן"
+  "toggleSearch": "חיפוש בתוך תוכן היומן",
+  "copied": "{label} הועתק"
 }

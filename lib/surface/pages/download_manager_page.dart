@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../controller/clipboard_x.dart';
 import '../controller/gh_format.dart';
+import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -306,8 +307,8 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
         await surface.retryDownload(task.id);
       } on Object catch (_) {
         // 单条重试失败不能让整批中断；落日志由中枢层处理。
-        // ignore: avoid_print
-        print('[DL] retry ${task.fileName} failed; continuing batch');
+        OgLAppLog.instance.add('下载', '重试失败，继续处理下一项：${task.fileName}',
+            severity: OgLNoticeSeverity.warning);
       }
     }
     if (mounted) {
@@ -591,8 +592,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
       }
     } on Object catch (error) {
       // 打不开就走"复制路径"兜底；保留异常对象供日志排查。
-      // ignore: avoid_print
-      print('[DL] open local failed: $error; falling back to copy path');
+      OgLAppLog.instance.failure('下载', '打开本地文件失败，回退复制路径', error);
       await ogLCopyText(task.savePath, tag: '下载路径');
       if (context.mounted) {
         OgLDownloadNotice.instance.show(

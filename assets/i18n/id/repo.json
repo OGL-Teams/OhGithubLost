@@ -246,5 +246,7 @@
   "andNMoreFiles": "dan {count} file lainnya",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}",
+  "repo": "Repository"
 }

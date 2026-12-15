@@ -38,5 +38,6 @@
   "updateFailed": "更新失败：{error}",
   "updated": "已更新",
   "viewFileDetail": "查看文件详情",
-  "assetActions": "更多操作"
+  "assetActions": "更多操作",
+  "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}"
 }

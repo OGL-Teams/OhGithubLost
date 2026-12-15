@@ -38,5 +38,6 @@
   "updateFailed": "Opdatering mislykkedes: {error}",
   "updated": "Opdateret",
   "viewFileDetail": "Se fildetaljer",
-  "assetActions": "Flere handlinger"
+  "assetActions": "Flere handlinger",
+  "tokenExitCancelled": "Download annulleret: Token'et sendes ikke til vært {host}"
 }

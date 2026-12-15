@@ -40,5 +40,10 @@
   "unsaved": " ·保存されていません",
   "unsavedDot": "●",
   "wrapOff": "自動折り返しをオフ",
-  "wrapOn": "自動折り返しをオン"
+  "wrapOn": "自動折り返しをオン",
+  "cancel": "キャンセル",
+  "tokenFoundBody": "{where} にシークレットの可能性が {count} 件あります。アップロードするとリポジトリに公開されます。続行しますか？",
+  "tokenFoundTitle": "コード内にシークレットの可能性",
+  "tokenScanFoundHint": "{where} にシークレットの可能性があります。これはプライベートリポジトリです。共有する前に確認してください。",
+  "uploadAnyway": "それでもアップロード"
 }

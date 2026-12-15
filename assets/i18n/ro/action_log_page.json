@@ -14,5 +14,6 @@
   "searchJobHint": "Caută numele jobului",
   "searchLogHint": "Caută în jurnal (fără diferență de majuscule)",
   "title": "Jurnal de rulare",
-  "toggleSearch": "Caută în conținutul jurnalului"
+  "toggleSearch": "Caută în conținutul jurnalului",
+  "copied": "Copiat {label}"
 }

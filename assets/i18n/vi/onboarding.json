@@ -51,5 +51,6 @@
   "welcomeDesc": "Một ứng dụng quản lý kho lưu trữ GitHub, hỗ trợ điện thoại, máy tính bảng và máy tính.",
   "welcomeDesc2": "Chỉ cần đăng nhập tài khoản GitHub để bắt đầu.",
   "welcomeLine": "Tệp của bạn chỉ thuộc về bạn. Chúng tôi không thu thập dữ liệu, cũng không thay bạn đưa ra quyết định.",
-  "welcomeTitle": "Chào mừng đến với OhGithubLost"
+  "welcomeTitle": "Chào mừng đến với OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

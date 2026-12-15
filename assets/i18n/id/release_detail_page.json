@@ -38,5 +38,6 @@
   "updateFailed": "Gagal memperbarui: {error}",
   "updated": "Diperbarui",
   "viewFileDetail": "Lihat detail berkas",
-  "assetActions": "Operasi lainnya"
+  "assetActions": "Operasi lainnya",
+  "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}"
 }

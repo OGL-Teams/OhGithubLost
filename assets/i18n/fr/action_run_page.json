@@ -34,5 +34,6 @@
   "runNumber": "Exécution #{number}",
   "status": "Statut : {status}",
   "title": "Détails de l'exécution",
-  "viewLogs": "Afficher les journaux"
+  "viewLogs": "Afficher les journaux",
+  "tokenExitCancelled": "Téléchargement annulé : le jeton ne sera pas envoyé à l'hôte {host}"
 }

@@ -56,7 +56,8 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
   }
 
   Future<void> _load({bool reset = false}) async {
-    if (_loading || _busy) {
+    // reset=true 是写后显式刷新：此时 _busy 正为 true，若一起拦会永不刷新（B7-B P1-5）。
+    if (_loading || (!reset && _busy)) {
       return;
     }
     if (reset) {

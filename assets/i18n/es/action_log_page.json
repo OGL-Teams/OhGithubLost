@@ -14,5 +14,6 @@
   "searchJobHint": "Buscar por nombre de job",
   "searchLogHint": "Buscar en los registros (sin distinguir mayúsculas y minúsculas)",
   "title": "Registro de ejecución",
-  "toggleSearch": "Buscar en los registros"
+  "toggleSearch": "Buscar en los registros",
+  "copied": "Se ha copiado {label}"
 }

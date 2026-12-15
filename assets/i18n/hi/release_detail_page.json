@@ -38,5 +38,6 @@
   "updateFailed": "अपडेट विफल: {error}",
   "updated": "अपडेट हो गया",
   "viewFileDetail": "फ़ाइल विवरण देखें",
-  "assetActions": "और कार्रवाइयाँ"
+  "assetActions": "और कार्रवाइयाँ",
+  "tokenExitCancelled": "डाउनलोड रद्द किया गया: टोकन होस्ट {host} को नहीं भेजा जाएगा"
 }

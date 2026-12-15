@@ -38,5 +38,6 @@
   "updateFailed": "Gagal dikemas kini: {error}",
   "updated": "Telah dikemas kini",
   "viewFileDetail": "Lihat butiran fail",
-  "assetActions": "Lain-lain tindakan"
+  "assetActions": "Lain-lain tindakan",
+  "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}"
 }

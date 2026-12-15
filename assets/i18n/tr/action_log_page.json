@@ -14,5 +14,6 @@
   "searchJobHint": "Job adı ara",
   "searchLogHint": "Günlükte ara (büyük/küçük harfe duyarsız)",
   "title": "Çalıştırma günlüğü",
-  "toggleSearch": "Günlük içeriğinde ara"
+  "toggleSearch": "Günlük içeriğinde ara",
+  "copied": "{label} kopyalandı"
 }

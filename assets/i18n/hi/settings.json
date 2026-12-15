@@ -222,5 +222,7 @@
   "motionHighDesc": "Fade, movement, scale",
   "motionXHighDesc": "Adds stagger and light blur",
   "motionMaxDesc": "Stronger spring, longer stagger",
-  "motionUltraDesc": "Richest: large travel, long stagger, springy"
+  "motionUltraDesc": "Richest: large travel, long stagger, springy",
+  "close": "बंद करें",
+  "ok": "ठीक है"
 }

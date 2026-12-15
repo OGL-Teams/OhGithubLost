@@ -34,5 +34,6 @@
   "runNumber": "रन #{number}",
   "status": "स्थिति: {status}",
   "title": "रन विवरण",
-  "viewLogs": "लॉग देखें"
+  "viewLogs": "लॉग देखें",
+  "tokenExitCancelled": "डाउनलोड रद्द किया गया: टोकन होस्ट {host} को नहीं भेजा जाएगा"
 }

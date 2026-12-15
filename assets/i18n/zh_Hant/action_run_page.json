@@ -34,5 +34,6 @@
   "runNumber": "執行次數 #{number}",
   "status": "狀態：{status}",
   "title": "執行詳細資料",
-  "viewLogs": "檢視日誌"
+  "viewLogs": "檢視日誌",
+  "tokenExitCancelled": "已取消下載：權杖不會傳送給主機 {host}"
 }

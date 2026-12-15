@@ -246,5 +246,7 @@
   "andNMoreFiles": "و{count} ملفات أخرى",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}",
+  "repo": "Repository"
 }

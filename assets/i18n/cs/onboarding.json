@@ -51,5 +51,6 @@
   "welcomeDesc": "Klient pro správu repozitářů GitHubu pro telefon, tablet i počítač.",
   "welcomeDesc2": "Po přihlášení ke GitHubu můžete začít.",
   "welcomeLine": "Vaše soubory patří vám. Neshromažďujeme data ani nerozhodujeme za vás.",
-  "welcomeTitle": "Vítejte v OhGithubLost"
+  "welcomeTitle": "Vítejte v OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

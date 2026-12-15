@@ -34,5 +34,6 @@
   "runNumber": "Kørsel #{number}",
   "status": "Tilstand: {status}",
   "title": "Kørselsdetaljer",
-  "viewLogs": "Se logs"
+  "viewLogs": "Se logs",
+  "tokenExitCancelled": "Download annulleret: Token'et sendes ikke til vært {host}"
 }

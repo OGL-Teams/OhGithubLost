@@ -246,5 +246,7 @@
   "andNMoreFiles": "और {count} फ़ाइलें",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "डाउनलोड रद्द किया गया: टोकन होस्ट {host} को नहीं भेजा जाएगा",
+  "repo": "Repository"
 }

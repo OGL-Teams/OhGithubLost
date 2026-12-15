@@ -40,5 +40,10 @@
   "unsaved": " ·não salvo",
   "unsavedDot": "●",
   "wrapOff": "Desativar quebra automática de linha",
-  "wrapOn": "Ativar quebra automática de linha"
+  "wrapOn": "Ativar quebra automática de linha",
+  "cancel": "Cancelar",
+  "tokenFoundBody": "Encontramos {count} possíveis segredos em {where}. O envio vai publicá-los no repositório. Continuar?",
+  "tokenFoundTitle": "Possível segredo no código",
+  "tokenScanFoundHint": "Encontramos um possível segredo em {where}. Este é um repositório privado — revise antes de compartilhar.",
+  "uploadAnyway": "Enviar mesmo assim"
 }

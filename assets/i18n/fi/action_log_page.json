@@ -14,5 +14,6 @@
   "searchJobHint": "Hae jobin nimeä",
   "searchLogHint": "Hae lokkeista (ei erota kirjainkokoja)",
   "title": "Ajolokit",
-  "toggleSearch": "Hae lokin sisällöstä"
+  "toggleSearch": "Hae lokin sisällöstä",
+  "copied": "Kopioitu{label}"
 }

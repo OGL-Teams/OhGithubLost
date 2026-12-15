@@ -41,5 +41,7 @@
   "licenseFamilies": "许可族",
   "buildMode": "构建模式",
   "safeMode": "安全模式",
-  "normalMode": "正常"
+  "normalMode": "正常",
+  "contributorAutomation": "自动化贡献",
+  "contributorCommit": "代码提交"
 }

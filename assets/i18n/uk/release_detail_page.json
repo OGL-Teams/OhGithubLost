@@ -38,5 +38,6 @@
   "updateFailed": "Не вдалося оновити: {error}",
   "updated": "Оновлено",
   "viewFileDetail": "Переглянути деталі файлу",
-  "assetActions": "Більше дій"
+  "assetActions": "Більше дій",
+  "tokenExitCancelled": "Завантаження скасовано: Token не буде надіслано на хост {host}"
 }

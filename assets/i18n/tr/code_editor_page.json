@@ -40,5 +40,10 @@
   "unsaved": " ·kaydedilmedi",
   "unsavedDot": "●",
   "wrapOff": "Otomatik satır kaydırmayı kapat",
-  "wrapOn": "Otomatik satır kaydırmayı aç"
+  "wrapOn": "Otomatik satır kaydırmayı aç",
+  "cancel": "İptal",
+  "tokenFoundBody": "{where} konumunda {count} olası gizli anahtar bulundu. Yükleme bunları depoya yayınlayacak. Devam edilsin mi?",
+  "tokenFoundTitle": "Kodda olası gizli anahtar",
+  "tokenScanFoundHint": "{where} konumunda olası gizli anahtar bulundu. Bu özel depodur — paylaşmadan önce gözden geçirin.",
+  "uploadAnyway": "Yine de yükle"
 }

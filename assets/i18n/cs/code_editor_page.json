@@ -40,5 +40,10 @@
   "unsaved": " ·neuloženo",
   "unsavedDot": "●",
   "wrapOff": "Vypnout zalamování řádků",
-  "wrapOn": "Zapnout zalamování řádků"
+  "wrapOn": "Zapnout zalamování řádků",
+  "cancel": "Zrušit",
+  "tokenFoundBody": "V {where} nalezeno {count} možných tajných klíčů. Nahrání je zveřejní v repozitáři. Pokračovat?",
+  "tokenFoundTitle": "Možný tajný klíč v kódu",
+  "tokenScanFoundHint": "V {where} nalezen možný tajný klíč. Toto je soukromý repozitář — před sdílením ho zkontrolujte.",
+  "uploadAnyway": "Přesto nahrát"
 }

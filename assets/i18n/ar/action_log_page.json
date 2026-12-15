@@ -14,5 +14,6 @@
   "searchJobHint": "ابحث في اسم job",
   "searchLogHint": "ابحث داخل السجل (غير حساس لحالة الأحرف)",
   "title": "سجل التشغيل",
-  "toggleSearch": "البحث في محتوى السجل"
+  "toggleSearch": "البحث في محتوى السجل",
+  "copied": "تم نسخ {label}"
 }

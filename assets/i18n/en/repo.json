@@ -246,5 +246,7 @@
   "andNMoreFiles": "and {count} more files",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Download cancelled: the token will not be sent to host {host}",
+  "repo": "Repository"
 }

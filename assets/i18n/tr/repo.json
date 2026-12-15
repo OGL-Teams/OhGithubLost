@@ -246,5 +246,7 @@
   "andNMoreFiles": "ve {count} dosya daha",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek",
+  "repo": "Repository"
 }

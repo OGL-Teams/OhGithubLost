@@ -34,5 +34,6 @@
   "runNumber": "Ejecución n.º {number}",
   "status": "Estado: {status}",
   "title": "Detalles de la ejecución",
-  "viewLogs": "Ver los registros"
+  "viewLogs": "Ver los registros",
+  "tokenExitCancelled": "Descarga cancelada: el token no se enviará al host {host}"
 }

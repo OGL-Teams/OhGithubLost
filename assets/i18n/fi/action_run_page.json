@@ -34,5 +34,6 @@
   "runNumber": "Ajo #{number}",
   "status": "Tila: {status}",
   "title": "Ajon tiedot",
-  "viewLogs": "Näytä lokit"
+  "viewLogs": "Näytä lokit",
+  "tokenExitCancelled": "Lataus peruutettu: tokenia ei lähetetä isäntäkoneelle {host}"
 }

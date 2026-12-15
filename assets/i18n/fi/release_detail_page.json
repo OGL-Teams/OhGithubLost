@@ -38,5 +38,6 @@
   "updateFailed": "Päivitys epäonnistui: {error}",
   "updated": "Päivitetty",
   "viewFileDetail": "Näytä tiedoston tiedot",
-  "assetActions": "Lisätoiminnot"
+  "assetActions": "Lisätoiminnot",
+  "tokenExitCancelled": "Lataus peruutettu: tokenia ei lähetetä isäntäkoneelle {host}"
 }

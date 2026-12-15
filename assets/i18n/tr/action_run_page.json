@@ -34,5 +34,6 @@
   "runNumber": "Çalıştırma #{number}",
   "status": "Durum: {status}",
   "title": "Çalıştırma ayrıntıları",
-  "viewLogs": "Günlükleri görüntüle"
+  "viewLogs": "Günlükleri görüntüle",
+  "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek"
 }

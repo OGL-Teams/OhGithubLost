@@ -40,5 +40,10 @@
   "unsaved": " ·non salvato",
   "unsavedDot": "●",
   "wrapOff": "Disattiva l'a capo automatico",
-  "wrapOn": "Attiva l'a capo automatico"
+  "wrapOn": "Attiva l'a capo automatico",
+  "cancel": "Annulla",
+  "tokenFoundBody": "Trovati {count} possibili segreti in {where}. Il caricamento li pubblicherà nel repository. Continuare?",
+  "tokenFoundTitle": "Possibile segreto nel codice",
+  "tokenScanFoundHint": "Trovato un possibile segreto in {where}. Questo è un repository privato: controlla prima di condividere.",
+  "uploadAnyway": "Carica comunque"
 }

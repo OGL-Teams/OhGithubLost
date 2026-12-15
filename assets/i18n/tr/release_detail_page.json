@@ -38,5 +38,6 @@
   "updateFailed": "Güncellenemedi: {error}",
   "updated": "Güncellendi",
   "viewFileDetail": "Dosya ayrıntılarını görüntüle",
-  "assetActions": "Diğer işlemler"
+  "assetActions": "Diğer işlemler",
+  "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek"
 }

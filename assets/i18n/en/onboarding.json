@@ -51,5 +51,6 @@
   "welcomeDesc": "A GitHub repository manager for phones, tablets and desktops.",
   "welcomeDesc2": "Sign in with your GitHub account to get started.",
   "welcomeLine": "Your files stay yours. We collect nothing and decide nothing for you.",
-  "welcomeTitle": "Welcome to OhGithubLost"
+  "welcomeTitle": "Welcome to OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

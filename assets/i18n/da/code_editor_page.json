@@ -40,5 +40,10 @@
   "unsaved": " · Ikke gemt",
   "unsavedDot": "●",
   "wrapOff": "Slå automatisk linjeombrydning fra",
-  "wrapOn": "Slå automatisk linjeombrydning til"
+  "wrapOn": "Slå automatisk linjeombrydning til",
+  "cancel": "Annuller",
+  "tokenFoundBody": "{count} mulige hemmelige nøgler fundet i {where}. Upload vil offentliggøre dem i repositoryet. Fortsætte?",
+  "tokenFoundTitle": "Mulig hemmelig nøgle i koden",
+  "tokenScanFoundHint": "Mulig hemmelig nøgle fundet i {where}. Dette er et privat repository — gennemgå før deling.",
+  "uploadAnyway": "Upload alligevel"
 }

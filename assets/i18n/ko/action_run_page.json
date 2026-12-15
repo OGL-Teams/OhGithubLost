@@ -34,5 +34,6 @@
   "runNumber": "실행 #{number}",
   "status": "상태: {status}",
   "title": "실행 상세",
-  "viewLogs": "로그 보기"
+  "viewLogs": "로그 보기",
+  "tokenExitCancelled": "다운로드를 취소했습니다. 토큰이 호스트 {host}로 전송되지 않습니다"
 }

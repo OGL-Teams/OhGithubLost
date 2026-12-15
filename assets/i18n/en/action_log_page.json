@@ -14,5 +14,6 @@
   "searchJobHint": "Search job name",
   "searchLogHint": "Search in logs (case-insensitive)",
   "title": "Run Logs",
-  "toggleSearch": "Search in logs"
+  "toggleSearch": "Search in logs",
+  "copied": "Copied {label}"
 }

@@ -246,5 +246,7 @@
   "andNMoreFiles": "och {count} fler filer",
   "forkName": "Fork name",
   "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository"
+  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}",
+  "repo": "Repository"
 }

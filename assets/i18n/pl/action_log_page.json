@@ -14,5 +14,6 @@
   "searchJobHint": "Szukaj nazwy joba",
   "searchLogHint": "Szukaj w logu (bez rozróżniania wielkości liter)",
   "title": "Log uruchomienia",
-  "toggleSearch": "Szukaj w treści logu"
+  "toggleSearch": "Szukaj w treści logu",
+  "copied": "Skopiowano {label}"
 }

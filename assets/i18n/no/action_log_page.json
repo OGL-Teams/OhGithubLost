@@ -14,5 +14,6 @@
   "searchJobHint": "Søk etter jobbnavn",
   "searchLogHint": "Søk i loggen (uten skilletegn på bokstavcase)",
   "title": "Kjøringslogg",
-  "toggleSearch": "Søk i logginnhold"
+  "toggleSearch": "Søk i logginnhold",
+  "copied": "Kopierte{label}"
 }

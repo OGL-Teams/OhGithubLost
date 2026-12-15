@@ -14,5 +14,6 @@
   "searchJobHint": "job का नाम खोजें",
   "searchLogHint": "लॉग में खोजें (केस संवेदनशील नहीं)",
   "title": "रन लॉग",
-  "toggleSearch": "लॉग सामग्री खोजें"
+  "toggleSearch": "लॉग सामग्री खोजें",
+  "copied": "{label} कॉपी हो गया"
 }

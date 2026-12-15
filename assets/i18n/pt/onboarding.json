@@ -51,5 +51,6 @@
   "welcomeDesc": "Um cliente de gerenciamento de repositórios do GitHub para celulares, tablets e computadores.",
   "welcomeDesc2": "Entre na sua conta do GitHub para começar.",
   "welcomeLine": "Seus arquivos pertencem só a você. Não coletamos dados nem tomamos decisões por você.",
-  "welcomeTitle": "Bem-vindo ao OhGithubLost"
+  "welcomeTitle": "Bem-vindo ao OhGithubLost",
+  "onboardingTitle": "Welcome to OGL"
 }

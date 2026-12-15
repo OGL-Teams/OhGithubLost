@@ -222,5 +222,7 @@
   "motionHighDesc": "淡入、位移、缩放",
   "motionXHighDesc": "追加错峰与轻模糊",
   "motionMaxDesc": "更强回弹与更长错峰",
-  "motionUltraDesc": "最丰富：大幅度、长错峰、明显弹性"
+  "motionUltraDesc": "最丰富：大幅度、长错峰、明显弹性",
+  "close": "关闭",
+  "ok": "确定"
 }

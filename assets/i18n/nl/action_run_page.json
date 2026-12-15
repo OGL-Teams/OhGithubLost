@@ -34,5 +34,6 @@
   "runNumber": "Uitvoering #{number}",
   "status": "Toestand: {status}",
   "title": "Details van uitvoering",
-  "viewLogs": "Logs bekijken"
+  "viewLogs": "Logs bekijken",
+  "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd"
 }

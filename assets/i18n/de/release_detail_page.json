@@ -38,5 +38,6 @@
   "updateFailed": "Aktualisierung fehlgeschlagen: {error}",
   "updated": "Aktualisiert",
   "viewFileDetail": "Dateidetails anzeigen",
-  "assetActions": "Mehr Aktionen"
+  "assetActions": "Mehr Aktionen",
+  "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet"
 }

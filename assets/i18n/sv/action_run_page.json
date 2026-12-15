@@ -34,5 +34,6 @@
   "runNumber": "Körning #{number}",
   "status": "Tillstånd: {status}",
   "title": "Körningsdetaljer",
-  "viewLogs": "Visa loggar"
+  "viewLogs": "Visa loggar",
+  "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}"
 }

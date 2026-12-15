@@ -34,5 +34,6 @@
   "runNumber": "Running #{number}",
   "status": "Status saat ini: {status}",
   "title": "Detail running",
-  "viewLogs": "Lihat log"
+  "viewLogs": "Lihat log",
+  "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}"
 }

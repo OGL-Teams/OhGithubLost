@@ -40,5 +40,10 @@
   "unsaved": " ·chưa lưu",
   "unsavedDot": "●",
   "wrapOff": "Tắt tự động xuống dòng",
-  "wrapOn": "Bật tự động xuống dòng"
+  "wrapOn": "Bật tự động xuống dòng",
+  "cancel": "Hủy",
+  "tokenFoundBody": "Đã tìm thấy {count} khóa bí mật có thể có tại {where}. Việc tải lên sẽ công khai chúng trong kho lưu trữ. Tiếp tục?",
+  "tokenFoundTitle": "Có thể chứa khóa bí mật trong mã",
+  "tokenScanFoundHint": "Đã tìm thấy khóa bí mật có thể có tại {where}. Đây là kho lưu trữ riêng — hãy kiểm tra trước khi chia sẻ.",
+  "uploadAnyway": "Vẫn tải lên"
 }
