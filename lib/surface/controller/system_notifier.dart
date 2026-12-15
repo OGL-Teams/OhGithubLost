@@ -86,6 +86,40 @@ class OgLSystemNotifier {
     }
   }
 
+  /// 按当前平台构造通知明细（与 [_initializationSettings] 一一对应）。
+  NotificationDetails _notificationDetails() {
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return NotificationDetails(
+          android: AndroidNotificationDetails(
+            'ogl_events',
+            _t('appNotifications'),
+            channelDescription: _t('appNotifDesc'),
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+        );
+      case TargetPlatform.iOS:
+        return const NotificationDetails(
+          iOS: DarwinNotificationDetails(),
+        );
+      case TargetPlatform.macOS:
+        return const NotificationDetails(
+          macOS: DarwinNotificationDetails(),
+        );
+      case TargetPlatform.linux:
+        return const NotificationDetails(
+          linux: LinuxNotificationDetails(),
+        );
+      case TargetPlatform.windows:
+        return const NotificationDetails(
+          windows: WindowsNotificationDetails(),
+        );
+      case TargetPlatform.fuchsia:
+        return const NotificationDetails();
+    }
+  }
+
   /// 初始化（幂等）。返回是否可用。
   Future<bool> _ensureInit() async {
     if (_initialized) {
@@ -124,15 +158,11 @@ class OgLSystemNotifier {
       if (!await _ensureInit()) {
         return;
       }
-      final NotificationDetails details = NotificationDetails(
-        android: AndroidNotificationDetails(
-          'ogl_events',
-          _t('appNotifications'),
-          channelDescription: _t('appNotifDesc'),
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        ),
-      );
+      // ★ 按平台给 NotificationDetails：此前无条件只填 `android:`，
+      //   iOS/macOS/Linux/Windows 上插件会因缺少对应平台配置而抛错 →
+      //   被 catch 吞成一条日志，用户后台收不到通知（与文件头的
+      //   「Android / Windows / Linux / macOS / iOS」承诺不符）。
+      final NotificationDetails details = _notificationDetails();
       await _plugin.show(
         id: _nextId++,
         title: title,

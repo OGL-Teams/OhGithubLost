@@ -507,7 +507,11 @@ class SurfaceBridge {
   /// （此前沿用入队时的旧值，改设置后重试大文件仍然用老并发）。
   Future<void> setDownloadConnections(int value) async {
     await settings.setDownloadConnections(value);
-    domain.downloads.preferredConnections = value;
+    // ★ 用**夹紧后的**设置值，而不是原始入参：setDownloadConnections 会把
+    //   非法值回落默认，若把原始 999 传给下载管理器，内存设置是 4
+    //   而管理器真的去开 999 个连接。
+    domain.downloads.preferredConnections =
+        settings.settings.downloadConnections;
   }
 
   /// 仓库文件操作服务（统一文件操作入口）。
@@ -642,9 +646,14 @@ class SurfaceBridge {
     }
     // ★ B7-A-04：私有/思源宋体未注册（启动早期或下载失败）时回落系统
     //   字体——回落必须留痕，否则用户"选了字体却没变化"无从排查。
-    final String family = ogLCustomFontFamily(uiFontId);
-    OgLLogFile.line('UI', '字体未注册，回落系统字体：$uiFontId', level: 'ERR');
-    return family;
+    // ★ 此前这里无条件记 ERR 并照旧返回 family（根本没回落）：
+    //   themeFor 对三段文字各调一次 → 每次主题编译刷 3 条 ERR。
+    //   现在真判 isLoaded：未加载才留痕并返回 null（真回落系统字体）。
+    if (!OgLFontLoader.instance.isLoaded(uiFontId)) {
+      OgLLogFile.line('UI', '字体未注册，回落系统字体：$uiFontId', level: 'WARN');
+      return null;
+    }
+    return ogLCustomFontFamily(uiFontId);
   }
 
   /// 混合字体的中文回退：思源宋体已注册则用它，否则交给平台默认中文字体。
