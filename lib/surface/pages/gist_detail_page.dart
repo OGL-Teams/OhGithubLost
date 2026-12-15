@@ -90,7 +90,11 @@ class GistDetailPage extends StatefulWidget {
     required this.surface,
     required this.gistId,
     super.key,
+    this.sharedGistId,
   });
+
+  /// 与列表行共享的 gist id（给 Hero tag 用；可空）。
+  final String? sharedGistId;
 
   /// 表面桥。
   final SurfaceBridge surface;
@@ -356,7 +360,27 @@ class _GistDetailPageState extends State<GistDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           OgLAppBar(
-            title: Text(_t('title')),
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                OgLSharedElement(
+                  tag: ogLSharedTagGistIcon(widget.sharedGistId ?? ''),
+                  material: false,
+                  child: Icon(
+                    Icons.article_outlined,
+                    size: OgLIconSize.md,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: OgLSpace.sm),
+                Flexible(
+                  child: OgLSharedTitle(
+                    tag: ogLSharedTagGistTitle(widget.sharedGistId ?? ''),
+                    child: Text(_t('title')),
+                  ),
+                ),
+              ],
+            ),
             leading: Builder(
               builder: (BuildContext barContext) {
                 // 返回键只在"确实能 pop"时出现——根路由上摆一个会把

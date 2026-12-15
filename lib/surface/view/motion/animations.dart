@@ -529,6 +529,12 @@ String ogLSharedTagRepoTitle(String fullName, {String scope = 'home'}) =>
 String ogLSharedTagRepoIcon(String fullName, {String scope = 'home'}) =>
     'ogl-repo-icon:$scope:$fullName';
 
+/// Gist 列表行 → Gist 详情页应用栏：标题接力用 tag。
+String ogLSharedTagGistTitle(String gistId) => 'ogl-gist-title:$gistId';
+
+/// Gist 列表行 → Gist 详情页应用栏：图标接力用 tag。
+String ogLSharedTagGistIcon(String gistId) => 'ogl-gist-icon:$gistId';
+
 /// 设置根页入口行 → 设置子页应用栏：标题接力用 tag。
 String ogLSharedTagSettingsTitle(String sectionId) =>
     'ogl-settings-title:$sectionId';

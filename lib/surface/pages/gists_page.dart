@@ -100,6 +100,7 @@ class _GistsPageState extends State<GistsPage> {
     final bool? changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (BuildContext context) => GistDetailPage(
+          sharedGistId: '${gist['id']}',
           surface: widget.surface,
           gistId: id,
         ),
@@ -167,7 +168,11 @@ class _GistsPageState extends State<GistsPage> {
               return OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
                 child: OgLListRow(
-                  leading: const OgLTonalIcon(Icons.article_outlined),
+                  leading: OgLSharedElement(
+                    tag: ogLSharedTagGistIcon('${gist['id']}'),
+                    material: false,
+                    child: const OgLTonalIcon(Icons.article_outlined),
+                  ),
                   title: _titleOf(gist),
                   subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
                       '${isPublic ? _t('public') : _t('private')} · '
