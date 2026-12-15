@@ -49,6 +49,29 @@ def project_symbols():
     return found
 
 
+def project_members():
+    """收集 lib/ 里**本项目声明过**的成员名（字段 / 方法 / getter）。
+
+    用途：`OgL 类型上没有这个成员` 只有在"该成员名本项目确实有声明"时才是真
+    错误（拼错 / 拆文件后忘记导入）。`Color` / `Size` 这类来自 dart:ui 的名字
+    不在集合里，仍按噪声处理。
+    """
+    pats = (
+        re.compile(r"\bfinal\s+[A-Za-z_][\w<>,?\s]*\s([A-Za-z_]\w*)\s*;"),
+        re.compile(r"\b(?:void|Future<[^>]*>|[A-Z][\w<>?,]*)\s+([A-Za-z_]\w*)\s*\("),
+        re.compile(r"\bstatic\s+(?:final\s+)?[A-Za-z_][\w<>,?\s]*\s([A-Za-z_]\w*)\s*[;=]"),
+    )
+    found = set()
+    for p in LIB.rglob('*.dart'):
+        try:
+            text = p.read_text(encoding='utf-8')
+        except Exception:
+            continue
+        for pat in pats:
+            found.update(pat.findall(text))
+    return found
+
+
 def broken_packages():
     cfg = json.loads((ROOT / '.dart_tool' / 'package_config.json').read_text())
     base = (ROOT / '.dart_tool').resolve()
@@ -101,6 +124,7 @@ def main():
     real = []
     skipped_noise = 0
     SYMBOLS = project_symbols()
+    MEMBERS = project_members()
     for line in out.stdout.splitlines():
         parts = line.split('|', 7)
         if len(parts) < 8:
@@ -121,11 +145,28 @@ def main():
                 # 未定义的符号是消息里**第一个**引号内容：
                 #   The method 'X' isn't defined for the type 'Y'.  → X
                 #   Undefined name 'X'.                            → X
-                quoted = re.findall(r"'([^']+)'", msg or '')
-                if quoted and quoted[0].startswith('OgL') \
-                        and quoted[0] in SYMBOLS:
+                # ★ 解析必须用**精确模式**，不能用通用引号正则：
+                #   消息里含 `isn't` 这类撇号，通用 `'([^']+)'` 会把
+                #   "The method 'X' isn't defined for the type 'Y'" 切错。
+                def _ogL_undefined(message: str, symbols) -> bool:  # noqa: N802
+                    m = re.search(
+                        r"'(OgL[A-Za-z0-9_]*)'\s+isn't defined", message)
+                    if m and m.group(1) in symbols:
+                        return True
+                    # 「OgL 类型上没有该成员」：还需该成员名本项目确有声明，
+                    # 否则 `Color` / `Size` 这类 dart:ui 名字会被误判。
+                    m = re.search(
+                        r"'(\w+)'\s+isn't defined for the type "
+                        r"'(OgL[A-Za-z0-9_]*)'", message)
+                    if m and m.group(2) in symbols and m.group(1) in MEMBERS:
+                        return True
+                    m = re.search(r"Undefined (?:name|class) '(OgL[A-Za-z0-9_]*)'",
+                                  message)
+                    return bool(m and m.group(1) in symbols)
+
+                if _ogL_undefined(msg or '', SYMBOLS):
                     real.append((sev, code, path, ln, msg))
-                continue
+                    continue
             skipped_noise += 1
             continue
         real.append((sev, code, str(p.relative_to(ROOT)), ln, msg))

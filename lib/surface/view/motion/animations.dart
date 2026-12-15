@@ -16,6 +16,7 @@
 library;
 
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -72,6 +73,11 @@ abstract final class OgLAnim {
   /// 物理弹簧；档位 `0`（无动画）为 `null`。
   static SpringDescription? spring(BuildContext context) =>
       quality(context).spring;
+
+  /// 允许的最大模糊半径（0 = 不模糊）。模糊是最贵的效果：一次
+  /// `ImageFiltered` 就是一次 `saveLayer`，必须由调用方按"项数上限"再收一次
+  /// （见 `OgLReveal.allowBlur`）。
+  static double blurSigma(BuildContext context) => quality(context).blurSigma;
 
   /// 是否启用**共享元素**（容器变换 · 基础版）：只在标准档及以上。
   ///
@@ -753,7 +759,7 @@ class _AnimatedBlurState extends AnimatedWidgetBaseState<AnimatedBlur> {
       return widget.child;
     }
     return ImageFiltered(
-      imageFilter: ImageFilter.blur(
+      imageFilter: ui.ImageFilter.blur(
         sigmaX: sigma,
         sigmaY: sigma,
         tileMode: TileMode.decal,
