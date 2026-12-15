@@ -1036,9 +1036,12 @@ class OgLSettingsController extends ChangeNotifier {
   Future<void> setMotionLevel(int level) => apply(
         _settings.copyWith(
           // ★ 同上：按档位表末档夹紧（写死 3 会让 high 以上选不上去）。
+          //   注意控制器在另一个类里，需带类名访问 OgLSettings 的静态表。
           motionLevel: level < 0
               ? 0
-              : (level > motionLevelIds.last ? motionLevelIds.last : level),
+              : (level > OgLSettings.motionLevelIds.last
+                  ? OgLSettings.motionLevelIds.last
+                  : level),
         ),
       );
 
