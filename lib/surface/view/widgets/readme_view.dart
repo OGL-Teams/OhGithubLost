@@ -509,7 +509,7 @@ class _ReadmeImage extends StatelessWidget {
     }
     return _frame(
       FutureBuilder<Uint8List?>(
-        future: _load(path),
+        future: _loadOnce(path, cacheKey),
         builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const _ReadmeImageSpinner();
@@ -526,6 +526,23 @@ class _ReadmeImage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// 在途加载去重：`build()` 里直接 `_load(path)` 会在每次重建时新建
+  /// 一个 Future，缓存尚未写入就并发重复请求同一张图。按 cacheKey 复用。
+  static final Map<String, Future<Uint8List?>> _inFlight =
+      <String, Future<Uint8List?>>{};
+
+  Future<Uint8List?> _loadOnce(String path, String cacheKey) {
+    final Future<Uint8List?>? existing = _inFlight[cacheKey];
+    if (existing != null) {
+      return existing;
+    }
+    final Future<Uint8List?> f = _load(path).whenComplete(() {
+      _inFlight.remove(cacheKey);
+    });
+    _inFlight[cacheKey] = f;
+    return f;
   }
 
   Future<Uint8List?> _load(String path) async {

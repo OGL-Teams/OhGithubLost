@@ -60,6 +60,12 @@ class _OgLLogBodyState extends State<OgLLogBody> {
   List<int> _hits = const <int>[];
   int _queryLen = 0;
 
+  /// 每块首字符在全文中的偏移（含块间 `\n`）。预热一次，_chunkText 变 O(1)。
+  List<int> _chunkStarts = const <int>[0];
+
+  /// 每个命中所在的行号（_rebuild 扫描时顺带算），_jump 直接取。
+  List<int> _hitLines = const <int>[];
+
   @override
   void initState() {
     super.initState();
@@ -97,10 +103,20 @@ class _OgLLogBodyState extends State<OgLLogBody> {
       chunks.add(lines.sublist(start, end).join('\n'));
     }
     _chunks = chunks.isEmpty ? const <String>[''] : chunks;
+    // ★ 预计算每块起始偏移：此前 _chunkText 每次对可见块都 for 循环累加
+    //   前面所有块的长度（O(可见块 × 总块数)），块多时滚动掉帧。
+    final List<int> starts = <int>[];
+    int off = 0;
+    for (final String c in _chunks) {
+      starts.add(off);
+      off += c.length + 1; // +1 是块间换行
+    }
+    _chunkStarts = starts;
     // 查找扫描（只对当前 job 的文本；O(n)，输入防抖由页面负责）。
     final String needle = widget.query.toLowerCase();
     if (needle.isEmpty) {
       _hits = const <int>[];
+      _hitLines = const <int>[];
       _queryLen = 0;
       return;
     }
@@ -117,6 +133,22 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     }
     _hits = hits;
     _queryLen = needle.length;
+    // ★ 顺带算每个命中的行号（一次 O(n) 扫描）：此前 _jump 每次跳转都要
+    //   `text.substring(0, hit).split('\n')` —— 整段字符串拷贝 + 拆分。
+    final List<int> hitLines = <int>[];
+    int lineNo = 0;
+    int scanFrom = 0;
+    final String text = widget.text;
+    for (final int h in hits) {
+      for (int i = scanFrom; i < h && i < text.length; i++) {
+        if (text.codeUnitAt(i) == 0x0A) {
+          lineNo++;
+        }
+      }
+      scanFrom = h;
+      hitLines.add(lineNo);
+    }
+    _hitLines = hitLines;
   }
 
   /// 把第 `jumpToken - 1` 处命中滚进可视区（粗定位：按命中所在块的估计高度）。
@@ -128,12 +160,11 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     if (index < 0 || index >= _hits.length || !_scroll.hasClients) {
       return;
     }
-    // 每块高度 ≈ 该块行数 × 行高（等宽 12pt × 1.4 ≈ 16.8 逻辑像素）。
-    const double kLineHeight = 16.8;
+    // 行高跟随字号令牌（等宽 monoSm × 1.4），不再写死 16.8。
+    const double kLineHeight = OgLFont.monoSm * 1.4;
     final int size = widget.chunkLines <= 0 ? 120 : widget.chunkLines;
-    // 命中前的换行数 = 块序（粗略但不失准：命中按块均匀分布时误差 < 一块）。
-    final int lineIndex =
-        widget.text.substring(0, _hits[index]).split('\n').length - 1;
+    // ★ 行号已在 _rebuild 里预计算，O(1) 取（此前每次跳转 substring+split 整段）。
+    final int lineIndex = index < _hitLines.length ? _hitLines[index] : 0;
     final int block = lineIndex ~/ size;
     final int lineInBlock = lineIndex % size;
     final double target =
@@ -175,11 +206,9 @@ class _OgLLogBodyState extends State<OgLLogBody> {
         ),
       );
     }
-    // 本块的字符区间：前面块字符数之和（含各块间的 '\n'）。
-    int blockStart = 0;
-    for (int i = 0; i < index; i++) {
-      blockStart += _chunks[i].length + 1; // +1 是块间换行
-    }
+    // 本块的字符区间：直接取预计算表（O(1)）。
+    final int blockStart =
+        index < _chunkStarts.length ? _chunkStarts[index] : 0;
     final int blockEnd = blockStart + chunk.length;
     final TextStyle base = const TextStyle(
       fontFamily: kOglMonoFamily,
