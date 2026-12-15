@@ -498,6 +498,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.person_outline,
                           title: _t('account'),
+                          sharedTag: 'sect:account',
                           subtitle: _accountSummary(),
                           buildSections: (BuildContext c) =>
                               <Widget>[_accountCard(Theme.of(c))],
@@ -506,6 +507,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.tune,
                           title: _t('groupInterface'),
+                          sharedTag: 'sect:interface',
                           subtitle: _interfaceSummary(value),
                           buildSections: (BuildContext c) => <Widget>[
                             _interfaceGroup(Theme.of(c), _settings.settings),
@@ -515,6 +517,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.code,
                           title: _t('codeAndFiles'),
+                          sharedTag: 'sect:code',
                           subtitle: _codeSummary(value),
                           buildSections: (BuildContext c) => <Widget>[
                             _codeGroup(c, Theme.of(c), _settings.settings),
@@ -524,6 +527,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.storage,
                           title: _t('groupStorageNetwork'),
+                          sharedTag: 'sect:storage',
                           subtitle: _storageSummary(value),
                           buildSections: (BuildContext c) =>
                               <Widget>[_storageGroup(_settings.settings)],
@@ -532,6 +536,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.help_outline,
                           title: _t('groupAboutHelp'),
+                          sharedTag: 'sect:about',
                           subtitle: _aboutSummary(),
                           buildSections: (BuildContext c) =>
                               <Widget>[_aboutGroup()],
@@ -540,6 +545,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.description_outlined,
                           title: _t('logs'),
+                          sharedTag: 'sect:logs',
                           subtitle: _logsSummary(),
                           buildSections: (BuildContext c) =>
                               <Widget>[_logsGroup(Theme.of(c))],
@@ -554,6 +560,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           context,
                           icon: Icons.warning_amber_outlined,
                           title: _t('dangerZone'),
+                          sharedTag: 'sect:danger',
                           subtitle: _t('resetSettings'),
                           danger: true,
                           buildSections: (BuildContext c) => <Widget>[
@@ -589,6 +596,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required String subtitle,
     required List<Widget> Function(BuildContext context) buildSections,
     bool danger = false,
+    String? sharedTag,
   }) {
     final ThemeData theme = Theme.of(context);
     final Color fg =
@@ -599,17 +607,37 @@ class _SettingsPageState extends State<SettingsPage> {
         vertical: OgLSpace.xxs,
       ),
       minTileHeight: 72,
-      leading: OgLTonalIcon(
-        icon,
-        tone: danger ? OgLTone.error : OgLTone.neutral,
-      ),
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+      // ★ 入口行 ↔ 子页应用栏共享元素：点进子页时图标与标题从行内生长到
+      //   应用栏（与仓库页同一套机制；设置页是独立路由，不存在底栏同路由
+      //   重复 tag 的问题）。
+      leading: sharedTag == null
+          ? OgLTonalIcon(icon, tone: danger ? OgLTone.error : OgLTone.neutral)
+          : OgLSharedElement(
+              tag: ogLSharedTagSettingsIcon(sharedTag),
+              material: false,
+              child: OgLTonalIcon(
+                icon,
+                tone: danger ? OgLTone.error : OgLTone.neutral,
+              ),
+            ),
+      title: sharedTag == null
+          ? Text(
+              title,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w500,
+              ),
+            )
+          : OgLSharedTitle(
+              tag: ogLSharedTagSettingsTitle(sharedTag),
+              child: Text(
+                title,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
       subtitle: Text(
         subtitle,
         style: theme.textTheme.bodySmall
@@ -630,6 +658,9 @@ class _SettingsPageState extends State<SettingsPage> {
             title: title,
             listenable: _settings,
             buildSections: buildSections,
+            sharedTag: sharedTag,
+            sharedIcon: icon,
+            sharedTone: danger ? OgLTone.error : OgLTone.neutral,
           ),
         ),
       ),

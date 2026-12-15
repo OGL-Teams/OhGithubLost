@@ -523,6 +523,14 @@ String ogLSharedTagRepoTitle(String fullName) => 'ogl-repo-title:$fullName';
 /// 首页仓库行 → 仓库页标题左侧图标：图形接力用 tag。
 String ogLSharedTagRepoIcon(String fullName) => 'ogl-repo-icon:$fullName';
 
+/// 设置根页入口行 → 设置子页应用栏：标题接力用 tag。
+String ogLSharedTagSettingsTitle(String sectionId) =>
+    'ogl-settings-title:$sectionId';
+
+/// 设置根页入口行 → 设置子页应用栏：图标接力用 tag。
+String ogLSharedTagSettingsIcon(String sectionId) =>
+    'ogl-settings-icon:$sectionId';
+
 /// 兼容旧名（仅文字接力）。新代码请直接用 [OgLSharedElement]。
 class OgLSharedTitle extends StatelessWidget {
   /// 创建。

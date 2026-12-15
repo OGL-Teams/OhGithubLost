@@ -11,6 +11,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/tokens/og_l_window_widths.dart';
+import '../view/widgets/og_l_list.dart';
 
 /// 设置子页。
 ///
@@ -27,8 +28,20 @@ class SettingsSectionPage extends StatefulWidget {
     required this.title,
     required this.listenable,
     required this.buildSections,
+    this.sharedTag,
+    this.sharedIcon,
+    this.sharedTone = OgLTone.neutral,
     super.key,
   });
+
+  /// 与根页入口行共享的 tag（图标 + 标题接力）；为空则不参与。
+  final String? sharedTag;
+
+  /// 共享元素用的图标（与根页入口行同一个 [IconData]）。
+  final IconData? sharedIcon;
+
+  /// 图标色调（危险区用 error）。
+  final OgLTone sharedTone;
 
   /// 标题（简短）。
   final String title;

@@ -33,6 +33,17 @@ void main() {
       expect(repo.contains('ogLSharedTagRepoIcon'), isTrue);
     });
 
+    test('仓库 tag 只允许在首页声明（底栏 IndexedStack 同时存活多页）', () {
+      // ★ 关键风险：client_shell 用 IndexedStack，首页 / 发现页**同时挂载**在
+      //   同一个路由里。如果两页都声明同一个 Hero tag，Flutter 会断言
+      //   "multiple heroes share the same tag"。所以同一 tag 只能由一个
+      //   底栏页声明；发现页若也要接力，必须换成**另一组** tag。
+      final String search = _src('search_page.dart');
+      expect(search.contains('ogLSharedTagRepoTitle'), isFalse,
+          reason: '发现页与首页同路由存活，复用 repo tag 会触发重复 tag 断言');
+      expect(search.contains('ogLSharedTagRepoIcon'), isFalse, reason: '同上');
+    });
+
     test('共享 tag 由函数生成（不写裸字符串，避免两侧拼写不一致）', () {
       // 裸字符串 tag 是"单向死代码"最常见的成因：两侧各写各的。
       expect(_src('dashboard_page.dart').contains("'ogl-repo"), isFalse,
