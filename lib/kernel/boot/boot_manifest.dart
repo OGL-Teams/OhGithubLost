@@ -148,7 +148,8 @@ class BootModuleEntry {
 class BootManifest {
   /// 创建清单（通常通过 [BootManifest.fromJson] 构造）。
   BootManifest({required this.payload, required this.signature})
-      : modules = _parseModules(payload['modules']);
+      : modules = _parseModules(payload['modules']),
+        invalidModuleEntries = _countInvalidModuleEntries(payload['modules']);
 
   /// 负载（**不含** `signature` 字段）。
   ///
@@ -160,6 +161,17 @@ class BootManifest {
 
   /// 模块条目列表。
   final List<BootModuleEntry> modules;
+
+  /// 解析时**被丢弃**的非法条目数（非 Map 的条目、或 `modules` 不是数组）。
+  ///
+  /// ★ 为什么必须单独计数：`_parseModules` 会静默跳过形状不对的条目，
+  ///   于是「被删改过的模块条目」既不在 `modules` 里、也不进
+  ///   `malformedModuleCount`（后者只统计"已解析但字段不合法"的条目）。
+  ///   缺项被当成合法空清单 → 自检通过 → 模块层信任链被完全旁路。
+  final int invalidModuleEntries;
+
+  /// `modules` 字段是否存在且为数组（缺字段不能当"空清单合法"放行）。
+  bool get hasModulesList => payload['modules'] is List;
 
   /// schema 版本（缺失按 0 处理）。
   int get schema {
@@ -248,6 +260,22 @@ class BootManifest {
   @override
   String toString() => 'BootManifest(schema=$schema, appVersion=$appVersion, '
       'buildId=$buildId, modules=${modules.length}, signed=$isSigned)';
+}
+
+int _countInvalidModuleEntries(Object? value) {
+  if (value == null) {
+    return 0; // 字段缺失：由 hasModulesList 单独判定（不在这里重复计）
+  }
+  if (value is! List) {
+    return 1; // 形状错误（字符串 / Map / 数字等）
+  }
+  int invalid = 0;
+  for (final item in value) {
+    if (item is! Map) {
+      invalid++;
+    }
+  }
+  return invalid;
 }
 
 List<BootModuleEntry> _parseModules(Object? value) {

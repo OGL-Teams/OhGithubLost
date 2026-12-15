@@ -270,8 +270,13 @@ class BootLoader {
 
     // ── Stage 0（自检）:schema 与条目合法性 ─────────────────────────────
     final selfCheckWatch = Stopwatch()..start();
-    final selfCheckOk =
-        manifest.isSchemaSupported && manifest.malformedModuleCount == 0;
+    // ★ 三类不合格都要拒：schema 不受支持 / 已解析条目字段不合法 /
+    //   有被丢弃的畸形条目或 modules 字段形状不对（否则"缺项"会被当成
+    //   合法空清单 → 自检通过 → 模块层信任链被旁路）。
+    final selfCheckOk = manifest.isSchemaSupported &&
+        manifest.malformedModuleCount == 0 &&
+        manifest.invalidModuleEntries == 0 &&
+        manifest.hasModulesList;
     selfCheckWatch.stop();
     stages.add(BootStage(
       name: 'boot.self_check',
@@ -280,7 +285,9 @@ class BootLoader {
       detail: selfCheckOk
           ? 'schema=${manifest.schema}, modules=${manifest.modules.length}'
           : 'schema=${manifest.schema}（支持 ≤$kSupportedManifestSchema）, '
-              '非法条目=${manifest.malformedModuleCount}',
+              '非法条目=${manifest.malformedModuleCount}, '
+              '被丢弃条目=${manifest.invalidModuleEntries}, '
+              'modules 字段为数组=${manifest.hasModulesList}',
     ));
     if (!selfCheckOk) {
       return _refuse(
@@ -493,7 +500,13 @@ class BootLoader {
         severity: TrustSeverity.danger,
         message: '延后完整性校验未完成（$error）；按失败处理，功能已被阻断',
       );
-      return null;
+      // ★ 这里必须 **rethrow**，不能 return null。
+      //   `null` 的契约含义是「本次不是延后模式，调用方没有职责」——
+      //   组合根看到 null 会直接 return（放行）。此前异常路径也返回 null，
+      //   于是 IO/解码一崩，校验就被跳过、应用以"签名已通过"的假象继续跑
+      //   （注释说 fail-closed，实际 fail-open）。
+      //   抛出后由组合根的 catch 收口 → 替换失败界面。
+      rethrow;
     }
     // 正常路径：逐条上报（与首帧前路径同一事件码 / 通知链），再回传统计。
     for (final failure in integrity.failures) {
