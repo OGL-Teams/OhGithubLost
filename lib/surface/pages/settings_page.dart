@@ -482,6 +482,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     Icons.error_outline,
                     color: theme.colorScheme.error,
                   ),
+                  trailing: IconButton(
+                    tooltip: _t('close'),
+                    icon: const Icon(Icons.close),
+                    onPressed: () => _settings.clearLastError(),
+                  ),
                 ),
               Expanded(
                 child: ListView(
@@ -1017,6 +1022,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     final String link = controller.text.trim();
+    controller.dispose(); // 读完即释放：避免提前 return 分支泄漏（B6-B P1-2）
     if (link.isEmpty) {
       return;
     }

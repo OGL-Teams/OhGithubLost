@@ -191,6 +191,7 @@ class _DashboardPageState extends State<DashboardPage> {
     // 按 fullName 去重：翻页期间有新提交会让游标位移、上一页末尾在下一页
     // 重复出现（重复行 + 同 tag Hero 冲突）。
     keyOf: (GhRepo r) => r.fullName,
+    onManualRefresh: widget.surface.domain.api.invalidateReadCache,
     loader: (int page) => widget.surface.domain.api.myRepos(
       perPage: _kPageSize,
       page: page,
@@ -200,6 +201,7 @@ class _DashboardPageState extends State<DashboardPage> {
   late final PagedController<GhRepo> _starred = PagedController<GhRepo>(
     pageSize: _kPageSize,
     keyOf: (GhRepo r) => r.fullName,
+    onManualRefresh: widget.surface.domain.api.invalidateReadCache,
     loader: (int page) async {
       final List<GhRepo> rows = await widget.surface.domain.api
           .starredRepos(perPage: _kPageSize, page: page);

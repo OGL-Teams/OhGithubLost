@@ -477,7 +477,9 @@ class _RepoPageState extends State<RepoPage> {
         defaultBranchOnly: defaultBranchOnly,
       );
       OgLAppLog.instance.result(_t('repo'), _t('forked'), forked.fullName);
-      _notifier.success(_t('forkedAs', {'name': forked.fullName}));
+      if (mounted) {
+        _notifier.success(_t('forkedAs', {'name': forked.fullName}));
+      }
     } catch (error) {
       if (mounted) {
         _notifier.warning(_t('forkFailed', {'error': ogLUserError(error)}));
@@ -870,6 +872,8 @@ class _RepoPageState extends State<RepoPage> {
       _codeInitialPath = null;
     });
     OgLAppLog.instance.result('仓库', _t('branchSwitched'), next);
+    // 切换分支后「最后提交时间」是分支相关的，必须重取（B6-A P1-10）。
+    unawaited(_loadRepoMeta());
     if (previousPath.isEmpty) {
       return;
     }
@@ -885,7 +889,12 @@ class _RepoPageState extends State<RepoPage> {
       // 探测失败（网络 / 限流）：安静停在根目录，不打断用户。
       return;
     }
-    if (!mounted || probed == null || !probed.isDirectory) {
+    // ★ mounted 单独判：此前与「目录不存在」共用一个分支，页面已退出
+    //   仍会走 _notifier.info（ScaffoldMessenger.of 命中去激活 element → 抛）。
+    if (!mounted) {
+      return;
+    }
+    if (probed == null || !probed.isDirectory) {
       // 新分支没有这个子目录：轻提示一次，留在根目录（非错误语气）。
       _notifier.info(_t('backToRootBecausePathMissing', <String, Object?>{
         'path': previousPath,
@@ -1533,7 +1542,9 @@ class _CodeTabState extends State<_CodeTab> {
         }
       }
     } catch (error) {
-      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -1646,13 +1657,18 @@ class _CodeTabState extends State<_CodeTab> {
       if (!mounted) {
         return;
       }
+      if (!mounted) {
+        return;
+      }
       if (content == null) {
         _notifier.warning(_t('readFailedFileGone'));
         return;
       }
       setState(() => _file = content);
     } catch (error) {
-      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -2204,8 +2220,10 @@ class _CodeTabState extends State<_CodeTab> {
       OgLDownloadNotice.instance.show(context, widget.surface,
           message: _t('addedToDownload', {'name': ghPathName(entry.path)}));
     } catch (error) {
-      _notifier
-          .warning(_t('addDownloadFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier
+            .warning(_t('addDownloadFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -3371,7 +3389,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
     );
     if (created != null && mounted) {
       OgLNotifier.of(context)
-          .warning(_t('releaseCreated', {'tag': created.tagName}));
+          .success(_t('releaseCreated', {'tag': created.tagName}));
       await _paged.refresh();
     }
   }
