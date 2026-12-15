@@ -224,7 +224,18 @@ class SurfaceBridge {
   /// 用户要求：**切换 / 移除账号时必须清除所有缓存**。
   /// 页面级快照由调用方额外调用 `clearOgLRepoPageCaches()`（避免桥依赖页面）。
   Future<int> clearAllCaches() async {
-    final int removed = await clearRepositoryCache();
+    // ★ 仓库缓存清理同样独立 try：此前它在 try 之外，purge 一抛错后面
+    //   两段就不执行了（注销/换号后残留只读缓存与 DNS 缓存 = 串台）。
+    int removed = 0;
+    try {
+      removed = await clearRepositoryCache();
+    } catch (error) {
+      OgLAppLog.instance.add(
+        '缓存',
+        '清空仓库缓存失败：$error',
+        severity: OgLNoticeSeverity.warning,
+      );
+    }
     // ★ 三段各自独立 try：此前包在一个 try 里，DNS 清理一失败就跳过后面的
     //   清空，用户以为"清完了"。
     // ★ 这里**不清草稿**：草稿是用户数据而非缓存 —— 切号把它们全删是数据

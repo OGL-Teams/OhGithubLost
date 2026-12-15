@@ -4,6 +4,7 @@
 /// 解压仍由 `ix_action_logs.dart` 统一负责。
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'ix_action_logs.dart';
@@ -11,6 +12,10 @@ import 'ix_action_logs.dart';
 /// 日志字节获取。
 abstract final class IxActionLogsHttp {
   static const Duration _connectTimeout = Duration(seconds: 20);
+
+  /// 日志响应体大小上限（防 zip bomb / 超大响应 OOM）。
+  static const int _maxLogBytes = 200 * 1024 * 1024;
+
   static const Duration _receiveTimeout = Duration(minutes: 5);
 
   /// 发起 GET，返回响应字节；非 2xx/3xx 抛 [IxActionLogsException]。
@@ -62,15 +67,49 @@ abstract final class IxActionLogsHttp {
         response = await followUp.close().timeout(_receiveTimeout);
         hops++;
       }
+      // ★ 5 跳后仍在 3xx：此前 `<200 || >=400` 的判断会放它过去，
+      //   把重定向的 HTML 当成日志 zip 去解压，异常难以理解。
+      if (response.statusCode >= 300 && response.statusCode < 400) {
+        throw IxActionLogsException(
+          '日志重定向次数过多（HTTP ${response.statusCode}）',
+          statusCode: response.statusCode,
+        );
+      }
       if (response.statusCode < 200 || response.statusCode >= 400) {
         throw IxActionLogsException(
           '拉取日志失败（HTTP ${response.statusCode}）',
           statusCode: response.statusCode,
         );
       }
+      // ★ 大小上限：日志 zip 无上限会被 zip bomb / 超大响应直接 OOM
+      //   （威胁模型本身假定代理可替换内容）。先看 Content-Length，
+      //   读取时再按累计字节兜底。
+      final String? declaredLength =
+          response.headers.value(HttpHeaders.contentLengthHeader);
+      final int? declared = int.tryParse(declaredLength ?? '');
+      if (declared != null && declared > _maxLogBytes) {
+        throw IxActionLogsException(
+          '日志响应过大（${declared ~/ (1024 * 1024)} MB，上限 '
+          '${_maxLogBytes ~/ (1024 * 1024)} MB）',
+          statusCode: response.statusCode,
+        );
+      }
       final List<int> bytes = <int>[];
-      await for (final List<int> chunk in response) {
+      // ★ 读体阶段同样要受超时约束：`.timeout()` 只包在 request.close()
+      //   （拿到响应头）上，不覆盖后续 Stream 订阅 —— 服务端发完头挂起会
+      //   让这里永久等待。
+      await for (final List<int> chunk in response.timeout(
+        _receiveTimeout,
+        onTimeout: (EventSink<List<int>> sink) => sink.addError(
+          IxActionLogsException('读取日志响应超时'),
+        ),
+      )) {
         bytes.addAll(chunk);
+        if (bytes.length > _maxLogBytes) {
+          throw IxActionLogsException(
+            '日志响应过大（超过 ${_maxLogBytes ~/ (1024 * 1024)} MB 上限）',
+          );
+        }
       }
       return bytes;
     } on IxActionLogsException {

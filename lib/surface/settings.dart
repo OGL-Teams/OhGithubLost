@@ -250,7 +250,11 @@ class OgLSettings {
       customFonts: _customFontsOf(raw['customFonts']),
       // ★ v13：坏值一律回落保守默认，fromJson 永不抛。
       tagSort: raw['tagSort'] == 'updated' ? 'updated' : 'name',
-      tagsPerPage: <int>{20, 30, 50, 100}.contains(raw['tagsPerPage'])
+      // ★ 先判 `is int`：`{20,30,50,100}.contains(30.0)` 在 Dart 里为真
+      //   （num 的 == 不区分 int/double），随后 `as int` 会抛
+      //   TypeError → 被 load 的上层 catch 吞掉 → **全部设置被重置为默认**。
+      tagsPerPage: raw['tagsPerPage'] is int &&
+              <int>{20, 30, 50, 100}.contains(raw['tagsPerPage'])
           ? raw['tagsPerPage'] as int
           : 30,
       tagDeleteConfirm: _asBool(raw['tagDeleteConfirm'], fallback: true),
@@ -879,8 +883,14 @@ class OgLSettingsController extends ChangeNotifier {
   Future<void> setTagSort(String sort) =>
       apply(_settings.copyWith(tagSort: sort));
 
-  Future<void> setTagsPerPage(int count) =>
-      apply(_settings.copyWith(tagsPerPage: count));
+  /// 每页标签数白名单（与 fromJson 的容错口径一致，非法值回落默认 30）。
+  static const List<int> tagsPerPageChoices = <int>[20, 30, 50, 100];
+
+  Future<void> setTagsPerPage(int count) => apply(
+        _settings.copyWith(
+          tagsPerPage: tagsPerPageChoices.contains(count) ? count : 30,
+        ),
+      );
 
   /// 删除确认可显式置 false（copyWith 的 `??` 写不了 false）——
   /// 用完整 JSON 重建，保持 fromJson 的容错语义。

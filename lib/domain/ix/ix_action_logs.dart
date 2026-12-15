@@ -28,6 +28,12 @@ import 'ix_action_logs_save_io.dart'
 ///
 /// 单独定类型（而不是漏一个 `HttpException` 出去）的原因：上层不该被迫
 /// 认识平台类型。交互层只做"如实提示"。
+/// 日志 zip 的条目数上限（防 zip bomb）。
+const int _maxZipEntries = 5000;
+
+/// 日志 zip 解压后的总字节上限（防 zip bomb OOM）。
+const int _maxUnzippedBytes = 256 * 1024 * 1024;
+
 class IxActionLogsException implements Exception {
   /// 创建异常。
   const IxActionLogsException(this.message, {this.statusCode});
@@ -138,10 +144,24 @@ class IxActionLogs {
   /// 纯 Dart（`archive`），Web 上同样可用——没有理由为此写两遍。
   static Map<String, String> _decodeZip(List<int> bytes) {
     final Archive archive = ZipDecoder().decodeBytes(bytes);
+    // ★ zip bomb 防护：条目数 + 解压后总字节都要有上限。此前
+    //   `decodeBytes` 一次性解压全部条目、无任何上限，恶意 zip 可瞬间 OOM。
+    if (archive.files.length > _maxZipEntries) {
+      throw IxActionLogsException(
+        '日志压缩包条目过多（${archive.files.length}，上限 $_maxZipEntries）',
+      );
+    }
+    int total = 0;
     final Map<String, String> out = <String, String>{};
     for (final ArchiveFile file in archive.files) {
       if (!file.isFile || !file.name.toLowerCase().endsWith('.txt')) {
         continue;
+      }
+      total += file.size;
+      if (total > _maxUnzippedBytes) {
+        throw IxActionLogsException(
+          '日志压缩包解压后过大（超过 ${_maxUnzippedBytes ~/ (1024 * 1024)} MB）',
+        );
       }
       out[_labelOf(file.name)] = utf8.decode(
         file.content as List<int>,

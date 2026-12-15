@@ -79,8 +79,16 @@ Future<bool> ogLGuardTokenExitDownload(
   required Map<String, String> headers,
   required String targetSummary,
 }) async {
-  final String? auth = headers['authorization'];
-  final bool carriesToken = auth != null && auth.isNotEmpty;
+  // ★ 大小写不敏感：HTTP 头名规范上是大小写无关的（'Authorization' 很常见），
+  //   只查小写键会漏判 → 携带令牌的出设备下载**直接放行**，不可关闭的
+  //   安全警告根本不弹。
+  bool carriesToken = false;
+  for (final MapEntry<String, String> entry in headers.entries) {
+    if (entry.key.toLowerCase() == 'authorization' && entry.value.isNotEmpty) {
+      carriesToken = true;
+      break;
+    }
+  }
   if (!carriesToken) {
     return true;
   }

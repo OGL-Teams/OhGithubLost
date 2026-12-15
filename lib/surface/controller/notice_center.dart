@@ -477,6 +477,9 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     with WidgetsBindingObserver {
   bool _showing = false;
 
+  /// 横幅通道暂不可用时的重试计数（有界，防每帧空转）。
+  int _drainRetries = 0;
+
   /// 应用是否在前台（后台时**不弹应用内提示**——它们会丢失或异常）。
   bool _foreground = true;
 
@@ -628,9 +631,19 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
         : '${notice.title}：${notice.detail}';
     if (messenger == null) {
       // 横幅通道不可用（尚未挂到 MaterialApp 树内）：放回队首，绝不静默丢弃。
+      //
+      // ★ 必须把 _showing 复位并调度下一次 drain：此前这里直接 return，
+      //   _showing 永远停在 true —— 之后**所有通知**（含 critical）都不再
+      //   展示。用有界重试（每帧一次、最多 N 次）避免通道长期不可用时空转。
       OgLNoticeCenter.instance.requeueFront(notice);
+      _showing = false;
+      if (_drainRetries < 60) {
+        _drainRetries++;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
+      }
       return;
     }
+    _drainRetries = 0;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool severe = notice.severity == OgLNoticeSeverity.critical;
     // 顶部小横条：MaterialBanner 天然贴 Scaffold 顶部（AppBar 下方），

@@ -262,7 +262,9 @@ class OgLI18n extends ChangeNotifier {
 
   /// 控制字符正则：**必须**是静态常量——写在插值循环里会每次重新编译，
   /// 列表页每帧几十次 `_t()` 时这笔开销可观。
-  static final RegExp _controlChars = RegExp(r'[\x00-\x08\x0B-\x1F\x7F]');
+  // ★ 原先漏掉 0x09(\t) 与 0x0A(\n)——与上面注释「外部值里的 \n / \t 会破坏布局」
+  //   自相矛盾。整段 0x00–0x1F 一律清掉。
+  static final RegExp _controlChars = RegExp(r'[\x00-\x1F\x7F]');
 
   /// 原始文案（当前语言 → 英文基线 → 键名）。
   String _raw(String page, String key) {
