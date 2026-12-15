@@ -162,10 +162,17 @@ const List<OgLAnimPreloadPolicy> kOgLAnimPreloadPolicies =
 
 /// 取某一档的策略（越界 → [OgLAnimPreloadPolicy.off]）。
 OgLAnimPreloadPolicy ogLAnimPreloadPolicyFor(int level) {
-  if (level <= 0 || level >= kOgLAnimPreloadPolicies.length) {
+  if (level <= 0) {
     return OgLAnimPreloadPolicy.off;
   }
-  return kOgLAnimPreloadPolicies[level];
+  // ★ 档位已扩到 0..6，而策略表仍只有 0..3 四条 —— 此前 level>=表长
+  //   一律回落 off：用户把动效调到最高的 4/5/6 档，反而**一项都不预热**，
+  //   还会在每次切档时 _enforceCaps() 把在途项全部取消。
+  //   超出表长的档位按**最高一档策略**处理（绝不是 off）。
+  final int index = level >= kOgLAnimPreloadPolicies.length
+      ? kOgLAnimPreloadPolicies.length - 1
+      : level;
+  return kOgLAnimPreloadPolicies[index];
 }
 
 /// 一项预加载任务（**幂等键 = [id]**）。

@@ -548,13 +548,32 @@ class OgLAsyncSliver<T> extends StatelessWidget {
           if (data != null && !controller.isEmptyResult) {
             // ★ 数据态保持 SliverList.builder 的懒加载语义，
             //   不套动画容器（否则 300 行会一次性构建，性能倒退）。
-            return SliverPadding(
+            final Widget list = SliverPadding(
               padding: padding,
               sliver: SliverList.builder(
                 itemCount: itemCountOf(data),
                 itemBuilder: (BuildContext context, int index) =>
                     itemBuilder(context, data, index),
               ),
+            );
+            // ★ 软错误（刷新失败但旧数据还在）也必须可见：此前 sliver 形态
+            //   页（PR/议题/提交/文件列表）刷新失败后**零提示**，与 AsyncView
+            //   的行为不一致。SliverMainAxisGroup 把提示条与列表并列，
+            //   不破坏 SliverList 的懒加载。
+            final String? soft = controller.softError;
+            if (soft == null) {
+              return list;
+            }
+            return SliverMainAxisGroup(
+              slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: OgLAsyncSoftErrorBar(
+                    message: soft,
+                    onDismiss: controller.dismissError,
+                  ),
+                ),
+                list,
+              ],
             );
           }
           // ★ 批 9 · B1：空 / 错误 / 加载三态此前是裸 return，

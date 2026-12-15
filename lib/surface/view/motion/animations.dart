@@ -365,8 +365,10 @@ class OgLSurfaceSwitch extends StatelessWidget {
         return FadeTransition(
           opacity: animation,
           child: ScaleTransition(
+            // CurveTween.animate 不注册监听（CurvedAnimation 会给 parent
+            // 挂 statusListener 且只有 dispose 才摘 —— 每次切换都造一个）。
             scale: Tween<double>(begin: from, end: 1)
-                .animate(CurvedAnimation(parent: animation, curve: settle)),
+                .animate(CurveTween(curve: settle).animate(animation)),
             child: current,
           ),
         );
@@ -512,7 +514,8 @@ Widget _ogLSharedFlight(
   final Hero toHero = toHeroContext.widget as Hero;
   return FadeTransition(
     // 用前置一点的曲线：飞行前段就基本不透明，避免"半透明字迹飘过"。
-    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    // CurveTween 不注册监听（shuttle 每次重建都 new CurvedAnimation 会累积监听）。
+    opacity: CurveTween(curve: Curves.easeOut).animate(animation),
     child: toHero.child,
   );
 }
@@ -731,7 +734,9 @@ class _OgLSliverRevealState extends State<OgLSliverReveal>
     }
     final Curve curve = OgLAnim.curve(context);
     return SliverFadeTransition(
-      opacity: CurvedAnimation(parent: _c, curve: curve),
+      // ★ 不能用 CurvedAnimation：build 每次重建都给它挂一个永不摘除的
+      //   statusListener（只有 dispose 才摘）。CurveTween 不注册监听。
+      opacity: CurveTween(curve: curve).animate(_c),
       sliver: widget.sliver,
     );
   }

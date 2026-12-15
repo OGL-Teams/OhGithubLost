@@ -95,7 +95,8 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
     success: Color(0xFF1A7F37),
     onSuccess: Colors.white,
     warning: Color(0xFF9A6700),
-    onWarning: Color(0xFF1F2328),
+    // 配白字 4.87:1（≥AA）。原 #1F2328 只有 3.25:1，不达标。
+    onWarning: Colors.white,
     info: Color(0xFF0969DA),
     onInfo: Colors.white,
     outlineVariantStrong: Color(0xFF6B6A71),
@@ -280,15 +281,12 @@ ThemeData buildOgLTheme(
     shadowColor: shadow12,
     visualDensity: density,
     extensions: <ThemeExtension<dynamic>>[
-      OgLSemanticColors(
-        success: const Color(0xFF2E7D32),
-        onSuccess: const Color(0xFFFFFFFF),
-        warning: const Color(0xFFB26A00),
-        onWarning: const Color(0xFFFFFFFF),
-        info: scheme.primary,
-        onInfo: scheme.onPrimary,
-        outlineVariantStrong: outlineStrong,
-      ),
+      // ★ 单一事实源：此前这里另写了一套 success/warning/info（warning
+      //   #B26A00 配白字 4.24:1，不达 AA），与静态 light/dark（3.25:1）
+      //   互相矛盾 —— 同一"警告"语义在两处颜色不同。统一引用静态常量。
+      brightness == Brightness.dark
+          ? OgLSemanticColors.dark
+          : OgLSemanticColors.light,
     ],
 
     // ── 卡片 ────────────────────────────────────────────────────────────

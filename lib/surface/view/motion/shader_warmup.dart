@@ -60,8 +60,10 @@ abstract final class OgLShaderWarmUp {
       final Size size = const Size(256, 256);
       final ui.PictureRecorder recorder = ui.PictureRecorder();
       final Canvas canvas = Canvas(recorder);
-      // 画在视口外起点，确保即使被合成也不可见。
-      canvas.translate(-size.width * 2, -size.height * 2);
+      // ★ 不要 translate 到视口外：`picture.toImage(w,h)` 只抓 Picture 坐标系
+      //   的 [0,w]×[0,h] 区域 —— 内容被平移到负坐标后抓到的是一张**全透明**
+      //   图，着色器根本没被光栅化，预热名存实亡（离屏 PictureRecorder 本来
+      //   就不会显示，无需靠平移隐藏）。
       _paintCommonEffects(canvas, size);
       final ui.Picture picture = recorder.endRecording();
       // ★ 关键一步：真正光栅化，才会触发着色器编译。
