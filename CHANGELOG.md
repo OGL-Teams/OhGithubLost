@@ -10,6 +10,22 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.2.1（2026-12-16 · 正式版）
+
+> 仅文档与工程整理，应用行为与 26.2.0 相同；产物等价，无需重新下载。
+> Documentation and housekeeping only; functionally identical to 26.2.0.
+
+### 变更 / Changed
+
+- 新增三类文档口风规范（技术/使用/宣传），各配细则与自检清单，并接入 CI 门禁。
+  Three document voice classes with guides, checklists and a CI gate.
+- 发布说明自 v12.6.10 起收敛为六个固定小节、中英逐条对照并补文档戳。
+  Release notes from v12.6.10 converge on the fixed bilingual six-section format.
+- 补齐十三篇用户更新日志；站点文章 77 → 90 篇。
+  Thirteen user-facing entries added; site articles 77 → 90.
+- 发布列表与产物元数据从线上 Releases 全量刷新，生成发布总览页。
+  Release inventory refreshed from published releases.
+
 ## 26.2.0（2026-12-16 · 正式版）
 
 ### 修复 / Fixed
