@@ -50,7 +50,7 @@ const List<String> kOgLTokenPrefixes = <String>[
   'ghr_', // GitHub refresh
   'sk-ant-', // Anthropic
   'sk-proj-', // OpenAI project
-  'sk-live-', // Stripe live
+  'sk_live_', // Stripe live
   'sk_test_', // Stripe test
   'sk-', // OpenAI / generic secret key
   'rk_live_', // Stripe restricted live
@@ -61,10 +61,22 @@ const List<String> kOgLTokenPrefixes = <String>[
   'AIza', // Google API key
   'ya29.', // Google OAuth access token
   'SG.', // SendGrid
+  'glpat-', // GitLab PAT
+  'npm_', // npm token
+  'pypi-', // PyPI token
+  '-----BEGIN ', // PEM 私钥（配合正文含 PRIVATE KEY 判定）
 ];
 
 /// 可疑片段的最小长度（前缀之后的字符数）；低于此视为示例文本。
 const int kOgLTokenMinBody = 16;
+
+/// 是否属于「密钥体」字符：字母 / 数字 / `_` / `-`。
+bool _isTokenBodyChar(int c) =>
+    (c >= 48 && c <= 57) ||
+    (c >= 65 && c <= 90) ||
+    (c >= 97 && c <= 122) ||
+    c == 95 ||
+    c == 45;
 
 /// 扫描文本中的可疑凭证（全文，逐行，返回全部命中）。
 List<OgLTokenHit> ogLScanTokens(String text) {
@@ -73,27 +85,43 @@ List<OgLTokenHit> ogLScanTokens(String text) {
   // 长前缀优先，避免短前缀抢匹配。
   final List<String> ordered = List<String>.from(kOgLTokenPrefixes)
     ..sort((String a, String b) => b.length.compareTo(a.length));
+  // JWT：头部 `eyJ` 段 + `.` + `eyJ` 段（不走前缀表，形态特殊）。
+  final RegExp jwt = RegExp(r'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}');
   for (int i = 0; i < lines.length; i++) {
     final String line = lines[i];
+    // 同一列被长前缀命中过就不再被短前缀重复计数（sk-ant- 与 sk- 同时命中）。
+    final Set<int> coveredAt = <int>{};
     for (final String prefix in ordered) {
       int from = 0;
       while (true) {
         final int at = line.indexOf(prefix, from);
         if (at < 0) break;
+        if (coveredAt.contains(at)) {
+          from = at + prefix.length;
+          continue;
+        }
         final int bodyStart = at + prefix.length;
         // 前缀后至少 kOgLTokenMinBody 个连续"密钥体"字符才算命中。
         int end = bodyStart;
-        while (end < line.length &&
-            (RegExp(r'[A-Za-z0-9_\-]').hasMatch(line[end]))) {
+        while (end < line.length && _isTokenBodyChar(line.codeUnitAt(end))) {
           end++;
         }
         if (end - bodyStart >= kOgLTokenMinBody) {
           hits.add(
             OgLTokenHit(line: i + 1, prefix: prefix, column: at + 1),
           );
+          coveredAt.add(at);
         }
         from = at + prefix.length;
       }
+    }
+    // PEM 私钥：带 BEGIN/END 包裹（前缀表里 '-----BEGIN ' 后是空格，走不到
+    // 长度阈值，这里单列一条）。
+    if (line.contains('-----BEGIN ') && line.contains('PRIVATE KEY-----')) {
+      hits.add(OgLTokenHit(line: i + 1, prefix: '-----BEGIN ', column: 1));
+    }
+    for (final RegExpMatch m in jwt.allMatches(line)) {
+      hits.add(OgLTokenHit(line: i + 1, prefix: 'eyJ', column: m.start + 1));
     }
   }
   // 同一行同前缀可能重复命中，去重。

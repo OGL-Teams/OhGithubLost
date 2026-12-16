@@ -12,10 +12,15 @@ library;
 final RegExp _bearer = RegExp(r'Bearer\s+[A-Za-z0-9._\-]+');
 final RegExp _ghToken = RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+');
 final RegExp _kvSecret = RegExp(
-  r'''((?:token|password|passwd|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*)([^\s,;&"']+)''',
+  r'''((?:token|password|passwd|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*)("?)([^\s,;&"']+)''',
   caseSensitive: false,
 );
 final RegExp _awsKey = RegExp(r'\bAKIA[0-9A-Z]{16}\b');
+// ★ 第 5 批审查补：此前只覆盖 GitHub/AWS/Bearer 与 key=value 形态，
+//   下面三类会原样落盘：OpenAI/Stripe 前缀、Slack token、Basic 的 base64。
+final RegExp _skKey = RegExp(r'\bsk-[A-Za-z0-9_-]{16,}');
+final RegExp _xoxTok = RegExp(r'\bxox[baprs]-[A-Za-z0-9-]{10,}');
+final RegExp _basic = RegExp(r'\bBasic\s+[A-Za-z0-9+/=]{8,}');
 
 /// 把文本里的凭证类内容替换为掩码。纯函数、不抛。
 String ogLRedactSecrets(String text) {
@@ -24,7 +29,13 @@ String ogLRedactSecrets(String text) {
         .replaceAll(_bearer, 'Bearer ***')
         .replaceAllMapped(_ghToken, (Match m) => '${m.group(1)}_***')
         .replaceAll(_awsKey, 'AKIA***')
-        .replaceAllMapped(_kvSecret, (Match m) => '${m.group(1)}***');
+        .replaceAll(_skKey, 'sk-***')
+        .replaceAll(_xoxTok, 'xox*-***')
+        // ★ Basic 必须在 _kvSecret 之前：否则 "Authorization: Basic xxx"
+        //   会被 kv 规则先吃掉 "Basic"，base64 段留下（实测过）。
+        .replaceAll(_basic, 'Basic ***')
+        .replaceAllMapped(
+            _kvSecret, (Match m) => '${m.group(1)}${m.group(2)}***');
     return out;
   } on Object {
     // 脱敏不该让日志写不进去：失败就返回原文（调用方仍能落盘）。
