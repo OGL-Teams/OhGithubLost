@@ -139,47 +139,44 @@ class _NewIssuePageState extends State<NewIssuePage> {
       },
       child: Scaffold(
         appBar: OgLAppBar(title: Text(_t('title'))),
-        body: OgLReveal(
-          delay: Duration.zero,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              // 横屏（矮窗）下把正文框收窄到 4 行，让底部提交按钮完整进入首屏；
-              // 竖屏保持 8 行。按可用高度而非平台判定（MD3 窗口尺寸类精神）。
-              final int bodyLines = constraints.maxHeight < 500 ? 4 : 8;
-              return ListView(
-                padding: ogLFormPadding(context),
-                children: <Widget>[
-                  TextField(
-                    controller: _title,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      labelText: _t('titleLabel'),
-                      prefixIcon: const Icon(Icons.title),
-                    ),
+        body: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            // 横屏（矮窗）下把正文框收窄到 4 行，让底部提交按钮完整进入首屏；
+            // 竖屏保持 8 行。按可用高度而非平台判定（MD3 窗口尺寸类精神）。
+            final int bodyLines = constraints.maxHeight < 500 ? 4 : 8;
+            return ListView(
+              padding: ogLFormPadding(context),
+              children: <Widget>[
+                TextField(
+                  controller: _title,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: _t('titleLabel'),
+                    prefixIcon: const Icon(Icons.title),
                   ),
+                ),
+                const SizedBox(height: OgLSpace.md),
+                TextField(
+                  controller: _body,
+                  maxLines: bodyLines,
+                  decoration: InputDecoration(
+                    labelText: _t('bodyLabel'),
+                    alignLabelWithHint: true,
+                    prefixIcon: const Icon(Icons.notes),
+                  ),
+                ),
+                if (_error != null) ...<Widget>[
                   const SizedBox(height: OgLSpace.md),
-                  TextField(
-                    controller: _body,
-                    maxLines: bodyLines,
-                    decoration: InputDecoration(
-                      labelText: _t('bodyLabel'),
-                      alignLabelWithHint: true,
-                      prefixIcon: const Icon(Icons.notes),
-                    ),
-                  ),
-                  if (_error != null) ...<Widget>[
-                    const SizedBox(height: OgLSpace.md),
-                    OgLFormErrorCard(_error!),
-                  ],
-                  const SizedBox(height: OgLSpace.lg),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? _t('submitting') : _t('submit')),
-                  ),
+                  OgLFormErrorCard(_error!),
                 ],
-              );
-            },
-          ),
+                const SizedBox(height: OgLSpace.lg),
+                FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy ? _t('submitting') : _t('submit')),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

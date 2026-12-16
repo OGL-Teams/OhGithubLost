@@ -147,60 +147,57 @@ class _NewGistPageState extends State<NewGistPage> {
       },
       child: Scaffold(
         appBar: OgLAppBar(title: Text(_t('title'))),
-        body: OgLReveal(
-          delay: Duration.zero,
-          child: ListView(
-            padding: ogLFormPadding(context),
-            children: <Widget>[
-              TextField(
-                controller: _description,
-                decoration: InputDecoration(
-                  labelText: _t('description'),
-                  prefixIcon: const Icon(Icons.notes),
-                ),
+        body: ListView(
+          padding: ogLFormPadding(context),
+          children: <Widget>[
+            TextField(
+              controller: _description,
+              decoration: InputDecoration(
+                labelText: _t('description'),
+                prefixIcon: const Icon(Icons.notes),
               ),
-              const SizedBox(height: OgLSpace.md),
-              TextField(
-                controller: _filename,
-                decoration: InputDecoration(
-                  labelText: _t('fileName'),
-                  prefixIcon: Icon(Icons.insert_drive_file_outlined),
-                ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            TextField(
+              controller: _filename,
+              decoration: InputDecoration(
+                labelText: _t('fileName'),
+                prefixIcon: Icon(Icons.insert_drive_file_outlined),
               ),
-              const SizedBox(height: OgLSpace.md),
-              Text(_t('content'), style: theme.textTheme.labelLarge),
-              const SizedBox(height: OgLSpace.sm),
-              TextField(
-                controller: _content,
-                minLines: 8,
-                maxLines: MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
-                style: const TextStyle(
-                  fontFamily: kOglMonoFamily,
-                  fontSize: OgLFont.monoMd,
-                ),
-                decoration: InputDecoration(
-                  hintText: _t('contentHint'),
-                ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            Text(_t('content'), style: theme.textTheme.labelLarge),
+            const SizedBox(height: OgLSpace.sm),
+            TextField(
+              controller: _content,
+              minLines: 8,
+              maxLines: MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
+              style: const TextStyle(
+                fontFamily: kOglMonoFamily,
+                fontSize: OgLFont.monoMd,
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(_t('isPublic')),
-                subtitle: Text(_t('isPublicDesc')),
-                value: _public,
-                onChanged: (bool on) => setState(() => _public = on),
+              decoration: InputDecoration(
+                hintText: _t('contentHint'),
               ),
-              const SizedBox(height: OgLSpace.sm),
-              Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
-              const SizedBox(height: OgLSpace.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: Text(_busy ? _t('creating') : _t('create')),
-                ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(_t('isPublic')),
+              subtitle: Text(_t('isPublicDesc')),
+              value: _public,
+              onChanged: (bool on) => setState(() => _public = on),
+            ),
+            const SizedBox(height: OgLSpace.sm),
+            Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
+            const SizedBox(height: OgLSpace.lg),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: Text(_busy ? _t('creating') : _t('create')),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

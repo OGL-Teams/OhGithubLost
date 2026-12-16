@@ -498,120 +498,117 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           ),
         ],
       ),
-      body: OgLReveal(
-          delay: Duration.zero,
-          child: ListView(
-            padding: const EdgeInsets.all(OgLSpace.lg),
+      body: ListView(
+        padding: const EdgeInsets.all(OgLSpace.lg),
+        children: <Widget>[
+          Text(
+            _release.name == null || _release.name!.isEmpty
+                ? _release.tagName
+                : _release.name!,
+            style: theme.textTheme.titleLarge,
+          ),
+          const SizedBox(height: OgLSpace.sm),
+          Row(
             children: <Widget>[
-              Text(
-                _release.name == null || _release.name!.isEmpty
-                    ? _release.tagName
-                    : _release.name!,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: OgLSpace.sm),
-              Row(
-                children: <Widget>[
-                  if (marks.isNotEmpty) ...<Widget>[
-                    for (final String mark in marks) ...<Widget>[
-                      OgLStatusPill(
-                        mark,
-                        tone: mark == _t('prerelease')
-                            ? OgLTone.primary
-                            : OgLTone.neutral,
-                      ),
-                      const SizedBox(width: OgLSpace.sm),
-                    ],
-                  ],
-                  Expanded(
-                    child: Text(
-                      <String>[
-                        if (_release.publishedAt != null)
-                          _t('publishedAt', {
-                            'date': _release.publishedAt!
-                                .toIso8601String()
-                                .split('T')
-                                .first,
-                          }),
-                        _t('assetsCount', {'count': _release.assets.length}),
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              if (marks.isNotEmpty) ...<Widget>[
+                for (final String mark in marks) ...<Widget>[
+                  OgLStatusPill(
+                    mark,
+                    tone: mark == _t('prerelease')
+                        ? OgLTone.primary
+                        : OgLTone.neutral,
                   ),
+                  const SizedBox(width: OgLSpace.sm),
                 ],
-              ),
-              if (_release.body != null &&
-                  _release.body!.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: OgLSpace.lg),
-                Card(
-                  elevation: 0,
-                  color: theme.colorScheme.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: OgLRadius.cLg,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(OgLSpace.lg),
-                    child: ReadmeView(
-                      markdown: _release.body!,
-                      onInvalidLink: (String m) =>
-                          OgLNotifier.of(context).warning(m),
-                      onOpenLink: (Uri uri) {
-                        unawaited(openExternalLink(uri, tag: _t('publish')));
-                      },
-                    ),
-                  ),
-                ),
               ],
-              const SizedBox(height: OgLSpace.lg),
-              const OgLDivider(height: 1),
-              Text(_t('assets'), style: theme.textTheme.titleMedium),
-              const SizedBox(height: OgLSpace.sm),
-              if (_release.assets.isEmpty)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
-                  child: Text(_t('noAssets')),
-                )
-              else
-                for (final GhAsset asset in _release.assets)
-                  Card(
-                    elevation: 0,
-                    color: theme.colorScheme.surfaceContainerLow,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: OgLRadius.cLg,
-                    ),
-                    child: ListTile(
-                      leading: const OgLTonalIcon(
-                        Icons.inventory_2_outlined,
-                      ),
-                      title: Text(
-                        asset.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        _t('assetMeta', {
-                          'size': ghSizeText(asset.size),
-                          'count': asset.downloadCount
-                        }),
-                      ),
-                      trailing: IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon:
-                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
-                        tooltip: _t('assetActions'),
-                        onPressed: () => unawaited(_showAssetActions(asset)),
-                      ),
-                      // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
-                      // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
-                      onTap: () => unawaited(_showAssetDetail(asset)),
-                      onLongPress: () => unawaited(_showAssetActions(asset)),
-                    ),
-                  ),
-              const SizedBox(height: OgLSpace.xl),
+              Expanded(
+                child: Text(
+                  <String>[
+                    if (_release.publishedAt != null)
+                      _t('publishedAt', {
+                        'date': _release.publishedAt!
+                            .toIso8601String()
+                            .split('T')
+                            .first,
+                      }),
+                    _t('assetsCount', {'count': _release.assets.length}),
+                  ].join(' · '),
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
-          )),
+          ),
+          if (_release.body != null &&
+              _release.body!.trim().isNotEmpty) ...<Widget>[
+            const SizedBox(height: OgLSpace.lg),
+            Card(
+              elevation: 0,
+              color: theme.colorScheme.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: OgLRadius.cLg,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(OgLSpace.lg),
+                child: ReadmeView(
+                  markdown: _release.body!,
+                  onInvalidLink: (String m) =>
+                      OgLNotifier.of(context).warning(m),
+                  onOpenLink: (Uri uri) {
+                    unawaited(openExternalLink(uri, tag: _t('publish')));
+                  },
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: OgLSpace.lg),
+          const OgLDivider(height: 1),
+          Text(_t('assets'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: OgLSpace.sm),
+          if (_release.assets.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
+              child: Text(_t('noAssets')),
+            )
+          else
+            for (final GhAsset asset in _release.assets)
+              Card(
+                elevation: 0,
+                color: theme.colorScheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: OgLRadius.cLg,
+                ),
+                child: ListTile(
+                  leading: const OgLTonalIcon(
+                    Icons.inventory_2_outlined,
+                  ),
+                  title: Text(
+                    asset.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    _t('assetMeta', {
+                      'size': ghSizeText(asset.size),
+                      'count': asset.downloadCount
+                    }),
+                  ),
+                  trailing: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                    tooltip: _t('assetActions'),
+                    onPressed: () => unawaited(_showAssetActions(asset)),
+                  ),
+                  // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
+                  // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
+                  onTap: () => unawaited(_showAssetDetail(asset)),
+                  onLongPress: () => unawaited(_showAssetActions(asset)),
+                ),
+              ),
+          const SizedBox(height: OgLSpace.xl),
+        ],
+      ),
     );
   }
 }

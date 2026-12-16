@@ -689,7 +689,11 @@ class OgLSettings {
         codeColorNumber: codeColorNumber ?? this.codeColorNumber,
         onboardingDone: onboardingDone ?? this.onboardingDone,
         languageCode: languageCode ?? this.languageCode,
-        motionLevel: motionLevel ?? this.motionLevel,
+        // 夹紧：`copyWith` 曾被用作越界入口，而 `of()` 对越界静默回落 0 档，
+        // 两处策略相反。统一在此夹紧，保证写入内存的值永远合法。
+        motionLevel: (motionLevel ?? this.motionLevel)
+            .clamp(motionLevelIds.first, motionLevelIds.last)
+            .toInt(),
         startupSoundEnabled: startupSoundEnabled ?? this.startupSoundEnabled,
         tagSort: tagSort ?? this.tagSort,
         tagsPerPage: tagsPerPage ?? this.tagsPerPage,

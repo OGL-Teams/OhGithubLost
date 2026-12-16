@@ -50,27 +50,24 @@ class NetworkSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('network'))),
-      body: OgLReveal(
-        delay: Duration.zero,
-        child: ListenableBuilder(
-          listenable: surface.settings,
-          builder: (BuildContext context, Widget? _) => ListView(
-            padding: OgLSpace.pageHorizontal,
-            children: <Widget>[
-              const SizedBox(height: OgLSpace.md),
-              // 常驻摘要：首帧即给出当前网络状态（不再重复 AppBar 标题）。
-              _summaryTile(context),
-              const SizedBox(height: OgLSpace.md),
-              if (!surface.settings.isLoaded)
-                Padding(
-                  padding: const EdgeInsets.only(top: OgLSpace.lg),
-                  child: OgLAsyncSkeleton(rows: 3),
-                )
-              else
-                builder(context, surface.settings.settings),
-              const SizedBox(height: OgLSpace.xl),
-            ],
-          ),
+      body: ListenableBuilder(
+        listenable: surface.settings,
+        builder: (BuildContext context, Widget? _) => ListView(
+          padding: OgLSpace.pageHorizontal,
+          children: <Widget>[
+            const SizedBox(height: OgLSpace.md),
+            // 常驻摘要：首帧即给出当前网络状态（不再重复 AppBar 标题）。
+            _summaryTile(context),
+            const SizedBox(height: OgLSpace.md),
+            if (!surface.settings.isLoaded)
+              Padding(
+                padding: const EdgeInsets.only(top: OgLSpace.lg),
+                child: OgLAsyncSkeleton(rows: 3),
+              )
+            else
+              builder(context, surface.settings.settings),
+            const SizedBox(height: OgLSpace.xl),
+          ],
         ),
       ),
     );

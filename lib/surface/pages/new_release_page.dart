@@ -163,81 +163,78 @@ class _NewReleasePageState extends State<NewReleasePage> {
       },
       child: Scaffold(
         appBar: OgLAppBar(title: Text(_t('title'))),
-        body: OgLReveal(
-            delay: Duration.zero,
-            child: ListView(
+        body: ListView(
+          controller: _scroll,
+          padding: ogLFormPadding(context),
+          children: <Widget>[
+            TextField(
+              controller: _tag,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: _t('tagLabel'),
+                hintText: 'v1.0.0',
+                prefixIcon: const Icon(Icons.local_offer_outlined),
+              ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            TextField(
+              controller: _name,
+              decoration: InputDecoration(
+                labelText: _t('titleLabel'),
+                prefixIcon: const Icon(Icons.title),
+              ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            TextField(
+              controller: _body,
+              maxLines: MediaQuery.sizeOf(context).height < 500 ? 4 : 6,
+              decoration: InputDecoration(
+                labelText: _t('bodyLabel'),
+                alignLabelWithHint: true,
+                prefixIcon: const Icon(Icons.notes),
+              ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            SwitchListTile(
+              title: Text(_t('draft')),
+              subtitle: Text(_t('draftDesc')),
+              value: _draft,
+              onChanged:
+                  _busy ? null : (bool value) => setState(() => _draft = value),
+            ),
+            SwitchListTile(
+              title: Text(_t('prerelease')),
+              subtitle: Text(_t('prereleaseDesc')),
+              value: _prerelease,
+              onChanged: _busy
+                  ? null
+                  : (bool value) => setState(() => _prerelease = value),
+            ),
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: OgLSpace.md),
+              OgLFormErrorCard(_error!),
+            ],
+            const SizedBox(height: OgLSpace.lg),
+            // 「发布」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
+            // 上滑自动完全弹回。
+            //
+            // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
+            // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
+            // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
+            ScrollAwareAction(
               controller: _scroll,
-              padding: ogLFormPadding(context),
-              children: <Widget>[
-                TextField(
-                  controller: _tag,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: _t('tagLabel'),
-                    hintText: 'v1.0.0',
-                    prefixIcon: const Icon(Icons.local_offer_outlined),
-                  ),
+              edge: AxisDirection.down,
+              bottomReserve: 0,
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy ? _t('publishing') : _t('publish')),
                 ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: _name,
-                  decoration: InputDecoration(
-                    labelText: _t('titleLabel'),
-                    prefixIcon: const Icon(Icons.title),
-                  ),
-                ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: _body,
-                  maxLines: MediaQuery.sizeOf(context).height < 500 ? 4 : 6,
-                  decoration: InputDecoration(
-                    labelText: _t('bodyLabel'),
-                    alignLabelWithHint: true,
-                    prefixIcon: const Icon(Icons.notes),
-                  ),
-                ),
-                const SizedBox(height: OgLSpace.md),
-                SwitchListTile(
-                  title: Text(_t('draft')),
-                  subtitle: Text(_t('draftDesc')),
-                  value: _draft,
-                  onChanged: _busy
-                      ? null
-                      : (bool value) => setState(() => _draft = value),
-                ),
-                SwitchListTile(
-                  title: Text(_t('prerelease')),
-                  subtitle: Text(_t('prereleaseDesc')),
-                  value: _prerelease,
-                  onChanged: _busy
-                      ? null
-                      : (bool value) => setState(() => _prerelease = value),
-                ),
-                if (_error != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.md),
-                  OgLFormErrorCard(_error!),
-                ],
-                const SizedBox(height: OgLSpace.lg),
-                // 「发布」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
-                // 上滑自动完全弹回。
-                //
-                // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
-                // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
-                // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
-                ScrollAwareAction(
-                  controller: _scroll,
-                  edge: AxisDirection.down,
-                  bottomReserve: 0,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: Text(_busy ? _t('publishing') : _t('publish')),
-                    ),
-                  ),
-                ),
-              ],
-            )),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

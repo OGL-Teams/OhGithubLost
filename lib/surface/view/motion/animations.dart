@@ -82,7 +82,13 @@ abstract final class OgLAnim {
   /// 是否启用**共享元素**（容器变换 · 基础版）：只在标准档及以上。
   ///
   /// 低档位直接退回普通的页面过渡——"降档 = 降质量"，而不是砍掉导航本身。
-  static bool sharedElement(BuildContext context) => level(context) >= 2;
+  /// 是否启用共享元素（跨页变形）。
+  ///
+  /// 必须同时满足「档位 ≥ 2」与 [enabled]（后者含系统/设置的「减少动效」）：
+  /// Flutter 的 Hero 飞行不读 App 自己 copyWith 的 `MediaQuery.disableAnimations`，
+  /// 若这里不拦，开了「减少动效」后 Hero 会是整条链上唯一还在飞的动画。
+  static bool sharedElement(BuildContext context) =>
+      enabled(context) && level(context) >= 2;
 
   /// 大体积内容切换（loading → data）时长。
   static Duration stateSwapDuration(BuildContext context) =>
@@ -179,7 +185,7 @@ class OgLReveal extends StatefulWidget {
     this.delay,
     this.horizontal = false,
     this.slideDirection = 1,
-    this.allowBlur = true,
+    this.allowBlur = false,
     super.key,
   });
 
@@ -209,6 +215,13 @@ class OgLReveal extends StatefulWidget {
 
 class _OgLRevealState extends State<OgLReveal> {
   bool _shown = false;
+
+  /// 动画是否已彻底落位。
+  ///
+  /// 落位后直接返回 [child]，卸掉 4 个 `Animated*`（每个都持有独立的
+  /// `AnimationController` 并每帧 setState）与一层 `RepaintBoundary`。
+  /// 长列表里每项都挂 `OgLReveal`，常驻对象会随可见项线性增长。
+  bool _settled = false;
 
   /// 待触发的**错峰延时**（可取消）。
   ///
@@ -258,7 +271,9 @@ class _OgLRevealState extends State<OgLReveal> {
     }
     final Duration? delay = widget.delay;
     if (!OgLAnim.enabled(context) || delay == null) {
-      setState(() => _shown = true);
+      // build 在这两种情况下都会直接返回 child，_shown 无人读取，
+      // 不需要 setState（否则每个静态项首帧后都白重建一次）。
+      _shown = true;
       return;
     }
     if (delay == Duration.zero) {
@@ -276,6 +291,10 @@ class _OgLRevealState extends State<OgLReveal> {
   @override
   Widget build(BuildContext context) {
     if (!OgLAnim.enabled(context) || widget.delay == null) {
+      return widget.child;
+    }
+    // 已落位：卸掉全部隐式动画与绘制边界，只留内容本身。
+    if (_settled) {
       return widget.child;
     }
     final Duration duration = OgLAnim.medium(context);
@@ -322,6 +341,12 @@ class _OgLRevealState extends State<OgLReveal> {
       opacity: _shown ? 1 : 0,
       duration: duration,
       curve: curve,
+      // 落位后把子树换成纯内容，释放 4 个 controller 与 RepaintBoundary。
+      onEnd: () {
+        if (mounted && _shown) {
+          setState(() => _settled = true);
+        }
+      },
       child: result,
     );
     // 每项独立绘制边界：动画期间不牵连整列表重绘。
@@ -402,35 +427,30 @@ abstract final class OgLRevealList {
     final bool alternate = OgLAnim.alternateSlide(context);
     for (int i = 0; i < children.length; i++) {
       final Widget child = children[i];
-      final OgLReveal reveal = OgLReveal(
-        delay: OgLAnim.staggerOf(context, i),
-        horizontal: alternate,
-        slideDirection: i.isEven ? -1 : 1,
-        // 模糊只给前几项：每一层 ImageFiltered 都是一次 saveLayer，
-        // 长列表全开会把滚动帧率打垮。
-        allowBlur: i < _kBlurItemLimit,
-        child: child,
-      );
+      // 参数只算一次：此前 Expanded/Flexible 分支另造一个 OgLReveal，
+      // 把 allowBlur / horizontal / slideDirection 全丢了（allowBlur 回落
+      // 默认值），第 7 项以后仍会开 ImageFiltered。
+      final Duration? delay = OgLAnim.staggerOf(context, i);
+      final bool blur = i < _kBlurItemLimit;
+      final int slideDir = i.isEven ? -1 : 1;
+      Widget wrap(Widget inner) => OgLReveal(
+            delay: delay,
+            horizontal: alternate,
+            slideDirection: slideDir,
+            allowBlur: blur,
+            child: inner,
+          );
       if (child is Expanded) {
         // Expanded 保持在 Flex 直接子节点位置，Reveal 下沉到它的 child。
-        out.add(Expanded(
-          flex: child.flex,
-          child: OgLReveal(
-            delay: OgLAnim.staggerOf(context, i),
-            child: child.child,
-          ),
-        ));
+        out.add(Expanded(flex: child.flex, child: wrap(child.child)));
       } else if (child is Flexible) {
         out.add(Flexible(
           flex: child.flex,
           fit: child.fit,
-          child: OgLReveal(
-            delay: OgLAnim.staggerOf(context, i),
-            child: child.child,
-          ),
+          child: wrap(child.child),
         ));
       } else {
-        out.add(reveal);
+        out.add(wrap(child));
       }
     }
     return out;

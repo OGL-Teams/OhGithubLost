@@ -100,78 +100,75 @@ class _CommitPageState extends State<CommitPage> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: OgLReveal(
-          delay: Duration.zero,
-          child: CustomScrollView(
-            slivers: <Widget>[
-              // 头部：常量级 widget 数量，一次性构建即可；
-              // 数据行交给下面的 sliver 懒加载（长列表不再一次性构建）。
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Card(
-                        elevation: 0,
-                        color: theme.colorScheme.surfaceContainerLow,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: OgLRadius.cLg,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(OgLSpace.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              SelectableText(
-                                commit.sha,
-                                style: const TextStyle(
-                                  fontFamily: kOglMonoFamily,
-                                  fontSize: OgLFont.monoSm,
-                                ),
-                              ),
-                              const SizedBox(height: OgLSpace.sm),
-                              Text(
-                                '${ghCommitAuthor(commit)} · '
-                                '${commit.date?.toIso8601String().split('T').first ?? ''}',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              const SizedBox(height: OgLSpace.md),
-                              SelectableText(commit.message),
-                            ],
+      body: CustomScrollView(
+        slivers: <Widget>[
+          // 头部：常量级 widget 数量，一次性构建即可；
+          // 数据行交给下面的 sliver 懒加载（长列表不再一次性构建）。
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Card(
+                    elevation: 0,
+                    color: theme.colorScheme.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: OgLRadius.cLg,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(OgLSpace.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          SelectableText(
+                            commit.sha,
+                            style: const TextStyle(
+                              fontFamily: kOglMonoFamily,
+                              fontSize: OgLFont.monoSm,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: OgLSpace.sm),
+                          Text(
+                            '${ghCommitAuthor(commit)} · '
+                            '${commit.date?.toIso8601String().split('T').first ?? ''}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: OgLSpace.md),
+                          SelectableText(commit.message),
+                        ],
                       ),
-                      const SizedBox(height: OgLSpace.lg),
-                      const Divider(height: 1),
-                      Text(_t('changedFiles'),
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: OgLSpace.sm)
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: OgLSpace.lg),
+                  const Divider(height: 1),
+                  Text(_t('changedFiles'), style: theme.textTheme.titleMedium),
+                  const SizedBox(height: OgLSpace.sm)
+                ],
               ),
-              OgLAsyncSliver<List<Map<String, dynamic>>>(
-                controller: _diffC(),
-                padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-                itemCountOf: (List<Map<String, dynamic>> files) => files.length,
-                itemBuilder: (
-                  BuildContext context,
-                  List<Map<String, dynamic>> files,
-                  int index,
-                ) =>
-                    _fileTile(files[index]),
-                emptyIcon: Icons.history,
-                // 批 1a：原「网页查看」CTA 无已验证的查看路由调用，属假 CTA，
-                // 按任务书删除按钮、保留空态文案。
-                emptyText: (widget.commit.parentShas.isEmpty
-                    ? _t('initialCommit')
-                    : _t('noChanges')),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
-            ],
-          )),
+            ),
+          ),
+          OgLAsyncSliver<List<Map<String, dynamic>>>(
+            controller: _diffC(),
+            padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+            itemCountOf: (List<Map<String, dynamic>> files) => files.length,
+            itemBuilder: (
+              BuildContext context,
+              List<Map<String, dynamic>> files,
+              int index,
+            ) =>
+                _fileTile(files[index]),
+            emptyIcon: Icons.history,
+            // 批 1a：原「网页查看」CTA 无已验证的查看路由调用，属假 CTA，
+            // 按任务书删除按钮、保留空态文案。
+            emptyText: (widget.commit.parentShas.isEmpty
+                ? _t('initialCommit')
+                : _t('noChanges')),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
+        ],
+      ),
     );
   }
 

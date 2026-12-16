@@ -71,6 +71,16 @@ class OgLApp extends StatelessWidget {
             builder: (ColorScheme? dynamicLight, ColorScheme? dynamicDark) {
               final Brightness platformBrightness =
                   MediaQuery.platformBrightnessOf(context);
+              // ★ 有效档位：系统「减少动效」或设置里的 reduceMotion 开启时归零。
+              //   此前只有 `MediaQuery.disableAnimations` 一条通路，转场 / Hero /
+              //   ExpansionTile 拿到的是原始档位，导致「开了减少动效但整页还在动」。
+              //   统一在这里算出，喂给下面所有消费点。
+              final int effectiveLevel = OgLMotion.disableAnimations(
+                MediaQuery.of(context),
+                current,
+              )
+                  ? 0
+                  : current.motionLevel;
               final ColorScheme? dynamicScheme =
                   current.dynamicColor && dynamicLight != null
                       ? (platformBrightness == Brightness.dark
@@ -93,12 +103,14 @@ class OgLApp extends StatelessWidget {
                 scrollBehavior: const OgLScrollBehavior(),
                 // R7：主题切换也带动画（设置里换明暗/主题色时不再"硬切"）。
                 // 档位质量表：主题切换影响面大 → 用「慢」档；低档位自动更短、0 档为 0。
-                themeAnimationDuration: OgLAnim.slow(context),
-                themeAnimationCurve: OgLAnim.curve(context),
+                // 用显式档位而非 `OgLAnim.slow(context)`：此处 context 在
+                // MaterialApp 之上，OgLMotionScope 还没挂，查找恒回落档位 1。
+                themeAnimationDuration: OgLOAnimQuality.of(effectiveLevel).slow,
+                themeAnimationCurve: OgLOAnimQuality.of(effectiveLevel).curve,
                 // 主题由桥缓存（含动效档位）；这里只读，不再每次 build 重新 copyWith。
                 theme: surface.themeFor(
                   MediaQuery.platformBrightnessOf(context),
-                  motionLevel: current.motionLevel,
+                  motionLevel: effectiveLevel,
                   dynamicScheme: dynamicScheme,
                 ),
                 // ⚠️ 文字缩放必须在 `builder` 里覆盖：
@@ -113,7 +125,7 @@ class OgLApp extends StatelessWidget {
                       .clamp(0.85, 3.2)
                       .toDouble();
                   return OgLMotionScope(
-                    level: current.motionLevel,
+                    level: effectiveLevel,
                     child: MediaQuery(
                       data: query.copyWith(
                         textScaler: TextScaler.linear(scale),

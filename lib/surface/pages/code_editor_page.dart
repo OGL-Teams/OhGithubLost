@@ -680,32 +680,30 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
               ),
             ],
           ),
-          body: OgLReveal(
-              delay: Duration.zero,
-              child: Column(
-                // ★ 修复「顶栏漏缝」：Column 默认 crossAxisAlignment.center，
-                //   非 Expanded 子项（工具栏 / 状态栏）会按**内容固有宽度收缩**
-                //   再居中 —— 工具栏于是比下方满宽的代码区窄一截，两端露出
-                //   surface 白边（实测 x=43..978，两侧各白 43/71px）。
-                //   stretch 让所有横向子项撑满，与代码区严格对齐。
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // ── 紧凑工具栏：低频操作一行收纳（带 tooltip；可收起）──────
-                  if (_toolbarExpanded) _buildToolbar(context),
-                  Expanded(
-                    child: OgLCodeField(
-                      controller: _controller,
-                      path: widget.path,
-                      fontSize: _fontSize,
-                      wrap: _wrap,
-                      highlight: prefs.highlight,
-                      findController: _find,
-                      codeTheme: prefs.theme(context),
-                    ),
-                  ),
-                  _statusBar(theme),
-                ],
-              )),
+          body: Column(
+            // ★ 修复「顶栏漏缝」：Column 默认 crossAxisAlignment.center，
+            //   非 Expanded 子项（工具栏 / 状态栏）会按**内容固有宽度收缩**
+            //   再居中 —— 工具栏于是比下方满宽的代码区窄一截，两端露出
+            //   surface 白边（实测 x=43..978，两侧各白 43/71px）。
+            //   stretch 让所有横向子项撑满，与代码区严格对齐。
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              // ── 紧凑工具栏：低频操作一行收纳（带 tooltip；可收起）──────
+              if (_toolbarExpanded) _buildToolbar(context),
+              Expanded(
+                child: OgLCodeField(
+                  controller: _controller,
+                  path: widget.path,
+                  fontSize: _fontSize,
+                  wrap: _wrap,
+                  highlight: prefs.highlight,
+                  findController: _find,
+                  codeTheme: prefs.theme(context),
+                ),
+              ),
+              _statusBar(theme),
+            ],
+          ),
         ),
       ),
     );

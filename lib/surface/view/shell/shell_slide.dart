@@ -64,9 +64,10 @@ class OgLShellSlideState extends State<OgLShellSlide>
     if (_controller.isAnimating) {
       return;
     }
-    // 位移距离封顶 = 屏宽 2%（G-09）：shellOffset 档位最大 0.05（Fractional
-    // 比例），统一压到 0.02，切 tab 不再"整页横飞"、顶边锚点稳定。
-    final double distance = OgLAnim.shellOffset(context).clamp(0.0, 0.02);
+    // 位移距离由档位表给出，表内已封顶在屏宽 2%（G-09：切 tab 不"整页横飞"、
+    // 顶边锚点稳定）。此处**不再 clamp** —— 曾经的 `.clamp(0.0, 0.02)` 把
+    // 2–6 档全压成 0.02，导致 1 档调到 6 档位移毫无变化（假分级）。
+    final double distance = OgLAnim.shellOffset(context);
     _from = widget.index > oldWidget.index ? distance : -distance;
     // **物理弹簧**驱动（不是固定时长）：更"跟手 / 丝滑"，
     // 档位越高、回弹越明显（档位 1 临界阻尼，不振荡）。

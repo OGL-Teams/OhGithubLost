@@ -140,64 +140,62 @@ class _NewRepoPageState extends State<NewRepoPage> {
       },
       child: Scaffold(
         appBar: OgLAppBar(title: Text(_t('title'))),
-        body: OgLReveal(
-            delay: Duration.zero,
-            child: ListView(
+        body: ListView(
+          controller: _scroll,
+          padding: ogLFormPadding(context),
+          children: <Widget>[
+            TextField(
+              controller: _name,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: _t('nameLabel'),
+                hintText: 'my-project',
+                prefixIcon: const Icon(Icons.folder_outlined),
+              ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            TextField(
+              controller: _description,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: _t('description'),
+                prefixIcon: const Icon(Icons.notes),
+              ),
+            ),
+            const SizedBox(height: OgLSpace.md),
+            SwitchListTile(
+              title: Text(_t('private')),
+              subtitle: Text(_t('privateDesc')),
+              value: _private,
+              onChanged: _busy
+                  ? null
+                  : (bool value) => setState(() => _private = value),
+            ),
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: OgLSpace.md),
+              OgLFormErrorCard(_error!),
+            ],
+            const SizedBox(height: OgLSpace.lg),
+            // 「创建」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
+            // 上滑自动完全弹回。
+            //
+            // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
+            // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
+            // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
+            ScrollAwareAction(
               controller: _scroll,
-              padding: ogLFormPadding(context),
-              children: <Widget>[
-                TextField(
-                  controller: _name,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: _t('nameLabel'),
-                    hintText: 'my-project',
-                    prefixIcon: const Icon(Icons.folder_outlined),
-                  ),
+              edge: AxisDirection.down,
+              bottomReserve: 0,
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy ? _t('creating') : _t('create')),
                 ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: _description,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: _t('description'),
-                    prefixIcon: const Icon(Icons.notes),
-                  ),
-                ),
-                const SizedBox(height: OgLSpace.md),
-                SwitchListTile(
-                  title: Text(_t('private')),
-                  subtitle: Text(_t('privateDesc')),
-                  value: _private,
-                  onChanged: _busy
-                      ? null
-                      : (bool value) => setState(() => _private = value),
-                ),
-                if (_error != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.md),
-                  OgLFormErrorCard(_error!),
-                ],
-                const SizedBox(height: OgLSpace.lg),
-                // 「创建」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
-                // 上滑自动完全弹回。
-                //
-                // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
-                // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
-                // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
-                ScrollAwareAction(
-                  controller: _scroll,
-                  edge: AxisDirection.down,
-                  bottomReserve: 0,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: Text(_busy ? _t('creating') : _t('create')),
-                    ),
-                  ),
-                ),
-              ],
-            )),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

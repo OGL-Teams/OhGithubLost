@@ -179,9 +179,20 @@ class OgLOAnimQuality {
       pageViewDuration <= other.pageViewDuration &&
       sheetDuration <= other.sheetDuration;
 
+  /// 档位上限（与 `OgLSettings.motionLevelIds.last` 同步）。
+  static const int maxLevel = 6;
+
+  /// 把任意整数夹紧到合法档位。
+  ///
+  /// 越界必须**夹紧**而不是回落静默（0 档）：「关闭动画」是用户的明确选择，
+  /// 不该和「传了个越界数字」得到同一个结果。此前 `of()` 用 `case 0: default:`
+  /// 合并分支，导致 `of(7)` 静默变 0 档，与 `fromJson` 夹到末档的策略相反。
+  static int clampLevel(int level) =>
+      level <= 0 ? 0 : (level > maxLevel ? maxLevel : level);
+
   /// 档位 → 质量表（**唯一事实来源**）。
   static OgLOAnimQuality of(int level) {
-    switch (level) {
+    switch (clampLevel(level)) {
       case 1:
         return const OgLOAnimQuality(
           level: 1,
@@ -204,7 +215,7 @@ class OgLOAnimQuality {
           springDamping: 70, // ζ=1.00：临界阻尼，不振荡（最保守）
           transitionWindow: 0.42,
           shellDuration: Duration(milliseconds: 110),
-          shellOffset: 0.02,
+          shellOffset: 0.012,
           stateSwapDuration: Duration(milliseconds: 110),
           pageViewDuration: Duration(milliseconds: 160),
           sheetDuration: Duration(milliseconds: 130),
@@ -230,7 +241,7 @@ class OgLOAnimQuality {
           springDamping: 51, // ζ≈0.80：轻微回弹
           transitionWindow: 0.55,
           shellDuration: Duration(milliseconds: 150),
-          shellOffset: 0.035,
+          shellOffset: 0.014,
           stateSwapDuration: Duration(milliseconds: 140),
           pageViewDuration: Duration(milliseconds: 200),
           sheetDuration: Duration(milliseconds: 160),
@@ -256,7 +267,7 @@ class OgLOAnimQuality {
           springDamping: 35, // ζ≈0.63：回弹最明显（拉满档）
           transitionWindow: 0.7,
           shellDuration: Duration(milliseconds: 190),
-          shellOffset: 0.05,
+          shellOffset: 0.016,
           stateSwapDuration: Duration(milliseconds: 180),
           pageViewDuration: Duration(milliseconds: 260),
           sheetDuration: Duration(milliseconds: 200),
@@ -282,7 +293,7 @@ class OgLOAnimQuality {
           springDamping: 30,
           transitionWindow: 0.75,
           shellDuration: Duration(milliseconds: 210),
-          shellOffset: 0.06,
+          shellOffset: 0.018,
           stateSwapDuration: Duration(milliseconds: 200),
           pageViewDuration: Duration(milliseconds: 290),
           sheetDuration: Duration(milliseconds: 220),
@@ -308,7 +319,7 @@ class OgLOAnimQuality {
           springDamping: 26,
           transitionWindow: 0.8,
           shellDuration: Duration(milliseconds: 230),
-          shellOffset: 0.07,
+          shellOffset: 0.019,
           stateSwapDuration: Duration(milliseconds: 220),
           pageViewDuration: Duration(milliseconds: 320),
           sheetDuration: Duration(milliseconds: 240),
@@ -334,13 +345,12 @@ class OgLOAnimQuality {
           springDamping: 22,
           transitionWindow: 0.85,
           shellDuration: Duration(milliseconds: 250),
-          shellOffset: 0.08,
+          shellOffset: 0.020,
           stateSwapDuration: Duration(milliseconds: 240),
           pageViewDuration: Duration(milliseconds: 350),
           sheetDuration: Duration(milliseconds: 260),
         );
       case 0:
-      default:
         return const OgLOAnimQuality(
           level: 0,
           fast: Duration.zero,
@@ -416,6 +426,9 @@ abstract final class OgLMotion {
       level >= 0 && level < transitionCacheLimit;
 
   static PageTransitionsTheme pageTransitions(int level) {
+    // 越界先夹紧，避免 `level = 7` 落到「非 0 → 走滑入淡入」却拿到 0 档质量表
+    // 这种一半有动画一半没动画的状态。
+    level = OgLOAnimQuality.clampLevel(level);
     final bool cacheable = level >= 0 && level < transitionCacheLimit;
     if (cacheable) {
       final PageTransitionsTheme? hit = _transitionCache[level];
