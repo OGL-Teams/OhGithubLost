@@ -15,7 +15,7 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 | 层 | 目录 | 职责 | 关键符号 |
 |---|---|---|---|
 | kernel L0 | `lib/kernel/` | 契约（`contract/`）、DI、模块总线、生命周期、信任链（Ed25519 引导清单签名）、日志接口、诊断 | `OgLKernel`、`KernelDi`、`KernelModuleBus`、`BootLoader`、`BootIntegrityVerifier` |
-| platform | `lib/platform/` | 平台识别 + 窗口能力，**判平台一律走门面，禁止直接用 dart:io / defaultTargetPlatform** | `ogLDetectPlatform()`、`window_capability.dart` |
+| platform | `lib/platform/` | 平台识别 + 平台能力（窗口 / 音频输出），**判平台一律走门面，禁止直接用 dart:io / defaultTargetPlatform** | `ogLDetectPlatform()`、`window_capability.dart`、`audio_capability.dart` |
 | base L1 | `lib/base/` | 网络栈（重试/镜像/DoH/分片下载）+ 磁盘栈（一致性引擎/Journal/草稿/SAF 三档） | `BaseBridge`、`ResilientTransport`、`RepositoryCache`、`NetBridge`、`DiskBridge` |
 | domain L2 | `lib/domain/` | GitHub API 客户端、OAuth、下载与预签名、冲突编排、设备信息 | `DomainBridge`、`GhApi`、`GhClient`、`RepoFileService`、`IxDownloadManager` |
 | surface L3 | `lib/surface/` | 页面、控件、i18n、主题、动效分级、Async 四态构件 | `SurfaceBridge`、`OgLSettingsController`、`AsyncController/AsyncView`、`OgLAnim` |

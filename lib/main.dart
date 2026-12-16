@@ -42,7 +42,7 @@ import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
-import 'surface/controller/startup_sound.dart';
+import 'platform/audio_capability.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
 
@@ -379,15 +379,18 @@ void main() async {
     runApp(OgLApp(surface: surfaceModule.bridge, report: report));
 
     // ★ 启动音效：冷启动时播放（三端统一，接近 Ubuntu 启动音）。
+    //   走 platform 层的音频能力契约，展示层不直接依赖音频引擎。
     //   不阻塞首帧——排在 runApp 之后、fire-and-forget；失败只写日志。
-    unawaited(OgLStartupSound.play(
-      enabled: surfaceModule.bridge.settings.settings.startupSoundEnabled,
-      onError: (Object error) => OgLAppLog.instance.add(
-        '启动',
-        '启动音效播放失败（不影响使用）：$error',
-        severity: OgLNoticeSeverity.info,
-      ),
-    ));
+    if (surfaceModule.bridge.settings.settings.startupSoundEnabled) {
+      unawaited(ogLAudio.playAsset(
+        'assets/audio/startup.ogg',
+        onError: (Object error) => OgLAppLog.instance.add(
+          '启动',
+          '启动音效播放失败（不影响使用）：$error',
+          severity: OgLNoticeSeverity.info,
+        ),
+      ));
+    }
 
     // ★ B2 延后完整性校验的收尾（组合根必须消费，否则"延后"就等于"跳过"）：
     //   首帧之后异步跑逐文件指纹校验；不通过 → 用失败界面**替换**正常界面
