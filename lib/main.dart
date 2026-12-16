@@ -571,8 +571,12 @@ class _OgLErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 错误文案来自 ogLUserError，随 locale 变化 → RTL 语言下要跟目标一致。
+    // （错误卡可能在 MaterialApp 之外，读不到 context，用内核单例决定。）
+    final String loc = OgLI18n.instance.locale;
     return Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection:
+          (loc == 'ar' || loc == 'he') ? TextDirection.rtl : TextDirection.ltr,
       child: Container(
         color: const Color(0xFF4A1D1F),
         padding: const EdgeInsets.all(OgLSpace.md),

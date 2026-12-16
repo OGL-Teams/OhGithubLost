@@ -245,6 +245,15 @@ class OgLBootFailureApp extends StatelessWidget {
 
 /// 把 i18n 语言代码映射为 Material `Locale`（`zh_TW` → `Locale('zh','TW')`）。
 Locale ogLMaterialLocaleOf(String code) {
+  // ★ `zh_Hant` 的 `Hant` 是**脚本**不是地区：`Locale('zh','Hant')` 会把 Hant
+  //   塞进 countryCode，Flutter 的 Material 本地化按 scriptCode/countryCode
+  //   两轮都匹配不上 → 繁体用户看到的是简体 Material 文案。
+  if (code == 'zh_Hant') {
+    return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+  }
+  if (code == 'zh') {
+    return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+  }
   final int sep = code.indexOf('_');
   if (sep > 0 && sep < code.length - 1) {
     return Locale(code.substring(0, sep), code.substring(sep + 1));

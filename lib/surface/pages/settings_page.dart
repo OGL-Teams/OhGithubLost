@@ -2220,9 +2220,8 @@ class _SettingsPageState extends State<SettingsPage> {
             title: _t('donateHeart'),
             // 捐赠入口：README 一直承诺此项，实现早已写好却没接线，
             // 这里把它接上（用当前登录令牌给项目仓库加星，含二次确认）。
-            subtitle: _t('donateTileDesc', <String, Object?>{
-              'repo': OgLProjectInfo.repoFullName,
-            }),
+            // 该键 30 种语言都没有 {repo} 占位符（多余实参曾留在调用点）。
+            subtitle: _t('donateTileDesc'),
             onTap: () => unawaited(_donateStar()),
           ),
           const _SettingsInsetDivider(),

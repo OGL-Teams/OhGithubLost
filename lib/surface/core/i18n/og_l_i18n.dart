@@ -182,16 +182,25 @@ class OgLI18n extends ChangeNotifier {
   /// **永不抛**：单个分片读取失败只记录，不阻断应用（缺键会兜底到英文）。
   Future<void> load(String code) async {
     final String target = _isSupported(code) ? code : 'zh';
+    // ★ 代际：快速连点两个语言时两次 load 并行，后完成的未必是后点的。
+    //   只让最新一次调用落地，避免最终语言与用户最后的选择不一致。
+    final int mine = ++_loadSeq;
     // 基线与目标语言互不依赖，可同时读取；两者都到齐后兜底链才成立。
     await Future.wait(<Future<void>>[
       if (!_data.containsKey(baseLocale)) _loadLocale(baseLocale),
       if (!_data.containsKey(target)) _loadLocale(target),
     ]);
+    if (mine != _loadSeq) {
+      return;
+    }
     if (_locale != target) {
       _locale = target;
       notifyListeners();
     }
   }
+
+  /// `load()` 的代际计数（见 [load] 的说明）。
+  int _loadSeq = 0;
 
   bool _isSupported(String code) {
     for (final OgLLocale item in locales) {
@@ -249,15 +258,21 @@ class OgLI18n extends ChangeNotifier {
     if (args == null || args.isEmpty) {
       return raw;
     }
-    String out = raw;
-    for (final MapEntry<String, String> entry in args.entries) {
-      // B8-A-04：插值来自外部数据（文件名 / 用户名 / 路径…），过滤
-      // 控制字符 —— 分片文案中的换行占位是排版设计，外部值里的
-      // \n / \t / \u0000 只会破坏布局或被用于伪造多行提示。
-      final String safe = entry.value.replaceAll(_controlChars, '');
-      out = out.replaceAll('{${entry.key}}', safe);
-    }
-    return out;
+    // 单次扫描替换：顺序 replaceAll 会让先插入的值（如仓库名 `{path}`）
+    // 在后续实参替换时被二次替换。占位符与值都不含 `{}`，一次扫完更安全。
+    return raw.replaceAllMapped(
+      RegExp(r'\{(\w+)\}'),
+      (Match m) {
+        final String? v = args[m.group(1)!];
+        if (v == null) {
+          return m.group(0)!; // 缺参保留原样
+        }
+        // B8-A-04：插值来自外部数据（文件名 / 用户名 / 路径…），过滤
+        // 控制字符 —— 分片文案中的换行占位是排版设计，外部值里的
+        // \n / \t / \u0000 只会破坏布局或被用于伪造多行提示。
+        return v.replaceAll(_controlChars, '');
+      },
+    );
   }
 
   /// 控制字符正则：**必须**是静态常量——写在插值循环里会每次重新编译，
