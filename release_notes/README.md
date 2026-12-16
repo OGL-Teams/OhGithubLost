@@ -15,6 +15,15 @@ the parent guide.
 
 ## 自动化 / Automation
 
+**同步脚本默认停用 / Sync script disabled by default**：`sync_releases.py` 会把线上
+Release 正文原样覆盖本地文件，摧毁按上位规范重整过的体例（固定小节 + 中英逐条 + 文档戳）。
+该脚本入口已 fail-closed：不带 `--i-know-this-overwrites-local` 直接退出、不联网、不写文件；
+CI 与定时任务中也没有它的合法调用。刷新发布列表请用
+`GITHUB_TOKEN=<token> python3 tool/refresh_releases.py`（只写 `changed/releases.json`，不碰正文），
+不要回写本目录的正文。
+`sync_releases.py` overwrites local notes verbatim and is disabled by default (fail-closed);
+use `tool/refresh_releases.py` to update release metadata instead.
+
 发布作业 `build.yml` 的 `release` job 按以下优先级取正文。
 The `release` job in `build.yml` selects the body in this order:
 

@@ -60,11 +60,20 @@ python3 changed/check_content.py --check
 5. 归档站点（发布后执行，需先更新 `changed/releases.json`）：
 
 ```bash
+# ① 刷新发布元数据（只写 releases.json，不碰 release_notes 正文）
+GITHUB_TOKEN=<token> python3 tool/refresh_releases.py
+# token 从环境变量读取；脚本不带 token 时 fail-closed，绝不写文件。
+# ⚠️ 不要用 release_notes/sync_releases.py：它会原样覆盖本地正文，现已默认停用。
+
+# ② 生成站点文章
 python3 changed/generate_posts.py
 # 参数：--content-dir（默认 changed/_content）、--releases（默认 changed/releases.json）
 # 规则：只为 releases.json 中 starts with 'v' 的已发布版本生成 _posts/<date>-<tag>.md；
 #       先清空 _posts/*.md；下载表只列 .zip（无 zip 才列全部）；正文缺失打 [缺失]；
 #       已发布版本缺正文 → exit 1；全部生成 → exit 0
+
+# ③ 重建发布总览
+python3 tool/gen_release_inventory.py
 ```
 
 `releases.json` 条目结构：`{"v<tag>": {"assets": [{"name","size","url"}], "published_at": "...", "html_url": "..."}}`；
