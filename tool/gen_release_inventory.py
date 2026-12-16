@@ -16,8 +16,10 @@ for _line in open(os.path.join(ROOT, 'pubspec.yaml'), encoding='utf-8'):
         break
 
 def vk(k):
-    m = re.match(r'v?(\d+)\.(\d+)\.(\d+)', k)
-    return tuple(map(int, m.groups())) if m else (0, 0, 0)
+    m = re.match(r'v?(\d+)\.(\d+)(?:\.(\d+))?', k)
+    if not m:
+        return (0, 0, 0)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
 
 # release 行
 rels = []
@@ -41,14 +43,16 @@ L.append('This file is generated from release metadata; version rows are not edi
 L.append('')
 L.append('## 发布列表 / Release list')
 L.append('')
-L.append(f'共 {len(rels)} 个版本（含预发布）。正式版均提供 23 个产物（多平台 zip / 7z）。')
-L.append(f'{len(rels)} releases in total (including pre-releases). Stable releases ship 23 artifacts each.')
+_stable=[x for x in rels if not x[3]]
+_an=[x[4] for x in _stable]
+L.append(f'共 {len(rels)} 个版本（含预发布）。正式版产物 {min(_an)}–{max(_an)} 件（以表为准）。')
+L.append(f'{len(rels)} releases in total (including pre-releases). Stable artifacts range {min(_an)}-{max(_an)} (see table).')
 L.append('')
 L.append('| 版本 / Version | 发布日 / Date | 类型 / Channel | 产物 / Artifacts | 说明 / Notes | 用户日志 / Article |')
 L.append('|---|---|---|---|---|---|')
 for _, k, dt, pre, n in rels:
     short = k.lstrip('v')
-    notes = f'[说明](../release_notes/{k}.md)' if k in rn_files else '—'
+    notes = f'[说明](../release_notes/{k}.md)' if k in rn_files else ('[说明](../release_notes/{k.split("-")[0]}.md)' if k.split('-')[0] in rn_files else '—')
     post = f'[日志](../changed/_content/{k}.md)' if k in ct_files else '—'
     L.append(f'| {k} | {dt} | {"预发布 / Pre-release" if pre else "正式 / Stable"} | {n} | {notes} | {post} |')
 L.append('')
