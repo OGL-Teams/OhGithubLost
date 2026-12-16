@@ -43,7 +43,7 @@
   "stateManual": "Manuelle Einrichtung erforderlich",
   "stateNotNeeded": "Nicht erforderlich",
   "stateUnsupported": "Nicht unterstützt",
-  "title": "Onboarding",
+  "title": "Einführung",
   "tokenVault": "Tokens bleiben auf diesem Gerät und werden nie hochgeladen; Daten werden nur an GitHub gesendet.",
   "tokenVault2": "Melden Sie sich jederzeit in den Einstellungen aus, um den Token zu entfernen.",
   "traceable": "Nachvollziehbar",
@@ -52,5 +52,5 @@
   "welcomeDesc2": "Melden Sie sich mit Ihrem GitHub-Konto an, um zu beginnen.",
   "welcomeLine": "Deine Dateien gehören dir. Wir sammeln nichts und entscheiden nichts für dich.",
   "welcomeTitle": "Willkommen bei OhGithubLost",
-  "onboardingTitle": "Welcome to OGL"
+  "onboardingTitle": "Willkommen bei OGL"
 }

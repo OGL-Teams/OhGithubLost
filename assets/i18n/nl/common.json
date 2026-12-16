@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "Gebruiker bevestigde verzending van Token naar host {host} (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "Gebruiker annuleerde download: Token verlaat het apparaat niet, doelhost {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "Nu maken",
+  "emptyActionGoDiscover": "Ontdekken",
+  "emptyActionRetry": "Herladen",
+  "emptyActionClearFilter": "Filter wissen",
   "emptyActionWriteComment": "Een reactie schrijven",
   "emptyActionViewOnWeb": "Bekijken op het web",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "Vernieuwen",
+  "emptyActionAddAccount": "Account toevoegen",
+  "shaderWarmUpDone": "Shader-opwarmvoltooid"
 }

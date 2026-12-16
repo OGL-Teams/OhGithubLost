@@ -37,11 +37,11 @@
   "commitCount": "{count} commituri",
   "licenseSection": "Pe licență",
   "viewLicenses": "Vezi toate licențele",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
+  "dependencies": "Dependențe",
+  "licenseFamilies": "Familii de licențe",
+  "buildMode": "Mod compilare",
+  "safeMode": "Mod sigur",
   "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "contributorAutomation": "Automatizare",
+  "contributorCommit": "Commit-uri"
 }

@@ -37,11 +37,11 @@
   "commitCount": "{count} 次提交",
   "licenseSection": "按协议",
   "viewLicenses": "查看全部许可",
-  "dependencies": "运行期依赖",
-  "licenseFamilies": "许可族",
+  "dependencies": "依赖",
+  "licenseFamilies": "许可证类型",
   "buildMode": "构建模式",
   "safeMode": "安全模式",
-  "normalMode": "正常",
-  "contributorAutomation": "自动化贡献",
-  "contributorCommit": "代码提交"
+  "normalMode": "普通模式",
+  "contributorAutomation": "自动化",
+  "contributorCommit": "提交"
 }

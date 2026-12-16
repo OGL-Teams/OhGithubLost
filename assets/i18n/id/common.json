@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "Pengguna mengonfirmasi pengiriman Token ke host {host} (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "Pengguna membatalkan unduhan: Token tidak keluar dari perangkat, host tujuan {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "Buat sekarang",
+  "emptyActionGoDiscover": "Jelajahi",
+  "emptyActionRetry": "Muat ulang",
+  "emptyActionClearFilter": "Hapus filter",
   "emptyActionWriteComment": "Tulis komentar",
   "emptyActionViewOnWeb": "Lihat di web",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "Segarkan",
+  "emptyActionAddAccount": "Tambah akun",
+  "shaderWarmUpDone": "Pemanasan shader selesai"
 }

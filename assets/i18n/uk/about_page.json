@@ -37,11 +37,11 @@
   "commitCount": "{count} комітів",
   "licenseSection": "За ліцензією",
   "viewLicenses": "Переглянути всі ліцензії",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "Залежності",
+  "licenseFamilies": "Родини ліцензій",
+  "buildMode": "Режим збирання",
+  "safeMode": "Безпечний режим",
+  "normalMode": "Звичайний",
+  "contributorAutomation": "Автоматизація",
+  "contributorCommit": "Коміти"
 }

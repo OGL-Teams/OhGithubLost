@@ -5,7 +5,7 @@
   "commitFailedConflict": "Commit mislykkedes ({conflict}): {detail}",
   "commitFailedDetail": "Commit mislykkedes: {detail}",
   "commitFailedError": "Commit mislykkedes: {error}",
-  "committed": "Committed",
+  "committed": "Commitet",
   "committedPath": "Ændringer committet: {path}",
   "continueEditing": "Fortsæt med at redigere",
   "discardChanges": "Kassér ændringer",

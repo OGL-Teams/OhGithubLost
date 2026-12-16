@@ -37,11 +37,11 @@
   "commitCount": "คอมมิต {count} ครั้ง",
   "licenseSection": "จัดกลุ่มตามสัญญาอนุญาต",
   "viewLicenses": "ดูสัญญาอนุญาตทั้งหมด",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "การพึ่งพา",
+  "licenseFamilies": "กลุ่มสัญญาอนุญาต",
+  "buildMode": "โหมดบิลด์",
+  "safeMode": "โหมดปลอดภัย",
+  "normalMode": "ปกติ",
+  "contributorAutomation": "ระบบอัตโนมัติ",
+  "contributorCommit": "คอมมิต"
 }

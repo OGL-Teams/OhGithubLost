@@ -14,7 +14,7 @@
   "downloadLog": "Λήψη αρχείου καταγραφής",
   "durationMinSecs": "Διάρκεια {mins}m{secs}s",
   "durationSecs": "Διάρκεια {secs}s",
-  "jobs": "Jobs",
+  "jobs": "Εργασίες",
   "logDownloadFailed": "Η λήψη του αρχείου καταγραφής απέτυχε: {error}",
   "logDownloadUnavailable": "Η τρέχουσα μέθοδος αποθήκευσης δεν επιτρέπει εγγραφή, επομένως δεν είναι δυνατή η αποθήκευση του αρχείου καταγραφής",
   "logDownloaded": "Το αρχείο καταγραφής αποθηκεύτηκε",

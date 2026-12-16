@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "ユーザーがトークンをホスト {host} に送信することを確認しました（TOKEN-EXIT-01）",
   "tokenExitLogCancelled": "ユーザーがダウンロードをキャンセルしました。トークンは端末から出ていません。対象ホスト {host}（TOKEN-EXIT-01）",
   "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "新規作成",
+  "emptyActionGoDiscover": "見つける",
+  "emptyActionRetry": "再読み込み",
+  "emptyActionClearFilter": "フィルタをクリア",
   "emptyActionWriteComment": "コメントを書く",
   "emptyActionViewOnWeb": "ウェブで見る",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "更新",
+  "emptyActionAddAccount": "アカウントを追加",
+  "shaderWarmUpDone": "シェーダーのウォームアップが完了しました"
 }

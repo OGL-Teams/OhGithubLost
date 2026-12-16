@@ -30,7 +30,7 @@
   "editIssueHint": "Rediger titlen og brødteksten; ændringer træder i kraft straks ved gem.",
   "issueEditFailed": "Kunne ikke redigere Issue: {error}",
   "issueEdited": "Issue opdateret",
-  "labels": "Labels",
+  "labels": "Etiketter",
   "labelsEditFailed": "Kunne ikke opdatere labels: {error}",
   "labelsUpdated": "Labels opdateret",
   "lock": "Lås diskussionen",

@@ -17,7 +17,7 @@
   "refRequired": "Escribe un ref (por ejemplo, main)",
   "requiredSuffix": "(obligatorio)",
   "selectWorkflow": "Elige el workflow que quieres ejecutar",
-  "title": "Workflows",
+  "title": "Flujos de trabajo",
   "trigger": "Ejecutar",
   "triggerFailed": "No se ha podido ejecutar: {error}",
   "triggerFailedNoDispatch": "No se ha podido ejecutar: {error} (puede que este workflow no declare workflow_dispatch)",

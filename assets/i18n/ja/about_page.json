@@ -37,11 +37,11 @@
   "commitCount": "{count} 件のコミット",
   "licenseSection": "ライセンス別",
   "viewLicenses": "すべてのライセンスを表示",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "依存関係",
+  "licenseFamilies": "ライセンス区分",
+  "buildMode": "ビルドモード",
+  "safeMode": "セーフモード",
+  "normalMode": "通常",
+  "contributorAutomation": "自動化",
+  "contributorCommit": "コミット"
 }

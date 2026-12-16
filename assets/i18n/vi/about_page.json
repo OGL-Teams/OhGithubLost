@@ -37,11 +37,11 @@
   "commitCount": "{count} commit",
   "licenseSection": "Theo giấy phép",
   "viewLicenses": "Xem tất cả giấy phép",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "Phụ thuộc",
+  "licenseFamilies": "Nhóm giấy phép",
+  "buildMode": "Chế độ build",
+  "safeMode": "Chế độ an toàn",
+  "normalMode": "Bình thường",
+  "contributorAutomation": "Tự động hoá",
+  "contributorCommit": "Commit"
 }

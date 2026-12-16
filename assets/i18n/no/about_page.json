@@ -37,11 +37,11 @@
   "commitCount": "Antall commits: {count}",
   "licenseSection": "Etter lisens",
   "viewLicenses": "Se alle lisenser",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
+  "dependencies": "Avhengigheter",
+  "licenseFamilies": "Lisensfamilier",
+  "buildMode": "Byggemodus",
+  "safeMode": "Sikker modus",
   "normalMode": "Normal",
-  "contributorAutomation": "Automation",
+  "contributorAutomation": "Automatisering",
   "contributorCommit": "Commits"
 }

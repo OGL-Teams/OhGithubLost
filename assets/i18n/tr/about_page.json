@@ -37,11 +37,11 @@
   "commitCount": "{count} commit",
   "licenseSection": "Lisansa göre",
   "viewLicenses": "Tüm lisansları görüntüle",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
+  "dependencies": "Bağımlılıklar",
+  "licenseFamilies": "Lisans türleri",
+  "buildMode": "Derleme modu",
+  "safeMode": "Güvenli mod",
   "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "contributorAutomation": "Otomasyon",
+  "contributorCommit": "Commitler"
 }

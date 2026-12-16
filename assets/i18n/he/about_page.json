@@ -37,11 +37,11 @@
   "commitCount": "{count} commit-ים",
   "licenseSection": "לפי רישיון",
   "viewLicenses": "הצגת כל הרישיונות",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
+  "dependencies": "תלויות זמן ריצה",
+  "licenseFamilies": "משפחות רישיון",
+  "buildMode": "מצב בנייה",
+  "safeMode": "מצב בטוח",
+  "normalMode": "רגיל",
+  "contributorAutomation": "תרומות אוטומטיות",
   "contributorCommit": "Commits"
 }

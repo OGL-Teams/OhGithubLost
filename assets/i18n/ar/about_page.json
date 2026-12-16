@@ -37,11 +37,11 @@
   "commitCount": "‏{count} التزامًا",
   "licenseSection": "حسب الترخيص",
   "viewLicenses": "عرض كل التراخيص",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "تبعيات وقت التشغيل",
+  "licenseFamilies": "عائلات التراخيص",
+  "buildMode": "وضع البناء",
+  "safeMode": "الوضع الآمن",
+  "normalMode": "عادي",
+  "contributorAutomation": "المساهمات الآلية",
+  "contributorCommit": "الالتزامات"
 }

@@ -89,7 +89,7 @@
   "disable": "Deaktivieren",
   "disableFailed": "Deaktivieren fehlgeschlagen: {error}",
   "domainRequired": "Bitte geben Sie zuerst eine Domain ein",
-  "download": "Download",
+  "download": "Herunterladen",
   "downloadFailedZip": "Download fehlgeschlagen: {error}",
   "downloadQueuedZip": "Hinzugefügt: {branch}.zip",
   "downloadZip": "ZIP herunterladen",
@@ -244,9 +244,9 @@
   "workflowTriggered": "Workflow ausgelöst",
   "tags": "Tags",
   "andNMoreFiles": "und {count} weitere Dateien",
-  "forkName": "Fork name",
-  "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "forkName": "Fork-Name",
+  "forkDefaultBranchOnly": "Nur der Standard-Branch",
+  "forkSelfNotAllowed": "Du kannst dein eigenes Repository nicht forken",
   "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet",
   "repo": "Repository"
 }

@@ -244,9 +244,9 @@
   "workflowTriggered": "Workflow getriggerd",
   "tags": "Tags",
   "andNMoreFiles": "en nog {count} bestanden",
-  "forkName": "Fork name",
-  "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "forkName": "Forknaam",
+  "forkDefaultBranchOnly": "Alleen de standaardbranch",
+  "forkSelfNotAllowed": "Je kunt je eigen repository niet forken",
   "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd",
   "repo": "Repository"
 }

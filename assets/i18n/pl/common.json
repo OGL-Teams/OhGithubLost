@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "Użytkownik potwierdził wysłanie tokenu do hosta {host} (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "Użytkownik anulował pobieranie: token nie opuścił urządzenia, host docelowy {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "Anulowano pobieranie: token nie zostanie wysłany do hosta {host}",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "Utwórz teraz",
+  "emptyActionGoDiscover": "Odkrywaj",
+  "emptyActionRetry": "Przeładuj",
+  "emptyActionClearFilter": "Wyczyść filtr",
   "emptyActionWriteComment": "Napisz komentarz",
   "emptyActionViewOnWeb": "Zobacz w przeglądarce",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "Odśwież",
+  "emptyActionAddAccount": "Dodaj konto",
+  "shaderWarmUpDone": "Rozgrzewanie shaderów zakończone"
 }

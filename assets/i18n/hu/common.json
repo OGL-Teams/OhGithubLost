@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "A felhasználó engedélyezte a Token elküldésének a(z) {host} gazdagépnek (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "A felhasználó megszakította a letöltést: a Token nem hagyja el a készüléket, célgazdagép: {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "Létrehozás most",
+  "emptyActionGoDiscover": "Felfedezés",
+  "emptyActionRetry": "Újratöltés",
+  "emptyActionClearFilter": "Szűrő törlése",
   "emptyActionWriteComment": "Megjegyzés írása",
   "emptyActionViewOnWeb": "Megtekintés a weben",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "Frissítés",
+  "emptyActionAddAccount": "Fiók hozzáadása",
+  "shaderWarmUpDone": "Shader-előmelegítés kész"
 }

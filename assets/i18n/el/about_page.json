@@ -37,11 +37,11 @@
   "commitCount": "{count} commit",
   "licenseSection": "Ανά άδεια",
   "viewLicenses": "Προβολή όλων των αδειών",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
+  "dependencies": "Εξαρτήσεις χρόνου εκτέλεσης",
+  "licenseFamilies": "Οικογένειες αδειών",
+  "buildMode": "Λειτουργία δημιουργίας",
+  "safeMode": "Ασφαλής λειτουργία",
+  "normalMode": "Κανονική",
+  "contributorAutomation": "Αυτοματοποιημένες συνεισφορές",
   "contributorCommit": "Commits"
 }

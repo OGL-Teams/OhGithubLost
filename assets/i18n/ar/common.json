@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "أكد المستخدم إرسال Token إلى المضيف {host} (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "ألغى المستخدم التنزيل: لن يغادر Token الجهاز، المضيف الهدف {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "أنشئ الآن",
+  "emptyActionGoDiscover": "استكشف",
+  "emptyActionRetry": "أعد التحميل",
+  "emptyActionClearFilter": "مسح التصفية",
   "emptyActionWriteComment": "اكتب تعليقًا",
   "emptyActionViewOnWeb": "عرض على الويب",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "تحديث",
+  "emptyActionAddAccount": "إضافة حساب",
+  "shaderWarmUpDone": "اكتمل تسخين التظليل"
 }

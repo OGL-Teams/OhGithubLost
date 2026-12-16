@@ -30,7 +30,7 @@
   "editIssueHint": "Upravíte název a text zprávy, změna se projeví ihned.",
   "issueEditFailed": "Úprava Issue selhala: {error}",
   "issueEdited": "Issue byla aktualizována",
-  "labels": "Labels",
+  "labels": "Štítky",
   "labelsEditFailed": "Aktualizace Labels selhala: {error}",
   "labelsUpdated": "Labels byly aktualizovány",
   "lock": "Zamknout diskuzi",

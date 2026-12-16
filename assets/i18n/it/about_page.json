@@ -37,11 +37,11 @@
   "commitCount": "{count} commit",
   "licenseSection": "Per licenza",
   "viewLicenses": "Mostra tutte le licenze",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "Dipendenze",
+  "licenseFamilies": "Famiglie di licenze",
+  "buildMode": "Modalità build",
+  "safeMode": "Modalità sicura",
+  "normalMode": "Normale",
+  "contributorAutomation": "Automazione",
+  "contributorCommit": "Commit"
 }

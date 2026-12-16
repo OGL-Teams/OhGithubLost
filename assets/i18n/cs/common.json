@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "Uživatel potvrdil odeslání tokenu hostiteli {host} (TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "Uživatel zrušil stažení: token neopouští zařízení, cílový hostitel {host} (TOKEN-EXIT-01)",
   "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "Vytvořit",
+  "emptyActionGoDiscover": "Prozkoumat",
+  "emptyActionRetry": "Znovu načíst",
+  "emptyActionClearFilter": "Vymazat filtr",
   "emptyActionWriteComment": "Napsat komentář",
   "emptyActionViewOnWeb": "Zobrazit na webu",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "Obnovit",
+  "emptyActionAddAccount": "Přidat účet",
+  "shaderWarmUpDone": "Zahřívání shaderu dokončeno"
 }

@@ -1,7 +1,7 @@
 {
   "baseline": "Basé sur : {sha}",
   "cancelledRemoteUpdated": "Annulé : la version distante a été mise à jour, aucune surécriture",
-  "column": "Col",
+  "column": "Colonne",
   "commitFailedConflict": "Échec du commit ({conflict}) : {detail}",
   "commitFailedDetail": "Échec du commit : {detail}",
   "commitFailedError": "Échec du commit : {error}",

@@ -37,11 +37,11 @@
   "commitCount": "{count} committia",
   "licenseSection": "Lisenssien mukaan",
   "viewLicenses": "Näytä kaikki lisenssit",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "Ajonaikaiset riippuvuudet",
+  "licenseFamilies": "Lisenssiperheet",
+  "buildMode": "Rakennustila",
+  "safeMode": "Turvallinen tila",
+  "normalMode": "Normaali",
+  "contributorAutomation": "Automaattiset panokset",
+  "contributorCommit": "Commitit"
 }

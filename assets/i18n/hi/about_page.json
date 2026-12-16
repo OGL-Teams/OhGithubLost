@@ -37,11 +37,11 @@
   "commitCount": "{count} कमिट",
   "licenseSection": "लाइसेंस अनुसार",
   "viewLicenses": "सभी लाइसेंस देखें",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
+  "dependencies": "रनटाइम निर्भरताएँ",
+  "licenseFamilies": "लाइसेंस परिवार",
+  "buildMode": "बिल्ड मोड",
+  "safeMode": "सुरक्षित मोड",
+  "normalMode": "सामान्य",
+  "contributorAutomation": "स्वचालित योगदान",
   "contributorCommit": "Commits"
 }

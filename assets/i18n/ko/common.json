@@ -131,13 +131,13 @@
   "tokenExitLogConfirmed": "사용자가 호스트 {host}에 토큰 전송을 확인함(TOKEN-EXIT-01)",
   "tokenExitLogCancelled": "사용자가 다운로드를 취소함: 토큰이 기기를 벗어나지 않음, 대상 호스트 {host}(TOKEN-EXIT-01)",
   "tokenExitCancelled": "다운로드를 취소했습니다. 토큰이 호스트 {host}로 전송되지 않습니다",
-  "emptyActionGoCreate": "Create now",
-  "emptyActionGoDiscover": "Explore",
-  "emptyActionRetry": "Reload",
-  "emptyActionClearFilter": "Clear filter",
+  "emptyActionGoCreate": "지금 만들기",
+  "emptyActionGoDiscover": "둘러보기",
+  "emptyActionRetry": "다시 불러오기",
+  "emptyActionClearFilter": "필터 지우기",
   "emptyActionWriteComment": "댓글 작성",
   "emptyActionViewOnWeb": "웹에서 보기",
-  "emptyActionRefresh": "Refresh",
-  "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "emptyActionRefresh": "새로고침",
+  "emptyActionAddAccount": "계정 추가",
+  "shaderWarmUpDone": "셰이더 예열 완료"
 }

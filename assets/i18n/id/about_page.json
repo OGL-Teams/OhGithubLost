@@ -37,11 +37,11 @@
   "commitCount": "{count} commit",
   "licenseSection": "Berdasarkan lisensi",
   "viewLicenses": "Lihat semua lisensi",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
+  "dependencies": "Dependensi",
+  "licenseFamilies": "Keluarga lisensi",
+  "buildMode": "Mode build",
+  "safeMode": "Mode aman",
   "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "contributorAutomation": "Otomatisasi",
+  "contributorCommit": "Commit"
 }

@@ -37,11 +37,11 @@
   "commitCount": "{count} коммитов",
   "licenseSection": "По лицензии",
   "viewLicenses": "Все лицензии",
-  "dependencies": "Dependencies",
-  "licenseFamilies": "License families",
-  "buildMode": "Build mode",
-  "safeMode": "Safe mode",
-  "normalMode": "Normal",
-  "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "dependencies": "Зависимости",
+  "licenseFamilies": "Семейства лицензий",
+  "buildMode": "Режим сборки",
+  "safeMode": "Безопасный режим",
+  "normalMode": "Обычный",
+  "contributorAutomation": "Автоматизация",
+  "contributorCommit": "Коммиты"
 }

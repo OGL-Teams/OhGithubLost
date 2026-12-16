@@ -244,9 +244,9 @@
   "workflowTriggered": "Se ha ejecutado el workflow",
   "tags": "Etiquetas",
   "andNMoreFiles": "y {count} archivos más",
-  "forkName": "Fork name",
-  "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "forkName": "Nombre del fork",
+  "forkDefaultBranchOnly": "Solo la rama predeterminada",
+  "forkSelfNotAllowed": "No puedes hacer fork de tu propio repositorio",
   "tokenExitCancelled": "Descarga cancelada: el token no se enviará al host {host}",
-  "repo": "Repository"
+  "repo": "Repositorio"
 }

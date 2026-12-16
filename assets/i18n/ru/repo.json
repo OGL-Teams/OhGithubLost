@@ -123,7 +123,7 @@
   "issueClosed": "Закрыто",
   "issueCreated": "Issue создан",
   "issueMeta": "от {author} · {comments} комментариев · {date}",
-  "issues": "Проблемы",
+  "issues": "Задачи",
   "loadMore": "Загрузить ещё ({count} загружено)",
   "manualTrigger": "Ручное срабатывание",
   "more": "Ещё",
@@ -244,9 +244,9 @@
   "workflowTriggered": "Запущен рабочий процесс",
   "tags": "Теги",
   "andNMoreFiles": "и ещё файлов: {count}",
-  "forkName": "Fork name",
-  "forkDefaultBranchOnly": "Only the default branch",
-  "forkSelfNotAllowed": "You cannot fork your own repository",
+  "forkName": "Название форка",
+  "forkDefaultBranchOnly": "Только ветка по умолчанию",
+  "forkSelfNotAllowed": "Нельзя сделать форк собственного репозитория",
   "tokenExitCancelled": "Загрузка отменена: токен не будет отправлен на хост {host}",
-  "repo": "Repository"
+  "repo": "Репозиторий"
 }
