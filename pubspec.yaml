@@ -41,9 +41,12 @@ dependencies:
   flutter_secure_storage: ^11.2.0  # 安全保险库（令牌，Keystore/DPAPI/libsecret）
   crypto: ^3.0.7                   # SHA256 等摘要
 
-  # ── 启动音效（Android / Windows / Linux 三端统一）────────────────────
-  #  冷启动时播放 `assets/audio/startup.ogg`；播放失败绝不影响启动。
-  audioplayers: ^6.1.0
+  # ── 音频播放（三端统一）──────────────────────────────────────────────
+  #  soloud 自带 miniaudio 引擎，运行时 dlopen 系统音频后端（ALSA/PulseAudio/
+  #  WASAPI/AAudio），**不需要编译期系统库**；audioplayers_linux 依赖
+  #  gstreamer 开发包，在 CI 上会因 libunwind-dev 冲突装不上。
+  #  未来的音视频解析走 FFmpeg + dart:ffi（LGPL 变体），与本包无关。
+  flutter_soloud: ^5.6.0
 
   # ── 启动层 · 信任校验 ───────────────────────────────────────────────
   cryptography: ^2.9.0             # Ed25519 引导清单签名验证
