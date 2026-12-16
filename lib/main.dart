@@ -42,8 +42,8 @@ import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
-import 'surface/surface_bridge.dart';
 import 'surface/controller/startup_sound.dart';
+import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
 
 /// 应用版本（零外部资源：不读 pubspec，直接内联常量）。
