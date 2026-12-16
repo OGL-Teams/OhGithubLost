@@ -171,7 +171,7 @@ abstract final class OgLShaderWarmUp {
             ..color = const Color(0xFF3F51B5),
         );
         canvas.drawArc(
-          Rect.fromCircle(const Offset(160, 208), 16),
+          Rect.fromCircle(center: const Offset(160, 208), radius: 16),
           0,
           1.2,
           false,

@@ -106,8 +106,13 @@ class _BootSplashBody extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: OgLSpace.md),
+                        // 启动屏必须零依赖（不能读 i18n 分片），因此这里
+                        // 中英并列，而不用 `OgLI18n`。
                         Text(
-                          '首次启动：正在编译界面效果 ${(value * 100).round()}%',
+                          // i18n-allow: 启动屏零依赖，中英并列
+                          '首次启动：正在编译界面效果 ${(value * 100).round()}%\n'
+                          'First launch: compiling UI effects',
+                          textAlign: TextAlign.center,
                           style: const TextStyle(color: hint, fontSize: 12),
                         ),
                       ],
