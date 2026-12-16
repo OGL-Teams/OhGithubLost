@@ -19,7 +19,7 @@
 | `tool/boot_manifest.py` | `canonical_json()`、`build_payload()`、`directory_fingerprint()`、`sign_payload()`、`main()` | CI 构建期生成清单并 Ed25519 签名 |
 | `lib/main.dart` | `kOgLBootManifestJson`、`InMemoryBootFileSystem`、`BootLoader(...)` | 组合根；编译期注入清单、装配引导器、捕获失败 |
 | `lib/kernel/kernel.dart` | `KernelBootException`、`OgLKernel.boot()` | `bootResult.succeeded == false` 时抛异常（第 196 行） |
-| `lib/surface/app/og_l_app.dart` | `OgLBootFailureApp` | 拒绝启动时的兜底界面（第 155 行） |
+| `lib/surface/pages/og_l_app.dart` | `OgLBootFailureApp` | 拒绝启动时的兜底界面（第 155 行） |
 
 ## 2. 签名验证流程 / Signature verification flow
 
@@ -119,7 +119,7 @@ developmentBypass: !hasSignedManifest && !kReleaseMode)`。
 
 `_refuse()` 同时 `diagnostics.error('BOOT', ...)` 与 `warnings.report(...)`，返回 `BootResult` 的
 `stages` 为不可修改列表、`trustWarnings` 为收集器快照。
-`OgLBootFailureApp`（`lib/surface/app/og_l_app.dart:155`）是 `StatelessWidget`，
+`OgLBootFailureApp`（`lib/surface/pages/og_l_app.dart:155`）是 `StatelessWidget`，
 构造签名 `const OgLBootFailureApp({required this.message, super.key})`，
 `build()` 返回 `MaterialApp`（`debugShowCheckedModeBanner: false`，`locale: Locale('zh','CN')`，
 `supportedLocales: [Locale('zh','CN'), Locale('en')]`）。

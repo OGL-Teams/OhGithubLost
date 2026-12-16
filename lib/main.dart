@@ -42,7 +42,7 @@ import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
-import 'platform/audio_capability.dart';
+import 'platform/platform.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
 
@@ -511,9 +511,22 @@ void main() async {
 /// 失败照旧 fail-closed（模块已装配，无法事后排除，只能替换界面）。
 Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
   try {
-    final IntegrityReport? report =
-        await kernel.bootLoader.verifyDeferredModules();
+    // ★ 必须带超时：挂起不等于通过。此前裸 await，若校验永不返回既不入
+    //   catch 也不入失败分支，正常界面一直可交互（实为 fail-open）。
+    final IntegrityReport? report = await kernel.bootLoader
+        .verifyDeferredModules()
+        .timeout(const Duration(seconds: 30));
     if (report == null) {
+      return;
+    }
+    if (report.results.isEmpty) {
+      // 清单未声明模块条目（核心为 AOT，无逐文件指纹）：不是「校验通过」，
+      // 必须留痕，否则排障时看不出这次其实没有校验对象。
+      OgLAppLog.instance.add(
+        '启动',
+        '延后完整性校验：清单未声明模块条目，本阶段无校验对象',
+        severity: OgLNoticeSeverity.info,
+      );
       return;
     }
     if (report.allPassed) {

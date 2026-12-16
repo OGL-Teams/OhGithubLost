@@ -138,8 +138,13 @@ class OgLKernel {
   /// 桥注册表。
   final KernelBridgeRegistry bridges = KernelBridgeRegistry();
 
-  /// 信任告警收集器。
-  final TrustWarningCollector warnings = TrustWarningCollector();
+  /// 信任告警收集器（**与 BootLoader 共用同一个实例**，sink 由组合根挂载）。
+  ///
+  /// 此前这里是 `OgLKernel` 自建的独立实例：组合根只给 BootLoader 的收集器
+  /// 挂了 `OgLTrustNoticeSink`，内核侧 `warnings.report(...)` 的告警
+  /// （如 OGL-BOOT-108 清单声明但装配缺失、模块经 context.warnings 上报的
+  /// 扩展告警）全部掉进无人订阅的收集器，既不入报告也不弹通知。
+  TrustWarningCollector get warnings => bootLoader.warnings;
 
   /// 环境自检注册表。
   ///

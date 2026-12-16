@@ -35,6 +35,28 @@ RANK = {name: i for i, name in enumerate(LAYERS)}
 IMPORT_RE = re.compile(r"^\s*(?:import|export)\s+'([^']+)'", re.M)
 HEADER_RE = re.compile(r'^///\s*(L[0-3])\b', re.M)
 PLATFORM_RE = re.compile(r'\bdefaultTargetPlatform\b')
+# ★ 平台判定不止 defaultTargetPlatform：`Platform.isAndroid` 等同样是在判平台。
+PLATFORM_IO_RE = re.compile(r'\bPlatform\.(?:is\w+|operatingSystem\w*)\b')
+# `dart:io` 在 lib/platform 与 lib/surface 里明确禁止（platform.dart 的承诺）。
+DART_IO_RE = re.compile(r"^\s*import\s+['\"]dart:io['\"]", re.M)
+
+# 允许直接用 dart:io 的底层实现文件（待收敛到 platform 的存量清单）。
+PLATFORM_IO_ALLOW = {
+    'base/disk/app_dirs_fs_io.dart',
+    'base/disk/platform_io_impl.dart',
+    'base/disk/og_l_storage_saf_io.dart',
+    'domain/sys/sys_platform_io.dart',
+    'domain/gh/gh_oauth_io.dart',
+    'domain/ix/ix_action_logs.dart',
+}
+
+# ★ surface 层仍直接用 dart:io 的存量（待收敛：应下沉到 base/platform）。
+#   显式登记而非静默放过——第 3 批审查发现的新缺口。
+SURFACE_DART_IO_ALLOW = {
+    'surface/pages/settings_page.dart',      # 字体选盘写盘（_registerPickedFont）
+    'surface/controller/font_loader.dart',   # 字体文件落盘
+    'surface/controller/font_pick.dart',     # 字体文件选择
+}
 DOC_REF_RE = re.compile(r'docs/[A-Z0-9_.-]+\.md', re.I)
 
 # 允许直接使用平台判定的门面文件（其余必须经 lib/platform）。
@@ -122,10 +144,23 @@ def check_headers(files: dict[str, str]) -> list[str]:
 def check_platform(files: dict[str, str]) -> list[str]:
     issues: list[str] = []
     for rel, text in files.items():
-        if rel in PLATFORM_ALLOW or not PLATFORM_RE.search(text):
-            continue
-        issues.append('%s: 直接使用 defaultTargetPlatform，应经 lib/platform 门面'
-                     % rel)
+        # 注释里提到 `Platform.isXxx` 不算违规（文档/说明文字）。
+        code = '\n'.join(
+            ln for ln in text.split('\n') if not ln.lstrip().startswith(('//', '///'))
+        )
+        if rel not in PLATFORM_ALLOW and PLATFORM_RE.search(code):
+            issues.append('%s: 直接使用 defaultTargetPlatform，应经 lib/platform 门面'
+                         % rel)
+        # Platform.isXxx 同样是判平台（白名单外即违规）。
+        if rel not in PLATFORM_IO_ALLOW and PLATFORM_IO_RE.search(code):
+            issues.append('%s: 直接使用 Platform.isXxx，应经 lib/platform 门面'
+                         % rel)
+        # lib/platform 与 lib/surface 不得 import dart:io（platform.dart 的承诺）。
+        if (rel.startswith('platform/') or rel.startswith('surface/')) \
+                and rel not in SURFACE_DART_IO_ALLOW \
+                and DART_IO_RE.search(code):
+            issues.append('%s: %s 层不得 import dart:io'
+                         % (rel, rel.split('/')[0]))
     return issues
 
 

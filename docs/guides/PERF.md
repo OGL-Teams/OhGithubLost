@@ -69,7 +69,7 @@ flutter run --profile --cache-sksl --write-sksl-on-exit sksl/warmup.sksl.json
 
 ### 已实施的抗卡顿设计
 
-1. **档位质量表**（`surface/app/motion.dart`）：按设备能力分级（时长 / 位移 /
+1. **档位质量表**（`surface/view/motion/motion.dart`）：按设备能力分级（时长 / 位移 /
    错峰上限 / 是否缩放全部由档位决定）。低档位自动缩短甚至关闭动画。
 2. **列表错峰有上限**：`OgLAnim.staggerOf(context, index)` 对超出档位上限的
    序号返回 `null`，`OgLReveal` 见到 `null` **直接渲染**（不进入动画）——

@@ -713,7 +713,9 @@ class SurfaceLayerModule extends OgLModule {
         id: 'surface.layer',
         layer: ModuleLayer.surface,
         version: '0.2.0',
-        requires: <String>['domain.layer'],
+        // ★ 显式声明 base.layer：onRegister 第一行就 BaseBridge.of(...) 取
+        //   底座桥（此前只靠 domain.layer 的传递依赖，属未声明的隐式顺序契约）。
+        requires: <String>['base.layer', 'domain.layer'],
         provides: <String>['surface.bridge'],
         description: '展示·Material3 页面/主题/设置 的装配入口',
       );

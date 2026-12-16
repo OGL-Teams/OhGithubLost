@@ -77,7 +77,8 @@ class OgLApp extends StatelessWidget {
               //   统一在这里算出，喂给下面所有消费点。
               final int effectiveLevel = OgLMotion.disableAnimations(
                 MediaQuery.of(context),
-                current,
+                motionLevel: current.motionLevel,
+                reduceMotion: current.reduceMotion,
               )
                   ? 0
                   : current.motionLevel;
@@ -129,8 +130,11 @@ class OgLApp extends StatelessWidget {
                     child: MediaQuery(
                       data: query.copyWith(
                         textScaler: TextScaler.linear(scale),
-                        disableAnimations:
-                            OgLMotion.disableAnimations(query, current),
+                        disableAnimations: OgLMotion.disableAnimations(
+                          query,
+                          motionLevel: current.motionLevel,
+                          reduceMotion: current.reduceMotion,
+                        ),
                       ),
                       // 键盘 inset 守卫：无文本焦点时的"幽灵键盘"一律归零，
                       // 并把窗口指标写进日志（真机复现时"半屏从哪来"有第一手数据）。
@@ -175,7 +179,7 @@ class OgLBootFailureApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         scrollBehavior: const OgLScrollBehavior(),
-        locale: const Locale('zh', 'CN'),
+        locale: ogLMaterialLocaleOf(OgLI18n.instance.locale),
         supportedLocales: const <Locale>[Locale('zh', 'CN'), Locale('en')],
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
           GlobalMaterialLocalizations.delegate,
@@ -207,13 +211,23 @@ class OgLBootFailureApp extends StatelessWidget {
                       // fontScale 缩放（用户把字号拉到 130% 时这一行会一起变大，
                       // 旧实现钉死 22px 看起来不协调）。
                       Text(
-                        _t('bootRejected'),
+                        // i18n 可能尚未加载（清单拒绝发生在模块注册之前），
+                        // 此时 _t 回落键名——用中文兜底，别把键名糊到脸上。
+                        _t('bootRejected') == 'bootRejected'
+                            // i18n-allow: i18n 未加载时的中文兜底
+                            ? '启动被拒绝'
+                            : _t('bootRejected'),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                       ),
                       const SizedBox(height: OgLSpace.md),
-                      Text(_t('dataUntouched')),
+                      Text(
+                        _t('dataUntouched') == 'dataUntouched'
+                            // i18n-allow: i18n 未加载时的中文兜底
+                            ? '未改动任何数据'
+                            : _t('dataUntouched'),
+                      ),
                       const SizedBox(height: OgLSpace.lg),
                       SelectableText(
                         message,

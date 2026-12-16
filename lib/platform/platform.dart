@@ -3,7 +3,7 @@
 /// ## 关于 `Platform.isXxx` 的实际分布
 /// 这里是**窗口能力**的唯一选型处，但项目里还有几处按平台分流的地方
 /// （目录规划 `base/disk/app_dirs.dart`、权限网关与通知
-/// `surface/app/permissions.dart` / `system_notifier.dart`、设备信息
+/// `surface/controller/permissions.dart` / `system_notifier.dart`、设备信息
 /// `domain/sys/sys_info.dart`）。那句「全项目只有这一处」与实际不符，已更正；
 /// 把这几处也收敛到本层是待办（见 docs/NETWORK.md 的待办一节）。
 ///
@@ -16,6 +16,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'audio_capability.dart';
 import 'window_capability.dart';
 import 'window_linux.dart';
 import 'window_macos.dart';
@@ -101,6 +102,14 @@ OgLWindowCapability get ogLWindow {
       return OgLUnknownWindow();
   }
 }
+
+/// 当前平台的音频能力（**全项目唯一的音频能力入口**）。
+///
+/// 与 [ogLWindow] 同形：选型只这一处。目前三端共用 [OgLSoLoudAudio]；
+/// 若某平台需要特殊实现，在这里按 `ogLDetectPlatform()` 分流。
+OgLAudioCapability get ogLAudio => _ogLAudioInstance;
+
+final OgLAudioCapability _ogLAudioInstance = OgLSoLoudAudio();
 
 /// 当前平台是否为**桌面**（Windows / Linux / macOS）。
 bool get ogLIsDesktopPlatform => ogLWindow.isDesktop;

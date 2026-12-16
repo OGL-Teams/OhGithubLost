@@ -63,12 +63,20 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
     if (_failed) {
       return false;
     }
-    try {
-      final SoLoud soloud = SoLoud.instance;
-      if (!_ready) {
+    final SoLoud soloud = SoLoud.instance;
+    // ★ 引擎初始化失败才置 `_failed`（此后所有播放都无意义）；
+    //   某个资产加载失败只回报本次，不封掉其它资产的播放。
+    if (!_ready) {
+      try {
         await soloud.init();
         _ready = true;
+      } catch (error) {
+        _failed = true;
+        onError?.call(error);
+        return false;
       }
+    }
+    try {
       // autoDispose：播放结束后自动释放音源，无需手写延时清理。
       final AudioSource source =
           await soloud.loadAsset(assetPath, autoDispose: true);
@@ -76,8 +84,6 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
       soloud.play(source, volume: volume);
       return true;
     } catch (error) {
-      // 首次失败即标记，避免每次启动都重试同一条失败路径。
-      _failed = true;
       onError?.call(error);
       return false;
     }
@@ -97,8 +103,7 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
   }
 }
 
-/// 当前平台的音频能力（**唯一选型处**）。
+/// 当前平台的音频能力实现（唯一选型在 `platform.dart` 的 `ogLAudio` getter）。
 ///
-/// 目前三端共用同一实现；若将来某平台需要特殊处理，在此按
-/// `ogLTargetPlatform` 分流，而不是在上层写 `Platform.isXxx`。
-final OgLAudioCapability ogLAudio = OgLSoLoudAudio();
+/// 与 `ogLWindow` 同形：本文件只提供「平台实现 + 选型入口」的素材，
+/// 具体选型由 platform 门面那一处完成。目前三端共用这一个实现。

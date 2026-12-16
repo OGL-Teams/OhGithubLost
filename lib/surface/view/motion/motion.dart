@@ -18,8 +18,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../settings.dart';
-
 /// 动效质量档（某档位下的**全部**动画参数）。
 ///
 /// 纯数据 + 纯函数：可单测（逐级单调性），不依赖任何运行时环境。
@@ -384,12 +382,19 @@ class OgLOAnimQuality {
 abstract final class OgLMotion {
   /// 是否关闭动效。
   ///
-  /// 档位 `0` 强制关闭；其余档位尊重系统"减少动效"与旧键 [OgLSettings.reduceMotion]。
-  static bool disableAnimations(MediaQueryData query, OgLSettings settings) {
-    if (settings.motionLevel <= 0) {
+  /// 档位 `0` 强制关闭；其余档位尊重系统「减少动效」与设置里的 reduceMotion。
+  ///
+  /// 参数用两个标量而非 `OgLSettings`：view 层不得依赖 controller
+  /// （`settings.dart` 是设置控制器），此前这里 import 它把分层契约破了。
+  static bool disableAnimations(
+    MediaQueryData query, {
+    required int motionLevel,
+    required bool reduceMotion,
+  }) {
+    if (motionLevel <= 0) {
       return true;
     }
-    return query.disableAnimations || settings.reduceMotion;
+    return query.disableAnimations || reduceMotion;
   }
 
   /// 档位 → 页面过渡主题。

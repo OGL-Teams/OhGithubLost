@@ -7,7 +7,7 @@
 #
 # 为什么要分两类：
 #   ① 能用 Dart 表达的 → 写 Dart。实现见 `lib/platform/`（每平台一份文件），
-#      原调用点保留**桥接**（如 `lib/surface/app/desktop_window.dart`）。
+#      原调用点保留**桥接**（如 `lib/surface/controller/desktop_window.dart`）。
 #   ② 物理上写不了 Dart 的 → **本文件**。它们要么在**安装/编译期**才生效，
 #      运行时改不动；要么是二进制资源。
 #

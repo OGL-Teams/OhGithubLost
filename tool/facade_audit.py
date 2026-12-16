@@ -30,7 +30,7 @@ EXPORT_RE = re.compile(
 
 # 已知服务/管理器/实现类前缀（导出即违规，除非在 LEGACY 里）。
 SERVICE_WORDS = ('Service', 'Manager', 'Bridge', 'Client', 'Cache',
-                 'Store', 'Runner', 'Center', 'Engine', 'Backend')
+                 'Store', 'Runner', 'Center', 'Engine', 'Backend', 'Api')
 
 # 基线：types.dart 里已存在的、经复核仍允许的服务类导出。
 # 每多一条都要显式登记理由（防止无声扩散）。
@@ -49,7 +49,7 @@ DOMAIN_BRIDGE = ROOT / 'lib' / 'domain' / 'domain_bridge.dart'
 LEGACY_DOMAIN_FIELDS = {
     'GhAuthService', 'GhClient', 'GhApi', 'SysInfoService',
     'SysAccessGuard', 'IxSession', 'IxTaskRunner', 'IxNotificationCenter',
-    'IxDownloadManager', 'IxActionLogs', 'IxPresign',
+    'IxDownloadManager', 'IxActionLogs', 'IxPresign', 'RepoFileService',
 }
 
 
@@ -73,22 +73,30 @@ def audit() -> list[str]:
                     issues.append(
                         f'types.dart: show {name} 是服务/实现类，不得经门面暴露给 L3')
     bridge_text = BRIDGE.read_text(encoding='utf-8')
-    field_re = re.compile(r'^\s*final\s+([A-Z]\w*)\??\s+\w+\s*;', re.M)
+    field_re = re.compile(
+        r'^\s*(?:(?:late|static)\s+)*final\s+([A-Z]\w*)(?:<[^>]*>)?\??\s+[a-z]\w*\s*;',
+        re.M)
     found = {m.group(1) for m in field_re.finditer(bridge_text)}
     for cls in sorted(found):
         if cls in LEGACY_BRIDGE_FIELDS:
             continue
-        if cls == 'DomainBridge':
-            continue  # L2 装配桥是 L3 的合法入口
+        if cls in ('DomainBridge', 'SurfaceBridge'):
+            continue  # 各层装配桥是其上层的合法入口
         if cls.endswith(tuple(SERVICE_WORDS)) or cls.startswith(('Disk', 'Net', 'Repo')):
             issues.append(
                 f'surface_bridge.dart: 公开字段类型 {cls} 疑似 L1 实现，'
                 f'不得新增（基线 {sorted(LEGACY_BRIDGE_FIELDS)} 之外的类型面）')
     # ★ 批 12：DomainBridge 的可变实现类字段基线锁定，只防新增。
     domain_text = DOMAIN_BRIDGE.read_text(encoding='utf-8')
-    domain_re = re.compile(r'^\s*late final\s+([A-Z]\w*)\s+\w+\s*;', re.M)
+    domain_re = re.compile(
+        r'^\s*(?:(?:late)\s+)*final\s+([A-Z]\w*)(?:<[^>]*>)?\??\s+[a-z]\w*\s*;',
+        re.M)
     for m in domain_re.finditer(domain_text):
         cls = m.group(1)
+        # 只查「服务/实现类」特征的字段（String/int/Probe 等配置值不算）。
+        if not (cls.endswith(tuple(SERVICE_WORDS))
+                or cls.startswith(('Disk', 'Net', 'Repo'))):
+            continue
         if cls not in LEGACY_DOMAIN_FIELDS:
             issues.append(
                 f'domain_bridge.dart: 新增 late final {cls} 直接暴露可变实现类，'

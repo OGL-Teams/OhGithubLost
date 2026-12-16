@@ -152,9 +152,9 @@ def main() -> int:
                     if not exempt('R1'):
                         violations.append((rel, imp, 'R1 view 不得依赖 %s' %
                                           target.split('/')[0]))
-                if target in ('surface_bridge.dart', 'types.dart'):
+                if target in ('surface_bridge.dart', 'types.dart', 'settings.dart'):
                     if not exempt('R1'):
-                        violations.append((rel, imp, 'R1 view 不得依赖门面/装配根'))
+                        violations.append((rel, imp, 'R1 view 不得依赖门面/装配根/设置控制器'))
             for pattern, why in FORBIDDEN_IN_VIEW_SERVICE:
                 if not exempt('R2') and pattern.search(code):
                     violations.append((rel, why, 'R2'))
