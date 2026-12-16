@@ -175,6 +175,12 @@ jobs:
           python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ 文档口风门禁：技术/使用/宣传三类文档各守其口风，防止串味与无证承诺。
+      - name: 文档口风门禁（技术/使用/宣传三类）
+        run: >-
+          python3 tool/voice_audit.py --fatal || echo "FAIL: voice_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       # ★ 法律声明门禁：仅仓库 LICENSE 有效力，其它文案必须声明为说明性。
       - name: 法律声明门禁（仅 LICENSE 有效力）
         run: >-

@@ -47,6 +47,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | 统计图表自检 / stats_chart | `python3 tool/stats_chart.py --selftest` | 坐标系 / 刻度 / 降采样逻辑 | `--selftest` 内置自检；常规参数 `--repo`、`--history`、`--out-dir`、`--max-points` | 自检失败→1；通过→0 |
 | 注入器自检 / inject selftest | `python3 tool/inject_platform_spec_selftest.py` | Android/Windows/Linux 平台文件注入 | 幂等性、缺 `why` 拒绝、Kotlin DSL 语法、权限位；无 `argparse` 参数 | 失败→1；通过→0 |
 | APK 证书 / verify_apk_cert | `python3 tool/verify_apk_cert.py --apk <apk> --keystore <jks> [--storepass android] [--alias androiddebugkey]` | APK 签名块证书 vs keystore 证书 | 从 `keytool -exportcert -rfc` 取期望 DER，与实际签名块 DER 比对并打印 SHA-256 | 0 = 证书一致；1 = 不一致或解析失败 |
+| 文档口风 / voice_audit | `python3 tool/voice_audit.py --fatal` | README 卷首、`changed/_content/v*.md`、`USAGE.md` 及三份 VOICE 细则 | 宣传卷首禁无证最高级/硬广；用户日志禁类名·路径·内部术语与绝对化承诺；全类禁感叹号·表情（状态标记与反例段落豁免） | 0 = 口风一致；1 = 有串味 |
 | 静态分析 / analyze | `flutter analyze --fatal-infos --fatal-warnings` | 全仓 Dart | info / warning 即失败 | 0 = 无问题；非 0 = 有诊断 |
 | 单元测试 / test | `flutter test --reporter expanded` | `test/` 全量 | 任一测试失败即失败 | 0 = 全通过；非 0 = 有失败 |
 | 发版门禁 / generate_posts | `python3 changed/generate_posts.py [--content-dir DIR] [--releases FILE]` | `changed/_content/<tag>.md` + `changed/releases.json` | 只为 `releases.json` 中 `v` 开头版本生成 `_posts`；先清空旧文章；正文缺失打 `[缺失]` | 已发布版本缺正文→1；全部生成→0 |

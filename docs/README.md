@@ -22,6 +22,9 @@
 | 文件 / File | 类型 / Type | 状态 / Status |
 | --- | --- | --- |
 | [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md) | 文档体例契约 / Style contract | ✅ 自 v12.6.10 生效 |
+| [`guides/VOICE_TECHNICAL.md`](guides/VOICE_TECHNICAL.md) | 技术人员文档口风细则 / Technical voice | ✅ |
+| [`guides/VOICE_USAGE.md`](guides/VOICE_USAGE.md) | 使用文档口风细则 / Usage voice | ✅ |
+| [`guides/VOICE_PROMOTIONAL.md`](guides/VOICE_PROMOTIONAL.md) | 宣传文档口风细则 / Promotional voice | ✅ |
 | [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) | 设计宪法（**纯 MD3** 视觉权威） / Design constitution | ✅ 自 v17.2.0 生效 |
 | [`MD3_PURE_REWRITE_SPEC.md`](MD3_PURE_REWRITE_SPEC.md) | 纯 MD3 重写规格（组件处置裁决 + 门禁） / Pure-MD3 rewrite spec | ✅ 自 v17.2.0 生效 |
 | [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) | L3 内部双子层契约（view / controller / core） / L3 internal layering | ✅ 自 v17.1.0 生效 |
