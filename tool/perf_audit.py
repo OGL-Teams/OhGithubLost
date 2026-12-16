@@ -154,12 +154,18 @@ def main():
     parser.add_argument('--fatal', action='store_true')
     args = parser.parse_args()
 
+    import pathlib
+    sdir = pathlib.Path(ROOT) / 'lib' / 'surface'
+    dart_files = list(sdir.rglob('*.dart')) if sdir.is_dir() else []
+    if not dart_files:
+        print('[fatal] 空扫：lib/surface 下未找到 Dart 文件')
+        return 1
     hits = scan()
     by_rule = {}
     for label, rel, line, text in hits:
         by_rule.setdefault(label, []).append((rel, line, text))
 
-    print('性能反模式扫描（lib/surface）：%d 处' % len(hits))
+    print('性能反模式扫描（lib/surface，%d 个文件）：%d 处' % (len(dart_files), len(hits)))
     for label in sorted(by_rule):
         rows = by_rule[label]
         print('\n## %s（%d）' % (label, len(rows)))

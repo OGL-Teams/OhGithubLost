@@ -58,6 +58,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--fatal', action='store_true')
     args = ap.parse_args()
+    if not list(WF.glob('*.yml')):
+        print('[fatal] Action 版本守卫：未找到任何 workflow 文件')
+        return 1
     issues = audit()
     print('Action 版本守卫：%d 处' % len(issues))
     for i in issues:

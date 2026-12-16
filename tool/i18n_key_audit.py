@@ -34,6 +34,11 @@ DEF_RE = re.compile(
     r"OgLI18n\.instance\.t\s*\(\s*'([^']+)'"
 )
 USE_RE = re.compile(r"\b_t\(\s*'([^']+)'")
+# ★ 第 5 批审查：直接 `OgLI18n.instance.t('分片', '键')` 的调用此前完全不在
+#   扫描范围（全仓 107 处，含 client_shell.dart —— 它没定义 _t 包装）。
+DIRECT_RE = re.compile(
+    r"OgLI18n\.instance\.t\(\s*'([^']+)'\s*,\s*'([^']+)'"
+)
 
 
 def main() -> int:
@@ -43,21 +48,38 @@ def main() -> int:
 
     scanned = 0
     problems: list[str] = []
+    def _keys_of(shard_name: str):
+        shard_file = ZH / f'{shard_name}.json'
+        if not shard_file.exists():
+            return None
+        return set(json.loads(shard_file.read_text(encoding='utf-8')).keys())
+
     for dart in sorted(PAGES.glob('*.dart')):
         src = dart.read_text(encoding='utf-8')
         m = DEF_RE.search(src)
-        if not m:
+        direct = DIRECT_RE.findall(src)
+        if not m and not direct:
             continue
         scanned += 1
-        page = m.group(1)
-        shard = ZH / f'{page}.json'
-        if not shard.exists():
-            problems.append(f'{dart.name}: 绑定分片不存在 {page}.json')
-            continue
-        keys = set(json.loads(shard.read_text(encoding='utf-8')).keys())
-        for key in sorted(USE_RE.findall(src)):
-            if key not in keys:
-                problems.append(f'{dart.name}: _t("{key}") 不在分片 {page}.json')
+        if m:
+            page = m.group(1)
+            keys = _keys_of(page)
+            if keys is None:
+                problems.append(f'{dart.name}: 绑定分片不存在 {page}.json')
+            else:
+                for key in sorted(USE_RE.findall(src)):
+                    if key not in keys:
+                        problems.append(
+                            f'{dart.name}: _t("{key}") 不在分片 {page}.json')
+        # 直接调用：按 (分片, 键) 成对校验（token 等非分片调用不会命中此正则）。
+        for shard_name, key in direct:
+            keys = _keys_of(shard_name)
+            if keys is None:
+                problems.append(
+                    f'{dart.name}: 直接 t() 的分片不存在 {shard_name}.json')
+            elif key not in keys:
+                problems.append(
+                    f'{dart.name}: t(\'{shard_name}\', \'{key}\') 键不在分片里')
 
     print(f'页面 i18n 键门禁：扫描 {scanned} 个页面，问题 {len(problems)} 处')
     for p in problems:

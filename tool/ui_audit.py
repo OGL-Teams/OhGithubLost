@@ -229,8 +229,12 @@ def main() -> int:
     ap.add_argument('--fatal', action='store_true')
     args = ap.parse_args()
 
+    dart_files = sorted(LIB.rglob('*.dart'))
+    if not dart_files:
+        print('[fatal] UI 细节度审计扫描到 0 个 Dart 文件（--lib 路径无效？）')
+        return 1
     hits = scan()
-    print('UI 细节度扫描（lib/）：%d 处' % len(hits))
+    print('UI 细节度扫描（lib/，%d 个文件）：%d 处' % (len(dart_files), len(hits)))
     by_rule: dict[str, list] = {}
     for label, r, i, text in hits:
         by_rule.setdefault(label, []).append((r, i, text))

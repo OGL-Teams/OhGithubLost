@@ -114,6 +114,9 @@ def main() -> int:
         run(p, [])
 
     print(f'\n口风门禁：检查 {checked} 篇，问题 {total} 处')
+    if checked < 4:
+        print('  [fatal] 空扫：扫描到的文档数异常少（路径无效？）')
+        return 1
     if total and args.fatal:
         return 1
     return 0

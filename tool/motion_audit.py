@@ -141,6 +141,9 @@ def main():
     scanned, violations = audit()
     print('动效分级审计：扫描 %d 个文件（白名单 %d 个）'
           % (scanned, len(ALLOW_FILES)))
+    if scanned == 0:
+        print('[fatal] 空扫：未扫描到任何 Dart 文件（路径无效？）')
+        return 1
     if not violations:
         print('违规：0 处 —— 所有动画都走档位质量表 ✅')
         return 0
