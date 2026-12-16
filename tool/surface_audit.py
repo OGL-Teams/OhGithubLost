@@ -58,6 +58,9 @@ FORBIDDEN_IN_VIEW = [
     (re.compile(r'\bOgLNotifier\b'), 'R3 交互 API（提示通道）'),
     (re.compile(r'\bogLShowDialog\b|\bogLShowSheet\b'), 'R3 交互 API（项目弹层封装）'),
     (re.compile(r'\bOgLSettingsController\b'), 'R3 交互 API（设置控制器）'),
+    # ★ 第 4 批审查：SURFACE_LAYERING §五 早就写着要拦这两个，门禁却没实现。
+    (re.compile(r'\bshowSnackBar\b'), 'R3 交互 API（SnackBar）'),
+    (re.compile(r'\bSharedPreferences\b'), 'R3 持久化（SharedPreferences）'),
 ]
 
 # R2：view 层禁止的业务面符号

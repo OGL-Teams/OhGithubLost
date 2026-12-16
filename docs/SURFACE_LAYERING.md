@@ -79,7 +79,7 @@ lib/surface/
 ├── pages/           # 装配层（现状）
 ├── types.dart       # 类型门面（不动）
 ├── surface_bridge.dart  # 装配根（不动）
-└── settings.dart → 重导出 controller/settings_controller.dart
+└── settings.dart   # 顶层（当前为完整实现，非重导出）
 ```
 
 **子层依赖规则（CI 强制）**：

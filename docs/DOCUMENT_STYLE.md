@@ -38,11 +38,15 @@ time and are not rewritten per release. New documents are stamped at creation.
 文档按读者与目的分为三类，目录归属见 §三。同一段落只使用一种口风。
 Documents fall into three voice classes by reader and purpose; a paragraph must not mix classes.
 
+**优先规则**：本表对人称、语体、句式、禁用项按文档类别细化；与前文 §一 表格不一致者，
+以本表为准。§一 的人称与禁用条款仅适用于技术人员文档。
+
+
 | 类 / Class | 读者 / Reader | 目的 / Purpose | 人称 / Person | 语体 / Register | 句式 / Sentence | 允许 / Allowed | 禁止 / Prohibited |
 |---|---|---|---|---|---|---|---|
 | **技术人员文档** Technical | 贡献者、审阅者、构建发布工程师 | 读者能据此修改并验证代码 | 无人称、被动；「读者可…」「须…」 | 精确、可证伪；符号与路径必须与代码一致 | 短陈述句；条件与结果分明 | 类名、路径、门禁命令、具体量值（以实测为准） | 营销语、感叹号、情绪词、对用户喊话 |
 | **使用文档** Usage | 终端使用者 | 读者能完成一个具体任务 | 第二人称可省；用「可」「请」；不出现「我们」 | 平实、可操作；一次一个动作 | 祈使或「先…再…」；步骤编号 | 用户可见的名词、平台名、按钮名 | 类名、内部路径、CI、实现机制、版本号堆砌 |
-| **宣传文档** Promotional | 潜在用户、访客 | 读者决定是否尝试 | 面向读者但克制；不用「我们」自夸 | 具体、有据；先讲收益，再用特性证明 | 短句、主动；首屏回答「是什么/给谁/做什么」 | 可核实的价值陈述、真实数字（带出处） | 无证最高级、伪造社会证明、假紧迫、感叹号堆砌 |
+| **宣传文档** Promotional | 潜在用户、访客 | 读者决定是否尝试 | 面向读者但克制；不用「我们」自夸 | 具体、有据；先讲收益，再用特性证明 | 短句、主动；首屏回答「是什么/给谁/做什么」 | 可核实的价值陈述、真实数字（带出处） | 无证最高级、伪造社会证明、假紧迫、感叹号 |
 
 三类文档都要遵守：
 
@@ -51,7 +55,7 @@ Documents fall into three voice classes by reader and purpose; a paragraph must 
 3. 写清出错时的情形。技术文档写失败模式与排查，使用文档写「出错后怎么办」，宣传文档不承诺做不到的体验。
 
 细则与良好示例见：技术人员文档 `guides/VOICE_TECHNICAL.md`、使用文档 `guides/VOICE_USAGE.md`、
-宣传文档 `guides/VOICE_PROMOTIONAL.md`；界面内文案另见 `DESIGN_CONSTITUTION.md` §内容语气与 `sota-ux-writing`。
+宣传文档 `guides/VOICE_PROMOTIONAL.md`；界面内文案另见 `docs/audits/DESIGN_DIRECTION.md` 的 Content voice 一节。
 
 ## 二、中英双语格式 / Bilingual Format
 
@@ -90,19 +94,20 @@ convention is used; do not mix the two.
 Language and format follow the **audience**; a single directory shall not mix
 conventions from different generations.
 
-| 目录 / Directory | 读者 / Audience | 语言 / Language | 体例 / Format |
-| --- | --- | --- | --- |
-| `release_notes/v*.md` | 用户、Release 页 / Users, Release page | 中英逐条对照 / Bilingual | 固定小节 / Fixed sections |
-| `CHANGELOG.md` | 贡献者 / Contributors | 中英对照要点 / Bilingual entries | 版本倒序 / Reverse-chronological |
-| `changed/_content/v*.md` 与 `_posts/` | 网站读者 / Site readers | 中文书面语 / Formal Chinese | 面向使用者，见 `_STYLE.md` / User-facing, see `_STYLE.md` |
-| `docs/` 顶层 / Top level | 贡献者、审阅者 / Contributors, reviewers | 中文为主；术语双语 / Chinese with bilingual terms | 长期规范与总索引 / Normative contracts and master indexes |
-| `docs/archive/` | 追溯者 / Historians | 中文 / Chinese | 历史一次性审计与修复笔记（不改写） / Dated one-shot audits, not rewritten |
-| `docs/audits/` | 审阅者 / Reviewers | 中文为主 / Chinese | 近期系统性审计：任务书、报告、席位子目录 / Recent systematic audits |
-| `docs/plans/` | 贡献者 / Contributors | 中文为主 / Chinese | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans |
-| `docs/guides/` | 使用者、运维者 / Users, operators | 中文为主 / Chinese | 使用与运维指南 / User-facing and operations guides |
-| `README.md` / `AGENTS.md` | 所有读者 / All readers | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
+| 目录 / Directory | 读者 / Audience | 口风类 / Voice | 语言 / Language | 体例 / Format |
+| --- | --- | --- | --- | --- |
+| `release_notes/v*.md` | 用户、Release 页 / Users, Release page | 宣传（公告）/ Promotional | 中英逐条对照 / Bilingual | 固定小节 / Fixed sections |
+| `CHANGELOG.md` | 贡献者 / Contributors | 技术人员 / Technical | 中英对照要点 / Bilingual entries | 版本倒序 / Reverse-chronological |
+| `changed/_content/v*.md` 与 `_posts/` | 网站读者 / Site readers | 使用 / Usage | 中文书面语 / Formal Chinese | 面向使用者，见 `_STYLE.md` / User-facing, see `_STYLE.md` |
+| `docs/` 顶层 / Top level | 贡献者、审阅者 / Contributors, reviewers | 技术人员 / Technical | 中文为主；术语双语 / Chinese with bilingual terms | 长期规范与总索引 / Normative contracts and master indexes |
+| `docs/archive/` | 追溯者 / Historians | 技术人员 / Technical | 中文 / Chinese | 历史一次性审计与修复笔记（不改写） / Dated one-shot audits, not rewritten |
+| `docs/audits/` | 审阅者 / Reviewers | 技术人员 / Technical | 中文为主 / Chinese | 近期系统性审计：任务书、报告、席位子目录 / Recent systematic audits |
+| `docs/plans/` | 贡献者 / Contributors | 技术人员 / Technical | 中文为主 / Chinese | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans |
+| `docs/guides/` | 使用者、运维者 / Users, operators | 使用（USAGE）/ 技术人员（其余）/ Usage or Technical | 中文为主 / Chinese | 使用与运维指南 / User-facing and operations guides |
+| `README.md` 卷首 | 访客 / Visitors | 宣传 / Promotional | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
+| `README.md` 其余、`README-en.md`、`AGENTS.md` | 贡献者 / Contributors | 技术人员 / Technical | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
 
-发布说明固定小节（无内容则整节删除）/ Fixed release-note sections
+发布说明固定小节（无内容则整节删除；`合规 / Compliance` 仅在涉及许可/法律声明时出现）/ Fixed release-note sections
 (omit an empty section entirely)：
 
 `新增 / Added` → `改进 / Improved` → `修复 / Fixed` →

@@ -1,5 +1,8 @@
 # 技术人员文档写作细则 / Technical Documentation Voice
 
+
+> **更新时间 / Last Updated**：2026-12-17 01:30:00　**对应版本 / Version**：v26.2.1
+
 > 体例从属于 [`../DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) §一·五。
 > 适用目录：`docs/` 顶层规范、`docs/guides/` 中的架构/构建/门禁类、
 > `docs/audits/`、`AGENTS.md`。中文为主，术语首次中英并列。
@@ -20,7 +23,7 @@
 
 ## Diátaxis 归类
 
-一篇文档只属于一种类型，标题要写明是哪一型；混合型须拆分。
+宜按 Diátaxis 四型归主型并在标题或状态行标注；可混合时以主型为准（仓库现有多篇为混合型，不作硬性拆分要求）。
 
 | 类型 | 标题写法 | 本仓例子 |
 |---|---|---|

@@ -4,7 +4,7 @@
 > **适用读者**：贡献者、代码审阅者、构建发布工程师
 > **维护要求**：本文所引用的符号必须与代码一致且**真实存在**；符号改名或行为变更时，须同步更新本文，否则文档将失去准确性。
 
-> **更新时间 / Last Updated**：2026-12-05 22:40:00　**对应版本 / Version**：v26.2.1
+> **更新时间 / Last Updated**：2026-12-17 01:30:00　**对应版本 / Version**：v26.2.1
 
 ## 摘要
 
@@ -54,7 +54,7 @@ graph TD
 | --- | --- | --- | --- |
 | kernel (L0) | [`lib/kernel/`](../lib/kernel) | 契约（`contract/` 下的抽象接口）+ DI + 模块总线 + 信任链（引导清单签名与完整性）+ 日志接口 | `KernelDi` · `KernelModuleBus` · `OgLModule` · `BootLoader` · `BootIntegrityVerifier` · `KernelLogSink` |
 | platform | [`lib/platform/`](../lib/platform) | 平台识别与平台能力（标题栏 / 最大化 / 音频输出 / 权限网关 / 存储裁决的选型点） | `ogLDetectPlatform()` · `window_capability.dart` · `window_*.dart` · `audio_capability.dart` |
-| base (L1) | [`lib/base/`](../lib/base) | 网络传输（重试 / 统一重定向守卫）、磁盘存储、缓存引擎（D1–D9 一致性，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)）、DNS（含 DoH） | `NetTransport` · `ResilientTransport` · `DnsService` · `RepositoryCache` · `OgLStorage` |
+| base (L1) | [`lib/base/`](../lib/base) | 网络传输（重试 / 统一重定向守卫）、磁盘存储、缓存引擎（D1–D9 一致性，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)）、DNS（含 DoH） | `NetTransport` · `ResilientTransport` · `NetBridge` · `DnsService` · `RepositoryCache` · `OgLStorage` |
 | domain (L2) | [`lib/domain/`](../lib/domain) | GitHub API 客户端、下载与预签名、仓库文件写回、设备信息等业务逻辑 | `GhApi` · `DomainBridge` · `IxPresign` · `SysInfoService` |
 | surface (L3) | [`lib/surface/`](../lib/surface) | 页面、控件、i18n、主题、用户交互与其共用构件 | `SurfaceBridge` · 页面 `pages/*_page.dart` · 内部四子层 `view/`（视觉）/ `controller/`（交互）/ `core/`（共享）/ `pages/`（装配），详见 SURFACE_LAYERING.md |
 
@@ -72,6 +72,17 @@ python3 tool/layer_audit.py --fatal     # 有违规即退出 1（CI 门禁）
 
 1. **装配根**：`domain/domain_bridge.dart`、`surface/surface_bridge.dart` —— 各层的装配入口，其职责为将下层接入本层，允许导入下层桥；
 2. **类型门面**：`surface/types.dart` —— 展示层（L3）唯一允许 re-export 逻辑层（L2）DTO / 异常的位置；页面仅导入该门面，因此无法取得 domain 的服务类。
+
+### 4.3 历史待收敛项（已全部收敛）
+
+逻辑层曾直接依赖底座层的两个具体类型 —— `GhApi` → `RepositoryCache`、`GhClient` → `NetBridge`（旧称 `KNOWN` 白名单，恰 2 项）。该两项已于批 11 按本文方案收敛：
+
+1. `GhClient` 改依赖 L0 契约 `NetTransport`（`kernel/contract/`），`NetBridge implements NetTransport`；
+2. `GhApi` 改依赖 L0 契约 `ConsistencyCache`（`kernel/contract/consistency_cache.dart`），`RepositoryCache implements ConsistencyCache`，`DraftRepositoryAdapter` 把 D9 草稿仓储适配为只读视图。
+
+两处均由装配根注入 L1 实现，L2 不再认识任何底座实现类；`tool/layer_audit.py` 现无跨层实现类白名单（仅保留装配根/门面例外 `ALLOW` 与顶层目录白名单 `ALLOWED_TOP_DIRS`）；若需新增待收敛项，须在 `ALLOW` 旁新设 `KNOWN` 字典并显式登记。D1–D9 一致性语义不变，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)。
+
+平台判定现状：`defaultTargetPlatform` 的**约定出处**为 `lib/platform/platform.dart`。历史残留的散落调用已收敛：`tool/contract_audit.py` 的 `PLATFORM_ALLOW` 现仅登记 5 个文件 —— platform 门面（`platform.dart`、`window_capability.dart`）、两个历史适配分派（`surface/controller/permissions.dart`、`surface/controller/system_notifier.dart`）与组合根 `main.dart`（诊断展示平台名）；白名单外使用 `defaultTargetPlatform` 即违规。**新增代码不得直接进行平台判定**，应经 platform 层门面。
 
 ### 4.4 L3 内部子层：view / controller / core / pages
 
@@ -99,17 +110,6 @@ graph TD
 门禁：`python3 tool/surface_audit.py --fatal`（CI 已接入；并纳入 `gate_of_gates` 元验证）。
 **迁移期豁免**登记在脚本 `MIGRATION_ALLOW`（带到期版本，逾期即违规）。
 
-### 4.3 历史待收敛项（已全部收敛）
-
-逻辑层曾直接依赖底座层的两个具体类型 —— `GhApi` → `RepositoryCache`、`GhClient` → `NetBridge`（旧称 `KNOWN` 白名单，恰 2 项）。该两项已于批 11 按本文方案收敛：
-
-1. `GhClient` 改依赖 L0 契约 `NetTransport`（`kernel/contract/`），`NetBridge implements NetTransport`；
-2. `GhApi` 改依赖 L0 契约 `ConsistencyCache`（`kernel/contract/consistency_cache.dart`），`RepositoryCache implements ConsistencyCache`，`DraftRepositoryAdapter` 把 D9 草稿仓储适配为只读视图。
-
-两处均由装配根注入 L1 实现，L2 不再认识任何底座实现类；`tool/layer_audit.py` 的 `KNOWN` 字典现为空（以脚本内登记为准，新增待收敛项须先登记于此）。D1–D9 一致性语义不变，权威描述见 [`CONSISTENCY.md`](CONSISTENCY.md)。
-
-平台判定现状：`defaultTargetPlatform` 的**约定出处**为 `lib/platform/platform.dart`。历史残留的散落调用已收敛：`tool/contract_audit.py` 的 `PLATFORM_ALLOW` 现仅登记 5 个文件 —— platform 门面（`platform.dart`、`window_capability.dart`）、两个历史适配分派（`surface/controller/permissions.dart`、`surface/controller/system_notifier.dart`）与组合根 `main.dart`（诊断展示平台名）；白名单外使用 `defaultTargetPlatform` 即违规。**新增代码不得直接进行平台判定**，应经 platform 层门面。
-
 ## 5. 命名约定
 
 | 类别 | 命名 | 例 |
@@ -127,7 +127,10 @@ graph TD
 - **依赖方向可静态验证**：分层后反向引用与跨层引用均可由 `layer_audit.py` 静态扫描识别，比代码评审更可靠；
 - **平台差异收敛**：平台判定集中在 `platform` 层，避免 Web / 原生端行为漂移；
 - **替换成本可控**：底层（`base`、`kernel`）的实现细节不暴露给上层，未来替换网络栈或存储引擎时影响面受限；
-- **测试隔离**：低层可独立于 Flutter SDK 运行 `dart analyze`，CI 验证周期更短。
+- **测试隔离**：分层使依赖方向可被静态检查；但 kernel / base / domain / platform
+  四层**也已经直接 import Flutter**（如 `package:flutter/foundation.dart`），
+  完全脱离 Flutter SDK 独立分析是待办，不是现状；无 SDK 环境下以
+  `tool/local_analyze.py` 过滤后兜底。
 
 ### 6.2 平台差异的实现现状（如实记载）
 
@@ -135,15 +138,21 @@ graph TD
 （Flutter 的 `defaultTargetPlatform` 与 `kIsWeb` 判定在编译期即可解析，不付运行时
 分发代价）。现状：`lib/platform/` 下当前**没有**条件 import —— 窗口能力按平台
 名分文件（`window_linux.dart` 等），由 `platform.dart` 门面一次性 import、运行时
-分发（窗口代码量小，代价可接受）；`base` / `domain` 层各有条件 import
-（`gh_oauth.dart` 的 `*_stub`、`ix_action_logs.dart` 的 save_io/save_stub）。
-全仓当前无 `*_web.dart` 文件；重新引入 web 专属实现时按 §6.1 命名接入。
+分发（窗口代码量小，代价可接受）；`domain` 层有条件 import
+（`gh_oauth.dart` 的 `*_stub`、`ix_action_logs.dart` 的 save_io/save_stub）；
+`base` 与 `kernel` 当前没有条件 import。
+全仓当前无 `*_web.dart` 文件；重新引入 web 专属实现时按 §5 命名接入。
 门面层「判平台一律走门面」由 `contract_audit.py` 强制（`defaultTargetPlatform`
 白名单外即违规）。
 
 ### 6.3 为何把 Web 推到独立分支
 
-Web 端在文件系统、权限网关、网络出口三方面与原生端差异显著，曾在主线长期累积条件分支与 `kIsWeb` 守卫。为避免污染主线的「数据可靠性」基线，Web 端以独立分支推进并按 `*_web.dart` 命名约定接入 platform 层；落地后已并回主线，但 web 专属实现仍以 `_web.dart` 命名隔离，便于审计与回归。
+Web 端在文件系统、权限网关、网络出口三方面与原生端差异显著，曾在主线长期累积条件分支与 `kIsWeb` 守卫。
+
+现状：Web 目标由独立 `web` 分支与 `.github/workflows/web.yml` 构建（main 不再触发 Web 构建），
+`main` 不含 `web/` 脚手架，也没有任何 `*_web.dart`；平台枚举保留 `OgLTargetPlatform.web`，
+`kIsWeb` 仅在少数兼容点残留（`lib/main.dart`、`lib/base/disk/disk_cache.dart`、
+`lib/surface/pages/download_manager_page.dart`、`lib/surface/controller/clipboard_x.dart`）。
 
 ## 7. 后续工作
 
@@ -161,7 +170,7 @@ Web 端在文件系统、权限网关、网络出口三方面与原生端差异�
 | 门面（facade） | 跨层类型共享的转发模块；典型为 `surface/types.dart` |
 | 信任链 | 启动期对内置引导清单进行 Ed25519 签名校验与模块完整性校验的机制 |
 | 档位质量表 | 动效分级的依据层；详见 `tool/motion_audit.py` |
-| D1–D7 一致性 | 缓存引擎的一致性等级定义，详见 `RepositoryCache` |
+| D1–D9 一致性 | 缓存引擎的一致性等级定义，详见 `RepositoryCache` |
 | L3 子层 | surface 层的内部四分：view（视觉）/ controller（交互）/ core（共享）/ pages（装配），见 [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) |
 | 依赖倒置 | 视觉件需要提示/弹层时，由页面以**回调**注入，而非视觉件直接引用交互层 |
 
@@ -173,10 +182,14 @@ python3 tool/surface_audit.py --fatal                        # L3 子层：违�
 python3 tool/i18n_scan.py --check                            # i18n：未本地化 0 + 分片键一致
 python3 tool/motion_audit.py --fatal                         # 动效：必须走档位质量表
 python3 tool/perf_audit.py --fatal                           # 反模式：0
-dart analyze lib/kernel lib/base lib/domain lib/platform     # 四个不依赖 Flutter SDK 的层：0 问题
+python3 tool/contract_audit.py --fatal                       # 分层契约：0
+python3 tool/i18n_key_audit.py --fatal                       # 页面 _t 键必须存在于绑定分片
+flutter analyze --fatal-infos --fatal-warnings               # 与 CI 同参数（info 级也判失败）
 ```
 
-展示层（`lib/surface/`）需要真实 Flutter SDK 才能运行 `dart analyze`，在无 SDK 的环境中以 `dart format --output=none lib`（纯语法解析）兜底；四个非 UI 层的静态分析必须为 **0 问题**。
+静态分析用与 CI 相同的 `flutter analyze --fatal-infos --fatal-warnings`（`.github/workflows/ci.yml`）。
+无 Flutter SDK 的环境以 `python3 tool/local_analyze.py`（过滤缺失依赖后兜底）与
+`dart format --output=none lib`（纯语法解析）替代。门禁全集见 `docs/guides/GATES_REFERENCE.md`。
 
 ### 8.3 相关文档
 
@@ -188,7 +201,8 @@ dart analyze lib/kernel lib/base lib/domain lib/platform     # 四个不依赖 F
 
 | 版本 | 日期 | 修订摘要 |
 | --- | --- | --- |
-| 2026-11-19 | — | §4.3 改写为「历史待收敛项（已全部收敛）」，§7 同步：KNOWN 白名单归零、PLATFORM_ALLOW 收敛至 5 文件 |
+| — | 2026-11-19 | §4.3 改写为「历史待收敛项（已全部收敛）」，§7 同步：KNOWN 白名单归零、PLATFORM_ALLOW 收敛至 5 文件 |
+| v26.2.1 | 2026-12-17 | 修正不实断言（四层不依赖 Flutter SDK）、platform 职责、条件 import 现状、Web 现状；§4.3/§4.4 换序；门禁清单补 contract_audit / i18n_key_audit / flutter analyze |
 | v9.0.0 | 2026-10 | 重构为标准架构文档：增加摘要、设计目标、决策记录、后续工作、修订历史；架构图改为代码块定义 |
 | v6.x | 2024 | 建立五层架构与 `layer_audit.py` 门禁 |
 | v5.x | 2023 | 早期扁平结构；分层重构前的基线 |
