@@ -39,6 +39,7 @@ import 'kernel/contract/module.dart';
 import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
+import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';

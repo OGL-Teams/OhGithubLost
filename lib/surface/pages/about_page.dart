@@ -79,6 +79,9 @@ class AboutPage extends StatelessWidget {
     if (launched) {
       return;
     }
+    if (!context.mounted) {
+      return;
+    }
     await _copyFallback(context, url);
   }
 
@@ -110,6 +113,9 @@ class AboutPage extends StatelessWidget {
     }
     // 打不开外部浏览器时的兜底：**先真的把链接写进剪贴板**，再按结果如实提示
     // —— 此前只弹提示不复制，属于谎报成功；tag 也与此前统一。
+    if (!context.mounted) {
+      return;
+    }
     await _copyFallback(context, url);
   }
 
