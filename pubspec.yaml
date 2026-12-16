@@ -41,6 +41,10 @@ dependencies:
   flutter_secure_storage: ^11.2.0  # 安全保险库（令牌，Keystore/DPAPI/libsecret）
   crypto: ^3.0.7                   # SHA256 等摘要
 
+  # ── 启动音效（Android / Windows / Linux 三端统一）────────────────────
+  #  冷启动时播放 `assets/audio/startup.ogg`；播放失败绝不影响启动。
+  audioplayers: ^6.1.0
+
   # ── 启动层 · 信任校验 ───────────────────────────────────────────────
   cryptography: ^2.9.0             # Ed25519 引导清单签名验证
 
@@ -176,3 +180,8 @@ flutter:
     - assets/i18n/ro/
     - assets/i18n/he/
     - assets/i18n/el/
+    # ★ 启动页图标与启动音效：Flutter 侧运行时读取（非平台注入）。
+    #   图标只有启动页用（应用图标走 platform_spec 注入，不从这里读）。
+    - assets/icon/boot_glyph.png
+    - assets/icon/boot_glyph_2x.png
+    - assets/audio/startup.ogg

@@ -224,5 +224,6 @@
   "motionMaxDesc": "Pegas lebih kuat, penantian lebih panjang",
   "motionUltraDesc": "Paling lengkap: gerakan besar, penantian panjang, elastis",
   "close": "Tutup",
-  "ok": "Oke"
+  "ok": "Oke",
+  "startupSound": "Suara mulai"
 }

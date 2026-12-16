@@ -224,5 +224,6 @@
   "motionMaxDesc": "Stronger spring, longer stagger",
   "motionUltraDesc": "Richest: large travel, long stagger, springy",
   "close": "Close",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Startup sound"
 }

@@ -224,5 +224,6 @@
   "motionMaxDesc": "Daha güçlü yay, daha uzun kademeli gecikme",
   "motionUltraDesc": "En zengin: büyük hareket, uzun gecikme, yaylı",
   "close": "Kapat",
-  "ok": "Tamam"
+  "ok": "Tamam",
+  "startupSound": "Açılış sesi"
 }

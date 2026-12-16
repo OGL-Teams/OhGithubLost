@@ -224,5 +224,6 @@
   "motionMaxDesc": "Molla più forte, scagliosità più lunga",
   "motionUltraDesc": "La più ricca: spostamento ampio, scagliosità lunga, molla elastica",
   "close": "Chiudi",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Suono di avvio"
 }

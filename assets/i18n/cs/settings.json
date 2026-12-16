@@ -224,5 +224,6 @@
   "motionMaxDesc": "Silnější pružnost a delší postupnost",
   "motionUltraDesc": "Nejbohatší: velký pohyb, dlouhá postupnost, pružnost",
   "close": "Zavřít",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Zvuk spuštění"
 }

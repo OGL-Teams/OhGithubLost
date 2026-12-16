@@ -781,6 +781,13 @@ class _SettingsPageState extends State<SettingsPage> {
           onTap: () => unawaited(_previewMotion()),
         ),
         const _SettingsInsetDivider(),
+        _SettingsSwitchRow(
+          title: _t('startupSound'),
+          value: value.startupSoundEnabled,
+          onChanged: (bool on) => unawaited(
+              _settings.apply(value.copyWith(startupSoundEnabled: on))),
+        ),
+        const _SettingsInsetDivider(),
         // ★ MD3 dynamic color：跟随系统动态配色（Android 12+ Material You）。
         //   仅在支持的平台生效；不支持时开关保留但无视觉变化（回落种子色）。
         _SettingsSwitchRow(

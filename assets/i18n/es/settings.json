@@ -224,5 +224,6 @@
   "motionMaxDesc": "Mayor rebote y escalonamiento más largo",
   "motionUltraDesc": "El más completo: gran movimiento, largo escalonamiento, rebote",
   "close": "Cerrar",
-  "ok": "Aceptar"
+  "ok": "Aceptar",
+  "startupSound": "Sonido de inicio"
 }

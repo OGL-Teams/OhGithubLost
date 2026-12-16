@@ -224,5 +224,6 @@
   "motionMaxDesc": "Sterkere veer, langere fasering",
   "motionUltraDesc": "Meest rijk: grote verplaatsing, lange fasering, veerkrachtige veer",
   "close": "Sluiten",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Opstartgeluid"
 }

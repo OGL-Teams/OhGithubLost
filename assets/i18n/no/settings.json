@@ -224,5 +224,6 @@
   "motionMaxDesc": "Sterkere fjær, lengre forskyvning",
   "motionUltraDesc": "Rikest: stor bevegelse, lang forskyvning, fjærende",
   "close": "Lukk",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Oppstartslyd"
 }

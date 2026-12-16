@@ -127,7 +127,10 @@ def repo_is_clean():
 
 def write_fake_tree(base):
     """铺一套假脚手架，返回关键文件路径。"""
-    os.makedirs(os.path.join(base, 'android', 'app', 'src', 'main'))
+    res = os.path.join(base, 'android', 'app', 'src', 'main', 'res')
+    for rel in ('drawable', 'mipmap-anydpi-v26', 'mipmap-mdpi', 'mipmap-hdpi',
+                'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'):
+        os.makedirs(os.path.join(res, rel), exist_ok=True)
     os.makedirs(os.path.join(base, 'windows', 'runner'))
     os.makedirs(os.path.join(base, 'linux', 'runner', 'resources'))
     gradle = os.path.join(base, 'android', 'app', 'build.gradle.kts')
@@ -147,10 +150,11 @@ def main():
     tmp = tempfile.mkdtemp(prefix='ogl-spec-')
     try:
         gradle, manifest, cmake = write_fake_tree(tmp)
-        # 图标注入需要真实的 SVG 源，复制一份进来（与 CI 里同源）。
+        # 图标注入需要真实的资产源，复制一份进来（与 CI 里同源）。
         os.makedirs(os.path.join(tmp, 'assets', 'icon'), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, 'assets', 'icon', 'ogl_icon.svg'),
-                    os.path.join(tmp, 'assets', 'icon', 'ogl_icon.svg'))
+        for name in os.listdir(os.path.join(ROOT, 'assets', 'icon')):
+            shutil.copy(os.path.join(ROOT, 'assets', 'icon', name),
+                        os.path.join(tmp, 'assets', 'icon', name))
 
         print('① Android 注入（Kotlin DSL 模板）')
         r1 = run(tmp, '--target', 'android')
@@ -190,7 +194,7 @@ def main():
         check('图标前景已写入',
               os.path.isfile(os.path.join(
                   tmp, 'android', 'app', 'src', 'main', 'res', 'drawable',
-                  'ic_launcher_foreground.xml')))
+                  'ic_launcher_foreground.png')))
 
         print('② 幂等（重跑不应改内容、不报错）')
         before = (gradle_text, manifest_text)
@@ -308,8 +312,9 @@ def main():
         fresh_dir = os.path.join(tmp, 'noyaml_run')
         g2, _, _ = write_fake_tree(fresh_dir)
         os.makedirs(os.path.join(fresh_dir, 'assets', 'icon'), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, 'assets', 'icon', 'ogl_icon.svg'),
-                    os.path.join(fresh_dir, 'assets', 'icon', 'ogl_icon.svg'))
+        for _n in os.listdir(os.path.join(ROOT, 'assets', 'icon')):
+            shutil.copy(os.path.join(ROOT, 'assets', 'icon', _n),
+                        os.path.join(fresh_dir, 'assets', 'icon', _n))
         r10b = run(fresh_dir, '--target', 'windows', env=noyaml_env)
         check('无 PyYAML 时 Windows 注入退出码 0',
               r10b.returncode == 0, r10b.stderr[:300])
@@ -334,8 +339,9 @@ def main():
         with open(deps_gradle, 'w', encoding='utf-8') as fh:
             fh.write(FAKE_GRADLE_WITH_DEPS)
         os.makedirs(os.path.join(deps_dir, 'assets', 'icon'), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, 'assets', 'icon', 'ogl_icon.svg'),
-                    os.path.join(deps_dir, 'assets', 'icon', 'ogl_icon.svg'))
+        for _n in os.listdir(os.path.join(ROOT, 'assets', 'icon')):
+            shutil.copy(os.path.join(ROOT, 'assets', 'icon', _n),
+                        os.path.join(deps_dir, 'assets', 'icon', _n))
         rd = run(deps_dir, '--target', 'android')
         check('含 dependencies 模板退出码 0', rd.returncode == 0,
               rd.stderr[:300])
@@ -387,16 +393,30 @@ def main():
         check('铺满模式不加 group', '<group' not in vec_full)
 
         res = os.path.join(tmp, 'android', 'app', 'src', 'main', 'res')
-        for rel in ('drawable/ic_launcher_foreground.xml',
+        for rel in ('drawable/ic_launcher_foreground.png',
+                    'drawable/ic_launcher_background.png',
                     'mipmap-anydpi-v26/ic_launcher.xml',
                     'mipmap-anydpi-v26/ic_launcher_round.xml',
-                    'mipmap-anydpi/ic_launcher.xml',
-                    'mipmap-anydpi/ic_launcher_round.xml'):
+                    'mipmap-mdpi/ic_launcher.png',
+                    'mipmap-hdpi/ic_launcher.png',
+                    'mipmap-xhdpi/ic_launcher.png',
+                    'mipmap-xxhdpi/ic_launcher.png',
+                    'mipmap-xxxhdpi/ic_launcher.png'):
             check('Android 图标已写出：%s' % rel,
                   os.path.isfile(os.path.join(res, rel)))
-        fg = read(os.path.join(res, 'drawable', 'ic_launcher_foreground.xml'))
-        check('前景是源图转换而来，不是硬编码盾牌',
-              'M128,96' in fg and 'M54,26' not in fg, fg[:200])
+        # 自适应图标 XML 必须指向两层 PNG，背景不能再是透明（否则圆底丢失）。
+        adaptive = read(os.path.join(res, 'mipmap-anydpi-v26', 'ic_launcher.xml'))
+        check('自适应图标背景指向 PNG',
+              '@drawable/ic_launcher_background' in adaptive, adaptive[:200])
+        check('自适应图标前景指向 PNG',
+              '@drawable/ic_launcher_foreground' in adaptive, adaptive[:200])
+        check('自适应图标不再用透明背景',
+              '@android:color/transparent' not in adaptive, adaptive[:200])
+        # 入库的前景 PNG 必须非空且是 PNG 魔数。
+        fg_png = os.path.join(res, 'drawable', 'ic_launcher_foreground.png')
+        with open(fg_png, 'rb') as fh:
+            head = fh.read(8)
+        check('前景 PNG 是有效 PNG 文件', head[:8] == b'\x89PNG\r\n\x1a\n', repr(head))
 
         print()
         if FAILURES:

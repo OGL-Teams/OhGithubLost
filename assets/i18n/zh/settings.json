@@ -224,5 +224,6 @@
   "motionMaxDesc": "更强回弹，更长交错",
   "motionUltraDesc": "最丰富：大位移、长交错、弹性回弹",
   "close": "关闭",
-  "ok": "确定"
+  "ok": "确定",
+  "startupSound": "启动音效"
 }

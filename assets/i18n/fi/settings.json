@@ -224,5 +224,6 @@
   "motionMaxDesc": "Vahvempi kimmoisuus ja pidempi porrastus",
   "motionUltraDesc": "Rikkain: suuri liike, pitkä porrastus, kimmoisuus",
   "close": "Sulje",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Käynnistysääni"
 }

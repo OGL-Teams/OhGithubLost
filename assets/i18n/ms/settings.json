@@ -224,5 +224,6 @@
   "motionMaxDesc": "Spring lebih kuat, susunan lebih panjang",
   "motionUltraDesc": "Paling lengkap: pergerakan besar, susunan panjang, spring elastik",
   "close": "Tutup",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Bunyi permulaan"
 }

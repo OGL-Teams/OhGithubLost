@@ -224,5 +224,6 @@
   "motionMaxDesc": "Arc mai puternic, decalaj mai lung",
   "motionUltraDesc": "Cea mai bogată: deplasare mare, decalaj lung, arc elastic",
   "close": "Închide",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Sunet de pornire"
 }

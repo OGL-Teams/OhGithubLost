@@ -224,5 +224,6 @@
   "motionMaxDesc": "Starkare fjäder, längre förskjutning",
   "motionUltraDesc": "Mest rik: stor förflyttning, lång förskjutning, fjädrande",
   "close": "Stäng",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Startljud"
 }

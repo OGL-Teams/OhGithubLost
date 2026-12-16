@@ -224,5 +224,6 @@
   "motionMaxDesc": "Stärkere Federung und längere Staffelung",
   "motionUltraDesc": "Am reichhaltigsten: große Bewegung, lange Staffelung, Federung",
   "close": "Schließen",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Startton"
 }

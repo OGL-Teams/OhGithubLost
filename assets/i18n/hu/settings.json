@@ -224,5 +224,6 @@
   "motionMaxDesc": "Erősebb rugó, hosszabb fokozatos eltolás",
   "motionUltraDesc": "A leggazdagabb: nagy eltolás, hosszú fokozat, rugós",
   "close": "Bezárás",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Indítási hang"
 }

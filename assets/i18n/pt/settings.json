@@ -224,5 +224,6 @@
   "motionMaxDesc": "Mola mais forte, escalonamento mais longo",
   "motionUltraDesc": "O mais completo: deslocamento amplo, escalonamento longo, mola elástica",
   "close": "Fechar",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Som de inicialização"
 }

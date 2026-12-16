@@ -39,13 +39,15 @@ CREATE_PATCHES = frozenset((
     'write_adaptive_icon_xml',
     'write_ico',
     'write_png',
+    'copy_file',
+    'splash_theme',
 ))
 
 # Android 自适应图标（几何源 assets/icon/ogl_icon.svg，见 inject_android_icon.py）。
 ADAPTIVE_ICON = """<?xml version="1.0" encoding="utf-8"?>
 <!-- OGL_PLATFORM_SPEC icon -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/transparent" />
+    <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>
 """
@@ -581,6 +583,98 @@ def patch_write_png(root: str, step: dict) -> int:
     return 0
 
 
+def patch_copy_file(root: str, step: dict) -> int:
+    """把仓库里已入库的二进制资源原样拷到目标路径。
+
+    图标是固定资产：各尺寸 PNG/ICO 在本地一次生成、入库，构建期只做拷贝，
+    不在 CI 里重新光栅化（省依赖、结果稳定）。
+    """
+    src = _resolve(root, step.get('source'))
+    if not os.path.isfile(src):
+        print('  [失败] 资产不存在：%s' % src)
+        return 1
+    dst = step['file']
+    os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
+    with open(src, 'rb') as handle:
+        data = handle.read()
+    _write_bytes(dst, data)
+    print('  [拷贝] %s ← %s（%dB）' % (dst, step.get('source'), len(data)))
+    return 0
+
+
+SPLASH_BG = '#12151C'
+
+
+def patch_splash_theme(root: str, step: dict) -> int:
+    """写 Android 启动主题，使系统启动屏与应用首帧同色同图标。
+
+    Android 12+ 的系统启动屏由平台强制显示、无法关闭，只能定制：
+      - `windowSplashScreenBackground`：背景色（与应用首帧一致）
+      - `windowSplashScreenAnimatedIcon`：居中图标（与应用首帧同一份 PNG）
+    Android 11 及以下走 `windowBackground` 的 layer-list。
+    """
+    res = step['res_dir']
+    pkg = step.get('package', '')
+
+    # ① 颜色资源
+    colors = os.path.join(root, res, 'values', 'colors.xml')
+    os.makedirs(os.path.dirname(colors), exist_ok=True)
+    _write(colors, '<?xml version="1.0" encoding="utf-8"?>\n'
+                   '<!-- OGL_PLATFORM_SPEC splash -->\n'
+                   '<resources>\n'
+                   '    <color name="ogl_splash_bg">%s</color>\n'
+                   '</resources>\n' % SPLASH_BG)
+
+    # ② 启动图标 drawable 引用（指向已拷贝的 PNG）
+    icon_item = ('<item name="android:windowSplashScreenAnimatedIcon">'
+                 '@drawable/boot_glyph</item>')
+
+    # ③ Android 12+ 主题
+    v31 = os.path.join(root, res, 'values-v31', 'styles.xml')
+    os.makedirs(os.path.dirname(v31), exist_ok=True)
+    _write(v31,
+           '<?xml version="1.0" encoding="utf-8"?>\n'
+           '<!-- OGL_PLATFORM_SPEC splash -->\n'
+           '<resources>\n'
+           '    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">\n'
+           '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
+           '        <item name="android:windowSplashScreenBackground">'
+           '@color/ogl_splash_bg</item>\n'
+           '        %s\n'
+           '    </style>\n'
+           '    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">\n'
+           '        <item name="android:windowBackground">@color/ogl_splash_bg</item>\n'
+           '    </style>\n'
+           '</resources>\n' % icon_item)
+
+    # ④ Android 11 及以下：layer-list 居中图标 + 同色底
+    lb = os.path.join(root, res, 'drawable', 'launch_background.xml')
+    os.makedirs(os.path.dirname(lb), exist_ok=True)
+    _write(lb,
+           '<?xml version="1.0" encoding="utf-8"?>\n'
+           '<!-- OGL_PLATFORM_SPEC splash -->\n'
+           '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+           '    <item android:drawable="@color/ogl_splash_bg" />\n'
+           '    <item>\n'
+           '        <bitmap android:gravity="center" '
+           'android:src="@drawable/boot_glyph" />\n'
+           '    </item>\n'
+           '</layer-list>\n')
+
+    # ⑤ 兜底 styles.xml（values/），旧版走这里
+    styles = os.path.join(root, res, 'values', 'styles.xml')
+    if os.path.isfile(styles):
+        text = _read(styles)
+        if 'OGL_PLATFORM_SPEC splash' not in text:
+            text = text.replace(
+                '<item name="android:windowBackground">@drawable/launch_background</item>',
+                '<item name="android:windowBackground">@drawable/launch_background</item>'
+                '<!-- OGL_PLATFORM_SPEC splash -->', 1)
+            _write(styles, text)
+    print('  [写入] 启动主题（背景 %s，图标 boot_glyph）' % SPLASH_BG)
+    return 0
+
+
 PATCHES = {
     'compile_sdk': patch_compile_sdk,
     'core_library_desugaring': patch_core_library_desugaring,
@@ -593,6 +687,8 @@ PATCHES = {
     'add_entitlement': patch_add_entitlement,
     'write_ico': patch_write_ico,
     'write_png': patch_write_png,
+    'copy_file': patch_copy_file,
+    'splash_theme': patch_splash_theme,
 }
 
 

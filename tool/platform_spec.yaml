@@ -89,36 +89,61 @@ specs:
     id: android-icon
     job: android-icon
     why: >
-      启动图标是**资源文件**（矢量 drawable + 自适应图标），由 Launcher 在安装
-      时读取；运行时无法替换已安装应用的图标。矢量由
-      `assets/icon/ogl_icon.svg` 现场转换 —— 此前这里写死过一份与源图完全
-      不同的 XML（盾牌 + 蓝色三角），「唯一事实来源」名不副实。
+      启动图标是**安装期读取**的二进制/矢量资源，运行时无法替换已安装应用的
+      图标。各尺寸 PNG 与自适应图标两层均已**本地生成并入库**（固定资产，
+      不随构建变化），构建期只做拷贝 —— 不在 CI 里重新光栅化，避免依赖
+      图形栈与结果不稳定。
     steps:
-      # ① 自适应图标的前景（矢量，图形收在中心安全区内，避免被遮罩裁边）
-      - file: android/app/src/main/res/drawable/ic_launcher_foreground.xml
-        marker: "<!-- OGL_PLATFORM_SPEC icon -->"
-        patch: write_vector_xml
-        source: assets/icon/ogl_icon.svg
-        size_dp: 108
-        safe_ratio: 0.66
-      # ② 自适应图标本体（API 26+）
+      # ① 自适应图标两层（API 26+）：前景=狐狸线稿（透明、收在安全区），
+      #    背景=铺满渐变，系统按设备裁成圆/方/泪滴都不会露边。
+      - file: android/app/src/main/res/drawable/ic_launcher_foreground.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_foreground.png
+      - file: android/app/src/main/res/drawable/ic_launcher_background.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_background.png
       - file: android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
         patch: write_adaptive_icon_xml
       - file: android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
         patch: write_adaptive_icon_xml
-      # ③ 传统图标（API < 26）：矢量放 `mipmap-anydpi/`。
-      #    `anydpi` 的优先级高于具体密度，因此会盖过 flutter create 生成的
-      #    五套模板 PNG —— 无需删除那些文件，也不会残留 Flutter 默认图标。
-      - file: android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
-        patch: write_launcher_vector
-        source: assets/icon/ogl_icon.svg
-      - file: android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
-        patch: write_launcher_vector
-        source: assets/icon/ogl_icon.svg
+      # ② 传统图标（API < 26）：五档密度 PNG 直接覆盖模板同名文件。
+      - file: android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_mdpi.png
+      - file: android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_hdpi.png
+      - file: android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_xhdpi.png
+      - file: android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_xxhdpi.png
+      - file: android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+        patch: copy_file
+        source: assets/icon/android_ic_launcher_xxxhdpi.png
       - file: android/app/src/main/AndroidManifest.xml
         marker: "android:label=\"OGL\""
         patch: set_app_label
         value: OGL
+
+  # 启动屏：Android 12+ 的系统启动屏由平台强制显示、无法关闭，只能定制成
+  # 与应用首帧完全一致（同背景色 + 同一份图标），使两级首屏看起来是一屏。
+  - target: android
+    id: android-splash
+    job: android-splash
+    why: >
+      启动主题在**安装期**由系统读取，运行时无法更换；Android 12+ 的
+      `SplashScreen` API 只允许定制背景色与图标，不能跳过。因此只能在构建期
+      写入主题资源，让它与应用首帧同色同图。
+    steps:
+      - file: android/app/src/main/res/drawable/boot_glyph.png
+        patch: copy_file
+        source: assets/icon/boot_glyph_2x.png
+      - file: android/app/src/main/res/values/placeholder.xml
+        patch: splash_theme
+        res_dir: android/app/src/main/res
+
 
 # ============================================================================
 # Windows
@@ -150,10 +175,8 @@ specs:
       运行时只能改窗口标题，改不了图标。
     steps:
       - file: windows/runner/resources/app_icon.ico
-        patch: write_ico
-        source: assets/icon/ogl_icon.svg
-        size: 256
-        frames: 1
+        patch: copy_file
+        source: assets/icon/app_icon.ico
 
 # ============================================================================
 # Linux
@@ -166,9 +189,8 @@ specs:
       运行时无接口可写。
     steps:
       - file: linux/runner/resources/app_icon.png
-        patch: write_png
-        source: assets/icon/ogl_icon.svg
-        size: 2048
+        patch: copy_file
+        source: assets/icon/app_icon_1024.png
 
 # ============================================================================
 # macOS（当前不构建，保留规格以备恢复）

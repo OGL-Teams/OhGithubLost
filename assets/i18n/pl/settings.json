@@ -224,5 +224,6 @@
   "motionMaxDesc": "Silniejsza sprężyna, dłuższe opóźnienie",
   "motionUltraDesc": "Najbogatszy: duży ruch, długie opóźnienie, sprężysty",
   "close": "Zamknij",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Dźwięk uruchamiania"
 }

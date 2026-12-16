@@ -224,5 +224,6 @@
   "motionMaxDesc": "Rebond plus fort et décalage plus long",
   "motionUltraDesc": "Le plus riche : grand mouvement, long décalage, rebond",
   "close": "Fermer",
-  "ok": "OK"
+  "ok": "OK",
+  "startupSound": "Son de démarrage"
 }

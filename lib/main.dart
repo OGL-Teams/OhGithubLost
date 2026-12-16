@@ -35,6 +35,7 @@ import 'kernel/boot/integrity_verifier.dart';
 import 'kernel/boot/release_trust_root.dart';
 import 'kernel/boot/trust_policy.dart';
 import 'kernel/boot/trust_warnings.dart';
+import 'kernel/contract/disk_store.dart';
 import 'kernel/contract/module.dart';
 import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';
@@ -42,6 +43,7 @@ import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
 import 'surface/surface_bridge.dart';
+import 'surface/controller/startup_sound.dart';
 import 'surface/view/boot_splash.dart';
 
 /// 应用版本（零外部资源：不读 pubspec，直接内联常量）。
@@ -324,17 +326,6 @@ void main() async {
     }
 
     notifications.addListener(forwardNotifications);
-    runApp(OgLApp(surface: surfaceModule.bridge, report: report));
-
-    // ★ B2 延后完整性校验的收尾（组合根必须消费，否则"延后"就等于"跳过"）：
-    //   首帧之后异步跑逐文件指纹校验；不通过 → 用失败界面**替换**正常界面
-    //   （模块已装配，无法事后排除，故比安全模式更严格），并已由
-    //   BootLoader 写 diagnostics.error + 信任告警（OGL-BOOT-102）触达通知中心。
-    unawaited(_verifyDeferredIntegrityLater(kernel));
-
-    // ★ 着色器预热（游戏级"启动即编译"）：首帧之后在离屏画布把本项目
-    //   实际用到的绘制效果各画一遍并强制光栅化，让驱动提前编译着色器，
-    //   消除"首次进入某页 / 首次弹对话框"的卡顿帧。静默档位不执行。
     OgLShaderWarmUp.onDone = (int ms) => OgLAppLog.instance.result(
           '启动', // i18n-allow: 日志区域名
           OgLI18n.instance.t('common', 'shaderWarmUpDone'),
@@ -345,9 +336,72 @@ void main() async {
           '着色器预热', // i18n-allow: 日志动作名
           error,
         );
-    OgLShaderWarmUp.schedule(
-      level: surfaceModule.bridge.settings.settings.motionLevel,
-    );
+    final int motionLevel = surfaceModule.bridge.settings.settings.motionLevel;
+    final DiskKv? uiPrefs = surfaceModule.bridge.uiPrefs;
+    bool shaderWarmed = false;
+    try {
+      shaderWarmed = (await uiPrefs?.read(OgLShaderWarmUp.doneKey)) != null;
+    } catch (error) {
+      // 读不到标记按"未编译"处理（宁可多编译一次，也不要漏掉）。
+      OgLAppLog.instance.add(
+        '启动',
+        '读取着色器标记失败，按未编译处理：$error',
+        severity: OgLNoticeSeverity.warning,
+      );
+    }
+
+    if (!shaderWarmed && motionLevel > 0) {
+      // 首次启动：重挂一次首屏（带进度 ValueListenable），然后阻塞编译。
+      // 两次挂载的画面完全相同（同背景、同图标），差别只是进度条何时出现，
+      // 因此用户看不到切换。
+      runApp(OgLBootSplash(progress: OgLShaderWarmUp.progress));
+      lap('首屏重挂');
+      await OgLShaderWarmUp.runBlocking(level: motionLevel);
+      lap('着色器编译');
+      try {
+        await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
+      } catch (error) {
+        OgLAppLog.instance.add(
+          '启动',
+          '写入着色器标记失败（下次仍会重新编译）：$error',
+          severity: OgLNoticeSeverity.warning,
+        );
+      }
+    } else if (!shaderWarmed) {
+      // 静默档位：不编译，但记下"已完成"，避免下次再判断。
+      try {
+        await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
+      } catch (_) {}
+    } else {
+      // 已编译过：保持原有的"首帧之后异步预热"作为兜底（驱动更新等场景）。
+      OgLShaderWarmUp.schedule(level: motionLevel);
+    }
+    runApp(OgLApp(surface: surfaceModule.bridge, report: report));
+
+    // ★ 启动音效：冷启动时播放（三端统一，接近 Ubuntu 启动音）。
+    //   不阻塞首帧——排在 runApp 之后、fire-and-forget；失败只写日志。
+    unawaited(OgLStartupSound.play(
+      enabled: surfaceModule.bridge.settings.settings.startupSoundEnabled,
+      onError: (Object error) => OgLAppLog.instance.add(
+        '启动',
+        '启动音效播放失败（不影响使用）：$error',
+        severity: OgLNoticeSeverity.info,
+      ),
+    ));
+
+    // ★ B2 延后完整性校验的收尾（组合根必须消费，否则"延后"就等于"跳过"）：
+    //   首帧之后异步跑逐文件指纹校验；不通过 → 用失败界面**替换**正常界面
+    //   （模块已装配，无法事后排除，故比安全模式更严格），并已由
+    //   BootLoader 写 diagnostics.error + 信任告警（OGL-BOOT-102）触达通知中心。
+    unawaited(_verifyDeferredIntegrityLater(kernel));
+
+    // ★ 着色器预热（游戏级"启动即编译"）：把本项目实际用到的绘制效果
+    //   各画一遍并强制光栅化，让驱动提前编译着色器，消除"首次进入某页 /
+    //   首次弹对话框"的卡顿帧。
+    //
+    //   首次启动：前台阻塞编译，首屏显示确定性进度条（用户可接受一次较长
+    //   等待），完成后写入持久化标记；之后的冷启动读取标记直接跳过，做到
+    //   "首启慢一次、之后都快"。静默档位不执行。
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，

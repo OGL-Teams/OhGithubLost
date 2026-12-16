@@ -146,6 +146,7 @@ class OgLSettings {
     this.codeColorNumber = 0xFFB5CEA8,
     this.onboardingDone = false,
     this.motionLevel = 1,
+    this.startupSoundEnabled = true,
     this.uiFontId = 'system',
     this.customFonts = const <OgLCustomFont>[],
     this.languageCode = 'zh',
@@ -242,6 +243,7 @@ class OgLSettings {
           _asColorInt(raw['codeColorNumber'], fallback: 0xFFB5CEA8),
       onboardingDone: _asBool(raw['onboardingDone'], fallback: false),
       motionLevel: _motionLevelOf(raw),
+      startupSoundEnabled: _asBool(raw['startupSoundEnabled'], fallback: true),
       languageCode: _asLocale(raw['languageCode']),
       uiFontId:
           raw['uiFontId'] is String && (raw['uiFontId'] as String).isNotEmpty
@@ -586,6 +588,8 @@ class OgLSettings {
   /// 动效档位：0 最小、1 当前、2 标准、3 增强（详见 `app/motion.dart`）。
   final int motionLevel;
 
+  final bool startupSoundEnabled;
+
   /// 界面字体（`system` = 平台默认；内置：ubuntu-mono / 思源宋体；
   /// 其余为用户私有字体的 id）。B2 后新增：外观字体管理。
   final String uiFontId;
@@ -641,6 +645,7 @@ class OgLSettings {
     bool? onboardingDone,
     String? languageCode,
     int? motionLevel,
+    bool? startupSoundEnabled,
     String? uiFontId,
     List<OgLCustomFont>? customFonts,
     bool? dynamicColor,
@@ -685,6 +690,7 @@ class OgLSettings {
         onboardingDone: onboardingDone ?? this.onboardingDone,
         languageCode: languageCode ?? this.languageCode,
         motionLevel: motionLevel ?? this.motionLevel,
+        startupSoundEnabled: startupSoundEnabled ?? this.startupSoundEnabled,
         tagSort: tagSort ?? this.tagSort,
         tagsPerPage: tagsPerPage ?? this.tagsPerPage,
         tagDeleteConfirm: tagDeleteConfirm ?? this.tagDeleteConfirm,
@@ -732,6 +738,7 @@ class OgLSettings {
         'codeColorNumber': codeColorNumber,
         'onboardingDone': onboardingDone,
         'motionLevel': motionLevel,
+        'startupSoundEnabled': startupSoundEnabled,
         'languageCode': languageCode,
         'uiFontId': uiFontId,
         'customFonts': <Object?>[

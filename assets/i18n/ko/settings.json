@@ -224,5 +224,6 @@
   "motionMaxDesc": "더 강한 스프링, 더 긴 지연",
   "motionUltraDesc": "가장 화려함: 크게 이동, 긴 지연, 탄성 스프링",
   "close": "닫기",
-  "ok": "확인"
+  "ok": "확인",
+  "startupSound": "시작 소리"
 }
