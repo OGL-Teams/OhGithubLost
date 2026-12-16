@@ -10,6 +10,25 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.2.0（2026-12-16 · 正式版）
+
+### 修复 / Fixed
+
+- i18n 键绑定错位（8 页 20 键，30 语言曾显示裸键名）；Action 日志页 jobs 控制器从不加载/释放导致"失败作业置顶"失效；标签页新建/删除后永不刷新；`main.dart` 漏 import 致分析器与 Android/Linux 构建失败；查找计数偏移一格。
+  Misbound i18n keys, a dead jobs controller, a stale tag list, a missing import, and an off-by-one search counter.
+
+### 本地化 / i18n
+
+- 全库翻译审查（30 语言 × 1334 键，三步式）：修复 1095 处译文。修复前 55 个键在 27–29 种语言中与英文完全相同（等于未译）。
+  Full three-pass translation review across all locales, fixing 1095 strings.
+- 术语统一、RTL 数字顺序校验；新增 `tool/i18n_key_audit.py` 门禁并接入 CI。
+  Consistent terminology, RTL digit ordering, and a new CI gate for key-to-shard binding.
+
+### 工程 / Engineering
+
+- 意大利语 / 土耳其语术语表移出资源目录，不再打进安装包。
+  Glossaries moved out of the asset directory so they no longer ship in the app bundle.
+
 ## 26.1.0（2026-12-13 · 正式版）
 
 ### 性能 / Performance
