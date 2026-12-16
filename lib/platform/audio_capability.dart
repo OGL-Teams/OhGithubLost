@@ -72,7 +72,8 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
       // autoDispose：播放结束后自动释放音源，无需手写延时清理。
       final AudioSource source =
           await soloud.loadAsset(assetPath, autoDispose: true);
-      await soloud.play(source, volume: volume);
+      // play() 同步返回 SoundHandle（不是 Future）。
+      soloud.play(source, volume: volume);
       return true;
     } catch (error) {
       // 首次失败即标记，避免每次启动都重试同一条失败路径。
