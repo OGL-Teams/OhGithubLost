@@ -218,10 +218,20 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     final TextStyle hlStyle = base.copyWith(backgroundColor: hl);
     final List<InlineSpan> spans = <InlineSpan>[];
     var cursor = blockStart;
-    for (final int hit in _hits) {
-      if (hit + _queryLen <= blockStart) {
-        continue;
+    // ★ _hits 升序：二分找本块第一个可能命中的下标。此前每块都从头
+    //   continue 到 blockStart，命中数万条时滚动是 O(命中 × 可见块)。
+    int lo = 0;
+    int hi = _hits.length;
+    while (lo < hi) {
+      final int mid = (lo + hi) >> 1;
+      if (_hits[mid] + _queryLen <= blockStart) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
       }
+    }
+    for (int i = lo; i < _hits.length; i++) {
+      final int hit = _hits[i];
       if (hit >= blockEnd) {
         break;
       }

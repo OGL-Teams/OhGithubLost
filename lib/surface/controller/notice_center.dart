@@ -262,7 +262,10 @@ class OgLAppLog extends ChangeNotifier {
       severity: severity,
     ));
     while (_entries.length > maxEntries) {
-      _entries.removeAt(0);
+      // ★ 淘汰条目时同步清掉它的已读 id：否则 _readIds 单调增长永不释放
+      //   （id 里内嵌整条 message，长时间运行是实打实的内存泄漏）。
+      final OgLAppLogEntry gone = _entries.removeAt(0);
+      _readIds.remove(_idOf(gone));
     }
     _rebuildReversedView();
     _recountAlerts();
@@ -477,6 +480,9 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     with WidgetsBindingObserver {
   bool _showing = false;
 
+  /// 横幅自动收起计时器：必须持有并在下次展示 / dispose 时取消。
+  Timer? _bannerTimer;
+
   /// 横幅通道暂不可用时的重试计数（有界，防每帧空转）。
   int _drainRetries = 0;
 
@@ -495,6 +501,7 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
 
   @override
   void dispose() {
+    _bannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     OgLNoticeCenter.instance.removeListener(_drain);
     super.dispose();
@@ -675,7 +682,10 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
         ),
       ],
     ));
-    Timer(const Duration(seconds: 4), () {
+    // 先取消上一条的计时器：否则旧计时器会把新横幅提前收起；
+    // 宿主销毁后回调仍会打到已释放的 messenger。
+    _bannerTimer?.cancel();
+    _bannerTimer = Timer(const Duration(seconds: 4), () {
       messenger.hideCurrentMaterialBanner();
     });
     _showing = false;
