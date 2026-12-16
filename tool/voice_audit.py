@@ -49,11 +49,13 @@ def banner_end(text: str) -> str:
 
 
 def strip_exempt(text: str) -> str:
-    text = re.sub(r'```.*?```', '', text, flags=re.S)   # 代码块
-    text = re.sub(r'`[^`]*`', '', text)                 # 行内代码
-    text = text.replace('![]', '').replace('![](', '(')
+    # 用等长的空行替换代码块，保留换行结构，否则后续行号会塌陷、报错位置不准。
+    text = re.sub(r'```.*?```',
+                  lambda m: '\n' * m.group(0).count('\n'), text, flags=re.S)
+    text = re.sub(r'`[^`]*`', lambda m: ' ' * len(m.group(0)), text)  # 行内代码等长抹除
+    text = text.replace('![]', '   ').replace('![](', '   (')
     for m in STATUS_MARKS:
-        text = text.replace(m, '')
+        text = text.replace(m, ' ' * len(m))
     return text
 
 
