@@ -604,6 +604,78 @@ def patch_copy_file(root: str, step: dict) -> int:
 
 SPLASH_BG = '#12151C'
 
+# 启动图标在 layer-list 里的尺寸（dp）。Android 12 的非自适应 splash 图标
+# 规范是 288dp 画布内内容落在中心 192dp（≈0.667 安全区），这里按 96dp 显示，
+# 与 Flutter 首屏的 96dp 保持一致。
+SPLASH_ICON_DP = 96
+
+
+def _splash_styles(*, night: bool, with_splash_api: bool) -> str:
+    """生成一份启动主题 XML。
+
+    - [night] 决定 parent：深色用 Theme.Black，浅色用 Theme.Light。
+    - [with_splash_api] 决定是否带 Android 12+ 的 SplashScreen 属性
+      （只有 values-v31 / values-night-v31 需要）。
+    """
+    parent = '@android:style/Theme.Black.NoTitleBar' if night \
+        else '@android:style/Theme.Light.NoTitleBar'
+    splash_items = ''
+    if with_splash_api:
+        splash_items = (
+            '        <item name="android:windowSplashScreenBackground">'
+            '@color/ogl_splash_bg</item>\n'
+            '        <item name="android:windowSplashScreenAnimatedIcon">'
+            '@drawable/boot_glyph</item>\n'
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<!-- OGL_PLATFORM_SPEC splash -->\n'
+        '<resources>\n'
+        '    <style name="LaunchTheme" parent="%s">\n'
+        '        <item name="android:windowBackground">'
+        '@drawable/launch_background</item>\n'
+        '%s'
+        '    </style>\n'
+        '    <style name="NormalTheme" parent="%s">\n'
+        '        <item name="android:windowBackground">'
+        '@color/ogl_splash_bg</item>\n'
+        '    </style>\n'
+        '</resources>\n' % (parent, splash_items, parent)
+    )
+
+
+def _splash_layer_list() -> str:
+    """启动背景 layer-list：同色底 + 居中图标。
+
+    图标**必须给固定 dp 尺寸**：源 PNG 是 1024×1024，放在无限定符的
+    `drawable/` 会按 mdpi 解释成 1024dp，直接把整屏裁得只剩中间一块。
+    `<item android:width/height>` 需要 API 23+，故这份写在 `drawable-v23/`；
+    更早的版本用 `drawable/` 里的无尺寸版本（只有底色，图标由系统近似居中）。
+    """
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<!-- OGL_PLATFORM_SPEC splash -->\n'
+        '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <item android:drawable="@color/ogl_splash_bg" />\n'
+        '    <item android:gravity="center" android:width="%ddp" '
+        'android:height="%ddp">\n'
+        '        <bitmap android:gravity="center" '
+        'android:src="@drawable/boot_glyph" />\n'
+        '    </item>\n'
+        '</layer-list>\n' % (SPLASH_ICON_DP, SPLASH_ICON_DP)
+    )
+
+
+def _splash_layer_list_legacy() -> str:
+    """API < 23 的启动背景：只有同色底（`android:width` 属性不可用）。"""
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<!-- OGL_PLATFORM_SPEC splash -->\n'
+        '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <item android:drawable="@color/ogl_splash_bg" />\n'
+        '</layer-list>\n'
+    )
+
 
 def patch_splash_theme(root: str, step: dict) -> int:
     """写 Android 启动主题，使系统启动屏与应用首帧同色同图标。
@@ -611,12 +683,20 @@ def patch_splash_theme(root: str, step: dict) -> int:
     Android 12+ 的系统启动屏由平台强制显示、无法关闭，只能定制：
       - `windowSplashScreenBackground`：背景色（与应用首帧一致）
       - `windowSplashScreenAnimatedIcon`：居中图标（与应用首帧同一份 PNG）
-    Android 11 及以下走 `windowBackground` 的 layer-list。
+
+    ## 必须覆盖的限定符组合（踩过的坑）
+    仅写 `values-v31` + `drawable/` **不够**，会被 Flutter 模板自带的
+    更高优先级资源顶掉：
+
+    - `drawable-v21/launch_background.xml`：模板自带，`-v21` 高于无限定符，
+      而本项目 minSdk=21，所以**所有**设备都取它 → 注入的深色底从不生效。
+    - `values-night/styles.xml`：模板自带；资源消歧里 `night` 排在
+      平台版本**之前**，深色模式下它会压过 `values-v31` → 12+ 深色模式
+      退回「系统默认启动屏（launcher 图标 + 浅色窗口）」。
     """
     res = step['res_dir']
-    pkg = step.get('package', '')
 
-    # ① 颜色资源
+    # ① 颜色资源（两个变体共用）
     colors = os.path.join(root, res, 'values', 'colors.xml')
     os.makedirs(os.path.dirname(colors), exist_ok=True)
     _write(colors, '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -625,53 +705,30 @@ def patch_splash_theme(root: str, step: dict) -> int:
                    '    <color name="ogl_splash_bg">%s</color>\n'
                    '</resources>\n' % SPLASH_BG)
 
-    # ② 启动图标 drawable 引用（指向已拷贝的 PNG）
-    icon_item = ('<item name="android:windowSplashScreenAnimatedIcon">'
-                 '@drawable/boot_glyph</item>')
+    # ② 四种主题组合：浅/深 × 低版本/v31
+    variants = (
+        ('values', False, False),
+        ('values-v31', False, True),
+        ('values-night', True, False),
+        ('values-night-v31', True, True),
+    )
+    for folder, night, api31 in variants:
+        path = os.path.join(root, res, folder, 'styles.xml')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write(path, _splash_styles(night=night, with_splash_api=api31))
 
-    # ③ Android 12+ 主题
-    v31 = os.path.join(root, res, 'values-v31', 'styles.xml')
-    os.makedirs(os.path.dirname(v31), exist_ok=True)
-    _write(v31,
-           '<?xml version="1.0" encoding="utf-8"?>\n'
-           '<!-- OGL_PLATFORM_SPEC splash -->\n'
-           '<resources>\n'
-           '    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">\n'
-           '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
-           '        <item name="android:windowSplashScreenBackground">'
-           '@color/ogl_splash_bg</item>\n'
-           '        %s\n'
-           '    </style>\n'
-           '    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">\n'
-           '        <item name="android:windowBackground">@color/ogl_splash_bg</item>\n'
-           '    </style>\n'
-           '</resources>\n' % icon_item)
+    # ③ 启动背景：drawable-v21 必写（否则被模板顶掉），drawable-v23 带图标尺寸
+    legacy = os.path.join(root, res, 'drawable', 'launch_background.xml')
+    v21 = os.path.join(root, res, 'drawable-v21', 'launch_background.xml')
+    v23 = os.path.join(root, res, 'drawable-v23', 'launch_background.xml')
+    for path in (legacy, v21):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write(path, _splash_layer_list_legacy())
+    os.makedirs(os.path.dirname(v23), exist_ok=True)
+    _write(v23, _splash_layer_list())
 
-    # ④ Android 11 及以下：layer-list 居中图标 + 同色底
-    lb = os.path.join(root, res, 'drawable', 'launch_background.xml')
-    os.makedirs(os.path.dirname(lb), exist_ok=True)
-    _write(lb,
-           '<?xml version="1.0" encoding="utf-8"?>\n'
-           '<!-- OGL_PLATFORM_SPEC splash -->\n'
-           '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
-           '    <item android:drawable="@color/ogl_splash_bg" />\n'
-           '    <item>\n'
-           '        <bitmap android:gravity="center" '
-           'android:src="@drawable/boot_glyph" />\n'
-           '    </item>\n'
-           '</layer-list>\n')
-
-    # ⑤ 兜底 styles.xml（values/），旧版走这里
-    styles = os.path.join(root, res, 'values', 'styles.xml')
-    if os.path.isfile(styles):
-        text = _read(styles)
-        if 'OGL_PLATFORM_SPEC splash' not in text:
-            text = text.replace(
-                '<item name="android:windowBackground">@drawable/launch_background</item>',
-                '<item name="android:windowBackground">@drawable/launch_background</item>'
-                '<!-- OGL_PLATFORM_SPEC splash -->', 1)
-            _write(styles, text)
-    print('  [写入] 启动主题（背景 %s，图标 boot_glyph）' % SPLASH_BG)
+    print('  [写入] 启动主题（背景 %s，图标 %ddp，浅/深 × v21/v31 全覆盖）'
+          % (SPLASH_BG, SPLASH_ICON_DP))
     return 0
 
 

@@ -418,6 +418,46 @@ def main():
             head = fh.read(8)
         check('前景 PNG 是有效 PNG 文件', head[:8] == b'\x89PNG\r\n\x1a\n', repr(head))
 
+        # ★ 启动屏：四种主题组合与三个 drawable 变体都必须写出。
+        #   只写 values-v31/drawable 会被模板自带的 values-night 与
+        #   drawable-v21（minSdk=21 时优先级更高）顶掉，等于白做。
+        for rel in ('values/styles.xml', 'values-v31/styles.xml',
+                    'values-night/styles.xml', 'values-night-v31/styles.xml'):
+            check('启动主题已写出：%s' % rel,
+                  os.path.isfile(os.path.join(res, rel)))
+        for rel in ('drawable/launch_background.xml',
+                    'drawable-v21/launch_background.xml',
+                    'drawable-v23/launch_background.xml'):
+            check('启动背景已写出：%s' % rel,
+                  os.path.isfile(os.path.join(res, rel)))
+        v21_bg = read(os.path.join(res, 'drawable-v21', 'launch_background.xml'))
+        check('drawable-v21 背景是深色底（不被模板白底顶掉）',
+              'ogl_splash_bg' in v21_bg, v21_bg[:160])
+        night_theme = read(os.path.join(res, 'values-night-v31', 'styles.xml'))
+        check('夜间 v31 主题带 SplashScreen 属性',
+              'windowSplashScreenBackground' in night_theme,
+              night_theme[:160])
+        check('夜间主题用 Theme.Black',
+              'Theme.Black.NoTitleBar' in night_theme, night_theme[:160])
+        v23_bg = read(os.path.join(res, 'drawable-v23', 'launch_background.xml'))
+        check('v23 背景给图标固定 dp（不被 1024dp 原图裁切）',
+              'android:width=' in v23_bg and 'android:height=' in v23_bg,
+              v23_bg[:200])
+
+        # ★ 首屏底色两端一致：Dart 常量与 Python 常量必须相等，否则
+        #   系统启动屏与应用首帧会静默色差，且没有任何门禁会红。
+        dart_boot = read(os.path.join(ROOT, 'lib/surface/view/boot_splash.dart'))
+        m = re.search(r'kBootBackground\s*=\s*Color\(0xFF([0-9A-Fa-f]{6})\)',
+                      dart_boot)
+        # 注入器写出的颜色资源里的值（不 import 模块，直接读生成结果）
+        colors_xml = read(os.path.join(res, 'values', 'colors.xml'))
+        cm = re.search(r'name="ogl_splash_bg">(#[0-9A-Fa-f]{6})<', colors_xml)
+        check('首屏底色 Dart 与注入器一致',
+              m is not None and cm is not None
+              and ('#' + m.group(1).upper()) == cm.group(1).upper(),
+              '%s vs %s' % (m.group(1) if m else '?',
+                            cm.group(1) if cm else '?'))
+
         print()
         if FAILURES:
             print('自检失败 %d 项：' % len(FAILURES))

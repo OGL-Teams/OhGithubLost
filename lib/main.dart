@@ -285,23 +285,11 @@ void main() async {
     //   复核，但完全没有"必须做完才能显示界面"的理由）。这里把它挪到
     //   `runApp` 之后 fire-and-forget：用户立即看到应用，自检结果以
     //   通知/日志形式稍后呈现。
-    // 首帧之前的全部准备工作已完成 —— 记下"到真实界面"的总耗时。
-    // （含首帧占位屏的渲染；不含真实界面自身首帧的布局/绘制。）
+    // 首帧之前的全部准备工作已完成。这里**不**打印总耗时：
+    // 首次启动还要经过着色器编译，且 `runApp(OgLApp)` 尚未发生，
+    // 此刻的数字既不完整、也不代表「真实界面就绪」。
+    // 统一在进入界面后打印完整分解（见下方 `lap('真实界面装配')` 之后）。
     lap('首帧前杂项');
-    final String breakdown = bootPhases.entries
-        .map((MapEntry<String, int> e) => '${e.key}=${e.value}ms')
-        .join(' · ');
-    OgLAppLog.instance.add(
-      '启动',
-      '启动分解：$breakdown · 合计=${bootWatch.elapsedMilliseconds}ms',
-      severity: OgLNoticeSeverity.info,
-    );
-    OgLAppLog.instance.add(
-      '启动',
-      '启动总耗时=${bootWatch.elapsedMilliseconds}ms（进程 → 真实界面就绪）',
-      severity: OgLNoticeSeverity.info,
-    );
-    OgLAppLog.instance.result('启动', '进入界面（runApp）', '启动报告已就绪');
 
     // ★ 把中枢通知中心接到应用日志（展示层订阅中枢，方向正确）。
     //   此前 IxNotificationCenter 装配齐全、下载器也在往里 push，
@@ -354,16 +342,37 @@ void main() async {
       // 首次启动：重挂一次首屏（带进度 ValueListenable），然后阻塞编译。
       // 两次挂载的画面完全相同（同背景、同图标），差别只是进度条何时出现，
       // 因此用户看不到切换。
+      lap('通知装配与标记读取');
       runApp(OgLBootSplash(progress: OgLShaderWarmUp.progress));
-      lap('首屏重挂');
-      await OgLShaderWarmUp.runBlocking(level: motionLevel);
-      lap('着色器编译');
+      lap('重挂首屏');
+      // ★ 必须带超时：预热内部已有 55s 上限，这里再兜一层。
+      //   任一侧挂住都不能让应用永远停在首屏（无退出路径，只能杀进程）。
+      bool warmed = false;
       try {
-        await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
+        warmed = await OgLShaderWarmUp.runBlocking(level: motionLevel).timeout(
+          OgLShaderWarmUp.deadline + const Duration(seconds: 10),
+          onTimeout: () => false,
+        );
       } catch (error) {
+        OgLAppLog.instance.failure('启动', '着色器预热', error);
+      }
+      lap('着色器编译');
+      // ★ 只有真正编译成功才写标记。失败仍写会让用户永久失去
+      //   首次编译的机会（之后永远走静默后台预热，卡顿帧长期存在）。
+      if (warmed) {
+        try {
+          await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
+        } catch (error) {
+          OgLAppLog.instance.add(
+            '启动',
+            '写入着色器标记失败（下次仍会重新编译）：$error',
+            severity: OgLNoticeSeverity.warning,
+          );
+        }
+      } else {
         OgLAppLog.instance.add(
           '启动',
-          '写入着色器标记失败（下次仍会重新编译）：$error',
+          '着色器编译未成功，本次不写完成标记（下次启动会再试）',
           severity: OgLNoticeSeverity.warning,
         );
       }
@@ -377,6 +386,20 @@ void main() async {
       OgLShaderWarmUp.schedule(level: motionLevel);
     }
     runApp(OgLApp(surface: surfaceModule.bridge, report: report));
+    lap('真实界面装配');
+
+    // ★ 完整启动分解：此时所有 lap 都已完成，数字才代表「进程 → 进入界面」。
+    //   首次启动包含着色器编译，与后续冷启动不可直接比较，故分开标注。
+    final String breakdown = bootPhases.entries
+        .map((MapEntry<String, int> e) => '${e.key}=${e.value}ms')
+        .join(' · ');
+    OgLAppLog.instance.add(
+      '启动',
+      '启动分解：$breakdown · 合计=${bootWatch.elapsedMilliseconds}ms'
+          '${shaderWarmed ? '' : '（本次含首启着色器编译）'}',
+      severity: OgLNoticeSeverity.info,
+    );
+    OgLAppLog.instance.result('启动', '进入界面（runApp）', '启动报告已就绪');
 
     // ★ 启动音效：冷启动时播放（三端统一，接近 Ubuntu 启动音）。
     //   走 platform 层的音频能力契约，展示层不直接依赖音频引擎。
@@ -396,15 +419,13 @@ void main() async {
     //   首帧之后异步跑逐文件指纹校验；不通过 → 用失败界面**替换**正常界面
     //   （模块已装配，无法事后排除，故比安全模式更严格），并已由
     //   BootLoader 写 diagnostics.error + 信任告警（OGL-BOOT-102）触达通知中心。
-    unawaited(_verifyDeferredIntegrityLater(kernel));
-
-    // ★ 着色器预热（游戏级"启动即编译"）：把本项目实际用到的绘制效果
-    //   各画一遍并强制光栅化，让驱动提前编译着色器，消除"首次进入某页 /
-    //   首次弹对话框"的卡顿帧。
     //
-    //   首次启动：前台阻塞编译，首屏显示确定性进度条（用户可接受一次较长
-    //   等待），完成后写入持久化标记；之后的冷启动读取标记直接跳过，做到
-    //   "首启慢一次、之后都快"。静默档位不执行。
+    // ★ 必须走 addPostFrameCallback：`runApp` 只 scheduleFrame，microtask
+    //   通常先于首帧栅格化排空；直接调用会让最重的逐文件 sha256 I/O
+    //   与首帧绘制竞争，违背「移出冷启动关键路径」的设计。
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_verifyDeferredIntegrityLater(kernel)),
+    );
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，

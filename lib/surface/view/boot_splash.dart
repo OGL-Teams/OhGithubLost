@@ -45,6 +45,12 @@ class OgLBootSplash extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // 深色主题 + 浅色状态栏图标：启动屏是深底，若沿用默认 Light 主题，
+      // 状态栏（时间/电量）会是深色图标，压在深底上几乎看不见。
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: kBootBackground,
+      ),
       home: _BootSplashBody(progress: progress),
     );
   }
@@ -74,7 +80,9 @@ class _BootSplashBody extends StatelessWidget {
               width: 96,
               height: 96,
               filterQuality: FilterQuality.medium,
-              semanticLabel: 'OhGithubLost',
+              // 不加 semanticLabel：下方已有同品牌名的文字节点，
+              // 两者都进语义树会让读屏把品牌名读两遍。
+              excludeFromSemantics: true,
             ),
             const SizedBox(height: OgLSpace.xl),
             const Text(
@@ -86,41 +94,44 @@ class _BootSplashBody extends StatelessWidget {
                 letterSpacing: 0.5,
               ),
             ),
-            // 只有首次启动编译着色器时才出现进度条。
-            if (progress != null) ...<Widget>[
-              const SizedBox(height: OgLSpace.xxl),
-              SizedBox(
-                width: 220,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: progress!,
-                  builder: (BuildContext context, double value, Widget? _) {
-                    return Column(
-                      children: <Widget>[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(OgLRadius.sm),
-                          child: LinearProgressIndicator(
-                            value: value,
-                            minHeight: 4,
-                            backgroundColor: const Color(0xFF20242E),
-                            color: fg,
-                          ),
-                        ),
-                        const SizedBox(height: OgLSpace.md),
-                        // 启动屏必须零依赖（不能读 i18n 分片），因此这里
-                        // 中英并列，而不用 `OgLI18n`。
-                        Text(
-                          // i18n-allow: 启动屏零依赖，中英并列
-                          '首次启动：正在编译界面效果 ${(value * 100).round()}%\n'
-                          'First launch: compiling UI effects',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: hint, fontSize: 12),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
+            // 进度区**始终占位、固定高度**：若按需插入，Column 总高变化会让
+            // Center 重新对中，图标与标题会向上跳约 40dp——首次启动恰恰最
+            // 不该出现位移。没有编译任务时这里只是空白。
+            const SizedBox(height: OgLSpace.xxl),
+            SizedBox(
+              width: 220,
+              height: 76,
+              child: progress == null
+                  ? null
+                  : ValueListenableBuilder<double>(
+                      valueListenable: progress!,
+                      builder: (BuildContext context, double value, Widget? _) {
+                        return Column(
+                          children: <Widget>[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(OgLRadius.sm),
+                              child: LinearProgressIndicator(
+                                value: value,
+                                minHeight: 4,
+                                backgroundColor: const Color(0xFF20242E),
+                                color: fg,
+                              ),
+                            ),
+                            const SizedBox(height: OgLSpace.md),
+                            // 启动屏必须零依赖（不能读 i18n 分片），因此这里
+                            // 中英并列，而不用 `OgLI18n`。
+                            Text(
+                              // i18n-allow: 启动屏零依赖，中英并列
+                              '首次启动：正在编译界面效果 ${(value * 100).round()}%\n'
+                              'First launch: compiling UI effects',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: hint, fontSize: 12),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+            ),
           ],
         ),
       ),

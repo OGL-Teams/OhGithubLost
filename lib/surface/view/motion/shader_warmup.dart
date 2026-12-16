@@ -2,17 +2,19 @@
 ///
 /// ## 为什么需要
 /// Flutter 的 Skia/Impeller 在**第一次**绘制某种效果时才编译对应着色器，
-/// 于是"首次进入某页 / 首次打开对话框"会出现明显卡顿帧。
+/// 于是「首次进入某页 / 首次打开对话框」会出现明显卡顿帧。
 ///
 /// ## 与旧实现的变化
 /// 旧版在首帧后**异步、静默**地一次画完所有效果，用户看不到进度，也无法
-/// 知道"还要等多久"。现在拆成 8 个阶段逐个执行并回调进度：
-/// 首次启动时前台跑（首屏显示确定性进度条），编译完成后写入持久化标记；
-/// 后续冷启动读取标记，直接跳过，实现"首启慢一次、之后都快"。
+/// 知道「还要等多久」。现在拆成多个阶段逐个执行并回调进度：
+/// 首次启动时前台跑（首屏显示确定性进度条），**编译成功后**写入持久化标记；
+/// 后续冷启动读取标记，直接跳过，实现「首启慢一次、之后都快」。
 ///
-/// 约束：
-/// - **幂等**：每进程只跑一次；
-/// - 全程 try/catch，任何失败只记日志，绝不影响功能；
+/// ## 约束
+/// - **幂等**：每进程只跑一次（成功才算）；
+/// - **有上限**：总时长受 [deadline] 约束，超时即放弃并放行启动 ——
+///   否则一旦某段光栅化在驱动缺陷下挂住，应用会永远停在首屏；
+/// - 任何失败只记日志，绝不影响功能；
 /// - 画在离屏画布，用户不可见，不占像素预算；
 /// - 静默档位（level == 0）跳过。
 library;
@@ -30,7 +32,8 @@ abstract final class OgLShaderWarmUp {
   static bool _ran = false;
   static bool _running = false;
 
-  /// 是否已执行过（本进程）。
+  /// 是否已成功执行过（本进程）。**只有成功才为 true** ——
+  /// 持久化标记必须据此写入，不能据「跑过」写。
   static bool get hasRun => _ran;
 
   /// 完成回调（毫秒）。
@@ -43,17 +46,19 @@ abstract final class OgLShaderWarmUp {
   static final ValueNotifier<double> progress = ValueNotifier<double>(0);
 
   /// 阶段总数（用于进度换算）。
-  static const int stageCount = 8;
+  static const int stageCount = 7;
 
-  /// 持久化标记键：首次编译完成后写入，后续冷启动据此跳过。
+  /// 整体上限：超过即放弃剩余阶段（用户可接受首次稍久，但不能无限）。
+  // motion-allow: 启动等待上限，非动画时长，不参与动效档位缩放
+  static const Duration deadline = Duration(seconds: 55);
+
+  /// 持久化标记键：首次编译**成功后**写入，后续冷启动据此跳过。
   static const String doneKey = 'ogl.shader.warmed';
 
   /// 首帧之后调用：在下一帧的空闲期预热常见绘制效果。
   ///
   /// [level] 动效档位（0 = 静默，直接跳过）。
-  /// [blocking] 为 true 时返回一个 Future，调用方可 await 至编译完成
-  /// （首次启动用；期间首屏显示进度条）。
-  static void schedule({required int level, bool blocking = false}) {
+  static void schedule({required int level}) {
     if (_ran || _running || level <= 0) {
       return;
     }
@@ -64,42 +69,61 @@ abstract final class OgLShaderWarmUp {
   }
 
   /// 前台执行并等待完成（首次启动用）：逐阶段编译，更新 [progress]。
-  static Future<void> runBlocking({required int level}) async {
+  ///
+  /// 返回是否**成功**完成。调用方应据此决定是否写入持久化标记 ——
+  /// 失败仍写标记会让用户永久失去首次编译的机会。
+  static Future<bool> runBlocking({required int level}) async {
     if (_ran || _running || level <= 0) {
-      return;
+      return false;
     }
     _running = true;
-    await _run();
+    return _run();
   }
 
-  static Future<void> _run() async {
+  static Future<bool> _run() async {
     final Stopwatch watch = Stopwatch()..start();
+    // 失败重试时进度不能从旧值继续。
+    progress.value = 0;
+    final DateTime limit = DateTime.now().add(deadline);
     try {
       for (int i = 0; i < stageCount; i++) {
+        final Duration left = limit.difference(DateTime.now());
+        if (left <= Duration.zero) {
+          throw TimeoutException('着色器预热超过总时限', deadline);
+        }
         final Size size = const Size(256, 256);
         final ui.PictureRecorder recorder = ui.PictureRecorder();
         final Canvas canvas = Canvas(recorder);
         _paintStage(canvas, size, i);
         final ui.Picture picture = recorder.endRecording();
-        // 真正光栅化才会触发该阶段对应的着色器编译。
-        final ui.Image image =
-            await picture.toImage(size.width.toInt(), size.height.toInt());
+        // 真正光栅化才会触发该阶段对应的着色器编译。单段也受总体时限约束。
+        final ui.Image image = await picture
+            .toImage(size.width.toInt(), size.height.toInt())
+            .timeout(left);
         image.dispose();
         picture.dispose();
         progress.value = (i + 1) / stageCount;
-        // 让出一帧，使进度条能刷新（否则 8 段在一个微任务里跑完，界面不更新）。
-        await Future<void>.delayed(Duration.zero);
+        // 等下一帧真正绘制完，确保该进度值上屏。
+        // `Future.delayed(Duration.zero)` 不经过 vsync，8 次赋值会被合并到
+        // 同一帧，用户只看到 0% → 100% 的跳变。
+        await WidgetsBinding.instance.endOfFrame;
       }
       _ran = true;
       onDone?.call(watch.elapsedMilliseconds);
+      return true;
     } catch (error) {
+      progress.value = 0;
       onFail?.call(error);
+      return false;
     } finally {
       _running = false;
     }
   }
 
   /// 第 [index] 阶段：每个阶段只画一类效果，便于分段光栅化与进度反馈。
+  ///
+  /// 阶段数与本项目实际用到的绘制效果一一对应，不凑数：
+  /// 圆角裁剪、阴影、渐变、描边、透明度层、圆与弧形、文本。
   static void _paintStage(Canvas canvas, Size size, int index) {
     final Rect area = Offset.zero & size;
     final Paint fill = Paint()..color = const Color(0xFF3F51B5);
@@ -150,18 +174,11 @@ abstract final class OgLShaderWarmUp {
             ..strokeWidth = 1.5
             ..color = const Color(0x663F51B5),
         );
-      case 4: // 透明度层
+      case 4: // 透明度层（saveLayer 会走单独的合成路径）
         canvas.saveLayer(area, Paint()..color = const Color(0x80FFFFFF));
         canvas.drawRect(const Rect.fromLTWH(8, 184, 64, 64), fill);
         canvas.restore();
-      case 5: // 混合模式
-        canvas.drawRect(
-          const Rect.fromLTWH(80, 184, 48, 48),
-          Paint()
-            ..color = const Color(0xAAFF4081)
-            ..blendMode = BlendMode.srcOver,
-        );
-      case 6: // 圆 + 弧形
+      case 5: // 圆 + 弧形（进度环 / CircularProgressIndicator）
         canvas.drawCircle(
           const Offset(160, 208),
           22,
@@ -180,7 +197,7 @@ abstract final class OgLShaderWarmUp {
             ..strokeWidth = 3
             ..color = const Color(0xFF3F51B5),
         );
-      case 7: // 文本
+      case 6: // 文本（字形缓存 + 抗锯齿）
         final TextPainter bold = TextPainter(
           text: const TextSpan(
             text: 'OgL',
