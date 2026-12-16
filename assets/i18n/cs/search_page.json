@@ -16,7 +16,7 @@
   "feedEmpty": "Zatím žádné novinky; po sledování repozitářů se zde zobrazí jejich vydání",
   "feedIssue": "Issue",
   "feedPull": "PR",
-  "feedRelease": "Vydání",
+  "feedRelease": "Release",
   "issuesAll": "Vše",
   "issuesComments": "Počet komentářů: {count}",
   "issuesEmpty": "Žádná nová Issue",
