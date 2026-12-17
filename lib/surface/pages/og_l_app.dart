@@ -24,7 +24,6 @@ import '../controller/shortcuts.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
-import '../view/motion/animations.dart';
 import '../view/motion/motion.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';

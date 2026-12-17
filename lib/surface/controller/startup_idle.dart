@@ -18,7 +18,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../controller/notice_center.dart';
-import '../core/i18n/og_l_i18n.dart';
 
 /// 一项空闲任务。
 typedef OgLIdleTask = Future<void> Function();
