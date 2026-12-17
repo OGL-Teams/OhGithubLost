@@ -467,6 +467,9 @@ class GhClient {
   Future<void> invalidateHttpReadCache() async {
     _httpCache?.invalidate();
     await _readCache?.clear();
+    // ★ 限流快照是按账号/令牌独立计数的：切号时不清理，游客打满 60/h 后
+    //   登录（5000/h）仍会被本地闸门拦到重置。切号路径会调本方法。
+    _rateLimits.clear();
   }
 
   /// 绑定只读端点缓存。

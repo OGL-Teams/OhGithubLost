@@ -279,13 +279,24 @@ class RepositoryCache implements ConsistencyCache {
         // D6：任何非预期异常（网络 / 磁盘 / 解析）都必须变成可感知的失败结果。
         // D8：队列里那条 pending 要同步标注，否则 UI 的"待同步"会失真。
         const detail = '写入异常终止';
-        await _journal?.failByKey(intent.key, '$detail：$error');
-        return _fail(
-          intent,
-          WriteConflict.server,
-          '$detail：$error',
-          code: 'OGL-CONS-206',
-        );
+        // ★ 承诺「永不外抛」：磁盘满 / KV 不可写时 catch 里的 journal 与
+        //   _fail 也会二次抛（同一个根因）→ 直接把异常穿透到 UI。
+        try {
+          await _journal?.failByKey(intent.key, '$detail：$error');
+        } catch (_) {}
+        try {
+          return await _fail(
+            intent,
+            WriteConflict.server,
+            '$detail：$error',
+            code: 'OGL-CONS-206',
+          );
+        } catch (_) {
+          return WriteOutcome.failure(
+            WriteConflict.server,
+            detail: '$detail：$error',
+          );
+        }
       }
     });
   }
@@ -701,23 +712,36 @@ class RepositoryCache implements ConsistencyCache {
         // 但**远端其实已经提交成功**——判失败会让 UI 假报错、重试重复提交。
         // 现在：回读成功 → 正常入缓存；失败 → 视为"已提交（待确认）"，
         // 缓存失效靠下次读取自愈，提交本身按成功收尾。
-        await _evictEncoded(intent.key.encode());
-        final RemoteDocument? verified = await _verifyReadback(
-          intent.key,
-          written.sha,
-        );
+        // ★ 从 `_remote.write` 返回这一刻起，提交已是既成事实：
+        //   下面任一步（本地缓存、草稿、日志）失败都只能降级为告警，
+        //   绝不能再把整单判失败（否则 UI 假报错 + 重试重复提交）。
+        try {
+          await _evictEncoded(intent.key.encode());
+        } catch (_) {}
+        RemoteDocument? verified;
+        try {
+          verified = await _verifyReadback(intent.key, written.sha);
+        } catch (_) {
+          verified = null;
+        }
         final CacheEntry entry = await _entryOf(
           intent.key,
           verified ?? RemoteDocument(content: content, sha: written.sha),
         );
-        await _saveLocal(entry);
+        try {
+          await _saveLocal(entry);
+        } catch (_) {}
 
         // D9：提交成功 → 草稿必须清空，否则旧草稿会盖住刚提交的新内容。
-        await _drafts?.discard(intent.key);
+        try {
+          await _drafts?.discard(intent.key);
+        } catch (_) {}
 
         // D8：提交落定 → 移出待同步队列。
         if (journalRecord != null) {
-          await _journal!.complete(journalRecord.id);
+          try {
+            await _journal!.complete(journalRecord.id);
+          } catch (_) {}
         }
 
         _diagnostics.info(
