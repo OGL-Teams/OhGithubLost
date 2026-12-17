@@ -349,6 +349,10 @@ class OgLOAnimQuality {
           sheetDuration: Duration(milliseconds: 260),
         );
       case 0:
+      // int 不是 sealed 类型：必须留 default，否则 Dart 判「非穷尽 switch」
+      // （返回类型非空 → 编译错误，Linux/Android 构建都会挂）。
+      // clampLevel 保证值域是 0..maxLevel，default 与 case 0 同义。
+      default:
         return const OgLOAnimQuality(
           level: 0,
           fast: Duration.zero,
