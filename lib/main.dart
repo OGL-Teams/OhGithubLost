@@ -365,6 +365,10 @@ void main() async {
       // 因此用户看不到切换。
       lap('通知装配与标记读取');
       runApp(OgLBootSplash(progress: OgLShaderWarmUp.progress));
+      // ★ 必须等首屏进度条真正绘制出来再开始编译：否则 8 阶段可能在几个
+      //   await 内跑完，用户只在最后一瞬看到进度条闪一下（「都加载完了
+      //   进度条才出来」）。endOfFrame 保证 0% 的进度条已上屏。
+      await WidgetsBinding.instance.endOfFrame;
       lap('重挂首屏');
       // ★ 必须带超时：预热内部已有 55s 上限，这里再兜一层。
       //   任一侧挂住都不能让应用永远停在首屏（无退出路径，只能杀进程）。

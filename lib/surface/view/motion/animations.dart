@@ -421,7 +421,13 @@ abstract final class OgLRevealList {
   ///   "Incorrect use of ParentDataWidget"）。检测到这类子项时把整个
   ///   Reveal 结果交回给外层 Flex（用 `Expanded` 包 Reveal，flex 透传），
   ///   而不是简单再包一层。
-  static List<Widget> of(BuildContext context, List<Widget> children) {
+  /// [animate] 为 false 时所有项 `delay: null` = 直接渲染、不播入场。
+  ///
+  /// ★ 用途：页面首帧后需要重建（如拨设置开关）时传 false。此时 widget
+  ///   结构与首帧完全一致（仍是 `OgLReveal`），只是不动画——不会因 widget
+  ///   类型变化触发整棵子树卸载重挂（那正是设置页「一卡一顿」的根因）。
+  static List<Widget> of(BuildContext context, List<Widget> children,
+      {bool animate = true}) {
     final List<Widget> out = <Widget>[];
     // 高阶档位：相邻项左右交错淡入（偶数 → 左，奇数 → 右）。
     final bool alternate = OgLAnim.alternateSlide(context);
@@ -430,7 +436,7 @@ abstract final class OgLRevealList {
       // 参数只算一次：此前 Expanded/Flexible 分支另造一个 OgLReveal，
       // 把 allowBlur / horizontal / slideDirection 全丢了（allowBlur 回落
       // 默认值），第 7 项以后仍会开 ImageFiltered。
-      final Duration? delay = OgLAnim.staggerOf(context, i);
+      final Duration? delay = animate ? OgLAnim.staggerOf(context, i) : null;
       final bool blur = i < _kBlurItemLimit;
       final int slideDir = i.isEven ? -1 : 1;
       Widget wrap(Widget inner) => OgLReveal(
