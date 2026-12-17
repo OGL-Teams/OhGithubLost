@@ -405,8 +405,7 @@ class _RepoCardState extends State<_RepoCard> {
                                     ),
                                   ),
                                 ),
-                              if (hasLang)
-                                const SizedBox(width: OgLSpace.xxs),
+                              if (hasLang) const SizedBox(width: OgLSpace.xxs),
                               if (hasLang)
                                 Flexible(
                                   child: Text(
@@ -430,10 +429,10 @@ class _RepoCardState extends State<_RepoCard> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       textAlign: TextAlign.right,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                        color: theme
-                                            .colorScheme.onSurfaceVariant,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
                                       ),
                                     ),
                                   ),
@@ -863,12 +862,12 @@ class _DiscoverPageState extends State<DiscoverPage>
   /// Flutter 的 `TabBar` 点击内部走 `controller.animateTo(index)`，用的是
   /// 框架硬编码的 200ms / `Curves.ease`——既不读动效档位，也不理「减少动效」。
   /// 这里在 `onTap` 里以同一目标再驱动一次，把时长 / 曲线换成 [OgLAnim] 的
-  /// 档位值；静默档直接 [TabController.jumpTo]（降档 = 降质量，不砍功能）。
+  /// 档位值；静默档直接 `controller.index = index`（降档 = 降质量，不砍功能）。
   /// 不再包 `AnimatedSwitcher` / 整页 `OgLReveal`：那会与 `TabBarView` 自带的
   /// 翻页动画及路由转场叠加成双重入场（第 2 批教训）。
   void _onTabTap(int index) {
     if (!OgLAnim.enabled(context)) {
-      _tab.jumpTo(index);
+      _tab.index = index;
       return;
     }
     _tab.animateTo(
@@ -900,7 +899,7 @@ class _DiscoverPageState extends State<DiscoverPage>
         //   duration 参数，再包 AnimatedSwitcher 只会双重动画）。
         //   ★ 本次精修：点击 Tab 标签换页在 `onTap`（_onTabTap）里改用
         //   OgLAnim 档位时长 / 曲线驱动，替换框架硬编码的 200ms/ease。
-        //   档位 0 / 系统减少动效时禁用拖拽物理、点击走 jumpTo 即时切换。
+        //   档位 0 / 系统减少动效时禁用拖拽物理、点击直接切 index 即时切换。
         physics: OgLAnim.enabled(context)
             ? const AlwaysScrollableScrollPhysics()
             : const NeverScrollableScrollPhysics(),
@@ -1287,8 +1286,9 @@ class _DiscoverPageState extends State<DiscoverPage>
                           //   误当「开放」状态词的缺陷。
                           final String state = ghStr(item, 'state');
                           final bool closed = state == 'closed';
-                          final String stateLabel =
-                              closed ? _t('issueStateClosed') : _t('issueStateOpen');
+                          final String stateLabel = closed
+                              ? _t('issueStateClosed')
+                              : _t('issueStateOpen');
                           // a11y：可点击议题行补 button 语义，状态词进 label。
                           return Semantics(
                             button: true,
@@ -1330,8 +1330,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                                                           .secondaryContainer
                                                       : theme.colorScheme
                                                           .primaryContainer,
-                                                  borderRadius:
-                                                      OgLRadius.cXs,
+                                                  borderRadius: OgLRadius.cXs,
                                                 ),
                                                 child: Text(
                                                   stateLabel,
@@ -1346,7 +1345,8 @@ class _DiscoverPageState extends State<DiscoverPage>
                                                   ),
                                                 ),
                                               ),
-                                              const SizedBox(width: OgLSpace.sm),
+                                              const SizedBox(
+                                                  width: OgLSpace.sm),
                                               Expanded(
                                                 child: Text(
                                                   ghStr(item, 'title'),

@@ -22,6 +22,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import './tokens/og_l_radius.dart';
 import './tokens/og_l_space.dart';
@@ -51,7 +52,13 @@ class OgLBootSplash extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: kBootBackground,
       ),
-      home: _BootSplashBody(progress: progress),
+      // ★ 状态栏图标颜色：ThemeData(brightness: dark) 并不会设置它
+      //   （SystemUiOverlayStyle 只由 AppBar/AnnotatedRegion 决定）。深底
+      //   必须显式要浅色图标，否则系统浅色模式下会是深色图标压在黑底上。
+      home: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: _BootSplashBody(progress: progress),
+      ),
     );
   }
 }
@@ -87,6 +94,7 @@ class _BootSplashBody extends StatelessWidget {
             const SizedBox(height: OgLSpace.xl),
             const Text(
               'OhGithubLost',
+              // （下方还有一块等高占位，使图标中心落在屏心，与原生启动屏对齐）
               style: TextStyle(
                 color: fg,
                 fontSize: 18,
@@ -98,40 +106,62 @@ class _BootSplashBody extends StatelessWidget {
             // Center 重新对中，图标与标题会向上跳约 40dp——首次启动恰恰最
             // 不该出现位移。没有编译任务时这里只是空白。
             const SizedBox(height: OgLSpace.xxl),
-            SizedBox(
-              width: 220,
-              height: 76,
+            // ★ 最小尺寸而非固定高度：系统字号放大（≥1.15x）时两行提示会折行，
+            //   固定 76 高会溢出（debug 触发 RenderFlex 异常报告、release 被裁）。
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 220, minHeight: 76),
               child: progress == null
                   ? null
-                  : ValueListenableBuilder<double>(
-                      valueListenable: progress!,
-                      builder: (BuildContext context, double value, Widget? _) {
-                        return Column(
-                          children: <Widget>[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(OgLRadius.sm),
-                              child: LinearProgressIndicator(
-                                value: value,
-                                minHeight: 4,
-                                backgroundColor: const Color(0xFF20242E),
-                                color: fg,
+                  : MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: ValueListenableBuilder<double>(
+                        valueListenable: progress!,
+                        builder:
+                            (BuildContext context, double value, Widget? _) {
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(OgLRadius.sm),
+                                child: LinearProgressIndicator(
+                                  value: value,
+                                  minHeight: 4,
+                                  backgroundColor: const Color(0xFF20242E),
+                                  color: fg,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: OgLSpace.md),
-                            // 启动屏必须零依赖（不能读 i18n 分片），因此这里
-                            // 中英并列，而不用 `OgLI18n`。
-                            Text(
-                              // i18n-allow: 启动屏零依赖，中英并列
-                              '首次启动：正在编译界面效果 ${(value * 100).round()}%\n'
-                              'First launch: compiling UI effects',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: hint, fontSize: 12),
-                            ),
-                          ],
-                        );
-                      },
+                              const SizedBox(height: OgLSpace.md),
+                              // 启动屏必须零依赖（不能读 i18n 分片），因此这里
+                              // 中英并列，而不用 `OgLI18n`。
+                              // 百分比已由进度条自身的语义节点播报，这里
+                              // ExcludeSemantics 免得读屏念两遍同一个数。
+                              ExcludeSemantics(
+                                child: SizedBox(
+                                  width: 220,
+                                  child: Text(
+                                    // i18n-allow: 启动屏零依赖，中英并列
+                                    '首次启动：正在编译界面效果 ${(value * 100).round()}%\n'
+                                    'First launch: compiling UI effects',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: hint, fontSize: 12),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
             ),
+            // ★ 与原生启动屏同锚点：Android 12+ 的 SplashScreen 把图标画在
+            //   屏幕正中。这里在内容下方补一块与「图标以下总高」等高的空白，
+            //   使本屏图标中心 = 屏心（不补时图标比原生屏高约 77dp，会跳一下）。
+            //   = xl + 标题行高(18*1.172≈21) + xxl + 进度区(76)
+            SizedBox(height: OgLSpace.xl + 21.0 + OgLSpace.xxl + 76),
           ],
         ),
       ),

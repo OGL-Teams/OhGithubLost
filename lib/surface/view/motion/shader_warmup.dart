@@ -59,11 +59,11 @@ abstract final class OgLShaderWarmUp {
   ///
   /// ★ 与首启不同：这里**没有进度条**，所以不必逐阶段等帧上屏。
   ///   此前走首帧的 postFrameCallback + 每阶段 `await endOfFrame`，
-  ///   等于连续 8 帧各做一次离屏光栅化，正好落在用户进主界面准备操作的
+  ///   等于连续多帧各做一次离屏光栅化，正好落在用户进主界面准备操作的
   ///   头几帧上 —— 就是那一下「卡卡的感觉」。
   ///
   ///   现在由组合根统一交给 `OgLStartupIdle` 在首帧后的空闲期调度，
-  ///   这里只负责「合并跑完 8 阶段」（无进度上报、无逐帧等待）。
+  ///   这里只负责「合并跑完 7 个阶段」（无进度上报、无逐帧等待）。
   ///
   /// 返回一项可直接交给空闲队列执行的任务；已编译/静默档返回 null。
   static Future<void> Function()? scheduleTask({required int level}) {
@@ -78,14 +78,6 @@ abstract final class OgLShaderWarmUp {
     };
   }
 
-  /// 兼容旧调用点：立即在首帧后合并跑（不自带延迟）。
-  static void schedule({required int level}) {
-    final Future<void> Function()? task = scheduleTask(level: level);
-    if (task != null) {
-      unawaited(task());
-    }
-  }
-
   /// 前台执行并等待完成（首次启动用）：逐阶段编译，更新 [progress]。
   ///
   /// 返回是否**成功**完成。调用方应据此决定是否写入持久化标记 ——
@@ -94,20 +86,27 @@ abstract final class OgLShaderWarmUp {
     if (_ran || _running || level <= 0) {
       return false;
     }
-    _running = true;
     return _run(reportProgress: true);
   }
 
   static Future<bool> _run({required bool reportProgress}) async {
+    // ★ 互斥置位放在 _run 内部：此前只在 runBlocking 里置 _running，
+    //   scheduleTask 合并跑的路径没有保护（两个并发任务会各跑一遍）。
+    if (_ran || _running) {
+      return false;
+    }
+    _running = true;
     final Stopwatch watch = Stopwatch()..start();
     // 失败重试时进度不能从旧值继续。
     if (reportProgress) {
       progress.value = 0;
     }
-    final DateTime limit = DateTime.now().add(deadline);
+    bool ok = false;
     try {
       for (int i = 0; i < stageCount; i++) {
-        final Duration left = limit.difference(DateTime.now());
+        // 用单调时钟（watch.elapsed）而非墙上时钟：系统时间被回拨时
+        // DateTime 差值会变大，内层时限会失效。
+        final Duration left = deadline - watch.elapsed;
         if (left <= Duration.zero) {
           throw TimeoutException('着色器预热超过总时限', deadline);
         }
@@ -117,11 +116,15 @@ abstract final class OgLShaderWarmUp {
         _paintStage(canvas, size, i);
         final ui.Picture picture = recorder.endRecording();
         // 真正光栅化才会触发该阶段对应的着色器编译。单段也受总体时限约束。
-        final ui.Image image = await picture
-            .toImage(size.width.toInt(), size.height.toInt())
-            .timeout(left);
-        image.dispose();
-        picture.dispose();
+        try {
+          final ui.Image image = await picture
+              .toImage(size.width.toInt(), size.height.toInt())
+              .timeout(left);
+          image.dispose();
+        } finally {
+          // 超时/异常时也要释放 Picture（此前只在正常路径 dispose）。
+          picture.dispose();
+        }
         if (reportProgress) {
           progress.value = (i + 1) / stageCount;
           // 仅首启带进度条时需要逐帧上屏；后续冷启动合并跑，不等帧。
@@ -129,15 +132,22 @@ abstract final class OgLShaderWarmUp {
         }
       }
       _ran = true;
-      onDone?.call(watch.elapsedMilliseconds);
-      return true;
+      ok = true;
     } catch (error) {
       progress.value = 0;
-      onFail?.call(error);
-      return false;
+      try {
+        onFail?.call(error);
+      } catch (_) {}
     } finally {
       _running = false;
     }
+    if (ok) {
+      // onDone 放在 try 之外：回调抛错不应被误判成「编译失败」。
+      try {
+        onDone?.call(watch.elapsedMilliseconds);
+      } catch (_) {}
+    }
+    return ok;
   }
 
   /// 第 [index] 阶段：每个阶段只画一类效果，便于分段光栅化与进度反馈。

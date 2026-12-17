@@ -1,4 +1,4 @@
-/// L3 共享层 · 每日语录（内置语料 + 安全随机）。
+/// L3 共享层 · 随机语录（内置语料 + 安全随机）。
 ///
 /// ## 数据源
 /// 原方案走 `yingo-server/Quote-me` 的 `/api/quote`，但该 Vercel 部署已
@@ -37,7 +37,8 @@ class OgLQuote {
 
   /// 展示文本：优先按调用方语言，缺省回落原文。
   String displayFor(String locale) {
-    if (locale.startsWith('zh') && zh.isNotEmpty) {
+    // 仅简体中文走 zh；zh_Hant 不要拿简体凑（简繁混排更别扭）→ 回落英文。
+    if ((locale == 'zh' || locale == 'zh_Hans') && zh.isNotEmpty) {
       return zh;
     }
     if (en.isNotEmpty) {
@@ -52,6 +53,9 @@ abstract final class OgLQuoteService {
   static List<OgLQuote>? _cache;
   static final Random _rng = Random.secure();
 
+  /// 已加载的语料（未加载时为 null）——供 UI 首帧免 spinner 直接取用。
+  static List<OgLQuote>? get cached => _cache;
+
   /// 从资产加载语料（只加载一次，进程级缓存）。
   static Future<List<OgLQuote>> load() async {
     final List<OgLQuote>? cached = _cache;
@@ -62,12 +66,22 @@ abstract final class OgLQuoteService {
     final Map<String, dynamic> json = jsonDecode(raw) as Map<String, dynamic>;
     final List<dynamic> lines = (json['quotes'] as List<dynamic>?) ?? const [];
     final List<OgLQuote> out = <OgLQuote>[];
+    final Set<String> seen = <String>{};
     for (final Object? item in lines) {
-      final String line = item.toString();
+      if (item is! String) {
+        continue; // 非字符串项（null/数字）跳过，别变成 "null" 语录
+      }
+      final String line = item.trim();
+      if (line.isEmpty) {
+        continue;
+      }
       final int sep = line.indexOf('@@');
       final String zh = (sep >= 0 ? line.substring(0, sep) : line).trim();
       final String en = (sep >= 0 ? line.substring(sep + 2) : '').trim();
       final String original = en.isEmpty ? zh : '$zh $en';
+      if (original.isEmpty || !seen.add(original)) {
+        continue; // 去重（替换成完整 data.txt 时可能有重复行）
+      }
       out.add(OgLQuote(original: original, zh: zh, en: en));
     }
     _cache = List<OgLQuote>.unmodifiable(out);

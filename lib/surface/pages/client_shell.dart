@@ -235,7 +235,11 @@ class _OgLClientShellState extends State<OgLClientShell> {
           surface: widget.surface,
         );
       case OgLShellTab.profile:
-        return ProfilePage(surface: widget.surface, onAccountsChanged: _check);
+        return ProfilePage(
+          surface: widget.surface,
+          onAccountsChanged: _check,
+          report: widget.report,
+        );
     }
   }
 

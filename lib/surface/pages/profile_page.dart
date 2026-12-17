@@ -20,6 +20,7 @@ import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../../kernel/kernel.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
@@ -51,11 +52,15 @@ class ProfilePage extends StatefulWidget {
   const ProfilePage({
     required this.surface,
     required this.onAccountsChanged,
+    this.report,
     super.key,
   });
 
   /// 表面桥。
   final SurfaceBridge surface;
+
+  /// 启动报告（透传给设置页 → 关于页；为 null 时关于页只显示兜底内容）。
+  final KernelReport? report;
 
   /// 账户变更回调（主壳用它重新过登录门）。
   final Future<void> Function() onAccountsChanged;
@@ -237,7 +242,7 @@ class _ProfilePageState extends State<ProfilePage> {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) =>
-            SettingsPage(surface: widget.surface),
+            SettingsPage(surface: widget.surface, report: widget.report),
       ),
     );
   }

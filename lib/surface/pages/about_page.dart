@@ -235,16 +235,7 @@ class AboutPage extends StatelessWidget {
         appBar: OgLAppBar(
           title: Text(_t('title')),
           leading: _backLeading(context),
-          bottom: Builder(
-            builder: (BuildContext tabCtx) => TabBar(
-              controller: DefaultTabController.of(tabCtx),
-              onTap: (int i) => _onTabTap(tabCtx, i),
-              tabs: <Widget>[
-                Tab(text: _t('tabAbout')),
-                Tab(text: _t('tabQuotes')),
-              ],
-            ),
-          ),
+          bottom: const _AboutTabBar(),
         ),
         body: TabBarView(
           children: <Widget>[
@@ -471,20 +462,6 @@ class AboutPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  /// 点击 tab 标签换页：与发现页同一套档位化时长 / 曲线。
-  void _onTabTap(BuildContext context, int index) {
-    final TabController controller = DefaultTabController.of(context);
-    if (!OgLAnim.enabled(context)) {
-      controller.jumpTo(index);
-      return;
-    }
-    controller.animateTo(
-      index,
-      duration: OgLAnim.shellDuration(context),
-      curve: OgLAnim.curve(context),
     );
   }
 
@@ -763,7 +740,12 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
     if (_checking) {
       return;
     }
-    setState(() => _checking = true);
+    if (_done) {
+      setState(() => _checking = true);
+    } else {
+      // 首次由 initState 触发：直接赋值（本帧随后就会 build）。
+      _checking = true;
+    }
     final OgLAppUpdateInfo? info = await ogLCheckForUpdate(
       widget.surface,
       widget.currentVersion,
@@ -779,7 +761,7 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
   }
 
   String get _subtitle {
-    if (_checking && !_done) {
+    if (_checking) {
       return _t('checkUpdateChecking');
     }
     final OgLAppUpdateInfo? info = _info;
@@ -827,9 +809,13 @@ class _OgLQuoteTab extends StatefulWidget {
   State<_OgLQuoteTab> createState() => _OgLQuoteTabState();
 }
 
-class _OgLQuoteTabState extends State<_OgLQuoteTab> {
+class _OgLQuoteTabState extends State<_OgLQuoteTab>
+    with AutomaticKeepAliveClientMixin {
   OgLQuote? _quote;
   bool _loading = true;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -838,6 +824,12 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab> {
   }
 
   Future<void> _load() async {
+    // 语料已加载过：本帧直接给出内容（不闪 spinner）。
+    if (OgLQuoteService.cached != null) {
+      _quote = OgLQuoteService.random();
+      _loading = false;
+      return;
+    }
     try {
       await OgLQuoteService.load();
     } on Object {
@@ -862,69 +854,95 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final ThemeData theme = Theme.of(context);
     final OgLQuote? quote = _quote;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (quote == null) {
-      return Center(child: Text(_t('quoteUnavailable')));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(_t('quoteUnavailable')),
+            const SizedBox(height: OgLSpace.md),
+            FilledButton.tonal(
+              onPressed: () {
+                setState(() => _loading = true);
+                unawaited(_load());
+              },
+              child: Text(_t('quoteHint')),
+            ),
+          ],
+        ),
+      );
     }
     final String locale = OgLI18n.instance.locale;
     final String primary = quote.displayFor(locale);
     final String secondary = locale.startsWith('zh') ? quote.en : quote.zh;
-    return Center(
-      child: Padding(
+    // 可滚动（长语录 / 大字号 / 横屏不溢出），内容不足时仍居中。
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) =>
+          SingleChildScrollView(
         padding: const EdgeInsets.all(OgLSpace.lg),
-        child: Card(
-          margin: EdgeInsets.zero,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(OgLRadius.lg),
-            onTap: _next,
-            child: Padding(
-              padding: const EdgeInsets.all(OgLSpace.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(
-                    Icons.format_quote,
-                    size: 36,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: OgLSpace.md),
-                  SelectableText(
-                    primary,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  if (secondary.isNotEmpty && secondary != primary) ...<Widget>[
-                    const SizedBox(height: OgLSpace.md),
-                    SelectableText(
-                      secondary,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: OgLSpace.lg),
-                  Row(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight - OgLSpace.lg * 2),
+          child: Center(
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(OgLRadius.lg),
+                onTap: _next,
+                child: Padding(
+                  padding: const EdgeInsets.all(OgLSpace.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          _t('quoteHint'),
-                          style: theme.textTheme.bodySmall?.copyWith(
+                      Icon(
+                        Icons.format_quote,
+                        size: 36,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(height: OgLSpace.md),
+                      // 用 Text 而非 SelectableText：后者自带的点击识别器会吃掉
+                      // 点击，导致「点正文换一条」失效（列表页同一教训）。
+                      Text(
+                        primary,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      if (secondary.isNotEmpty &&
+                          secondary != primary) ...<Widget>[
+                        const SizedBox(height: OgLSpace.md),
+                        Text(
+                          secondary,
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(OgLIcons.refresh),
-                        tooltip: _t('quoteHint'),
-                        onPressed: _next,
+                      ],
+                      const SizedBox(height: OgLSpace.lg),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              _t('quoteHint'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(OgLIcons.refresh),
+                            tooltip: _t('quoteHint'),
+                            onPressed: _next,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -932,4 +950,41 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab> {
       ),
     );
   }
+}
+
+/// 关于 / 语录 的 TabBar（实现 [PreferredSizeWidget]，可直接给 OgLAppBar.bottom）。
+///
+/// 用独立控件而不是 `Builder`：`bottom` 的类型是 `PreferredSizeWidget?`，
+/// `Builder` 不是；而本控件自己的 build context 天然位于 DefaultTabController 之下。
+class _AboutTabBar extends StatelessWidget implements PreferredSizeWidget {
+  const _AboutTabBar();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kTextTabBarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return TabBar(
+      controller: DefaultTabController.of(context),
+      onTap: (int i) => _onAboutTabTap(context, i),
+      tabs: <Widget>[
+        Tab(text: _t('tabAbout')),
+        Tab(text: _t('tabQuotes')),
+      ],
+    );
+  }
+}
+
+/// 点击 tab 标签换页：与发现页同一套档位化时长 / 曲线。
+void _onAboutTabTap(BuildContext context, int index) {
+  final TabController controller = DefaultTabController.of(context);
+  if (!OgLAnim.enabled(context)) {
+    controller.index = index;
+    return;
+  }
+  controller.animateTo(
+    index,
+    duration: OgLAnim.shellDuration(context),
+    curve: OgLAnim.curve(context),
+  );
 }

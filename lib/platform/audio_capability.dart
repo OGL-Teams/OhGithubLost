@@ -46,6 +46,9 @@ abstract interface class OgLAudioCapability {
   });
 
   /// 释放引擎（应用退出或长期不用时调用）。
+  ///
+  /// 注意：当前组合根未在退出路径显式调用（进程结束时由系统回收）；
+  /// 接口保留给将来 `AppLifecycleListener.onExitRequested` 接线。
   Future<void> dispose();
 }
 
@@ -53,6 +56,19 @@ abstract interface class OgLAudioCapability {
 final class OgLSoLoudAudio implements OgLAudioCapability {
   bool _ready = false;
   bool _failed = false;
+
+  /// 在途的引擎初始化（并发 playAsset 合并成一次 init）。
+  Future<void>? _initializing;
+
+  /// 回调抛错不得逃出本方法（契约：不抛异常）。
+  static void _safeReport(void Function(Object error)? onError, Object error) {
+    if (onError == null) {
+      return;
+    }
+    try {
+      onError(error);
+    } catch (_) {}
+  }
 
   @override
   Future<bool> playAsset(
@@ -66,13 +82,28 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
     final SoLoud soloud = SoLoud.instance;
     // ★ 引擎初始化失败才置 `_failed`（此后所有播放都无意义）；
     //   某个资产加载失败只回报本次，不封掉其它资产的播放。
+    //   并发调用合并到同一次 init（重复 init 会让 SoLoud 重建引擎）。
     if (!_ready) {
       try {
-        await soloud.init();
-        _ready = true;
+        final Future<void>? pending = _initializing;
+        if (pending != null) {
+          await pending;
+        } else {
+          final Future<void> fut = soloud.init();
+          _initializing = fut;
+          try {
+            await fut;
+          } finally {
+            _initializing = null;
+          }
+          _ready = true;
+        }
       } catch (error) {
         _failed = true;
-        onError?.call(error);
+        _safeReport(onError, error);
+        return false;
+      }
+      if (!_ready) {
         return false;
       }
     }
@@ -84,7 +115,7 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
       soloud.play(source, volume: volume);
       return true;
     } catch (error) {
-      onError?.call(error);
+      _safeReport(onError, error);
       return false;
     }
   }

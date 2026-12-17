@@ -57,24 +57,6 @@ class SettingsSectionPage extends StatefulWidget {
 }
 
 class _SettingsSectionPageState extends State<SettingsSectionPage> {
-  /// 入场动画只在**首次**挂载时播放：之后每次重建（拨开关）直接落位，
-  /// 否则每拨一次都会重放整页错峰动画，变成刺眼的闪烁。
-  ///
-  /// ★ 关键：首帧后用 `setState` 翻转本标志，但**始终使用 OgLRevealList**
-  ///   包装（只是 animate 从 true 变 false）——widget 树结构完全不变，
-  ///   不会因「OgLReveal → Padding」的类型切换整棵卸载重挂（那是卡顿根因）。
-  bool _revealed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_revealed) {
-        setState(() => _revealed = true);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: OgLAppBar(title: Text(widget.title)),
@@ -94,14 +76,12 @@ class _SettingsSectionPageState extends State<SettingsSectionPage> {
                   child: section,
                 ),
             ];
-            // ★ 结构恒定：始终用 OgLRevealList 包装， animate 首帧后置 false。
-            //   此前用 `_revealed ? wrapped : OgLRevealList.of(...)` 切换类型，
-            //   第一次拨开关就把整棵子树卸载重挂 → 一卡一顿。
-            final List<Widget> children = OgLRevealList.of(
-              context,
-              wrapped,
-              animate: !_revealed,
-            );
+            // ★ 始终用 OgLRevealList 包装（结构恒定，不切 widget 类型）。
+            //   入场动画由每个 OgLReveal 自己的 State 记忆（_shown/_settled）：
+            //   首次挂载播一次、拨开关重建时同位置同类型的 State 被复用，
+            //   不会重播 —— 不需要也不应该用 `_revealed` 标志去翻 animate
+            //   （此前在首帧 postFrame 翻标志，反而把动画掐掉了）。
+            final List<Widget> children = OgLRevealList.of(context, wrapped);
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 side,

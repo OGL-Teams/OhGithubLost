@@ -173,9 +173,11 @@ void main() async {
   // ★ R11：系统「减少动效 / 开发者选项 → 动画缩放」被关闭时，应用内的过渡与
   //   反馈动画会**静默消失**（此前应用不给任何提示，用户会以为"应用没做好"）。
   //   这里在启动时检测一次并提交通知中心（告警级 → 横幅），绝不静默。
+  bool systemAnimationsOff = false;
   try {
     final features =
         WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    systemAnimationsOff = features.disableAnimations;
     if (features.disableAnimations) {
       OgLNoticeCenter.instance.report(
         title: '系统已关闭动画',
@@ -347,6 +349,11 @@ void main() async {
           error,
         );
     final int motionLevel = surfaceModule.bridge.settings.settings.motionLevel;
+    final bool reduceMotion =
+        surfaceModule.bridge.settings.settings.reduceMotion;
+    // 有效动画档位：系统关闭动画 / 设置「减少动效」→ 0（动画全关，无需预热）。
+    final int warmLevel =
+        (systemAnimationsOff || reduceMotion) ? 0 : motionLevel;
     final DiskKv? uiPrefs = surfaceModule.bridge.uiPrefs;
     bool shaderWarmed = false;
     try {
@@ -360,11 +367,13 @@ void main() async {
       );
     }
 
-    if (!shaderWarmed && motionLevel > 0) {
+    lap('通知装配与标记读取');
+    bool compiled = false;
+    Future<void> Function()? deferredWarmTask;
+    if (!shaderWarmed && warmLevel > 0) {
       // 首次启动：重挂一次首屏（带进度 ValueListenable），然后阻塞编译。
       // 两次挂载的画面完全相同（同背景、同图标），差别只是进度条何时出现，
       // 因此用户看不到切换。
-      lap('通知装配与标记读取');
       runApp(OgLBootSplash(progress: OgLShaderWarmUp.progress));
       // ★ 必须等首屏进度条真正绘制出来再开始编译：否则 8 阶段可能在几个
       //   await 内跑完，用户只在最后一瞬看到进度条闪一下（「都加载完了
@@ -375,7 +384,7 @@ void main() async {
       //   任一侧挂住都不能让应用永远停在首屏（无退出路径，只能杀进程）。
       bool warmed = false;
       try {
-        warmed = await OgLShaderWarmUp.runBlocking(level: motionLevel).timeout(
+        warmed = await OgLShaderWarmUp.runBlocking(level: warmLevel).timeout(
           OgLShaderWarmUp.deadline + const Duration(seconds: 10),
           onTimeout: () => false,
         );
@@ -386,6 +395,7 @@ void main() async {
       // ★ 只有真正编译成功才写标记。失败仍写会让用户永久失去
       //   首次编译的机会（之后永远走静默后台预热，卡顿帧长期存在）。
       if (warmed) {
+        compiled = true;
         try {
           await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
         } catch (error) {
@@ -403,18 +413,23 @@ void main() async {
         );
       }
     } else if (!shaderWarmed) {
-      // 静默档位：不编译，但记下"已完成"，避免下次再判断。
+      // 静默档位（含系统关闭动画 / 「减少动效」）：不编译，但记下"已完成"，
+      // 避免下次再判断。
       try {
         await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
-      } catch (_) {}
+      } catch (error) {
+        OgLAppLog.instance.add(
+          '启动',
+          '写入着色器标记失败（下次仍会重新判断）：$error',
+          severity: OgLNoticeSeverity.warning,
+        );
+      }
     } else {
       // 已编译过：兜底预热交给空闲队列（驱动更新等场景）。
       // 合并跑完、无逐帧等待，且与其它启动任务串行执行。
-      final Future<void> Function()? warmTask =
-          OgLShaderWarmUp.scheduleTask(level: motionLevel);
-      if (warmTask != null) {
-        OgLStartupIdle.run(warmTask, label: '着色器兜底预热');
-      }
+      // ★ 先把任务存起来、稍后在「延后完整性校验之后」才登记：
+      //   安全校验（fail-closed）必须排在最重的可选预热之前。
+      deferredWarmTask = OgLShaderWarmUp.scheduleTask(level: warmLevel);
     }
     runApp(OgLApp(surface: surfaceModule.bridge, report: report));
     lap('真实界面装配');
@@ -427,7 +442,7 @@ void main() async {
     OgLAppLog.instance.add(
       '启动',
       '启动分解：$breakdown · 合计=${bootWatch.elapsedMilliseconds}ms'
-          '${shaderWarmed ? '' : '（本次含首启着色器编译）'}',
+          '${compiled ? '（本次含首启着色器编译）' : ''}',
       severity: OgLNoticeSeverity.info,
     );
     OgLAppLog.instance.result('启动', '进入界面（runApp）', '启动报告已就绪');
@@ -458,6 +473,10 @@ void main() async {
       () => _verifyDeferredIntegrityLater(kernel),
       label: '延后完整性校验',
     );
+    // 兜底预热排在安全校验之后（可选任务不该挡住 fail-closed 校验）。
+    if (deferredWarmTask != null) {
+      OgLStartupIdle.run(deferredWarmTask!, label: '着色器兜底预热');
+    }
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，
@@ -516,8 +535,8 @@ void main() async {
     // ★ 自动检查更新：空闲时查一次本项目最新 Release；有新版本才提示。
     //   失败静默（检查更新失败不是错误），不影响任何使用。
     OgLStartupIdle.run(() async {
-      final OgLAppUpdateInfo? info = await ogLCheckForUpdate(
-          surfaceModule.bridge.domain.api, kOgLAppVersion);
+      final OgLAppUpdateInfo? info =
+          await ogLCheckForUpdate(surfaceModule.bridge, kOgLAppVersion);
       if (info == null || !info.isNewer) {
         return;
       }
@@ -527,15 +546,22 @@ void main() async {
             args: <String, String>{'version': info.latestVersion}),
       );
     }, label: '检查更新');
-  } on KernelBootException catch (error) {
+  } on KernelBootException catch (error, stackTrace) {
     // 启动被拒（清单签名失败 / 模块依赖不满足）：**不静默降级**，
     // 直接把原因摊给用户看——这是数据安全产品该有的态度。
+    OgLLogFile.line(
+      '崩溃',
+      '内核拒绝启动：$error\n$stackTrace',
+      level: 'ERR',
+    );
     OgLAppLog.instance.add(
       '启动',
       '内核拒绝启动：$error',
       severity: OgLNoticeSeverity.critical,
     );
-    runApp(OgLBootFailureApp(message: error.toString()));
+    OgLStartupIdle.abort();
+    // 用户只看到 message（error.toString() 会带内部 cause）。
+    runApp(OgLBootFailureApp(message: error.message));
   } catch (error, stackTrace) {
     // 兜底：任何**未预期**的装配 / 启动异常也必须可见——绝不允许白屏。
     OgLLogFile.line(
@@ -548,6 +574,7 @@ void main() async {
       '启动流程异常：$error',
       severity: OgLNoticeSeverity.critical,
     );
+    OgLStartupIdle.abort();
     // ★ 用户只看到人话：堆栈进日志（上一行已写 ERR），不进失败页。
     runApp(const OgLBootFailureApp(
       message: '启动流程出现未预期异常，已停止加载。\n'
@@ -589,6 +616,7 @@ Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
       '延后完整性校验未通过（模块指纹不符，已阻断）',
       severity: OgLNoticeSeverity.critical,
     );
+    OgLStartupIdle.abort();
     runApp(OgLBootFailureApp(
       message: '模块完整性校验未通过，应用已停止加载以保护数据安全。\n'
           '请重新安装官方发布的版本。',
@@ -600,6 +628,7 @@ Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
       '延后完整性校验异常（视为失败）：$error',
       severity: OgLNoticeSeverity.critical,
     );
+    OgLStartupIdle.abort();
     runApp(OgLBootFailureApp(
       message: '模块完整性校验未完成，应用已停止加载以保护数据安全。\n'
           '请重新安装官方发布的版本。',
