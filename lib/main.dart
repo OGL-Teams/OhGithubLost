@@ -506,7 +506,7 @@ void main() async {
           severity: OgLNoticeSeverity.warning,
         );
       }
-    });
+    }, label: '权限自检');
   } on KernelBootException catch (error) {
     // 启动被拒（清单签名失败 / 模块依赖不满足）：**不静默降级**，
     // 直接把原因摊给用户看——这是数据安全产品该有的态度。
