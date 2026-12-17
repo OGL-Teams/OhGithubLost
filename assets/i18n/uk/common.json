@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Переглянути у браузері",
   "emptyActionRefresh": "Оновити",
   "emptyActionAddAccount": "Додати акаунт",
-  "shaderWarmUpDone": "Прогрів шейдерів завершено"
+  "shaderWarmUpDone": "Прогрів шейдерів завершено",
+  "downloadDone": "Завантаження завершено",
+  "downloadFailed": "Помилка завантаження"
 }

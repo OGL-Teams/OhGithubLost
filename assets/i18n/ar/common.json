@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "عرض على الويب",
   "emptyActionRefresh": "تحديث",
   "emptyActionAddAccount": "إضافة حساب",
-  "shaderWarmUpDone": "اكتمل تسخين التظليل"
+  "shaderWarmUpDone": "اكتمل تسخين التظليل",
+  "downloadDone": "اكتمل التنزيل",
+  "downloadFailed": "فشل التنزيل"
 }

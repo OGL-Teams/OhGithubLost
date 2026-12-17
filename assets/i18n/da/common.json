@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Se på nettet",
   "emptyActionRefresh": "Opdater",
   "emptyActionAddAccount": "Tilføj konto",
-  "shaderWarmUpDone": "Shader-opvarmning færdig"
+  "shaderWarmUpDone": "Shader-opvarmning færdig",
+  "downloadDone": "Download fuldført",
+  "downloadFailed": "Download mislykkedes"
 }

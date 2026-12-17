@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Web'de görüntüle",
   "emptyActionRefresh": "Yenile",
   "emptyActionAddAccount": "Hesap ekle",
-  "shaderWarmUpDone": "Shader ön ısıtma tamamlandı"
+  "shaderWarmUpDone": "Shader ön ısıtma tamamlandı",
+  "downloadDone": "İndirme tamamlandı",
+  "downloadFailed": "İndirme başarısız"
 }

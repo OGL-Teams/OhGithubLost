@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Vezi pe web",
   "emptyActionRefresh": "Reîmprospătare",
   "emptyActionAddAccount": "Adaugă cont",
-  "shaderWarmUpDone": "Preîncălzirea shaderelor s-a încheiat"
+  "shaderWarmUpDone": "Preîncălzirea shaderelor s-a încheiat",
+  "downloadDone": "Descărcare finalizată",
+  "downloadFailed": "Descărcarea a eșuat"
 }

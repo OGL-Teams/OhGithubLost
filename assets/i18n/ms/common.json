@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Lihat di web",
   "emptyActionRefresh": "Muat semula",
   "emptyActionAddAccount": "Tambah akaun",
-  "shaderWarmUpDone": "Pemanasan shader selesai"
+  "shaderWarmUpDone": "Pemanasan shader selesai",
+  "downloadDone": "Muat turun selesai",
+  "downloadFailed": "Muat turun gagal"
 }

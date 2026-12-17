@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Открыть в браузере",
   "emptyActionRefresh": "Обновить",
   "emptyActionAddAccount": "Добавить аккаунт",
-  "shaderWarmUpDone": "Прогрев шейдеров завершён"
+  "shaderWarmUpDone": "Прогрев шейдеров завершён",
+  "downloadDone": "Загрузка завершена",
+  "downloadFailed": "Ошибка загрузки"
 }

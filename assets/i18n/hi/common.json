@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "वेब पर देखें",
   "emptyActionRefresh": "रीफ़्रेश करें",
   "emptyActionAddAccount": "खाता जोड़ें",
-  "shaderWarmUpDone": "शेडर वार्म-अप पूरा हुआ"
+  "shaderWarmUpDone": "शेडर वार्म-अप पूरा हुआ",
+  "downloadDone": "डाउनलोड पूर्ण",
+  "downloadFailed": "डाउनलोड विफल"
 }

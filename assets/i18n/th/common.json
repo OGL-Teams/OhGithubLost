@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "ดูบนเว็บ",
   "emptyActionRefresh": "รีเฟรช",
   "emptyActionAddAccount": "เพิ่มบัญชี",
-  "shaderWarmUpDone": "อุ่นเครื่องชาเดอร์เสร็จแล้ว"
+  "shaderWarmUpDone": "อุ่นเครื่องชาเดอร์เสร็จแล้ว",
+  "downloadDone": "ดาวน์โหลดเสร็จสิ้น",
+  "downloadFailed": "ดาวน์โหลดล้มเหลว"
 }

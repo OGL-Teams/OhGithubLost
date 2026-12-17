@@ -21,7 +21,18 @@ class OgLRangeDownloader implements DownloadEngine {
       : _owned = client == null,
         _client = client ?? HttpClient() {
     _client.userAgent = userAgent;
+    // ★ 超时：之前分片下载**没有任何超时**，服务端半开或中间设备静默丢包时
+    //   `fetch()` 永久挂起（任务停在 running 占着连接，只能手动取消）。
+    //   connectTimeout 管建连，idleTimeout 管读空闲；两者缺一不可。
+    _client.connectionTimeout = const Duration(seconds: 15);
+    _client.idleTimeout = const Duration(seconds: 15);
   }
+
+  /// 单个 HTTP 请求（等响应头）的超时。
+  static const Duration _kResponseTimeout = Duration(seconds: 30);
+
+  /// 分片读取（两次 chunk 之间）的空闲超时。
+  static const Duration _kIdleTimeout = Duration(seconds: 20);
 
   final HttpClient _client;
   final bool _owned;
@@ -223,7 +234,8 @@ class OgLRangeDownloader implements DownloadEngine {
     request.persistentConnection = false;
     request.headers
         .set(HttpHeaders.rangeHeader, 'bytes=${range.start}-${range.end}');
-    final HttpClientResponse response = await request.close();
+    final HttpClientResponse response =
+        await request.close().timeout(_kResponseTimeout);
     if (response.statusCode != HttpStatus.partialContent) {
       await response.drain<void>();
       throw DownloadHttpException(
@@ -263,7 +275,7 @@ class OgLRangeDownloader implements DownloadEngine {
     final IOSink sink = part.openWrite();
     int got = 0;
     try {
-      await for (final List<int> chunk in response) {
+      await for (final List<int> chunk in response.timeout(_kIdleTimeout)) {
         if (cancel?.isCancelled ?? false) {
           throw const DownloadCanceled();
         }

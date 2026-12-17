@@ -32,7 +32,13 @@ IxDownloadErrorKind _kindOfFailure(Object error) {
     return IxDownloadErrorKind.unsupported;
   }
   if (error is DownloadHttpException) {
-    return IxDownloadErrorKind.network;
+    // 401/403 = 权限/令牌问题，不是网络抖动；404 = 资源不存在。
+    // 此前一律归 network，下一步提示会误导用户「换网络/重试」。
+    return switch (error.statusCode) {
+      401 || 403 => IxDownloadErrorKind.needsAuth,
+      404 => IxDownloadErrorKind.unknown,
+      _ => IxDownloadErrorKind.network,
+    };
   }
   return _kindOfText('$error');
 }
@@ -193,7 +199,7 @@ class IxDownloadTask {
     Object? error = _kUnset,
     String? savePath,
     String? fileName,
-    bool? verified,
+    Object? verified = _kUnset,
   }) =>
       IxDownloadTask(
         id: id,
@@ -208,7 +214,10 @@ class IxDownloadTask {
         createdAt: createdAt,
         error:
             identical(error, _kUnset) ? this.error : error as IxDownloadError?,
-        verified: verified ?? this.verified,
+        // ★ 同样用哨兵：重试时要能把上一轮的 verified 清成 null
+        //   （否则新下载在完成前会顶着旧结论）。
+        verified:
+            identical(verified, _kUnset) ? this.verified : verified as bool?,
       );
 }
 
@@ -265,6 +274,11 @@ class IxDownloadManager extends ChangeNotifier {
   /// 走分片引擎的任务 → 并发数（重试用同一份参数）。
   final Map<String, int> _rangeConnections = <String, int>{};
 
+  /// 每个任务当前**库入队代次**（= 后端 `roundOf`）：事件代次不符即丢弃。
+  /// 重试/重新入队后库会补发上一代的 canceled/failed 事件——
+  /// 没有这道闸门会把新一轮状态改掉（「刚点重试就变已取消」）。
+  final Map<String, int> _libRound = <String, int>{};
+
   /// 每个任务的**候选地址（按优先级）**：首个是首选，其余用于**静默降级**。
   final Map<String, List<String>> _urlCandidates = <String, List<String>>{};
 
@@ -278,6 +292,10 @@ class IxDownloadManager extends ChangeNotifier {
   /// 再下载」会退回 a.zip 覆盖用户原文件（数据无价，P0）。
   /// 别的任务撞上该路径仍会被后端自动改名。消费一次即删。
   final Map<String, String> _retrySavePaths = <String, String>{};
+
+  /// 重试豁免表的上限：只有"可能被重入"的 id 才会登记，但用户反复点
+  /// 下载/移除仍会让它只增不减 → 超过上限淘汰最旧条目（Map 迭代序即插入序）。
+  static const int _kMaxRetrySavePaths = 64;
 
   /// 已请求「暂停」的分片任务（取消令牌后据此标记 paused 而非 canceled）。
   final Set<String> _pausedIds = <String>{};
@@ -450,7 +468,31 @@ class IxDownloadManager extends ChangeNotifier {
     }
     _safeNotify();
 
-    final String savePath = await _backend.pathFor(spec);
+    final String savePath;
+    try {
+      savePath = await _backend.pathFor(spec);
+    } catch (error) {
+      // ★ `pathFor` 是 async 的：抛异常会让任务永久停在 queued（不入队、
+      //   也不报错）。按失败收口并留痕。
+      _diagnostics?.error(
+        'DL',
+        '无法计算落盘路径：${spec.fileName}（$error）',
+        code: 'OGL-DL-207',
+        data: <String, Object?>{'taskId': id},
+      );
+      if (!_disposed && identical(_snapshots[id], queued)) {
+        _snapshots[id] = queued.copyWith(
+          status: IxDownloadStatus.failed,
+          error: IxDownloadError(
+            IxDownloadErrorKind.disk,
+            '无法确定保存路径：$error',
+          ),
+        );
+        _touchTasksCache();
+        _safeNotify();
+      }
+      return _snapshots[id] ?? queued;
+    }
     // ★ `pathFor` 是 async 的：这期间用户可能已把任务移除（`remove`）、
     //   或管理器已回收。此时**既不写回、也不入队** —— 写回会让被移除的任务
     //   "复活"。判据是"登记的那份快照还在原处"（同一个实例）：id 复用
@@ -527,6 +569,7 @@ class IxDownloadManager extends ChangeNotifier {
       // ★ 必须用裁决后的 spec（finalSpec）：旧局部变量 spec 还是原名，
       //   传进去会写 a.zip 覆盖用户文件，而页面显示 a (1).zip。
       await _backend.enqueue(finalSpec);
+      _libRound[id] = _backend.roundOf(id);
     } catch (error) {
       final IxDownloadTask? cur = _snapshots[id];
       if (cur != null && !_disposed) {
@@ -797,6 +840,11 @@ class IxDownloadManager extends ChangeNotifier {
     try {
       final IxDownloadSpec fallback = spec.copyWith(url: url);
       final String path = await _backend.pathFor(fallback);
+      // ★ await 之后回合可能已被取代（用户重试 / 再次入队）：
+      //   旧回合的回退不得覆盖新回合的 savePath，也不得重复入队。
+      if (_disposed || _roundOf[id] != round || _snapshots[id] == null) {
+        return;
+      }
       final IxDownloadTask? current = _snapshots[id];
       if (current == null) {
         // 任务已被移除：绝不写回（否则会把移除过的任务"复活"）。
@@ -820,6 +868,7 @@ class IxDownloadManager extends ChangeNotifier {
       _touchTasksCache();
       _safeNotify();
       await _backend.enqueue(fallback);
+      _libRound[id] = _backend.roundOf(id);
     } catch (error) {
       _diagnostics?.error(
         'DL',
@@ -943,6 +992,29 @@ class IxDownloadManager extends ChangeNotifier {
       _rejectUnsupported(id, '继续');
       return;
     }
+    // ★ 库任务已不在队列（restoreTask 恢复的 / 库侧已终结）：
+    //   `_backend.resume` 是空转，随后 _applyStatus(running) 会让界面
+    //   永久停在「下载中」。改为重新入队。
+    if (!_backend.hasLiveTask(id)) {
+      final IxDownloadSpec? spec = _specs[id];
+      if (spec == null) {
+        return;
+      }
+      try {
+        await _backend.enqueue(spec);
+        _libRound[id] = _backend.roundOf(id);
+        _applyStatus(id, IxDownloadStatus.queued);
+      } catch (error) {
+        _diagnostics?.error(
+          'DL',
+          '继续失败，重新入队异常：${spec.fileName}（$error）',
+          code: 'OGL-DL-206',
+          data: <String, Object?>{'taskId': id},
+        );
+        _applyStatus(id, IxDownloadStatus.failed);
+      }
+      return;
+    }
     await _backend.resume(id);
     _applyStatus(id, IxDownloadStatus.running);
   }
@@ -1032,6 +1104,7 @@ class IxDownloadManager extends ChangeNotifier {
     }
     try {
       await _backend.enqueue(spec);
+      _libRound[id] = _backend.roundOf(id);
     } catch (error) {
       // ★ C-15：重试时后端入队异常（库未初始化 / 权限 / 磁盘）不得让
       //   任务永远停在 queued —— 置 failed + 留痕，页面如实可见。
@@ -1064,6 +1137,9 @@ class IxDownloadManager extends ChangeNotifier {
     final String? knownPath = _snapshots[id]?.savePath;
     if (knownPath != null && knownPath.isNotEmpty) {
       _retrySavePaths[id] = knownPath;
+      while (_retrySavePaths.length > _kMaxRetrySavePaths) {
+        _retrySavePaths.remove(_retrySavePaths.keys.first);
+      }
     }
     await _backend.cancel(id);
     _specs.remove(id);
@@ -1377,6 +1453,14 @@ class IxDownloadManager extends ChangeNotifier {
     final IxDownloadTask? snap = _snapshots[id];
     if (snap == null) {
       return;
+    }
+    // ★ 代次守卫：只认当前这一轮入队的事件。迟到的旧代事件
+    //   （被 cancel 的旧库任务补发的 canceled/failed）直接丢弃。
+    if (event.round > 0) {
+      final int? cur = _libRound[id];
+      if (cur != null && event.round != cur) {
+        return;
+      }
     }
     final IxDownloadStatus? status = event.status;
     if (status != null) {

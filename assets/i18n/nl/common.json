@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Bekijken op het web",
   "emptyActionRefresh": "Vernieuwen",
   "emptyActionAddAccount": "Account toevoegen",
-  "shaderWarmUpDone": "Shader-opwarmvoltooid"
+  "shaderWarmUpDone": "Shader-opwarmvoltooid",
+  "downloadDone": "Download voltooid",
+  "downloadFailed": "Download mislukt"
 }

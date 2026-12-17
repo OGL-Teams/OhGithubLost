@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "在網頁上檢視",
   "emptyActionRefresh": "重新整理",
   "emptyActionAddAccount": "新增帳號",
-  "shaderWarmUpDone": "著色器預熱完成"
+  "shaderWarmUpDone": "著色器預熱完成",
+  "downloadDone": "下載完成",
+  "downloadFailed": "下載失敗"
 }

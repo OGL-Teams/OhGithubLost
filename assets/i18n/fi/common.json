@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Näytä verkossa",
   "emptyActionRefresh": "Päivitä",
   "emptyActionAddAccount": "Lisää tili",
-  "shaderWarmUpDone": "Shaderin lämmitys valmis"
+  "shaderWarmUpDone": "Shaderin lämmitys valmis",
+  "downloadDone": "Lataus valmis",
+  "downloadFailed": "Lataus epäonnistui"
 }

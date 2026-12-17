@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Megtekintés a weben",
   "emptyActionRefresh": "Frissítés",
   "emptyActionAddAccount": "Fiók hozzáadása",
-  "shaderWarmUpDone": "Shader-előmelegítés kész"
+  "shaderWarmUpDone": "Shader-előmelegítés kész",
+  "downloadDone": "Letöltés kész",
+  "downloadFailed": "Letöltés sikertelen"
 }

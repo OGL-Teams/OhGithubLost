@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "View on web",
   "emptyActionRefresh": "Refresh",
   "emptyActionAddAccount": "Add account",
-  "shaderWarmUpDone": "Shader warm-up complete"
+  "shaderWarmUpDone": "Shader warm-up complete",
+  "downloadDone": "Download complete",
+  "downloadFailed": "Download failed"
 }

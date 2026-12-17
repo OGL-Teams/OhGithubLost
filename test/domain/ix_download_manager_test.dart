@@ -31,6 +31,7 @@ class FakeDownloadBackend implements IxDownloadBackend {
 
   int enqueueCalls = 0;
   int cancelCalls = 0;
+  final Map<String, int> _rounds = <String, int>{};
 
   @override
   Stream<IxDownloadEvent> get events => _controller.stream;
@@ -59,7 +60,14 @@ class FakeDownloadBackend implements IxDownloadBackend {
   Future<void> enqueue(IxDownloadSpec spec) async {
     enqueueCalls++;
     specs.add(spec);
+    _rounds[spec.id] = (_rounds[spec.id] ?? 0) + 1;
   }
+
+  @override
+  bool hasLiveTask(String id) => specs.any((IxDownloadSpec s) => s.id == id);
+
+  @override
+  int roundOf(String id) => _rounds[id] ?? 0;
 
   @override
   Future<void> pause(String id) async {}

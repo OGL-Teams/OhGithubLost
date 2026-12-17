@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Προβολή στον ιστό",
   "emptyActionRefresh": "Ανανέωση",
   "emptyActionAddAccount": "Προσθήκη λογαριασμού",
-  "shaderWarmUpDone": "Η προθέρμανση του shader ολοκληρώθηκε"
+  "shaderWarmUpDone": "Η προθέρμανση του shader ολοκληρώθηκε",
+  "downloadDone": "Η λήψη ολοκληρώθηκε",
+  "downloadFailed": "Η λήψη απέτυχε"
 }

@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Ver en la web",
   "emptyActionRefresh": "Actualizar",
   "emptyActionAddAccount": "Añadir cuenta",
-  "shaderWarmUpDone": "Calentamiento del shader completado"
+  "shaderWarmUpDone": "Calentamiento del shader completado",
+  "downloadDone": "Descarga completada",
+  "downloadFailed": "Error de descarga"
 }

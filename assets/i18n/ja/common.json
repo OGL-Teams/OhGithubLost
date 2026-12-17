@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "ウェブで見る",
   "emptyActionRefresh": "更新",
   "emptyActionAddAccount": "アカウントを追加",
-  "shaderWarmUpDone": "シェーダーのウォームアップが完了しました"
+  "shaderWarmUpDone": "シェーダーのウォームアップが完了しました",
+  "downloadDone": "ダウンロード完了",
+  "downloadFailed": "ダウンロード失敗"
 }

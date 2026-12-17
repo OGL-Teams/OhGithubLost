@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Zobrazit na webu",
   "emptyActionRefresh": "Obnovit",
   "emptyActionAddAccount": "Přidat účet",
-  "shaderWarmUpDone": "Zahřívání shaderu dokončeno"
+  "shaderWarmUpDone": "Zahřívání shaderu dokončeno",
+  "downloadDone": "Stahování dokončeno",
+  "downloadFailed": "Stahování selhalo"
 }

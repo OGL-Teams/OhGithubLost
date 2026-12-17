@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "Visa på webben",
   "emptyActionRefresh": "Uppdatera",
   "emptyActionAddAccount": "Lägg till konto",
-  "shaderWarmUpDone": "Uppvärmning av shaders klar"
+  "shaderWarmUpDone": "Uppvärmning av shaders klar",
+  "downloadDone": "Nedladdning klar",
+  "downloadFailed": "Nedladdningen misslyckades"
 }

@@ -34,6 +34,9 @@ class IoDownloadBackend implements IxDownloadBackend {
   /// 库任务 id → 本层任务 id（库的更新事件只有它自己的 id）。
   final Map<String, String> _idsByLibraryId = <String, String>{};
 
+  /// 每个任务 id 的入队代次（`enqueue` 时 +1）。事件带代次 → 管理器丢弃迟到事件。
+  final Map<String, int> _rounds = <String, int>{};
+
   StreamSubscription<TaskUpdate>? _subscription;
 
   /// 落盘目录裁决器（装配根注入；`null` = 应用私有目录，见契约注释）。
@@ -182,8 +185,15 @@ class IoDownloadBackend implements IxDownloadBackend {
     }
     _tasks[spec.id] = task;
     _idsByLibraryId[task.taskId] = spec.id;
+    _rounds[spec.id] = (_rounds[spec.id] ?? 0) + 1;
     await _downloader.enqueue(task);
   }
+
+  @override
+  bool hasLiveTask(String id) => _tasks.containsKey(id);
+
+  @override
+  int roundOf(String id) => _rounds[id] ?? 0;
 
   @override
   Future<void> pause(String id) async {
@@ -267,6 +277,7 @@ class IoDownloadBackend implements IxDownloadBackend {
           id,
           _mapStatus(update.status),
           error: update.exception?.description,
+          round: _rounds[id] ?? 0,
         ),
       );
       return;
@@ -283,7 +294,8 @@ class IoDownloadBackend implements IxDownloadBackend {
       final double clamped = update.progress < 0 ? 0 : update.progress;
       final int received = total > 0 ? (clamped * total).round() : 0;
       _events.add(
-        IxDownloadEvent.progress(id, received: received, total: total),
+        IxDownloadEvent.progress(id,
+            received: received, total: total, round: _rounds[id] ?? 0),
       );
     }
   }

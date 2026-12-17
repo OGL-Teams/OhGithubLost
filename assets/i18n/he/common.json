@@ -139,5 +139,7 @@
   "emptyActionViewOnWeb": "הצג בדפדפן",
   "emptyActionRefresh": "רענן",
   "emptyActionAddAccount": "הוסף חשבון",
-  "shaderWarmUpDone": "חימום ה־shader הושלם"
+  "shaderWarmUpDone": "חימום ה־shader הושלם",
+  "downloadDone": "ההורדה הושלמה",
+  "downloadFailed": "ההורדה נכשלה"
 }

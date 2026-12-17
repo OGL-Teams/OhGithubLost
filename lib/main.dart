@@ -299,10 +299,30 @@ void main() async {
     // 展示层仍只经 SurfaceBridge 取用。
     final IxNotificationCenter notifications =
         surfaceModule.bridge.domain.notifications;
+    // ★ 只转发**新增/累加**的条目：此前每次 notify 都把通知中心里的全部
+    //   历史条目重新灌一遍日志 → n 条通知产生 n(n+1)/2 条日志（200 条上限时
+    //   约 2 万条噪音，很快把日志环挤爆、把别的日志挤掉）。
+    final Map<String, int> forwardedSeq = <String, int>{};
     void forwardNotifications() {
       for (final IxNotification item in notifications.items) {
+        if (forwardedSeq[item.id] == item.count) {
+          continue;
+        }
+        forwardedSeq[item.id] = item.count;
+        // 下载通知的标题由 domain 以中文常量推送（domain 不该依赖 i18n）；
+        // 在这里按 code 换成当前语言的文案再入日志（通知中心页读的就是它）。
+        String title = item.title;
+        if (item.source == 'download') {
+          final bool failed =
+              item.code == 'OGL-DL-202' || item.code == 'OGL-DL-403';
+          final String key = failed ? 'downloadFailed' : 'downloadDone';
+          final String localized = OgLI18n.instance.t('common', key);
+          if (localized != key) {
+            title = localized;
+          }
+        }
         OgLAppLog.instance.add(
-          item.title,
+          title,
           item.message,
           severity: switch (item.level) {
             IxNotificationLevel.info => OgLNoticeSeverity.info,

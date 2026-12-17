@@ -123,7 +123,8 @@ class IxDownloadSpec {
 @immutable
 class IxDownloadEvent {
   /// 状态事件。
-  const IxDownloadEvent.state(this.id, this.status, {this.error})
+  const IxDownloadEvent.state(this.id, this.status,
+      {this.error, this.round = 0})
       : received = 0,
         total = 0;
 
@@ -132,6 +133,7 @@ class IxDownloadEvent {
     this.id, {
     required this.received,
     required this.total,
+    this.round = 0,
   })  : status = null,
         error = null;
 
@@ -149,6 +151,9 @@ class IxDownloadEvent {
 
   /// 失败原因（状态事件）。
   final String? error;
+
+  /// 入队代次（后端 `enqueue` 时 +1；0 = 未标记，不参与代次判断）。
+  final int round;
 }
 
 /// 平台下载后端（原生 = `background_downloader`；Web 暂不支持下载，见 NETWORK.md）。
@@ -166,6 +171,19 @@ abstract class IxDownloadBackend {
 
   /// 本平台是否支持**暂停 / 继续**（Web = `false`：浏览器下载不可被页面控制）。
   bool get supportsPauseResume;
+
+  /// 该 id 是否还有一个**活着的**库任务（入队过且未被取消）。
+  ///
+  /// 分片任务从不入队 → 恒为 false。`resume` 据此决定是「续传」还是
+  /// 「重新入队」：否则 restoreTask 恢复出来的任务点「继续」是空转，
+  /// 界面会永久停在「下载中」。
+  bool hasLiveTask(String id);
+
+  /// 该 id 当前的**入队代次**（从未入队 = 0）。重新入队 / 重试会 +1。
+  ///
+  /// 事件自带代次，管理器据此丢弃上一代的迟到事件（重试后库补发的
+  /// canceled/failed 会把新一轮状态改掉）。
+  int roundOf(String id);
 
   /// 计算落盘路径，**不入队**（分片路径需要先知道目标文件位置）。
   ///
