@@ -43,5 +43,14 @@
   "safeMode": "Mode aman",
   "normalMode": "Normal",
   "contributorAutomation": "Otomatisasi",
-  "contributorCommit": "Commit"
+  "contributorCommit": "Commit",
+  "tabAbout": "Tentang",
+  "tabQuotes": "Kutipan",
+  "checkUpdate": "Periksa pembaruan",
+  "checkUpdateChecking": "Memeriksa…",
+  "checkUpdateFailed": "Pemeriksaan gagal (tidak memengaruhi)",
+  "updateAvailable": "Versi baru {version} tersedia — ketuk untuk melihat",
+  "upToDate": "Anda sudah terbaru",
+  "quoteHint": "Ketuk untuk lainnya",
+  "quoteUnavailable": "Kutipan tidak tersedia"
 }

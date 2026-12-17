@@ -6,5 +6,9 @@
   "submitting": "Menghantar…",
   "title": "Issue baharu",
   "titleLabel": "Tajuk",
-  "titleRequired": "Sila isi tajuk terlebih dahulu"
+  "titleRequired": "Sila isi tajuk terlebih dahulu",
+  "titleHelper": "Ringkaskan isu dengan tajuk ringkas",
+  "bodyHelper": "Menyokong Markdown; boleh kosong",
+  "bodyTooLong": "Badan terlalu panjang ({length}/{max} aksara); pendekkan",
+  "retry": "Cuba lagi"
 }

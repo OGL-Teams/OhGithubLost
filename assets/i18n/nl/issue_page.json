@@ -62,5 +62,18 @@
   "unlock": "Discussie ontgrendelen",
   "unlockConfirm": "Na ontgrendelen kan iedereen weer reageren.",
   "unlockFailed": "Ontgrendelen mislukt: {error}",
-  "unlocked": "Discussie ontgrendeld"
+  "unlocked": "Discussie ontgrendeld",
+  "openedBy": "Geopend door {author} · {time}",
+  "commentCount": "{count} reacties",
+  "milestone": "Mijlpaal",
+  "you": "jij",
+  "edited": "bewerkt",
+  "expandComment": "Volledige tekst weergeven",
+  "collapseComment": "Inklappen",
+  "bodyMarkdownHint": "Body ondersteunt Markdown",
+  "commentMarkdownHint": "Reacties ondersteunen Markdown",
+  "timeJustNow": "zojuist",
+  "timeMinutesAgo": "{count} minuten geleden",
+  "timeHoursAgo": "{count} uur geleden",
+  "timeDaysAgo": "{count} dagen geleden"
 }

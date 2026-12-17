@@ -43,5 +43,14 @@
   "safeMode": "안전 모드",
   "normalMode": "일반",
   "contributorAutomation": "자동화",
-  "contributorCommit": "커밋"
+  "contributorCommit": "커밋",
+  "tabAbout": "정보",
+  "tabQuotes": "명언",
+  "checkUpdate": "업데이트 확인",
+  "checkUpdateChecking": "확인 중…",
+  "checkUpdateFailed": "확인 실패(사용에는 영향 없음)",
+  "updateAvailable": "새 버전 {version} 사용 가능 — 눌러서 보기",
+  "upToDate": "최신 버전입니다",
+  "quoteHint": "눌러서 다음",
+  "quoteUnavailable": "명언을 불러올 수 없습니다"
 }

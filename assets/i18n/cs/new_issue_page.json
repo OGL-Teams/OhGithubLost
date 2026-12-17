@@ -6,5 +6,9 @@
   "submitting": "Odesílá se…",
   "title": "Nové Issue",
   "titleLabel": "Název",
-  "titleRequired": "Nejprve vyplňte název"
+  "titleRequired": "Nejprve vyplňte název",
+  "titleHelper": "Shrňte problém krátkým názvem",
+  "bodyHelper": "Markdown podporován; lze nechat prázdné",
+  "bodyTooLong": "Text je příliš dlouhý ({length}/{max} znaků); zkraťte jej",
+  "retry": "Zkusit znovu"
 }

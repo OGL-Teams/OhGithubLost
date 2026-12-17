@@ -6,5 +6,9 @@
   "submitting": "Gönderiliyor…",
   "title": "Yeni Issue",
   "titleLabel": "Başlık",
-  "titleRequired": "Lütfen önce başlığı girin"
+  "titleRequired": "Lütfen önce başlığı girin",
+  "titleHelper": "Sorunu kısa bir başlıkla özetle",
+  "bodyHelper": "Markdown desteklenir; boş bırakılabilir",
+  "bodyTooLong": "Gövde çok uzun ({length}/{max} karakter); kısaltın",
+  "retry": "Yeniden dene"
 }

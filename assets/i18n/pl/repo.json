@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Tylko gałąź domyślna",
   "forkSelfNotAllowed": "Nie możesz sforkować własnego repozytorium",
   "tokenExitCancelled": "Anulowano pobieranie: token nie zostanie wysłany do hosta {host}",
-  "repo": "Repozytorium"
+  "repo": "Repozytorium",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Domena niestandardowa",
+  "deleteTypeConfirm": "Tej operacji nie można cofnąć. Wpisz nazwę repozytorium {name}, aby potwierdzić usunięcie:",
+  "transferWarning": "Po zaakceptowaniu bieżące konto traci uprawnienia administratora i nie może cofnąć transferu; sprawdź konto docelowe."
 }

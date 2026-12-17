@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Endast standardgrenen",
   "forkSelfNotAllowed": "Du kan inte forka ditt eget repositorium",
   "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}",
-  "repo": "Repositorium"
+  "repo": "Repositorium",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Anpassad domän",
+  "deleteTypeConfirm": "Denna åtgärd kan inte ångras. Skriv lagringsnamnet {name} för att bekräfta borttagningen:",
+  "transferWarning": "När överföringen godkänns förlorar det nuvarande kontot administratörsbehörighet och kan inte ångra överföringen; kontrollera målkontot."
 }

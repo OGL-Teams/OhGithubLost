@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "רק ענף ברירת המחדל",
   "forkSelfNotAllowed": "אינך יכול ליצור fork מהמאגר שלך עצמך",
   "tokenExitCancelled": "ההורדה בוטלה: האסימון לא יישלח למארח {host}",
-  "repo": "מאגר"
+  "repo": "מאגר",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "דומיין מותאם אישית",
+  "deleteTypeConfirm": "לא ניתן לבטל פעולה זו. הקלד את שם המאגר {name} כדי לאשר את המחיקה:",
+  "transferWarning": "לאחר האישור, החשבון הנוכחי יאבד את הרשאות הניהול ולא יוכל לבטל את ההעברה; ודא שחשבון היעד נכון."
 }

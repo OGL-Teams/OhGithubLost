@@ -6,5 +6,9 @@
   "submitting": "Soumission en cours…",
   "title": "Nouvelle demande",
   "titleLabel": "Titre",
-  "titleRequired": "Veuillez d'abord remplir le titre"
+  "titleRequired": "Veuillez d'abord remplir le titre",
+  "titleHelper": "Résumez le problème par un titre court",
+  "bodyHelper": "Markdown pris en charge ; peut rester vide",
+  "bodyTooLong": "Le corps est trop long ({length}/{max} caractères) ; raccourcissez-le",
+  "retry": "Réessayer"
 }

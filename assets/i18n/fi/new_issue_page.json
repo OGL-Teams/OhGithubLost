@@ -6,5 +6,9 @@
   "submitting": "Lähetetään…",
   "title": "Uusi keskustelu",
   "titleLabel": "Otsikko",
-  "titleRequired": "Syötä ensin otsikko"
+  "titleRequired": "Syötä ensin otsikko",
+  "titleHelper": "Tiivistä ongelma lyhyessä otsikossa",
+  "bodyHelper": "Markdown tuettu; voi jättää tyhjäksi",
+  "bodyTooLong": "Leipäteksti on liian pitkä ({length}/{max} merkkiä); lyhennä",
+  "retry": "Yritä uudelleen"
 }

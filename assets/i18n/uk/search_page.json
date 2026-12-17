@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} год тому",
   "timeDaysAgo": "{count} дн тому",
   "actions": "Більше дій",
-  "searchAgain": "Шукати знову"
+  "searchAgain": "Шукати знову",
+  "feedReload": "Перезавантажити",
+  "repoUpdated": "Оновлено {time}",
+  "issueStateOpen": "Відкрито",
+  "issueStateClosed": "Закрито"
 }

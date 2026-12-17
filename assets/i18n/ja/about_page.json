@@ -43,5 +43,14 @@
   "safeMode": "セーフモード",
   "normalMode": "通常",
   "contributorAutomation": "自動化",
-  "contributorCommit": "コミット"
+  "contributorCommit": "コミット",
+  "tabAbout": "このアプリについて",
+  "tabQuotes": "名言",
+  "checkUpdate": "更新を確認",
+  "checkUpdateChecking": "確認中…",
+  "checkUpdateFailed": "確認に失敗しました（利用には影響しません）",
+  "updateAvailable": "新しいバージョン {version} があります — タップして表示",
+  "upToDate": "最新です",
+  "quoteHint": "タップして次へ",
+  "quoteUnavailable": "名言は利用できません"
 }

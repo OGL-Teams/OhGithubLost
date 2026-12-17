@@ -4159,13 +4159,14 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
 
   String get _full => widget.repo.fullName;
 
-  /// 表单是否已输入未保存的内容（对照 [widget.repo] 的真值）。
+  /// 所有可编辑草稿（仓库名 / 描述 / 主页 / Topics / CNAME）是否有未保存改动；
+  /// 可见性开关即时生效带确认，不进入草稿。CNAME 初始值未读回时非空输入也算脏。
   bool get _dirty =>
       _name.text != widget.repo.name ||
       _descriptionValue != (widget.repo.description ?? '') ||
       _homepageValue != (widget.repo.homepage ?? '') ||
       _topicsValue.join(',') != _topicsOf(widget.repo).join(',') ||
-      (_cnameInitial != null && _cname.text != _cnameInitial);
+      _cname.text.trim() != (_cnameInitial ?? '').trim();
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
@@ -4197,9 +4198,9 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     super.dispose();
   }
 
-  Future<Map<String, dynamic>?> _loadPages() async {
+  Future<Map<String, dynamic>?> _loadPages([String? fullName]) async {
     try {
-      return await widget.surface.domain.api.pagesInfo(_full);
+      return await widget.surface.domain.api.pagesInfo(fullName ?? _full);
     } catch (_) {
       return null;
     }
@@ -4210,8 +4211,11 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       final String? cname = await widget.surface.domain.api.readCname(_full);
       if (mounted && cname != null) {
         setState(() {
-          _cname.text = cname;
           _cnameInitial = cname;
+          // 用户在异步读回前已经输入时，不覆盖其草稿。
+          if (_cname.text.isEmpty) {
+            _cname.text = cname;
+          }
         });
       }
     } catch (_) {
@@ -4235,18 +4239,21 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       OgLAppLog.instance.result('仓库', _t('basicInfoUpdated'), _full);
       if (mounted) {
         setState(() {
+          // 服务端返回值回显：改名（可能被规范化）与其余字段一并刷新。
+          if (_name.text != updated.name) {
+            _name.text = updated.name;
+          }
           _descriptionValue = updated.description ?? '';
           _homepageValue = updated.homepage ?? '';
           _topicsValue = _topicsOf(updated);
+          // 改名后 Pages 地址随仓库路径变化，按新路径重新拉取。
+          _pagesFuture = _loadPages(updated.fullName);
         });
         widget.onRepoChanged(updated);
         OgLNotifier.of(context).success(_t('saved'));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('saveFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4321,6 +4328,46 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     ).whenComplete(controller.dispose);
   }
 
+  /// 统一失败提示：取当前语言的人话错误，带 mounted 守卫。
+  void _notifyError(String key, Object error) {
+    if (mounted) {
+      OgLNotifier.of(context).warning(
+        _t(key, {'error': ogLUserError(error)}),
+      );
+    }
+  }
+
+  /// 危险操作确认框：标题 + 后果说明 + 可选红色确认按钮。
+  Future<bool?> _confirmDanger({
+    required String title,
+    required String message,
+    String? confirmLabel,
+    bool destructive = true,
+  }) {
+    return ogLShowDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_t('cancel')),
+          ),
+          FilledButton(
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                  )
+                : null,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(confirmLabel ?? _t('confirm')),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// 仓库描述：行控件点开编辑框，确认落状态（随「保存基本信息」提交）。
   Future<void> _editDescription() async {
     final String? next = await _promptText(
@@ -4377,29 +4424,11 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     if (priv == widget.repo.isPrivate) {
       return;
     }
-    final bool? confirmed = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('visibility')),
-        content: Text(
-          priv
-              ? _t('visibilityChangeConfirmPrivate', {'full': _full})
-              : _t('visibilityChangeConfirmPublic', {'full': _full}),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('confirm')),
-          ),
-        ],
-      ),
+    final bool? confirmed = await _confirmDanger(
+      title: _t('visibility'),
+      message: priv
+          ? _t('visibilityChangeConfirmPrivate', {'full': _full})
+          : _t('visibilityChangeConfirmPublic', {'full': _full}),
     );
     if (confirmed != true || !mounted) {
       return;
@@ -4414,10 +4443,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
         OgLNotifier.of(context).success(_t('visibilityChanged'));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('saveFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4444,25 +4470,11 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       OgLNotifier.of(context).info(_t('transferNewOwnerRequired'));
       return;
     }
-    final bool? confirmed = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('transferTitle')),
-        content: Text(_t('transferDesc', {'full': _full})),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('transferTo', {'owner': target})),
-          ),
-        ],
-      ),
+    final bool? confirmed = await _confirmDanger(
+      title: _t('transferTitle'),
+      message: '${_t('transferDesc', {'full': _full})}\n\n'
+          '${_t('transferWarning')}\n${_t('transferTo', {'owner': target})}',
+      confirmLabel: _t('transferTo', {'owner': target}),
     );
     if (confirmed != true || !mounted) {
       return;
@@ -4481,10 +4493,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
         OgLNotifier.of(context).success(_t('transferred', {'owner': target}));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('transferFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('transferFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4511,10 +4520,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
         OgLNotifier.of(context).success(_t('saved'));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('saveFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4528,22 +4534,11 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       return;
     }
     final bool target = !widget.repo.isArchived;
-    final bool? ok = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(target ? _t('archiveRepo') : _t('unarchiveRepo')),
-        content: Text(target ? _t('archiveConfirm') : _t('unarchiveConfirm')),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(OgLI18n.instance.t('common', 'confirm')),
-          ),
-        ],
-      ),
+    final bool? ok = await _confirmDanger(
+      title: target ? _t('archiveRepo') : _t('unarchiveRepo'),
+      message: target ? _t('archiveConfirm') : _t('unarchiveConfirm'),
+      confirmLabel: OgLI18n.instance.t('common', 'confirm'),
+      destructive: false,
     );
     if (ok != true || !mounted) {
       return;
@@ -4559,10 +4554,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
         OgLNotifier.of(context).success(_t('saved'));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('saveFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4614,13 +4606,14 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       }
       OgLAppLog.instance.result('仓库', _t('cnameSaved'), domain);
       if (mounted) {
+        setState(() {
+          _cname.text = domain;
+          _cnameInitial = domain;
+        });
         OgLNotifier.of(context).success(_t('cnameSavedShort'));
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('cnameSaveFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('cnameSaveFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4628,24 +4621,29 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     }
   }
 
-  Future<void> _enablePages() async {
+  /// 启用 / 停用 Pages：统一成功与失败反馈，并重新拉取状态。
+  Future<void> _setPagesEnabled(bool enable) async {
     if (_busy) {
       return;
     }
     setState(() => _busy = true);
     try {
-      await widget.surface.domain.api
-          .enablePages(_full, branch: widget.repo.defaultBranch);
-      OgLAppLog.instance.result('仓库', _t('pagesEnabled'), _full);
+      if (enable) {
+        await widget.surface.domain.api
+            .enablePages(_full, branch: widget.repo.defaultBranch);
+      } else {
+        await widget.surface.domain.api.disablePages(_full);
+      }
+      OgLAppLog.instance.result(
+          '仓库', _t(enable ? 'pagesEnabled' : 'pagesDisabledHint'), _full);
       if (mounted) {
         setState(() => _pagesFuture = _loadPages());
-        OgLNotifier.of(context).info(_t('pagesEnabledHint'));
+        OgLNotifier.of(context).success(
+          _t(enable ? 'pagesEnabledHint' : 'pagesDisabledHint'),
+        );
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('enableFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError(enable ? 'enableFailed' : 'disableFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -4653,54 +4651,57 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     }
   }
 
-  Future<void> _disablePages() async {
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api.disablePages(_full);
-      OgLAppLog.instance.result('仓库', _t('pagesDisabledHint'), _full);
-      if (mounted) {
-        setState(() => _pagesFuture = _loadPages());
-        OgLNotifier.of(context).info(_t('pagesDisabledHint'));
-      }
-    } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('disableFailed', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
+  /// 删除仓库（**危险操作**：说明后果 + 输入仓库名才放行）。
   Future<void> _deleteRepo() async {
     if (_busy) {
       return;
     }
+    final TextEditingController typed = TextEditingController();
+    bool matched = false;
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('deleteRepo')),
-        content: Text(_t('deleteRepoDesc', {'full': _full})),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setDialogState) =>
+            AlertDialog(
+          title: Text(_t('deleteRepo')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(_t('deleteRepoDesc', {'full': _full})),
+              const SizedBox(height: OgLSpace.md),
+              Text(_t('deleteTypeConfirm', {'name': widget.repo.name})),
+              const SizedBox(height: OgLSpace.sm),
+              TextField(
+                controller: typed,
+                autofocus: true,
+                onChanged: (String value) {
+                  final bool next = value.trim() == widget.repo.name;
+                  if (next != matched) {
+                    setDialogState(() => matched = next);
+                  }
+                },
+                decoration: InputDecoration(hintText: widget.repo.name),
+              ),
+            ],
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(_t('cancel')),
             ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('deleteForever')),
-          ),
-        ],
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              ),
+              onPressed:
+                  matched ? () => Navigator.of(dialogContext).pop(true) : null,
+              child: Text(_t('deleteForever')),
+            ),
+          ],
+        ),
       ),
-    );
+    ).whenComplete(typed.dispose);
     if (confirmed != true || !mounted) {
       return;
     }
@@ -4714,15 +4715,27 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
         Navigator.of(context).pop(true);
       }
     } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
-      }
+      _notifyError('deleteRepoFailed', error);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
       }
     }
+  }
+
+  /// 字段标题下的只读预览（空值显示提示文案）。
+  Widget _fieldPreview(String value, String hint) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding:
+          const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
+      child: Text(
+        value.trim().isEmpty ? hint : value,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 
   @override
@@ -4768,34 +4781,12 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               title: _t('description'),
               onTap: _busy ? () {} : () => unawaited(_editDescription()),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: Text(
-                (_descriptionValue ?? '').trim().isEmpty
-                    ? _t('editDescriptionDesc')
-                    : _descriptionValue!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
+            _fieldPreview(_descriptionValue ?? '', _t('editDescriptionDesc')),
             OgLSettingsActionRow(
               title: _t('homepageLabel'),
               onTap: _busy ? () {} : () => unawaited(_editHomepage()),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: Text(
-                (_homepageValue ?? '').trim().isEmpty
-                    ? _t('editHomepageDesc')
-                    : _homepageValue!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
+            _fieldPreview(_homepageValue ?? '', _t('editHomepageDesc')),
             OgLSettingsActionRow(
               title: _t('topicsLabel'),
               onTap: _busy ? () {} : () => unawaited(_editTopics()),
@@ -4822,6 +4813,18 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
                       ],
                     ),
             ),
+            const SizedBox(height: OgLSpace.md),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: _busy ? null : _saveBasic,
+                child: Text(_t('saveBasicInfo')),
+              ),
+            ),
+            const Divider(height: 32),
+            // ── 可见性：即时生效（带确认），不随「保存基本信息」提交 ──
+            Text(_t('visibility'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: OgLSpace.sm),
             // 写操作在途：可见性开关进禁用态（AbsorbPointer 吞事件 + 降透明度，
             // 不再用「空回调假可交互」）。OgLSettingsSwitchRow.onChanged 为
             // 非空类型、定义在 widgets 层（本批次改动范围外），故在调用点禁用。
@@ -4840,13 +4843,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               ),
             ),
             const SizedBox(height: OgLSpace.md),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: _busy ? null : _saveBasic,
-                child: Text(_t('saveBasicInfo')),
-              ),
-            ),
             const Divider(height: 32),
             // ── 其他仓库设置（此前只有改名/描述、Pages、CNAME、删除）──
             // GitHub 网页端还有两项最常用的：默认分支、归档。
@@ -4919,7 +4915,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               ],
             ),
             const Divider(height: 32),
-            Text('Pages', style: theme.textTheme.titleMedium),
+            Text(_t('pagesSection'), style: theme.textTheme.titleMedium),
             const SizedBox(height: OgLSpace.sm),
             FutureBuilder<Map<String, dynamic>?>(
               future: _pagesFuture,
@@ -4948,16 +4944,20 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
               spacing: 8,
               children: <Widget>[
                 FilledButton.tonal(
-                  onPressed: _busy ? null : _enablePages,
+                  onPressed:
+                      _busy ? null : () => unawaited(_setPagesEnabled(true)),
                   child: Text(_t('enableDefaultBranch')),
                 ),
                 OutlinedButton(
-                  onPressed: _busy ? null : _disablePages,
+                  onPressed:
+                      _busy ? null : () => unawaited(_setPagesEnabled(false)),
                   child: Text(_t('disable')),
                 ),
               ],
             ),
-            const SizedBox(height: OgLSpace.lg),
+            const Divider(height: 32),
+            Text(_t('cnameSection'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: OgLSpace.sm),
             TextField(
               controller: _cname,
               decoration: InputDecoration(

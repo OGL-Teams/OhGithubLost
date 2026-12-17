@@ -6,5 +6,9 @@
   "submitting": "Mengirim…",
   "title": "Issue baru",
   "titleLabel": "Judul",
-  "titleRequired": "Harap isi judul terlebih dahulu"
+  "titleRequired": "Harap isi judul terlebih dahulu",
+  "titleHelper": "Ringkas masalah dengan judul singkat",
+  "bodyHelper": "Mendukung Markdown; boleh dikosongkan",
+  "bodyTooLong": "Isi terlalu panjang ({length}/{max} karakter); persingkat",
+  "retry": "Coba lagi"
 }

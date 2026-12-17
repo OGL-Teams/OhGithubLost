@@ -62,5 +62,18 @@
   "unlock": "Avaa keskustelun lukitus",
   "unlockConfirm": "Lukituksen avaamisen jälkeen kaikki voivat kommentoida.",
   "unlockFailed": "Lukituksen avaaminen epäonnistui: {error}",
-  "unlocked": "Keskustelun lukitus avattu"
+  "unlocked": "Keskustelun lukitus avattu",
+  "openedBy": "Avannut {author} · {time}",
+  "commentCount": "{count} kommenttia",
+  "milestone": "Virstanpylväs",
+  "you": "sinä",
+  "edited": "muokattu",
+  "expandComment": "Näytä koko teksti",
+  "collapseComment": "Tiivistä",
+  "bodyMarkdownHint": "Leipäteksti tukee Markdownia",
+  "commentMarkdownHint": "Kommentit tukevat Markdownia",
+  "timeJustNow": "Juuri nyt",
+  "timeMinutesAgo": "{count} minuuttia sitten",
+  "timeHoursAgo": "{count} tuntia sitten",
+  "timeDaysAgo": "{count} päivää sitten"
 }

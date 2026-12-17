@@ -43,5 +43,14 @@
   "safeMode": "Safe mode",
   "normalMode": "Normal",
   "contributorAutomation": "Automation",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "About",
+  "tabQuotes": "Quotes",
+  "checkUpdate": "Check for updates",
+  "checkUpdateChecking": "Checking…",
+  "checkUpdateFailed": "Check failed (does not affect use)",
+  "updateAvailable": "New version {version} available — tap to view",
+  "upToDate": "You're up to date",
+  "quoteHint": "Tap for another",
+  "quoteUnavailable": "Quotes unavailable"
 }

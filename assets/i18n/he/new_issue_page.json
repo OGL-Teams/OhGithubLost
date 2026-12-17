@@ -6,5 +6,9 @@
   "submitting": "שולח…",
   "title": "Issue חדש",
   "titleLabel": "כותרת",
-  "titleRequired": "יש למלא תחילה כותרת"
+  "titleRequired": "יש למלא תחילה כותרת",
+  "titleHelper": "סכם את הבעיה בכותרת קצרה",
+  "bodyHelper": "Markdown נתמך; אפשר להשאיר ריק",
+  "bodyTooLong": "הגוף ארוך מדי ({length}/{max} תווים); קצר אותו",
+  "retry": "נסה שוב"
 }

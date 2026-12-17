@@ -62,5 +62,18 @@
   "unlock": "ปลดล็อกการสนทนา",
   "unlockConfirm": "หลังปลดล็อก ทุกคนจะคอมเมนต์ต่อได้",
   "unlockFailed": "ปลดล็อกไม่สำเร็จ: {error}",
-  "unlocked": "ปลดล็อกการสนทนาแล้ว"
+  "unlocked": "ปลดล็อกการสนทนาแล้ว",
+  "openedBy": "เปิดโดย {author} · {time}",
+  "commentCount": "{count} ความเห็น",
+  "milestone": "เป้าหมาย",
+  "you": "คุณ",
+  "edited": "แก้ไขแล้ว",
+  "expandComment": "ขยายข้อความทั้งหมด",
+  "collapseComment": "ยุบ",
+  "bodyMarkdownHint": "เนื้อหารองรับ Markdown",
+  "commentMarkdownHint": "ความเห็นรองรับ Markdown",
+  "timeJustNow": "เมื่อสักครู่",
+  "timeMinutesAgo": "{count} นาทีที่แล้ว",
+  "timeHoursAgo": "{count} ชั่วโมงที่แล้ว",
+  "timeDaysAgo": "{count} วันที่แล้ว"
 }

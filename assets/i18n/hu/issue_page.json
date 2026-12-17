@@ -62,5 +62,18 @@
   "unlock": "Beszélgetés feloldása",
   "unlockConfirm": "A feloldás után mindenki írhat megjegyzést.",
   "unlockFailed": "A feloldás nem sikerült: {error}",
-  "unlocked": "Beszélgetés feloldva"
+  "unlocked": "Beszélgetés feloldva",
+  "openedBy": "Megnyitotta: {author} · {time}",
+  "commentCount": "{count} hozzászólás",
+  "milestone": "Mérföldkő",
+  "you": "te",
+  "edited": "szerkesztve",
+  "expandComment": "Teljes szöveg megjelenítése",
+  "collapseComment": "Összecsukás",
+  "bodyMarkdownHint": "A törzs támogatja a Markdownot",
+  "commentMarkdownHint": "A hozzászólások támogatják a Markdownot",
+  "timeJustNow": "Az imént",
+  "timeMinutesAgo": "{count} perce",
+  "timeHoursAgo": "{count} órája",
+  "timeDaysAgo": "{count} napja"
 }

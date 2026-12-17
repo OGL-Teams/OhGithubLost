@@ -62,5 +62,18 @@
   "unlock": "Sblocca la discussione",
   "unlockConfirm": "Dopo lo sblocco tutti potranno tornare a commentare.",
   "unlockFailed": "Sblocco non riuscito: {error}",
-  "unlocked": "Discussione sbloccata"
+  "unlocked": "Discussione sbloccata",
+  "openedBy": "Aperto da {author} · {time}",
+  "commentCount": "{count} commenti",
+  "milestone": "Milestone",
+  "you": "tu",
+  "edited": "modificato",
+  "expandComment": "Mostra testo completo",
+  "collapseComment": "Comprimi",
+  "bodyMarkdownHint": "Il corpo supporta Markdown",
+  "commentMarkdownHint": "I commenti supportano Markdown",
+  "timeJustNow": "Adesso",
+  "timeMinutesAgo": "{count} minuti fa",
+  "timeHoursAgo": "{count} ore fa",
+  "timeDaysAgo": "{count} giorni fa"
 }

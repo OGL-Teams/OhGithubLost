@@ -6,5 +6,9 @@
   "submitting": "Enviando…",
   "title": "Nueva incidencia",
   "titleLabel": "Título",
-  "titleRequired": "Primero escribe un título"
+  "titleRequired": "Primero escribe un título",
+  "titleHelper": "Resume el problema con un título breve",
+  "bodyHelper": "Admite Markdown; puedes dejarlo vacío",
+  "bodyTooLong": "El cuerpo es demasiado largo ({length}/{max} caracteres); acórtalo",
+  "retry": "Reintentar"
 }

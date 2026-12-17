@@ -43,6 +43,34 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
 /// 超限时本地即可给出清晰提示，而不是把请求打出去再被服务端拒绝。
 const int _kMaxCommentChars = 60000;
 
+/// 评论正文超过该长度时默认折叠（点「展开全文」才完整渲染）。
+const int _kCommentFoldChars = 1200;
+
+/// ISO 8601 时间 → 相对时间（人眼扫信息流时「3 天前」比「2026-07-14」省力）。
+///
+/// 与 `search_page.dart` 的同名助手同策略：只到天，超过 30 天回落绝对日期，
+/// 不引入新依赖；文案复用本分片内的 `time*` 键。
+String _relativeTime(String iso) {
+  final DateTime? time = DateTime.tryParse(iso)?.toLocal();
+  if (time == null) {
+    return iso.split('T').first;
+  }
+  final Duration delta = DateTime.now().difference(time);
+  if (delta.inMinutes < 1) {
+    return _t('timeJustNow');
+  }
+  if (delta.inMinutes < 60) {
+    return _t('timeMinutesAgo', {'count': delta.inMinutes});
+  }
+  if (delta.inHours < 24) {
+    return _t('timeHoursAgo', {'count': delta.inHours});
+  }
+  if (delta.inDays < 30) {
+    return _t('timeDaysAgo', {'count': delta.inDays});
+  }
+  return iso.contains('T') ? iso.split('T').first : iso;
+}
+
 /// 议题页 MD3 列表行（对齐 repo_page 批 7B 的 `_Md3Row`：ListTile，
 /// 56dp 单行 / 72dp 双行）。
 ///
@@ -140,6 +168,9 @@ class _IssuePageState extends State<IssuePage> {
   late String _title = ghStr(widget.issue, 'title');
   late List<String> _labels = _labelNamesOf(widget.issue);
   late List<String> _assignees = _loginsOf(widget.issue, 'assignees');
+
+  /// 列表接口给出的评论数；本地发表成功后自增，保持头部计数与列表一致。
+  late int _commentCount = ghInt(widget.issue, 'comments');
 
   int get _number => ghInt(widget.issue, 'number');
 
@@ -695,6 +726,7 @@ class _IssuePageState extends State<IssuePage> {
       _comment.clear();
       await _commentsC().load();
       if (!mounted) return;
+      setState(() => _commentCount++);
       OgLNotifier.of(context).info(_t('commentPosted'));
     } catch (error) {
       OgLAppLog.instance.add(
@@ -810,6 +842,7 @@ class _IssuePageState extends State<IssuePage> {
     final List<String> parts = <String>[
       '${_t('labels')} ${_labels.length}',
       '${_t('assignees')} ${_assignees.length}',
+      if (_locked) _t('locked'),
     ];
     return Row(
       children: <Widget>[
@@ -829,6 +862,36 @@ class _IssuePageState extends State<IssuePage> {
         ),
       ],
     );
+  }
+
+  /// 里程碑行（仅当数据带对象时插入；标题缺失不渲染空行）。
+  List<Widget> _milestoneRows(ThemeData theme, Map<Object?, Object?> raw) {
+    final Map<String, dynamic> milestone = Map<String, dynamic>.from(raw);
+    final String title = ghStr(milestone, 'title');
+    if (title.isEmpty) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      const SizedBox(height: OgLSpace.sm),
+      Row(
+        children: <Widget>[
+          Icon(
+            Icons.flag_outlined,
+            size: theme.textTheme.bodySmall?.fontSize,
+            color: theme.hintColor,
+          ),
+          const SizedBox(width: OgLSpace.sm),
+          Expanded(
+            child: Text(
+              '${_t('milestone')}：$title',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    ];
   }
 
   @override
@@ -883,7 +946,12 @@ class _IssuePageState extends State<IssuePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(_title, style: theme.textTheme.titleLarge),
+                  Text(
+                    _title,
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const SizedBox(height: OgLSpace.sm),
                   Row(
                     children: <Widget>[
@@ -894,9 +962,13 @@ class _IssuePageState extends State<IssuePage> {
                       const SizedBox(width: OgLSpace.sm),
                       Expanded(
                         child: Text(
-                          'by ${ghLogin(widget.issue)} · '
-                          '${ghDate(widget.issue, 'created_at')}'
-                          '${_locked ? ' · ${_t('locked')}' : ''}',
+                          _t('openedBy', {
+                            'author': ghLogin(widget.issue).isEmpty
+                                ? OgLI18n.instance.t('common', 'unknown')
+                                : ghLogin(widget.issue),
+                            'time': _relativeTime(
+                                ghStr(widget.issue, 'created_at')),
+                          }),
                           style: theme.textTheme.bodySmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -908,6 +980,9 @@ class _IssuePageState extends State<IssuePage> {
                   // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar
                   // 更多操作里，头部只留一行摘要，评论更早进入首屏。
                   _metaSummaryRow(theme, open),
+                  // 里程碑：仅在数据里带 milestone 时展示，缺口不占位。
+                  if (widget.issue['milestone'] case final Map<Object?, Object?> milestone)
+                    ..._milestoneRows(theme, milestone),
                   const SizedBox(height: OgLSpace.md),
                   if (body.trim().isNotEmpty)
                     Card(
@@ -936,7 +1011,19 @@ class _IssuePageState extends State<IssuePage> {
                     ),
                   const SizedBox(height: OgLSpace.sm),
                   const Divider(height: 1),
-                  Text(_t('comments'), style: theme.textTheme.titleMedium),
+                  Row(
+                    children: <Widget>[
+                      Text(
+                        _t('comments'),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(width: OgLSpace.sm),
+                      Text(
+                        _t('commentCount', {'count': _commentCount}),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: OgLSpace.sm),
                 ],
               ),
@@ -973,67 +1060,11 @@ class _IssuePageState extends State<IssuePage> {
               final Map<String, dynamic> comment = comments[index];
               return KeyedSubtree(
                 key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
-                child: Card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        padding: const EdgeInsets.fromLTRB(
-                          OgLSpace.md,
-                          OgLSpace.sm,
-                          OgLSpace.md,
-                          OgLSpace.sm,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            CircleAvatar(
-                              radius: 13,
-                              child: Text(
-                                _initialOf(ghLogin(comment)),
-                                style: theme.textTheme.labelSmall,
-                              ),
-                            ),
-                            const SizedBox(width: OgLSpace.sm),
-                            Expanded(
-                              child: Text(
-                                '${ghLogin(comment).isEmpty ? OgLI18n.instance.t('common', 'unknown') : ghLogin(comment)} · '
-                                '${ghDate(comment, 'created_at')}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ),
-                            // 评论操作入口：仅登录用户长按 / 点击图标出现，
-                            // 服务端决定能不能改删（客户端不猜权限，
-                            // 失败如实提示——这是 GitHub 语义的最小可行）。
-                            if (canWrite || ghLogin(comment) == _viewerLogin)
-                              IconButton(
-                                icon: const Icon(Icons.more_horiz),
-                                tooltip: _t('commentMenu'),
-                                onPressed: () => unawaited(
-                                  _showCommentActions(comment),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      Padding(
-                        padding: const EdgeInsets.all(OgLSpace.md),
-                        child: ReadmeView(
-                          markdown: ghStr(comment, 'body'),
-                          onInvalidLink: (String m) =>
-                              OgLNotifier.of(context).warning(m),
-                          onOpenLink: (Uri uri) {
-                            unawaited(
-                              openExternalLink(uri, tag: _t('comments')),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _CommentCard(
+                  comment: comment,
+                  isMine: ghLogin(comment) == _viewerLogin && _viewerLogin.isNotEmpty,
+                  canManage: canWrite || ghLogin(comment) == _viewerLogin,
+                  onMenu: () => unawaited(_showCommentActions(comment)),
                 ),
               );
             },
@@ -1057,6 +1088,7 @@ class _IssuePageState extends State<IssuePage> {
                     enabled: !_posting,
                     decoration: InputDecoration(
                       hintText: _t('commentHint'),
+                      helperText: _t('commentMarkdownHint'),
                     ),
                   ),
                   const SizedBox(height: OgLSpace.sm),
@@ -1074,6 +1106,130 @@ class _IssuePageState extends State<IssuePage> {
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 单条评论卡片：作者 / 时间 / 自己的标记 / 编辑标记 / 操作入口 +
+/// 超长正文折叠展开。
+///
+/// 与「作者本人」的区分用主题色容器 + 头像底色，避免只靠文字提示；
+/// 折叠态只截取纯文本前 [_kCommentFoldChars] 个字符渲染摘要，展开后走
+/// 与正文同一条 [`ReadmeView`] 渲染管线（Markdown 不丢失）。
+class _CommentCard extends StatefulWidget {
+  const _CommentCard({
+    required this.comment,
+    required this.isMine,
+    required this.canManage,
+    required this.onMenu,
+  });
+
+  final Map<String, dynamic> comment;
+  final bool isMine;
+  final bool canManage;
+  final VoidCallback onMenu;
+
+  @override
+  State<_CommentCard> createState() => _CommentCardState();
+}
+
+class _CommentCardState extends State<_CommentCard> {
+  bool _expanded = false;
+
+  String _initialOf(String name) {
+    final String trimmed = name.trim();
+    return trimmed.isEmpty ? '?' : trimmed.substring(0, 1).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final String login = ghLogin(widget.comment);
+    final String author = login.isEmpty
+        ? OgLI18n.instance.t('common', 'unknown')
+        : login;
+    final String createdAt = ghStr(widget.comment, 'created_at');
+    final String? updatedAt = ghStrOrNull(widget.comment, 'updated_at');
+    final bool edited = updatedAt != null && updatedAt.isNotEmpty && updatedAt != createdAt;
+    final String body = ghStr(widget.comment, 'body');
+    final bool foldable = !_expanded && body.length > _kCommentFoldChars;
+    final Widget markdown = ReadmeView(
+      markdown: foldable ? '${body.substring(0, _kCommentFoldChars)}…' : body,
+      onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
+      onOpenLink: (Uri uri) {
+        unawaited(openExternalLink(uri, tag: _t('comments')));
+      },
+    );
+    return Card(
+      color: widget.isMine
+          ? theme.colorScheme.primaryContainer.withAlpha(40)
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.md,
+              OgLSpace.sm,
+              OgLSpace.sm,
+              OgLSpace.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                CircleAvatar(
+                  radius: 13,
+                  backgroundColor: widget.isMine
+                      ? theme.colorScheme.primaryContainer
+                      : null,
+                  child: Text(
+                    _initialOf(author),
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ),
+                const SizedBox(width: OgLSpace.sm),
+                Expanded(
+                  child: Text(
+                    '$author${widget.isMine ? ' · ${_t('you')}' : ''}'
+                    '${edited ? ' · ${_t('edited')}' : ''}'
+                    ' · ${_relativeTime(createdAt)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+                // 评论操作入口：有权限才出现，服务端决定能否改删。
+                if (widget.canManage)
+                  IconButton(
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: _t('commentMenu'),
+                    onPressed: widget.onMenu,
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(OgLSpace.md),
+            child: AnimatedSize(
+              duration: OgLAnim.fast(context),
+              curve: OgLAnim.curve(context),
+              alignment: Alignment.topCenter,
+              child: markdown,
+            ),
+          ),
+          if (body.length > _kCommentFoldChars)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => _expanded = !_expanded),
+                child: Text(_expanded
+                    ? _t('collapseComment')
+                    : _t('expandComment')),
+              ),
+            ),
         ],
       ),
     );
@@ -1155,6 +1311,7 @@ class _EditIssueDialog extends StatelessWidget {
               maxLines: 10,
               decoration: InputDecoration(
                 labelText: _t('bodyHint'),
+                helperText: _t('bodyMarkdownHint'),
               ),
             ),
           ],

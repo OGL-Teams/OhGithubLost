@@ -62,5 +62,18 @@
   "unlock": "فتح قفل النقاش",
   "unlockConfirm": "بعد فتح القفل سيتمكّن الجميع من التعليق.",
   "unlockFailed": "تعذّر فتح القفل: {error}",
-  "unlocked": "تم فتح قفل النقاش"
+  "unlocked": "تم فتح قفل النقاش",
+  "openedBy": "فتحه {author} · {time}",
+  "commentCount": "{count} تعليق",
+  "milestone": "مرحلة رئيسية",
+  "you": "أنت",
+  "edited": "تم التعديل",
+  "expandComment": "عرض النص الكامل",
+  "collapseComment": "طيّ",
+  "bodyMarkdownHint": "النص يدعم Markdown",
+  "commentMarkdownHint": "التعليقات تدعم Markdown",
+  "timeJustNow": "الآن",
+  "timeMinutesAgo": "قبل {count} دقيقة",
+  "timeHoursAgo": "قبل {count} ساعة",
+  "timeDaysAgo": "قبل {count} يوم"
 }

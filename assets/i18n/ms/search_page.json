@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} jam lalu",
   "timeDaysAgo": "{count} hari lalu",
   "actions": "Lain-lain tindakan",
-  "searchAgain": "Cari semula"
+  "searchAgain": "Cari semula",
+  "feedReload": "Muat semula",
+  "repoUpdated": "Dikemaskini {time}",
+  "issueStateOpen": "Terbuka",
+  "issueStateClosed": "Ditutup"
 }

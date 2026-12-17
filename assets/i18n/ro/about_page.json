@@ -43,5 +43,14 @@
   "safeMode": "Mod sigur",
   "normalMode": "Normal",
   "contributorAutomation": "Automatizare",
-  "contributorCommit": "Commit-uri"
+  "contributorCommit": "Commit-uri",
+  "tabAbout": "Despre",
+  "tabQuotes": "Citate",
+  "checkUpdate": "Verifică actualizări",
+  "checkUpdateChecking": "Se verifică…",
+  "checkUpdateFailed": "Verificarea a eșuat (nu afectează)",
+  "updateAvailable": "Versiune nouă {version} disponibilă — atingeți",
+  "upToDate": "Sunteți la zi",
+  "quoteHint": "Atingeți pentru alta",
+  "quoteUnavailable": "Citatele nu sunt disponibile"
 }

@@ -6,5 +6,9 @@
   "submitting": "Invio in corso…",
   "title": "Nuova Issue",
   "titleLabel": "Titolo",
-  "titleRequired": "Inserisci prima un titolo"
+  "titleRequired": "Inserisci prima un titolo",
+  "titleHelper": "Riassumi il problema con un titolo breve",
+  "bodyHelper": "Supporta Markdown; può rimanere vuoto",
+  "bodyTooLong": "Il corpo è troppo lungo ({length}/{max} caratteri); accorcialo",
+  "retry": "Riprova"
 }

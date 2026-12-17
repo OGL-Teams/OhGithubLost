@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Cabang lalai sahaja",
   "forkSelfNotAllowed": "Anda tidak boleh memfork repositori sendiri",
   "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}",
-  "repo": "Repositori"
+  "repo": "Repositori",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Domain tersuai",
+  "deleteTypeConfirm": "Tindakan ini tidak boleh dibatalkan. Taip nama repositori {name} untuk mengesahkan pemadaman:",
+  "transferWarning": "Setelah diterima, akaun semasa kehilangan akses admin dan tidak boleh membatalkan pemindahan; pastikan akaun sasaran betul."
 }

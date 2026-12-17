@@ -62,5 +62,18 @@
   "unlock": "Unterhaltung entsperren",
   "unlockConfirm": "Nach dem Entsperren können alle wieder kommentieren.",
   "unlockFailed": "Entsperren fehlgeschlagen: {error}",
-  "unlocked": "Unterhaltung entsperrt"
+  "unlocked": "Unterhaltung entsperrt",
+  "openedBy": "Geöffnet von {author} · {time}",
+  "commentCount": "{count} Kommentare",
+  "milestone": "Meilenstein",
+  "you": "du",
+  "edited": "bearbeitet",
+  "expandComment": "Volltext anzeigen",
+  "collapseComment": "Einklappen",
+  "bodyMarkdownHint": "Textkörper unterstützt Markdown",
+  "commentMarkdownHint": "Kommentare unterstützen Markdown",
+  "timeJustNow": "gerade eben",
+  "timeMinutesAgo": "vor {count} Min.",
+  "timeHoursAgo": "vor {count} Std.",
+  "timeDaysAgo": "vor {count} T."
 }

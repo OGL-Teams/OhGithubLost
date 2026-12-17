@@ -43,5 +43,14 @@
   "safeMode": "Säkert läge",
   "normalMode": "Normal",
   "contributorAutomation": "Automatisering",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Om",
+  "tabQuotes": "Citat",
+  "checkUpdate": "Sök efter uppdateringar",
+  "checkUpdateChecking": "Söker…",
+  "checkUpdateFailed": "Kontrollen misslyckades (påverkar inte användning)",
+  "updateAvailable": "Ny version {version} tillgänglig — tryck för att se",
+  "upToDate": "Du är uppdaterad",
+  "quoteHint": "Tryck för ett annat",
+  "quoteUnavailable": "Citat ej tillgängliga"
 }

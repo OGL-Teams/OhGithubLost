@@ -6,5 +6,9 @@
   "submitting": "Se trimite…",
   "title": "Issue nou",
   "titleLabel": "Titlu",
-  "titleRequired": "Vă rugăm să completați mai întâi titlul"
+  "titleRequired": "Vă rugăm să completați mai întâi titlul",
+  "titleHelper": "Rezumă problema într-un titlu scurt",
+  "bodyHelper": "Markdown acceptat; poate rămâne gol",
+  "bodyTooLong": "Corpul este prea lung ({length}/{max} caractere); scurtează-l",
+  "retry": "Reîncearcă"
 }

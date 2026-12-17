@@ -6,5 +6,9 @@
   "submitting": "กำลังส่ง…",
   "title": "Issue ใหม่",
   "titleLabel": "หัวข้อ",
-  "titleRequired": "กรุณากรอกหัวข้อก่อน"
+  "titleRequired": "กรุณากรอกหัวข้อก่อน",
+  "titleHelper": "สรุปปัญหาด้วยหัวข้อสั้น ๆ",
+  "bodyHelper": "รองรับ Markdown เว้นว่างได้",
+  "bodyTooLong": "เนื้อหายาวเกินไป ({length}/{max} ตัวอักษร) กรุณาย่อให้สั้นลง",
+  "retry": "ลองอีกครั้ง"
 }

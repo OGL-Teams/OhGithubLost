@@ -62,5 +62,18 @@
   "unlock": "Mở khóa cuộc thảo luận",
   "unlockConfirm": "Sau khi mở khóa, mọi người đều có thể tiếp tục bình luận.",
   "unlockFailed": "Mở khóa thất bại: {error}",
-  "unlocked": "Cuộc thảo luận đã được mở khóa"
+  "unlocked": "Cuộc thảo luận đã được mở khóa",
+  "openedBy": "Mở bởi {author} · {time}",
+  "commentCount": "{count} bình luận",
+  "milestone": "Mốc",
+  "you": "bạn",
+  "edited": "đã chỉnh sửa",
+  "expandComment": "Xem toàn bộ",
+  "collapseComment": "Thu gọn",
+  "bodyMarkdownHint": "Nội dung hỗ trợ Markdown",
+  "commentMarkdownHint": "Bình luận hỗ trợ Markdown",
+  "timeJustNow": "Vừa xong",
+  "timeMinutesAgo": "{count} phút trước",
+  "timeHoursAgo": "{count} giờ trước",
+  "timeDaysAgo": "{count} ngày trước"
 }

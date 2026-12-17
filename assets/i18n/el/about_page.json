@@ -43,5 +43,14 @@
   "safeMode": "Ασφαλής λειτουργία",
   "normalMode": "Κανονική",
   "contributorAutomation": "Αυτοματοποιημένες συνεισφορές",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Σχετικά",
+  "tabQuotes": "Αποφθέγματα",
+  "checkUpdate": "Έλεγχος ενημερώσεων",
+  "checkUpdateChecking": "Έλεγχος…",
+  "checkUpdateFailed": "Ο έλεγχος απέτυχε (δεν επηρεάζει)",
+  "updateAvailable": "Νέα έκδοση {version} διαθέσιμη — πατήστε",
+  "upToDate": "Είστε ενημερωμένοι",
+  "quoteHint": "Πατήστε για άλλο",
+  "quoteUnavailable": "Τα αποφθέγματα δεν είναι διαθέσιμα"
 }

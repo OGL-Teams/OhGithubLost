@@ -62,5 +62,18 @@
   "unlock": "Déverrouiller la discussion",
   "unlockConfirm": "Après déverrouillage, tout le monde pourra commenter à nouveau.",
   "unlockFailed": "Échec du déverrouillage : {error}",
-  "unlocked": "Discussion déverrouillée"
+  "unlocked": "Discussion déverrouillée",
+  "openedBy": "Ouvert par {author} · {time}",
+  "commentCount": "{count} commentaires",
+  "milestone": "Jalon",
+  "you": "vous",
+  "edited": "modifié",
+  "expandComment": "Afficher le texte complet",
+  "collapseComment": "Réduire",
+  "bodyMarkdownHint": "Le corps prend en charge Markdown",
+  "commentMarkdownHint": "Les commentaires prennent en charge Markdown",
+  "timeJustNow": "à l'instant",
+  "timeMinutesAgo": "il y a {count} min",
+  "timeHoursAgo": "il y a {count} h",
+  "timeDaysAgo": "il y a {count} j"
 }

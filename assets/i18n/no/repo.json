@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Bare standardgrenen",
   "forkSelfNotAllowed": "Du kan ikke forke ditt eget repository",
   "tokenExitCancelled": "Nedlastingen er avbrutt: tokenen sendes ikke til verten {host}",
-  "repo": "Repository"
+  "repo": "Repository",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Egendefinert domene",
+  "deleteTypeConfirm": "Denne handlingen kan ikke angres. Skriv inn depotnavnet {name} for å bekrefte slettingen:",
+  "transferWarning": "Når overføringen godtas, mister den nåværende kontoen administratortilgang og kan ikke angre overføringen; kontroller målkontoen."
 }

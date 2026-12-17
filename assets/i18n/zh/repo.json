@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "仅默认分支",
   "forkSelfNotAllowed": "不能复刻自己的仓库",
   "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}",
-  "repo": "仓库"
+  "repo": "仓库",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "自定义域名",
+  "deleteTypeConfirm": "此操作不可撤销。请输入仓库名 {name} 以确认删除：",
+  "transferWarning": "转移完成后当前账号将失去管理权限，且无法自行撤回，请确认目标账号无误。"
 }

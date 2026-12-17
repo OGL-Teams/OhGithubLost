@@ -62,5 +62,18 @@
   "unlock": "Buka kunci diskusi",
   "unlockConfirm": "Setelah dibuka, semua orang dapat terus berkomentar.",
   "unlockFailed": "Gagal membuka kunci: {error}",
-  "unlocked": "Diskusi dibuka"
+  "unlocked": "Diskusi dibuka",
+  "openedBy": "Dibuka oleh {author} · {time}",
+  "commentCount": "{count} komentar",
+  "milestone": "Tonggak",
+  "you": "Anda",
+  "edited": "diedit",
+  "expandComment": "Lihat seluruh teks",
+  "collapseComment": "Tutup",
+  "bodyMarkdownHint": "Isi mendukung Markdown",
+  "commentMarkdownHint": "Komentar mendukung Markdown",
+  "timeJustNow": "Baru saja",
+  "timeMinutesAgo": "{count} menit lalu",
+  "timeHoursAgo": "{count} jam lalu",
+  "timeDaysAgo": "{count} hari lalu"
 }

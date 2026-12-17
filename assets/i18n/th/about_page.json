@@ -43,5 +43,14 @@
   "safeMode": "โหมดปลอดภัย",
   "normalMode": "ปกติ",
   "contributorAutomation": "ระบบอัตโนมัติ",
-  "contributorCommit": "คอมมิต"
+  "contributorCommit": "คอมมิต",
+  "tabAbout": "เกี่ยวกับ",
+  "tabQuotes": "คำคม",
+  "checkUpdate": "ตรวจสอบอัปเดต",
+  "checkUpdateChecking": "กำลังตรวจสอบ…",
+  "checkUpdateFailed": "ตรวจสอบไม่สำเร็จ (ไม่กระทบการใช้งาน)",
+  "updateAvailable": "มีเวอร์ชันใหม่ {version} — แตะเพื่อดู",
+  "upToDate": "อัปเดตแล้ว",
+  "quoteHint": "แตะเพื่ออ่านอันอื่น",
+  "quoteUnavailable": "คำคมไม่พร้อมใช้งาน"
 }

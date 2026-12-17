@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} 小时前",
   "timeDaysAgo": "{count} 天前",
   "actions": "更多操作",
-  "searchAgain": "重新搜索"
+  "searchAgain": "重新搜索",
+  "feedReload": "重新加载",
+  "repoUpdated": "更新于 {time}",
+  "issueStateOpen": "开放",
+  "issueStateClosed": "已关闭"
 }

@@ -62,5 +62,18 @@
   "unlock": "Ξεκλείδωμα συζήτησης",
   "unlockConfirm": "Μετά το ξεκλείδωμα, όλοι μπορούν να σχολιάσουν ξανά.",
   "unlockFailed": "Το ξεκλείδωμα απέτυχε: {error}",
-  "unlocked": "Η συζήτηση ξεκλειδώθηκε"
+  "unlocked": "Η συζήτηση ξεκλειδώθηκε",
+  "openedBy": "Άνοιξε ο {author} · {time}",
+  "commentCount": "{count} σχόλια",
+  "milestone": "Ορόσημο",
+  "you": "εσείς",
+  "edited": "επεξεργάστηκε",
+  "expandComment": "Εμφάνιση πλήρους κειμένου",
+  "collapseComment": "Σύμπτυξη",
+  "bodyMarkdownHint": "Το σώμα υποστηρίζει Markdown",
+  "commentMarkdownHint": "Τα σχόλια υποστηρίζουν Markdown",
+  "timeJustNow": "Μόλις τώρα",
+  "timeMinutesAgo": "πριν {count} λεπτά",
+  "timeHoursAgo": "πριν {count} ώρες",
+  "timeDaysAgo": "πριν {count} ημέρες"
 }

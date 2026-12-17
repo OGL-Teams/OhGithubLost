@@ -11,7 +11,10 @@ import '../controller/notice_center.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
+import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/og_l_form_padding.dart';
@@ -23,6 +26,9 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
       args:
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
+
+/// 正文字符上限（与 issue_page 的评论上限同量级；本地先拦，避免超大请求）。
+const int _kMaxBodyChars = 60000;
 
 /// 新建议题页。
 class NewIssuePage extends StatefulWidget {
@@ -48,6 +54,8 @@ class _NewIssuePageState extends State<NewIssuePage> {
   final TextEditingController _body = TextEditingController();
   bool _busy = false;
   String? _error;
+  String? _titleError;
+  String? _bodyError;
 
   /// 初始值（用于「返回时是否确认」的脏检查）。
   late final String _initialTitle = _title.text;
@@ -61,10 +69,23 @@ class _NewIssuePageState extends State<NewIssuePage> {
 
   /// 任一字段变化 → 重建：`PopScope` 的 `canPop` 依赖文本内容，
   /// 否则输入后返回键仍按「未修改」直接放行（静默丢失输入）。
+  /// 同时就地清理该字段的错误提示：用户开始修改后不再显示过期错误。
   void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+    setState(() {
+      if (_title.text.trim().isNotEmpty) {
+        _titleError = null;
+      }
+      if (_body.text.trim().length <= _kMaxBodyChars) {
+        _bodyError = null;
+      }
+      if (_error != null &&
+          (_titleError == null && _bodyError == null)) {
+        _error = null;
+      }
+    });
   }
 
   @override
@@ -88,19 +109,30 @@ class _NewIssuePageState extends State<NewIssuePage> {
       return;
     }
     final String title = _title.text.trim();
-    if (title.isEmpty) {
-      setState(() => _error = _t('titleRequired'));
+    final String body = _body.text.trim();
+    // 本地先校验，错误直接落在对应字段下方（不弹 toast，滚动后仍可见）。
+    final String? titleError = title.isEmpty ? _t('titleRequired') : null;
+    final String? bodyError = body.length > _kMaxBodyChars
+        ? _t('bodyTooLong', {'length': body.length, 'max': _kMaxBodyChars})
+        : null;
+    if (titleError != null || bodyError != null) {
+      setState(() {
+        _titleError = titleError;
+        _bodyError = bodyError;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
+      _titleError = null;
+      _bodyError = null;
     });
     try {
       await widget.surface.domain.api.createIssue(
         widget.fullName,
         title: title,
-        body: _body.text.trim().isEmpty ? null : _body.text.trim(),
+        body: body.isEmpty ? null : body,
       );
       OgLAppLog.instance.result('议题', _t('created'), title);
       if (!mounted) {
@@ -149,17 +181,23 @@ class _NewIssuePageState extends State<NewIssuePage> {
                 TextField(
                   controller: _title,
                   autofocus: true,
+                  enabled: !_busy,
                   decoration: InputDecoration(
                     labelText: _t('titleLabel'),
+                    helperText: _t('titleHelper'),
+                    errorText: _titleError,
                     prefixIcon: const Icon(Icons.title),
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
                 TextField(
                   controller: _body,
+                  enabled: !_busy,
                   maxLines: bodyLines,
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
+                    helperText: _t('bodyHelper'),
+                    errorText: _bodyError,
                     alignLabelWithHint: true,
                     prefixIcon: const Icon(Icons.notes),
                   ),
@@ -167,11 +205,32 @@ class _NewIssuePageState extends State<NewIssuePage> {
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: OgLSpace.md),
                   OgLFormErrorCard(_error!),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _busy ? null : _submit,
+                      icon: const Icon(OgLIcons.refresh),
+                      label: Text(_t('retry')),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: OgLSpace.lg),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
-                  child: Text(_busy ? _t('submitting') : _t('submit')),
+                  child: _busy
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            SizedBox(
+                              width: OgLIconSize.sm,
+                              height: OgLIconSize.sm,
+                              child: OgLInlineSpinner(),
+                            ),
+                            const SizedBox(width: OgLSpace.xxs),
+                            Text(_t('submitting')),
+                          ],
+                        )
+                      : Text(_t('submit')),
                 ),
               ],
             );

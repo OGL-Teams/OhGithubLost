@@ -62,5 +62,18 @@
   "unlock": "解鎖討論",
   "unlockConfirm": "解鎖後所有人可以繼續評論。",
   "unlockFailed": "解鎖失敗：{error}",
-  "unlocked": "討論已解鎖"
+  "unlocked": "討論已解鎖",
+  "openedBy": "由 {author} 建立 · {time}",
+  "commentCount": "{count} 則留言",
+  "milestone": "里程碑",
+  "you": "你",
+  "edited": "已編輯",
+  "expandComment": "展開全文",
+  "collapseComment": "收合",
+  "bodyMarkdownHint": "內文支援 Markdown",
+  "commentMarkdownHint": "留言支援 Markdown",
+  "timeJustNow": "剛剛",
+  "timeMinutesAgo": "{count} 分鐘前",
+  "timeHoursAgo": "{count} 小時前",
+  "timeDaysAgo": "{count} 天前"
 }

@@ -62,5 +62,18 @@
   "unlock": "Lås upp diskussionen",
   "unlockConfirm": "När den är upplåst kan alla fortsätta att kommentera.",
   "unlockFailed": "Det gick inte att låsa upp: {error}",
-  "unlocked": "Diskussionen är upplåst"
+  "unlocked": "Diskussionen är upplåst",
+  "openedBy": "Öppnad av {author} · {time}",
+  "commentCount": "{count} kommentarer",
+  "milestone": "Milstolpe",
+  "you": "du",
+  "edited": "redigerad",
+  "expandComment": "Visa hela texten",
+  "collapseComment": "Fäll ihop",
+  "bodyMarkdownHint": "Brödtext stöder Markdown",
+  "commentMarkdownHint": "Kommentarer stöder Markdown",
+  "timeJustNow": "Nyss",
+  "timeMinutesAgo": "för {count} minuter sedan",
+  "timeHoursAgo": "för {count} timmar sedan",
+  "timeDaysAgo": "för {count} dagar sedan"
 }

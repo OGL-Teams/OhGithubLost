@@ -62,5 +62,18 @@
   "unlock": "Unlock conversation",
   "unlockConfirm": "After unlocking, everyone can comment again.",
   "unlockFailed": "Failed to unlock: {error}",
-  "unlocked": "Conversation unlocked"
+  "unlocked": "Conversation unlocked",
+  "openedBy": "Opened by {author} · {time}",
+  "commentCount": "{count} comments",
+  "milestone": "Milestone",
+  "you": "you",
+  "edited": "edited",
+  "expandComment": "Expand full text",
+  "collapseComment": "Collapse",
+  "bodyMarkdownHint": "Body supports Markdown",
+  "commentMarkdownHint": "Comments support Markdown",
+  "timeJustNow": "just now",
+  "timeMinutesAgo": "{count} min ago",
+  "timeHoursAgo": "{count} h ago",
+  "timeDaysAgo": "{count} d ago"
 }

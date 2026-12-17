@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} h ago",
   "timeDaysAgo": "{count} d ago",
   "actions": "More actions",
-  "searchAgain": "Search again"
+  "searchAgain": "Search again",
+  "feedReload": "Reload",
+  "repoUpdated": "Updated {time}",
+  "issueStateOpen": "Open",
+  "issueStateClosed": "Closed"
 }

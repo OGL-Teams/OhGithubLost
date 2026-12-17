@@ -6,5 +6,9 @@
   "submitting": "Submitting…",
   "title": "New Issue",
   "titleLabel": "Title",
-  "titleRequired": "Please fill in the title first"
+  "titleRequired": "Please fill in the title first",
+  "titleHelper": "Summarize the issue in a short title",
+  "bodyHelper": "Markdown supported; leave blank if unnecessary",
+  "bodyTooLong": "Body is too long ({length}/{max} characters); please shorten it",
+  "retry": "Retry"
 }

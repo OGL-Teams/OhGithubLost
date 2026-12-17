@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Csak az alapértelmezett ág",
   "forkSelfNotAllowed": "Nem forkkolhatod a saját repódat",
   "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek",
-  "repo": "Repó"
+  "repo": "Repó",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Egyéni tartomány",
+  "deleteTypeConfirm": "Ez a művelet nem visszavonható. A törlés megerősítéséhez írja be a tároló nevét: {name}",
+  "transferWarning": "Elfogadás után az aktuális fiók elveszíti az adminisztrátori hozzáférést, és nem vonhatja vissza az átadást; ellenőrizze a célfiókot."
 }

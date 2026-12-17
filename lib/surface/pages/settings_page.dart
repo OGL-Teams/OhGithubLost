@@ -378,6 +378,7 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (BuildContext context) => AboutPage(
           report: widget.report,
           runtimeGate: widget.surface.runtimeGateSnapshot,
+          surface: widget.surface,
         ),
       ),
     );

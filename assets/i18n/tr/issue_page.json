@@ -62,5 +62,18 @@
   "unlock": "Tartışmanın kilidini aç",
   "unlockConfirm": "Kilit açıldıktan sonra herkes yorum yapabilir.",
   "unlockFailed": "Kilit açılamadı: {error}",
-  "unlocked": "Tartışmanın kilidi açıldı"
+  "unlocked": "Tartışmanın kilidi açıldı",
+  "openedBy": "{author} tarafından açıldı · {time}",
+  "commentCount": "{count} yorum",
+  "milestone": "Kilometre taşı",
+  "you": "sen",
+  "edited": "düzenlendi",
+  "expandComment": "Tam metni göster",
+  "collapseComment": "Daralt",
+  "bodyMarkdownHint": "Gövde Markdown destekler",
+  "commentMarkdownHint": "Yorumlar Markdown destekler",
+  "timeJustNow": "Az önce",
+  "timeMinutesAgo": "{count} dakika önce",
+  "timeHoursAgo": "{count} saat önce",
+  "timeDaysAgo": "{count} gün önce"
 }

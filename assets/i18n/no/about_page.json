@@ -43,5 +43,14 @@
   "safeMode": "Sikker modus",
   "normalMode": "Normal",
   "contributorAutomation": "Automatisering",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Om",
+  "tabQuotes": "Sitater",
+  "checkUpdate": "Sjekk for oppdateringer",
+  "checkUpdateChecking": "Sjekker…",
+  "checkUpdateFailed": "Sjekk mislyktes (påvirker ikke bruk)",
+  "updateAvailable": "Ny versjon {version} tilgjengelig — trykk for å se",
+  "upToDate": "Du er oppdatert",
+  "quoteHint": "Trykk for et annet",
+  "quoteUnavailable": "Sitater ikke tilgjengelige"
 }

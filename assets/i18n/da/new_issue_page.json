@@ -6,5 +6,9 @@
   "submitting": "Sender…",
   "title": "Nyt Issue",
   "titleLabel": "Titel",
-  "titleRequired": "Udfyld titlen først"
+  "titleRequired": "Udfyld titlen først",
+  "titleHelper": "Beskriv problemet kort i titlen",
+  "bodyHelper": "Markdown understøttet; kan være tom",
+  "bodyTooLong": "Brødteksten er for lang ({length}/{max} tegn); forkort den",
+  "retry": "Prøv igen"
 }

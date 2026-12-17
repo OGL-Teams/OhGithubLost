@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "الفرع الافتراضي فقط",
   "forkSelfNotAllowed": "لا يمكنك إنشاء نسخة من مستودعك الخاص",
   "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}",
-  "repo": "المستودع"
+  "repo": "المستودع",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "النطاق المخصص",
+  "deleteTypeConfirm": "لا يمكن التراجع عن هذا الإجراء. اكتب اسم المستودع {name} لتأكيد الحذف:",
+  "transferWarning": "بعد القبول، سيفقد الحساب الحالي صلاحيات الإدارة ولن يتمكن من التراجع عن النقل؛ تأكد من صحة الحساب الهدف."
 }

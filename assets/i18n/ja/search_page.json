@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} 時間前",
   "timeDaysAgo": "{count} 日前",
   "actions": "その他の操作",
-  "searchAgain": "再検索"
+  "searchAgain": "再検索",
+  "feedReload": "再読み込み",
+  "repoUpdated": "{time} に更新",
+  "issueStateOpen": "オープン",
+  "issueStateClosed": "クローズ"
 }

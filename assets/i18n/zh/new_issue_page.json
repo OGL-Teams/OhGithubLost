@@ -6,5 +6,9 @@
   "submitting": "提交中…",
   "title": "新建议题",
   "titleLabel": "标题",
-  "titleRequired": "请先填写标题"
+  "titleRequired": "请先填写标题",
+  "titleHelper": "用一个简短标题概括问题",
+  "bodyHelper": "支持 Markdown，可留空",
+  "bodyTooLong": "正文过长（{length}/{max} 字符），请精简后重试",
+  "retry": "重试"
 }

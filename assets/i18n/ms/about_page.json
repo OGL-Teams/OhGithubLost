@@ -43,5 +43,14 @@
   "safeMode": "Mod selamat",
   "normalMode": "Normal",
   "contributorAutomation": "Automasi",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Perihal",
+  "tabQuotes": "Petikan",
+  "checkUpdate": "Semak kemas kini",
+  "checkUpdateChecking": "Menyemak…",
+  "checkUpdateFailed": "Semakan gagal (tidak menjejaskan)",
+  "updateAvailable": "Versi baharu {version} tersedia — ketik untuk lihat",
+  "upToDate": "Anda sudah terkini",
+  "quoteHint": "Ketik untuk yang lain",
+  "quoteUnavailable": "Petikan tidak tersedia"
 }

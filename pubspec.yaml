@@ -187,4 +187,6 @@ flutter:
     #   图标只有启动页用（应用图标走 platform_spec 注入，不从这里读）。
     - assets/icon/boot_glyph.png
     - assets/icon/boot_glyph_2x.png
+    # ★ 语录语料（内置，离线可用）。格式见文件内 _comment。
+    - assets/quote/quotes.json
     - assets/audio/startup.ogg

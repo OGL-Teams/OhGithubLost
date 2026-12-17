@@ -43,5 +43,14 @@
   "safeMode": "Veilige modus",
   "normalMode": "Normaal",
   "contributorAutomation": "Automatisering",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Over",
+  "tabQuotes": "Citaten",
+  "checkUpdate": "Controleren op updates",
+  "checkUpdateChecking": "Controleren…",
+  "checkUpdateFailed": "Controleren mislukt (geen invloed op gebruik)",
+  "updateAvailable": "Nieuwe versie {version} beschikbaar — tik om te bekijken",
+  "upToDate": "Je bent up-to-date",
+  "quoteHint": "Tik voor een andere",
+  "quoteUnavailable": "Citaten niet beschikbaar"
 }

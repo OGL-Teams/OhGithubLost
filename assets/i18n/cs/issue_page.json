@@ -62,5 +62,18 @@
   "unlock": "Odemknout diskuzi",
   "unlockConfirm": "Po odemčení budou moci přidávat komentáře všichni.",
   "unlockFailed": "Odemčení selhalo: {error}",
-  "unlocked": "Diskuzie byla odemčena"
+  "unlocked": "Diskuzie byla odemčena",
+  "openedBy": "Otevřel {author} · {time}",
+  "commentCount": "{count} komentářů",
+  "milestone": "Milestone",
+  "you": "vy",
+  "edited": "upraveno",
+  "expandComment": "Zobrazit celý text",
+  "collapseComment": "Sbalit",
+  "bodyMarkdownHint": "Text podporuje Markdown",
+  "commentMarkdownHint": "Komentáře podporují Markdown",
+  "timeJustNow": "právě teď",
+  "timeMinutesAgo": "před {count} minutami",
+  "timeHoursAgo": "před {count} hodinami",
+  "timeDaysAgo": "před {count} dny"
 }

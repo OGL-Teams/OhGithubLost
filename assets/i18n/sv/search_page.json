@@ -51,5 +51,9 @@
   "timeHoursAgo": "för {count} timmar sedan",
   "timeDaysAgo": "för {count} dagar sedan",
   "actions": "Fler åtgärder",
-  "searchAgain": "Sök igen"
+  "searchAgain": "Sök igen",
+  "feedReload": "Ladda om",
+  "repoUpdated": "Uppdaterad {time}",
+  "issueStateOpen": "Öppen",
+  "issueStateClosed": "Stängd"
 }

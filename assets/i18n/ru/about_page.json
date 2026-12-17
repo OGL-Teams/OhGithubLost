@@ -43,5 +43,14 @@
   "safeMode": "Безопасный режим",
   "normalMode": "Обычный",
   "contributorAutomation": "Автоматизация",
-  "contributorCommit": "Коммиты"
+  "contributorCommit": "Коммиты",
+  "tabAbout": "О программе",
+  "tabQuotes": "Цитаты",
+  "checkUpdate": "Проверить обновления",
+  "checkUpdateChecking": "Проверка…",
+  "checkUpdateFailed": "Проверка не удалась (на работу не влияет)",
+  "updateAvailable": "Доступна новая версия {version} — нажмите, чтобы открыть",
+  "upToDate": "Обновлений нет",
+  "quoteHint": "Нажмите для следующей",
+  "quoteUnavailable": "Цитаты недоступны"
 }

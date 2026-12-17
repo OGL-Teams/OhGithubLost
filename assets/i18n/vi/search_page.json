@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} giờ trước",
   "timeDaysAgo": "{count} ngày trước",
   "actions": "Thêm thao tác",
-  "searchAgain": "Tìm lại"
+  "searchAgain": "Tìm lại",
+  "feedReload": "Tải lại",
+  "repoUpdated": "Cập nhật {time}",
+  "issueStateOpen": "Mở",
+  "issueStateClosed": "Đã đóng"
 }

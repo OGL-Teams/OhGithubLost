@@ -62,5 +62,18 @@
   "unlock": "解锁讨论",
   "unlockConfirm": "解锁后所有人可以继续评论。",
   "unlockFailed": "解锁失败：{error}",
-  "unlocked": "讨论已解锁"
+  "unlocked": "讨论已解锁",
+  "openedBy": "由 {author} 创建 · {time}",
+  "commentCount": "{count} 条评论",
+  "milestone": "里程碑",
+  "you": "你",
+  "edited": "已编辑",
+  "expandComment": "展开全文",
+  "collapseComment": "收起",
+  "bodyMarkdownHint": "正文支持 Markdown",
+  "commentMarkdownHint": "评论支持 Markdown",
+  "timeJustNow": "刚刚",
+  "timeMinutesAgo": "{count} 分钟前",
+  "timeHoursAgo": "{count} 小时前",
+  "timeDaysAgo": "{count} 天前"
 }

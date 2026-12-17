@@ -62,5 +62,18 @@
   "unlock": "चर्चा अनलॉक करें",
   "unlockConfirm": "अनलॉक करने पर सभी टिप्पणी कर सकते हैं।",
   "unlockFailed": "अनलॉक करने में विफल: {error}",
-  "unlocked": "चर्चा अनलॉक हो गई"
+  "unlocked": "चर्चा अनलॉक हो गई",
+  "openedBy": "{author} द्वारा खोला गया · {time}",
+  "commentCount": "{count} टिप्पणियाँ",
+  "milestone": "माइलस्टोन",
+  "you": "आप",
+  "edited": "संपादित",
+  "expandComment": "पूरा पाठ देखें",
+  "collapseComment": "संक्षिप्त करें",
+  "bodyMarkdownHint": "बॉडी Markdown का समर्थन करता है",
+  "commentMarkdownHint": "टिप्पणियाँ Markdown का समर्थन करती हैं",
+  "timeJustNow": "अभी",
+  "timeMinutesAgo": "{count} मिनट पहले",
+  "timeHoursAgo": "{count} घंटे पहले",
+  "timeDaysAgo": "{count} दिन पहले"
 }

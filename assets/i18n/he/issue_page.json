@@ -62,5 +62,18 @@
   "unlock": "שחרור הדיון",
   "unlockConfirm": "לאחר השחרור כל אחד יוכל להמשיך להגיב.",
   "unlockFailed": "השחרור נכשל: {error}",
-  "unlocked": "הדיון שוחרר"
+  "unlocked": "הדיון שוחרר",
+  "openedBy": "נפתח על ידי {author} · {time}",
+  "commentCount": "{count} תגובות",
+  "milestone": "אבן דרך",
+  "you": "אתה",
+  "edited": "נערך",
+  "expandComment": "הצג טקסט מלא",
+  "collapseComment": "כווץ",
+  "bodyMarkdownHint": "הגוף תומך ב־Markdown",
+  "commentMarkdownHint": "התגובות תומכות ב־Markdown",
+  "timeJustNow": "כרגע",
+  "timeMinutesAgo": "לפני {count} דקות",
+  "timeHoursAgo": "לפני {count} שעות",
+  "timeDaysAgo": "לפני {count} ימים"
 }

@@ -6,5 +6,9 @@
   "submitting": "Đang gửi…",
   "title": "Issue mới",
   "titleLabel": "Tiêu đề",
-  "titleRequired": "Vui lòng nhập tiêu đề trước"
+  "titleRequired": "Vui lòng nhập tiêu đề trước",
+  "titleHelper": "Tóm tắt vấn đề bằng tiêu đề ngắn",
+  "bodyHelper": "Hỗ trợ Markdown; có thể để trống",
+  "bodyTooLong": "Nội dung quá dài ({length}/{max} ký tự); hãy rút gọn",
+  "retry": "Thử lại"
 }

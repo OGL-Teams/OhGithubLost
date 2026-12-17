@@ -43,5 +43,14 @@
   "safeMode": "מצב בטוח",
   "normalMode": "רגיל",
   "contributorAutomation": "תרומות אוטומטיות",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "אודות",
+  "tabQuotes": "ציטוטים",
+  "checkUpdate": "בדוק עדכונים",
+  "checkUpdateChecking": "בודק…",
+  "checkUpdateFailed": "הבדיקה נכשלה (לא משפיע)",
+  "updateAvailable": "גרסה חדשה {version} זמינה — הקש לצפייה",
+  "upToDate": "אתה מעודכן",
+  "quoteHint": "הקש לציטוט נוסף",
+  "quoteUnavailable": "הציטוטים אינם זמינים"
 }

@@ -43,5 +43,14 @@
   "safeMode": "सुरक्षित मोड",
   "normalMode": "सामान्य",
   "contributorAutomation": "स्वचालित योगदान",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "परिचय",
+  "tabQuotes": "उद्धरण",
+  "checkUpdate": "अपडेट जाँचें",
+  "checkUpdateChecking": "जाँच हो रही है…",
+  "checkUpdateFailed": "जाँच विफल (उपयोग पर असर नहीं)",
+  "updateAvailable": "नया संस्करण {version} उपलब्ध है — देखने के लिए टैप करें",
+  "upToDate": "आप अद्यतित हैं",
+  "quoteHint": "एक और के लिए टैप करें",
+  "quoteUnavailable": "उद्धरण उपलब्ध नहीं"
 }

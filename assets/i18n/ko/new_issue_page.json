@@ -6,5 +6,9 @@
   "submitting": "제출 중…",
   "title": "새 이슈",
   "titleLabel": "제목",
-  "titleRequired": "제목을 먼저 입력해 주세요"
+  "titleRequired": "제목을 먼저 입력해 주세요",
+  "titleHelper": "짧은 제목으로 문제를 요약하세요",
+  "bodyHelper": "Markdown 지원; 비워 둘 수 있습니다",
+  "bodyTooLong": "본문이 너무 깁니다({length}/{max}자). 줄여 주세요",
+  "retry": "다시 시도"
 }

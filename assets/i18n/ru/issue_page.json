@@ -62,5 +62,18 @@
   "unlock": "Разблокировать обсуждение",
   "unlockConfirm": "После разблокировки комментировать смогут все.",
   "unlockFailed": "Не удалось разблокировать: {error}",
-  "unlocked": "Обсуждение разблокировано"
+  "unlocked": "Обсуждение разблокировано",
+  "openedBy": "Открыто {author} · {time}",
+  "commentCount": "{count} комментариев",
+  "milestone": "Веха",
+  "you": "вы",
+  "edited": "изменено",
+  "expandComment": "Показать полный текст",
+  "collapseComment": "Свернуть",
+  "bodyMarkdownHint": "Текст поддерживает Markdown",
+  "commentMarkdownHint": "Комментарии поддерживают Markdown",
+  "timeJustNow": "только что",
+  "timeMinutesAgo": "{count} мин назад",
+  "timeHoursAgo": "{count} ч назад",
+  "timeDaysAgo": "{count} дн назад"
 }

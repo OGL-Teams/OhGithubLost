@@ -62,5 +62,18 @@
   "unlock": "Lås diskussionen op",
   "unlockConfirm": "Efter oplåsning kan alle kommentere igen.",
   "unlockFailed": "Oplåsning mislykkedes: {error}",
-  "unlocked": "Diskussionen er låst op"
+  "unlocked": "Diskussionen er låst op",
+  "openedBy": "Åbnet af {author} · {time}",
+  "commentCount": "{count} kommentarer",
+  "milestone": "Milepæl",
+  "you": "dig",
+  "edited": "redigeret",
+  "expandComment": "Vis hele teksten",
+  "collapseComment": "Fold sammen",
+  "bodyMarkdownHint": "Brødtekst understøtter Markdown",
+  "commentMarkdownHint": "Kommentarer understøtter Markdown",
+  "timeJustNow": "lige nu",
+  "timeMinutesAgo": "for {count} min siden",
+  "timeHoursAgo": "for {count} t siden",
+  "timeDaysAgo": "for {count} d siden"
 }

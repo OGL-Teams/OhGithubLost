@@ -43,5 +43,14 @@
   "safeMode": "Sikker tilstand",
   "normalMode": "Normal",
   "contributorAutomation": "Automatiserede bidrag",
-  "contributorCommit": "Commits"
+  "contributorCommit": "Commits",
+  "tabAbout": "Om",
+  "tabQuotes": "Citater",
+  "checkUpdate": "Søg efter opdateringer",
+  "checkUpdateChecking": "Søger…",
+  "checkUpdateFailed": "Kontrol mislykkedes (påvirker ikke brug)",
+  "updateAvailable": "Ny version {version} tilgængelig — tryk for at se",
+  "upToDate": "Du er opdateret",
+  "quoteHint": "Tryk for et andet",
+  "quoteUnavailable": "Citater ikke tilgængelige"
 }

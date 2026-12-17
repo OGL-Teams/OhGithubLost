@@ -62,5 +62,18 @@
   "unlock": "Buka kunci perbincangan",
   "unlockConfirm": "Selepas dibuka kunci, semua orang boleh terus membuat komen.",
   "unlockFailed": "Gagal membuka kunci: {error}",
-  "unlocked": "Perbincangan telah dibuka kunci"
+  "unlocked": "Perbincangan telah dibuka kunci",
+  "openedBy": "Dibuka oleh {author} · {time}",
+  "commentCount": "{count} ulasan",
+  "milestone": "Peringkat penting",
+  "you": "anda",
+  "edited": "diedit",
+  "expandComment": "Lihat teks penuh",
+  "collapseComment": "Kuncup",
+  "bodyMarkdownHint": "Badan menyokong Markdown",
+  "commentMarkdownHint": "Ulasan menyokong Markdown",
+  "timeJustNow": "Baru sahaja",
+  "timeMinutesAgo": "{count} minit lalu",
+  "timeHoursAgo": "{count} jam lalu",
+  "timeDaysAgo": "{count} hari lalu"
 }

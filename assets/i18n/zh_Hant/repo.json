@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "僅預設分支",
   "forkSelfNotAllowed": "無法 fork 自己的儲存庫",
   "tokenExitCancelled": "已取消下載：權杖不會傳送給主機 {host}",
-  "repo": "儲存庫"
+  "repo": "儲存庫",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "自訂網域",
+  "deleteTypeConfirm": "此操作無法復原。請輸入倉庫名稱 {name} 以確認刪除：",
+  "transferWarning": "轉移完成後目前帳號將失去管理權限，且無法自行撤回，請確認目標帳號無誤。"
 }

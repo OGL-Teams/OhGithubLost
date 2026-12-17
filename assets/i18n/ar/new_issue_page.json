@@ -6,5 +6,9 @@
   "submitting": "جارٍ الإرسال…",
   "title": "Issue جديد",
   "titleLabel": "العنوان",
-  "titleRequired": "يُرجى إدخال العنوان أولًا"
+  "titleRequired": "يُرجى إدخال العنوان أولًا",
+  "titleHelper": "لخّص المشكلة بعنوان قصير",
+  "bodyHelper": "يدعم Markdown؛ يمكن تركه فارغًا",
+  "bodyTooLong": "النص طويل جدًا ({length}/{max} حرفًا)؛ يرجى اختصاره",
+  "retry": "إعادة المحاولة"
 }

@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "デフォルトブランチのみ",
   "forkSelfNotAllowed": "自分のリポジトリはフォークできません",
   "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません",
-  "repo": "リポジトリ"
+  "repo": "リポジトリ",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "カスタムドメイン",
+  "deleteTypeConfirm": "この操作は取り消せません。削除を確認するにはリポジトリ名 {name} を入力してください：",
+  "transferWarning": "承認されると現在のアカウントは管理者権限を失い、転送を取り消せません。移転先アカウントが正しいか確認してください。"
 }

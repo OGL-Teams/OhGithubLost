@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} ชั่วโมงที่แล้ว",
   "timeDaysAgo": "{count} วันที่แล้ว",
   "actions": "การดำเนินการอื่น ๆ",
-  "searchAgain": "ค้นหาอีกครั้ง"
+  "searchAgain": "ค้นหาอีกครั้ง",
+  "feedReload": "โหลดใหม่",
+  "repoUpdated": "อัปเดตเมื่อ {time}",
+  "issueStateOpen": "เปิด",
+  "issueStateClosed": "ปิด"
 }

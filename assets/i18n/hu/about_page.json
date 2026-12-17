@@ -43,5 +43,14 @@
   "safeMode": "Biztonságos mód",
   "normalMode": "Normál",
   "contributorAutomation": "Automatizálás",
-  "contributorCommit": "Commitok"
+  "contributorCommit": "Commitok",
+  "tabAbout": "Névjegy",
+  "tabQuotes": "Idézetek",
+  "checkUpdate": "Frissítések keresése",
+  "checkUpdateChecking": "Ellenőrzés…",
+  "checkUpdateFailed": "Az ellenőrzés sikertelen (nem befolyásol)",
+  "updateAvailable": "Új verzió: {version} — koppintson",
+  "upToDate": "Naprakész",
+  "quoteHint": "Koppintson a következőért",
+  "quoteUnavailable": "Az idézetek nem elérhetők"
 }

@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Uniquement la branche par défaut",
   "forkSelfNotAllowed": "Vous ne pouvez pas forker votre propre dépôt",
   "tokenExitCancelled": "Téléchargement annulé : le jeton ne sera pas envoyé à l'hôte {host}",
-  "repo": "Dépôt"
+  "repo": "Dépôt",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Domaine personnalisé",
+  "deleteTypeConfirm": "Cette action est irréversible. Saisissez le nom du dépôt {name} pour confirmer la suppression :",
+  "transferWarning": "Une fois accepté, le compte actuel perd les droits d'administration et ne peut pas annuler le transfert ; vérifiez le compte cible."
 }

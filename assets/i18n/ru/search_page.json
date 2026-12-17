@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} ч назад",
   "timeDaysAgo": "{count} дн назад",
   "actions": "Ещё действия",
-  "searchAgain": "Искать снова"
+  "searchAgain": "Искать снова",
+  "feedReload": "Перезагрузить",
+  "repoUpdated": "Обновлено {time}",
+  "issueStateOpen": "Открыт",
+  "issueStateClosed": "Закрыт"
 }

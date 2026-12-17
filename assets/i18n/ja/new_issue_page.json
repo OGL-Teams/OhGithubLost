@@ -6,5 +6,9 @@
   "submitting": "送信中…",
   "title": "新しい Issue",
   "titleLabel": "タイトル",
-  "titleRequired": "先にタイトルを入力してください"
+  "titleRequired": "先にタイトルを入力してください",
+  "titleHelper": "短いタイトルで問題を要約してください",
+  "bodyHelper": "Markdown に対応。空欄でも可",
+  "bodyTooLong": "本文が長すぎます（{length}/{max} 文字）。短くしてください",
+  "retry": "再試行"
 }

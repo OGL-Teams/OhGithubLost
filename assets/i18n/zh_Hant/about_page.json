@@ -43,5 +43,14 @@
   "safeMode": "安全模式",
   "normalMode": "一般模式",
   "contributorAutomation": "自動化",
-  "contributorCommit": "提交"
+  "contributorCommit": "提交",
+  "tabAbout": "關於",
+  "tabQuotes": "語錄",
+  "checkUpdate": "檢查更新",
+  "checkUpdateChecking": "正在檢查…",
+  "checkUpdateFailed": "檢查失敗（不影響使用）",
+  "updateAvailable": "發現新版本 {version}，點擊查看",
+  "upToDate": "已是最新版本",
+  "quoteHint": "點擊換一條",
+  "quoteUnavailable": "語錄暫不可用"
 }

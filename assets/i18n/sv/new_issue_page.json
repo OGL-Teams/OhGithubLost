@@ -6,5 +6,9 @@
   "submitting": "Skickar…",
   "title": "Nytt Issue",
   "titleLabel": "Titel",
-  "titleRequired": "Fyll i en titel först"
+  "titleRequired": "Fyll i en titel först",
+  "titleHelper": "Sammanfatta problemet med en kort rubrik",
+  "bodyHelper": "Markdown stöds; kan lämnas tom",
+  "bodyTooLong": "Brödtexten är för lång ({length}/{max} tecken); korta ner den",
+  "retry": "Försök igen"
 }

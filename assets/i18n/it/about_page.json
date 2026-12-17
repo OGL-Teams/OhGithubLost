@@ -43,5 +43,14 @@
   "safeMode": "Modalità sicura",
   "normalMode": "Normale",
   "contributorAutomation": "Automazione",
-  "contributorCommit": "Commit"
+  "contributorCommit": "Commit",
+  "tabAbout": "Informazioni",
+  "tabQuotes": "Citazioni",
+  "checkUpdate": "Controlla aggiornamenti",
+  "checkUpdateChecking": "Verifica…",
+  "checkUpdateFailed": "Controllo non riuscito (non influisce)",
+  "updateAvailable": "Nuova versione {version} disponibile — tocca per vedere",
+  "upToDate": "Sei aggiornato",
+  "quoteHint": "Tocca per un'altra",
+  "quoteUnavailable": "Citazioni non disponibili"
 }

@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Pouze výchozí větev",
   "forkSelfNotAllowed": "Nemůžete forknout vlastní repozitář",
   "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}",
-  "repo": "Repozitář"
+  "repo": "Repozitář",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Vlastní doména",
+  "deleteTypeConfirm": "Tuto akci nelze vrátit zpět. Pro potvrzení smazání zadejte název repozitáře {name}:",
+  "transferWarning": "Po přijetí ztratí aktuální účet oprávnění správce a nebude moci přenos vrátit zpět; zkontrolujte cílový účet."
 }

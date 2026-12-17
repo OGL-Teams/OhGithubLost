@@ -62,5 +62,18 @@
   "unlock": "Desbloquear la conversación",
   "unlockConfirm": "Al desbloquearla, todo el mundo podrá volver a comentar.",
   "unlockFailed": "No se ha podido desbloquear: {error}",
-  "unlocked": "Conversación desbloqueada"
+  "unlocked": "Conversación desbloqueada",
+  "openedBy": "Abierto por {author} · {time}",
+  "commentCount": "{count} comentarios",
+  "milestone": "Hito",
+  "you": "tú",
+  "edited": "editado",
+  "expandComment": "Ver texto completo",
+  "collapseComment": "Contraer",
+  "bodyMarkdownHint": "El cuerpo admite Markdown",
+  "commentMarkdownHint": "Los comentarios admiten Markdown",
+  "timeJustNow": "Ahora mismo",
+  "timeMinutesAgo": "Hace {count} min",
+  "timeHoursAgo": "Hace {count} h",
+  "timeDaysAgo": "Hace {count} d"
 }

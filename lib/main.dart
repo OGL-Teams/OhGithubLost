@@ -15,6 +15,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ohgithublost/surface/controller/app_update.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/view/motion/shader_warmup.dart';
 
@@ -511,6 +512,21 @@ void main() async {
         );
       }
     }, label: '权限自检');
+
+    // ★ 自动检查更新：空闲时查一次本项目最新 Release；有新版本才提示。
+    //   失败静默（检查更新失败不是错误），不影响任何使用。
+    OgLStartupIdle.run(() async {
+      final OgLAppUpdateInfo? info = await ogLCheckForUpdate(
+          surfaceModule.bridge.domain.api, kOgLAppVersion);
+      if (info == null || !info.isNewer) {
+        return;
+      }
+      OgLAppLog.instance.add(
+        '更新',
+        OgLI18n.instance.t('about_page', 'updateAvailable',
+            args: <String, String>{'version': info.latestVersion}),
+      );
+    }, label: '检查更新');
   } on KernelBootException catch (error) {
     // 启动被拒（清单签名失败 / 模块依赖不满足）：**不静默降级**，
     // 直接把原因摊给用户看——这是数据安全产品该有的态度。

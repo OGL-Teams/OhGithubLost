@@ -43,5 +43,14 @@
   "safeMode": "Güvenli mod",
   "normalMode": "Normal",
   "contributorAutomation": "Otomasyon",
-  "contributorCommit": "Commitler"
+  "contributorCommit": "Commitler",
+  "tabAbout": "Hakkında",
+  "tabQuotes": "Alıntılar",
+  "checkUpdate": "Güncellemeleri denetle",
+  "checkUpdateChecking": "Denetleniyor…",
+  "checkUpdateFailed": "Denetim başarısız (kullanımı etkilemez)",
+  "updateAvailable": "Yeni sürüm {version} mevcut — görmek için dokunun",
+  "upToDate": "Güncelsiniz",
+  "quoteHint": "Başka biri için dokunun",
+  "quoteUnavailable": "Alıntılar kullanılamıyor"
 }

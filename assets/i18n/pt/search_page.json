@@ -51,5 +51,9 @@
   "timeHoursAgo": "há {count} hora(s)",
   "timeDaysAgo": "há {count} dia(s)",
   "actions": "Mais ações",
-  "searchAgain": "Pesquisar novamente"
+  "searchAgain": "Pesquisar novamente",
+  "feedReload": "Recarregar",
+  "repoUpdated": "Atualizado {time}",
+  "issueStateOpen": "Aberto",
+  "issueStateClosed": "Fechado"
 }

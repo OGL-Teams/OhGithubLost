@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} saat önce",
   "timeDaysAgo": "{count} gün önce",
   "actions": "Diğer işlemler",
-  "searchAgain": "Yeniden ara"
+  "searchAgain": "Yeniden ara",
+  "feedReload": "Yeniden yükle",
+  "repoUpdated": "{time} güncellendi",
+  "issueStateOpen": "Açık",
+  "issueStateClosed": "Kapalı"
 }

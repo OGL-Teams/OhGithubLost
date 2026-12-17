@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} uur geleden",
   "timeDaysAgo": "{count} dagen geleden",
   "actions": "Meer acties",
-  "searchAgain": "Opnieuw zoeken"
+  "searchAgain": "Opnieuw zoeken",
+  "feedReload": "Opnieuw laden",
+  "repoUpdated": "Bijgewerkt {time}",
+  "issueStateOpen": "Open",
+  "issueStateClosed": "Gesloten"
 }

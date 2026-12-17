@@ -1,0 +1,9 @@
+{
+  "_comment": "语录数据：格式为 中文@@英文（与 yingo-server/Quote-me 的 data.txt 一致）。点击/重启时按 crypto 安全随机取一条。可替换：把完整 data.txt 按 @@ 拆分后写入 quotes 数组即可。",
+  "source": "https://github.com/yingo-server/Quote-me",
+  "quotes": [
+    "生命的意义在于创造意义本身。@@The meaning of life is to create meaning itself.",
+    "人是唯一会脸红的动物，也是唯一需要脸红的动物。@@Man is the only animal that blushes—or needs to.",
+    "真正的勇气是知道生活的真相后依然热爱生活。@@True courage is knowing the truth of life and still loving it."
+  ]
+}

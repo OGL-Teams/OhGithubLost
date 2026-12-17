@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Kun standardgrenen",
   "forkSelfNotAllowed": "Du kan ikke forke din egen repository",
   "tokenExitCancelled": "Download annulleret: Token'et sendes ikke til vært {host}",
-  "repo": "Repository"
+  "repo": "Repository",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Brugerdefineret domæne",
+  "deleteTypeConfirm": "Denne handling kan ikke fortrydes. Skriv lagerets navn {name} for at bekræfte sletningen:",
+  "transferWarning": "Når overførslen accepteres, mister den nuværende konto administratoradgang og kan ikke fortryde den; kontroller målkontoen."
 }

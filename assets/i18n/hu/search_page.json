@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} órája",
   "timeDaysAgo": "{count} napja",
   "actions": "További műveletek",
-  "searchAgain": "Újra keresés"
+  "searchAgain": "Újra keresés",
+  "feedReload": "Újratöltés",
+  "repoUpdated": "Frissítve {time}",
+  "issueStateOpen": "Nyitott",
+  "issueStateClosed": "Lezárt"
 }

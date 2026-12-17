@@ -43,5 +43,14 @@
   "safeMode": "Turvallinen tila",
   "normalMode": "Normaali",
   "contributorAutomation": "Automaattiset panokset",
-  "contributorCommit": "Commitit"
+  "contributorCommit": "Commitit",
+  "tabAbout": "Tietoja",
+  "tabQuotes": "Sitaatit",
+  "checkUpdate": "Tarkista päivitykset",
+  "checkUpdateChecking": "Tarkistetaan…",
+  "checkUpdateFailed": "Tarkistus epäonnistui (ei vaikuta käyttöön)",
+  "updateAvailable": "Uusi versio {version} saatavilla — napauta",
+  "upToDate": "Ei päivityksiä",
+  "quoteHint": "Napauta seuraavaan",
+  "quoteUnavailable": "Sitaatit eivät saatavilla"
 }

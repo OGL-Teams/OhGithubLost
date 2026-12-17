@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Doar ramura implicită",
   "forkSelfNotAllowed": "Nu poți face fork la propriul tău depozit",
   "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}",
-  "repo": "Depozit"
+  "repo": "Depozit",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Domeniu personalizat",
+  "deleteTypeConfirm": "Această acțiune nu poate fi anulată. Tastați numele depozitului {name} pentru a confirma ștergerea:",
+  "transferWarning": "După acceptare, contul curent pierde accesul de administrator și nu poate anula transferul; verificați contul țintă."
 }

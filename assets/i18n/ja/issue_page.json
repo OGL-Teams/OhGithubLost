@@ -62,5 +62,18 @@
   "unlock": "会話のロックを解除",
   "unlockConfirm": "ロックを解除すると、誰でもコメントできるようになります。",
   "unlockFailed": "ロック解除に失敗しました：{error}",
-  "unlocked": "会話のロックを解除しました"
+  "unlocked": "会話のロックを解除しました",
+  "openedBy": "{author} が作成 · {time}",
+  "commentCount": "{count} 件のコメント",
+  "milestone": "マイルストーン",
+  "you": "あなた",
+  "edited": "編集済み",
+  "expandComment": "全文を展開",
+  "collapseComment": "折りたたむ",
+  "bodyMarkdownHint": "本文は Markdown に対応",
+  "commentMarkdownHint": "コメントは Markdown に対応",
+  "timeJustNow": "たった今",
+  "timeMinutesAgo": "{count} 分前",
+  "timeHoursAgo": "{count} 時間前",
+  "timeDaysAgo": "{count} 日前"
 }

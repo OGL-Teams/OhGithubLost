@@ -43,5 +43,14 @@
   "safeMode": "Bezpečný režim",
   "normalMode": "Normální",
   "contributorAutomation": "Automatizované příspěvky",
-  "contributorCommit": "Commity"
+  "contributorCommit": "Commity",
+  "tabAbout": "O aplikaci",
+  "tabQuotes": "Citáty",
+  "checkUpdate": "Zkontrolovat aktualizace",
+  "checkUpdateChecking": "Kontrola…",
+  "checkUpdateFailed": "Kontrola selhala (nemá vliv)",
+  "updateAvailable": "Nová verze {version} je k dispozici — klepněte",
+  "upToDate": "Jste aktuální",
+  "quoteHint": "Klepněte pro další",
+  "quoteUnavailable": "Citáty nejsou dostupné"
 }

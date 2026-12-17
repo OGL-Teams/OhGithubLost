@@ -6,5 +6,9 @@
   "submitting": "Verzenden bezig…",
   "title": "Nieuwe Issue",
   "titleLabel": "Titel",
-  "titleRequired": "Vul eerst een titel in"
+  "titleRequired": "Vul eerst een titel in",
+  "titleHelper": "Vat het probleem samen in een korte titel",
+  "bodyHelper": "Markdown ondersteund; mag leeg blijven",
+  "bodyTooLong": "Body is te lang ({length}/{max} tekens); verkort het",
+  "retry": "Opnieuw proberen"
 }

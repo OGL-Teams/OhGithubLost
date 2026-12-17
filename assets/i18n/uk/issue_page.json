@@ -62,5 +62,18 @@
   "unlock": "Відкрити обговорення",
   "unlockConfirm": "Після відкриття коментувати зможуть усі.",
   "unlockFailed": "Не вдалося відкрити обговорення: {error}",
-  "unlocked": "Обговорення відкрито"
+  "unlocked": "Обговорення відкрито",
+  "openedBy": "Відкрито {author} · {time}",
+  "commentCount": "{count} коментарів",
+  "milestone": "Віха",
+  "you": "ви",
+  "edited": "змінено",
+  "expandComment": "Показати повний текст",
+  "collapseComment": "Згорнути",
+  "bodyMarkdownHint": "Тіло підтримує Markdown",
+  "commentMarkdownHint": "Коментарі підтримують Markdown",
+  "timeJustNow": "щойно",
+  "timeMinutesAgo": "{count} хв тому",
+  "timeHoursAgo": "{count} год тому",
+  "timeDaysAgo": "{count} дн тому"
 }

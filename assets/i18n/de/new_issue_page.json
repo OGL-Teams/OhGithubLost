@@ -6,5 +6,9 @@
   "submitting": "Wird übermittelt…",
   "title": "Neues Issue",
   "titleLabel": "Titel",
-  "titleRequired": "Bitte fülle zuerst den Titel aus"
+  "titleRequired": "Bitte fülle zuerst den Titel aus",
+  "titleHelper": "Fasse das Problem mit einem kurzen Titel zusammen",
+  "bodyHelper": "Markdown unterstützt; kann leer bleiben",
+  "bodyTooLong": "Textkörper ist zu lang ({length}/{max} Zeichen); bitte kürzen",
+  "retry": "Erneut versuchen"
 }

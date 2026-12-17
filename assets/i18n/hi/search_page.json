@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} घंटे पहले",
   "timeDaysAgo": "{count} दिन पहले",
   "actions": "और कार्रवाइयाँ",
-  "searchAgain": "फिर खोजें"
+  "searchAgain": "फिर खोजें",
+  "feedReload": "फिर से लोड करें",
+  "repoUpdated": "{time} अपडेट किया गया",
+  "issueStateOpen": "खुला",
+  "issueStateClosed": "बंद"
 }

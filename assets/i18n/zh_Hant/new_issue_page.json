@@ -6,5 +6,9 @@
   "submitting": "正在送出…",
   "title": "新問題",
   "titleLabel": "標題",
-  "titleRequired": "請先填寫標題"
+  "titleRequired": "請先填寫標題",
+  "titleHelper": "用簡短標題概述問題",
+  "bodyHelper": "支援 Markdown，可留空",
+  "bodyTooLong": "內文過長（{length}/{max} 字元），請精簡後重試",
+  "retry": "重試"
 }

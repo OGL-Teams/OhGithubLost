@@ -43,5 +43,14 @@
   "safeMode": "Безпечний режим",
   "normalMode": "Звичайний",
   "contributorAutomation": "Автоматизація",
-  "contributorCommit": "Коміти"
+  "contributorCommit": "Коміти",
+  "tabAbout": "Про програму",
+  "tabQuotes": "Цитати",
+  "checkUpdate": "Перевірити оновлення",
+  "checkUpdateChecking": "Перевірка…",
+  "checkUpdateFailed": "Перевірка не вдалася (не впливає)",
+  "updateAvailable": "Доступна нова версія {version} — натисніть",
+  "upToDate": "У вас остання версія",
+  "quoteHint": "Натисніть для наступної",
+  "quoteUnavailable": "Цитати недоступні"
 }

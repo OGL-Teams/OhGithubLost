@@ -43,5 +43,14 @@
   "safeMode": "Chế độ an toàn",
   "normalMode": "Bình thường",
   "contributorAutomation": "Tự động hoá",
-  "contributorCommit": "Commit"
+  "contributorCommit": "Commit",
+  "tabAbout": "Giới thiệu",
+  "tabQuotes": "Danh ngôn",
+  "checkUpdate": "Kiểm tra cập nhật",
+  "checkUpdateChecking": "Đang kiểm tra…",
+  "checkUpdateFailed": "Kiểm tra thất bại (không ảnh hưởng)",
+  "updateAvailable": "Đã có phiên bản mới {version} — chạm để xem",
+  "upToDate": "Đã cập nhật",
+  "quoteHint": "Chạm để xem câu khác",
+  "quoteUnavailable": "Danh ngôn không khả dụng"
 }

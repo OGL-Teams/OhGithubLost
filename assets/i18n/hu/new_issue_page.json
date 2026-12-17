@@ -6,5 +6,9 @@
   "submitting": "Létrehozás folyamatban…",
   "title": "Új Issue",
   "titleLabel": "Cím",
-  "titleRequired": "Először adjon meg egy címet"
+  "titleRequired": "Először adjon meg egy címet",
+  "titleHelper": "Foglalja össze a problémát rövid címmel",
+  "bodyHelper": "Markdown támogatott; üresen is hagyható",
+  "bodyTooLong": "A törzs túl hosszú ({length}/{max} karakter); rövidítse",
+  "retry": "Újra próbálás"
 }

@@ -51,5 +51,9 @@
   "timeHoursAgo": "il y a {count} h",
   "timeDaysAgo": "il y a {count} j",
   "actions": "Plus d’actions",
-  "searchAgain": "Rechercher à nouveau"
+  "searchAgain": "Rechercher à nouveau",
+  "feedReload": "Recharger",
+  "repoUpdated": "Mis à jour {time}",
+  "issueStateOpen": "Ouvert",
+  "issueStateClosed": "Fermé"
 }

@@ -6,5 +6,9 @@
   "submitting": "Wysyłanie…",
   "title": "Nowy Issue",
   "titleLabel": "Tytuł",
-  "titleRequired": "Najpierw wpisz tytuł"
+  "titleRequired": "Najpierw wpisz tytuł",
+  "titleHelper": "Zwięźle opisz problem w tytule",
+  "bodyHelper": "Obsługuje Markdown; można zostawić puste",
+  "bodyTooLong": "Treść jest zbyt długa ({length}/{max} znaków); skróć ją",
+  "retry": "Spróbuj ponownie"
 }

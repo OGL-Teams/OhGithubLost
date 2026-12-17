@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Only the default branch",
   "forkSelfNotAllowed": "You cannot fork your own repository",
   "tokenExitCancelled": "Download cancelled: the token will not be sent to host {host}",
-  "repo": "Repository"
+  "repo": "Repository",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Custom domain",
+  "deleteTypeConfirm": "This action cannot be undone. Type the repository name {name} to confirm deletion:",
+  "transferWarning": "Once accepted, the current account loses admin access and cannot undo the transfer; make sure the target account is correct."
 }

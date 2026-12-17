@@ -62,5 +62,18 @@
   "unlock": "Deblochează discuția",
   "unlockConfirm": "După deblocare, toată lumea poate comenta din nou.",
   "unlockFailed": "Deblocarea a eșuat: {error}",
-  "unlocked": "Discuție deblocată"
+  "unlocked": "Discuție deblocată",
+  "openedBy": "Deschis de {author} · {time}",
+  "commentCount": "{count} comentarii",
+  "milestone": "Repere",
+  "you": "tu",
+  "edited": "editat",
+  "expandComment": "Afișează textul complet",
+  "collapseComment": "Restrânge",
+  "bodyMarkdownHint": "Corpul acceptă Markdown",
+  "commentMarkdownHint": "Comentariile acceptă Markdown",
+  "timeJustNow": "chiar acum",
+  "timeMinutesAgo": "acum {count} minute",
+  "timeHoursAgo": "acum {count} ore",
+  "timeDaysAgo": "acum {count} zile"
 }

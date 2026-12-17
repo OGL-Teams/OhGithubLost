@@ -43,5 +43,14 @@
   "safeMode": "Tryb bezpieczny",
   "normalMode": "Normalny",
   "contributorAutomation": "Automatyzacja",
-  "contributorCommit": "Commity"
+  "contributorCommit": "Commity",
+  "tabAbout": "O aplikacji",
+  "tabQuotes": "Cytaty",
+  "checkUpdate": "Sprawdź aktualizacje",
+  "checkUpdateChecking": "Sprawdzanie…",
+  "checkUpdateFailed": "Sprawdzenie nie powiodło się (bez wpływu)",
+  "updateAvailable": "Dostępna nowa wersja {version} — dotknij, aby zobaczyć",
+  "upToDate": "Masz najnowszą wersję",
+  "quoteHint": "Dotknij, aby zobaczyć następny",
+  "quoteUnavailable": "Cytaty niedostępne"
 }

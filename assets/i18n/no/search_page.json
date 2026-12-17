@@ -51,5 +51,9 @@
   "timeHoursAgo": "for {count} timer siden",
   "timeDaysAgo": "for {count} dager siden",
   "actions": "Flere handlinger",
-  "searchAgain": "Søk igjen"
+  "searchAgain": "Søk igjen",
+  "feedReload": "Last inn på nytt",
+  "repoUpdated": "Oppdatert {time}",
+  "issueStateOpen": "Åpen",
+  "issueStateClosed": "Lukket"
 }

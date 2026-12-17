@@ -62,5 +62,18 @@
   "unlock": "토론 잠금 해제",
   "unlockConfirm": "잠금을 해제하면 모두가 다시 댓글을 쓸 수 있습니다.",
   "unlockFailed": "잠금 해제 실패: {error}",
-  "unlocked": "토론 잠금이 해제되었습니다"
+  "unlocked": "토론 잠금이 해제되었습니다",
+  "openedBy": "{author}이(가) 생성 · {time}",
+  "commentCount": "댓글 {count}개",
+  "milestone": "마일스톤",
+  "you": "나",
+  "edited": "수정됨",
+  "expandComment": "전체 펼치기",
+  "collapseComment": "접기",
+  "bodyMarkdownHint": "본문은 Markdown을 지원합니다",
+  "commentMarkdownHint": "댓글은 Markdown을 지원합니다",
+  "timeJustNow": "방금",
+  "timeMinutesAgo": "{count}분 전",
+  "timeHoursAgo": "{count}시간 전",
+  "timeDaysAgo": "{count}일 전"
 }

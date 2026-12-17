@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Hanya cabang bawaan",
   "forkSelfNotAllowed": "Anda tidak dapat memfork repositori sendiri",
   "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}",
-  "repo": "Repositori"
+  "repo": "Repositori",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Domain kustom",
+  "deleteTypeConfirm": "Tindakan ini tidak dapat dibatalkan. Ketik nama repositori {name} untuk mengonfirmasi penghapusan:",
+  "transferWarning": "Setelah diterima, akun saat ini kehilangan akses admin dan tidak dapat membatalkan transfer; pastikan akun tujuan sudah benar."
 }

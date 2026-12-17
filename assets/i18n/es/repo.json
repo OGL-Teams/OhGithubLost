@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Solo la rama predeterminada",
   "forkSelfNotAllowed": "No puedes hacer fork de tu propio repositorio",
   "tokenExitCancelled": "Descarga cancelada: el token no se enviará al host {host}",
-  "repo": "Repositorio"
+  "repo": "Repositorio",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Dominio personalizado",
+  "deleteTypeConfirm": "Esta acción no se puede deshacer. Escribe el nombre del repositorio {name} para confirmar la eliminación:",
+  "transferWarning": "Una vez aceptada, la cuenta actual pierde el acceso de administrador y no puede deshacer la transferencia; verifica la cuenta de destino."
 }

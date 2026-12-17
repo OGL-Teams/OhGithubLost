@@ -15,12 +15,15 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../kernel/kernel.dart';
+import '../controller/app_update.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/notifier.dart';
 import '../controller/permission_selftest.dart';
 import '../controller/permissions.dart';
 import '../controller/project_info.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../core/quote.dart';
+import '../surface_bridge.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -45,7 +48,10 @@ class AboutPage extends StatelessWidget {
   /// 创建页面。
   ///
   /// [report] 可为 `null`（例如未启动内核的预览场景）：此时不展示启动诊断段。
-  const AboutPage({this.report, this.runtimeGate, super.key});
+  const AboutPage({this.report, this.runtimeGate, this.surface, super.key});
+
+  /// 表面桥（用于「检查更新」；为 null 时不显示该行）。
+  final SurfaceBridge? surface;
 
   /// 启动报告（内核在启动时定格的快照）。
   final KernelReport? report;
@@ -222,16 +228,28 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final KernelReport? snapshot = report;
-    return Scaffold(
-      // 根级子项逐个挂入场动画（[OgLRevealList] 自动错峰）；不再用整页
-      // `OgLReveal` 包住整个列表 —— 那会与路由过渡叠加成双重动画。
-      // MD3 统一应用栏：OgLAppBar；返回键只在"确实能 pop"时出现（根路由上
-      // 不摆会把整个应用退掉的箭头）。
-      body: Column(
-        children: <Widget>[
-          OgLAppBar(title: Text(_t('title')), leading: _backLeading(context)),
-          Expanded(
-            child: ListView(
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        // MD3 统一应用栏；底部两个 tab：关于 / 语录。
+        appBar: OgLAppBar(
+          title: Text(_t('title')),
+          leading: _backLeading(context),
+          bottom: Builder(
+            builder: (BuildContext tabCtx) => TabBar(
+              controller: DefaultTabController.of(tabCtx),
+              onTap: (int i) => _onTabTap(tabCtx, i),
+              tabs: <Widget>[
+                Tab(text: _t('tabAbout')),
+                Tab(text: _t('tabQuotes')),
+              ],
+            ),
+          ),
+        ),
+        body: TabBarView(
+          children: <Widget>[
+            // 关于：根级子项逐个挂入场动画（[OgLRevealList] 自动错峰）。
+            ListView(
               padding: const EdgeInsets.all(OgLSpace.lg),
               children: OgLRevealList.of(context, <Widget>[
                 // 身份卡：应用名 / 版本是「关于」页的视觉锚点，先给一张
@@ -274,6 +292,12 @@ class AboutPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (surface != null)
+                  _OgLUpdateTile(
+                    surface: surface!,
+                    currentVersion: snapshot?.appVersion ?? '',
+                    openUrl: (String url) => _openUrl(context, url),
+                  ),
                 const SizedBox(height: OgLSpace.md),
                 OgLReveal(
                   delay: OgLAnim.staggerOf(context, 1),
@@ -442,9 +466,25 @@ class AboutPage extends StatelessWidget {
                 const SizedBox(height: OgLSpace.xl),
               ]),
             ),
-          ),
-        ],
+            // 语录 tab（top2）：内置语料，点击/重启换一条，完全离线。
+            const _OgLQuoteTab(),
+          ],
+        ),
       ),
+    );
+  }
+
+  /// 点击 tab 标签换页：与发现页同一套档位化时长 / 曲线。
+  void _onTabTap(BuildContext context, int index) {
+    final TabController controller = DefaultTabController.of(context);
+    if (!OgLAnim.enabled(context)) {
+      controller.jumpTo(index);
+      return;
+    }
+    controller.animateTo(
+      index,
+      duration: OgLAnim.shellDuration(context),
+      curve: OgLAnim.curve(context),
     );
   }
 
@@ -679,6 +719,216 @@ class _KeyValueRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── 「检查更新」行：进入页面自动查一次（不打扰用户）──────────────────────
+
+/// 检查更新入口。
+class _OgLUpdateTile extends StatefulWidget {
+  /// 创建。
+  const _OgLUpdateTile({
+    required this.surface,
+    required this.currentVersion,
+    required this.openUrl,
+  });
+
+  /// 表面桥。
+  final SurfaceBridge surface;
+
+  /// 当前版本号。
+  final String currentVersion;
+
+  /// 打开外链（失败兜底走 AboutPage 的既有实现）。
+  final Future<void> Function(String url) openUrl;
+
+  @override
+  State<_OgLUpdateTile> createState() => _OgLUpdateTileState();
+}
+
+class _OgLUpdateTileState extends State<_OgLUpdateTile> {
+  bool _checking = false;
+  bool _done = false;
+  OgLAppUpdateInfo? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_check());
+  }
+
+  Future<void> _check() async {
+    if (_checking) {
+      return;
+    }
+    setState(() => _checking = true);
+    final OgLAppUpdateInfo? info = await ogLCheckForUpdate(
+      widget.surface,
+      widget.currentVersion,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _done = true;
+      _info = info;
+    });
+  }
+
+  String get _subtitle {
+    if (_checking && !_done) {
+      return _t('checkUpdateChecking');
+    }
+    final OgLAppUpdateInfo? info = _info;
+    if (info == null) {
+      return _t('checkUpdateFailed');
+    }
+    if (info.isNewer) {
+      return _t(
+          'updateAvailable', <String, Object?>{'version': info.latestVersion});
+    }
+    return _t('upToDate');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final OgLAppUpdateInfo? info = _info;
+    final bool newer =
+        info != null && info.isNewer && info.releaseUrl.isNotEmpty;
+    return OgLMd3Row(
+      title: _t('checkUpdate'),
+      subtitle: _subtitle,
+      leading: OgLTonalIcon(
+        newer ? Icons.system_update_alt : Icons.update,
+        tone: newer ? OgLTone.primary : OgLTone.neutral,
+      ),
+      subtitleMaxLines: 2,
+      onTap: newer ? () => unawaited(widget.openUrl(info.releaseUrl)) : _check,
+      trailing: IconButton(
+        icon: const Icon(OgLIcons.refresh),
+        tooltip: _t('checkUpdate'),
+        onPressed: _checking ? null : _check,
+      ),
+    );
+  }
+}
+
+// ── 语录 tab（top2）：内置语料，点击 / 重启换一条，完全离线 ────────────────
+
+/// 语录页签。
+class _OgLQuoteTab extends StatefulWidget {
+  /// 创建。
+  const _OgLQuoteTab();
+
+  @override
+  State<_OgLQuoteTab> createState() => _OgLQuoteTabState();
+}
+
+class _OgLQuoteTabState extends State<_OgLQuoteTab> {
+  OgLQuote? _quote;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      await OgLQuoteService.load();
+    } on Object {
+      // 语料缺失/损坏：保持 _quote == null，界面显示不可用提示。
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _quote = OgLQuoteService.random();
+      _loading = false;
+    });
+  }
+
+  void _next() {
+    final OgLQuote? next = OgLQuoteService.random(exclude: _quote);
+    if (next == null) {
+      return;
+    }
+    setState(() => _quote = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final OgLQuote? quote = _quote;
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (quote == null) {
+      return Center(child: Text(_t('quoteUnavailable')));
+    }
+    final String locale = OgLI18n.instance.locale;
+    final String primary = quote.displayFor(locale);
+    final String secondary = locale.startsWith('zh') ? quote.en : quote.zh;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(OgLSpace.lg),
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(OgLRadius.lg),
+            onTap: _next,
+            child: Padding(
+              padding: const EdgeInsets.all(OgLSpace.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    Icons.format_quote,
+                    size: 36,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(height: OgLSpace.md),
+                  SelectableText(
+                    primary,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  if (secondary.isNotEmpty && secondary != primary) ...<Widget>[
+                    const SizedBox(height: OgLSpace.md),
+                    SelectableText(
+                      secondary,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: OgLSpace.lg),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          _t('quoteHint'),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(OgLIcons.refresh),
+                        tooltip: _t('quoteHint'),
+                        onPressed: _next,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

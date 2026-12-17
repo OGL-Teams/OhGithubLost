@@ -62,5 +62,18 @@
   "unlock": "Odblokuj dyskusję",
   "unlockConfirm": "Po odblokowaniu wszyscy będą mogli dodawać komentarze.",
   "unlockFailed": "Nie udało się odblokować: {error}",
-  "unlocked": "Dyskusja odblokowana"
+  "unlocked": "Dyskusja odblokowana",
+  "openedBy": "Otworzone przez {author} · {time}",
+  "commentCount": "{count} komentarzy",
+  "milestone": "Kamień milowy",
+  "you": "Ty",
+  "edited": "edytowano",
+  "expandComment": "Pokaż cały tekst",
+  "collapseComment": "Zwiń",
+  "bodyMarkdownHint": "Treść obsługuje Markdown",
+  "commentMarkdownHint": "Komentarze obsługują Markdown",
+  "timeJustNow": "przed chwilą",
+  "timeMinutesAgo": "{count} min temu",
+  "timeHoursAgo": "{count} godz. temu",
+  "timeDaysAgo": "{count} dni temu"
 }

@@ -6,5 +6,9 @@
   "submitting": "जमा किया जा रहा है…",
   "title": "नया Issue",
   "titleLabel": "शीर्षक",
-  "titleRequired": "कृपया पहले शीर्षक भरें"
+  "titleRequired": "कृपया पहले शीर्षक भरें",
+  "titleHelper": "समस्या को संक्षिप्त शीर्षक में लिखें",
+  "bodyHelper": "Markdown समर्थित; खाली छोड़ सकते हैं",
+  "bodyTooLong": "बॉडी बहुत लंबी है ({length}/{max} अक्षर); छोटी करें",
+  "retry": "पुनः प्रयास करें"
 }

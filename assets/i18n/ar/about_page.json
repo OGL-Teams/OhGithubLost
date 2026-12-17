@@ -43,5 +43,14 @@
   "safeMode": "الوضع الآمن",
   "normalMode": "عادي",
   "contributorAutomation": "المساهمات الآلية",
-  "contributorCommit": "الالتزامات"
+  "contributorCommit": "الالتزامات",
+  "tabAbout": "حول",
+  "tabQuotes": "اقتباسات",
+  "checkUpdate": "التحقق من التحديثات",
+  "checkUpdateChecking": "جارٍ التحقق…",
+  "checkUpdateFailed": "فشل التحقق (لا يؤثر على الاستخدام)",
+  "updateAvailable": "إصدار جديد {version} متاح — انقر للعرض",
+  "upToDate": "أنت على أحدث إصدار",
+  "quoteHint": "انقر لاقتباس آخر",
+  "quoteUnavailable": "الاقتباسات غير متاحة"
 }

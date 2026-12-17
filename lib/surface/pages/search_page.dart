@@ -28,6 +28,7 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/file_icons.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
@@ -204,6 +205,38 @@ class _RepoCardState extends State<_RepoCard> {
     return '$n';
   }
 
+  /// 语言 → GitHub 品牌色（经 token 层取色，不在页面里裸写色值）。
+  /// 借 `ogLFileVisualFor` 的扩展名映射：把语言名映射成典型扩展名后取色；
+  /// 未知语言返回 `null`（跟随主题前景色），不硬编码兜底色。
+  static Color? _languageColor(String? language) {
+    if (language == null || language.isEmpty) {
+      return null;
+    }
+    final String ext = switch (language.toLowerCase()) {
+      'dart' => 'dart',
+      'typescript' => 'ts',
+      'javascript' => 'js',
+      'rust' => 'rs',
+      'python' => 'py',
+      'go' => 'go',
+      'java' => 'java',
+      'c++' => 'cpp',
+      'c' => 'c',
+      'swift' => 'swift',
+      'kotlin' => 'kt',
+      'ruby' => 'rb',
+      'php' => 'php',
+      _ => language.toLowerCase(),
+    };
+    return ogLFileVisualFor('lang.$ext').color;
+  }
+
+  /// 最新提交（`pushedAt`）的相对时间；无提交时间返回空串。
+  String get _lastPush {
+    final DateTime? pushed = widget.repo.pushedAt ?? widget.repo.updatedAt;
+    return pushed == null ? '' : _relativeTime(pushed.toIso8601String());
+  }
+
   String get _subtitle {
     final String? desc = widget.repo.description;
     return (desc == null || desc.isEmpty) ? (widget.repo.language ?? '') : desc;
@@ -335,52 +368,94 @@ class _RepoCardState extends State<_RepoCard> {
                       ), // Semantics README 折叠切片
                     ),
                   const SizedBox(height: OgLSpace.sm),
-                  // meta 行：★数 · 语言 · 版本号。
-                  // ★ 批 11 信息密度：★ 数用紧凑记法（12.3k），语言与版本
-                  //   都折叠省略——此前语言占 Expanded、版本不折叠，长版本号
-                  //   （如 v1.2.3-beta.1+build）会把语言挤没。
-                  Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.star_border,
-                        size: OgLIconSize.sm,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: OgLSpace.xxs),
-                      Text(
-                        _compactCount(repo.stars),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      if (repo.language != null && repo.language!.isNotEmpty)
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: OgLSpace.xxs),
-                            child: Text(
-                              ' · ${repo.language!}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                  // meta 行：★数 · [语言色点] 语言 · 版本号；下一行补最新提交。
+                  // ★ 精修：语言前加 GitHub 品牌色点（经 OgLFileVisual 取色，
+                  //   页面不裸写色值），star / 语言 / 版本均省略防长值挤爆双列。
+                  Builder(
+                    builder: (BuildContext context) {
+                      final bool hasLang =
+                          repo.language != null && repo.language!.isNotEmpty;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.star_border,
+                                size: OgLIconSize.sm,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
-                            ),
+                              const SizedBox(width: OgLSpace.xxs),
+                              Text(
+                                _compactCount(repo.stars),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              if (hasLang)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: OgLSpace.sm,
+                                  ),
+                                  child: Container(
+                                    width: OgLSpace.xxs,
+                                    height: OgLSpace.xxs,
+                                    decoration: BoxDecoration(
+                                      color: _languageColor(repo.language) ??
+                                          theme.colorScheme.onSurfaceVariant,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                              if (hasLang)
+                                const SizedBox(width: OgLSpace.xxs),
+                              if (hasLang)
+                                Flexible(
+                                  child: Text(
+                                    repo.language!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              if (widget.version != null &&
+                                  widget.version!.isNotEmpty)
+                                Flexible(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: OgLSpace.xxs,
+                                    ),
+                                    child: Text(
+                                      widget.version!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.right,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color: theme
+                                            .colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                      if (widget.version != null && widget.version!.isNotEmpty)
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: OgLSpace.xxs),
-                            child: Text(
-                              widget.version!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.right,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                          // 最新提交：把「最近有动静」提到卡片上，双列也能一眼扫到。
+                          if (_lastPush.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: OgLSpace.xxs),
+                              child: Text(
+                                _t('repoUpdated', {'time': _lastPush}),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -783,6 +858,26 @@ class _DiscoverPageState extends State<DiscoverPage>
     return at < 0 ? '' : url.substring(at + '/repos/'.length);
   }
 
+  /// 点击 tab 标签换页：用档位化时长 / 曲线重新驱动 [TabController]。
+  ///
+  /// Flutter 的 `TabBar` 点击内部走 `controller.animateTo(index)`，用的是
+  /// 框架硬编码的 200ms / `Curves.ease`——既不读动效档位，也不理「减少动效」。
+  /// 这里在 `onTap` 里以同一目标再驱动一次，把时长 / 曲线换成 [OgLAnim] 的
+  /// 档位值；静默档直接 [TabController.jumpTo]（降档 = 降质量，不砍功能）。
+  /// 不再包 `AnimatedSwitcher` / 整页 `OgLReveal`：那会与 `TabBarView` 自带的
+  /// 翻页动画及路由转场叠加成双重入场（第 2 批教训）。
+  void _onTabTap(int index) {
+    if (!OgLAnim.enabled(context)) {
+      _tab.jumpTo(index);
+      return;
+    }
+    _tab.animateTo(
+      index,
+      duration: OgLAnim.shellDuration(context),
+      curve: OgLAnim.curve(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -791,6 +886,7 @@ class _DiscoverPageState extends State<DiscoverPage>
         bottom: TabBar(
           controller: _tab,
           isScrollable: true,
+          onTap: _onTabTap,
           tabs: <Widget>[
             Tab(text: _t('tabFeed')),
             Tab(text: _t('recommended')),
@@ -800,10 +896,11 @@ class _DiscoverPageState extends State<DiscoverPage>
       ),
       body: TabBarView(
         controller: _tab,
-        // ★ 批 9 · B2：TabBarView 的滑动由框架动画驱动（没有公开的
+        // ★ 批 9 · B2：TabBarView 的**拖拽**滑动由框架动画驱动（没有公开的
         //   duration 参数，再包 AnimatedSwitcher 只会双重动画）。
-        //   档位 0 / 系统减少动效时禁用**拖拽换页的物理动画**，
-        //   但点击 Tab 标签换页仍然可用 —— 降档 = 降质量，不砍功能。
+        //   ★ 本次精修：点击 Tab 标签换页在 `onTap`（_onTabTap）里改用
+        //   OgLAnim 档位时长 / 曲线驱动，替换框架硬编码的 200ms/ease。
+        //   档位 0 / 系统减少动效时禁用拖拽物理、点击走 jumpTo 即时切换。
         physics: OgLAnim.enabled(context)
             ? const AlwaysScrollableScrollPhysics()
             : const NeverScrollableScrollPhysics(),
@@ -885,6 +982,14 @@ class _DiscoverPageState extends State<DiscoverPage>
             controller: _feed!,
             emptyIcon: Icons.notifications_none,
             emptyText: _t('feedEmpty'),
+            // 空态也给明确动作：重新探测登录 / 重新拉取通知流，
+            // 而不是让用户对着空页无从下手。错误态由 AsyncView 自带的
+            // OgLAsyncErrorPane(onRetry) 提供重试按钮，无需重复。
+            emptyAction: OutlinedButton.icon(
+              onPressed: () => unawaited(_feed!.load()),
+              icon: const Icon(OgLIcons.refresh),
+              label: Text(_t('feedReload')),
+            ),
             builder: (BuildContext context, List<Map<String, dynamic>> items) =>
                 ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
@@ -1176,18 +1281,15 @@ class _DiscoverPageState extends State<DiscoverPage>
                             ghStr(item, 'html_url'),
                           );
                           final ThemeData theme = Theme.of(context);
-                          // ★ 批 11 信息密度：行首加状态色点（open=主色 /
-                          //   closed=次色），一眼区分议题状态；"我提出的"
-                          //   用 meta 前缀标注（原 person 图标语义不清）。
+                          // ★ 精修：状态由「仅色点」升级为**文字徽标**——
+                          //   开放/已关闭一眼可辨，读屏也拿到状态词；同时修掉
+                          //   此前把 issue_page 的加载态文案 openNow（「打开中」）
+                          //   误当「开放」状态词的缺陷。
                           final String state = ghStr(item, 'state');
-                          final Color stateColor = state == 'closed'
-                              ? theme.colorScheme.secondary
-                              : theme.colorScheme.primary;
-                          final String stateLabel = state == 'closed'
-                              ? OgLI18n.instance.t('issue_page', 'closed')
-                              : OgLI18n.instance.t('issue_page', 'openNow');
-                          // a11y：可点击议题行补 button 语义，状态词进 label
-                          // （原仅靠颜色点表达，读屏拿不到），复用 issue_page 既有键（F-22）。
+                          final bool closed = state == 'closed';
+                          final String stateLabel =
+                              closed ? _t('issueStateClosed') : _t('issueStateOpen');
+                          // a11y：可点击议题行补 button 语义，状态词进 label。
                           return Semantics(
                             button: true,
                             label: '$stateLabel, ${ghStr(item, 'title')}, '
@@ -1205,25 +1307,57 @@ class _DiscoverPageState extends State<DiscoverPage>
                                 ),
                                 child: Row(
                                   children: <Widget>[
-                                    Container(
-                                      width: OgLSpace.xxs,
-                                      height: OgLSpace.xxs,
-                                      decoration: BoxDecoration(
-                                        color: stateColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: OgLSpace.sm),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: <Widget>[
-                                          Text(
-                                            ghStr(item, 'title'),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.titleMedium,
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: <Widget>[
+                                              // 状态徽标：文字 + 容器色底，
+                                              // 全部取自 colorScheme，无裸色值。
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: OgLSpace.sm,
+                                                  vertical: OgLSpace.xxs,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: closed
+                                                      ? theme.colorScheme
+                                                          .secondaryContainer
+                                                      : theme.colorScheme
+                                                          .primaryContainer,
+                                                  borderRadius:
+                                                      OgLRadius.cXs,
+                                                ),
+                                                child: Text(
+                                                  stateLabel,
+                                                  style: theme
+                                                      .textTheme.labelSmall
+                                                      ?.copyWith(
+                                                    color: closed
+                                                        ? theme.colorScheme
+                                                            .onSecondaryContainer
+                                                        : theme.colorScheme
+                                                            .onPrimaryContainer,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: OgLSpace.sm),
+                                              Expanded(
+                                                child: Text(
+                                                  ghStr(item, 'title'),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: theme
+                                                      .textTheme.titleMedium,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                           const SizedBox(height: OgLSpace.xxs),
                                           Text(

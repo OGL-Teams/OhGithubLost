@@ -51,5 +51,9 @@
   "timeHoursAgo": "{count} godz. temu",
   "timeDaysAgo": "{count} dni temu",
   "actions": "Więcej opcji",
-  "searchAgain": "Szukaj ponownie"
+  "searchAgain": "Szukaj ponownie",
+  "feedReload": "Odśwież",
+  "repoUpdated": "Zaktualizowano {time}",
+  "issueStateOpen": "Otwarte",
+  "issueStateClosed": "Zamknięte"
 }

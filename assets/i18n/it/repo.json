@@ -248,5 +248,9 @@
   "forkDefaultBranchOnly": "Solo il branch predefinito",
   "forkSelfNotAllowed": "Non puoi fare il fork del tuo repository",
   "tokenExitCancelled": "Download annullato: il token non verrà inviato all'host {host}",
-  "repo": "Repository"
+  "repo": "Repository",
+  "pagesSection": "GitHub Pages",
+  "cnameSection": "Dominio personalizzato",
+  "deleteTypeConfirm": "Questa azione non può essere annullata. Digita il nome del repository {name} per confermare l'eliminazione:",
+  "transferWarning": "Una volta accettato, l'account attuale perde l'accesso amministratore e non può annullare il trasferimento; verifica l'account di destinazione."
 }
