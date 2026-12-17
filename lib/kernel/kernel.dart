@@ -214,12 +214,22 @@ class OgLKernel {
         );
         continue;
       }
-      bus.register(module);
+      try {
+        bus.register(module);
+      } on KernelModuleBusError catch (error) {
+        // ★ 注册期失败（ID 重复 / 描述符非法）也是 Error 系：不经
+        //   KernelBootException 就会漏网到通用兜底，模块 ID 语义丢失。
+        throw KernelBootException('模块注册失败（$id）：${error.message}', cause: error);
+      }
     }
     // ★ 封存前显式校验（依赖缺失 / 循环 / 能力标识格式）：此前只调 seal()
     //   然后 resolveOrder()，能力格式校验（_verifyCapabilities）从未执行。
-    bus.verify();
-    bus.seal();
+    try {
+      bus.verify();
+      bus.seal();
+    } on KernelModuleBusError catch (error) {
+      throw KernelBootException('模块依赖/能力校验失败：${error.message}', cause: error);
+    }
 
     // ★ 5.0（探针发现）：**清单 ↔ 运行期模块**交叉校验。
     //   清单声明了某模块、装配时却没提供它 —— 可能是构建裁剪或接线遗漏。
@@ -253,7 +263,12 @@ class OgLKernel {
       );
     }
 
-    final ordered = bus.resolveOrder();
+    final List<OgLModule> ordered;
+    try {
+      ordered = bus.resolveOrder();
+    } on KernelModuleBusError catch (error) {
+      throw KernelBootException('模块拓扑排序失败：${error.message}', cause: error);
+    }
     final context = KernelContext(
       di: di,
       diagnostics: diagnostics,
@@ -295,7 +310,8 @@ class OgLKernel {
       moduleGraph: bus.toDependencyGraph(),
       bridges: bridges.snapshot.keys.toList()..sort(),
       services: di.describe(),
-      trustWarnings: bootResult.trustWarnings,
+      // 取当前快照：内核补报的 OGL-BOOT-108 与模块上报的告警也要进报告。
+      trustWarnings: warnings.warnings,
       logTail: diagnostics.logTail,
     );
     _report = report;

@@ -19,6 +19,16 @@ final RegExp _awsKey = RegExp(r'\bAKIA[0-9A-Z]{16}\b');
 // ★ 第 5 批审查补：此前只覆盖 GitHub/AWS/Bearer 与 key=value 形态，
 //   下面三类会原样落盘：OpenAI/Stripe 前缀、Slack token、Basic 的 base64。
 final RegExp _skKey = RegExp(r'\bsk-[A-Za-z0-9_-]{16,}');
+// ★ 第 7 批审查补：JSON 引号键值形态（`{"access_token":"…"}`）与
+//   `Authorization: token <secret>` —— 此前都会原样落盘。
+final RegExp _jsonSecret = RegExp(
+  r'''("(?:token|password|passwd|secret|api[_-]?key|authorization|cookie|access_token|refresh_token)"\s*:\s*)"[^"]*"''',
+  caseSensitive: false,
+);
+final RegExp _authToken = RegExp(
+  r'\b(authorization|proxy-authorization)\s*[:=]\s*(?:token|bot)\s+\S+',
+  caseSensitive: false,
+);
 final RegExp _xoxTok = RegExp(r'\bxox[baprs]-[A-Za-z0-9-]{10,}');
 final RegExp _basic = RegExp(r'\bBasic\s+[A-Za-z0-9+/=]{8,}');
 
@@ -34,6 +44,8 @@ String ogLRedactSecrets(String text) {
         // ★ Basic 必须在 _kvSecret 之前：否则 "Authorization: Basic xxx"
         //   会被 kv 规则先吃掉 "Basic"，base64 段留下（实测过）。
         .replaceAll(_basic, 'Basic ***')
+        .replaceAllMapped(_jsonSecret, (Match m) => '${m.group(1)}"***"')
+        .replaceAllMapped(_authToken, (Match m) => '${m.group(1)}: ***')
         .replaceAllMapped(
             _kvSecret, (Match m) => '${m.group(1)}${m.group(2)}***');
     return out;
