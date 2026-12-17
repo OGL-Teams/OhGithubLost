@@ -188,8 +188,11 @@ def main():
         check('INTERNET 已声明', 'android.permission.INTERNET' in manifest_text)
         check('MANAGE_EXTERNAL_STORAGE 已声明',
               'MANAGE_EXTERNAL_STORAGE' in manifest_text)
-        check('requestLegacyExternalStorage 已处理',
-              'requestLegacyExternalStorage' in manifest_text)
+        # ★ 第7批CI审查：requestLegacyExternalStorage 被误写成 meta-data
+        #   从未生效，且 targetSdk≥30 系统忽略 → 已从 spec 移除。
+        #   这里断言它**不再**被当作 meta-data 注入。
+        check('不再注入无效的 legacy 存储 meta-data',
+              'name="requestLegacyExternalStorage"' not in manifest_text)
         check('label 已改 OGL', 'android:label="OGL"' in manifest_text)
         check('图标前景已写入',
               os.path.isfile(os.path.join(

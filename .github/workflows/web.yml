@@ -99,8 +99,6 @@ jobs:
         run: flutter create --platforms=web --org com.yingo --project-name ohgithublost .
 
       - name: 生成并注入 .dart_define.json（Ed25519 签名引导清单）
-        env:
-          VERSION_INPUT: ${{ inputs.version_name }}
         run: |
           python3 tool/boot_manifest.py \
             --version "${{ github.ref_name }}" \
@@ -207,7 +205,7 @@ jobs:
           import sys, json, os, base64, time, urllib.request, urllib.error, subprocess
           ver = sys.argv[1]
           tok = os.environ['GH_TOKEN']
-          REPO = 'OGL-Teams/OhGithubLost'
+          REPO = os.environ.get('GITHUB_REPOSITORY', 'OGL-Teams/OhGithubLost')
 
           def api(method, path, body=None, tries=5):
               req = urllib.request.Request('https://api.github.com' + path,
@@ -269,7 +267,7 @@ jobs:
           set -u
           V='${{ steps.ver.outputs.version }}'
           D=$(printf '%s' "$V" | tr -cd '0-9')
-          GB='https://fastly.jsdelivr.net/gh/OGL-Teams/OhGithubLost@web/app'
+          GB="https://fastly.jsdelivr.net/gh/${GITHUB_REPOSITORY:-OGL-Teams/OhGithubLost}@web/app"
           echo "预热版本 $V（目录 $D）"
           # 先确认 jsDelivr 已能看到这次提交（version.json 只有 js 桶有）
           curl -sL -o /dev/null \

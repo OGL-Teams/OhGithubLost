@@ -310,6 +310,11 @@ def main() -> int:
     for name in ('_rpm', '_deb_amd64', '_deb_arm64'):
         shutil.rmtree(os.path.join(args.out, name), ignore_errors=True)
     print('[完成] Linux 安装包 %d 个' % made)
+    # ★ 一个包都没产出时如实失败：此前恒定 return 0，配合 build.yml 的
+    #   `|| echo warning`，deb/rpm/AppImage 全部静默消失也能发版（见第7批CI审查）。
+    if made <= 0:
+        print('[错误] Linux 安装包一个都没生成', file=sys.stderr)
+        return 1
     return 0
 
 

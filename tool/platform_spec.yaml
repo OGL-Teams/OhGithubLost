@@ -82,8 +82,9 @@ specs:
           - android.permission.READ_EXTERNAL_STORAGE
           - android.permission.WRITE_EXTERNAL_STORAGE
           - android.permission.MANAGE_EXTERNAL_STORAGE
-          # 旧版分区存储兼容（targetSdk<30 才生效，留着无害）
-          - android:requestLegacyExternalStorage
+          # 注：requestLegacyExternalStorage 必须是 <application> 的属性而非
+          # meta-data；且 targetSdk≥30 系统忽略它。本项目 targetSdk=37，
+          # 无需该兼容开关（此前误写成 meta-data 从未生效，见第7批CI审查）。
 
   - target: android
     id: android-icon
