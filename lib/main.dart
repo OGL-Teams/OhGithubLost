@@ -21,6 +21,7 @@ import 'package:ohgithublost/surface/view/motion/shader_warmup.dart';
 import './surface/controller/error_presenter.dart';
 import './surface/controller/notice_center.dart';
 import './surface/controller/permission_selftest.dart';
+import './surface/controller/startup_idle.dart';
 import './surface/pages/og_l_app.dart';
 import './surface/view/tokens/og_l_space.dart';
 import 'base/base_bootstrap.dart';
@@ -402,8 +403,13 @@ void main() async {
         await uiPrefs?.write(OgLShaderWarmUp.doneKey, '1');
       } catch (_) {}
     } else {
-      // 已编译过：保持原有的"首帧之后异步预热"作为兜底（驱动更新等场景）。
-      OgLShaderWarmUp.schedule(level: motionLevel);
+      // 已编译过：兜底预热交给空闲队列（驱动更新等场景）。
+      // 合并跑完、无逐帧等待，且与其它启动任务串行执行。
+      final Future<void> Function()? warmTask =
+          OgLShaderWarmUp.scheduleTask(level: motionLevel);
+      if (warmTask != null) {
+        OgLStartupIdle.run(warmTask, label: '着色器兜底预热');
+      }
     }
     runApp(OgLApp(surface: surfaceModule.bridge, report: report));
     lap('真实界面装配');
@@ -443,8 +449,9 @@ void main() async {
     // ★ 必须走 addPostFrameCallback：`runApp` 只 scheduleFrame，microtask
     //   通常先于首帧栅格化排空；直接调用会让最重的逐文件 sha256 I/O
     //   与首帧绘制竞争，违背「移出冷启动关键路径」的设计。
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_verifyDeferredIntegrityLater(kernel)),
+    OgLStartupIdle.run(
+      () => _verifyDeferredIntegrityLater(kernel),
+      label: '延后完整性校验',
     );
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
@@ -472,13 +479,18 @@ void main() async {
       }
     }
 
-    unawaited(runRuntimeGates());
+    OgLStartupIdle.run(
+      runRuntimeGates,
+      label: '运行时门禁巡检',
+    );
 
     // ── 首屏之后：权限自检（不阻塞启动）────────────────────────────────
     //   只复核、不弹窗（重新请求交给引导页 / 设置页）；缺什么、影响什么、
     //   怎么修 → 诊断日志 + 通知中心（**带事件码** OGL-PERM-00x）。
     //   加超时兜底：权限查询走平台通道，超时即放弃（不挂住任何东西）。
-    unawaited(() async {
+    //   ★ 延迟到首屏交互稳定后：与主界面首帧和着色器预热错峰，避免
+    //     一进主界面时几件重活同时抢帧（用户感到"卡一下"）。
+    OgLStartupIdle.run(() async {
       OgLAppLog.instance.step('启动', '权限自检（每次启动）…');
       try {
         await ogLRunPermissionSelfTest(
@@ -494,7 +506,7 @@ void main() async {
           severity: OgLNoticeSeverity.warning,
         );
       }
-    }());
+    });
   } on KernelBootException catch (error) {
     // 启动被拒（清单签名失败 / 模块依赖不满足）：**不静默降级**，
     // 直接把原因摊给用户看——这是数据安全产品该有的态度。

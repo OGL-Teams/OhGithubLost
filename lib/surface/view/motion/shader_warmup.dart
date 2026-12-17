@@ -55,17 +55,35 @@ abstract final class OgLShaderWarmUp {
   /// 持久化标记键：首次编译**成功后**写入，后续冷启动据此跳过。
   static const String doneKey = 'ogl.shader.warmed';
 
-  /// 首帧之后调用：在下一帧的空闲期预热常见绘制效果。
+  /// 后续冷启动（已编译过）的兜底预热。
   ///
-  /// [level] 动效档位（0 = 静默，直接跳过）。
-  static void schedule({required int level}) {
+  /// ★ 与首启不同：这里**没有进度条**，所以不必逐阶段等帧上屏。
+  ///   此前走首帧的 postFrameCallback + 每阶段 `await endOfFrame`，
+  ///   等于连续 8 帧各做一次离屏光栅化，正好落在用户进主界面准备操作的
+  ///   头几帧上 —— 就是那一下「卡卡的感觉」。
+  ///
+  ///   现在由组合根统一交给 `OgLStartupIdle` 在首帧后的空闲期调度，
+  ///   这里只负责「合并跑完 8 阶段」（无进度上报、无逐帧等待）。
+  ///
+  /// 返回一项可直接交给空闲队列执行的任务；已编译/静默档返回 null。
+  static Future<void> Function()? scheduleTask({required int level}) {
     if (_ran || _running || level <= 0) {
-      return;
+      return null;
     }
-    _running = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_run());
-    });
+    return () async {
+      if (_ran || _running) {
+        return;
+      }
+      await _run(reportProgress: false);
+    };
+  }
+
+  /// 兼容旧调用点：立即在首帧后合并跑（不自带延迟）。
+  static void schedule({required int level}) {
+    final Future<void> Function()? task = scheduleTask(level: level);
+    if (task != null) {
+      unawaited(task());
+    }
   }
 
   /// 前台执行并等待完成（首次启动用）：逐阶段编译，更新 [progress]。
@@ -77,13 +95,15 @@ abstract final class OgLShaderWarmUp {
       return false;
     }
     _running = true;
-    return _run();
+    return _run(reportProgress: true);
   }
 
-  static Future<bool> _run() async {
+  static Future<bool> _run({required bool reportProgress}) async {
     final Stopwatch watch = Stopwatch()..start();
     // 失败重试时进度不能从旧值继续。
-    progress.value = 0;
+    if (reportProgress) {
+      progress.value = 0;
+    }
     final DateTime limit = DateTime.now().add(deadline);
     try {
       for (int i = 0; i < stageCount; i++) {
@@ -102,11 +122,11 @@ abstract final class OgLShaderWarmUp {
             .timeout(left);
         image.dispose();
         picture.dispose();
-        progress.value = (i + 1) / stageCount;
-        // 等下一帧真正绘制完，确保该进度值上屏。
-        // `Future.delayed(Duration.zero)` 不经过 vsync，8 次赋值会被合并到
-        // 同一帧，用户只看到 0% → 100% 的跳变。
-        await WidgetsBinding.instance.endOfFrame;
+        if (reportProgress) {
+          progress.value = (i + 1) / stageCount;
+          // 仅首启带进度条时需要逐帧上屏；后续冷启动合并跑，不等帧。
+          await WidgetsBinding.instance.endOfFrame;
+        }
       }
       _ran = true;
       onDone?.call(watch.elapsedMilliseconds);
