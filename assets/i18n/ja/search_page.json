@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} 分前",
   "timeHoursAgo": "{count} 時間前",
   "timeDaysAgo": "{count} 日前",
-  "actions": "その他の操作"
+  "actions": "その他の操作",
+  "searchAgain": "再検索"
 }

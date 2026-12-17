@@ -212,6 +212,7 @@ class GhRepo extends GhRecord {
     this.isFork = false,
     this.isArchived = false,
     this.htmlUrl,
+    this.homepage,
     this.hasPages = false,
     this.canPush,
     this.canAdmin,
@@ -255,6 +256,7 @@ class GhRepo extends GhRecord {
       isFork: GhJson.boolean(json, 'fork'),
       isArchived: GhJson.boolean(json, 'archived'),
       htmlUrl: GhJson.strOrNull(json, 'html_url'),
+      homepage: GhJson.strOrNull(json, 'homepage'),
       hasPages: GhJson.boolean(json, 'has_pages'),
       canPush: canPush,
       canAdmin: canAdmin,
@@ -313,6 +315,9 @@ class GhRepo extends GhRecord {
   /// 网页地址。
   final String? htmlUrl;
 
+  /// 项目主页（GitHub 的 homepage 字段，与 htmlUrl 不同）。
+  final String? homepage;
+
   /// 是否启用了 Pages。
   final bool hasPages;
 
@@ -362,6 +367,7 @@ class GhRepo extends GhRecord {
         'isFork': isFork,
         'isArchived': isArchived,
         if (htmlUrl != null) 'htmlUrl': htmlUrl,
+        if (homepage != null) 'homepage': homepage,
         'hasPages': hasPages,
         if (canPush != null) 'canPush': canPush,
         if (canAdmin != null) 'canAdmin': canAdmin,

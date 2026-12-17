@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count}분 전",
   "timeHoursAgo": "{count}시간 전",
   "timeDaysAgo": "{count}일 전",
-  "actions": "추가 작업"
+  "actions": "추가 작업",
+  "searchAgain": "다시 검색"
 }

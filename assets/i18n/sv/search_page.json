@@ -50,5 +50,6 @@
   "timeMinutesAgo": "för {count} minuter sedan",
   "timeHoursAgo": "för {count} timmar sedan",
   "timeDaysAgo": "för {count} dagar sedan",
-  "actions": "Fler åtgärder"
+  "actions": "Fler åtgärder",
+  "searchAgain": "Sök igen"
 }

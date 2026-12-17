@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} perce",
   "timeHoursAgo": "{count} órája",
   "timeDaysAgo": "{count} napja",
-  "actions": "További műveletek"
+  "actions": "További műveletek",
+  "searchAgain": "Újra keresés"
 }

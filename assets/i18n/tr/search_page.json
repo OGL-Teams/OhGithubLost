@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} dakika önce",
   "timeHoursAgo": "{count} saat önce",
   "timeDaysAgo": "{count} gün önce",
-  "actions": "Diğer işlemler"
+  "actions": "Diğer işlemler",
+  "searchAgain": "Yeniden ara"
 }

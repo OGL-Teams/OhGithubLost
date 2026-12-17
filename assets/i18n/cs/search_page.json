@@ -50,5 +50,6 @@
   "timeMinutesAgo": "před {count} minutami",
   "timeHoursAgo": "před {count} hodinami",
   "timeDaysAgo": "před {count} dny",
-  "actions": "Další akce"
+  "actions": "Další akce",
+  "searchAgain": "Hledat znovu"
 }

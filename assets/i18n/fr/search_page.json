@@ -50,5 +50,6 @@
   "timeMinutesAgo": "il y a {count} min",
   "timeHoursAgo": "il y a {count} h",
   "timeDaysAgo": "il y a {count} j",
-  "actions": "Plus d’actions"
+  "actions": "Plus d’actions",
+  "searchAgain": "Rechercher à nouveau"
 }

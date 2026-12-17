@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} мин назад",
   "timeHoursAgo": "{count} ч назад",
   "timeDaysAgo": "{count} дн назад",
-  "actions": "Ещё действия"
+  "actions": "Ещё действия",
+  "searchAgain": "Искать снова"
 }

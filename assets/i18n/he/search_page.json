@@ -50,5 +50,6 @@
   "timeMinutesAgo": "לפני {count} דקות",
   "timeHoursAgo": "לפני {count} שעות",
   "timeDaysAgo": "לפני {count} ימים",
-  "actions": "פעולות נוספות"
+  "actions": "פעולות נוספות",
+  "searchAgain": "חפש שוב"
 }

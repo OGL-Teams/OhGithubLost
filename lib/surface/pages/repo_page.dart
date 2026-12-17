@@ -185,6 +185,15 @@ class _RepoPageState extends State<RepoPage> {
   bool _starBusy = false;
   bool _forkBusy = false;
 
+  /// 仓库数据修订号：本地编辑（onRepoChanged）自增，让在途的
+  /// `_loadRepoPermissions` 旧响应作废——否则旧的详情请求晚返回时会覆盖
+  /// 用户刚在设置页保存的改名/改描述（界面与服务端不一致）。
+  int _repoRevision = 0;
+
+  /// 「最后提交 / 最新 Release」的世代：切分支会让旧请求作废，避免旧分支的
+  /// 提交时间覆盖新分支的元信息条。
+  int _metaGeneration = 0;
+
   String get _full => _repo.fullName;
 
   /// 代码标签当前目录（**由页面持有**：`TabBarView` 会销毁不可见标签页，
@@ -237,9 +246,10 @@ class _RepoPageState extends State<RepoPage> {
   /// 收藏 / 搜索 / 列表接口都不带它。若只用 `widget.repo`，则 `canPush` 恒为
   /// null → 连自己的仓库也会被判定为"不可写"，写入口全部消失。
   Future<void> _loadRepoPermissions() async {
+    final int myRev = ++_repoRevision;
     try {
       final GhRepo fresh = await widget.surface.domain.api.repo(_full);
-      if (!mounted) {
+      if (!mounted || myRev != _repoRevision) {
         return;
       }
       setState(() {
@@ -633,7 +643,11 @@ class _RepoPageState extends State<RepoPage> {
         _RepoSettingsTab(
           surface: widget.surface,
           repo: _repo,
-          onRepoChanged: (GhRepo fresh) => setState(() => _repo = fresh),
+          onRepoChanged: (GhRepo fresh) {
+            // 本地编辑是更晚的事实：自增修订号作废在途的旧详情请求。
+            _repoRevision++;
+            setState(() => _repo = fresh);
+          },
         ),
     ];
     return DefaultTabController(
@@ -745,15 +759,19 @@ class _RepoPageState extends State<RepoPage> {
 
   /// 懒加载「最后提交 / 最新 Release」；失败静默（元信息不是主功能）。
   Future<void> _loadRepoMeta() async {
+    final int gen = ++_metaGeneration;
     try {
       final List<GhCommit> commits = await widget.surface.domain.api.commits(
         _full,
         branch: _branch,
         perPage: 1,
       );
+      if (!mounted || gen != _metaGeneration) {
+        return;
+      }
       final List<GhRelease> releases =
           await widget.surface.domain.api.releases(_full, perPage: 1);
-      if (!mounted) {
+      if (!mounted || gen != _metaGeneration) {
         return;
       }
       setState(() {
@@ -1657,9 +1675,6 @@ class _CodeTabState extends State<_CodeTab> {
       if (!mounted) {
         return;
       }
-      if (!mounted) {
-        return;
-      }
       if (content == null) {
         _notifier.warning(_t('readFailedFileGone'));
         return;
@@ -1873,6 +1888,9 @@ class _CodeTabState extends State<_CodeTab> {
         directory ? _t('dirCreated') : _t('fileCreated'),
         path,
       );
+      if (!mounted) {
+        return;
+      }
       _notifier.success(
         directory
             ? _t('createdDir', {'path': raw})
@@ -1949,6 +1967,9 @@ class _CodeTabState extends State<_CodeTab> {
         return;
       }
       OgLAppLog.instance.result('仓库', _t('branchDeleted'), entry.path);
+      if (!mounted) {
+        return;
+      }
       if (_file?.path == entry.path) {
         setState(() => _file = null);
       }
@@ -1981,7 +2002,9 @@ class _CodeTabState extends State<_CodeTab> {
         branch: widget.branch,
       );
       if (tree.truncated) {
-        _notifier.warning(_t('dirTooLarge'));
+        if (mounted) {
+          _notifier.warning(_t('dirTooLarge'));
+        }
         return;
       }
       for (final GhTreeEntry node in tree.entries) {
@@ -1990,7 +2013,12 @@ class _CodeTabState extends State<_CodeTab> {
         }
       }
     } catch (error) {
-      _notifier.warning(_t('readDirFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('readDirFailed', {'error': ogLUserError(error)}));
+      }
+      return;
+    }
+    if (!mounted) {
       return;
     }
     if (paths.isEmpty) {
@@ -2155,6 +2183,9 @@ class _CodeTabState extends State<_CodeTab> {
       }
       OgLAppLog.instance
           .result('仓库', _t('branchRenamed'), '${entry.path} → $next');
+      if (!mounted) {
+        return;
+      }
       _notifier.success(_t('renamedTo', {'path': next}));
       await _reload();
     } catch (error) {
@@ -4132,7 +4163,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
   bool get _dirty =>
       _name.text != widget.repo.name ||
       _descriptionValue != (widget.repo.description ?? '') ||
-      _homepageValue != (widget.repo.htmlUrl ?? '') ||
+      _homepageValue != (widget.repo.homepage ?? '') ||
       _topicsValue.join(',') != _topicsOf(widget.repo).join(',') ||
       (_cnameInitial != null && _cname.text != _cnameInitial);
 
@@ -4151,7 +4182,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     _name.addListener(_onFieldChanged);
     _cname.addListener(_onFieldChanged);
     _descriptionValue = widget.repo.description ?? '';
-    _homepageValue = widget.repo.htmlUrl ?? '';
+    _homepageValue = widget.repo.homepage ?? '';
     _topicsValue = _topicsOf(widget.repo);
     _pagesFuture = _loadPages();
     unawaited(_loadCname());
@@ -4205,7 +4236,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       if (mounted) {
         setState(() {
           _descriptionValue = updated.description ?? '';
-          _homepageValue = updated.htmlUrl ?? '';
+          _homepageValue = updated.homepage ?? '';
           _topicsValue = _topicsOf(updated);
         });
         widget.onRepoChanged(updated);
@@ -5006,11 +5037,6 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
 // ─────────────────────────────────────────────────────────────────────────────
 // 通用
 // ─────────────────────────────────────────────────────────────────────────────
-
-// 消息面板：Phase 5 后半已收敛到 `surface/app/async.dart` —— 空态用
-// [OgLAsyncEmptyPane]、失败用 [OgLAsyncErrorPane]（自带重试），与 AsyncView /
-// OgLAsyncSliver 同一套视觉与文案；原私有 `_MessagePane` 与
-// [OgLAsyncEmptyPane] 的实现逐字相同，属重复代码，已删除。
 
 // 消息面板：Phase 5 后半已收敛到 `surface/app/async.dart` —— 空态用
 // [OgLAsyncEmptyPane]、失败用 [OgLAsyncErrorPane]（自带重试），与 AsyncView /

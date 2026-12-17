@@ -1025,11 +1025,14 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
       ),
     );
+    // ★ 先读出文本并立即释放 controller，再判断取消 / mounted —— 此前
+    //   `url != 'ok'` 和 `!mounted` 两条 return 都在 dispose 之前，每次取消
+    //   对话框都泄漏一个 controller。
+    final String link = controller.text.trim();
+    controller.dispose();
     if (url != 'ok' || !mounted) {
       return;
     }
-    final String link = controller.text.trim();
-    controller.dispose(); // 读完即释放：避免提前 return 分支泄漏（B6-B P1-2）
     if (link.isEmpty) {
       return;
     }

@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} phút trước",
   "timeHoursAgo": "{count} giờ trước",
   "timeDaysAgo": "{count} ngày trước",
-  "actions": "Thêm thao tác"
+  "actions": "Thêm thao tác",
+  "searchAgain": "Tìm lại"
 }

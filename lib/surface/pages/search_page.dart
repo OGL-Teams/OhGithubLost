@@ -495,6 +495,11 @@ class _DiscoverPageState extends State<DiscoverPage>
 
   /// 滚动到距底部 300px 时自动加载下一页（**无限下拉刷新**）。
   void _onRepoScroll() {
+    // ★ 已有错误时滚动不再自动重试（否则反复触发失败请求）、由尾行按钮
+    //   显式重试。
+    if (_repoError != null) {
+      return;
+    }
     if (_repoScroll.position.pixels >=
         _repoScroll.position.maxScrollExtent - 300) {
       unawaited(_loadMoreRepos());
@@ -552,15 +557,22 @@ class _DiscoverPageState extends State<DiscoverPage>
         }
       }
     } on Object catch (error) {
+      // ★ 旧世代请求的错误不得覆盖新分类的错误状态。
+      if (myGeneration != _repoGeneration) {
+        return;
+      }
       _repoError = ogLUserError(
         error,
         area: '发现', // i18n-allow: 日志区域名
         action: '加载仓库', // i18n-allow: 日志动作名
       );
     } finally {
-      _repoLoading = false;
-      if (mounted) {
-        setState(() {});
+      // ★ 旧世代请求也不得复位新世代的防重入闸门。
+      if (myGeneration == _repoGeneration) {
+        _repoLoading = false;
+        if (mounted) {
+          setState(() {});
+        }
       }
     }
   }
@@ -987,14 +999,26 @@ class _DiscoverPageState extends State<DiscoverPage>
                   itemCount: rows + 1,
                   itemBuilder: (BuildContext context, int row) {
                     if (row == rows) {
-                      return _repoDone
-                          ? const SizedBox.shrink()
-                          : const Padding(
-                              padding: EdgeInsets.all(OgLSpace.md),
-                              child: _SkeletonRow(
-                                key: ValueKey<String>('repos-more'),
-                              ),
-                            );
+                      if (_repoDone) {
+                        return const SizedBox.shrink();
+                      }
+                      // ★ 翻页失败时给可重试尾行，不再永久转骨架、
+                      //   也不让 _onRepoScroll 反复触发失败请求。
+                      if (_repoError != null) {
+                        return Padding(
+                          padding: const EdgeInsets.all(OgLSpace.md),
+                          child: OutlinedButton(
+                            onPressed: () => unawaited(_loadMoreRepos()),
+                            child: Text(_t('categoryRetry')),
+                          ),
+                        );
+                      }
+                      return const Padding(
+                        padding: EdgeInsets.all(OgLSpace.md),
+                        child: _SkeletonRow(
+                          key: ValueKey<String>('repos-more'),
+                        ),
+                      );
                     }
                     return Row(
                       key: ValueKey<String>('repos-row-$row-$columns'),
@@ -1332,7 +1356,19 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
   Future<void> _run() async {
     final String q = _input.text.trim();
-    if (q.isEmpty || (q == _query && _results != null)) {
+    if (q.isEmpty) {
+      // ★ 清空搜索词：必须清掉上一次结果，否则输入框空了却还显示旧命中。
+      _debounce?.cancel();
+      _results?.dispose();
+      if (mounted) {
+        setState(() {
+          _results = null;
+          _query = '';
+        });
+      }
+      return;
+    }
+    if (q == _query && _results != null) {
       return;
     }
     _query = q;
@@ -1484,9 +1520,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                     // `_run()`；清词重搜走同一条路径，无新增方法）。
                     emptyAction: TextButton(
                       onPressed: () => unawaited(_run()),
-                      child: Text(
-                        OgLI18n.instance.t('common', 'emptyActionGoDiscover'),
-                      ),
+                      child: Text(_t('searchAgain')),
                     ),
                     builder: (BuildContext context, List<_SearchHit> hits) =>
                         ListView.separated(

@@ -50,5 +50,6 @@
   "timeMinutesAgo": "acum {count} minute",
   "timeHoursAgo": "acum {count} ore",
   "timeDaysAgo": "acum {count} zile",
-  "actions": "Mai multe acțiuni"
+  "actions": "Mai multe acțiuni",
+  "searchAgain": "Caută din nou"
 }

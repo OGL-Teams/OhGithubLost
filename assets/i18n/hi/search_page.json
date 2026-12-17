@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} मिनट पहले",
   "timeHoursAgo": "{count} घंटे पहले",
   "timeDaysAgo": "{count} दिन पहले",
-  "actions": "और कार्रवाइयाँ"
+  "actions": "और कार्रवाइयाँ",
+  "searchAgain": "फिर खोजें"
 }

@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} minuten geleden",
   "timeHoursAgo": "{count} uur geleden",
   "timeDaysAgo": "{count} dagen geleden",
-  "actions": "Meer acties"
+  "actions": "Meer acties",
+  "searchAgain": "Opnieuw zoeken"
 }

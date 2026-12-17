@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} minit lalu",
   "timeHoursAgo": "{count} jam lalu",
   "timeDaysAgo": "{count} hari lalu",
-  "actions": "Lain-lain tindakan"
+  "actions": "Lain-lain tindakan",
+  "searchAgain": "Cari semula"
 }

@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} 分钟前",
   "timeHoursAgo": "{count} 小时前",
   "timeDaysAgo": "{count} 天前",
-  "actions": "更多操作"
+  "actions": "更多操作",
+  "searchAgain": "重新搜索"
 }

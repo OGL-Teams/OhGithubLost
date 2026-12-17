@@ -50,5 +50,6 @@
   "timeMinutesAgo": "πριν {count} λεπτά",
   "timeHoursAgo": "πριν {count} ώρες",
   "timeDaysAgo": "πριν {count} ημέρες",
-  "actions": "Περισσότερες ενέργειες"
+  "actions": "Περισσότερες ενέργειες",
+  "searchAgain": "Αναζήτηση ξανά"
 }

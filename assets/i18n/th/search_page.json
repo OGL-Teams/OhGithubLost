@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} นาทีที่แล้ว",
   "timeHoursAgo": "{count} ชั่วโมงที่แล้ว",
   "timeDaysAgo": "{count} วันที่แล้ว",
-  "actions": "การดำเนินการอื่น ๆ"
+  "actions": "การดำเนินการอื่น ๆ",
+  "searchAgain": "ค้นหาอีกครั้ง"
 }

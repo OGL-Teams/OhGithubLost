@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} хв тому",
   "timeHoursAgo": "{count} год тому",
   "timeDaysAgo": "{count} дн тому",
-  "actions": "Більше дій"
+  "actions": "Більше дій",
+  "searchAgain": "Шукати знову"
 }

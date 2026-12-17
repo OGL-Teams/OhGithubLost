@@ -50,5 +50,6 @@
   "timeMinutesAgo": "for {count} minutter siden",
   "timeHoursAgo": "for {count} timer siden",
   "timeDaysAgo": "for {count} dager siden",
-  "actions": "Flere handlinger"
+  "actions": "Flere handlinger",
+  "searchAgain": "Søk igjen"
 }

@@ -50,5 +50,6 @@
   "timeMinutesAgo": "{count} min temu",
   "timeHoursAgo": "{count} godz. temu",
   "timeDaysAgo": "{count} dni temu",
-  "actions": "Więcej opcji"
+  "actions": "Więcej opcji",
+  "searchAgain": "Szukaj ponownie"
 }

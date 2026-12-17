@@ -50,5 +50,6 @@
   "timeMinutesAgo": "قبل {count} دقيقة",
   "timeHoursAgo": "قبل {count} ساعة",
   "timeDaysAgo": "قبل {count} يوم",
-  "actions": "إجراءات أخرى"
+  "actions": "إجراءات أخرى",
+  "searchAgain": "بحث مرة أخرى"
 }
