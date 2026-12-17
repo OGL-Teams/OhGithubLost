@@ -193,6 +193,17 @@ class IoDownloadBackend implements IxDownloadBackend {
   bool hasLiveTask(String id) => _tasks.containsKey(id);
 
   @override
+  Future<bool> openFile(String path) async {
+    try {
+      // 库的 openFile 用 FileProvider（Android）/ UIDocumentInteraction（iOS）
+      // / 系统默认关联（桌面）打开文件；不依赖 file:// URI 跨应用共享。
+      return await _downloader.openFile(filePath: path);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
   int roundOf(String id) => _rounds[id] ?? 0;
 
   @override

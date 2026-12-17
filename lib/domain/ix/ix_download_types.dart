@@ -185,6 +185,15 @@ abstract class IxDownloadBackend {
   /// canceled/failed 会把新一轮状态改掉）。
   int roundOf(String id);
 
+  /// 用系统默认应用打开本地文件；成功返回 `true`。
+  ///
+  /// ★ Android 7+ 禁止把 `file://` URI 交给别的应用（FileUriExposedException），
+  ///   所以**不能**走 `url_launcher` 的 `Uri.file(...)` —— 那样在 Android 上
+  ///   必然失败，用户看到「无法直接打开，已复制文件路径」，等于没做。
+  ///   实现必须用 FileProvider 生成 content:// URI（background_downloader
+  ///   的 `openFile` 已内置）。
+  Future<bool> openFile(String path);
+
   /// 计算落盘路径，**不入队**（分片路径需要先知道目标文件位置）。
   ///
   /// Web 上返回下载地址本身（页面没有本地路径可用）。

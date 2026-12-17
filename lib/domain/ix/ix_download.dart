@@ -1039,6 +1039,19 @@ class IxDownloadManager extends ChangeNotifier {
     _applyStatus(id, IxDownloadStatus.canceled);
   }
 
+  /// 用系统默认应用打开该任务的成品文件。
+  ///
+  /// 返回 `false` = 打不开（文件不在 / 没有关联应用 / 平台不支持）——
+  /// 调用方据此走「复制路径」兜底，不得谎报成功。
+  Future<bool> openFile(String id) async {
+    final IxDownloadTask? snap = _snapshots[id];
+    final String path = snap?.savePath ?? '';
+    if (path.isEmpty) {
+      return false;
+    }
+    return _backend.openFile(path);
+  }
+
   /// 该任务的分片连接数（未走分片 → 1）。
   ///
   /// 展示层据此显示「N 线程」；只读派生值，不引入新的可变状态。

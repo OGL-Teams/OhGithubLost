@@ -569,6 +569,18 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
 
   Future<void> _openLocal(BuildContext context, IxDownloadTask task) async {
     try {
+      // ★ 原生先走后端打开：Android 7+ 禁止把 file:// URI 跨应用共享
+      //   （FileUriExposedException），`url_launcher` 的 `Uri.file(...)` 在
+      //   Android 上必然失败 → 用户永远看到「无法直接打开，已复制文件路径」。
+      //   后端用 FileProvider 生成 content:// URI（background_downloader
+      //   的 openFile 已内置）。
+      if (!kIsWeb) {
+        final bool opened =
+            await widget.surface.domain.downloads.openFile(task.id);
+        if (opened) {
+          return;
+        }
+      }
       // Web 上 `savePath` 是**下载地址**（http/https URL），不是文件路径：
       // 此前一律 `Uri.file()` 会拼出一个打不开的伪路径。
       // 原生上 `savePath` 是真实文件路径（可能无 scheme / 带 Windows 盘符），

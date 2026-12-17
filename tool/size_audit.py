@@ -23,7 +23,7 @@ BASELINE = {
     'lib/surface/pages/settings_page.dart': 2836,
     'lib/domain/gh/gh_api.dart': 1223,
     'lib/domain/gh/repo_file_service.dart': 1837,
-    'lib/domain/ix/ix_download.dart': 1583,
+    'lib/domain/ix/ix_download.dart': 1596,
     'lib/surface/pages/search_page.dart': 1529,
     'lib/surface/pages/issue_page.dart': 1310,
     'lib/base/net/net_dns.dart': 1243,

@@ -70,6 +70,9 @@ class FakeDownloadBackend implements IxDownloadBackend {
   int roundOf(String id) => _rounds[id] ?? 0;
 
   @override
+  Future<bool> openFile(String path) async => false;
+
+  @override
   Future<void> pause(String id) async {}
 
   @override
