@@ -757,8 +757,13 @@ class IxDownloadManager extends ChangeNotifier {
         }
       }
     } finally {
-      _rangeTokens.remove(id);
-      _pausedIds.remove(id);
+      // ★ 只有当代回合有权清理：被取代的旧回合在 await 后 return 时也会走
+      //   finally，若无条件 remove 会把**新回合**的取消令牌删掉 → 之后
+      //   pause/cancel 变成 no-op（引擎继续写盘，界面显示已取消）。
+      if (_roundOf[id] == myRound) {
+        _rangeTokens.remove(id);
+        _pausedIds.remove(id);
+      }
     }
   }
 
@@ -1269,7 +1274,9 @@ class IxDownloadManager extends ChangeNotifier {
           status: IxDownloadStatus.failed,
           error: IxDownloadError(
             IxDownloadErrorKind.integrity,
-            'integrityMismatch',
+            // ★ 用已算好的人话（含"坏文件是否已删除"），不再用英文占位符
+            //   'integrityMismatch'（下载页直接显示 errorText，用户会看到标识符）。
+            detail,
             code: 'OGL-DL-403',
           ),
         );
