@@ -4259,6 +4259,16 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
   }
 
   @override
+  void didUpdateWidget(covariant _RepoSettingsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 仓库改名（fullName 变化）：分支下拉/Pages 未来缓存都是按旧路径取的。
+    // Pages 在 _saveBasic 里已按新路径重建；分支缓存一并作废。
+    if (oldWidget.repo.fullName != widget.repo.fullName) {
+      _branchesFuture = null;
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     _name.addListener(_onFieldChanged);
@@ -4955,6 +4965,14 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
                 if (snapshot.connectionState != ConnectionState.done) {
                   return Text(_t('reading'));
                 }
+                if (snapshot.hasError) {
+                  return Text(
+                    _t('branchesFailed', {
+                      'error': ogLUserError(snapshot.error),
+                    }),
+                    style: TextStyle(color: theme.colorScheme.error),
+                  );
+                }
                 final List<GhBranch> list = snapshot.data ?? const <GhBranch>[];
                 if (list.isEmpty) {
                   return Text(_t('notEnabled'));
@@ -4962,6 +4980,9 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
                 final String current = widget.repo.defaultBranch;
                 final bool exists = list.any((GhBranch b) => b.name == current);
                 return DropdownButtonFormField<String>(
+                  // ★ 第8批：FormField 的 initialValue 只在首次挂载生效——
+                  //   改默认分支后 widget 重建但下拉仍显示旧值。用 key 重建。
+                  key: ValueKey<String>('default-branch-$current'),
                   initialValue: exists ? current : null,
                   isExpanded: true,
                   decoration: const InputDecoration(),

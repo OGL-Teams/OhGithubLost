@@ -10,6 +10,66 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.3.1（2026-12-19 · 正式版）
+
+> 本版是 v26.3.0 之后一批深度审查与修复的集中发布。
+> A consolidated release of in-depth review fixes after v26.3.0.
+
+### 新增 / Added
+
+- 新增分片下载的重定向安全守卫：只跟随安全且同源的跳转，跨站、明文或带凭证的跳转一律拒绝；并新增日志脱敏、重定向守卫与引导注入的回归测试。
+  Added a redirect guard for segmented downloads (only safe same-origin hops are followed), plus regression tests for log redaction, redirect guarding and boot-manifest injection.
+
+### 改进 / Improved
+
+- 关于页的开源许可用途文案改为随界面语言实时刷新；日志无法落盘时回退控制台输出；查找条与代码开关补足触控目标与读屏语义。
+  License descriptions now refresh with the interface language; logs fall back to the console when the file is unwritable; search and code toggles gain proper touch targets and screen-reader semantics.
+- 发版流程加固：Linux 发布包补齐签名引导清单与版本号注入，注入校验覆盖 Linux；Linux 打包失败不再静默跳过，并行压缩门禁真正拦得住退化。
+  Release pipeline hardened: Linux packages now get the signed boot manifest and version stamp (and are covered by the injection check); Linux packaging failures are no longer silently skipped.
+
+### 修复 / Fixed
+
+- 修复页面交互一批问题：编辑对话框取消后写成功误关整页、正文编辑不回显、评论计数只增不减、下拉刷新撞在途请求导致永久骨架、空查询永久转圈、重复卡片冲突共享动画。
+  Fixed page interaction bugs: cancelling a dialog no longer lets a later save close the page, edited body text refreshes, comment counts stay correct, pull-to-refresh no longer leaves a permanent skeleton, empty queries show a hint instead of spinning, and duplicate cards no longer break shared-element animations.
+- 修复登录与缓存安全：401 失效判定校验账号归属（切号竞态不再误登出）、缓存命中的文件预览不再被误判为「文件过大」、游客态与页面登录判据统一。
+  Fixed sign-in and cache safety: token expiry checks account ownership (no more wrong sign-out on account switch), cached file previews are no longer reported as too large, and guest state is consistent between the shell and pages.
+- 修复日志脱敏缺口（`client_secret`、`id_token`、`private_key`、`session_key` 等复合键凭证），以及 OAuth 授权 state 可预测、召回缺授权码时长等十分钟、强制覆盖绕过二次确认。
+  Fixed a log-redaction gap for compound-key credentials (`client_secret`, `id_token`, `private_key`, `session_key`), predictable OAuth state, a ten-minute wait when the callback lacked a code, and forced overwrites bypassing confirmation.
+
+### 变更 / Changed
+
+- 同源判定统一为单一实现并尊重显式端口；读缓存默认可缓存判定覆盖全部敏感请求头。
+  Same-origin checks are unified and respect explicit ports; the default cacheability check now covers all sensitive request headers.
+
+## 26.3.0（2026-12-17 · 正式版）
+
+> 本版集中修复启动体验、下载可靠性、外链打开与一批审查发现的问题，并统一启动后的任务调度。
+> Focused on startup experience, download reliability, external-link handling and a batch of review findings.
+
+### 新增 / Added
+
+- 新增启动后的空闲任务队列：着色器兜底预热、延后完整性校验、运行时门禁、权限自检统一串行调度，按首帧后空闲期执行、逐项记录耗时。
+  Added an idle task queue after startup for shader warm-up, deferred integrity checks, runtime gates and permission self-checks.
+
+### 改进 / Improved
+
+- 启动页与 Android 原生启动屏统一为同色同图标，消除两级首屏跳变与白闪；首次着色器编译改为带确定性进度条，仅成功才写入完成标记。
+  Unified splash and Android native splash; shader compilation now shows deterministic progress, marking completion only on success.
+- 启动音改用 SoLoud 自带引擎，不再需要 GStreamer 开发库；日志脱敏补齐 JSON 键值与多种密钥形态。
+  Startup sound now uses SoLoud's built-in engine (no GStreamer dev libs); log redaction extended to JSON keys and more secret formats.
+
+### 修复 / Fixed
+
+- 修复「用浏览器打开本地文件」在 Android 7+ 必然失败（改走 FileProvider 的 `content://` URL），以及下载状态机的一批问题（迟到事件改写新任务、恢复任务挂起、状态误报、分片竞态、超时缺失等）。
+  Fixed opening local files in browser on Android 7+ (FileProvider `content://`), and a batch of download state-machine bugs.
+- 修复提交成功但本地善后失败被误判为写入失败、catch 块二次抛异常穿透 UI、切号后限流快照不清理、繁体中文映射到简体 Material 文案、占位符二次替换、密钥重复计数与 Stripe live 前缀笔误、通知中心已读 ID 泄漏等。
+  Fixed false "write failed" reports, double-thrown exceptions leaking to the UI, stale rate-limit snapshots after account switch, Traditional Chinese mapping, placeholder double-substitution, duplicate secret counting, and a read-ID leak in the notice center.
+
+### 变更 / Changed
+
+- 三类文档口风规范与门禁固化；分层门禁补齐多种 import 绕过写法；i18n 键绑定门禁覆盖直接调用；四支门禁加空扫即失败保护。
+  Document voice classes and gates solidified; layer gate now catches more import-bypass styles; i18n key-binding gate covers direct calls; four gates fail on empty scans.
+
 ## 26.2.1（2026-12-16 · 正式版）
 
 > 仅文档与工程整理，应用行为与 26.2.0 相同；产物等价，无需重新下载。
