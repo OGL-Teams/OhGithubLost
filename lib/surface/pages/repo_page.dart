@@ -4968,7 +4968,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
                 if (snapshot.hasError) {
                   return Text(
                     _t('branchesFailed', {
-                      'error': ogLUserError(snapshot.error),
+                      'error': ogLUserError(snapshot.error ?? ''),
                     }),
                     style: TextStyle(color: theme.colorScheme.error),
                   );
