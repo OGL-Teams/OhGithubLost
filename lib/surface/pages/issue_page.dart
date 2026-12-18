@@ -155,6 +155,10 @@ class _IssuePageState extends State<IssuePage> {
 
   /// 评论输入框焦点：空态「写评论」CTA 滚动到输入区后聚焦（批 1a 接真）。
   final FocusNode _commentFocus = FocusNode();
+
+  /// 评论「写评论」CTA 用：滚到底再聚焦（此前 ensureVisible 用 `_commentFocus.context`
+  /// 在输入框未被懒加载时为空、兜底 context 又找不到 Scrollable，完全不生效）。
+  final ScrollController _scroll = ScrollController();
   bool _posting = false;
 
   /// 当前登录名（从登录态懒取；取不到视为游客，按空串处理）。
@@ -166,6 +170,9 @@ class _IssuePageState extends State<IssuePage> {
 
   /// 详情页可变字段的本地镜像（编辑 / 标签 / 指派人成功后刷新）。
   late String _title = ghStr(widget.issue, 'title');
+
+  /// 正文本地镜像：编辑成功后立即回显（此前只更新 _title，正文读 widget.issue）。
+  late String _body = ghStrOrNull(widget.issue, 'body') ?? '';
   late List<String> _labels = _labelNamesOf(widget.issue);
   late List<String> _assignees = _loginsOf(widget.issue, 'assignees');
 
@@ -188,8 +195,23 @@ class _IssuePageState extends State<IssuePage> {
     _comments?.dispose();
     _comment.dispose();
     _commentFocus.dispose();
+    _scroll.dispose();
     _dialogBusy.dispose();
     super.dispose();
+  }
+
+  /// 滚到列表底部（评论输入区所在），再请求焦点。
+  Future<void> _focusComposer() async {
+    if (_scroll.hasClients) {
+      await _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: OgLAnim.fast(context),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (mounted) {
+      _commentFocus.requestFocus();
+    }
   }
 
   AsyncController<List<Map<String, dynamic>>> _commentsC() {
@@ -312,13 +334,14 @@ class _IssuePageState extends State<IssuePage> {
       return;
     }
     final titleController = TextEditingController(text: _title);
-    final bodyController = TextEditingController(
-      text: ghStrOrNull(widget.issue, 'body') ?? '',
-    );
+    final bodyController = TextEditingController(text: _body);
 
     // 写在对话框内原地发起：保存后不立即 pop，_runWrite 期间 _dialogBusy
     // 驱动按钮内 spinner；成功才 pop(true)，失败则对话框留着让用户修改重试（F-01）。
-    Future<void> saveInDialog() async {
+    //
+    // ★ 用 [dialogContext] 而不是页面 context pop：对话框若已被取消/点外部关闭，
+    //   `Navigator.of(pageContext).pop()` 会把 IssuePage 自己弹掉。
+    Future<void> saveInDialog(BuildContext dialogContext) async {
       final String newTitle = titleController.text.trim();
       final String newBody = bodyController.text.trim();
       if (newTitle.isEmpty) {
@@ -327,6 +350,8 @@ class _IssuePageState extends State<IssuePage> {
         }
         return;
       }
+      // 只改标题时不传 body：否则会剥掉尾换行、把 null 正文写成空串。
+      final bool bodyChanged = newBody != _body.trim();
       final bool ok = await _runWrite(
         // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
         '议题',
@@ -336,20 +361,26 @@ class _IssuePageState extends State<IssuePage> {
           widget.fullName,
           _number,
           title: newTitle,
-          body: newBody,
+          body: bodyChanged ? newBody : null,
         ),
         dialogBusy: _dialogBusy,
       );
       if (ok) {
         if (!mounted) return;
-        setState(() => _title = newTitle);
+        setState(() {
+          _title = newTitle;
+          _body = newBody;
+        });
         OgLNotifier.of(context).info(_t('issueEdited'));
-        Navigator.of(context).pop(true);
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext).pop(true);
+        }
       }
     }
 
     await ogLShowDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) => _EditIssueDialog(
         titleController: titleController,
         bodyController: bodyController,
@@ -364,16 +395,24 @@ class _IssuePageState extends State<IssuePage> {
   // ───────────────────────── 标签管理 ─────────────────────────
 
   Future<void> _manageLabels() async {
+    if (_busy) {
+      return;
+    }
     List<Map<String, dynamic>> allLabels;
     try {
       allLabels = await widget.surface.domain.api.labels(widget.fullName);
     } catch (error) {
-      // 标签清单拉取失败：写日志留痕，不在此处碰 context（lint 的 async gap）。
+      // 标签清单拉取失败：写日志留痕，并给用户可见提示（此前完全静默）。
       OgLAppLog.instance.add(
         'issue',
         '标签清单拉取失败：$error',
         severity: OgLNoticeSeverity.critical,
       );
+      if (mounted) {
+        OgLNotifier.of(context).warning(
+          _t('actionFailed', {'error': ogLUserError(error)}),
+        );
+      }
       return;
     }
     if (!mounted) {
@@ -384,7 +423,7 @@ class _IssuePageState extends State<IssuePage> {
         if (ghStr(label, 'name').isNotEmpty) ghStr(label, 'name'),
     ];
     final Set<String> selected = Set<String>.from(_labels);
-    Future<void> saveInDialog() async {
+    Future<void> saveInDialog(BuildContext dialogContext) async {
       final List<String> target = selected.toList();
       final bool ok = await _runWrite(
         // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
@@ -402,12 +441,15 @@ class _IssuePageState extends State<IssuePage> {
         if (!mounted) return;
         setState(() => _labels = target);
         OgLNotifier.of(context).info(_t('labelsUpdated'));
-        Navigator.of(context).pop(true);
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext).pop(true);
+        }
       }
     }
 
     await ogLShowDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) => _LabelsDialog(
         allNames: allNames,
         selected: selected,
@@ -424,7 +466,7 @@ class _IssuePageState extends State<IssuePage> {
       return;
     }
     final controller = TextEditingController(text: _assignees.join(', '));
-    Future<void> saveInDialog() async {
+    Future<void> saveInDialog(BuildContext dialogContext) async {
       final List<String> target = controller.text
           .split(',')
           .map((String token) => token.trim())
@@ -446,12 +488,15 @@ class _IssuePageState extends State<IssuePage> {
         if (!mounted) return;
         setState(() => _assignees = target);
         OgLNotifier.of(context).info(_t('assigneesUpdated'));
-        Navigator.of(context).pop(true);
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext).pop(true);
+        }
       }
     }
 
     await ogLShowDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) => _AssigneesDialog(
         controller: controller,
         busy: _dialogBusy,
@@ -508,36 +553,39 @@ class _IssuePageState extends State<IssuePage> {
           context: context,
           builder: (BuildContext sheetContext) => SafeArea(
             top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.lg,
-                    OgLSpace.sm,
-                    OgLSpace.lg,
-                    OgLSpace.sm,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _t('commentMenu'),
-                      style: Theme.of(sheetContext).textTheme.titleMedium,
+            // 矮窗（横屏/分屏）下 5 行 + 标题会超过默认 9/16 高度上限 → 可滚动。
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      OgLSpace.lg,
+                      OgLSpace.sm,
+                      OgLSpace.lg,
+                      OgLSpace.sm,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _t('commentMenu'),
+                        style: Theme.of(sheetContext).textTheme.titleMedium,
+                      ),
                     ),
                   ),
-                ),
-                _Md1Row(
-                  title: _t('commentEdit'),
-                  leading: const Icon(Icons.edit_outlined),
-                  onTap: () => Navigator.of(sheetContext).pop('edit'),
-                ),
-                _Md1Row(
-                  title: _t('delete'),
-                  leading: const Icon(OgLIcons.delete),
-                  onTap: () => Navigator.of(sheetContext).pop('delete'),
-                ),
-                const SizedBox(height: OgLSpace.sm),
-              ],
+                  _Md1Row(
+                    title: _t('commentEdit'),
+                    leading: const Icon(Icons.edit_outlined),
+                    onTap: () => Navigator.of(sheetContext).pop('edit'),
+                  ),
+                  _Md1Row(
+                    title: _t('delete'),
+                    leading: const Icon(OgLIcons.delete),
+                    onTap: () => Navigator.of(sheetContext).pop('delete'),
+                  ),
+                  const SizedBox(height: OgLSpace.sm),
+                ],
+              ),
             ),
           ),
         ) ??
@@ -558,7 +606,7 @@ class _IssuePageState extends State<IssuePage> {
     }
     final int commentId = ghInt(comment, 'id');
     final controller = TextEditingController(text: ghStr(comment, 'body'));
-    Future<void> saveInDialog() async {
+    Future<void> saveInDialog(BuildContext dialogContext) async {
       final String body = controller.text.trim();
       if (body.isEmpty) {
         if (context.mounted) {
@@ -593,14 +641,17 @@ class _IssuePageState extends State<IssuePage> {
       if (ok) {
         if (!mounted) return;
         OgLNotifier.of(context).info(_t('commentEdited'));
+        // 先 pop 再刷新：刷新期间对话框已关，不存在「保存被二次点击」的窗口。
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext).pop(true);
+        }
         await _commentsC().load();
-        if (!mounted) return;
-        Navigator.of(context).pop(true);
       }
     }
 
     await ogLShowDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) => _EditCommentDialog(
         controller: controller,
         busy: _dialogBusy,
@@ -611,6 +662,9 @@ class _IssuePageState extends State<IssuePage> {
   }
 
   Future<void> _deleteComment(Map<String, dynamic> comment) async {
+    if (_busy) {
+      return;
+    }
     final int commentId = ghInt(comment, 'id');
     final bool? confirmed = await ogLDangerConfirm(
       context: context,
@@ -633,6 +687,9 @@ class _IssuePageState extends State<IssuePage> {
     );
     if (ok) {
       if (!mounted) return;
+      setState(() {
+        _commentCount = _commentCount > 0 ? _commentCount - 1 : 0;
+      });
       OgLNotifier.of(context).info(_t('commentDeleted'));
       await _commentsC().load();
     }
@@ -927,6 +984,7 @@ class _IssuePageState extends State<IssuePage> {
         ],
       ),
       body: CustomScrollView(
+        controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: <Widget>[
           // 头部（常量级）：标题 / 状态 / 标签 / 指派人 / 正文 / 操作按钮。
@@ -1010,13 +1068,8 @@ class _IssuePageState extends State<IssuePage> {
                   Row(
                     children: <Widget>[
                       Text(
-                        _t('comments'),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(width: OgLSpace.sm),
-                      Text(
                         _t('commentCount', {'count': _commentCount}),
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.titleMedium,
                       ),
                     ],
                   ),
@@ -1034,14 +1087,7 @@ class _IssuePageState extends State<IssuePage> {
             // 批 1a：接真——滚动到评论输入区并聚焦。评论列表很长时
             // 输入框在视口外，需先确保可见再请求焦点。
             emptyAction: TextButton(
-              onPressed: () {
-                Scrollable.ensureVisible(
-                  _commentFocus.context ?? context,
-                  duration: OgLAnim.fast(context),
-                  curve: Curves.easeOutCubic,
-                );
-                _commentFocus.requestFocus();
-              },
+              onPressed: () => unawaited(_focusComposer()),
               child: Text(
                 OgLI18n.instance.t('common', 'emptyActionWriteComment'),
               ),
@@ -1230,13 +1276,26 @@ class _CommentCardState extends State<_CommentCard> {
   }
 }
 
+/// 对话框「取消」按钮：保存进行中禁用（避免中途关框后请求完成时误判）。
+Widget _dialogCancelButton(ValueListenable<bool> busy) {
+  return ValueListenableBuilder<bool>(
+    valueListenable: busy,
+    builder: (BuildContext context, bool saving, Widget? child) {
+      return TextButton(
+        onPressed: saving ? null : () => Navigator.of(context).pop(false),
+        child: child,
+      );
+    },
+    child: Text(_t('cancel')),
+  );
+}
+
 /// 对话框「保存」按钮：忙碌时原地显示 spinner 并禁用，不立即 pop（F-01）。
 ///
 /// 复用现有 `OgLInlineSpinner()` 规格（对齐
 /// `code_editor_page.dart:601`），文案复用 common 分片已有的 `loading` 键，
 /// 不新增键。忙碌时 `onPressed: null` 同时防重入。
 Widget _dialogSaveButton(
-  BuildContext context,
   ValueListenable<bool> busy, {
   required VoidCallback onSaved,
 }) {
@@ -1281,7 +1340,7 @@ class _EditIssueDialog extends StatelessWidget {
   final ValueListenable<bool> busy;
 
   /// 点保存的回调：由页面校验输入并发起写操作，成功后才 pop 对话框。
-  final VoidCallback onSave;
+  final void Function(BuildContext) onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -1312,11 +1371,8 @@ class _EditIssueDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(_t('cancel')),
-        ),
-        _dialogSaveButton(context, busy, onSaved: onSave),
+        _dialogCancelButton(busy),
+        _dialogSaveButton(busy, onSaved: () => onSave(context)),
       ],
     );
   }
@@ -1334,7 +1390,7 @@ class _LabelsDialog extends StatefulWidget {
   final List<String> allNames;
   final Set<String> selected;
   final ValueListenable<bool> busy;
-  final VoidCallback onSave;
+  final void Function(BuildContext) onSave;
 
   @override
   State<_LabelsDialog> createState() => _LabelsDialogState();
@@ -1379,11 +1435,8 @@ class _LabelsDialogState extends State<_LabelsDialog> {
               ),
       ),
       actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(_t('cancel')),
-        ),
-        _dialogSaveButton(context, widget.busy, onSaved: widget.onSave),
+        _dialogCancelButton(widget.busy),
+        _dialogSaveButton(widget.busy, onSaved: () => widget.onSave(context)),
       ],
     );
   }
@@ -1399,7 +1452,7 @@ class _AssigneesDialog extends StatelessWidget {
 
   final TextEditingController controller;
   final ValueListenable<bool> busy;
-  final VoidCallback onSave;
+  final void Function(BuildContext) onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -1412,11 +1465,8 @@ class _AssigneesDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(_t('cancel')),
-        ),
-        _dialogSaveButton(context, busy, onSaved: onSave),
+        _dialogCancelButton(busy),
+        _dialogSaveButton(busy, onSaved: () => onSave(context)),
       ],
     );
   }
@@ -1432,7 +1482,7 @@ class _EditCommentDialog extends StatelessWidget {
 
   final TextEditingController controller;
   final ValueListenable<bool> busy;
-  final VoidCallback onSave;
+  final void Function(BuildContext) onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -1447,11 +1497,8 @@ class _EditCommentDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(_t('cancel')),
-        ),
-        _dialogSaveButton(context, busy, onSaved: onSave),
+        _dialogCancelButton(busy),
+        _dialogSaveButton(busy, onSaved: () => onSave(context)),
       ],
     );
   }

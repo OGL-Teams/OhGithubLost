@@ -81,9 +81,6 @@ class _NewIssuePageState extends State<NewIssuePage> {
       if (_body.text.trim().length <= _kMaxBodyChars) {
         _bodyError = null;
       }
-      if (_error != null && (_titleError == null && _bodyError == null)) {
-        _error = null;
-      }
     });
   }
 
@@ -157,9 +154,10 @@ class _NewIssuePageState extends State<NewIssuePage> {
   Widget build(BuildContext context) {
     return PopScope(
       // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
-      canPop: !_dirty,
+      // 提交中也禁止返回：请求已发出，放行「放弃」会让用户以为取消成功、实则已建单。
+      canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (didPop) {
+        if (didPop || _busy) {
           return;
         }
         final bool? leave = await _confirmDiscard();
@@ -192,7 +190,8 @@ class _NewIssuePageState extends State<NewIssuePage> {
                 TextField(
                   controller: _body,
                   enabled: !_busy,
-                  maxLines: bodyLines,
+                  minLines: bodyLines,
+                  maxLines: bodyLines + 4,
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
                     helperText: _t('bodyHelper'),
