@@ -427,8 +427,10 @@ class OgLAsyncEmptyPane extends StatelessWidget {
         ),
       ),
     );
+    // 矮窗/横屏 + 长文案 + 动作按钮可能超出视口：统一加滚动兜底，
+    // 与 OgLAsyncErrorPane 的矮窗防护一致（此前只有 topAligned 分支有）。
     if (!topAligned) {
-      return Center(child: pane);
+      return Center(child: SingleChildScrollView(child: pane));
     }
     return Align(
       alignment: Alignment.topCenter,

@@ -696,6 +696,18 @@ class GhApiBase implements CacheRemote {
       // 未绑定缓存 / 无法构造合法键：退化为裸写。
       // 仍带 baseSha —— **服务端 GitHub 会用它做乐观锁**，误覆盖依然被拦。
       //
+      // ★ 危险操作二次确认（D7）：force 强制覆盖必须 confirmed，裸写路径
+      //   与删除路径、引擎路径同规（此前 confirmed 在此分支被丢弃）。
+      if (force && !confirmed) {
+        return GhWriteResult(
+          ok: false,
+          conflict: GhWriteConflict.needsConfirmation,
+          detail: '强制覆盖需二次确认（D7）：裸写路径同样适用',
+          baseSha: baseSha,
+          localContent: content,
+        );
+      }
+      //
       // ★ force/confirmed 不能被丢弃：用户在冲突对话框确认"强制覆盖"后，
       //   这条路径若原样带旧 baseSha，服务端 409 会以异常逃逸（UI 无
       //   冲突对话框可走，重试永远失败）。处理：

@@ -2357,11 +2357,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 _SettingsRow(
                   title: _t('thirdPartyDeps'),
                   subtitle: _t('depsCount', {
-                    'count': kOgLDependencyLicenses.length,
+                    'count': ogLDependencyLicenses().length,
                   }),
                   leading: const Icon(Icons.inventory_2_outlined),
                 ),
-                for (final OgLDependencyLicense dep in kOgLDependencyLicenses)
+                for (final OgLDependencyLicense dep in ogLDependencyLicenses())
                   _SettingsRow(
                     title: dep.name,
                     subtitle: '${dep.license} · ${dep.purpose}',

@@ -5,8 +5,9 @@
 /// 把事实收敛到一处，避免三份副本各自漂移。
 ///
 /// ## 分层
-/// 本文件属 `surface`（L3）的**纯常量**：不依赖任何运行时对象，
-/// 也不引用 `base` / `domain`，可被页面与装配层安全共享。
+/// 本文件属 `surface`（L3）的元数据：不引用 `base` / `domain`，
+/// 可被页面与装配层安全共享。依赖用途文案经 i18n 取词，必须是函数
+/// （不是顶层 final），否则切语言后文案被首次求值快照化。
 library;
 
 import '../core/i18n/og_l_i18n.dart';
@@ -82,31 +83,32 @@ class OgLDependencyLicense {
 /// `flutter_localizations` 虽是 SDK 自带、不带外部版本号，但在 pubspec 中
 /// 紧跟 `flutter` 排在所有外部包之前，这里同样列在首位（BSD-3-Clause，
 /// 随产物分发）。
-final List<OgLDependencyLicense> kOgLDependencyLicenses =
-    <OgLDependencyLicense>[
-  OgLDependencyLicense(
-      'flutter_localizations', 'BSD-3-Clause', _t('featureLocalization')),
-  OgLDependencyLicense(
-      'path_provider', 'BSD-3-Clause', _t('featureCrossPlatformDirs')),
-  OgLDependencyLicense(
-      'flutter_secure_storage', 'MIT', _t('featureTokenVault')),
-  OgLDependencyLicense('crypto', 'BSD-3-Clause', _t('featureDigest')),
-  OgLDependencyLicense(
-      'cryptography', 'Apache-2.0', _t('featureManifestSignature')),
-  OgLDependencyLicense(
-      'flutter_markdown', 'BSD-3-Clause', _t('featureMarkdown')),
-  OgLDependencyLicense(
-      'url_launcher', 'BSD-3-Clause', _t('featureExternalLink')),
-  OgLDependencyLicense('flutter_svg', 'MIT', _t('featureSvg')),
-  OgLDependencyLicense('re_editor', 'MIT', _t('featureCodeEditor')),
-  OgLDependencyLicense('re_highlight', 'MIT', _t('featureHighlight')),
-  OgLDependencyLicense('permission_handler', 'MIT', _t('featurePermissions')),
-  OgLDependencyLicense('window_manager', 'MIT', _t('featureDesktopWindow')),
-  OgLDependencyLicense('saf_util', 'BSD-3-Clause', _t('featureSafFolders')),
-  OgLDependencyLicense('saf_stream', 'BSD-3-Clause', _t('featureSafCopy')),
-  OgLDependencyLicense('background_downloader', 'MIT', _t('featureDownloads')),
-  OgLDependencyLicense('archive', 'MIT', _t('featureActionsZip')),
-  OgLDependencyLicense(
-      'flutter_local_notifications', 'BSD-3-Clause', _t('featureSystemNotice')),
-  OgLDependencyLicense('yaml', 'MIT', _t('featureWorkflowInputs')),
-];
+List<OgLDependencyLicense> ogLDependencyLicenses() => <OgLDependencyLicense>[
+      OgLDependencyLicense(
+          'flutter_localizations', 'BSD-3-Clause', _t('featureLocalization')),
+      OgLDependencyLicense(
+          'path_provider', 'BSD-3-Clause', _t('featureCrossPlatformDirs')),
+      OgLDependencyLicense(
+          'flutter_secure_storage', 'MIT', _t('featureTokenVault')),
+      OgLDependencyLicense('crypto', 'BSD-3-Clause', _t('featureDigest')),
+      OgLDependencyLicense(
+          'cryptography', 'Apache-2.0', _t('featureManifestSignature')),
+      OgLDependencyLicense(
+          'flutter_markdown', 'BSD-3-Clause', _t('featureMarkdown')),
+      OgLDependencyLicense(
+          'url_launcher', 'BSD-3-Clause', _t('featureExternalLink')),
+      OgLDependencyLicense('flutter_svg', 'MIT', _t('featureSvg')),
+      OgLDependencyLicense('re_editor', 'MIT', _t('featureCodeEditor')),
+      OgLDependencyLicense('re_highlight', 'MIT', _t('featureHighlight')),
+      OgLDependencyLicense(
+          'permission_handler', 'MIT', _t('featurePermissions')),
+      OgLDependencyLicense('window_manager', 'MIT', _t('featureDesktopWindow')),
+      OgLDependencyLicense('saf_util', 'BSD-3-Clause', _t('featureSafFolders')),
+      OgLDependencyLicense('saf_stream', 'BSD-3-Clause', _t('featureSafCopy')),
+      OgLDependencyLicense(
+          'background_downloader', 'MIT', _t('featureDownloads')),
+      OgLDependencyLicense('archive', 'MIT', _t('featureActionsZip')),
+      OgLDependencyLicense('flutter_local_notifications', 'BSD-3-Clause',
+          _t('featureSystemNotice')),
+      OgLDependencyLicense('yaml', 'MIT', _t('featureWorkflowInputs')),
+    ];

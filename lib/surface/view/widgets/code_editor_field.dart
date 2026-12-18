@@ -878,16 +878,27 @@ class OgLCodeFindPanel extends StatelessWidget implements PreferredSizeWidget {
   }) =>
       Tooltip(
         message: tooltip,
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          selected: checked,
+          label: tooltip,
           onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: OgLSpace.sm),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: OgLFont.monoMd,
-                fontFamily: kOglMonoFamily,
-                fontWeight: checked ? FontWeight.w700 : FontWeight.w400,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: OgLSpace.sm),
+                child: Center(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: OgLFont.monoMd,
+                      fontFamily: kOglMonoFamily,
+                      fontWeight: checked ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

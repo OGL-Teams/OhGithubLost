@@ -96,13 +96,14 @@ class _OgLLogSearchBarState extends State<OgLLogSearchBar> {
           style: theme.textTheme.bodySmall,
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          // a11y：连续操作的高频按钮锁 48dp 命中区（与 code_editor_toolbar 同规）
+          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
           tooltip: '↑',
           icon: const Icon(Icons.keyboard_arrow_up),
           onPressed: widget.total <= 0 ? null : () => widget.onJump(-1),
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
           tooltip: '↓',
           icon: const Icon(Icons.keyboard_arrow_down),
           onPressed: widget.total <= 0 ? null : () => widget.onJump(1),

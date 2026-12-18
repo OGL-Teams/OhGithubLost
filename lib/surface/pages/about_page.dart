@@ -154,7 +154,7 @@ class AboutPage extends StatelessWidget {
   /// 许可族分布（BSD / MIT / Apache）——给「关于」页一个概览级信息锚点。
   Map<String, int> get _licenseBreakdown {
     final Map<String, int> out = <String, int>{};
-    for (final OgLDependencyLicense dep in kOgLDependencyLicenses) {
+    for (final OgLDependencyLicense dep in ogLDependencyLicenses()) {
       final String family = dep.license.split('-').first;
       out[family] = (out[family] ?? 0) + 1;
     }
@@ -201,7 +201,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  int get _depCount => kOgLDependencyLicenses.length;
+  int get _depCount => ogLDependencyLicenses().length;
 
   Widget _stat(ThemeData theme, String value, String label) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,7 +361,7 @@ class AboutPage extends StatelessWidget {
                 const Divider(
                     height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
                 // ★ 真实内容（替代此前删掉的占位卡片）：致谢 / 协议说明 / 贡献者。
-                //   依赖列表取自 project_info.dart 的 kOgLDependencyLicenses
+                //   依赖列表取自 project_info.dart 的 ogLDependencyLicenses()
                 //   （设置页「开源许可」同一份事实源），不手写第二份。
                 ..._creditsRows(theme),
                 ..._licenseCareRows(context),
@@ -475,14 +475,14 @@ class AboutPage extends StatelessWidget {
   List<Widget> _creditsRows(ThemeData theme) {
     final Map<String, List<OgLDependencyLicense>> byLicense =
         <String, List<OgLDependencyLicense>>{};
-    for (final OgLDependencyLicense dep in kOgLDependencyLicenses) {
+    for (final OgLDependencyLicense dep in ogLDependencyLicenses()) {
       byLicense
           .putIfAbsent(dep.license, () => <OgLDependencyLicense>[])
           .add(dep);
     }
     final List<Widget> rows = <Widget>[
       OgLSectionHeader(
-        '${_t('credits')} · ${kOgLDependencyLicenses.length}',
+        '${_t('credits')} · ${ogLDependencyLicenses().length}',
       ),
     ];
     for (final MapEntry<String, List<OgLDependencyLicense>> group

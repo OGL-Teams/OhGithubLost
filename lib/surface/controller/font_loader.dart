@@ -273,13 +273,14 @@ class OgLFontLoader {
     return '.ttf';
   }
 
-  /// 私有字体落盘目录（应用支持目录下 `fonts/`）。
+  /// 私有字体落盘目录（用户主目录下 `.ohgithublost/fonts/`）。
   /// 供设置页写入私有字体（[ensureLoaded] 与此处共用同一目录规则）。
   Future<Directory> privateFontsDirectory() => _privateFontsDir();
 
   Future<Directory> _privateFontsDir() async {
-    // 复用 app_dirs 已有的支持目录解析；这里只做「存在则用」的轻量探测，
-    // 避免引入 base 层依赖（surface 不得直接 import base/disk）。
+    // 独立使用用户主目录下的 .ohgithublost/fonts：surface 不得直接 import
+    // base/disk，故这里自带路径解析；读写双方共用此规则。HOME 在部分平台
+    // 缺失时回退 USERPROFILE / 当前目录。
     final String home = Platform.environment['HOME'] ??
         Platform.environment['USERPROFILE'] ??
         Directory.current.path;

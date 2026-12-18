@@ -631,6 +631,10 @@ class GhClient {
       final token = await _auth.activeToken();
       // ★ B5-A-09：游客（无令牌）请求的 401 是「未登录」，不是「令牌失效」
       //   ——markExpired 只应发生在确实带过令牌的请求上。
+      // ★ 第6批A P1-2：捕获令牌所属账号，401 时比对当前激活账号——
+      //   切号竞态下旧账号的迟到 401 不得把新账号踢回登录门。
+      final String? tokenAccount =
+          token != null ? await _auth.activeAccountId() : null;
       final bool carriedToken = token != null;
       final headers = <String, String>{
         'accept': 'application/vnd.github+json',
@@ -708,7 +712,12 @@ class GhClient {
         await _readCache?.clear();
       }
       try {
-        _throwIfFailed(response, request, carriedToken: carriedToken);
+        await _throwIfFailed(
+          response,
+          request,
+          carriedToken: carriedToken,
+          tokenAccount: tokenAccount,
+        );
         return response;
       } catch (error) {
         // 失败要**看得见**：状态码 + 映射后的异常类型 + 服务端原话。
@@ -790,11 +799,12 @@ class GhClient {
     );
   }
 
-  void _throwIfFailed(
+  Future<void> _throwIfFailed(
     GhResponse response,
     GhRequest request, {
     required bool carriedToken,
-  }) {
+    required String? tokenAccount,
+  }) async {
     final status = response.statusCode;
     if (status >= 200 && status < 300) {
       return;
@@ -804,7 +814,12 @@ class GhClient {
         // ★ 认证失效的**全局唯一出口**：标记状态，外壳据此自动回登录门。
         //   无令牌请求的 401 是「未登录」，不能谎报「令牌失效」（B5-A-09）。
         if (carriedToken) {
-          _auth.markExpired('令牌无效或已过期，请重新授权');
+          // 只有「发请求时的账号仍是当前激活账号」才算本人令牌失效；
+          // 期间若已切号，旧账号的 401 不能影响新会话。
+          final String? currentAccount = await _auth.activeAccountId();
+          if (tokenAccount != null && tokenAccount == currentAccount) {
+            _auth.markExpired('令牌无效或已过期，请重新授权');
+          }
         }
         throw const GhAuthException(
           '令牌无效或已过期，请重新授权',

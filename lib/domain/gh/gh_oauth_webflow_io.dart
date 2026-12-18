@@ -21,6 +21,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import '../../kernel/log/og_l_log_file.dart';
 import 'gh_client.dart';
@@ -44,8 +45,14 @@ Future<String> startWebFlow({
     0,
   );
   final int port = server.port;
-  final String state =
-      'ogl-${DateTime.now().millisecondsSinceEpoch}-${port.toString()}';
+  // ★ 第6批A P2-1：state 必须密码学不可预测（RFC 8252）——
+  //   时间戳+端口可被本机进程推断，无法满足 CSRF 防护。
+  final String state = 'ogl-' +
+      base64Url
+          .encode(
+            List<int>.generate(32, (_) => math.Random.secure().nextInt(256)),
+          )
+          .replaceAll('=', '');
   final Uri authorize =
       Uri.parse(_authorizeUrl).replace(queryParameters: <String, String>{
     'client_id': clientId,
@@ -93,6 +100,12 @@ Future<String> startWebFlow({
           response.statusCode = 400;
           response.write(_page('回调缺少 code 参数', 'err'));
           await response.close();
+          // ★ 第6批A P2-2：必须结束 completer，否则用户白等 10 分钟超时。
+          if (!codeCompleter.isCompleted) {
+            codeCompleter.completeError(
+              const GhAuthException('回调缺少 code 参数', statusCode: 400),
+            );
+          }
           return;
         }
         response.statusCode = 200;
