@@ -281,6 +281,7 @@ def main() -> int:
 
     os.makedirs(args.out, exist_ok=True)
     made = 0
+    failures = []  # ★ 第7批A P1-1：打包抛异常不能再被吞成"跳过"。
     for name in sorted(os.listdir(args.dist)):
         if not is_linux_dir(name):
             continue
@@ -295,8 +296,10 @@ def main() -> int:
             try:
                 result = builder(bundle, args.out, args.version, arch)
             except Exception as error:  # noqa: BLE001
-                print('  [告警] %s 失败：%s' % (builder.__name__, error))
-                result = None
+                print('  [错误] %s 失败：%s' % (builder.__name__, error),
+                      file=sys.stderr)
+                failures.append('%s(%s): %s' % (builder.__name__, name, error))
+                continue
             if result:
                 made += 1
                 print('  → ' + result)
@@ -314,6 +317,10 @@ def main() -> int:
     #   `|| echo warning`，deb/rpm/AppImage 全部静默消失也能发版（见第7批CI审查）。
     if made <= 0:
         print('[错误] Linux 安装包一个都没生成', file=sys.stderr)
+        return 1
+    if failures:
+        print('[错误] %d 个安装包打包失败：%s'
+              % (len(failures), '; '.join(failures)), file=sys.stderr)
         return 1
     return 0
 

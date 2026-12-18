@@ -136,7 +136,9 @@ class KernelModuleBus {
   /// ★ 能力体系消费侧（批 12）：此前 `provides` 只是装饰性字符串，
   ///   没有任何消费点。现在在启动期校验：
   ///   1. 同一能力不得被两个模块重复提供（避免装配歧义）；
-  ///   2. 能力标识必须 `<层>.<名>` 且与所属层一致（防跨层冒名）；
+  ///   2. 能力标识需 `<域>.<名>` 格式（含点、非空）——能力域按
+  ///      docs/ARCHITECTURE.md 的域命名约定使用，不强制与实现层键同名
+  ///      （net.transport / gh.auth / ix.session 等跨域能力均合法）；
   ///   3. 能力清单进入依赖图文本，诊断报告里可见。
   void _verifyCapabilities() {
     final Map<String, String> owner = <String, String>{};

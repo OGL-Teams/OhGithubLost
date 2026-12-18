@@ -10,9 +10,9 @@
 /// ## 可缓存性判定（保守白名单）
 /// - **只缓存 `GET`**：写方法一律直通（绝不缓存任何带副作用的往返）；
 /// - **只缓存 2xx**（拒绝 206 截断体入缓存——见 gh_client 历史缺陷）；
-/// - **带认证头的请求不缓存**：Authorization 随账号变化，缓存体会造成
-///   跨账号内容泄漏；这条由调用方通过 [cacheable] 豁免（GhClient 已把
-///   认证语义收敛在自己一侧，才允许对 GitHub API 的 GET 开缓存）；
+/// - **带敏感头的请求不缓存**：Authorization / Cookie / X-Api-Key 等随账号
+///   变化，缓存体会造成跨账号内容泄漏；这条由调用方通过 [cacheable] 豁免
+///   （GhClient 已把认证语义收敛在自己一侧，才允许对 GitHub API 的 GET 开缓存）；
 /// - **缓存键 = method + URL + accept 头**：URL 已含 host/path/query；
 ///   accept 决定响应形态（JSON vs raw 媒体类型），参与键避免跨端点污染。
 ///
@@ -29,6 +29,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../../kernel/contract/net_types.dart';
+import 'net_sensitive.dart';
 
 /// 缓存条目：响应 + 抓取时刻 + 归属 URL（前缀失效用）。
 class _CacheEntry {
@@ -74,13 +75,15 @@ class CacheTransport implements NetTransport, HttpReadCache {
   /// 插入序（LRU 淘汰用）：键 → 条目（Map 迭代序 = 插入序）。
   final Map<String, _CacheEntry> _entries = <String, _CacheEntry>{};
 
-  /// 默认可缓存判定：GET 且请求头不含 Authorization。
+  /// 默认可缓存判定：GET 且请求头不含任何敏感头（第6批C P2-4）。
   ///
   /// 这是传输层的**保守底线**：任何可能携带账号身份的响应都不入缓存。
+  /// 敏感头集合统一取 net_sensitive.kOgLNetSensitiveHeaders——此前只查
+  /// Authorization，Cookie / X-Api-Key 等会在 TTL 内跨身份复用。
   static bool _defaultCacheable(NetRequest request) =>
       request.method == NetMethod.get &&
-      !request.headers.keys
-          .any((String name) => name.toLowerCase() == 'authorization');
+      !request.headers.keys.any((String name) =>
+          kOgLNetSensitiveHeaders.contains(name.toLowerCase()));
 
   /// 归一化缓存键：method + URL + accept。
   ///

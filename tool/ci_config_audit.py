@@ -129,20 +129,30 @@ def main() -> int:
                         f'{path.name}/{s.get("name")}: save 步骤缺少独占条件'
                         f'（每条 matrix 腿都会写同一个 key → 并发上传白烧）')
 
-        # 4) 发布产物压缩必须并行
-        if '整理产物' in text or 'zip -r -9' in text:
-            # 并行版本里 zip 行尾有 '&'，且必须有显式 wait
-            # （无参数 wait 或带 PID 的 wait "$p" 都算）。
-            zip_lines = [ln for ln in text.splitlines()
-                         if re.search(r'zip -r -9', ln)]
-            parallel = any(') &' in ln or ln.rstrip().endswith('&')
-                           for ln in zip_lines)
-            # 只要存在后台启动（&）且后续有任意显式的 wait 调用即算并行。
-            # （wait 可能是 `wait`、`wait "$p"`、`wait "$p_zip"` 等形式。）
-            has_wait = bool(re.search(r'^\s*wait\b', text, re.M))
-            if zip_lines and not (parallel and has_wait):
+        # 4) 发布产物压缩必须并行（第7批A P1-2：此前只查全文任意 "&" +
+        #    任意 "wait"，改回串行或 wait 在别的 job 也能蒙混过关）。
+        #    现在定位「整理产物」步骤的 run 块本体，要求：
+        #      · zip/7z 启动行以 & 结尾；
+        #      · 块内存在对具体 PID 的 wait（wait "$p_zip" 等）；
+        #      · 块内存在外层 wait（等所有后台任务）。
+        pack_steps = [s for s in doc_all_steps(doc)
+                      if '整理产物' in str(s.get('name', ''))
+                      and 'zip -r -9' in str(s.get('run', ''))]
+        for s in pack_steps:
+            run = str(s.get('run', ''))
+            zip_lines = [ln for ln in run.splitlines()
+                         if re.search(r'(zip -r -9|7z a)', ln)]
+            # 后台行两种合法形态：`... ) &` 或 `... ) & p_zip=$!`。
+            bg = [ln for ln in zip_lines
+                  if ln.rstrip().endswith('&') or re.search(r'&\s*p_\w+=\$!', ln)]
+            pid_waits = re.findall(r'wait\s+"?\$p_(?:zip|7z)"?', run)
+            outer_wait = bool(re.search(r'wait\s+"?\$p"?\s*(\|\||$)', run, re.M))
+            if zip_lines and not (len(bg) == len(zip_lines)
+                                  and len(pid_waits) >= 2 and outer_wait):
                 issues.append(
-                    f'{path.name}: 产物压缩退化为串行（zip 无 & / 缺 wait）')
+                    f'{path.name}/{s.get("name")}: 产物压缩并行契约不完整'
+                    f'（后台行 {len(bg)}/{len(zip_lines)}，逐PID wait {len(pid_waits)}，'
+                    f'外层 wait {outer_wait}）')
 
     if issues:
         print('CI 配置自检：发现 %d 处问题' % len(issues))

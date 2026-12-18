@@ -87,9 +87,14 @@ class OgLLogBackend {
     }
   }
 
-  /// 未落盘时的兜底输出：保持"不额外输出"（与改造前一致）。
+  /// 未落盘时的兜底输出：所有候选日志目录都不可写时，把原因打到 stderr，
+  /// 保证「日志永远留下痕迹」而不是被静默丢弃（门面 raw() 的承诺）。
   void fallback(String text) {
-    // 有意留空：真实落盘失败时由主门面把原因记入 lastError，不刷屏。
+    try {
+      stderr.writeln(text);
+    } on Object {
+      // 连 stderr 都不可用时不折腾：日志链路绝不抛。
+    }
   }
 
   /// 等所有已排队的写入落盘（退出前 / 崩溃上报时用）。

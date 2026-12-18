@@ -388,7 +388,15 @@ jobs:
           # 如实打印 glibc 下限，避免"以为还是 2.31"的误判
           ldd --version | head -1
 
-          flutter build linux --release ${{ matrix.args }}
+          # ★ 第7批A P0：Linux 发布包必须与其它平台一样注入引导清单，
+          #   否则 release 模式启动即被 fail-closed 拒绝（清单缺失）。
+          #   dart_define.json 由前置步骤生成并签名；dispatch 时再灌版本号。
+          EXTRA_ARGS=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            EXTRA_ARGS+=(--build-name="${{ inputs.version_name }}" --build-number="${{ inputs.version_number }}")
+          fi
+          flutter build linux ${{ matrix.args }} \
+            --dart-define-from-file=dart_define.json "${EXTRA_ARGS[@]}"
 
           # 如实打印产物真实 glibc 需求上限（验收用）
           BIN="$(find build/linux -type f -path '*release/bundle/*' -executable 2>/dev/null | head -1)"
@@ -581,7 +589,9 @@ jobs:
         #   不打印、不进产物；缺失时截图测试自动回落假件。
         env:
           OGL_SCREENSHOT_TOKEN: ${{ secrets.OGL_SCREENSHOT_TOKEN }}
-        if: matrix.label == 'Android · arm64-v8a'
+        # ★ 第7批A P0：校验覆盖 Android 与 Linux 各一条腿——Linux 曾是
+        #   唯一不注入 dart_define 的平台，注入校验也不覆盖它（长期假绿）。
+        if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
         run: |
           flutter test \
             --dart-define="OGL_BOOT_MANIFEST=$(python3 -c 'import json;print(json.load(open("dart_define.json"))["OGL_BOOT_MANIFEST"])')" \
@@ -645,12 +655,14 @@ jobs:
           path: dist
 
       - name: 准备压缩工具
-        # 7z 在 ubuntu runner 上一般已预装；显式装一次，缺失也能补上。
-        run: sudo apt-get update -qq && sudo apt-get install -y p7zip-full >/dev/null || true
+        # 7z 在 ubuntu runner 上一般已预装；显式装一次，缺失即失败（不吞错）。
+        run: sudo apt-get update -qq && sudo apt-get install -y p7zip-full >/dev/null
       - name: 安装 Linux 打包工具
+        # ★ 第7批A P1-1：安装失败不再 `|| true` 吞掉——否则 rpm/file 缺失
+        #   会让 rpm 格式静默缺席，而发版照样"成功"。
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y rpm file >/dev/null || true
+          sudo apt-get install -y rpm file >/dev/null
       - name: Linux 安装包（deb / rpm / AppImage · 裸放直传）
         # 三种格式**自身已深度压缩**，不再套外层压缩包。
         # AppImage 用 `--appimage-extract-and-run` 绕过 CI 无 FUSE 的限制。
@@ -659,7 +671,9 @@ jobs:
         #  · **脚本不存在 → 直接失败**（这是配置错误，不是"某个格式不可用"）；
         #    此前这里写成 `|| true`，把"没签出仓库导致脚本根本不在"这种错误
         #    也一并吞掉，deb/rpm/AppImage 静默消失了若干个版本。
-        #  · 单个格式打包失败 → 只告警，不让它拖垮整个发布。
+        #  · 单个格式打包失败 → **整步失败**（第7批A P1-1）：此前"只告警"
+        #    会让 deb 成功、rpm/AppImage 失败时静默缺格式照样发版。脚本
+        #    汇总任一格式失败即 exit 1，这里 `|| exit 1` 兜住。
         shell: bash
         run: |
           set -u

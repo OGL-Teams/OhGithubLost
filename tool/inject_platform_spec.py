@@ -795,7 +795,11 @@ def main() -> int:
                 continue
             handler = PATCHES.get(step.get('patch'))
             if handler is None:
-                sys.stderr.write('  [跳过] 未知 patch：%s\n' % step.get('patch'))
+                # ★ 第7批A P3-1：未知 patch 是 spec 笔误/版本漂移，必须与
+                #   缺 why / 缺目标文件同等失败，否则静默不注入还报成功。
+                sys.stderr.write('  [错误] 未知 patch：%s（需同步 PATCHES 映射）\n'
+                                 % step.get('patch'))
+                failed += 1
                 continue
             # handler 一律接收**绝对路径**（spec 里写的是相对仓库根的路径）。
             resolved = os.path.join(args.root, step['file'])

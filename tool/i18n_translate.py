@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 import argparse, concurrent.futures, json, os, re, sys, threading, time
 import urllib.request, urllib.error, collections
-# ★ 用**当前工作目录**（CI 的 checkout 根），不硬编码本地沙箱路径。
-ROOT=os.path.abspath(os.environ.get('OGL_ROOT') or os.getcwd())
+# ★ 第7批A P2-1：与全仓工具一致用 __file__ 定根，不再依赖 CWD；
+#   OGL_ROOT 仍可显式覆盖（供测试/特殊布局）。空分片时明确失败，不静默空扫。
+ROOT=os.path.abspath(os.environ.get('OGL_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ENDPOINT='https://index-translate.bilibili.com/v1/chat/completions'
 LANGS=[('ja','Japanese'),('ko','Korean'),('es','Spanish'),('pt','Portuguese'),('it','Italian'),('nl','Dutch'),('pl','Polish'),('tr','Turkish'),('ar','Arabic'),('hi','Hindi'),('th','Thai'),('vi','Vietnamese'),('id','Indonesian'),('ms','Malay'),('uk','Ukrainian'),('cs','Czech'),('sv','Swedish'),('da','Danish'),('fi','Finnish'),('no','Norwegian'),('hu','Hungarian'),('ro','Romanian'),('he','Hebrew'),('el','Greek')]
 EXISTING={'zh','zh_Hant','en','de','fr','ru'}
 SHARDS=sorted(x[:-5] for x in os.listdir(ROOT+'/assets/i18n/zh') if x.endswith('.json'))
+if not SHARDS:
+    sys.exit('[i18n_translate] 未发现中文分片（ROOT=%s），拒绝空扫' % ROOT)
 PH=re.compile(r'%\d*\$?[@a-zA-Z]|\{\w+\}|\$\d+|\\n|\\t')
 def phset(s): return collections.Counter(PH.findall(s))
 def build_prompt(texts, lang):

@@ -319,9 +319,9 @@ class IoNetTransport implements NetTransport {
     if (!_ogLIsSafeRedirectTarget(next)) {
       return response;
     }
-    final bool sameOrigin = next.scheme == uri.scheme &&
-        next.host == uri.host &&
-        next.port == uri.port;
+    // ★ 第6批C P2-1：同源判定统一走 net_sensitive.ogLIsSameOriginUrl——
+    //   手写比较对大小写 / 末尾点 / 默认端口不等价，与换跳层语义分叉。
+    final bool sameOrigin = ogLIsSameOriginUrl(uri.toString(), next.toString());
     if (!sameOrigin) {
       // 跨主机重定向：**一律不跟随**（B1-A-17/A-23/B-03/B-04）。
       //   · 带凭证请求跨主机 = 凭证外泄（authorization / cookie / api-key …，

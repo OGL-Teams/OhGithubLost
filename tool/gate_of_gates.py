@@ -148,7 +148,10 @@ def main() -> int:
         for name, extra, need in GATES:
             code, out = run_gate(name, extra, cwd)
             ok = code == 0 and need in out
-            # 空跑检测：输出里不能出现「0 个文件」这类静默空扫
+            # 空跑检测：输出里不能出现「0 个文件」这类静默空扫。
+            # `i18n_scan` 正常输出含「共 0 处（待本地化）」且同时含
+            # 「语言清单一致」——那是"0 处未本地化"的成功态，不是空扫，
+            # 故 B 项需与「无语言清单一致」同时成立才算空扫；A 项独立判定。
             empty_sweep = ('文件总数：0' in out or '共 0 处（待本地化' in out
                            and '语言清单一致' not in out)
             if empty_sweep:

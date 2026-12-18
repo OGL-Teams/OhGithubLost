@@ -46,9 +46,11 @@ abstract final class NetSelfTestImpl {
     if (ipv4s.isNotEmpty) {
       final addr = ipv4s.first;
       final swT = Stopwatch()..start();
+      Socket? raw;
+      SecureSocket? tls;
       try {
-        final raw = await Socket.connect(addr, port, timeout: timeout);
-        final tls = await SecureSocket.secure(raw, host: host).timeout(timeout);
+        raw = await Socket.connect(addr, port, timeout: timeout);
+        tls = await SecureSocket.secure(raw, host: host).timeout(timeout);
         tls.write(
           'GET /zen HTTP/1.1\r\nHost: $host\r\n'
           'User-Agent: ogl-selftest\r\n'
@@ -60,10 +62,18 @@ abstract final class NetSelfTestImpl {
         swT.stop();
         final line1 = String.fromCharCodes(first).split('\r\n').first;
         lines.add('TLS(原生): $line1 · ${swT.elapsedMilliseconds}ms');
-        await tls.close();
       } on Object catch (error) {
         swT.stop();
         lines.add('TLS(原生): 失败 ${swT.elapsedMilliseconds}ms → $error');
+      } finally {
+        // ★ 第6批C P2-3：握手失败/超时恰是自检要诊断的场景，此处必须
+        //   成对释放底层 socket（此前失败路径 raw 泄漏，反复自检累积 fd）。
+        try {
+          await tls?.close();
+        } on Object {
+          // 关闭失败不折腾，raw.destroy 兜底。
+        }
+        raw?.destroy();
       }
       final swH = Stopwatch()..start();
       HttpClient? hc;
