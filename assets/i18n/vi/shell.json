@@ -74,5 +74,6 @@
   "storageSandbox": "Nền tảng hiện tại chạy trong hộp cát của ứng dụng, không cần quyền lưu trữ bổ sung.",
   "storageWhere": "Vị trí lưu hiện tại",
   "systemChannel": "[Kênh hệ thống] {text}",
-  "systemNotifUnavailable": "Thông báo hệ thống không khả dụng (nhắc trong nền sẽ chỉ ghi vào đĩa): {error}"
+  "systemNotifUnavailable": "Thông báo hệ thống không khả dụng (nhắc trong nền sẽ chỉ ghi vào đĩa): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

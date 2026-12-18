@@ -74,5 +74,6 @@
   "storageSandbox": "تعمل المنصّة الحالية داخل صندوق التطبيق (sandbox)، لذا لا حاجة إلى أذونات تخزين إضافية.",
   "storageWhere": "مكان الحفظ الحالي",
   "systemChannel": "[قناة النظام] {text}",
-  "systemNotifUnavailable": "إشعارات النظام غير متاحة (ستُحفظ التنبيهات الخلفية على القرص فقط): {error}"
+  "systemNotifUnavailable": "إشعارات النظام غير متاحة (ستُحفظ التنبيهات الخلفية على القرص فقط): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

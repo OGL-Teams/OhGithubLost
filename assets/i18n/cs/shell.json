@@ -74,5 +74,6 @@
   "storageSandbox": "Tato platforma běží v sandboxu aplikace a nevyžaduje žádná zvláštní oprávnění pro úložiště.",
   "storageWhere": "Aktuální umístění uložených souborů",
   "systemChannel": "[Systémový kanál] {text}",
-  "systemNotifUnavailable": "Systémová oznámení nejsou k dispozici (upozornění na pozadí se ukládají pouze na disk): {error}"
+  "systemNotifUnavailable": "Systémová oznámení nejsou k dispozici (upozornění na pozadí se ukládají pouze na disk): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

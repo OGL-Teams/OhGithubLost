@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Добавить аккаунт",
   "shaderWarmUpDone": "Прогрев шейдеров завершён",
   "downloadDone": "Загрузка завершена",
-  "downloadFailed": "Ошибка загрузки"
+  "downloadFailed": "Ошибка загрузки",
+  "copyFailedRead": "Failed to read clipboard"
 }

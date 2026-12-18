@@ -74,5 +74,6 @@
   "storageSandbox": "Die aktuelle Plattform läuft in einer App-Sandbox; keine zusätzliche Speicherberechtigung ist erforderlich.",
   "storageWhere": "Aktueller Speicherort",
   "systemChannel": "[Systemkanal] {text}",
-  "systemNotifUnavailable": "Systembenachrichtigungen sind nicht verfügbar. Hintergrundwarnungen werden nur protokolliert: {error}"
+  "systemNotifUnavailable": "Systembenachrichtigungen sind nicht verfügbar. Hintergrundwarnungen werden nur protokolliert: {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

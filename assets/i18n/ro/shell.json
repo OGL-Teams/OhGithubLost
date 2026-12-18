@@ -74,5 +74,6 @@
   "storageSandbox": "Platforma curentă rulează într-un sandbox al aplicației; nu este nevoie de permisiuni suplimentare de stocare.",
   "storageWhere": "Locația de salvare curentă",
   "systemChannel": "[Canal de sistem] {text}",
-  "systemNotifUnavailable": "Notificările de sistem nu sunt disponibile (alertele din fundal vor fi doar înregistrate): {error}"
+  "systemNotifUnavailable": "Notificările de sistem nu sunt disponibile (alertele din fundal vor fi doar înregistrate): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

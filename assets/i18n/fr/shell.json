@@ -74,5 +74,6 @@
   "storageSandbox": "La plateforme actuelle fonctionne dans un bac à sable d'application ; aucune permission de stockage supplémentaire n'est requise.",
   "storageWhere": "Emplacement d'enregistrement actuel",
   "systemChannel": "[Canal système] {text}",
-  "systemNotifUnavailable": "Les notifications système ne sont pas disponibles. Les alertes en arrière-plan ne seront que journalisées : {error}"
+  "systemNotifUnavailable": "Les notifications système ne sont pas disponibles. Les alertes en arrière-plan ne seront que journalisées : {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

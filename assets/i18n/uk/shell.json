@@ -74,5 +74,6 @@
   "storageSandbox": "Поточна платформа працює в пісочниці застосунку — додатковий дозвіл на сховище не потрібен.",
   "storageWhere": "Поточне місце збереження",
   "systemChannel": "[Системний канал] {text}",
-  "systemNotifUnavailable": "Системні сповіщення недоступні — фонові повідомлення лише записуватимуться в журнал: {error}"
+  "systemNotifUnavailable": "Системні сповіщення недоступні — фонові повідомлення лише записуватимуться в журнал: {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

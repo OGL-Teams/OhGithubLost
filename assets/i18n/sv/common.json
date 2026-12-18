@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Lägg till konto",
   "shaderWarmUpDone": "Uppvärmning av shaders klar",
   "downloadDone": "Nedladdning klar",
-  "downloadFailed": "Nedladdningen misslyckades"
+  "downloadFailed": "Nedladdningen misslyckades",
+  "copyFailedRead": "Failed to read clipboard"
 }

@@ -74,5 +74,6 @@
   "storageSandbox": "Den aktuelle platform kører i en app-sandkasse; der kræves ingen ekstra lagerrettighed.",
   "storageWhere": "Aktuel lagringsplacering",
   "systemChannel": "[Systemkanal] {text}",
-  "systemNotifUnavailable": "Systemnotifikationer er ikke tilgængelige. Beskeder i baggrunden logges kun: {error}"
+  "systemNotifUnavailable": "Systemnotifikationer er ikke tilgængelige. Beskeder i baggrunden logges kun: {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

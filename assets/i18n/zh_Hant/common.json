@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "新增帳號",
   "shaderWarmUpDone": "著色器預熱完成",
   "downloadDone": "下載完成",
-  "downloadFailed": "下載失敗"
+  "downloadFailed": "下載失敗",
+  "copyFailedRead": "Failed to read clipboard"
 }

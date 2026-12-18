@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Konto hinzufügen",
   "shaderWarmUpDone": "Shader-Aufwärmung abgeschlossen",
   "downloadDone": "Download abgeschlossen",
-  "downloadFailed": "Download fehlgeschlagen"
+  "downloadFailed": "Download fehlgeschlagen",
+  "copyFailedRead": "Failed to read clipboard"
 }

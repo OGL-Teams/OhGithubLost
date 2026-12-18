@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Додати акаунт",
   "shaderWarmUpDone": "Прогрів шейдерів завершено",
   "downloadDone": "Завантаження завершено",
-  "downloadFailed": "Помилка завантаження"
+  "downloadFailed": "Помилка завантаження",
+  "copyFailedRead": "Failed to read clipboard"
 }

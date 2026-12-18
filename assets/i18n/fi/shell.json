@@ -74,5 +74,6 @@
   "storageSandbox": "Nykyinen alusta toimii sovelluksen hiekkalaatikossa, eikä erillistä tallennuslupaa tarvita.",
   "storageWhere": "Nykyinen tallennuspaikka",
   "systemChannel": "[Järjestelmäkanava] {text}",
-  "systemNotifUnavailable": "Järjestelmäilmoitukset eivät ole käytettävissä (taustaviestit tallentuvat vain levylle): {error}"
+  "systemNotifUnavailable": "Järjestelmäilmoitukset eivät ole käytettävissä (taustaviestit tallentuvat vain levylle): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

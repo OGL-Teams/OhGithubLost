@@ -74,5 +74,6 @@
   "storageSandbox": "Den här plattformen körs i appens sandlåda och behöver ingen extra lagringsbehörighet.",
   "storageWhere": "Nuvarande lagringsplats",
   "systemChannel": "[Systemkanal] {text}",
-  "systemNotifUnavailable": "Systemnotiser är inte tillgängliga (bakgrundspåminnelser sparas bara på disk): {error}"
+  "systemNotifUnavailable": "Systemnotiser är inte tillgängliga (bakgrundspåminnelser sparas bara på disk): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

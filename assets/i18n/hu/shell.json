@@ -74,5 +74,6 @@
   "storageSandbox": "A jelenlegi platform az alkalmazás homokjában fut, nincs szükség további tárolási jogosultságra.",
   "storageWhere": "Jelenlegi mentési hely",
   "systemChannel": "[Rendszercsatorna] {text}",
-  "systemNotifUnavailable": "A rendszerértesítések nem érhetők el (a háttérértesítések csak lemezre kerülnek): {error}"
+  "systemNotifUnavailable": "A rendszerértesítések nem érhetők el (a háttérértesítések csak lemezre kerülnek): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Account toevoegen",
   "shaderWarmUpDone": "Shader-opwarmvoltooid",
   "downloadDone": "Download voltooid",
-  "downloadFailed": "Download mislukt"
+  "downloadFailed": "Download mislukt",
+  "copyFailedRead": "Failed to read clipboard"
 }

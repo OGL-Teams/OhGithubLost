@@ -74,5 +74,6 @@
   "storageSandbox": "当前平台在应用沙箱内运行，无需额外存储权限。",
   "storageWhere": "当前保存位置",
   "systemChannel": "[系统通道] {text}",
-  "systemNotifUnavailable": "系统通知不可用（后台提示将只落盘）：{error}"
+  "systemNotifUnavailable": "系统通知不可用（后台提示将只落盘）：{error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

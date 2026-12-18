@@ -74,5 +74,6 @@
   "storageSandbox": "Platform ini berjalan di dalam sandbox aplikasi, tidak memerlukan izin penyimpanan tambahan.",
   "storageWhere": "Lokasi penyimpanan saat ini",
   "systemChannel": "[Kanal sistem] {text}",
-  "systemNotifUnavailable": "Notifikasi sistem tidak tersedia (pemberitahuan latar belakang hanya tersimpan di disk): {error}"
+  "systemNotifUnavailable": "Notifikasi sistem tidak tersedia (pemberitahuan latar belakang hanya tersimpan di disk): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

@@ -74,5 +74,6 @@
   "storageSandbox": "På denne plattformen kjører appen i en sandkasse og trenger ingen ekstra lagertillatelse.",
   "storageWhere": "Nåværende lagringssted",
   "systemChannel": "[systemkanal] {text}",
-  "systemNotifUnavailable": "Systemvarsler er utilgjengelige (bakgrunnsmeldinger lagres bare på disk): {error}"
+  "systemNotifUnavailable": "Systemvarsler er utilgjengelige (bakgrunnsmeldinger lagres bare på disk): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

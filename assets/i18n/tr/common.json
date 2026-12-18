@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Hesap ekle",
   "shaderWarmUpDone": "Shader ön ısıtma tamamlandı",
   "downloadDone": "İndirme tamamlandı",
-  "downloadFailed": "İndirme başarısız"
+  "downloadFailed": "İndirme başarısız",
+  "copyFailedRead": "Failed to read clipboard"
 }

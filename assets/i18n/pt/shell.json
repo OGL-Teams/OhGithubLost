@@ -74,5 +74,6 @@
   "storageSandbox": "Esta plataforma opera dentro do sandbox do aplicativo; nenhuma permissão extra de armazenamento é necessária.",
   "storageWhere": "Local de salvamento atual",
   "systemChannel": "[Canal do sistema] {text}",
-  "systemNotifUnavailable": "Notificações do sistema indisponíveis (avisos em segundo plano serão apenas gravados em disco): {error}"
+  "systemNotifUnavailable": "Notificações do sistema indisponíveis (avisos em segundo plano serão apenas gravados em disco): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

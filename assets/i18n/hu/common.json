@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Fiók hozzáadása",
   "shaderWarmUpDone": "Shader-előmelegítés kész",
   "downloadDone": "Letöltés kész",
-  "downloadFailed": "Letöltés sikertelen"
+  "downloadFailed": "Letöltés sikertelen",
+  "copyFailedRead": "Failed to read clipboard"
 }

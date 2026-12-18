@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Legg til konto",
   "shaderWarmUpDone": "Shader-oppvarming fullført",
   "downloadDone": "Nedlasting fullført",
-  "downloadFailed": "Nedlasting mislyktes"
+  "downloadFailed": "Nedlasting mislyktes",
+  "copyFailedRead": "Failed to read clipboard"
 }

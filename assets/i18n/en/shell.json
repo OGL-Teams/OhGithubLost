@@ -74,5 +74,6 @@
   "storageSandbox": "Current platform runs in an app sandbox; no extra storage permission is required.",
   "storageWhere": "Current save location",
   "systemChannel": "[System channel] {text}",
-  "systemNotifUnavailable": "System notifications are unavailable. Background alerts will only be logged: {error}"
+  "systemNotifUnavailable": "System notifications are unavailable. Background alerts will only be logged: {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

@@ -74,5 +74,6 @@
   "storageSandbox": "Dit platform draait in de sandbox van de app; extra opslagrechten zijn niet nodig.",
   "storageWhere": "Huidige opslaglocatie",
   "systemChannel": "[Systeemkanaal] {text}",
-  "systemNotifUnavailable": "Systeemmeldingen niet beschikbaar (meldingen op de achtergrond worden alleen naar schijf geschreven): {error}"
+  "systemNotifUnavailable": "Systeemmeldingen niet beschikbaar (meldingen op de achtergrond worden alleen naar schijf geschreven): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

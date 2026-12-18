@@ -137,6 +137,14 @@ class OgLNoticeCenter extends ChangeNotifier {
         return;
       }
     }
+    // 已展示过的同类通知也纳入去重：横幅/弹窗展示期间 _pending 已清空，
+    // 此前只查 _pending 会让同一异常反复冒头（刷屏 + 历史重复）。
+    // 只查最近 20 条，保持 O(20) 常数开销。
+    for (final OgLNotice recent in _history.take(20)) {
+      if (recent.title == title && recent.detail == detail) {
+        return;
+      }
+    }
     // 落盘在后：走到这里的都是**新的**通知；它可能因为"正在弹窗"而延后
     // 展示，但绝不允许丢失（磁盘留痕）。
     OgLLogFile.line(
@@ -592,9 +600,11 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
   void _presentCritical(OgLNotice notice) {
     final BuildContext? navContext = widget.navigatorKey?.currentContext;
     if (navContext == null) {
+      final String fallbackMsg =
+          _t('navNotReadyFallback', {'title': notice.title});
       OgLLogFile.line(
         _t('notification'),
-        '根 Navigator 未就绪，critical 降级为横幅：${notice.title}',
+        fallbackMsg,
         level: 'WARN',
       );
       _presentAmbient(notice);

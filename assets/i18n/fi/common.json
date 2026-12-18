@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Lisää tili",
   "shaderWarmUpDone": "Shaderin lämmitys valmis",
   "downloadDone": "Lataus valmis",
-  "downloadFailed": "Lataus epäonnistui"
+  "downloadFailed": "Lataus epäonnistui",
+  "copyFailedRead": "Failed to read clipboard"
 }

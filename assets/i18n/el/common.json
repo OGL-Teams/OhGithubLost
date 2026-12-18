@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Προσθήκη λογαριασμού",
   "shaderWarmUpDone": "Η προθέρμανση του shader ολοκληρώθηκε",
   "downloadDone": "Η λήψη ολοκληρώθηκε",
-  "downloadFailed": "Η λήψη απέτυχε"
+  "downloadFailed": "Η λήψη απέτυχε",
+  "copyFailedRead": "Failed to read clipboard"
 }

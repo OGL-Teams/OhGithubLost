@@ -74,5 +74,6 @@
   "storageSandbox": "הפלטפורמה הנוכחית רצה בתוך ארגז החול של האפליקציה, ולכן אין צורך בהרשאות אחסון נוספות.",
   "storageWhere": "מיקום השמירה הנוכחי",
   "systemChannel": "[ערוץ מערכת] {text}",
-  "systemNotifUnavailable": "התראות מערכת אינן זמינות (התראות רקע יירשמו בדיסק בלבד): {error}"
+  "systemNotifUnavailable": "התראות מערכת אינן זמינות (התראות רקע יירשמו בדיסק בלבד): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

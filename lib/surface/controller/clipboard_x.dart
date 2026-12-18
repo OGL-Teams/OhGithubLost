@@ -31,7 +31,14 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../core/i18n/og_l_i18n.dart';
 import './notice_center.dart';
+
+/// 取 `common` 分片文案。
+String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
+    'common', key,
+    args:
+        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
 /// 复制文本到剪贴板（**Web 友好**：失败如实上报）。
 ///
@@ -61,7 +68,7 @@ Future<bool> ogLCopyText(String text, {String tag = 'OGL'}) async {
       severity: OgLNoticeSeverity.warning,
     );
     OgLNoticeCenter.instance.report(
-      title: '复制失败',
+      title: _t('copyFailed'),
       detail: '$error\n$stack',
       severity: OgLNoticeSeverity.warning,
     );
@@ -86,7 +93,7 @@ Future<String?> ogLPasteText({String tag = 'OGL'}) async {
       severity: OgLNoticeSeverity.warning,
     );
     OgLNoticeCenter.instance.report(
-      title: '读取剪贴板失败',
+      title: _t('copyFailedRead'),
       detail: '$error\n$stack',
       severity: OgLNoticeSeverity.warning,
     );

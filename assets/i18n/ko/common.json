@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "계정 추가",
   "shaderWarmUpDone": "셰이더 예열 완료",
   "downloadDone": "다운로드 완료",
-  "downloadFailed": "다운로드 실패"
+  "downloadFailed": "다운로드 실패",
+  "copyFailedRead": "Failed to read clipboard"
 }

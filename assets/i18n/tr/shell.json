@@ -74,5 +74,6 @@
   "storageSandbox": "Bu platform uygulama korumalı alanında çalışır, ek depolama iznine gerek yoktur.",
   "storageWhere": "Geçerli kayıt konumu",
   "systemChannel": "[Sistem kanalı] {text}",
-  "systemNotifUnavailable": "Sistem bildirimi kullanılamıyor (arka plan uyarıları yalnızca diske yazılır): {error}"
+  "systemNotifUnavailable": "Sistem bildirimi kullanılamıyor (arka plan uyarıları yalnızca diske yazılır): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

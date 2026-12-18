@@ -74,5 +74,6 @@
   "storageSandbox": "वर्तमान प्लेटफ़ॉर्म ऐप सैंडबॉक्स में चलता है, अतिरिक्त स्टोरेज अनुमति की ज़रूरत नहीं है।",
   "storageWhere": "वर्तमान सहेजने का स्थान",
   "systemChannel": "[सिस्टम चैनल] {text}",
-  "systemNotifUnavailable": "सिस्टम सूचना उपलब्ध नहीं है (बैकग्राउंड संकेत केवल डिस्क पर लिखे जाएँगे): {error}"
+  "systemNotifUnavailable": "सिस्टम सूचना उपलब्ध नहीं है (बैकग्राउंड संकेत केवल डिस्क पर लिखे जाएँगे): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

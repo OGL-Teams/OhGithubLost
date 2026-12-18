@@ -74,5 +74,6 @@
   "storageSandbox": "Текущая платформа работает в песочнице приложения; дополнительное разрешение на хранилище не требуется.",
   "storageWhere": "Текущее место сохранения",
   "systemChannel": "[Системный канал] {text}",
-  "systemNotifUnavailable": "Системные уведомления недоступны. Фоновые оповещения будут только регистрироваться: {error}"
+  "systemNotifUnavailable": "Системные уведомления недоступны. Фоновые оповещения будут только регистрироваться: {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

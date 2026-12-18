@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "إضافة حساب",
   "shaderWarmUpDone": "اكتمل تسخين التظليل",
   "downloadDone": "اكتمل التنزيل",
-  "downloadFailed": "فشل التنزيل"
+  "downloadFailed": "فشل التنزيل",
+  "copyFailedRead": "Failed to read clipboard"
 }

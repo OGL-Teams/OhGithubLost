@@ -104,6 +104,11 @@ class OgLNotifier {
         '提示未呈现（messenger 已卸载）：$message',
         severity: OgLNoticeSeverity.warning,
       );
+      // 补发给根通知宿主（注释承诺的「重抛给下一帧」）：操作结果不丢。
+      OgLNoticeCenter.instance.report(
+        title: message,
+        severity: OgLNoticeSeverity.warning,
+      );
       return;
     }
     if (replace) {

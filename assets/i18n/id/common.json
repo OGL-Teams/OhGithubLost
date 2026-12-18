@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Tambah akun",
   "shaderWarmUpDone": "Pemanasan shader selesai",
   "downloadDone": "Unduhan selesai",
-  "downloadFailed": "Unduhan gagal"
+  "downloadFailed": "Unduhan gagal",
+  "copyFailedRead": "Failed to read clipboard"
 }

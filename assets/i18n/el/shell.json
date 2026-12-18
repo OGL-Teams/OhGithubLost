@@ -74,5 +74,6 @@
   "storageSandbox": "Αυτή η πλατφόρμα λειτουργεί μέσα στο sandbox της εφαρμογής και δεν χρειάζεται επιπλέον άδεια αποθήκευσης.",
   "storageWhere": "Τρέχουσα τοποθεσία αποθήκευσης",
   "systemChannel": "[Συστημικό κανάλι] {text}",
-  "systemNotifUnavailable": "Οι ειδοποιήσεις συστήματος δεν είναι διαθέσιμες (οι ειδοποιήσεις στο παρασκήνιο θα αποθηκεύονται μόνο στο δίσκο): {error}"
+  "systemNotifUnavailable": "Οι ειδοποιήσεις συστήματος δεν είναι διαθέσιμες (οι ειδοποιήσεις στο παρασκήνιο θα αποθηκεύονται μόνο στο δίσκο): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

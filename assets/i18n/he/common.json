@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "הוסף חשבון",
   "shaderWarmUpDone": "חימום ה־shader הושלם",
   "downloadDone": "ההורדה הושלמה",
-  "downloadFailed": "ההורדה נכשלה"
+  "downloadFailed": "ההורדה נכשלה",
+  "copyFailedRead": "Failed to read clipboard"
 }

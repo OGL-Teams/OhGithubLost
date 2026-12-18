@@ -74,5 +74,6 @@
   "storageSandbox": "Ta platforma działa w piaskownicy aplikacji — nie są potrzebne dodatkowe uprawnienia do pamięci.",
   "storageWhere": "Aktualna lokalizacja zapisu",
   "systemChannel": "[Kanał systemowy] {text}",
-  "systemNotifUnavailable": "Powiadomienia systemowe niedostępne (komunikaty w tle będą tylko zapisywane na dysk): {error}"
+  "systemNotifUnavailable": "Powiadomienia systemowe niedostępne (komunikaty w tle będą tylko zapisywane na dysk): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

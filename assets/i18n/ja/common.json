@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "アカウントを追加",
   "shaderWarmUpDone": "シェーダーのウォームアップが完了しました",
   "downloadDone": "ダウンロード完了",
-  "downloadFailed": "ダウンロード失敗"
+  "downloadFailed": "ダウンロード失敗",
+  "copyFailedRead": "Failed to read clipboard"
 }

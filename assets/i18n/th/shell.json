@@ -74,5 +74,6 @@
   "storageSandbox": "แพลตฟอร์มนี้ทำงานภายในแซนด์บ็อกซ์ของแอป จึงไม่ต้องขอสิทธิ์ที่เก็บข้อมูลเพิ่มเติม",
   "storageWhere": "ตำแหน่งที่บันทึกในปัจจุบัน",
   "systemChannel": "[ช่องทางระบบ] {text}",
-  "systemNotifUnavailable": "การแจ้งเตือนระดับระบบใช้ไม่ได้ (การแจ้งเตือนเบื้องหลังจะบันทึกลงดิสก์เท่านั้น): {error}"
+  "systemNotifUnavailable": "การแจ้งเตือนระดับระบบใช้ไม่ได้ (การแจ้งเตือนเบื้องหลังจะบันทึกลงดิสก์เท่านั้น): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

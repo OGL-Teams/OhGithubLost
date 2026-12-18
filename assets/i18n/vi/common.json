@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Thêm tài khoản",
   "shaderWarmUpDone": "Đã khởi động nhanh shader",
   "downloadDone": "Tải xuống hoàn tất",
-  "downloadFailed": "Tải xuống thất bại"
+  "downloadFailed": "Tải xuống thất bại",
+  "copyFailedRead": "Failed to read clipboard"
 }

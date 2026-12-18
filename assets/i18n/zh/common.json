@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "添加账号",
   "shaderWarmUpDone": "着色器预热完成",
   "downloadDone": "下载完成",
-  "downloadFailed": "下载失败"
+  "downloadFailed": "下载失败",
+  "copyFailedRead": "Failed to read clipboard"
 }

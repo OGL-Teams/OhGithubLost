@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Přidat účet",
   "shaderWarmUpDone": "Zahřívání shaderu dokončeno",
   "downloadDone": "Stahování dokončeno",
-  "downloadFailed": "Stahování selhalo"
+  "downloadFailed": "Stahování selhalo",
+  "copyFailedRead": "Failed to read clipboard"
 }

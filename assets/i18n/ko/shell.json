@@ -74,5 +74,6 @@
   "storageSandbox": "현재 플랫폼은 앱 샌드박스 안에서 실행되므로 추가 저장 권한이 필요하지 않습니다.",
   "storageWhere": "현재 저장 위치",
   "systemChannel": "[시스템 채널] {text}",
-  "systemNotifUnavailable": "시스템 알림을 사용할 수 없습니다(백그라운드 알림은 파일에만 기록됩니다): {error}"
+  "systemNotifUnavailable": "시스템 알림을 사용할 수 없습니다(백그라운드 알림은 파일에만 기록됩니다): {error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }

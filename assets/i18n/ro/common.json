@@ -141,5 +141,6 @@
   "emptyActionAddAccount": "Adaugă cont",
   "shaderWarmUpDone": "Preîncălzirea shaderelor s-a încheiat",
   "downloadDone": "Descărcare finalizată",
-  "downloadFailed": "Descărcarea a eșuat"
+  "downloadFailed": "Descărcarea a eșuat",
+  "copyFailedRead": "Failed to read clipboard"
 }

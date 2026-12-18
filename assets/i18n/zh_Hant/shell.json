@@ -74,5 +74,6 @@
   "storageSandbox": "目前平台在應用程式沙盒中執行；不需要額外的儲存空間權限。",
   "storageWhere": "目前的儲存位置",
   "systemChannel": "[系統通道] {text}",
-  "systemNotifUnavailable": "系統通知無法使用。背景提醒只會記錄為日誌：{error}"
+  "systemNotifUnavailable": "系統通知無法使用。背景提醒只會記錄為日誌：{error}",
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
 }
