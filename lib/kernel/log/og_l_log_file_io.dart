@@ -168,8 +168,8 @@ class OgLLogBackend {
     _rolling = true;
     // ★ 用 openDir 记住的 prefix：从文件名 split('-').first 推会在
     //   prefix 含连字符时截断（如 ogl-app → ogl），跨天后写错文件名。
-    final String prefix = _prefix ??
-        File(_filePath!).uri.pathSegments.last.split('-').first;
+    final String prefix =
+        _prefix ?? File(_filePath!).uri.pathSegments.last.split('-').first;
     final String next = '$dir/$prefix-$today.log';
     try {
       sink.flush();
