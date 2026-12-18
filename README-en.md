@@ -57,7 +57,7 @@ Users install from release artifacts; developers can read [`docs/ARCHITECTURE.md
 | --- | --- | --- |
 | Android | Supported | 4-ABI APKs (arm64-v8a / armeabi-v7a / x86_64 / universal) + AAB |
 | Windows | Supported | x64 / arm64 |
-| Linux | Supported | x64 / arm64; deb / rpm / AppImage; **glibc ≥ 2.35** |
+| Linux | Supported | x64 / arm64; deb / AppImage (plus rpm on x64); **glibc ≥ 2.35** |
 | Web | Supported | <https://oghapp.344977.xyz/> (dart2wasm primary, dart2js fallback) |
 | macOS / iOS | Discontinued | Last supported release: v5.3.0 |
 
@@ -71,7 +71,7 @@ Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases)
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | Unzip and install the APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | Run `oghl.exe` from the unzipped folder |
-| Linux | `OGL-<version>-Linux.<arch>.deb` / `.rpm` / `.AppImage` | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
+| Linux | `OGL-<version>-Linux.<arch>.deb` / `.AppImage` (plus `.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
 | Web | Use online | <https://oghapp.344977.xyz/> |
 
 `<version>` looks like `v8.0.0`; `<arch>` looks like `x64` / `arm64`.

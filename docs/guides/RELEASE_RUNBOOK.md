@@ -103,7 +103,7 @@ macOS / iOS 自 5.6.0 起弃用（最后 v5.3.0）。
 
 - 标签计算 `tag`：stable → `v<version_name>`；beta/alpha → `v<version_name>-<channel>`（版本名已含通道则不重复）。
 - `prerelease: ${{ inputs.channel != 'stable' }}`，`draft: false`，`body_path: notes.md`。
-- 产物：Android 的 APK / AAB 加 `OGL-v<VN>-` 前缀原样上传；Linux deb / rpm / AppImage 裸放；
+- 产物：Android 的 APK / AAB 加 `OGL-v<VN>-` 前缀原样上传；Linux deb / AppImage 裸放（rpm 仅 x64）；
   其余每目录出 `OGL-v<VN>-<label>.zip`（`zip -9`）与 `.7z`（`7z -mx=9`）双份，极限压缩。
 - Android 腿发布前重签：`zipalign -p -f 4` → `apksigner sign --v1-signing-enabled true --v2-signing-enabled true`，
   逐包跑 `python3 tool/verify_apk_cert.py --apk "$APK" --keystore "$KS"`；

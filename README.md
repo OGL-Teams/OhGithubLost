@@ -56,7 +56,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | --- | --- | --- |
 | Android | 支持 | 4 架构 APK（arm64-v8a / armeabi-v7a / x86_64 / universal）+ AAB |
 | Windows | 支持 | x64 / arm64 |
-| Linux | 支持 | x64 / arm64；deb / rpm / AppImage；**glibc ≥ 2.35** |
+| Linux | 支持 | x64 / arm64；deb / AppImage（x64 另有 rpm）；**glibc ≥ 2.35** |
 | Web | 支持 | <https://oghapp.344977.xyz/> (dart2wasm 主载，dart2js 兜底) |
 | macOS / iOS | 弃用 | 最后支持版本 v5.3.0 |
 
@@ -70,7 +70,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | 解压后安装 APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | 运行解压目录下的 `oghl.exe` |
-| Linux | `OGL-<version>-Linux.<arch>.deb` / `.rpm` / `.AppImage` | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
+| Linux | `OGL-<version>-Linux.<arch>.deb` / `.AppImage`（x64 另有 `.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
 | Web | 在线访问 | <https://oghapp.344977.xyz/> |
 
 `<version>` 形如 `v8.0.0`，`<arch>` 形如 `x64` / `arm64`。

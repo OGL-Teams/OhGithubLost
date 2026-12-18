@@ -16,7 +16,7 @@ OhGithubLost（OGL）是一款 GitHub 仓库管理客户端，支持 Android、W
 | --- | --- | --- |
 | Android | 支持 | 当前主要目标；4 架构 APK + AAB |
 | Windows | 支持 | x64 / arm64；长路径建议开启 |
-| Linux | 支持 | x64 / arm64；deb / rpm / AppImage；glibc ≥ 2.35（Ubuntu 22.04 一代及以上） |
+| Linux | 支持 | x64 / arm64；deb / AppImage（x64 另有 rpm）；glibc ≥ 2.35（Ubuntu 22.04 一代及以上） |
 | Web | 支持 | 在线访问 <https://oghapp.344977.xyz/>，无需安装 |
 | macOS / iOS | 已弃用 | 最后支持版本 v5.3.0 |
 

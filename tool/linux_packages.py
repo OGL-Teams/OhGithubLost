@@ -23,6 +23,7 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 
 APP = 'ohgithublost'
 APP_NAME = 'OhGithubLost'
@@ -136,6 +137,12 @@ def make_rpm(bundle: str, out: str, version: str, rpm_arch: str) -> str | None:
     """
     if shutil.which('rpmbuild') is None:
         print('  [跳过] 没有 rpmbuild')
+        return None
+    # ★ 第7批A P1-1 后续：Ubuntu 的 rpmbuild 在 x86_64 宿主上以 --target aarch64
+    #   构建会报 No compatible architectures found for build（历史发布也一直
+    #   只有 x86_64 rpm，该失败此前被「异常→跳过」吞掉）。显式跳过并说明。
+    if rpm_arch != 'x86_64':
+        print('  [跳过] rpm 仅提供 x86_64（宿主 rpmbuild 不支持交叉构建 %s）' % rpm_arch)
         return None
     top = os.path.abspath(os.path.join(out, '_rpm', rpm_arch))
     for sub in ('BUILD', 'RPMS', 'SOURCES', 'SPECS', 'SRPMS'):
