@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Custom domain",
   "deleteTypeConfirm": "This action cannot be undone. Type the repository name {name} to confirm deletion:",
-  "transferWarning": "Once accepted, the current account loses admin access and cannot undo the transfer; make sure the target account is correct."
+  "transferWarning": "Once accepted, the current account loses admin access and cannot undo the transfer; make sure the target account is correct.",
+  "prMeta": "by {author} · {date}"
 }

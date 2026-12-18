@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Domain kustom",
   "deleteTypeConfirm": "Tindakan ini tidak dapat dibatalkan. Ketik nama repositori {name} untuk mengonfirmasi penghapusan:",
-  "transferWarning": "Setelah diterima, akun saat ini kehilangan akses admin dan tidak dapat membatalkan transfer; pastikan akun tujuan sudah benar."
+  "transferWarning": "Setelah diterima, akun saat ini kehilangan akses admin dan tidak dapat membatalkan transfer; pastikan akun tujuan sudah benar.",
+  "prMeta": "oleh {author} · {date}"
 }

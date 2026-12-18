@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Özel alan adı",
   "deleteTypeConfirm": "Bu işlem geri alınamaz. Silmeyi onaylamak için depo adını {name} yazın:",
-  "transferWarning": "Kabul edildikten sonra mevcut hesap yönetici erişimini kaybeder ve aktarımı geri alamaz; hedef hesabın doğru olduğundan emin olun."
+  "transferWarning": "Kabul edildikten sonra mevcut hesap yönetici erişimini kaybeder ve aktarımı geri alamaz; hedef hesabın doğru olduğundan emin olun.",
+  "prMeta": "{author} tarafından · {date}"
 }

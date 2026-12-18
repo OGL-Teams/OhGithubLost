@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "自訂網域",
   "deleteTypeConfirm": "此操作無法復原。請輸入倉庫名稱 {name} 以確認刪除：",
-  "transferWarning": "轉移完成後目前帳號將失去管理權限，且無法自行撤回，請確認目標帳號無誤。"
+  "transferWarning": "轉移完成後目前帳號將失去管理權限，且無法自行撤回，請確認目標帳號無誤。",
+  "prMeta": "由 {author} 發起 · {date}"
 }

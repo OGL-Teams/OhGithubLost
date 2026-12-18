@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Brugerdefineret domæne",
   "deleteTypeConfirm": "Denne handling kan ikke fortrydes. Skriv lagerets navn {name} for at bekræfte sletningen:",
-  "transferWarning": "Når overførslen accepteres, mister den nuværende konto administratoradgang og kan ikke fortryde den; kontroller målkontoen."
+  "transferWarning": "Når overførslen accepteres, mister den nuværende konto administratoradgang og kan ikke fortryde den; kontroller målkontoen.",
+  "prMeta": "af {author} · {date}"
 }

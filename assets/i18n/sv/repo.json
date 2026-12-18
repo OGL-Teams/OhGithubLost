@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Anpassad domän",
   "deleteTypeConfirm": "Denna åtgärd kan inte ångras. Skriv lagringsnamnet {name} för att bekräfta borttagningen:",
-  "transferWarning": "När överföringen godkänns förlorar det nuvarande kontot administratörsbehörighet och kan inte ångra överföringen; kontrollera målkontot."
+  "transferWarning": "När överföringen godkänns förlorar det nuvarande kontot administratörsbehörighet och kan inte ångra överföringen; kontrollera målkontot.",
+  "prMeta": "av {author} · {date}"
 }

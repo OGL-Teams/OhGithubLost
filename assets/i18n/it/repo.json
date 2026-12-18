@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Dominio personalizzato",
   "deleteTypeConfirm": "Questa azione non può essere annullata. Digita il nome del repository {name} per confermare l'eliminazione:",
-  "transferWarning": "Una volta accettato, l'account attuale perde l'accesso amministratore e non può annullare il trasferimento; verifica l'account di destinazione."
+  "transferWarning": "Una volta accettato, l'account attuale perde l'accesso amministratore e non può annullare il trasferimento; verifica l'account di destinazione.",
+  "prMeta": "da {author} · {date}"
 }

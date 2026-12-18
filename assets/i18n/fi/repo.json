@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Mukautettu verkkotunnus",
   "deleteTypeConfirm": "Tätä toimintoa ei voi perua. Vahvista poisto kirjoittamalla tietovaraston nimi {name}:",
-  "transferWarning": "Hyväksynnän jälkeen nykyinen tili menettää ylläpitooikeudet eikä voi perua siirtoa; varmista kohdetili."
+  "transferWarning": "Hyväksynnän jälkeen nykyinen tili menettää ylläpitooikeudet eikä voi perua siirtoa; varmista kohdetili.",
+  "prMeta": "käyttäjältä {author} · {date}"
 }

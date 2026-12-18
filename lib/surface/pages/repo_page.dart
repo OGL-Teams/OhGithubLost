@@ -268,10 +268,15 @@ class _RepoPageState extends State<RepoPage> {
     }
   }
 
+  /// 星标状态代次：用户点了星标后自增，作废在途的初始查询。
+  int _starGeneration = 0;
+
   Future<void> _loadStarred() async {
+    final int gen = _starGeneration;
     try {
       final bool starred = await widget.surface.domain.api.isRepoStarred(_full);
-      if (mounted) {
+      // 用户已手动点过星标（代次变了）→ 丢弃这份旧结果（不能覆盖刚点亮的星）。
+      if (mounted && gen == _starGeneration) {
         setState(() => _starred = starred);
       }
     } catch (_) {
@@ -290,6 +295,7 @@ class _RepoPageState extends State<RepoPage> {
     if (_starBusy) {
       return;
     }
+    _starGeneration++;
     setState(() => _starBusy = true);
     final bool target = !_starred;
     try {
@@ -586,9 +592,11 @@ class _RepoPageState extends State<RepoPage> {
     ];
     final List<Widget> tabViews = <Widget>[
       _CodeTab(
-        // 路径参与身份：切分支回根时路径从旧目录变空串，key 变化会重建
-        // `_CodeTab` 并加载根目录 —— 否则它带着旧 `path` 打 404。
-        key: ValueKey<String>('code-$_branch-$_codePath'),
+        // ★ key 只含分支：路径**不再**参与 key。
+        //   带路径时，「搜索直达子目录文件」流（_openPath 设 _file 后回写父目录）
+        //   会让 key 变化 → State 被销毁重建 → 刚设的文件丢了、落到父目录列表。
+        //   路径变化改由 `didUpdateWidget` 统一处理（刷新目录）。
+        key: ValueKey<String>('code-$_branch'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
@@ -638,6 +646,7 @@ class _RepoPageState extends State<RepoPage> {
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
+        canWrite: canWrite,
       ),
       if (showSettingsTab)
         _RepoSettingsTab(
@@ -909,7 +918,8 @@ class _RepoPageState extends State<RepoPage> {
     }
     // ★ mounted 单独判：此前与「目录不存在」共用一个分支，页面已退出
     //   仍会走 _notifier.info（ScaffoldMessenger.of 命中去激活 element → 抛）。
-    if (!mounted) {
+    // ★ 再校验「现在还是不是目标分支」：连续切分支时旧探测不能回写新分支路径。
+    if (!mounted || _branch != next) {
       return;
     }
     if (probed == null || !probed.isDirectory) {
@@ -1348,6 +1358,10 @@ class _CodeTabState extends State<_CodeTab> {
     RepoFileResult result,
     String Function(String error) wrap,
   ) {
+    // 页面可能已退出（写操作在途返回上一页）：不要在已卸载 State 上弹通知。
+    if (!mounted) {
+      return;
+    }
     // ① 通知中心 / 调试日志：**每个失败项各记一条**，带文件路径，不去重、
     //    不截断数量——这是普通用户能看到的"最大日志源"，丢了就没处查。
     if (!result.ok) {
@@ -1518,17 +1532,34 @@ class _CodeTabState extends State<_CodeTab> {
     return out;
   }
 
+  /// 页面级路径变化（目录导航 / 搜索直达文件回写父目录）后的统一处理。
+  ///
+  /// 此前把「改 cacheKey + refresh」写在 `_goTo` 里，而此时 `widget.path`
+  /// 还是旧值 → 「新键拉旧目录」的竞态快照。现在在 didUpdateWidget 里做
+  /// （此时 widget.path 已是新值），`_loadPage` 读到的路径与 cacheKey 一致。
+  @override
+  void didUpdateWidget(covariant _CodeTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path) {
+      _entries.cacheKey = _keyFor(widget.path);
+      unawaited(_entries.refresh());
+      if (widget.path.isEmpty) {
+        _readmeTried = false;
+        unawaited(_loadReadme());
+      }
+    }
+  }
+
   Future<void> _goTo(String path) async {
     setState(() => _file = null);
-    // 目录写回页面（标签页重建后仍是这个目录）。
-    widget.onPathChanged(path);
-    // 快照键跟随目录：否则标签页重建后会拿到"上一个目录"的快照。
-    _entries.cacheKey = _keyFor(path);
-    await _entries.refresh();
-    if (path.isEmpty) {
-      _readmeTried = false;
-      await _loadReadme();
+    if (path == widget.path) {
+      // 同一目录（例如重复点当前目录）：didUpdateWidget 不会触发，这里自己刷。
+      _entries.cacheKey = _keyFor(path);
+      await _entries.refresh();
+      return;
     }
+    // 目录写回页面（标签页重建后仍是这个目录）；刷新由 didUpdateWidget 统一做。
+    widget.onPathChanged(path);
   }
 
   Future<void> _openPath(String path) async {
@@ -1556,7 +1587,13 @@ class _CodeTabState extends State<_CodeTab> {
         // `_codePath` 仍是空串，用户被丢回仓库根目录（路径"割裂"）。
         final String parent = _dirOf(content.path);
         if (parent != widget.path) {
+          // 父目录变了 → didUpdateWidget 会刷新目录列表。
           widget.onPathChanged(parent);
+        } else if (_entries.items.isEmpty && !_entries.loading) {
+          // 父目录没变（如搜索直达根目录文件）：目录列表从未加载过，
+          // 现在补一次——否则按返回会显示「目录为空」。
+          _entries.cacheKey = _keyFor(parent);
+          unawaited(_entries.refresh());
         }
       }
     } catch (error) {
@@ -1799,12 +1836,16 @@ class _CodeTabState extends State<_CodeTab> {
                       controller: content,
                       minLines: 4,
                       maxLines: 8,
+                      // ★ 必须 onChanged：否则输入正文不触发 setLocal，canCreate 不会重算，
+                      //   「创建」按钮永远禁用（校验也在 builder 里实时做）。
+                      onChanged: (String _) => setLocal(() {}),
                       style: const TextStyle(
                         fontFamily: kOglMonoFamily,
                         fontSize: OgLFont.monoMd,
                       ),
                       decoration: InputDecoration(
                         labelText: _t('contentRequired'),
+                        errorText: contentError,
                       ),
                     ),
                   const SizedBox(height: OgLSpace.sm),
@@ -1899,8 +1940,10 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier
-          .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier
+            .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       content.dispose();
       if (mounted) {
@@ -1977,8 +2020,10 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier
-          .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier
+            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -2082,11 +2127,17 @@ class _CodeTabState extends State<_CodeTab> {
       }
       OgLAppLog.instance.result('仓库', _t('dirDeleted'),
           _t('dirDeletedMeta', {'path': entry.path, 'count': paths.length}));
+      if (!mounted) {
+        return;
+      }
       _notifier.success(_t('dirDeletedPath', {'path': entry.path}));
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier.warning(_t('deleteDirFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier
+            .warning(_t('deleteDirFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -2190,8 +2241,10 @@ class _CodeTabState extends State<_CodeTab> {
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
-      _notifier
-          .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier
+            .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -3026,6 +3079,9 @@ class _IssuesTabState extends State<_IssuesTab> {
   late final PagedController<Map<String, dynamic>> _paged =
       PagedController<Map<String, dynamic>>(
     loader: _load,
+    // 去重键：翻页期间有新提交会整体位移 → 不传 keyOf 会出现重复行，
+    // 且重复行会撞出两个同 tag 的 Hero（debug 断言崩）。
+    keyOf: (Map<String, dynamic> m) => ghInt(m, 'number'),
     onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
   );
   Future<List<Map<String, dynamic>>> _load(int page) =>
@@ -3114,8 +3170,8 @@ class _IssuesTabState extends State<_IssuesTab> {
     }
   }
 
-  void _openIssue(Map<String, dynamic> item) {
-    Navigator.of(context).push<void>(
+  Future<void> _openIssue(Map<String, dynamic> item) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => IssuePage(
           surface: widget.surface,
@@ -3125,6 +3181,10 @@ class _IssuesTabState extends State<_IssuesTab> {
         ),
       ),
     );
+    // 详情页可关闭/重开/改标题/改标签/评论：返回后刷新列表（否则状态陈旧）。
+    if (mounted) {
+      unawaited(_paged.refresh());
+    }
   }
 
   @override
@@ -3194,7 +3254,7 @@ class _IssuesTabState extends State<_IssuesTab> {
                             onPressed: () => _close(number),
                           )
                         : const Icon(Icons.chevron_right),
-                    onTap: () => _openIssue(item),
+                    onTap: () => unawaited(_openIssue(item)),
                   );
                 },
                 emptyIcon: Icons.task_alt,
@@ -3227,6 +3287,7 @@ class _PullsTabState extends State<_PullsTab> {
   late final PagedController<Map<String, dynamic>> _paged =
       PagedController<Map<String, dynamic>>(
     loader: _load,
+    keyOf: (Map<String, dynamic> m) => ghInt(m, 'number'),
     onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
   );
   Future<List<Map<String, dynamic>>> _load(int page) =>
@@ -3301,7 +3362,10 @@ class _PullsTabState extends State<_PullsTab> {
                   OgLMd3Row(
                 leading: const Icon(Icons.call_merge),
                 title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                subtitle: 'by ${ghLogin(item)} · ${ghDate(item, 'created_at')}',
+                subtitle: _t('prMeta', {
+                  'author': ghLogin(item),
+                  'date': ghDate(item, 'created_at')
+                }),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _openPull(item),
               ),
@@ -3338,6 +3402,9 @@ class _TagsTab extends StatelessWidget {
         surface: surface,
         fullName: fullName,
         canWrite: canWrite,
+        // 内嵌在仓库页的标签里：不再套一层 Scaffold+AppBar（否则多出一条
+        // 带返回箭头的「标签」标题栏，与 TabBar 重复）。
+        embedded: true,
       );
 }
 
@@ -3379,6 +3446,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
       });
       return list;
     },
+    keyOf: (GhRelease r) => r.tagName,
     cacheKey: 'releases:${widget.fullName}',
     // 必须与 loader 的 per_page 一致：否则 done 判定（list.length < pageSize）
     // 会在第一页就成立（10 < 30），列表被截断到 10 条且永远不出「加载更多」。
@@ -3575,6 +3643,7 @@ class _BranchesTabState extends State<_BranchesTab> {
       page: page,
     ),
     cacheKey: 'branches:${widget.fullName}',
+    keyOf: (GhBranch b) => b.name,
     onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
   );
   final TextEditingController _createName = TextEditingController();
@@ -3640,6 +3709,9 @@ class _BranchesTabState extends State<_BranchesTab> {
       );
       OgLAppLog.instance.result(_t('branches'), _t('branchCreated'), trimmed);
       await _paged.refresh();
+      if (!mounted) {
+        return;
+      }
       widget.onBranchChanged();
     } catch (error) {
       if (mounted) {
@@ -3859,6 +3931,7 @@ class _CommitsTabState extends State<_CommitsTab> {
       page: page,
     ),
     cacheKey: 'commits:${widget.fullName}:${widget.branch}',
+    keyOf: (GhCommit c) => c.sha,
     onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
   );
 
@@ -3915,12 +3988,16 @@ class _ActionsTab extends StatefulWidget {
     required this.surface,
     required this.fullName,
     required this.branch,
+    required this.canWrite,
     super.key,
   });
 
   final SurfaceBridge surface;
   final String fullName;
   final String branch;
+
+  /// 是否可写（只有 push 权限者才显示「手动触发」）。
+  final bool canWrite;
 
   @override
   State<_ActionsTab> createState() => _ActionsTabState();
@@ -3931,6 +4008,7 @@ class _ActionsTabState extends State<_ActionsTab> {
   late final PagedController<Map<String, dynamic>> _paged =
       PagedController<Map<String, dynamic>>(
     loader: _load,
+    keyOf: (Map<String, dynamic> m) => ghInt(m, 'id'),
     cacheKey: 'actions:${widget.fullName}:${widget.branch}',
     // 同上：与 per_page 对齐，避免第一页即判 done。
     pageSize: _kHeavyPageSize,
@@ -4024,9 +4102,11 @@ class _ActionsTabState extends State<_ActionsTab> {
                   OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
               child: Row(
                 children: <Widget>[
-                  FilledButton.tonal(
-                      onPressed: _dispatch, child: Text(_t('manualTrigger'))),
-                  const SizedBox(width: OgLSpace.md),
+                  if (widget.canWrite) ...<Widget>[
+                    FilledButton.tonal(
+                        onPressed: _dispatch, child: Text(_t('manualTrigger'))),
+                    const SizedBox(width: OgLSpace.md),
+                  ],
                   Expanded(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -4137,7 +4217,8 @@ class _RepoSettingsTab extends StatefulWidget {
   State<_RepoSettingsTab> createState() => _RepoSettingsTabState();
 }
 
-class _RepoSettingsTabState extends State<_RepoSettingsTab> {
+class _RepoSettingsTabState extends State<_RepoSettingsTab>
+    with AutomaticKeepAliveClientMixin {
   late final TextEditingController _name =
       TextEditingController(text: widget.repo.name);
   final TextEditingController _cname = TextEditingController();
@@ -4572,16 +4653,20 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
       return;
     }
     setState(() => _busy = true);
+    // 列表/搜索来的 repo 可能没有 defaultBranch（空串）。空串原样放进 PATCH body
+    // 会 422；传 null 让服务端走默认分支（读路径本来就忽略空串）。
+    final String? cnameBranch =
+        widget.repo.defaultBranch.isEmpty ? null : widget.repo.defaultBranch;
     try {
       final GhContent? existing = await widget.surface.domain.api
-          .content(_full, 'CNAME', branch: widget.repo.defaultBranch);
+          .content(_full, 'CNAME', branch: cnameBranch);
       if (existing == null) {
         await widget.surface.domain.api.putContent(
           _full,
           'CNAME',
           content: '$domain\n',
           message: 'chore: configure custom domain',
-          branch: widget.repo.defaultBranch,
+          branch: cnameBranch,
         );
       } else {
         final GhWriteResult result =
@@ -4591,7 +4676,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
           content: '$domain\n',
           message: 'chore: configure custom domain',
           baseSha: existing.sha,
-          branch: widget.repo.defaultBranch,
+          branch: cnameBranch,
         );
         if (!result.ok) {
           if (mounted) {
@@ -4738,8 +4823,15 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab> {
     );
   }
 
+  // ★ 保持存活：TabBarView 会销毁不可见标签页。本页表单是 State 级草稿
+  //   （输入到一半的改名/描述/homepage/topics/CNAME），被销毁即静默丢失，
+  //   PopScope 的「放弃修改？」拦截也随之失效。切走不销毁。
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final ThemeData theme = Theme.of(context);
     // 返回拦截：表单有未保存内容时先确认再离开（该标签页在仓库页内，
     // 拦截的是整个仓库页的后退，效果与代码编辑器一致）。

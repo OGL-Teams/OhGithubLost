@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Domínio personalizado",
   "deleteTypeConfirm": "Esta ação não pode ser desfeita. Digite o nome do repositório {name} para confirmar a exclusão:",
-  "transferWarning": "Após a aceitação, a conta atual perde o acesso de administrador e não pode desfazer a transferência; verifique a conta de destino."
+  "transferWarning": "Após a aceitação, a conta atual perde o acesso de administrador e não pode desfazer a transferência; verifique a conta de destino.",
+  "prMeta": "por {author} · {date}"
 }

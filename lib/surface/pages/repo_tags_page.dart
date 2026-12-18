@@ -30,12 +30,17 @@ class RepoTagsPage extends StatefulWidget {
     required this.surface,
     required this.fullName,
     this.canWrite = false,
+    this.embedded = false,
     super.key,
   });
 
   final SurfaceBridge surface;
   final String fullName;
   final bool canWrite;
+
+  /// 内嵌在仓库页标签里：不再套一层 Scaffold + AppBar（否则多出一条带返回
+  /// 箭头的「标签」标题栏，与仓库页的 TabBar 重复）。
+  final bool embedded;
 
   @override
   State<RepoTagsPage> createState() => _RepoTagsPageState();
@@ -166,6 +171,9 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) {
+      return _buildBody(context);
+    }
     return Scaffold(
       appBar: OgLAppBar(
         title: Text(_t('title')),

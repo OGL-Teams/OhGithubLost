@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Aangepast domein",
   "deleteTypeConfirm": "Deze actie kan niet ongedaan worden gemaakt. Typ de repositorynaam {name} om het verwijderen te bevestigen:",
-  "transferWarning": "Na acceptatie verliest het huidige account beheerdersrechten en kan de overdracht niet ongedaan maken; controleer het doelaccount."
+  "transferWarning": "Na acceptatie verliest het huidige account beheerdersrechten en kan de overdracht niet ongedaan maken; controleer het doelaccount.",
+  "prMeta": "door {author} · {date}"
 }

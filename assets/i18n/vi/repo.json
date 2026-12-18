@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Tên miền tùy chỉnh",
   "deleteTypeConfirm": "Hành động này không thể hoàn tác. Nhập tên kho lưu trữ {name} để xác nhận xóa:",
-  "transferWarning": "Sau khi được chấp nhận, tài khoản hiện tại sẽ mất quyền quản trị và không thể hoàn tác chuyển giao; hãy kiểm tra tài khoản đích."
+  "transferWarning": "Sau khi được chấp nhận, tài khoản hiện tại sẽ mất quyền quản trị và không thể hoàn tác chuyển giao; hãy kiểm tra tài khoản đích.",
+  "prMeta": "bởi {author} · {date}"
 }

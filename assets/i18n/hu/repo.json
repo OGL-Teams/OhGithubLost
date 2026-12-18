@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Egyéni tartomány",
   "deleteTypeConfirm": "Ez a művelet nem visszavonható. A törlés megerősítéséhez írja be a tároló nevét: {name}",
-  "transferWarning": "Elfogadás után az aktuális fiók elveszíti az adminisztrátori hozzáférést, és nem vonhatja vissza az átadást; ellenőrizze a célfiókot."
+  "transferWarning": "Elfogadás után az aktuális fiók elveszíti az adminisztrátori hozzáférést, és nem vonhatja vissza az átadást; ellenőrizze a célfiókot.",
+  "prMeta": "{author} által · {date}"
 }

@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "사용자 지정 도메인",
   "deleteTypeConfirm": "이 작업은 되돌릴 수 없습니다. 삭제를 확인하려면 저장소 이름 {name}을(를) 입력하세요:",
-  "transferWarning": "수락되면 현재 계정은 관리자 권한을 잃고 전송을 취소할 수 없습니다. 대상 계정이 올바른지 확인하세요."
+  "transferWarning": "수락되면 현재 계정은 관리자 권한을 잃고 전송을 취소할 수 없습니다. 대상 계정이 올바른지 확인하세요.",
+  "prMeta": "{author} 작성 · {date}"
 }

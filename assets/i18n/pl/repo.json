@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Domena niestandardowa",
   "deleteTypeConfirm": "Tej operacji nie można cofnąć. Wpisz nazwę repozytorium {name}, aby potwierdzić usunięcie:",
-  "transferWarning": "Po zaakceptowaniu bieżące konto traci uprawnienia administratora i nie może cofnąć transferu; sprawdź konto docelowe."
+  "transferWarning": "Po zaakceptowaniu bieżące konto traci uprawnienia administratora i nie może cofnąć transferu; sprawdź konto docelowe.",
+  "prMeta": "od {author} · {date}"
 }

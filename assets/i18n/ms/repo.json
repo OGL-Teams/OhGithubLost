@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Domain tersuai",
   "deleteTypeConfirm": "Tindakan ini tidak boleh dibatalkan. Taip nama repositori {name} untuk mengesahkan pemadaman:",
-  "transferWarning": "Setelah diterima, akaun semasa kehilangan akses admin dan tidak boleh membatalkan pemindahan; pastikan akaun sasaran betul."
+  "transferWarning": "Setelah diterima, akaun semasa kehilangan akses admin dan tidak boleh membatalkan pemindahan; pastikan akaun sasaran betul.",
+  "prMeta": "oleh {author} · {date}"
 }

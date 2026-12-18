@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Domaine personnalisé",
   "deleteTypeConfirm": "Cette action est irréversible. Saisissez le nom du dépôt {name} pour confirmer la suppression :",
-  "transferWarning": "Une fois accepté, le compte actuel perd les droits d'administration et ne peut pas annuler le transfert ; vérifiez le compte cible."
+  "transferWarning": "Une fois accepté, le compte actuel perd les droits d'administration et ne peut pas annuler le transfert ; vérifiez le compte cible.",
+  "prMeta": "par {author} · {date}"
 }

@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Egendefinert domene",
   "deleteTypeConfirm": "Denne handlingen kan ikke angres. Skriv inn depotnavnet {name} for å bekrefte slettingen:",
-  "transferWarning": "Når overføringen godtas, mister den nåværende kontoen administratortilgang og kan ikke angre overføringen; kontroller målkontoen."
+  "transferWarning": "Når overføringen godtas, mister den nåværende kontoen administratortilgang og kan ikke angre overføringen; kontroller målkontoen.",
+  "prMeta": "av {author} · {date}"
 }

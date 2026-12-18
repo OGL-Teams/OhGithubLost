@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Vlastní doména",
   "deleteTypeConfirm": "Tuto akci nelze vrátit zpět. Pro potvrzení smazání zadejte název repozitáře {name}:",
-  "transferWarning": "Po přijetí ztratí aktuální účet oprávnění správce a nebude moci přenos vrátit zpět; zkontrolujte cílový účet."
+  "transferWarning": "Po přijetí ztratí aktuální účet oprávnění správce a nebude moci přenos vrátit zpět; zkontrolujte cílový účet.",
+  "prMeta": "od {author} · {date}"
 }

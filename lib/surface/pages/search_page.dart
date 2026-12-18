@@ -1589,6 +1589,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           surface: widget.surface,
           repo: repo,
           initialPath: hit.initialPath,
+          // 与搜索结果的共享元素 scope 一致（否则 Hero tag 不匹配、静默不飞）。
+          sharedScope: 'search',
         ),
       ),
     );

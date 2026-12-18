@@ -252,5 +252,6 @@
   "pagesSection": "GitHub Pages",
   "cnameSection": "Benutzerdefinierte Domain",
   "deleteTypeConfirm": "Diese Aktion kann nicht rückgängig gemacht werden. Gib den Repository-Namen {name} ein, um das Löschen zu bestätigen:",
-  "transferWarning": "Nach Annahme verliert das aktuelle Konto die Administratorrechte und kann die Übertragung nicht widerrufen; prüfe das Zielkonto."
+  "transferWarning": "Nach Annahme verliert das aktuelle Konto die Administratorrechte und kann die Übertragung nicht widerrufen; prüfe das Zielkonto.",
+  "prMeta": "von {author} · {date}"
 }
