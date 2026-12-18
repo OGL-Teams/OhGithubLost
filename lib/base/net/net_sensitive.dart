@@ -48,6 +48,11 @@ String _normalizeHost(String host) {
 }
 
 int _effectivePort(Uri u) {
+  // 显式端口优先：https://host:8443 与 https://host（443）是不同信任域，
+  // 不能把带凭证的请求判为同源（第7批A 重定向守卫测试抓到）。
+  if (u.hasPort) {
+    return u.port;
+  }
   final String s = u.scheme.toLowerCase();
   if (s == 'https') {
     return 443;
@@ -55,7 +60,7 @@ int _effectivePort(Uri u) {
   if (s == 'http') {
     return 80;
   }
-  return u.hasPort ? u.port : 0;
+  return 0;
 }
 
 /// 请求头是否携带任一跨主机不得外泄的凭证头（小写比较）。
