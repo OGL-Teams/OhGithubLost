@@ -75,6 +75,16 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
   /// 编辑成功后置位，返回列表页时带回，列表据此刷新（P1-4）。
   bool _changed = false;
 
+  @override
+  void dispose() {
+    // 编辑对话框控制器随 State 释放（P2-7），避免 pop 同帧 dispose。
+    for (final TextEditingController controller
+        in _editControllers ?? <TextEditingController>[]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
   Future<void> _edit() async {
     // P1-3：请求放进对话框内，校验失败/写入失败时保留输入；成功才 pop。
     // 控制器随 State 释放（P2-7），避免 pop 同帧 dispose 掐断退场动画。
@@ -87,6 +97,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     final TextEditingController body = TextEditingController(
       text: _release.body ?? '',
     );
+    // 每次打开先释放上一轮编辑的控制器（多次编辑不泄漏）。
+    for (final TextEditingController old
+        in _editControllers ?? <TextEditingController>[]) {
+      old.dispose();
+    }
     _editControllers = <TextEditingController>[tag, name, body];
     bool draft = _release.isDraft;
     bool prerelease = _release.isPrerelease;

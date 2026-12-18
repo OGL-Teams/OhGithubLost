@@ -1283,7 +1283,7 @@ Widget _dialogCancelButton(ValueListenable<bool> busy) {
     builder: (BuildContext context, bool saving, Widget? child) {
       return TextButton(
         onPressed: saving ? null : () => Navigator.of(context).pop(false),
-        child: child,
+        child: child ?? Text(_t('cancel')),
       );
     },
     child: Text(_t('cancel')),

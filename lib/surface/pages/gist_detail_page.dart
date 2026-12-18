@@ -205,6 +205,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
     final TextEditingController controller = TextEditingController(
       text: file.content,
     );
+    _editFileController?.dispose(); // 多次编辑：先释放上一轮控制器
     _editFileController = controller;
     bool saving = false;
     String? err;

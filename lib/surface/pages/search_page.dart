@@ -638,7 +638,7 @@ class _DiscoverPageState extends State<DiscoverPage>
             _readmeOf[repo.fullName] = readme;
           }
           if (!_versionOf.containsKey(repo.fullName)) {
-            final String version =
+            final String? version =
                 await widget.surface.domain.api.latestVersionOf(repo.fullName);
             if (myGeneration != _repoGeneration) return;
             _versionOf[repo.fullName] = version;
