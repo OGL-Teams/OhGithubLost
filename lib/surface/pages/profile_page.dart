@@ -134,6 +134,8 @@ class _ProfilePageState extends State<ProfilePage> {
     // 会话里的账号信息必须跟着切换走，否则中枢层仍认为自己还是旧账号。
     await widget.surface.domain.session.refreshAccount();
     await widget.onAccountsChanged();
+    // 草稿按账号分域：切号/移除不会触发 draftsChanged，角标需主动重算。
+    unawaited(_loadDraftCount());
   }
 
   Future<void> _switchTo(GhAccount account) async {

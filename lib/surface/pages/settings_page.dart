@@ -915,7 +915,9 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       await _settings.setUiFont(id);
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -930,10 +932,14 @@ class _SettingsPageState extends State<SettingsPage> {
         source: OgLBuiltinFonts.urlsOf(id).first,
       ));
       await _settings.setUiFont(id);
-      _notifier.success(_t('uiFontDone'));
+      if (mounted) {
+        _notifier.success(_t('uiFontDone'));
+      }
     } catch (error) {
       // 下载失败不假装成功：提示可改为本地导入。
-      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -982,9 +988,13 @@ class _SettingsPageState extends State<SettingsPage> {
       final String id = action.substring(4);
       try {
         await _settings.removeCustomFont(id);
-        _notifier.success(_t('uiFontRemoved'));
+        if (mounted) {
+          _notifier.success(_t('uiFontRemoved'));
+        }
       } catch (error) {
-        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+        if (mounted) {
+          _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+        }
       }
     }
   }
@@ -998,7 +1008,9 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       await _registerPickedFont(bytes, source: 'local');
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -1047,7 +1059,9 @@ class _SettingsPageState extends State<SettingsPage> {
       final Uint8List bytes = await OgLFontLoader.instance.bytesOf(probe);
       await _registerPickedFont(bytes, source: link);
     } catch (error) {
-      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -1072,7 +1086,9 @@ class _SettingsPageState extends State<SettingsPage> {
     );
     await OgLFontLoader.instance.ensureLoaded(font);
     await _settings.upsertCustomFont(font);
-    _notifier.success(_t('uiFontDone'));
+    if (mounted) {
+      _notifier.success(_t('uiFontDone'));
+    }
   }
 
   /// **代码与文件**分组：高亮 / 高亮主题 / （自定义配色）/ 换行 / 代码字号 / 排序。
@@ -2187,7 +2203,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       MaterialPageRoute<void>(
                         builder: (BuildContext context) => ProfilePage(
                           surface: widget.surface,
-                          onAccountsChanged: () async {},
+                          report: widget.report,
+                          // 账户变更后本页已监听 auth 通知（_refreshAccount），
+                          // 这里再显式重建一次账户 Future，双保险。
+                          onAccountsChanged: () async => _refreshAccount(),
                         ),
                       ),
                     ),

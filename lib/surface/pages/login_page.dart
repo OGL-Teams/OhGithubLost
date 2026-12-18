@@ -60,6 +60,9 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  /// 跳过按钮的防重入闸门（skip 可能含异步逻辑）。
+  bool _skipping = false;
+
   final TextEditingController _input = TextEditingController();
   bool _busy = false;
   bool _obscure = true;
@@ -384,10 +387,17 @@ class _LoginPageState extends State<LoginPage> {
         actions: <Widget>[
           if (skip != null)
             TextButton(
-              onPressed: _busy
+              onPressed: _busy || _skipping
                   ? null
                   : () async {
-                      await skip();
+                      setState(() => _skipping = true);
+                      try {
+                        await skip();
+                      } finally {
+                        if (mounted) {
+                          setState(() => _skipping = false);
+                        }
+                      }
                     },
               child: Text(OgLI18n.instance.t('login', 'skip')),
             ),

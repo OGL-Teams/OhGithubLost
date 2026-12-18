@@ -413,15 +413,24 @@ class GhApiBase implements CacheRemote {
             raw: const <String, dynamic>{},
           );
         }
+        // ★ 缓存命中也要给 raw 填 base64：file_preview_page 与
+        //   repo_page._readImageBytes 都从 raw['content'] 取字节。此前这里
+        //   恒返回空 raw，导致缓存命中的文本/SVG/XML 一律误判「文件过大」。
+        //   entry.content 是已 UTF-8 解码的文本，能被缓存说明本身可无损往返；
+        //   二进制内容在缓存层会解码失败并落网络兜底，不进这条分支。
+        final List<int> rawBytes = utf8.encode(entry.content);
         return GhContent(
           path: path,
           sha: entry.sha,
           // 字节数而非 UTF-16 code unit 数：网络路径用的是 GitHub 的
           // 真实 size，缓存路径不能自己编一个（含 CJK 时明显偏小，
           // 同一文件两次显示不同大小）。
-          size: utf8.encode(entry.content).length,
+          size: rawBytes.length,
           text: entry.content,
-          raw: const <String, dynamic>{},
+          raw: <String, dynamic>{
+            'encoding': 'base64',
+            'content': base64Encode(rawBytes),
+          },
         );
       } catch (_) {
         // 缓存键非法 / 远端未绑定 / 完整性校验失败：落回网络。

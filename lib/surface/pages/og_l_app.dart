@@ -74,8 +74,10 @@ class OgLApp extends StatelessWidget {
               //   此前只有 `MediaQuery.disableAnimations` 一条通路，转场 / Hero /
               //   ExpansionTile 拿到的是原始档位，导致「开了减少动效但整页还在动」。
               //   统一在这里算出，喂给下面所有消费点。
+              // 用细粒度 disableAnimationsOf 而非全量 MediaQuery.of：
+              // 后者订阅整个 MediaQueryData，键盘/旋转变化都会重建应用根。
               final int effectiveLevel = OgLMotion.disableAnimations(
-                MediaQuery.of(context),
+                MediaQuery.disableAnimationsOf(context),
                 motionLevel: current.motionLevel,
                 reduceMotion: current.reduceMotion,
               )
@@ -130,7 +132,7 @@ class OgLApp extends StatelessWidget {
                       data: query.copyWith(
                         textScaler: TextScaler.linear(scale),
                         disableAnimations: OgLMotion.disableAnimations(
-                          query,
+                          query.disableAnimations,
                           motionLevel: current.motionLevel,
                           reduceMotion: current.reduceMotion,
                         ),

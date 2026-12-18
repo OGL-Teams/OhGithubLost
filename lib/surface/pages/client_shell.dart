@@ -288,6 +288,9 @@ class _OgLClientShellState extends State<OgLClientShell> {
         surface: widget.surface,
         onLoggedIn: _check,
         onSkip: () async {
+          // 同步 domain 会话级游客态：让 activeAccount() 返回 null，
+          // 与外壳登录门同源，避免 expired 账号元数据被页面当成已登录。
+          widget.surface.domain.auth.markGuest();
           setState(() => _guest = true);
         },
       );

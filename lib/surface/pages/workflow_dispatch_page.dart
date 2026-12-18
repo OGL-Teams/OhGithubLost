@@ -396,12 +396,29 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       return true;
     }
     for (final _WfInput input in _form) {
-      final TextEditingController? controller = _formText[input.name];
-      if (controller == null) {
-        continue;
-      }
-      if (controller.text != (input.defaultValue ?? '')) {
-        return true;
+      switch (input.type) {
+        case 'choice':
+          final String fallback =
+              input.options.isEmpty ? '' : input.options.first;
+          final String current = _formChoice[input.name] ?? fallback;
+          final String initial = input.defaultValue ?? fallback;
+          if (current != initial) {
+            return true;
+          }
+        case 'boolean':
+          final bool current = _formBool[input.name] ?? false;
+          final bool initial = input.defaultValue == 'true';
+          if (current != initial) {
+            return true;
+          }
+        default:
+          final TextEditingController? controller = _formText[input.name];
+          if (controller == null) {
+            continue;
+          }
+          if (controller.text != (input.defaultValue ?? '')) {
+            return true;
+          }
       }
     }
     return false;

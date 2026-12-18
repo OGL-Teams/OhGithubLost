@@ -180,6 +180,11 @@ class GhAuthService extends ChangeNotifier {
   KernelDiagnostics? _diagnostics;
 
   GhAuthState _state = GhAuthState.unknown;
+
+  /// 会话级游客态：跳过登录后，本会话内所有「活跃账号」读取一律返回 null，
+  /// 让页面侧 `activeAccount()` 与外壳的游客登录门同源（避免 expired 账号
+  /// 元数据仍在时被当成已登录、拿失效令牌发请求）。不持久化——重启后重新探测。
+  bool _guestMode = false;
   String? _stateReason;
 
   /// 账号元数据内存缓存：安全存储逐 key 读取很慢（几十 ms/次），
@@ -262,6 +267,7 @@ class GhAuthService extends ChangeNotifier {
   /// 两个存储是分开写的：即使 KV 写失败，令牌也不会丢；
   /// 反之令牌写失败则**不落元数据**——避免出现"账号在、令牌不在"的假象。
   Future<void> saveAccount(GhAccount account, GhToken token) async {
+    _guestMode = false; // 登录成功：退出会话级游客态
     _accountsCache = null; // 写操作：失效缓存
     await _vault.writeSecret('$secretPrefix${account.id}', token.value);
     await _store.write(
@@ -287,10 +293,16 @@ class GhAuthService extends ChangeNotifier {
   }
 
   /// 当前账号 ID（未设置返回 `null`）。
-  Future<String?> activeAccountId() async => await _store.read(activeKey);
+  Future<String?> activeAccountId() async {
+    if (_guestMode) {
+      return null;
+    }
+    return await _store.read(activeKey);
+  }
 
   /// 当前账号（未设置返回 `null`）。
   Future<GhAccount?> activeAccount() async {
+    // 游客态下 activeAccountId() 已返回 null，这里无需再判 _guestMode。
     final id = await activeAccountId();
     if (id == null) {
       return null;
@@ -333,17 +345,26 @@ class GhAuthService extends ChangeNotifier {
   }
 
   /// 标记为游客模式。
-  void markGuest() => _setState(GhAuthState.guest);
+  void markGuest() {
+    _guestMode = true;
+    _setState(GhAuthState.guest, reason: '游客模式');
+  }
+
+  /// 当前是否处于会话级游客态。
+  bool get isGuest => _guestMode;
 
   /// 标记为未登录。
-  void markSignedOut([String? reason]) =>
-      _setState(GhAuthState.signedOut, reason: reason);
+  void markSignedOut([String? reason]) {
+    _guestMode = false;
+    _setState(GhAuthState.signedOut, reason: reason);
+  }
 
   /// 切换当前账号。
   ///
   /// **切换前校验令牌存在**：切到一个没有令牌的账号，
   /// 只会让用户以为"登录了"却处处 401。
   Future<bool> switchTo(String id) async {
+    _guestMode = false; // 切号：退出游客态
     if (!await hasToken(id)) {
       _diagnostics?.warn(
         'AUTH',
