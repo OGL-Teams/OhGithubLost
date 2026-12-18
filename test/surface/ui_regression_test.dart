@@ -422,7 +422,7 @@ void main() {
         expect(about.contains("_t('$key')"), isFalse,
             reason: '关于页不得再出现 $key 占位/旧文案');
       }
-      expect(about.contains('kOgLDependencyLicenses'), isTrue,
+      expect(about.contains('ogLDependencyLicenses()'), isTrue,
           reason: '致谢必须复用依赖唯一事实源，不手写第二份名单');
       expect(about.contains('_licenseCareRows('), isTrue,
           reason: '协议说明平铺行必须在位');

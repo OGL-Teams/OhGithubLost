@@ -47,12 +47,12 @@ Future<String> startWebFlow({
   final int port = server.port;
   // ★ 第6批A P2-1：state 必须密码学不可预测（RFC 8252）——
   //   时间戳+端口可被本机进程推断，无法满足 CSRF 防护。
-  final String state = 'ogl-' +
-      base64Url
-          .encode(
-            List<int>.generate(32, (_) => math.Random.secure().nextInt(256)),
-          )
-          .replaceAll('=', '');
+  final String randomState = base64Url
+      .encode(
+        List<int>.generate(32, (_) => math.Random.secure().nextInt(256)),
+      )
+      .replaceAll('=', '');
+  final String state = 'ogl-$randomState';
   final Uri authorize =
       Uri.parse(_authorizeUrl).replace(queryParameters: <String, String>{
     'client_id': clientId,
