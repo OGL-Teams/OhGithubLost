@@ -89,7 +89,9 @@ class _PullPageState extends State<PullPage> {
   /// PR 状态 → 中文（打开 / 已合并 / 草稿 / 已关闭）。
   String _stateText() {
     final String state = ghStr(widget.pull, 'state');
-    final bool merged = widget.pull['merged'] == true;
+    // 列表接口（Pull Request Simple）没有布尔 merged；靠 merged_at / merge_commit_sha。
+    final bool merged = ghStr(widget.pull, 'merged_at').isNotEmpty ||
+        ghStr(widget.pull, 'merge_commit_sha').isNotEmpty;
     final bool draft = widget.pull['draft'] == true;
     if (merged) {
       return _t('merged');
@@ -101,6 +103,17 @@ class _PullPageState extends State<PullPage> {
       return _t('draft');
     }
     return state == 'open' ? _t('open') : state;
+  }
+
+  OgLTone _stateTone() {
+    if (ghStr(widget.pull, 'merged_at').isNotEmpty ||
+        widget.pull['merged'] == true ||
+        ghStr(widget.pull, 'merge_commit_sha').isNotEmpty) {
+      return OgLTone.primary;
+    }
+    return ghStr(widget.pull, 'state') == 'open'
+        ? OgLTone.primary
+        : OgLTone.neutral;
   }
 
   @override
@@ -133,14 +146,14 @@ class _PullPageState extends State<PullPage> {
                     children: <Widget>[
                       OgLStatusPill(
                         _stateText(),
-                        tone: ghStr(widget.pull, 'state') == 'open'
-                            ? OgLTone.primary
-                            : OgLTone.neutral,
+                        tone: _stateTone(),
                       ),
                       const SizedBox(width: OgLSpace.sm),
                       Expanded(
                         child: Text(
-                          'by ${ghLogin(widget.pull)} · '
+                          '${_t('byAuthor', {
+                                'login': ghLogin(widget.pull)
+                              })} · '
                           '${ghDate(widget.pull, 'created_at')}',
                           style: theme.textTheme.bodySmall,
                         ),

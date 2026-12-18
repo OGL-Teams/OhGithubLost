@@ -39,5 +39,6 @@
   "updated": "Diperbarui",
   "viewFileDetail": "Lihat detail berkas",
   "assetActions": "Operasi lainnya",
-  "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}"
+  "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}",
+  "noNotes": "No release notes to copy"
 }

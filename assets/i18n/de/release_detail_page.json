@@ -39,5 +39,6 @@
   "updated": "Aktualisiert",
   "viewFileDetail": "Dateidetails anzeigen",
   "assetActions": "Mehr Aktionen",
-  "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet"
+  "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet",
+  "noNotes": "No release notes to copy"
 }

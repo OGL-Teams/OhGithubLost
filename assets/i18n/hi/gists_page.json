@@ -9,5 +9,7 @@
   "openInBrowser": "ब्राउज़र में खोलें",
   "private": "निजी",
   "public": "सार्वजनिक",
-  "title": "Gist"
+  "title": "Gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

@@ -39,5 +39,6 @@
   "updated": "Uppdaterad",
   "viewFileDetail": "Visa filinformation",
   "assetActions": "Fler åtgärder",
-  "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}"
+  "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}",
+  "noNotes": "No release notes to copy"
 }

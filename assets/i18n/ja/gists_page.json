@@ -9,5 +9,7 @@
   "openInBrowser": "ブラウザで開く",
   "private": "非公開",
   "public": "公開",
-  "title": "Gist スニペット"
+  "title": "Gist スニペット",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

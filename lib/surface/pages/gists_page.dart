@@ -65,7 +65,7 @@ class _GistsPageState extends State<GistsPage> {
     final controller = AsyncController<List<Map<String, dynamic>>>(
       label: 'Gist',
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () => widget.surface.domain.api.gists(),
+      loader: () => widget.surface.domain.api.gists(perPage: 100),
     );
     _gists = controller;
     return controller;
@@ -136,6 +136,7 @@ class _GistsPageState extends State<GistsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('title'))),
       floatingActionButton: FloatingActionButton.extended(
@@ -159,10 +160,20 @@ class _GistsPageState extends State<GistsPage> {
           onRefresh: () => _gistsC().load(),
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: gists.length,
+            itemCount: gists.length + (gists.length >= 100 ? 1 : 0),
             separatorBuilder: (BuildContext context, int index) =>
                 const Divider(height: 1),
             itemBuilder: (BuildContext context, int index) {
+              if (index >= gists.length) {
+                return Padding(
+                  padding: const EdgeInsets.all(OgLSpace.md),
+                  child: Text(
+                    _t('gistsMore'),
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
               final Map<String, dynamic> gist = gists[index];
               final bool isPublic = gist['public'] == true;
               return OgLReveal(
@@ -175,8 +186,7 @@ class _GistsPageState extends State<GistsPage> {
                   ),
                   title: _titleOf(gist),
                   subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
-                      '${isPublic ? _t('public') : _t('private')} · '
-                      '${ghDate(gist, 'updated_at')}',
+                      ' · ${ghDate(gist, 'updated_at')}',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[

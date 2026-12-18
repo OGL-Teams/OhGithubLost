@@ -39,5 +39,6 @@
   "updated": "تم التحديث",
   "viewFileDetail": "عرض تفاصيل الملف",
   "assetActions": "إجراءات أخرى",
-  "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}"
+  "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}",
+  "noNotes": "No release notes to copy"
 }

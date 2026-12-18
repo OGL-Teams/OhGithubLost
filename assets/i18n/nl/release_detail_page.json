@@ -39,5 +39,6 @@
   "updated": "Bijgewerkt",
   "viewFileDetail": "Bestandsdetails bekijken",
   "assetActions": "Meer acties",
-  "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd"
+  "tokenExitCancelled": "Download geannuleerd: het Token wordt niet naar host {host} verstuurd",
+  "noNotes": "No release notes to copy"
 }

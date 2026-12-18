@@ -4,5 +4,6 @@
   "draft": "草稿",
   "merged": "已合并",
   "noChangedFiles": "没有变更文件",
-  "open": "打开中"
+  "open": "打开中",
+  "byAuthor": "作者 {login}"
 }

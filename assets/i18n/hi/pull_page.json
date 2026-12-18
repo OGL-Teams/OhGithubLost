@@ -4,5 +4,6 @@
   "draft": "ड्राफ़्ट",
   "merged": "मर्ज किया गया",
   "noChangedFiles": "कोई बदली गई फ़ाइल नहीं",
-  "open": "खुला"
+  "open": "खुला",
+  "byAuthor": "by {login}"
 }

@@ -4,5 +4,6 @@
   "draft": "Черновик",
   "merged": "Слияние выполнено",
   "noChangedFiles": "Нет изменённых файлов",
-  "open": "Открыто"
+  "open": "Открыто",
+  "byAuthor": "by {login}"
 }

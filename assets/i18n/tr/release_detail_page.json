@@ -39,5 +39,6 @@
   "updated": "Güncellendi",
   "viewFileDetail": "Dosya ayrıntılarını görüntüle",
   "assetActions": "Diğer işlemler",
-  "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek"
+  "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek",
+  "noNotes": "No release notes to copy"
 }

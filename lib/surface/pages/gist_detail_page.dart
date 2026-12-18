@@ -32,6 +32,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
+import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/og_l_list.dart';
 import './download_manager_page.dart';
 import './og_l_app.dart';
@@ -110,6 +111,12 @@ class _GistDetailPageState extends State<GistDetailPage> {
   AsyncController<_GistDetail>? _detail;
   bool _busy = false;
 
+  /// 编辑对话框控制器随 State 释放，避免 pop 同帧 dispose（P2-7）。
+  TextEditingController? _editFileController;
+
+  /// 编辑成功置位，返回列表时带回，列表据此刷新（P2-2）。
+  bool _changed = false;
+
   @override
   void initState() {
     super.initState();
@@ -119,6 +126,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
   @override
   void dispose() {
     _detail?.dispose();
+    _editFileController?.dispose();
     super.dispose();
   }
 
@@ -135,7 +143,9 @@ class _GistDetailPageState extends State<GistDetailPage> {
           widget.gistId,
         );
         if (gist == null) {
-          throw StateError(_t('notFound'));
+          // 抛 presentation 层可识别的类型：否则 ogLUserError 会兜成
+          // 「操作未完成，请稍后重试」，用户会反复重试必然失败的 404。
+          throw GhNotFoundException('/gists/${widget.gistId}');
         }
         final Object? filesRaw = gist['files'];
         final List<_GistFile> files = <_GistFile>[];
@@ -191,73 +201,100 @@ class _GistDetailPageState extends State<GistDetailPage> {
   }
 
   Future<void> _editFile(_GistFile file) async {
+    // P1-3：请求放进对话框内，失败保留输入；成功才 pop。
     final TextEditingController controller = TextEditingController(
       text: file.content,
     );
-    final String? updated = await ogLShowDialog<String>(
+    _editFileController = controller;
+    bool saving = false;
+    String? err;
+
+    final bool? updated = await ogLShowDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('editFileName', {'name': file.name})),
-        content: SizedBox(
-          width: 480,
-          child: TextField(
-            controller: controller,
-            minLines: 10,
-            maxLines: 20,
-            style: const TextStyle(
-              fontFamily: kOglMonoFamily,
-              fontSize: OgLFont.monoMd,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setLocal) => AlertDialog(
+            title: Text(_t('editFileName', {'name': file.name})),
+            content: SizedBox(
+              width: 480,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextField(
+                    controller: controller,
+                    enabled: !saving,
+                    minLines: 10,
+                    maxLines: 20,
+                    style: const TextStyle(
+                      fontFamily: kOglMonoFamily,
+                      fontSize: OgLFont.monoMd,
+                    ),
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  if (err != null) ...<Widget>[
+                    const SizedBox(height: OgLSpace.sm),
+                    OgLFormErrorCard(err!),
+                  ],
+                ],
+              ),
             ),
-            decoration: const InputDecoration(border: OutlineInputBorder()),
+            actions: <Widget>[
+              TextButton(
+                onPressed:
+                    saving ? null : () => Navigator.of(dialogContext).pop(),
+                child: Text(_t('cancel')),
+              ),
+              FilledButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        setLocal(() {
+                          saving = true;
+                          err = null;
+                        });
+                        try {
+                          await widget.surface.domain.api.updateGist(
+                            widget.gistId,
+                            files: <String, String?>{
+                              file.name: controller.text
+                            },
+                          );
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop(true);
+                          }
+                        } catch (error) {
+                          OgLAppLog.instance.add(
+                            'Gist',
+                            _t('updateFailed', {
+                              'error': ogLUserError(error),
+                            }),
+                            severity: OgLNoticeSeverity.critical,
+                          );
+                          setLocal(() {
+                            saving = false;
+                            err = _t('saveFailed', {
+                              'error': ogLUserError(error),
+                            });
+                          });
+                        }
+                      },
+                child: Text(_t('save')),
+              ),
+            ],
           ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(_t('save')),
-          ),
-        ],
-      ),
+        );
+      },
     );
-    controller.dispose();
-    if (updated == null || !mounted) {
+    if (updated != true || !mounted) {
       return;
     }
-    setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api.updateGist(
-        widget.gistId,
-        files: <String, String?>{file.name: updated},
-      );
-      OgLAppLog.instance.result('Gist', _t('updated'), file.name);
-      if (mounted) {
-        OgLNotifier.of(context).success(_t('saved'));
-      }
-      // 控制器可能在 `updateGist` 期间随页面一起被释放（用户退了出去）：
-      // 释放后不再 `_detailC().load()` —— 这既避免无谓请求，也避免在已
-      // dispose 的 State 上**重建**一个再也不会有界面消费的控制器。
-      if (mounted) {
-        await _detailC().load();
-      }
-    } catch (error) {
-      OgLAppLog.instance.add(
-        'Gist',
-        _t('updateFailed', {'error': ogLUserError(error)}),
-        severity: OgLNoticeSeverity.critical,
-      );
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
+    OgLAppLog.instance.result('Gist', _t('updated'), file.name);
+    OgLNotifier.of(context).success(_t('saved'));
+    setState(() => _changed = true);
+    await _detailC().load();
   }
 
   Future<void> _deleteGist() async {
@@ -353,241 +390,252 @@ class _GistDetailPageState extends State<GistDetailPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Scaffold(
-      // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），返回/删除动作
-      // 收进 leading/actions（对齐 settings_page 批 7A 模式）。
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          OgLAppBar(
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                OgLSharedElement(
-                  tag: ogLSharedTagGistIcon(widget.sharedGistId ?? ''),
-                  material: false,
-                  child: Icon(
-                    Icons.article_outlined,
-                    size: OgLIconSize.md,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && mounted) {
+          Navigator.of(context).pop(_changed);
+        }
+      },
+      child: Scaffold(
+        // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），返回/删除动作
+        // 收进 leading/actions（对齐 settings_page 批 7A 模式）。
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            OgLAppBar(
+              title: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  OgLSharedElement(
+                    tag: ogLSharedTagGistIcon(widget.sharedGistId ?? ''),
+                    material: false,
+                    child: Icon(
+                      Icons.article_outlined,
+                      size: OgLIconSize.md,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(width: OgLSpace.sm),
-                Flexible(
-                  child: OgLSharedTitle(
-                    tag: ogLSharedTagGistTitle(widget.sharedGistId ?? ''),
-                    child: Text(_t('title')),
+                  const SizedBox(width: OgLSpace.sm),
+                  Flexible(
+                    child: OgLSharedTitle(
+                      tag: ogLSharedTagGistTitle(widget.sharedGistId ?? ''),
+                      child: Text(_t('title')),
+                    ),
                   ),
+                ],
+              ),
+              leading: Builder(
+                builder: (BuildContext barContext) {
+                  // 返回键只在"确实能 pop"时出现——根路由上摆一个会把
+                  // 整个应用退掉的箭头是错的（对齐 code_editor_page）。
+                  if (!Navigator.of(barContext).canPop()) {
+                    return const SizedBox(width: OgLSpace.lg);
+                  }
+                  return IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    tooltip: OgLI18n.instance.t('common', 'close'),
+                    onPressed: () => Navigator.of(barContext).maybePop(),
+                  );
+                },
+              ),
+              actions: <Widget>[
+                IconButton(
+                  icon: const Icon(OgLIcons.delete),
+                  tooltip: _t('deleteTitle'),
+                  onPressed: _busy ? null : _deleteGist,
                 ),
               ],
             ),
-            leading: Builder(
-              builder: (BuildContext barContext) {
-                // 返回键只在"确实能 pop"时出现——根路由上摆一个会把
-                // 整个应用退掉的箭头是错的（对齐 code_editor_page）。
-                if (!Navigator.of(barContext).canPop()) {
-                  return const SizedBox(width: OgLSpace.lg);
-                }
-                return IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  tooltip: OgLI18n.instance.t('common', 'close'),
-                  onPressed: () => Navigator.of(barContext).maybePop(),
-                );
-              },
-            ),
-            actions: <Widget>[
-              IconButton(
-                icon: const Icon(OgLIcons.delete),
-                tooltip: _t('deleteTitle'),
-                onPressed: _busy ? null : _deleteGist,
-              ),
-            ],
-          ),
-          Expanded(
-            child: AsyncView<_GistDetail>(
-              controller: _detailC(),
-              emptyIcon: Icons.article_outlined,
-              emptyText: _t('noFiles'),
-              emptyAction: FilledButton.tonal(
-                onPressed: () => unawaited(_detailC().load()),
-                child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
-              ),
-              builder: (BuildContext context, _GistDetail detail) => ListView(
-                padding: const EdgeInsets.all(OgLSpace.lg),
-                children: OgLRevealList.of(context, <Widget>[
-                  Text(
-                    detail.description.isEmpty
-                        ? _t('noDescription')
-                        : detail.description,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: OgLSpace.xxs),
-                  Row(
-                    children: <Widget>[
-                      OgLStatusPill(
-                        detail.isPublic ? _t('public') : _t('private'),
-                        tone:
-                            detail.isPublic ? OgLTone.primary : OgLTone.neutral,
-                      ),
-                      const SizedBox(width: OgLSpace.sm),
-                      Text(
-                        _t('fileCount', <String, Object?>{
-                          'count': detail.files.length,
-                        }),
-                        style: theme.textTheme.bodySmall,
+            Expanded(
+              child: AsyncView<_GistDetail>(
+                controller: _detailC(),
+                emptyIcon: Icons.article_outlined,
+                emptyText: _t('noFiles'),
+                emptyAction: FilledButton.tonal(
+                  onPressed: () => unawaited(_detailC().load()),
+                  child:
+                      Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+                ),
+                builder: (BuildContext context, _GistDetail detail) => ListView(
+                  padding: const EdgeInsets.all(OgLSpace.lg),
+                  children: OgLRevealList.of(context, <Widget>[
+                    Text(
+                      detail.description.isEmpty
+                          ? _t('noDescription')
+                          : detail.description,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: OgLSpace.xxs),
+                    Row(
+                      children: <Widget>[
+                        OgLStatusPill(
+                          detail.isPublic ? _t('public') : _t('private'),
+                          tone: detail.isPublic
+                              ? OgLTone.primary
+                              : OgLTone.neutral,
+                        ),
+                        const SizedBox(width: OgLSpace.sm),
+                        Text(
+                          _t('fileCount', <String, Object?>{
+                            'count': detail.files.length,
+                          }),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    if (detail.htmlUrl.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: OgLSpace.sm),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            unawaited(
+                              openLinkOrCopy(
+                                context,
+                                detail.htmlUrl,
+                                tag: 'Gist',
+                              ),
+                            );
+                          },
+                          icon: const Icon(OgLIcons.openExternal),
+                          label: Text(_t('openInBrowser')),
+                        ),
                       ),
                     ],
-                  ),
-                  if (detail.htmlUrl.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: OgLSpace.sm),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: () {
-                          unawaited(
-                            openLinkOrCopy(
-                              context,
-                              detail.htmlUrl,
-                              tag: 'Gist',
-                            ),
-                          );
-                        },
-                        icon: const Icon(OgLIcons.openExternal),
-                        label: Text(_t('openInBrowser')),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: OgLSpace.lg),
-                  const Divider(),
-                  for (final _GistFile file in detail.files)
-                    Card(
-                      elevation: 0,
-                      color: theme.colorScheme.surfaceContainerLow,
-                      clipBehavior: Clip.antiAlias,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: OgLRadius.cLg,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              OgLSpace.md,
-                              OgLSpace.sm,
-                              OgLSpace.xxs,
-                              OgLSpace.sm,
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                const OgLTonalIcon(
-                                  Icons.description_outlined,
-                                  size: 36,
-                                  iconSize: 18,
-                                ),
-                                const SizedBox(width: OgLSpace.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        file.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: kOglMonoFamily,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Text(
-                                        ghSizeText(file.size),
-                                        style: theme.textTheme.bodySmall,
-                                      ),
-                                      // 内容可能被截断（服务端截断 + raw 回退失败）：
-                                      // 在卡片上如实标注，绝不冒充完整内容。
-                                      if (file.truncated)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: OgLSpace.xxs,
+                    const SizedBox(height: OgLSpace.lg),
+                    const Divider(),
+                    for (final _GistFile file in detail.files)
+                      Card(
+                        elevation: 0,
+                        color: theme.colorScheme.surfaceContainerLow,
+                        clipBehavior: Clip.antiAlias,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: OgLRadius.cLg,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                OgLSpace.md,
+                                OgLSpace.sm,
+                                OgLSpace.xxs,
+                                OgLSpace.sm,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  const OgLTonalIcon(
+                                    Icons.description_outlined,
+                                    size: 36,
+                                    iconSize: 18,
+                                  ),
+                                  const SizedBox(width: OgLSpace.sm),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          file.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontFamily: kOglMonoFamily,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                          child: Row(
-                                            children: <Widget>[
-                                              Icon(
-                                                Icons.warning_amber_rounded,
-                                                size: OgLIconSize.xs,
-                                                color: theme.colorScheme.error,
-                                              ),
-                                              const SizedBox(
-                                                width: OgLSpace.xxs,
-                                              ),
-                                              Flexible(
-                                                child: Text(
-                                                  _t('truncatedWarning'),
-                                                  style: theme
-                                                      .textTheme.bodySmall
-                                                      ?.copyWith(
-                                                    color:
-                                                        theme.colorScheme.error,
+                                        ),
+                                        Text(
+                                          ghSizeText(file.size),
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                        // 内容可能被截断（服务端截断 + raw 回退失败）：
+                                        // 在卡片上如实标注，绝不冒充完整内容。
+                                        if (file.truncated)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: OgLSpace.xxs,
+                                            ),
+                                            child: Row(
+                                              children: <Widget>[
+                                                Icon(
+                                                  Icons.warning_amber_rounded,
+                                                  size: OgLIconSize.xs,
+                                                  color:
+                                                      theme.colorScheme.error,
+                                                ),
+                                                const SizedBox(
+                                                  width: OgLSpace.xxs,
+                                                ),
+                                                Flexible(
+                                                  child: Text(
+                                                    _t('truncatedWarning'),
+                                                    style: theme
+                                                        .textTheme.bodySmall
+                                                        ?.copyWith(
+                                                      color: theme
+                                                          .colorScheme.error,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(OgLIcons.copyAll),
-                                  tooltip: _t('copyContent'),
-                                  onPressed: () => unawaited(_copy(file)),
-                                ),
-                                // 下载 raw 附件：加速与否由 `OgLAccelScope.gistFile`
-                                // 决定（默认关；没有 raw_url 时按钮不出现）。
-                                if (file.rawUrl.isNotEmpty)
                                   IconButton(
-                                    icon: const Icon(Icons.download_outlined),
-                                    tooltip: _t('downloadFile'),
-                                    onPressed: () =>
-                                        unawaited(_downloadFile(context, file)),
+                                    icon: const Icon(OgLIcons.copyAll),
+                                    tooltip: _t('copyContent'),
+                                    onPressed: () => unawaited(_copy(file)),
                                   ),
-                                IconButton(
-                                  icon: const Icon(Icons.edit_outlined),
-                                  tooltip: _t('edit'),
-                                  onPressed: _busy
-                                      ? null
-                                      : () => unawaited(_editFile(file)),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (file.content.isEmpty)
-                            Padding(
-                              padding: EdgeInsets.all(OgLSpace.lg),
-                              child: Text(_t('emptyOrUnreadable')),
-                            )
-                          else
-                            // 每个文件给定**确定高度**：re_editor 的 `_CodeField`
-                            // 在无界高度（ListView 直接子项）里会触发布局断言。
-                            // 半屏高兼顾「一屏内能看到内容」与「多个文件不会一次撑爆」。
-                            SizedBox(
-                              height: MediaQuery.sizeOf(context).height * 0.5,
-                              child: OgLCodeViewer(
-                                code: file.content,
-                                path: file.name,
-                                language: file.language,
-                                showLineNumbers: false,
+                                  // 下载 raw 附件：加速与否由 `OgLAccelScope.gistFile`
+                                  // 决定（默认关；没有 raw_url 时按钮不出现）。
+                                  if (file.rawUrl.isNotEmpty)
+                                    IconButton(
+                                      icon: const Icon(Icons.download_outlined),
+                                      tooltip: _t('downloadFile'),
+                                      onPressed: () => unawaited(
+                                          _downloadFile(context, file)),
+                                    ),
+                                  IconButton(
+                                    icon: const Icon(Icons.edit_outlined),
+                                    tooltip: _t('edit'),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => unawaited(_editFile(file)),
+                                  ),
+                                ],
                               ),
                             ),
-                        ],
+                            if (file.content.isEmpty)
+                              Padding(
+                                padding: EdgeInsets.all(OgLSpace.lg),
+                                child: Text(_t('emptyOrUnreadable')),
+                              )
+                            else
+                              // 每个文件给定**确定高度**：re_editor 的 `_CodeField`
+                              // 在无界高度（ListView 直接子项）里会触发布局断言。
+                              // 半屏高兼顾「一屏内能看到内容」与「多个文件不会一次撑爆」。
+                              SizedBox(
+                                height: MediaQuery.sizeOf(context).height * 0.5,
+                                child: OgLCodeViewer(
+                                  code: file.content,
+                                  path: file.name,
+                                  language: file.language,
+                                  showLineNumbers: false,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  const SizedBox(height: OgLSpace.xl),
-                ]),
+                    const SizedBox(height: OgLSpace.xl),
+                  ]),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

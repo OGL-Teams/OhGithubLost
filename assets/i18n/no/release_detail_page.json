@@ -39,5 +39,6 @@
   "updated": "Oppdatert",
   "viewFileDetail": "Se fildetaljer",
   "assetActions": "Flere handlinger",
-  "tokenExitCancelled": "Nedlastingen er avbrutt: tokenen sendes ikke til verten {host}"
+  "tokenExitCancelled": "Nedlastingen er avbrutt: tokenen sendes ikke til verten {host}",
+  "noNotes": "No release notes to copy"
 }

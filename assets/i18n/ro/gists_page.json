@@ -9,5 +9,7 @@
   "openInBrowser": "Deschide în browser",
   "private": "Privat",
   "public": "Public",
-  "title": "Gist-uri"
+  "title": "Gist-uri",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

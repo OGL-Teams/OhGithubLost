@@ -4,5 +4,6 @@
   "draft": "Utkast",
   "merged": "Slått sammen",
   "noChangedFiles": "Ingen endrede filer",
-  "open": "Åpen"
+  "open": "Åpen",
+  "byAuthor": "by {login}"
 }

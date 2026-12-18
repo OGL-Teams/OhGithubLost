@@ -200,18 +200,30 @@ mixin GhApiIssuesMixin on GhApiBase {
   /// PR 的文件变更。
   Future<List<Map<String, dynamic>>> pullFiles(
     String fullName,
-    int number,
-  ) =>
+    int number, {
+    int perPage = 100,
+    int page = 1,
+  }) =>
       client.getList(
         '/repos/$fullName/pulls/$number/files',
+        query: <String, String>{
+          'per_page': '$perPage',
+          'page': '$page',
+        },
         label: 'GET pull files',
       );
 
   /// Gist 列表。
-  Future<List<Map<String, dynamic>>> gists({int perPage = 30}) =>
+  Future<List<Map<String, dynamic>>> gists({
+    int perPage = 100,
+    int page = 1,
+  }) =>
       client.getList(
         '/gists',
-        query: <String, String>{'per_page': '$perPage'},
+        query: <String, String>{
+          'per_page': '$perPage',
+          'page': '$page',
+        },
         label: 'GET gists',
       );
 

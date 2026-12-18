@@ -4,5 +4,6 @@
   "draft": "Szkic",
   "merged": "Scalone",
   "noChangedFiles": "Brak zmienionych plików",
-  "open": "Otwarte"
+  "open": "Otwarte",
+  "byAuthor": "by {login}"
 }

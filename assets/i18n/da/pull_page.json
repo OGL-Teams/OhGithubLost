@@ -4,5 +4,6 @@
   "draft": "Kladde",
   "merged": "Flettet",
   "noChangedFiles": "Ingen ændrede filer",
-  "open": "Åben"
+  "open": "Åben",
+  "byAuthor": "by {login}"
 }

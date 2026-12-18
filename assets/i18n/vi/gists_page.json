@@ -9,5 +9,7 @@
   "openInBrowser": "Mở trong trình duyệt",
   "private": "Riêng tư",
   "public": "Công khai",
-  "title": "Đoạn Gist"
+  "title": "Đoạn Gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

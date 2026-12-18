@@ -9,5 +9,7 @@
   "openInBrowser": "Megnyitás a böngészőben",
   "private": "Privát",
   "public": "Nyilvános",
-  "title": "Gistek"
+  "title": "Gistek",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

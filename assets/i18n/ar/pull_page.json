@@ -4,5 +4,6 @@
   "draft": "مسودة",
   "merged": "تم الدمج",
   "noChangedFiles": "لا توجد ملفات معدَّلة",
-  "open": "مفتوح"
+  "open": "مفتوح",
+  "byAuthor": "by {login}"
 }

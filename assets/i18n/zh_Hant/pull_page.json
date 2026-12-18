@@ -4,5 +4,6 @@
   "draft": "草稿",
   "merged": "已合併",
   "noChangedFiles": "沒有已變更的檔案",
-  "open": "已開啟"
+  "open": "已開啟",
+  "byAuthor": "by {login}"
 }

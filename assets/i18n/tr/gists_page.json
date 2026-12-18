@@ -9,5 +9,7 @@
   "openInBrowser": "Tarayıcıda aç",
   "private": "Özel",
   "public": "Herkese açık",
-  "title": "Gist'ler"
+  "title": "Gist'ler",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

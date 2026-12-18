@@ -4,5 +4,6 @@
   "draft": "Ciornă",
   "merged": "Fuzionat",
   "noChangedFiles": "Niciun fișier modificat",
-  "open": "Deschis"
+  "open": "Deschis",
+  "byAuthor": "by {login}"
 }

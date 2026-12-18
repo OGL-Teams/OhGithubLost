@@ -9,5 +9,7 @@
   "openInBrowser": "Άνοιγμα στον περιηγητή",
   "private": "Ιδιωτικό",
   "public": "Δημόσιο",
-  "title": "Αποσπάσματα Gist"
+  "title": "Αποσπάσματα Gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

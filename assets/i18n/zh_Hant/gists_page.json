@@ -9,5 +9,7 @@
   "openInBrowser": "在瀏覽器中開啟",
   "private": "私密",
   "public": "公開",
-  "title": "Gists"
+  "title": "Gists",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

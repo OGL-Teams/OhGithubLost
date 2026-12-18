@@ -39,5 +39,6 @@
   "updated": "अपडेट हो गया",
   "viewFileDetail": "फ़ाइल विवरण देखें",
   "assetActions": "और कार्रवाइयाँ",
-  "tokenExitCancelled": "डाउनलोड रद्द किया गया: टोकन होस्ट {host} को नहीं भेजा जाएगा"
+  "tokenExitCancelled": "डाउनलोड रद्द किया गया: टोकन होस्ट {host} को नहीं भेजा जाएगा",
+  "noNotes": "No release notes to copy"
 }

@@ -4,5 +4,6 @@
   "draft": "Taslak",
   "merged": "Birleştirildi",
   "noChangedFiles": "Değiştirilen dosya yok",
-  "open": "Açık"
+  "open": "Açık",
+  "byAuthor": "by {login}"
 }

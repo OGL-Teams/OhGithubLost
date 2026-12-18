@@ -4,5 +4,6 @@
   "draft": "초안",
   "merged": "병합됨",
   "noChangedFiles": "변경된 파일이 없습니다",
-  "open": "열림"
+  "open": "열림",
+  "byAuthor": "by {login}"
 }

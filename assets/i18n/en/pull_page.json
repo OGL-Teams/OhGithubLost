@@ -4,5 +4,6 @@
   "draft": "Draft",
   "merged": "Merged",
   "noChangedFiles": "No changed files",
-  "open": "Open"
+  "open": "Open",
+  "byAuthor": "by {login}"
 }

@@ -39,5 +39,6 @@
   "updated": "Frissítve",
   "viewFileDetail": "Fájl részleteinek megtekintése",
   "assetActions": "További műveletek",
-  "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek"
+  "tokenExitCancelled": "A letöltés megszakítva: a Token nem kerül elküldésre a(z) {host} gazdagépnek",
+  "noNotes": "No release notes to copy"
 }

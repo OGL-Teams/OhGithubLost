@@ -4,5 +4,6 @@
   "draft": "Brouillon",
   "merged": "Fusionné",
   "noChangedFiles": "Aucun fichier modifié",
-  "open": "Ouvert"
+  "open": "Ouvert",
+  "byAuthor": "by {login}"
 }

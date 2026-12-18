@@ -51,12 +51,14 @@ class _NewGistPageState extends State<NewGistPage> {
   late final String _initialDescription = _description.text;
   late final String _initialFilename = _filename.text;
   late final String _initialContent = _content.text;
+  late final bool _initialPublic = _public;
 
   /// 表单是否已输入内容。
   bool get _dirty =>
       _description.text != _initialDescription ||
       _filename.text != _initialFilename ||
-      _content.text != _initialContent;
+      _content.text != _initialContent ||
+      _public != _initialPublic;
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
@@ -184,7 +186,8 @@ class _NewGistPageState extends State<NewGistPage> {
               title: Text(_t('isPublic')),
               subtitle: Text(_t('isPublicDesc')),
               value: _public,
-              onChanged: (bool on) => setState(() => _public = on),
+              onChanged:
+                  _busy ? null : (bool on) => setState(() => _public = on),
             ),
             const SizedBox(height: OgLSpace.sm),
             Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),

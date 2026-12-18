@@ -39,5 +39,6 @@
   "updated": "更新しました",
   "viewFileDetail": "ファイルの詳細を表示",
   "assetActions": "その他の操作",
-  "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません"
+  "tokenExitCancelled": "ダウンロードをキャンセルしました。トークンはホスト {host} に送信されません",
+  "noNotes": "No release notes to copy"
 }

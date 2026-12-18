@@ -39,5 +39,6 @@
   "updated": "Updated",
   "viewFileDetail": "View File Details",
   "assetActions": "More actions",
-  "tokenExitCancelled": "Download cancelled: the token will not be sent to host {host}"
+  "tokenExitCancelled": "Download cancelled: the token will not be sent to host {host}",
+  "noNotes": "No release notes to copy"
 }

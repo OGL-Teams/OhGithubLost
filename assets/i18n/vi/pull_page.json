@@ -4,5 +4,6 @@
   "draft": "Nháp",
   "merged": "Đã hợp nhất",
   "noChangedFiles": "Không có tệp nào thay đổi",
-  "open": "Đang mở"
+  "open": "Đang mở",
+  "byAuthor": "by {login}"
 }

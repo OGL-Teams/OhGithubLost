@@ -4,5 +4,6 @@
   "draft": "Concept",
   "merged": "Samengevoegd",
   "noChangedFiles": "Geen gewijzigde bestanden",
-  "open": "Open"
+  "open": "Open",
+  "byAuthor": "by {login}"
 }

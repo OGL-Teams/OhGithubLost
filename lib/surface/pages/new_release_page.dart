@@ -64,12 +64,16 @@ class _NewReleasePageState extends State<NewReleasePage> {
   late final String _initialTag = _tag.text;
   late final String _initialName = _name.text;
   late final String _initialBody = _body.text;
+  late final bool _initialDraft = _draft;
+  late final bool _initialPrerelease = _prerelease;
 
   /// 表单是否已输入内容。
   bool get _dirty =>
       _tag.text != _initialTag ||
       _name.text != _initialName ||
-      _body.text != _initialBody;
+      _body.text != _initialBody ||
+      _draft != _initialDraft ||
+      _prerelease != _initialPrerelease;
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
@@ -77,9 +81,11 @@ class _NewReleasePageState extends State<NewReleasePage> {
   /// 任一字段变化 → 重建：`PopScope` 的 `canPop` 依赖文本内容，
   /// 否则输入后返回键仍按「未修改」直接放行（静默丢失输入）。
   void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (!mounted) return;
+    setState(() {
+      // 服务端错误卡片只在下次提交时更新；改字段只清「字段错误」避免误留。
+      _error = null;
+    });
   }
 
   @override

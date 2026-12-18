@@ -31,6 +31,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 import './download_manager_page.dart';
@@ -68,18 +69,33 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
   late GhRelease _release = widget.release;
   bool _busy = false;
 
+  /// 编辑对话框的控制器：随 State 释放，避免 pop 同帧 dispose（P2-7）。
+  List<TextEditingController>? _editControllers;
+
+  /// 编辑成功后置位，返回列表页时带回，列表据此刷新（P1-4）。
+  bool _changed = false;
+
   Future<void> _edit() async {
-    final TextEditingController tag =
-        TextEditingController(text: _release.tagName);
-    final TextEditingController name =
-        TextEditingController(text: _release.name ?? '');
-    final TextEditingController body =
-        TextEditingController(text: _release.body ?? '');
+    // P1-3：请求放进对话框内，校验失败/写入失败时保留输入；成功才 pop。
+    // 控制器随 State 释放（P2-7），避免 pop 同帧 dispose 掐断退场动画。
+    final TextEditingController tag = TextEditingController(
+      text: _release.tagName,
+    );
+    final TextEditingController name = TextEditingController(
+      text: _release.name ?? '',
+    );
+    final TextEditingController body = TextEditingController(
+      text: _release.body ?? '',
+    );
+    _editControllers = <TextEditingController>[tag, name, body];
     bool draft = _release.isDraft;
     bool prerelease = _release.isPrerelease;
+    bool saving = false;
+    String? err;
 
-    final bool? submit = await ogLShowDialog<bool>(
+    final GhRelease? updated = await ogLShowDialog<GhRelease>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) => StatefulBuilder(
         builder: (BuildContext ctx, StateSetter setLocal) => AlertDialog(
           title: Text(_t('editTitle')),
@@ -89,20 +105,19 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
               children: <Widget>[
                 TextField(
                   controller: tag,
-                  decoration: InputDecoration(
-                    labelText: _t('tagLabel'),
-                  ),
+                  enabled: !saving,
+                  decoration: InputDecoration(labelText: _t('tagLabel')),
                 ),
                 const SizedBox(height: OgLSpace.md),
                 TextField(
                   controller: name,
-                  decoration: InputDecoration(
-                    labelText: _t('titleLabel'),
-                  ),
+                  enabled: !saving,
+                  decoration: InputDecoration(labelText: _t('titleLabel')),
                 ),
                 const SizedBox(height: OgLSpace.md),
                 TextField(
                   controller: body,
+                  enabled: !saving,
                   minLines: 5,
                   maxLines: 12,
                   decoration: InputDecoration(
@@ -114,76 +129,90 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(_t('draft')),
                   value: draft,
-                  onChanged: (bool v) => setLocal(() => draft = v),
+                  onChanged:
+                      saving ? null : (bool v) => setLocal(() => draft = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(_t('prerelease')),
                   value: prerelease,
-                  onChanged: (bool v) => setLocal(() => prerelease = v),
+                  onChanged: saving
+                      ? null
+                      : (bool v) => setLocal(() => prerelease = v),
                 ),
+                if (err != null) ...<Widget>[
+                  const SizedBox(height: OgLSpace.sm),
+                  OgLFormErrorCard(err!),
+                ],
               ],
             ),
           ),
           actions: <Widget>[
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
+              onPressed:
+                  saving ? null : () => Navigator.of(dialogContext).pop(),
               child: Text(_t('cancel')),
             ),
             FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
+              onPressed: saving
+                  ? null
+                  : () async {
+                      final String tagText = tag.text.trim();
+                      if (tagText.isEmpty) {
+                        setLocal(() => err = _t('tagRequired'));
+                        return;
+                      }
+                      setLocal(() {
+                        saving = true;
+                        err = null;
+                      });
+                      try {
+                        final GhRelease result =
+                            await widget.surface.domain.api.updateRelease(
+                          widget.fullName,
+                          _release.id,
+                          tagName: tagText,
+                          name: name.text.trim(),
+                          body: body.text,
+                          draft: draft,
+                          prerelease: prerelease,
+                        );
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop(result);
+                        }
+                      } catch (error) {
+                        OgLAppLog.instance.add(
+                          _t('publish'),
+                          _t(
+                            'updateFailed',
+                            {'error': ogLUserError(error)},
+                          ),
+                          severity: OgLNoticeSeverity.critical,
+                        );
+                        setLocal(() {
+                          saving = false;
+                          err = _t(
+                            'saveFailed',
+                            {'error': ogLUserError(error)},
+                          );
+                        });
+                      }
+                    },
               child: Text(_t('save')),
             ),
           ],
         ),
       ),
     );
-    final String tagText = tag.text.trim();
-    final String nameText = name.text.trim();
-    final String bodyText = body.text;
-    tag.dispose();
-    name.dispose();
-    body.dispose();
-    if (submit != true || !mounted) {
+    if (updated == null || !mounted) {
       return;
     }
-    if (tagText.isEmpty) {
-      _notifier.warning(_t('tagRequired'));
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final GhRelease updated = await widget.surface.domain.api.updateRelease(
-        widget.fullName,
-        _release.id,
-        tagName: tagText,
-        name: nameText,
-        body: bodyText,
-        draft: draft,
-        prerelease: prerelease,
-      );
-      OgLAppLog.instance.result(_t('publish'), _t('updated'), updated.tagName);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _release = updated;
-      });
-      _notifier.success(_t('saved'));
-    } catch (error) {
-      OgLAppLog.instance.add(
-        _t('publish'),
-        _t('updateFailed', {'error': ogLUserError(error)}),
-        severity: OgLNoticeSeverity.critical,
-      );
-      if (mounted) {
-        _notifier.warning(_t('saveFailed', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
+    OgLAppLog.instance.result(_t('publish'), _t('updated'), updated.tagName);
+    setState(() {
+      _release = updated;
+      _changed = true;
+    });
+    _notifier.success(_t('saved'));
   }
 
   Future<void> _delete() async {
@@ -328,13 +357,14 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
               const SizedBox(height: OgLSpace.md),
-              _assetKeyRow(context, _t('size'), ghSizeText(asset.size)),
+              _assetKeyRow(sheetContext, _t('size'), ghSizeText(asset.size)),
               _assetKeyRow(
                   context, _t('downloadCount'), '${asset.downloadCount}'),
               if (asset.contentType != null && asset.contentType!.isNotEmpty)
-                _assetKeyRow(context, _t('type'), asset.contentType!),
+                _assetKeyRow(sheetContext, _t('type'), asset.contentType!),
               if (asset.downloadUrl != null && asset.downloadUrl!.isNotEmpty)
-                _assetKeyRow(context, _t('directLink'), asset.downloadUrl!),
+                _assetKeyRow(
+                    sheetContext, _t('directLink'), asset.downloadUrl!),
               const SizedBox(height: OgLSpace.lg),
               Row(
                 children: <Widget>[
@@ -453,6 +483,10 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
 
   Future<void> _copyNotes() async {
     final String text = _release.body ?? '';
+    if (text.trim().isEmpty) {
+      if (mounted) _notifier.info(_t('noNotes'));
+      return;
+    }
     await ogLCopyText(text, tag: '发布说明');
     if (mounted) {
       _notifier.success(_t('copiedNotes'));
@@ -473,141 +507,151 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       if (_release.isDraft) _t('draft'),
       if (_release.isPrerelease) _t('prerelease'),
     ];
-    return Scaffold(
-      appBar: OgLAppBar(
-        title: Text(
-          _release.tagName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: _t('edit'),
-            onPressed: _busy ? null : _edit,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && mounted) {
+          Navigator.of(context).pop(_changed);
+        }
+      },
+      child: Scaffold(
+        appBar: OgLAppBar(
+          title: Text(
+            _release.tagName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          IconButton(
-            icon: const Icon(OgLIcons.copyAll),
-            tooltip: _t('copyNotes'),
-            onPressed: _copyNotes,
-          ),
-          IconButton(
-            icon: const Icon(OgLIcons.delete),
-            tooltip: _t('delete'),
-            onPressed: _busy ? null : _delete,
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(OgLSpace.lg),
-        children: <Widget>[
-          Text(
-            _release.name == null || _release.name!.isEmpty
-                ? _release.tagName
-                : _release.name!,
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: OgLSpace.sm),
-          Row(
-            children: <Widget>[
-              if (marks.isNotEmpty) ...<Widget>[
-                for (final String mark in marks) ...<Widget>[
-                  OgLStatusPill(
-                    mark,
-                    tone: mark == _t('prerelease')
-                        ? OgLTone.primary
-                        : OgLTone.neutral,
-                  ),
-                  const SizedBox(width: OgLSpace.sm),
-                ],
-              ],
-              Expanded(
-                child: Text(
-                  <String>[
-                    if (_release.publishedAt != null)
-                      _t('publishedAt', {
-                        'date': _release.publishedAt!
-                            .toIso8601String()
-                            .split('T')
-                            .first,
-                      }),
-                    _t('assetsCount', {'count': _release.assets.length}),
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          if (_release.body != null &&
-              _release.body!.trim().isNotEmpty) ...<Widget>[
-            const SizedBox(height: OgLSpace.lg),
-            Card(
-              elevation: 0,
-              color: theme.colorScheme.surfaceContainerLow,
-              shape: RoundedRectangleBorder(
-                borderRadius: OgLRadius.cLg,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(OgLSpace.lg),
-                child: ReadmeView(
-                  markdown: _release.body!,
-                  onInvalidLink: (String m) =>
-                      OgLNotifier.of(context).warning(m),
-                  onOpenLink: (Uri uri) {
-                    unawaited(openExternalLink(uri, tag: _t('publish')));
-                  },
-                ),
-              ),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: _t('edit'),
+              onPressed: _busy ? null : _edit,
+            ),
+            IconButton(
+              icon: const Icon(OgLIcons.copyAll),
+              tooltip: _t('copyNotes'),
+              onPressed: _release.body == null || _release.body!.trim().isEmpty
+                  ? null
+                  : _copyNotes,
+            ),
+            IconButton(
+              icon: const Icon(OgLIcons.delete),
+              tooltip: _t('delete'),
+              onPressed: _busy ? null : _delete,
             ),
           ],
-          const SizedBox(height: OgLSpace.lg),
-          const OgLDivider(height: 1),
-          Text(_t('assets'), style: theme.textTheme.titleMedium),
-          const SizedBox(height: OgLSpace.sm),
-          if (_release.assets.isEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
-              child: Text(_t('noAssets')),
-            )
-          else
-            for (final GhAsset asset in _release.assets)
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(OgLSpace.lg),
+          children: <Widget>[
+            Text(
+              _release.name == null || _release.name!.isEmpty
+                  ? _release.tagName
+                  : _release.name!,
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: OgLSpace.sm),
+            Row(
+              children: <Widget>[
+                if (marks.isNotEmpty) ...<Widget>[
+                  for (final String mark in marks) ...<Widget>[
+                    OgLStatusPill(
+                      mark,
+                      tone: mark == _t('prerelease')
+                          ? OgLTone.primary
+                          : OgLTone.neutral,
+                    ),
+                    const SizedBox(width: OgLSpace.sm),
+                  ],
+                ],
+                Expanded(
+                  child: Text(
+                    <String>[
+                      if (_release.publishedAt != null)
+                        _t('publishedAt', {
+                          'date': _release.publishedAt!
+                              .toIso8601String()
+                              .split('T')
+                              .first,
+                        }),
+                      _t('assetsCount', {'count': _release.assets.length}),
+                    ].join(' · '),
+                    style: theme.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            if (_release.body != null &&
+                _release.body!.trim().isNotEmpty) ...<Widget>[
+              const SizedBox(height: OgLSpace.lg),
               Card(
                 elevation: 0,
                 color: theme.colorScheme.surfaceContainerLow,
                 shape: RoundedRectangleBorder(
                   borderRadius: OgLRadius.cLg,
                 ),
-                child: ListTile(
-                  leading: const OgLTonalIcon(
-                    Icons.inventory_2_outlined,
+                child: Padding(
+                  padding: const EdgeInsets.all(OgLSpace.lg),
+                  child: ReadmeView(
+                    markdown: _release.body!,
+                    onInvalidLink: (String m) =>
+                        OgLNotifier.of(context).warning(m),
+                    onOpenLink: (Uri uri) {
+                      unawaited(openExternalLink(uri, tag: _t('publish')));
+                    },
                   ),
-                  title: Text(
-                    asset.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    _t('assetMeta', {
-                      'size': ghSizeText(asset.size),
-                      'count': asset.downloadCount
-                    }),
-                  ),
-                  trailing: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.more_horiz, size: OgLIconSize.md),
-                    tooltip: _t('assetActions'),
-                    onPressed: () => unawaited(_showAssetActions(asset)),
-                  ),
-                  // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
-                  // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
-                  onTap: () => unawaited(_showAssetDetail(asset)),
-                  onLongPress: () => unawaited(_showAssetActions(asset)),
                 ),
               ),
-          const SizedBox(height: OgLSpace.xl),
-        ],
+            ],
+            const SizedBox(height: OgLSpace.lg),
+            const OgLDivider(height: 1),
+            Text(_t('assets'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: OgLSpace.sm),
+            if (_release.assets.isEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
+                child: Text(_t('noAssets')),
+              )
+            else
+              for (final GhAsset asset in _release.assets)
+                Card(
+                  elevation: 0,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: OgLRadius.cLg,
+                  ),
+                  child: ListTile(
+                    leading: const OgLTonalIcon(
+                      Icons.inventory_2_outlined,
+                    ),
+                    title: Text(
+                      asset.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      _t('assetMeta', {
+                        'size': ghSizeText(asset.size),
+                        'count': asset.downloadCount
+                      }),
+                    ),
+                    trailing: IconButton(
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                      tooltip: _t('assetActions'),
+                      onPressed: () => unawaited(_showAssetActions(asset)),
+                    ),
+                    // R5：点击**先看详情**（不再直接触发下载）；长按弹出快捷操作。
+                    // ★ IN-02：快捷操作另给可见按钮（桌面无长按习惯）。
+                    onTap: () => unawaited(_showAssetDetail(asset)),
+                    onLongPress: () => unawaited(_showAssetActions(asset)),
+                  ),
+                ),
+            const SizedBox(height: OgLSpace.xl),
+          ],
+        ),
       ),
     );
   }

@@ -4,5 +4,6 @@
   "draft": "Rascunho",
   "merged": "Mesclado",
   "noChangedFiles": "Nenhum arquivo alterado",
-  "open": "Aberto"
+  "open": "Aberto",
+  "byAuthor": "by {login}"
 }

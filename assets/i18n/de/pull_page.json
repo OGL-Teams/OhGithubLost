@@ -4,5 +4,6 @@
   "draft": "Entwurf",
   "merged": "Zusammengeführt",
   "noChangedFiles": "Keine geänderten Dateien",
-  "open": "Offen"
+  "open": "Offen",
+  "byAuthor": "by {login}"
 }

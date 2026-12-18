@@ -9,5 +9,7 @@
   "openInBrowser": "פתיחה בדפדפן",
   "private": "פרטי",
   "public": "ציבורי",
-  "title": "קטעי Gist"
+  "title": "קטעי Gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

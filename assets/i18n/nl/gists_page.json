@@ -9,5 +9,7 @@
   "openInBrowser": "Openen in browser",
   "private": "Privé",
   "public": "Openbaar",
-  "title": "Gist-fragmenten"
+  "title": "Gist-fragmenten",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

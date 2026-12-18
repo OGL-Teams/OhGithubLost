@@ -4,5 +4,6 @@
   "draft": "Чернетка",
   "merged": "Злито",
   "noChangedFiles": "Немає змінених файлів",
-  "open": "Відкрито"
+  "open": "Відкрито",
+  "byAuthor": "by {login}"
 }

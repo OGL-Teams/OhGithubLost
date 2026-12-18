@@ -9,5 +9,7 @@
   "openInBrowser": "Abrir en el navegador",
   "private": "Secreto",
   "public": "Público",
-  "title": "Fragmentos de gist"
+  "title": "Fragmentos de gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

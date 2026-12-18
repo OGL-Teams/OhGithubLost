@@ -9,5 +9,7 @@
   "openInBrowser": "Otevřít v prohlížeči",
   "private": "Soukromé",
   "public": "Veřejné",
-  "title": "Úryvky Gist"
+  "title": "Úryvky Gist",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

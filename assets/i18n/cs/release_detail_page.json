@@ -39,5 +39,6 @@
   "updated": "Aktualizováno",
   "viewFileDetail": "Zobrazit podrobnosti souboru",
   "assetActions": "Další akce",
-  "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}"
+  "tokenExitCancelled": "Stažení zrušeno: token nebude odeslán hostiteli {host}",
+  "noNotes": "No release notes to copy"
 }

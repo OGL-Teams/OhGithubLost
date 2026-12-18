@@ -39,5 +39,6 @@
   "updated": "已更新",
   "viewFileDetail": "查看文件详情",
   "assetActions": "更多操作",
-  "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}"
+  "tokenExitCancelled": "已取消下载：令牌不会发给主机 {host}",
+  "noNotes": "没有可复制的发布说明"
 }

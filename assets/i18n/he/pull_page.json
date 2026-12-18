@@ -4,5 +4,6 @@
   "draft": "טיוטה",
   "merged": "ממוזג",
   "noChangedFiles": "אין קבצים שהשתנו",
-  "open": "פתוח"
+  "open": "פתוח",
+  "byAuthor": "by {login}"
 }

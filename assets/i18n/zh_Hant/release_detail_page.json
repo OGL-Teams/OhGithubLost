@@ -39,5 +39,6 @@
   "updated": "已更新",
   "viewFileDetail": "檢視檔案詳細資料",
   "assetActions": "更多操作",
-  "tokenExitCancelled": "已取消下載：權杖不會傳送給主機 {host}"
+  "tokenExitCancelled": "已取消下載：權杖不會傳送給主機 {host}",
+  "noNotes": "No release notes to copy"
 }

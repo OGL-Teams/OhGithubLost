@@ -9,5 +9,7 @@
   "openInBrowser": "Відкрити у браузері",
   "private": "Приватний",
   "public": "Публічний",
-  "title": "Gist-и"
+  "title": "Gist-и",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

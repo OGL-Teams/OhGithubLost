@@ -4,5 +4,6 @@
   "draft": "Draf",
   "merged": "Digabungkan",
   "noChangedFiles": "Tiada fail yang diubah",
-  "open": "Terbuka"
+  "open": "Terbuka",
+  "byAuthor": "by {login}"
 }

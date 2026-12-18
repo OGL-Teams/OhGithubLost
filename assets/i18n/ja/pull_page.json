@@ -4,5 +4,6 @@
   "draft": "下書き",
   "merged": "マージ済み",
   "noChangedFiles": "変更ファイルはありません",
-  "open": "公開中"
+  "open": "公開中",
+  "byAuthor": "by {login}"
 }

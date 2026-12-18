@@ -4,5 +4,6 @@
   "draft": "Bozza",
   "merged": "Unita",
   "noChangedFiles": "Nessun file modificato",
-  "open": "Aperta"
+  "open": "Aperta",
+  "byAuthor": "by {login}"
 }

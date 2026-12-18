@@ -4,5 +4,6 @@
   "draft": "Luonnos",
   "merged": "Yhdistetty",
   "noChangedFiles": "Ei muuttuneita tiedostoja",
-  "open": "Käynnissä"
+  "open": "Käynnissä",
+  "byAuthor": "by {login}"
 }

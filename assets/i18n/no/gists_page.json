@@ -9,5 +9,7 @@
   "openInBrowser": "Åpne i nettleser",
   "private": "Privat",
   "public": "Offentlig",
-  "title": "Gist-snippets"
+  "title": "Gist-snippets",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

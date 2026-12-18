@@ -39,5 +39,6 @@
   "updated": "Ενημερώθηκε",
   "viewFileDetail": "Προβολή λεπτομερειών αρχείου",
   "assetActions": "Περισσότερες ενέργειες",
-  "tokenExitCancelled": "Η λήψη ακυρώθηκε· το Token δεν θα σταλεί στον διακομιστή {host}"
+  "tokenExitCancelled": "Η λήψη ακυρώθηκε· το Token δεν θα σταλεί στον διακομιστή {host}",
+  "noNotes": "No release notes to copy"
 }

@@ -39,5 +39,6 @@
   "updated": "업데이트되었습니다",
   "viewFileDetail": "파일 상세 보기",
   "assetActions": "추가 작업",
-  "tokenExitCancelled": "다운로드를 취소했습니다. 토큰이 호스트 {host}로 전송되지 않습니다"
+  "tokenExitCancelled": "다운로드를 취소했습니다. 토큰이 호스트 {host}로 전송되지 않습니다",
+  "noNotes": "No release notes to copy"
 }

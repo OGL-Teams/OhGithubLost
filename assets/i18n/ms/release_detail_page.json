@@ -39,5 +39,6 @@
   "updated": "Telah dikemas kini",
   "viewFileDetail": "Lihat butiran fail",
   "assetActions": "Lain-lain tindakan",
-  "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}"
+  "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}",
+  "noNotes": "No release notes to copy"
 }

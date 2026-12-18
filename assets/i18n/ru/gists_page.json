@@ -9,5 +9,7 @@
   "openInBrowser": "Открыть в браузере",
   "private": "Приватный",
   "public": "Публичный",
-  "title": "Gist'ы"
+  "title": "Gist'ы",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }

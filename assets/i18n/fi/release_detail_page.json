@@ -39,5 +39,6 @@
   "updated": "Päivitetty",
   "viewFileDetail": "Näytä tiedoston tiedot",
   "assetActions": "Lisätoiminnot",
-  "tokenExitCancelled": "Lataus peruutettu: tokenia ei lähetetä isäntäkoneelle {host}"
+  "tokenExitCancelled": "Lataus peruutettu: tokenia ei lähetetä isäntäkoneelle {host}",
+  "noNotes": "No release notes to copy"
 }

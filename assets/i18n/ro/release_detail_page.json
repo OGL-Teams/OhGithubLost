@@ -39,5 +39,6 @@
   "updated": "Actualizat",
   "viewFileDetail": "Vezi detaliile fișierului",
   "assetActions": "Mai multe acțiuni",
-  "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}"
+  "tokenExitCancelled": "Descărcare anulată: tokenul nu va fi trimis către gazda {host}",
+  "noNotes": "No release notes to copy"
 }

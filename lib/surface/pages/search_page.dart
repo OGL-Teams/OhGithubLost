@@ -256,6 +256,8 @@ class _RepoCardState extends State<_RepoCard> {
       child: Semantics(
         button: true,
         label: '${repo.fullName}, $_subtitle',
+        onTap: () => unawaited(widget.onOpen(repo)),
+        onLongPress: () => unawaited(widget.onActions(context, repo)),
         excludeSemantics: true,
         child: OgLPressScale(
           // 整卡可点：Material 水波在卡片上偏弱，补按压缩放给出更明确的
@@ -607,7 +609,19 @@ class _DiscoverPageState extends State<DiscoverPage>
       if (page.isEmpty) {
         _repoDone = true;
       } else {
-        _repos.addAll(page);
+        // 3A-P2-9：跨页漂移会让同一 fullName 出现在两页 → 重复 Hero tag
+        //   （debug 断言 / release 错飞）。按 fullName 去重，整页重复则停页。
+        final Set<String> seen = _repos.map((GhRepo r) => r.fullName).toSet();
+        int added = 0;
+        for (final GhRepo repo in page) {
+          if (seen.add(repo.fullName)) {
+            _repos.add(repo);
+            added++;
+          }
+        }
+        if (added == 0) {
+          _repoDone = true;
+        }
         _repoPage++;
         if (page.length < 10) {
           _repoDone = true;
@@ -618,12 +632,16 @@ class _DiscoverPageState extends State<DiscoverPage>
             return;
           }
           if (!_readmeOf.containsKey(repo.fullName)) {
-            _readmeOf[repo.fullName] =
+            final String readme =
                 await widget.surface.domain.api.readmeExcerpt(repo.fullName);
+            if (myGeneration != _repoGeneration) return;
+            _readmeOf[repo.fullName] = readme;
           }
           if (!_versionOf.containsKey(repo.fullName)) {
-            _versionOf[repo.fullName] =
+            final String version =
                 await widget.surface.domain.api.latestVersionOf(repo.fullName);
+            if (myGeneration != _repoGeneration) return;
+            _versionOf[repo.fullName] = version;
           }
           if (mounted) {
             setState(() {});
@@ -654,6 +672,7 @@ class _DiscoverPageState extends State<DiscoverPage>
   /// Issues 聚合：`author:@me` + star 仓库范围内的 open issue，
   /// 合并去重后按创建时间倒序（新的在上）。
   Future<void> _loadIssues() async {
+    _issues?.dispose();
     _issues = AsyncController<List<Map<String, dynamic>>>(
       label: _t('issuesFeed'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
@@ -1008,30 +1027,6 @@ class _DiscoverPageState extends State<DiscoverPage>
   // ── tab 2：推荐（双列网格 + 无限下拉）────────────────────────────────
 
   Widget _buildRecommendedTab() {
-    if (_repos.isEmpty && _repoLoading) {
-      return _SkeletonList(key: const ValueKey<String>('repos-skeleton'));
-    }
-    if (_repos.isEmpty && _repoError != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(OgLSpace.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text('$_repoError', textAlign: TextAlign.center),
-              const SizedBox(height: OgLSpace.md),
-              TextButton(
-                onPressed: () => unawaited(_loadMoreRepos()),
-                child: Text(_t('categoryRetry')),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    if (_repos.isEmpty) {
-      return Center(child: Text(_t('recommendedEmpty')));
-    }
     return Column(
       children: <Widget>[
         // 分类筛选行：切换时重置分页状态并重新加载（换数据维度）。
@@ -1081,81 +1076,111 @@ class _DiscoverPageState extends State<DiscoverPage>
               _versionOf.clear();
               _repoPage = 1;
               _repoDone = false;
+              // ★ 3A-P1-1：在途旧请求已作废，它的 finally 不会复位新世代的
+              //   闸门；不同步解锁，_loadMoreRepos 会被重入闸门直接 return，
+              //   列表永久卡在骨架（与分类分支 1068 行同一坑）。
+              _repoLoading = false;
               await _loadMoreRepos();
             },
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                // ★ 宽屏（≥compact 断点）双列拉满信息密度；窄屏单列。
-                final int columns =
-                    constraints.maxWidth >= OgLWindowWidths.compact ? 2 : 1;
-                final int rows = (_repos.length + columns - 1) ~/ columns;
-                return ListView.builder(
-                  key: ValueKey<String>('repos-$_repoCategory-$columns'),
-                  controller: _repoScroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.md,
-                    OgLSpace.sm,
-                    OgLSpace.md,
-                    OgLSpace.lg,
-                  ),
-                  // +1 尾行：加载中骨架或空占位。
-                  itemCount: rows + 1,
-                  itemBuilder: (BuildContext context, int row) {
-                    if (row == rows) {
-                      if (_repoDone) {
-                        return const SizedBox.shrink();
-                      }
-                      // ★ 翻页失败时给可重试尾行，不再永久转骨架、
-                      //   也不让 _onRepoScroll 反复触发失败请求。
-                      if (_repoError != null) {
-                        return Padding(
-                          padding: const EdgeInsets.all(OgLSpace.md),
-                          child: OutlinedButton(
-                            onPressed: () => unawaited(_loadMoreRepos()),
-                            child: Text(_t('categoryRetry')),
-                          ),
-                        );
-                      }
-                      return const Padding(
-                        padding: EdgeInsets.all(OgLSpace.md),
-                        child: _SkeletonRow(
-                          key: ValueKey<String>('repos-more'),
-                        ),
-                      );
-                    }
-                    return Row(
-                      key: ValueKey<String>('repos-row-$row-$columns'),
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        for (int col = 0; col < columns; col++)
-                          Expanded(
-                            child: row * columns + col < _repos.length
-                                ? Padding(
-                                    padding: const EdgeInsets.all(OgLSpace.xxs),
-                                    child: _RepoCard(
-                                      key: ValueKey<String>(
-                                        'repo-${_repos[row * columns + col].fullName}',
+            child: _repos.isEmpty && _repoLoading
+                ? const _SkeletonList(key: ValueKey<String>('repos-skeleton'))
+                : _repos.isEmpty && _repoError != null
+                    ? OgLAsyncErrorPane(
+                        message: '$_repoError',
+                        onRetry: _loadMoreRepos,
+                      )
+                    : _repos.isEmpty
+                        ? OgLAsyncEmptyPane(
+                            icon: Icons.folder_open,
+                            text: _t('recommendedEmpty'),
+                          )
+                        : LayoutBuilder(
+                            builder: (BuildContext context,
+                                BoxConstraints constraints) {
+                              // ★ 宽屏（≥compact 断点）双列拉满信息密度；窄屏单列。
+                              final int columns = constraints.maxWidth >=
+                                      OgLWindowWidths.compact
+                                  ? 2
+                                  : 1;
+                              final int rows =
+                                  (_repos.length + columns - 1) ~/ columns;
+                              return ListView.builder(
+                                key: ValueKey<String>(
+                                    'repos-$_repoCategory-$columns'),
+                                controller: _repoScroll,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  OgLSpace.md,
+                                  OgLSpace.sm,
+                                  OgLSpace.md,
+                                  OgLSpace.lg,
+                                ),
+                                // +1 尾行：加载中骨架或空占位。
+                                itemCount: rows + 1,
+                                itemBuilder: (BuildContext context, int row) {
+                                  if (row == rows) {
+                                    if (_repoDone) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    // ★ 翻页失败时给可重试尾行，不再永久转骨架、
+                                    //   也不让 _onRepoScroll 反复触发失败请求。
+                                    if (_repoError != null) {
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.all(OgLSpace.md),
+                                        child: OutlinedButton(
+                                          onPressed: () =>
+                                              unawaited(_loadMoreRepos()),
+                                          child: Text(_t('categoryRetry')),
+                                        ),
+                                      );
+                                    }
+                                    return const Padding(
+                                      padding: EdgeInsets.all(OgLSpace.md),
+                                      child: _SkeletonRow(
+                                        key: ValueKey<String>('repos-more'),
                                       ),
-                                      repo: _repos[row * columns + col],
-                                      excerpt: _readmeOf[
-                                              _repos[row * columns + col]
-                                                  .fullName] ??
-                                          '',
-                                      version: _versionOf[
-                                          _repos[row * columns + col].fullName],
-                                      onOpen: _openRepo,
-                                      onActions: _showRepoActions,
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
+                                    );
+                                  }
+                                  return Row(
+                                    key: ValueKey<String>(
+                                        'repos-row-$row-$columns'),
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      for (int col = 0; col < columns; col++)
+                                        Expanded(
+                                          child: row * columns + col <
+                                                  _repos.length
+                                              ? Padding(
+                                                  padding: const EdgeInsets.all(
+                                                      OgLSpace.xxs),
+                                                  child: _RepoCard(
+                                                    key: ValueKey<String>(
+                                                      'repo-${_repos[row * columns + col].fullName}',
+                                                    ),
+                                                    repo: _repos[
+                                                        row * columns + col],
+                                                    excerpt: _readmeOf[_repos[
+                                                                row * columns +
+                                                                    col]
+                                                            .fullName] ??
+                                                        '',
+                                                    version: _versionOf[_repos[
+                                                            row * columns + col]
+                                                        .fullName],
+                                                    onOpen: _openRepo,
+                                                    onActions: _showRepoActions,
+                                                  ),
+                                                )
+                                              : const SizedBox.shrink(),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
                           ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
           ),
         ),
       ],
@@ -1298,6 +1323,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                             button: true,
                             label: '$stateLabel, ${ghStr(item, 'title')}, '
                                 '${_repoFullOf(item)} #${ghInt(item, 'number')}',
+                            onTap: () => unawaited(_openIssue(item)),
                             excludeSemantics: true,
                             child: InkWell(
                               key: ValueKey<String>(
@@ -1383,6 +1409,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                                       label: _t('issuesComments', {
                                         'count': ghInt(item, 'comments'),
                                       }),
+                                      excludeSemantics: true,
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: <Widget>[
@@ -1645,17 +1672,22 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           ),
           Expanded(
             child: controller == null
-                ? const Align(
-                    alignment: Alignment.topCenter,
-                    child: OgLAsyncSkeleton(rows: 4))
+                ? OgLAsyncEmptyPane(
+                    icon: Icons.search,
+                    text: _t('startHint'),
+                    topAligned: true,
+                  )
                 : AsyncView<List<_SearchHit>>(
                     controller: controller,
                     emptyIcon: Icons.search_off,
                     emptyText: _t('noResults', {'query': _query}),
-                    // 批 1a：接真——重新执行搜索（模式切换控件里也是调
-                    // `_run()`；清词重搜走同一条路径，无新增方法）。
+                    // 3A-P2-3：重搜必须真正发请求。`_run()` 在 q 未变且
+                    //    结果非空时会提前 return，空态按钮因此是空操作。
                     emptyAction: TextButton(
-                      onPressed: () => unawaited(_run()),
+                      onPressed: () {
+                        _query = '';
+                        unawaited(_run());
+                      },
                       child: Text(_t('searchAgain')),
                     ),
                     builder: (BuildContext context, List<_SearchHit> hits) =>

@@ -4,5 +4,6 @@
   "draft": "Koncept",
   "merged": "Sloučeno",
   "noChangedFiles": "Žádné změněné soubory",
-  "open": "Otevřeno"
+  "open": "Otevřeno",
+  "byAuthor": "by {login}"
 }

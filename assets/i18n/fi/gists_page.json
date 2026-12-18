@@ -9,5 +9,7 @@
   "openInBrowser": "Avaa selaimessa",
   "private": "Yksityinen",
   "public": "Julkinen",
-  "title": "Gist-pätkät"
+  "title": "Gist-pätkät",
+  "gistsMore": "可能还有更多 Gist",
+  "gistsLoadMore": "加载更多"
 }
