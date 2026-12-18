@@ -10,6 +10,8 @@ import 'dart:io';
 
 import '../../kernel/contract/download_engine.dart';
 import '../../kernel/log/og_l_log_file.dart';
+import 'net_sensitive.dart';
+import 'net_transport.dart';
 import 'range_download.dart';
 
 /// 多连接分片下载器。
@@ -21,6 +23,8 @@ class OgLRangeDownloader implements DownloadEngine {
       : _owned = client == null,
         _client = client ?? HttpClient() {
     _client.userAgent = userAgent;
+    // ★ 重定向守卫在 _sendGuarded 里对每个 request 设 followRedirects=false
+    //   （dart:io 的 followRedirects 是 HttpClientRequest 属性，不在 HttpClient 上）。
     // ★ 超时：之前分片下载**没有任何超时**，服务端半开或中间设备静默丢包时
     //   `fetch()` 永久挂起（任务停在 running 占着连接，只能手动取消）。
     //   connectTimeout 管建连，idleTimeout 管读空闲；两者缺一不可。
@@ -50,10 +54,12 @@ class OgLRangeDownloader implements DownloadEngine {
   }) async {
     const Duration timeout = Duration(seconds: 15);
     try {
-      final HttpClientRequest head = await _client.headUrl(url);
-      _applyHeaders(head, headers);
-      head.persistentConnection = false;
-      final HttpClientResponse response = await head.close().timeout(timeout);
+      final HttpClientResponse response = await _sendGuarded(
+        'HEAD',
+        url,
+        headers,
+        timeout: timeout,
+      );
       final int? length =
           response.contentLength >= 0 ? response.contentLength : null;
       final String acceptRanges =
@@ -97,11 +103,13 @@ class OgLRangeDownloader implements DownloadEngine {
     Map<String, String>? headers,
     required Duration timeout,
   }) async {
-    final HttpClientRequest request = await _client.getUrl(url);
-    _applyHeaders(request, headers);
-    request.persistentConnection = false;
-    request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-0');
-    final HttpClientResponse response = await request.close().timeout(timeout);
+    final HttpClientResponse response = await _sendGuarded(
+      'GET',
+      url,
+      headers,
+      range: 'bytes=0-0',
+      timeout: timeout,
+    );
     final int status = response.statusCode;
     final String? contentRange =
         response.headers.value(HttpHeaders.contentRangeHeader);
@@ -229,13 +237,13 @@ class OgLRangeDownloader implements DownloadEngine {
     if (cancel?.isCancelled ?? false) {
       throw const DownloadCanceled();
     }
-    final HttpClientRequest request = await _client.getUrl(url);
-    _applyHeaders(request, headers);
-    request.persistentConnection = false;
-    request.headers
-        .set(HttpHeaders.rangeHeader, 'bytes=${range.start}-${range.end}');
-    final HttpClientResponse response =
-        await request.close().timeout(_kResponseTimeout);
+    final HttpClientResponse response = await _sendGuarded(
+      'GET',
+      url,
+      headers,
+      range: 'bytes=${range.start}-${range.end}',
+      timeout: _kResponseTimeout,
+    );
     if (response.statusCode != HttpStatus.partialContent) {
       await response.drain<void>();
       throw DownloadHttpException(
@@ -290,6 +298,57 @@ class OgLRangeDownloader implements DownloadEngine {
       // 长度不符：这一片不可信（由调用方删除全部分片）。
       throw DownloadHttpException('分片 $range 长度不符：$got != ${range.length}');
     }
+  }
+
+  /// 发一个带手工重定向守卫的请求（第7批A P2-2）。
+  ///
+  /// dart:io 自动重定向会原样重发全部头——跨主机时等于把凭证送给第三方，
+  /// 还可能被引导到 http:// 或内网。这里只跟随「安全目标 + 同源」的 3xx，
+  /// 跨主机/带凭证一律把 3xx 原样交还上层（由上层报错，不静默跟随）。
+  Future<HttpClientResponse> _sendGuarded(
+    String method,
+    Uri url,
+    Map<String, String>? headers, {
+    String? range,
+    required Duration timeout,
+    int redirectsLeft = 3,
+  }) async {
+    final HttpClientRequest req = method == 'HEAD'
+        ? await _client.headUrl(url)
+        : await _client.getUrl(url);
+    _applyHeaders(req, headers);
+    req.persistentConnection = false;
+    // 关闭自动跟随：改由本方法按「安全目标 + 同源」手工守卫。
+    req.followRedirects = false;
+    if (range != null) {
+      req.headers.set(HttpHeaders.rangeHeader, range);
+    }
+    final HttpClientResponse response = await req.close().timeout(timeout);
+    final int status = response.statusCode;
+    if (status < 300 || status >= 400) {
+      return response;
+    }
+    final String? location = response.headers.value(HttpHeaders.locationHeader);
+    if (location == null || redirectsLeft <= 0) {
+      return response;
+    }
+    final Uri next = url.resolve(location);
+    final bool safe = ogLIsSafeRedirectTarget(next) &&
+        ogLIsSameOriginUrl(url.toString(), next.toString()) &&
+        !ogLCarriesSensitiveHeader(headers ?? <String, String>{});
+    if (!safe) {
+      // 跨主机 / 明文 / 私网 / 带凭证：拒绝跟随，防止凭证外泄与 SSRF。
+      return response;
+    }
+    await response.drain<void>();
+    return _sendGuarded(
+      method,
+      next,
+      headers,
+      range: range,
+      timeout: timeout,
+      redirectsLeft: redirectsLeft - 1,
+    );
   }
 
   void _applyHeaders(HttpClientRequest request, Map<String, String>? headers) {

@@ -57,3 +57,16 @@ int _effectivePort(Uri u) {
   }
   return u.hasPort ? u.port : 0;
 }
+
+/// 请求头是否携带任一跨主机不得外泄的凭证头（小写比较）。
+///
+/// dart:io 的自动重定向会原样重发全部头，跨主机跳转时等于把凭证送到
+/// 第三方；传输层与分片下载器共用此判定决定是否拒绝/剥离。
+bool ogLCarriesSensitiveHeader(Map<String, String> headers) {
+  for (final String key in headers.keys) {
+    if (kOgLNetSensitiveHeaders.contains(key.toLowerCase())) {
+      return true;
+    }
+  }
+  return false;
+}

@@ -53,35 +53,6 @@ const Set<String> _kBodyBoundHeaders = <String>{
 };
 
 /// 跨主机跳转不得外泄的凭证头：与换跳层共用同一份（见 net_sensitive.dart）。
-const Set<String> _kSensitiveHeaders = kOgLNetSensitiveHeaders;
-
-/// 字面量 IP 是否为**禁止直连**的地址（私网 / 回环 / 链路本地 /
-/// 运营商级 NAT / 云元数据 / 未指定）。
-///
-/// 重定向守卫与 DNS 结果过滤共用同一份判定：DNS 应答即便来自可信服务器、
-/// 事务 ID 正确，也不能把带凭证的连接引向内网或 `169.254.169.254`。
-/// 域名形式的目标由 TLS 证书校验兜底，这里只判**字面量**（不额外解析）。
-/// 重定向目标安全判定（base 层自足，不向上依赖 domain 的 IxPresign）。
-///
-/// 交叉审计 B1-A-23/B1-B-04：此前无凭证请求由 dart:io 自动跟随任意
-/// Location，可被导向 `http://`（降级）、回环 / 私网 / 云元数据
-/// `169.254.169.254`（SSRF）。这里只做**字面量**判定——域名形式的目标
-/// 由 TLS 证书校验兜底，不在此处做额外 DNS 解析（避免双解析开销）。
-bool _ogLIsSafeRedirectTarget(Uri target) {
-  if (target.scheme != 'https' && target.scheme != 'http') {
-    return false;
-  }
-  // https → http 降级一律拒绝（明文传输凭证/内容）。
-  if (target.scheme == 'http') {
-    return false;
-  }
-  final String host = target.host.toLowerCase();
-  if (host.isEmpty || host == 'localhost' || host.endsWith('.localhost')) {
-    return false;
-  }
-  return !ogLIsBlockedLiteralIp(host);
-}
-
 /// 基于 `dart:io HttpClient` 的传输实现（Android / Windows / Linux 共用）。
 class IoNetTransport implements NetTransport {
   /// 创建传输。
@@ -316,7 +287,7 @@ class IoNetTransport implements NetTransport {
     final Uri next = uri.resolve(location);
     // ★ B1-A-23/B1-B-04：跟随前校验目标，拒绝协议降级 / 回环 / 私网 /
     //   云元数据地址，防止被改写的 Location 触发 SSRF 或明文传输。
-    if (!_ogLIsSafeRedirectTarget(next)) {
+    if (!ogLIsSafeRedirectTarget(next)) {
       return response;
     }
     // ★ 第6批C P2-1：同源判定统一走 net_sensitive.ogLIsSameOriginUrl——
@@ -325,11 +296,11 @@ class IoNetTransport implements NetTransport {
     if (!sameOrigin) {
       // 跨主机重定向：**一律不跟随**（B1-A-17/A-23/B-03/B-04）。
       //   · 带凭证请求跨主机 = 凭证外泄（authorization / cookie / api-key …，
-      //     见 _kSensitiveHeaders）；
+      //     见 net_sensitive.kOgLNetSensitiveHeaders）；
       //   · 无凭证请求跨主机也可能打内网 / 云元数据，或把 https 降级成 http
-      //     （_ogLIsSafeRedirectTarget 已拦降级与私网目标）。
+      //     （ogLIsSafeRedirectTarget 已拦降级与私网目标）。
       //   3xx 原样交还上层，由 GhClient 映射成显式失败（如实报错，不静默）。
-      if (_carriesSensitiveHeader(request.headers)) {
+      if (ogLCarriesSensitiveHeader(request.headers)) {
         // 带凭证的跨主机跳转：**明确拒绝**（不跟随、不重发凭证）。
         // 交还 3xx 让上层报错；用户看到的是"该地址要求跨站跳转，已拒绝"。
         return response;
@@ -368,20 +339,6 @@ class IoNetTransport implements NetTransport {
       bodyOverride: nextBody,
       receiveTimeout: receiveTimeout,
     );
-  }
-
-  /// 请求是否携带凭证头（B1-A-17/B1-B-03）。
-  ///
-  /// 集合覆盖 authorization / proxy-authorization / cookie / x-auth-token /
-  /// api-key / x-api-key —— dart:io 的自动跟随会原样重发全部头，
-  /// 跨主机跳转时等于把这些凭证送到第三方。
-  static bool _carriesSensitiveHeader(Map<String, String> headers) {
-    for (final String key in headers.keys) {
-      if (_kSensitiveHeaders.contains(key.toLowerCase())) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /// 剔除与请求体绑定的头（B1-A-30）：降级 GET 且无 body 时必须一起去掉。

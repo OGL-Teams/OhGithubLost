@@ -76,6 +76,20 @@ bool ogLIsBlockedLiteralIp(String host) {
   return false;
 }
 
+/// 重定向/跟随目标是否安全：仅 https，拒绝 localhost 与私网/回环/云元数据
+/// 字面量（域名形式由 TLS 证书校验兜底）。传输层与分片下载器共用此判定，
+/// 防止被改写的 Location 触发 SSRF 或明文降级。
+bool ogLIsSafeRedirectTarget(Uri target) {
+  if (target.scheme != 'https') {
+    return false; // 只允许 https（含 https→http 降级一律拒绝）。
+  }
+  final String host = target.host.toLowerCase();
+  if (host.isEmpty || host == 'localhost' || host.endsWith('.localhost')) {
+    return false;
+  }
+  return !ogLIsBlockedLiteralIp(host);
+}
+
 /// 默认可重试的方法：具备幂等语义，重复执行不会产生额外副作用。
 ///
 /// ★ `PUT` / `DELETE` 曾经在这里，但它们在**本应用的用法下不是幂等的**：
