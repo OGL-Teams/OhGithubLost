@@ -889,8 +889,10 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight - OgLSpace.lg * 2),
           child: Center(
-            child: Card(
-              margin: EdgeInsets.zero,
+            child: Material(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(OgLRadius.lg),
+              clipBehavior: Clip.antiAlias,
               child: InkWell(
                 borderRadius: BorderRadius.circular(OgLRadius.lg),
                 onTap: _next,

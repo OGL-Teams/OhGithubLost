@@ -748,11 +748,6 @@ class _IssuePageState extends State<IssuePage> {
 
   // ───────────────────────── 构建辅助 ─────────────────────────
 
-  String _initialOf(String name) {
-    final String trimmed = name.trim();
-    return trimmed.isEmpty ? '?' : trimmed.substring(0, 1).toUpperCase();
-  }
-
   /// AppBar 的更多操作菜单（有权限才有可选项）。
   Future<void> _showOverflow() async {
     final bool open = _state == 'open';
@@ -981,7 +976,8 @@ class _IssuePageState extends State<IssuePage> {
                   // 更多操作里，头部只留一行摘要，评论更早进入首屏。
                   _metaSummaryRow(theme, open),
                   // 里程碑：仅在数据里带 milestone 时展示，缺口不占位。
-                  if (widget.issue['milestone'] case final Map<Object?, Object?> milestone)
+                  if (widget.issue['milestone']
+                      case final Map<Object?, Object?> milestone)
                     ..._milestoneRows(theme, milestone),
                   const SizedBox(height: OgLSpace.md),
                   if (body.trim().isNotEmpty)
@@ -1062,7 +1058,8 @@ class _IssuePageState extends State<IssuePage> {
                 key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
                 child: _CommentCard(
                   comment: comment,
-                  isMine: ghLogin(comment) == _viewerLogin && _viewerLogin.isNotEmpty,
+                  isMine: ghLogin(comment) == _viewerLogin &&
+                      _viewerLogin.isNotEmpty,
                   canManage: canWrite || ghLogin(comment) == _viewerLogin,
                   onMenu: () => unawaited(_showCommentActions(comment)),
                 ),
@@ -1147,12 +1144,12 @@ class _CommentCardState extends State<_CommentCard> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String login = ghLogin(widget.comment);
-    final String author = login.isEmpty
-        ? OgLI18n.instance.t('common', 'unknown')
-        : login;
+    final String author =
+        login.isEmpty ? OgLI18n.instance.t('common', 'unknown') : login;
     final String createdAt = ghStr(widget.comment, 'created_at');
     final String? updatedAt = ghStrOrNull(widget.comment, 'updated_at');
-    final bool edited = updatedAt != null && updatedAt.isNotEmpty && updatedAt != createdAt;
+    final bool edited =
+        updatedAt != null && updatedAt.isNotEmpty && updatedAt != createdAt;
     final String body = ghStr(widget.comment, 'body');
     final bool foldable = !_expanded && body.length > _kCommentFoldChars;
     final Widget markdown = ReadmeView(
@@ -1180,9 +1177,8 @@ class _CommentCardState extends State<_CommentCard> {
               children: <Widget>[
                 CircleAvatar(
                   radius: 13,
-                  backgroundColor: widget.isMine
-                      ? theme.colorScheme.primaryContainer
-                      : null,
+                  backgroundColor:
+                      widget.isMine ? theme.colorScheme.primaryContainer : null,
                   child: Text(
                     _initialOf(author),
                     style: theme.textTheme.labelSmall,
@@ -1223,11 +1219,9 @@ class _CommentCardState extends State<_CommentCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: () =>
-                    setState(() => _expanded = !_expanded),
-                child: Text(_expanded
-                    ? _t('collapseComment')
-                    : _t('expandComment')),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                    _expanded ? _t('collapseComment') : _t('expandComment')),
               ),
             ),
         ],

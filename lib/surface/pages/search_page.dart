@@ -1289,6 +1289,10 @@ class _DiscoverPageState extends State<DiscoverPage>
                           final String stateLabel = closed
                               ? _t('issueStateClosed')
                               : _t('issueStateOpen');
+                          // 状态色（closed = 次要色，open = 主色），供徽标取用。
+                          final Color stateColor = closed
+                              ? theme.colorScheme.secondaryContainer
+                              : theme.colorScheme.primaryContainer;
                           // a11y：可点击议题行补 button 语义，状态词进 label。
                           return Semantics(
                             button: true,
@@ -1325,11 +1329,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                                                   vertical: OgLSpace.xxs,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: closed
-                                                      ? theme.colorScheme
-                                                          .secondaryContainer
-                                                      : theme.colorScheme
-                                                          .primaryContainer,
+                                                  color: stateColor,
                                                   borderRadius: OgLRadius.cXs,
                                                 ),
                                                 child: Text(

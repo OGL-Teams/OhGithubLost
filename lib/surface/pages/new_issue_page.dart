@@ -81,8 +81,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
       if (_body.text.trim().length <= _kMaxBodyChars) {
         _bodyError = null;
       }
-      if (_error != null &&
-          (_titleError == null && _bodyError == null)) {
+      if (_error != null && (_titleError == null && _bodyError == null)) {
         _error = null;
       }
     });

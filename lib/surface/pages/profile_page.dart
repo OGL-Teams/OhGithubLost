@@ -14,13 +14,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../kernel/kernel.dart';
 import '../controller/async_controller.dart';
 import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
-import '../../kernel/kernel.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';

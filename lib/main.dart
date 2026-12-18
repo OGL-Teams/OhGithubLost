@@ -475,7 +475,7 @@ void main() async {
     );
     // 兜底预热排在安全校验之后（可选任务不该挡住 fail-closed 校验）。
     if (deferredWarmTask != null) {
-      OgLStartupIdle.run(deferredWarmTask!, label: '着色器兜底预热');
+      OgLStartupIdle.run(deferredWarmTask, label: '着色器兜底预热');
     }
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
