@@ -17,6 +17,7 @@
 | D4 | 日志跨天切换用 `split('-').first` 推 prefix，含连字符的 prefix 会被截断写错文件 | `lib/kernel/log/og_l_log_file_io.dart` | ✅ 已修：`openDir` 记住 `_prefix`，跨天直接复用 |
 | D5 | 发布链路：Linux 发布包未注入签名引导清单（release 模式启动即被拒） | `.github/workflows/build.yml` | ✅ 已修（v26.3.1） |
 | D6 | 发布链路：`linux_packages.py` 缺 `import sys`、arm64 rpm 静默失败 | `tool/linux_packages.py` | ✅ 已修：显式跳过 arm64 rpm 并如实记录（历史仅 x64 rpm） |
+| D7 | 发布链路：`ICON_REL` 指向不存在的 `linux/runner/resources/ogl_icon_2048.png` → 桌面图标缺失 → AppImage 打包失败且被静默跳过（历史版本从未产出 AppImage） | `tool/linux_packages.py` | ✅ 已修：改用仓库自带 `assets/icon/app_icon_1024.png`；AppImage 下载/打包失败改为报错失败 |
 
 ---
 

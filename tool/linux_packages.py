@@ -27,7 +27,11 @@ import sys
 
 APP = 'ohgithublost'
 APP_NAME = 'OhGithubLost'
-ICON_REL = os.path.join('linux', 'runner', 'resources', 'ogl_icon_2048.png')
+# ★ 图标母版取自仓库自带资产（Platform Spec 注入的是 linux/runner/resources/
+#   app_icon.png，release job 只 checkout 仓库、没有 flutter create，该目录
+#   不存在 → 此前 has_icon=false，AppImage 的桌面项声明了 Icon= 却没有 png，
+#   appimagetool 直接失败并被静默跳过（成品里从来没有 AppImage）。
+ICON_REL = os.path.join('assets', 'icon', 'app_icon_1024.png')
 DESKTOP = (
     '[Desktop Entry]\n'
     'Type=Application\n'
@@ -237,8 +241,7 @@ def make_appimage(bundle: str, out: str, version: str, deb_arch: str) -> str | N
         try:
             run(['curl', '-sSL', '-o', tool, url])
         except Exception as error:  # noqa: BLE001
-            print('  [跳过] 下载 appimagetool 失败：%s' % error)
-            return None
+            raise RuntimeError('下载 appimagetool 失败：%s' % error) from error
         os.chmod(tool, os.stat(tool).st_mode | stat.S_IEXEC)
 
     out = os.path.abspath(out)
@@ -265,8 +268,7 @@ def make_appimage(bundle: str, out: str, version: str, deb_arch: str) -> str | N
         run([tool, '--appimage-extract-and-run', appdir, target],
             env=dict(os.environ, ARCH=appimage_arch))
     except Exception as error:  # noqa: BLE001
-        print('  [跳过] AppImage 打包失败：%s' % error)
-        return None
+        raise RuntimeError('AppImage 打包失败：%s' % error) from error
     finally:
         shutil.rmtree(appdir, ignore_errors=True)
     return target
