@@ -25,6 +25,7 @@ class OgLLogBackend {
   IOSink? _sink;
   String? _filePath;
   String? _dirPath;
+  String? _prefix;
   String _dayStamp = '';
 
   /// 跨天切换是否在途：并发写入会重复触发 [ensureCurrentDay]，不加锁会
@@ -53,6 +54,7 @@ class OgLLogBackend {
       await _open(path, rotateIfNeeded: true);
       _dirPath = dir;
       _filePath = path;
+      _prefix = prefix;
       return null;
     } catch (error) {
       return '$error';
@@ -164,7 +166,9 @@ class OgLLogBackend {
       return;
     }
     _rolling = true;
-    final String prefix =
+    // ★ 用 openDir 记住的 prefix：从文件名 split('-').first 推会在
+    //   prefix 含连字符时截断（如 ogl-app → ogl），跨天后写错文件名。
+    final String prefix = _prefix ??
         File(_filePath!).uri.pathSegments.last.split('-').first;
     final String next = '$dir/$prefix-$today.log';
     try {
