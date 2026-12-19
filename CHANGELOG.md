@@ -10,6 +10,25 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 26.3.2（2026-12-19 · 正式版）
+
+> GitHub 登录改为 OAuth App 标准 Web Flow，移除 Device Flow。
+> GitHub sign-in moves to the standard OAuth App web flow; device flow is removed.
+
+### 变更 / Changed
+
+- GitHub OAuth 登录由 Device Flow（抄码 + 轮询）改为 OAuth App 标准 Web Flow（Authorization Code + PKCE）：系统浏览器授权 → 本地回环回调 `http://127.0.0.1:<随机端口>/callback` → 带 `client_secret` + PKCE 换取令牌。
+  GitHub OAuth sign-in now uses the standard OAuth App web flow (authorization code + PKCE) instead of device flow.
+- OAuth Client Secret 通过构建时注入（Actions Secret `OGL_GITHUB_CLIENT_SECRET`），不写入仓库与上传产物。
+  The OAuth client secret is injected at build time from the Actions secret `OGL_GITHUB_CLIENT_SECRET`.
+
+### 修复 / Fixed
+
+- 修复 OAuth 登录始终不可用：此前 Web Flow 换令牌未带 `client_secret`，GitHub 返回 `incorrect_client_credentials`。
+  Fixed OAuth sign-in being unusable: the token exchange omitted `client_secret` (GitHub answered `incorrect_client_credentials`).
+- 修复截图矩阵测试收尾的 connectivity 插件通道异常（测试注入空下载后端）。
+  Fixed a connectivity plugin channel exception in screenshot test teardown.
+
 ## 26.3.1（2026-12-19 · 正式版）
 
 > 本版是 v26.3.0 之后一批深度审查与修复的集中发布。
