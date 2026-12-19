@@ -39,13 +39,32 @@ jobs:
       #   「静态分析」15s +「单元测试」40s 占 55s。两次运行之间 pubspec
       #   往往没变，.dart_tool/package_config.json 可直接复用，
       #   省掉依赖树的重复解析（多语言分片多时这一项并不便宜）。
+      - name: Hash dependency manifest
+        # 与 build.yml 同款：去掉 version 行再哈希（发版改版本号不使缓存失效）。
+        id: deps
+        shell: bash
+        run: |
+          H=$(grep -v '^version:' pubspec.yaml | sha256sum | cut -c1-16)
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+
       - name: Cache .dart_tool
         uses: actions/cache@v4
         with:
           path: .dart_tool/package_config.json
-          key: pubspec-${{ hashFiles('pubspec.yaml') }}
+          key: pubspec-${{ steps.deps.outputs.hash }}
           restore-keys: |
             pubspec-
+
+      - name: Cache build hooks output
+        # ★ flutter test 每次都会重跑 build hooks（flutter_soloud 的 C++
+        #   编译，实测 ~100s / 168s 的 Unit tests）。`.dart_tool/hooks_runner`
+        #   是 hooks_runner 的持久化输出目录，命中即跳过重编。
+        uses: actions/cache@v4
+        with:
+          path: .dart_tool/hooks_runner
+          key: hooks-${{ runner.os }}-${{ steps.deps.outputs.hash }}
+          restore-keys: |
+            hooks-${{ runner.os }}-
 
       - name: Flutter version
         run: flutter --version

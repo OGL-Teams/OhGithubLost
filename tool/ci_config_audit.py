@@ -108,7 +108,11 @@ def main() -> int:
                             f'缓存了 runner 预装的只读 SDK 目录 {line!r}'
                             f'（restore 会因权限失败；只缓存 ~/.gradle 依赖）')
                 # 3) 缓存键必须绑定依赖清单或 SDK 版本
-                if 'pubspec.yaml' not in key and 'FLUTTER_VERSION' not in key:
+                # 也接受 steps.deps.outputs.hash：它由「去掉 version 行的
+                # pubspec.yaml」哈希而来（改了依赖就变；改版本号不变）。
+                if ('pubspec.yaml' not in key
+                        and 'FLUTTER_VERSION' not in key
+                        and 'steps.deps.outputs.hash' not in key):
                     issues.append(
                         f'{path.name}/{job_name}/{step.get("name")}: '
                         f'缓存键未绑定 pubspec.yaml / FLUTTER_VERSION，依赖变更不会失效')

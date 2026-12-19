@@ -33,6 +33,10 @@ on:
         required: false
         default: ''
 
+# 显式最小权限：translate 只读；collect 需 contents: write 推送提交。
+permissions:
+  contents: read
+
 jobs:
   translate:
     name: 'translate ${{ matrix.lang }}'
@@ -77,6 +81,8 @@ jobs:
     needs: translate
     runs-on: ubuntu-latest
     if: always()
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
