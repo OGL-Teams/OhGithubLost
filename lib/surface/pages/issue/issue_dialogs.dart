@@ -5,14 +5,11 @@
 /// State 持有并释放（P1-2：不能在 `await ogLShowDialog` 返回当帧 dispose）。
 library;
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/og_l_i18n.dart';
 import '../../view/async/async_view.dart';
-import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 
