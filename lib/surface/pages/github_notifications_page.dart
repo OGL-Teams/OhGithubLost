@@ -73,7 +73,7 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     }
     final AsyncController<List<Map<String, dynamic>>> controller =
         AsyncController<List<Map<String, dynamic>>>(
-      label: 'GitHub 通知',
+      label: _t('title'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
       loader: () => widget.surface.domain.api
           .notifications(participating: _participating, perPage: 50),
