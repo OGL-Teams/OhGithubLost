@@ -511,6 +511,15 @@ class GhClient {
     if (RegExp(r'^/(users|orgs)/[^/]+/repos$').hasMatch(path)) {
       return const Duration(seconds: 60);
     }
+    // ★ 2026-12-19（端点扩展）：用户主页/组织成员/仓库元信息的只读端点。
+    //   用户详情 `GET /users/{u}` 与 `users/{u}/followers|following` 给 60s；
+    //   关注状态 `user/following/{u}` 走上面 `/user` 不缓存（要新鲜）。
+    if (RegExp(r'^/users/[^/]+(/followers|/following)?$').hasMatch(path)) {
+      return const Duration(seconds: 60);
+    }
+    if (RegExp(r'^/orgs/[^/]+(/members)?$').hasMatch(path)) {
+      return const Duration(seconds: 60);
+    }
     // ★ 按 path **段**匹配而非 contains：`/repos/readme-fan/app` 这类
     //   owner/repo 名含关键字的路径会被误配进 60s TTL（缓存 TTL 语义
     //   被放大到无关端点）。
@@ -519,6 +528,24 @@ class GhClient {
     bool hasTail(String s) =>
         segments.length >= 2 && segments[segments.length - 2] == s;
     if (hasTail('actions') && segments.last == 'runs') {
+      return const Duration(seconds: 30);
+    }
+    // ★ 2026-12-19（端点扩展）：新增只读端点也纳入白名单——
+    //   languages/contributors/topics/license=仓库头部信息（60s）；
+    //   milestones/check-runs/status/reviews/timeline/assignees/stargazers/forks/
+    //   subscription=详情页（30s，比正文更易变）。
+    if (hasSegment('languages') ||
+        hasSegment('contributors') ||
+        hasSegment('topics') ||
+        hasSegment('license') ||
+        hasSegment('milestones') ||
+        hasSegment('check-runs') ||
+        hasSegment('reviews') ||
+        hasSegment('timeline') ||
+        hasSegment('assignees') ||
+        hasSegment('stargazers') ||
+        hasSegment('forks') ||
+        hasSegment('subscription')) {
       return const Duration(seconds: 30);
     }
     if (hasSegment('releases') ||

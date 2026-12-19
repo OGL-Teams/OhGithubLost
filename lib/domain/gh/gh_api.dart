@@ -26,14 +26,25 @@ import 'gh_client.dart';
 import 'gh_draft.dart';
 import 'gh_models.dart';
 
+
+part 'gh_api_actions.dart';
 part 'gh_api_auth.dart';
+part 'gh_api_cache_remote.dart';
+part 'gh_api_checks.dart';
 part 'gh_api_commits.dart';
 part 'gh_api_drafts.dart';
+part 'gh_api_gists.dart';
+part 'gh_api_git_refs.dart';
 part 'gh_api_issues.dart';
+part 'gh_api_milestones.dart';
+part 'gh_api_notifications.dart';
 part 'gh_api_pages.dart';
+part 'gh_api_pulls.dart';
 part 'gh_api_releases.dart';
 part 'gh_api_repos.dart';
+part 'gh_api_repos_meta.dart';
 part 'gh_api_search.dart';
+part 'gh_api_users.dart';
 
 /// 仓库路径按段编码，保留 `/` 分隔且不会把 `#` / `?` 当成 URL 语法。
 String _ghPath(String path) =>
@@ -42,7 +53,7 @@ String _ghPath(String path) =>
 /// [GhApi] 的共享骨架：客户端、读穿透缓存、内部辅助。
 ///
 /// 单独成类只是为各端点域 mixin 提供 `on` 约束；它不是对外 API。
-class GhApiBase implements CacheRemote {
+abstract class GhApiBase implements CacheRemote {
   /// 创建。
   GhApiBase({required this.client});
 
@@ -178,183 +189,6 @@ class GhApiBase implements CacheRemote {
     }
     _trackedKeys.add(key);
   }
-
-  // ───────────────────────── 分支 ─────────────────────────
-
-  /// 分支列表。
-  /// 仓库标签列表（分页）。GET /repos/{fullName}/tags
-  Future<List<GhTag>> tags(
-    String fullName, {
-    int perPage = 30,
-    int page = 1,
-  }) async {
-    final list = await client.getList(
-      '/repos/$fullName/tags',
-      query: <String, String>{'per_page': '$perPage', 'page': '$page'},
-      label: 'GET /repos/$fullName/tags',
-    );
-    return list.map(GhTag.fromJson).toList();
-  }
-
-  /// 单个标签（经 Git ref）。GET /repos/{fullName}/git/ref/tags/{name}
-  Future<GhTag?> tag(String fullName, String name) async {
-    final object = await client.getObject(
-      '/repos/$fullName/git/ref/tags/$name',
-      label: 'GET /repos/$fullName/git/ref/tags/$name',
-    );
-    if (object == null) {
-      return null;
-    }
-    final refObject = object['object'];
-    final refJson = refObject is Map<Object?, Object?>
-        ? Map<String, dynamic>.from(refObject)
-        : const <String, dynamic>{};
-    return GhTag(
-      name: name,
-      sha: GhJson.str(refJson, 'sha', fallback: GhJson.str(object, 'sha')),
-      raw: object,
-    );
-  }
-
-  Future<List<GhBranch>> branches(
-    String fullName, {
-    int perPage = 100,
-    int page = 1,
-  }) async {
-    final list = await client.getList(
-      '/repos/$fullName/branches',
-      query: <String, String>{'per_page': '$perPage', 'page': '$page'},
-      label: 'GET /repos/$fullName/branches',
-    );
-    return list.map(GhBranch.fromJson).toList();
-  }
-
-  /// 创建轻量标签。POST /repos/{fullName}/git/refs
-  ///
-  /// 走 Git refs 而非 Releases API：轻量标签不生成 Release。
-  Future<GhTag> createTag(
-    String fullName, {
-    required String name,
-    required String sha,
-  }) async {
-    final response = await client.send(GhRequest(
-      path: '/repos/$fullName/git/refs',
-      method: NetMethod.post,
-      body: <String, Object?>{
-        'ref': 'refs/tags/$name',
-        'sha': sha,
-      },
-      label: 'POST /repos/$fullName/git/refs',
-    ));
-    final object = response.jsonObject;
-    final refObject = object?['object'];
-    final refJson = refObject is Map<Object?, Object?>
-        ? Map<String, dynamic>.from(refObject)
-        : const <String, dynamic>{};
-    return GhTag(
-      name: name,
-      sha: GhJson.str(refJson, 'sha', fallback: sha),
-      raw: object ?? <String, dynamic>{'ref': 'refs/tags/$name'},
-    );
-  }
-
-  /// 删除标签。DELETE /repos/{fullName}/git/refs/tags/{name}
-  ///
-  /// 破坏性操作；UI 层必须二次确认后才调用。
-  Future<void> deleteTag(String fullName, String name) => client
-      .send(GhRequest(
-        path: '/repos/$fullName/git/refs/tags/$name',
-        method: NetMethod.delete,
-        label: 'DELETE tag($name)',
-      ))
-      .then<void>((_) {});
-
-  /// 创建分支（基于 [fromSha] 或 [fromBranch]）。
-  ///
-  /// 两者都没给时，以**仓库的实际默认分支**为起点（拿不到就明确报错——
-  /// 绝不猜 `main`：默认分支是 `master` 的仓库会因猜测而失败）。
-  Future<void> createBranch(
-    String fullName, {
-    required String name,
-    String? fromSha,
-    String? fromBranch,
-  }) async {
-    var sha = fromSha;
-    var source = fromBranch ?? '';
-    if (sha == null) {
-      if (source.isEmpty) {
-        source = await _defaultBranchOf(fullName);
-      }
-      if (source.isEmpty) {
-        throw GhAuthException(
-          '无法确定起点分支（仓库详情未返回 default_branch），请显式指定 fromBranch / fromSha',
-        );
-      }
-      final found = await _resolveBranchSha(fullName, source);
-      if (found.isEmpty) {
-        throw GhAuthException(
-          '找不到分支「$source」（或分支数超过安全查找上限），无法创建「$name」',
-        );
-      }
-      sha = found;
-    }
-    if (sha.isEmpty) {
-      throw GhAuthException('起点 sha 为空，无法创建「$name」');
-    }
-    await client.send(GhRequest(
-      path: '/repos/$fullName/git/refs',
-      method: NetMethod.post,
-      body: <String, Object?>{
-        'ref': 'refs/heads/$name',
-        'sha': sha,
-      },
-      label: 'POST /repos/$fullName/git/refs',
-    ));
-  }
-
-  /// 在分支列表中查找某分支的顶端 sha（**跨页**，安全上限 3 页）。
-  ///
-  /// 旧实现只看第一页（100 条）：分支超过 100 个的仓库会"找不到"——
-  /// 分支明明存在却报错。返回空串表示未找到。
-  Future<String> _resolveBranchSha(String fullName, String branchName) async {
-    const int pageSize = 100;
-    for (var page = 1; page <= 3; page++) {
-      final list = await branches(fullName, perPage: pageSize, page: page);
-      for (final branch in list) {
-        if (branch.name == branchName) {
-          return branch.sha;
-        }
-      }
-      if (list.length < pageSize) {
-        break; // 已是最后一页
-      }
-    }
-    return '';
-  }
-
-  /// 重命名分支。
-  Future<void> renameBranch(
-    String fullName,
-    String from,
-    String to,
-  ) =>
-      client
-          .send(GhRequest(
-            path: '/repos/$fullName/branches/$from/rename',
-            method: NetMethod.post,
-            body: <String, Object?>{'new_name': to},
-            label: 'POST branch rename',
-          ))
-          .then((_) {});
-
-  /// 删除分支。
-  Future<void> deleteBranch(String fullName, String name) => client
-      .send(GhRequest(
-        path: '/repos/$fullName/git/refs/heads/$name',
-        method: NetMethod.delete,
-        label: 'DELETE refs/heads/$name',
-      ))
-      .then((_) {});
 
   // ───────────────────────── 内容与树 ─────────────────────────
 
@@ -1055,125 +889,6 @@ class GhApiBase implements CacheRemote {
     return commitSha;
   }
 
-  // ───────────────────────── ★ CacheRemote 实现 ─────────────────────────
-
-  /// 读取远端文档（给一致性引擎用）。
-  ///
-  /// 大文件（>1 MB）会经 Blobs API 补齐内容——**绝不返回"空内容"当成功**。
-  @override
-  Future<RemoteDocument?> read(CacheKey key) async {
-    final repo = key.scope.repo;
-    final branch = key.scope.branch;
-    final String path = key.path;
-    String body;
-    try {
-      final response = await client.send(GhRequest(
-        path: '/repos/$repo/contents/${_ghPath(path)}',
-        query: <String, String>{
-          if (branch.isNotEmpty) 'ref': branch,
-        },
-        label: 'GET contents/$path',
-      ));
-      body = response.body;
-    } on GhNotFoundException {
-      // 404 在 GitHub Contents API 的语义就是「该路径在此 ref 下不存在」；
-      // 权限不足返回 403（会经下面的 GhAuthException 原样上抛）。
-      return null;
-    } on GhAuthException {
-      // ★ B2-A-05 P0：409/422 属冲突态、401/403 属权限态，
-      //   **绝不能折成 null**。D1 用 `latest == null` 判"远端不存在"并
-      //   放行无基线 PUT（不带 sha），而 GitHub 对已存在路径的无 sha PUT
-      //   是覆盖更新——读不确定时放行 = 静默覆盖远端已有文件。
-      //   原样上抛，由 D6 折成可见失败结果（不吞、不误判新建）。
-      rethrow;
-    }
-
-    // 目录：Contents API 返回数组 → 用 `dir:` 标记，把整份列表 JSON 缓存起来。
-    final String probe = body.trimLeft();
-    if (probe.startsWith('[')) {
-      final String marker = '$_dirShaPrefix${sha1.convert(utf8.encode(body))}';
-      return RemoteDocument(content: body, sha: marker);
-    }
-
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(body);
-    } on Object catch (error) {
-      // ★ B2-A-05：截断/非 JSON 响应体不是"远端不存在"，是读失败。
-      throw GhAuthException('目录/内容响应解析失败：$error', statusCode: 200);
-    }
-    if (decoded is! Map) {
-      throw const GhAuthException('内容响应不是对象（可能被代理改写）', statusCode: 200);
-    }
-    final parsed = GhContent.fromJson(Map<String, dynamic>.from(decoded));
-    var text = parsed.text;
-    // Contents API 对 >1 MB 的文件会省略 content（且不报错），
-    // 这里显式改走 Blobs API —— 否则会"静默拿到空内容"。
-    final oversized = parsed.size > _contentSizeLimit;
-    if (text == null && (parsed.isTooLarge || oversized)) {
-      try {
-        text = await blobText(repo, parsed.sha);
-      } on GhNotFoundException {
-        text = null; // Blobs 也拿不到：如实当作读不到，不编内容。
-      }
-    }
-    if (text == null) {
-      // ★ 空文件（GitHub 返回 content==""、size==0）是真实存在的文件：
-      //   内容就是空串——必须与"拿不到内容"区分，否则写链路把它当
-      //   "远端不存在"，空文件的合法保存走错分支。
-      if (!parsed.isDirectory && parsed.size == 0 && parsed.sha.isNotEmpty) {
-        text = '';
-      } else {
-        // ★ B2-A-05 P0：内容读不到 ≠ 远端不存在。折成 null 会让 D1 放行
-        //   无基线 PUT 覆盖已有文件；必须抛，由 D6 折成可见失败结果。
-        throw const GhAuthException(
-          '远端文件存在但内容不可读（Blobs 回退失败或响应被截断）；'
-          '为防覆盖已阻止写入',
-          statusCode: 200,
-        );
-      }
-    }
-    return RemoteDocument(content: text, sha: parsed.sha);
-  }
-
-  /// 按期望 sha 写入（给一致性引擎用）。
-  ///
-  /// 409/422 会被翻译成 [RemoteConflictException]，交由 D2/D3 处理。
-  @override
-  Future<RemoteDocument> write(
-    CacheKey key,
-    String content, {
-    required String message,
-    String? expectedSha,
-  }) async {
-    final repo = key.scope.repo;
-    final branch = key.scope.branch;
-    final written = await putContent(
-      repo,
-      key.path,
-      content: content,
-      message: message,
-      baseSha: expectedSha,
-      branch: branch,
-    );
-    return RemoteDocument(content: content, sha: written.sha);
-  }
-
-  /// 按期望 sha 删除（给一致性引擎用）。
-  @override
-  Future<void> delete(
-    CacheKey key, {
-    required String message,
-    required String expectedSha,
-  }) =>
-      deleteContent(
-        key.scope.repo,
-        key.path,
-        message: message,
-        baseSha: expectedSha,
-        branch: key.scope.branch,
-      );
-
   // ───────────────────────── 内部辅助 ─────────────────────────
 
   /// 读取仓库的默认分支（带**进程内记忆**）。
@@ -1237,7 +952,17 @@ class GhApi extends GhApiBase
         GhApiReleasesMixin,
         GhApiSearchMixin,
         GhApiPagesMixin,
-        GhApiIssuesMixin
+        GhApiGitRefsMixin,
+        GhApiIssuesMixin,
+        GhApiPullsMixin,
+        GhApiGistsMixin,
+        GhApiActionsMixin,
+        GhApiNotificationsMixin,
+        GhApiMilestonesMixin,
+        GhApiChecksMixin,
+        GhApiUsersMixin,
+        GhApiRepoMetaMixin,
+        GhApiCacheRemoteMixin
     implements CacheRemote {
   /// 创建。
   GhApi({required super.client});

@@ -53,6 +53,26 @@ LEGACY_DOMAIN_FIELDS = {
 }
 
 
+
+# ★ 2026-12-19：bridge 公开方法数上限（防上帝门面回涨）。
+#   拆分后 SurfaceBridge 仍保留兼容转发（52 个）——目标是逐步把页面改走子门面
+#   （downloads / netSettings / storage），方法数降下来；上限 = 当前数 + 0（不得涨）。
+BRIDGE_METHOD_BASELINE = 52
+
+def bridge_public_method_count() -> int:
+    text = BRIDGE.read_text(encoding='utf-8')
+    start = text.index('class SurfaceBridge {')
+    end = text.index('\n}\n', start)
+    body = text[start:end]
+    n = 0
+    for line in body.split('\n'):
+        if not line.startswith('  ') or line.startswith('   '):
+            continue
+        if line.lstrip().startswith('//') or '(' not in line:
+            continue
+        n += 1
+    return n
+
 def audit() -> list[str]:
     issues: list[str] = []
     types_text = TYPES.read_text(encoding='utf-8')

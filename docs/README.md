@@ -30,6 +30,7 @@
 | [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) | L3 内部双子层契约（view / controller / core） / L3 internal layering | ✅ 自 v17.1.0 生效 |
 | [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 质量原则（参考） / Reference | ✅ |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 架构说明（阐释+参考） / Explanation+Reference | ✅ 2026-11-19 修订（KNOWN 归零） |
+| [`ARCHITECTURE_COM.md`](ARCHITECTURE_COM.md) | 层级通信契约（门面/子门面/端点套路） / Reference | ✅ 新 |
 | [`CONSISTENCY.md`](CONSISTENCY.md) | 缓存一致性 D1–D9（参考） / Reference | ✅ |
 | [`AUDIT_INDEX.md`](AUDIT_INDEX.md) | 审计总账（参考） / Reference | ✅ 持续登记 |
 | [`AUDIT_PLAN.md`](AUDIT_PLAN.md) | 批次审计方法与约定 / Reference | 🕒 历史方法 |

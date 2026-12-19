@@ -64,15 +64,18 @@ L3 页面 ──> SurfaceBridge（唯一入口）
 
 ### 本步动作清单
 
-- [x] `docs/ARCHITECTURE_COM.md`（本文件即契约；或抽成独立文档）
-- [ ] `SurfaceBridge` 拆子门面（不改页面调用点：保留 `downloads*`/`dns*` 兼 getter，内部转调）
-  - `surface/facade/downloads_facade.dart`（12 个下载转发）
-  - `surface/facade/net_settings_facade.dart`（DNS/加速/代理/setDns*）
-  - `surface/facade/storage_facade.dart`（ensureStorage/appRootPath/saf*）
-- [ ] `themeFor` 移出 `SurfaceBridge` 到 `view/theme.dart`（或 `controller/theme_compiler.dart`）
-- [ ] `gh_api.dart` 主文件瘦身：`CacheRemote` 实现拆 `part 'gh_api_cache_remote.dart'`
-- [ ] 门禁：`surface_audit` R9/R8（已加）、`facade_audit` bridge 方法数（可选）、`size_audit` 目标（已加）
-- [ ] 回归：`dart format` / `dart_syntax_audit` / 全门禁 + CI 绿
+- [x] `docs/ARCHITECTURE_COM.md`（层级通信契约文档）
+- [x] `SurfaceBridge` 拆子门面（页面调用点不变，桥保留同名方法转发）
+  - `surface/facade/downloads_facade.dart`（下载能力，闭包注入）
+  - `surface/facade/net_settings_facade.dart`（DNS/加速/代理）
+  - `surface/facade/storage_facade.dart`（落盘/SAF/可用性）
+- [x] `themeFor` 移到 `controller/theme_compiler.dart`（`ogLThemeCompiler`；桥转发）
+- [x] `gh_api.dart` 主文件瘦身：`CacheRemote` 实现拆 `part 'gh_api_cache_remote.dart'`（1244→1127）
+- [x] 门禁：`surface_audit` R8/R9 + 多引号/条件 import（已加）、`facade_audit` bridge 方法数上限 52（已加）、
+      `size_audit` 基线带目标（已加）
+- [x] 未来目录骨架：`pages/repo/`、`pages/settings/`（带 README）
+- [ ] 后续（仍在第一步内、可独立做）：把 `SurfaceBridge` 的兼容转发标 `@deprecated`，
+      页面改走子门面后逐项删除（方法数从 52 往下走）
 
 ---
 
@@ -143,3 +146,133 @@ L3 页面 ──> SurfaceBridge（唯一入口）
 
 > 门禁随时跑：`layer_audit` / `surface_audit` / `contract_audit` / `facade_audit` / `size_audit` /
 > `i18n_key_audit` / `i18n_scan --check` / `dart format` / `dart_syntax_audit`。
+
+---
+
+## 附：面向未来的目标目录结构（现在就分好，空目录先留着）
+
+> 原则：**目录结构就是下次修改时的落脚点**。现在建好（即使里面只有 README 或空），
+> 未来直接往里加文件，不再「临到要做才重构现有代码」。
+
+### domain（L2）
+
+```
+lib/domain/
+├── domain_bridge.dart              # 装配根（唯一跨层入口）
+├── gh/                             # GitHub 域：端点封装 / 模型 / 认证
+│   ├── gh_api.dart                 # GhApiBase + GhApi 组合（主文件只留骨架，目标 ≤400）
+│   ├── gh_api_cache_remote.dart    # CacheRemote 实现（D1–D9 端点面）
+│   ├── gh_api_auth.dart            # auth: /user, /rate_limit
+│   ├── gh_api_repos.dart           # repos 元数据 + CRUD + star/fork/transfer
+│   ├── gh_api_repos_meta.dart      # (空→下一步) languages/contributors/license/topics/forks/stargazers/subscribers/subscription/collaborators/hooks/protection
+│   ├── gh_api_issues.dart          # issues + comments + labels + lock + assignees
+│   ├── gh_api_pulls.dart           # (下一步) pulls + reviews + merge + requested_reviewers + timeline
+│   ├── gh_api_checks.dart          # (下一步) check-runs / status / check suites
+│   ├── gh_api_milestones.dart      # (下一步) milestones CRUD
+│   ├── gh_api_actions.dart         # (下一步) actions 从 issues 迁出
+│   ├── gh_api_gists.dart           # (下一步) gists 从 issues 迁出 + comments/forks
+│   ├── gh_api_notifications.dart   # (下一步) notifications + 已读 + subscription
+│   ├── gh_api_users.dart           # (下一步) users + followers/following + orgs + members
+│   ├── gh_api_search.dart          # search repos/issues/code/users/commits/topics
+│   ├── gh_api_releases.dart        # releases CRUD + assets
+│   ├── gh_api_commits.dart         # commits + compare
+│   ├── gh_api_pages.dart           # pages
+│   ├── gh_api_drafts.dart          # 本地草稿（非 HTTP）
+│   ├── gh_models.dart              # DTO 根
+│   ├── gh_models_<domain>.dart     # (未来) 按域拆 DTO：gh_models_pulls.dart / gh_models_users.dart …
+│   ├── gh_auth.dart / gh_oauth*.dart
+│   ├── gh_client.dart              # 限流/并发/分页/缓存门
+│   ├── gh_read_cache.dart / gh_draft.dart
+│   └── repo_file_service.dart (+ repo_file_types.dart)
+├── ix/                             # 交叉：下载 / 预签名 / 会话 / 任务 / 通知
+├── sys/                            # 设备信息 / 权限
+└── (未来) users/                   # (可选) 用户域服务：GhUserService（主页聚合/贡献度）
+```
+
+### surface（L3）
+
+```
+lib/surface/
+├── surface_bridge.dart             # 装配根（只留组合；方法转发子门面）
+├── types.dart                      # 类型门面（export hide/show）
+├── settings.dart                   # 设置模型 + 控制器
+├── facade/                         # ★ 子门面（已建）
+│   ├── downloads_facade.dart
+│   ├── net_settings_facade.dart
+│   ├── storage_facade.dart
+│   ├── (未来) gh_facade.dart       # 给页面的「只读数据门面」：users/profile/repo-meta…
+│   └── (未来) notify_facade.dart   # 通知（GitHub 通知 vs 本机日志）门面
+├── controller/                     # 交互控制器（无 UI 实现）
+│   ├── async_controller.dart / paged_controller.dart / notifier.dart / notice_center.dart
+│   ├── theme_compiler.dart         # ★ 主题编译
+│   ├── haptics.dart                # ★ 触觉/退出通道
+│   ├── (未来) user_controller.dart # 用户主页聚合（repo 列表 / 贡献度 / 关注）
+│   └── …
+├── view/
+│   ├── theme.dart / og_l_app_bar.dart / refresh_indicator.dart
+│   ├── async/ motion/ tokens/ widgets/ shell/
+│   └── (未来) widgets/users/       # 用户头像行 / 用户卡 / 贡献度条
+└── pages/
+    ├── (现有 32 页)
+    ├── (下一步) user_page.dart     # ★ 个人主页（仓库 / 贡献度 / 关注）
+    ├── (下一步) repo/              # ★ 仓库页拆分：code_tab / issues_tab / pulls_tab / …
+    ├── (下一步) settings/          # ★ 设置页拆分：interface_group / code_group / …
+    └── (未来) notifications/       # ★ GitHub 通知页（区别于本机日志 notifications_page）
+```
+
+### 落地顺序（三步内）
+
+1. 本步：`facade/`（已建）+ `controller/theme_compiler.dart`（已建）+ `gh_api_cache_remote.dart`（已建）；
+   **现在建空目录**（`domain/gh` 的新 part 文件下一步填；`surface/pages/repo/`、`surface/pages/settings/` 等拆分时填）。
+2. 下一步：按域开 part（pulls/checks/milestones/users/notifications/repos_meta…）+ 测试。
+3. 再下一步：`user_page.dart` + 用户搜索 + PR/通知/仓库信息接线。
+
+---
+
+## 第二步 · 端点打桩（✅ 已完成，2026-12-19）
+
+### part 拆分（一域一 part，`gh_api.dart` 主文件 1244 → 969 行）
+
+| part 文件 | 域 | 说明 |
+|---|---|---|
+| `gh_api_issues.dart` | Issues | 评论 / 标签 / 锁 / 指派人 / labels / readme |
+| `gh_api_pulls.dart` | Pull Requests | 从 issues 迁出 + 补详情 / 合并 / 评审 / 评论 / 时间线 / 新建 / 评审人 / 更新分支 |
+| `gh_api_gists.dart` | Gists | 从 issues 迁出 |
+| `gh_api_actions.dart` | Actions | 从 issues 迁出 |
+| `gh_api_git_refs.dart` | Branches / Tags | 从主文件迁出（refs 管理） |
+| `gh_api_notifications.dart` | Notifications | 从 search 迁出 + 已读 / 订阅写操作 |
+| `gh_api_milestones.dart` | Milestones / assignees | 里程碑 CRUD、issue 指派人增删、assignees 候选 |
+| `gh_api_checks.dart` | Checks / Statuses | check-runs / combined status / 汇总 |
+| `gh_api_users.dart` | Users / Orgs | 用户主页、关注/粉丝、关注操作、组织/成员、用户搜索 |
+| `gh_api_repos_meta.dart` | Repos 元信息 | languages / contributors / topics / license / subscription / stargazers / forks |
+| `gh_api_cache_remote.dart` | CacheRemote | 一致性引擎的 read/write/delete（第一步迁出） |
+
+`GhApi` = `GhApiBase` + 17 个 mixin（`gh_api.dart:946`）。
+
+### 新增端点（~53 个）
+
+- **Pulls**（16）：`pull`、`pullCommits`、`mergePull`、`pullMergeable`、`closePull`、`reopenPull`、
+  `createPullReview`、`pullReviews`、`pullReviewComments`、`createPullReviewComment`、`pullTimeline`、
+  `createPull`、`updatePull`、`requestReviewers`、`removeRequestedReviewers`、`updatePullBranch`
+- **Notifications**（5）：`markNotificationThreadRead`、`markAllNotificationsRead`、
+  `notificationThreadSubscription`、`subscribeNotificationThread`、`unsubscribeNotificationThread`
+  （`notifications()` 增 `since` 参数）
+- **Milestones / assignees**（9）：`milestones`、`milestone`、`createMilestone`、`updateMilestone`、
+  `deleteMilestone`、`setIssueMilestone`、`addIssueAssignees`、`removeIssueAssignee`、`assignees`
+- **Checks**（3）：`checkRuns`、`combinedStatus`、`checkSummaryForRef`
+- **Users / Orgs**（10）：`user`、`userFollowers`、`userFollowing`、`isFollowingUser`、`setFollowingUser`、
+  `userContribution`、`org`、`orgMembers`、`myOrgs`、`searchUsers`
+- **Repos 元信息**（9）：`repoLanguages`、`repoContributors`、`repoTopicNames`、`repoLicense`、
+  `repoSettingsSubscription`、`setRepoSubscription`、`deleteRepoSubscription`、`repoStargazers`、`repoForks`
+
+### 同步完成
+
+- `GhClient.ttlForPath`：新增只读端点的缓存白名单（用户/组织 60s；仓库元信息/评审/checks 等 30s；`/notifications`、`/user/following/...` 不缓存）
+- `test/domain/gh_new_endpoints_test.dart`：新增「方法 / 路径 / 请求体」回归（含 `ttlForPath` 白名单断言与 check 汇总断言）
+- 无新 DTO（全部返回原始 Map），`surface/types.dart` 门面无需变更
+
+### 尚未做（有意留白）
+
+- **UI 接线**：按用户要求本轮不写页面；`user_page.dart` / 用户搜索 / PR 写操作 / 通知已读 / 仓库信息卡等
+  都留给后续版本，端点已就绪。
+- **多语言 i18n**：页面文案未写，分片未加（等 UI 接线时再加 30 语言 key）。

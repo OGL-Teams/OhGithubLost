@@ -1,12 +1,11 @@
-/// L2 中枢级 · GhApi 端点域：Issues
+/// L2 中枢级 · GhApi 端点域：Issues（含 Labels / README）
 ///
-/// 与本库 `gh_api.dart` 同一 library（`part`），因此可直接使用
-/// [GhApiBase] 的保护字段（client / 缓存 / 辅助），不破坏封装。
+/// PR/Gist/Actions 已各自拆到 `gh_api_pulls.dart` / `gh_api_gists.dart` /
+/// `gh_api_actions.dart`——本文件只留 issue 评论、标签、锁、指派人、labels、readme。
+
 part of 'gh_api.dart';
 
-/// Issues 端点。
 mixin GhApiIssuesMixin on GhApiBase {
-  /// Issues 列表（不含 PR）。
   Future<List<Map<String, dynamic>>> issues(
     String fullName, {
     String state = 'open',
@@ -181,113 +180,6 @@ mixin GhApiIssuesMixin on GhApiBase {
           .then((_) {});
 
   /// PR 列表。
-  Future<List<Map<String, dynamic>>> pulls(
-    String fullName, {
-    String state = 'open',
-    int perPage = 30,
-    int page = 1,
-  }) =>
-      client.getList(
-        '/repos/$fullName/pulls',
-        query: <String, String>{
-          'state': state,
-          'per_page': '$perPage',
-          'page': '$page',
-        },
-        label: 'GET pulls',
-      );
-
-  /// PR 的文件变更。
-  Future<List<Map<String, dynamic>>> pullFiles(
-    String fullName,
-    int number, {
-    int perPage = 100,
-    int page = 1,
-  }) =>
-      client.getList(
-        '/repos/$fullName/pulls/$number/files',
-        query: <String, String>{
-          'per_page': '$perPage',
-          'page': '$page',
-        },
-        label: 'GET pull files',
-      );
-
-  /// Gist 列表。
-  Future<List<Map<String, dynamic>>> gists({
-    int perPage = 100,
-    int page = 1,
-  }) =>
-      client.getList(
-        '/gists',
-        query: <String, String>{
-          'per_page': '$perPage',
-          'page': '$page',
-        },
-        label: 'GET gists',
-      );
-
-  /// 单个 Gist（含文件内容；大文件可能被服务端截断）。
-  Future<Map<String, dynamic>?> gist(String id) =>
-      client.getObject('/gists/$id', label: 'GET gists/$id');
-
-  /// 新建 Gist（`files`: 文件名 → 内容）。
-  Future<Map<String, dynamic>> createGist({
-    required Map<String, String> files,
-    String? description,
-    bool public = false,
-  }) async {
-    final response = await client.send(GhRequest(
-      path: '/gists',
-      method: NetMethod.post,
-      body: <String, Object?>{
-        if (description != null && description.trim().isNotEmpty)
-          'description': description.trim(),
-        'public': public,
-        'files': <String, Object?>{
-          for (final MapEntry<String, String> e in files.entries)
-            e.key: <String, Object?>{'content': e.value},
-        },
-      },
-      label: 'POST gists',
-    ));
-    return response.jsonObject ?? const <String, dynamic>{};
-  }
-
-  /// 更新 Gist。
-  ///
-  /// `files` 中值为 `null` 表示**删除该文件**（GitHub 的语义）。
-  Future<Map<String, dynamic>> updateGist(
-    String id, {
-    String? description,
-    Map<String, String?>? files,
-  }) async {
-    final response = await client.send(GhRequest(
-      path: '/gists/$id',
-      method: NetMethod.patch,
-      body: <String, Object?>{
-        if (description != null) 'description': description,
-        if (files != null)
-          'files': <String, Object?>{
-            for (final MapEntry<String, String?> e in files.entries)
-              e.key: e.value == null
-                  ? null
-                  : <String, Object?>{'content': e.value},
-          },
-      },
-      label: 'PATCH gists/$id',
-    ));
-    return response.jsonObject ?? const <String, dynamic>{};
-  }
-
-  /// 删除 Gist。
-  Future<void> deleteGist(String id) => client.send(GhRequest(
-        path: '/gists/$id',
-        method: NetMethod.delete,
-        label: 'DELETE gists/$id',
-      ));
-
-  /// 读取任意纯文本 URL（Gist `raw_url`、原始文件等）。
   Future<String> rawText(String url) async {
     final response = await client.send(
       GhRequest(path: url, label: 'GET raw'),
@@ -296,51 +188,6 @@ mixin GhApiIssuesMixin on GhApiBase {
   }
 
   /// Actions 运行列表。
-  Future<List<Map<String, dynamic>>> workflowRuns(
-    String fullName, {
-    String? branch,
-    int perPage = 20,
-    int page = 1,
-  }) async {
-    final object = await client.getObject(
-      '/repos/$fullName/actions/runs',
-      query: <String, String>{
-        'per_page': '$perPage',
-        'page': '$page',
-        if (branch != null && branch.isNotEmpty) 'branch': branch,
-      },
-      label: 'GET actions/runs',
-    );
-    final runs = object?['workflow_runs'];
-    if (runs is! List) {
-      return const <Map<String, dynamic>>[];
-    }
-    return runs
-        .whereType<Map<Object?, Object?>>()
-        .map(Map<String, dynamic>.from)
-        .toList();
-  }
-
-  /// 仓库工作流列表（用于"手动触发"选择目标）。
-  Future<List<Map<String, dynamic>>> workflows(String fullName) async {
-    final object = await client.getObject(
-      '/repos/$fullName/actions/workflows',
-      query: const <String, String>{'per_page': '100'},
-      label: 'GET actions/workflows',
-    );
-    final items = object?['workflows'];
-    if (items is! List) {
-      return const <Map<String, dynamic>>[];
-    }
-    return items
-        .whereType<Map<Object?, Object?>>()
-        .map(Map<String, dynamic>.from)
-        .toList();
-  }
-
-  /// 读取仓库内一个文件的**原始文本**（用于解析工作流 YAML）。
-  ///
-  /// 走内容接口（`contents`），失败返回 `null`（调用方据此提示，不静默）。
   Future<String?> rawFileText(
     String fullName,
     String path, {
@@ -359,102 +206,6 @@ mixin GhApiIssuesMixin on GhApiBase {
   ///
   /// [workflowIdOrFile] 可用工作流数字 ID，或文件名（如 `build.yml`）。
   /// GitHub 对**未声明 `workflow_dispatch`** 的工作流会返回 422。
-  Future<void> dispatchWorkflow(
-    String fullName, {
-    required String workflowIdOrFile,
-    required String ref,
-    Map<String, String> inputs = const <String, String>{},
-  }) =>
-      client
-          .send(GhRequest(
-            path:
-                '/repos/$fullName/actions/workflows/$workflowIdOrFile/dispatches',
-            method: NetMethod.post,
-            body: <String, Object?>{
-              'ref': ref,
-              if (inputs.isNotEmpty) 'inputs': inputs,
-            },
-            label: 'POST actions/workflows/$workflowIdOrFile/dispatches',
-          ))
-          .then((_) {});
-
-  /// 单个 Actions 运行详情。
-  Future<Map<String, dynamic>?> workflowRun(String fullName, int runId) =>
-      client.getObject(
-        '/repos/$fullName/actions/runs/$runId',
-        label: 'GET actions/runs/$runId',
-      );
-
-  /// Actions 运行的作业列表（含步骤）。
-  Future<List<Map<String, dynamic>>> workflowRunJobs(
-    String fullName,
-    int runId,
-  ) async {
-    final object = await client.getObject(
-      '/repos/$fullName/actions/runs/$runId/jobs',
-      query: const <String, String>{'per_page': '50'},
-      label: 'GET actions/runs/$runId/jobs',
-    );
-    final jobs = object?['jobs'];
-    if (jobs is! List) {
-      return const <Map<String, dynamic>>[];
-    }
-    return jobs
-        .whereType<Map<Object?, Object?>>()
-        .map(Map<String, dynamic>.from)
-        .toList();
-  }
-
-  /// 一次运行的日志压缩包地址（302 → zip；需带令牌请求）。
-  ///
-  /// 由域层服务 `IxActionLogs` 负责带令牌下载并解压（见 `domain/ix/ix_action_logs.dart`）。
-  String workflowRunLogsUrl(String fullName, int runId) =>
-      '${client.baseUrl}/repos/$fullName/actions/runs/$runId/logs';
-
-  /// 默认 API 根（供域层服务拼日志地址）。
-  String get apiBaseUrl => client.baseUrl;
-
-  /// 一次运行的产物（artifacts）列表。
-  Future<List<Map<String, dynamic>>> workflowRunArtifacts(
-    String fullName,
-    int runId,
-  ) async {
-    final object = await client.getObject(
-      '/repos/$fullName/actions/runs/$runId/artifacts',
-      query: const <String, String>{'per_page': '100'},
-      label: 'GET actions/runs/$runId/artifacts',
-    );
-    final items = object?['artifacts'];
-    if (items is! List) {
-      return const <Map<String, dynamic>>[];
-    }
-    return items
-        .whereType<Map<Object?, Object?>>()
-        .map(Map<String, dynamic>.from)
-        .toList();
-  }
-
-  /// 单个产物的下载地址（zip）。
-  String artifactDownloadUrl(String fullName, int artifactId) =>
-      '${client.baseUrl}/repos/$fullName/actions/artifacts/$artifactId/zip';
-
-  /// 重新运行一次工作流（**写操作**）。
-  Future<void> rerunWorkflowRun(String fullName, int runId) =>
-      client.send(GhRequest(
-        path: '/repos/$fullName/actions/runs/$runId/rerun',
-        method: NetMethod.post,
-        label: 'POST actions/runs/$runId/rerun',
-      ));
-
-  /// 取消一次运行中的工作流（**写操作**）。
-  Future<void> cancelWorkflowRun(String fullName, int runId) =>
-      client.send(GhRequest(
-        path: '/repos/$fullName/actions/runs/$runId/cancel',
-        method: NetMethod.post,
-        label: 'POST actions/runs/$runId/cancel',
-      ));
-
-  /// 标签列表。
   Future<List<Map<String, dynamic>>> labels(String fullName) =>
       client.getList('/repos/$fullName/labels', label: 'GET labels');
 
