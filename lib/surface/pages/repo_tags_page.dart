@@ -15,6 +15,7 @@ import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
@@ -191,94 +192,82 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
   }
 
   Widget _buildBody(BuildContext context) {
+    // ★ 三态统一：错误 / 空态用标准组件（与其它列表页同结构、同按钮类型、
+    //   同状态切换淡入），不再自造 Center+Column（见动效审查 C2）。
     if (_error != null && _items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(OgLSpace.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(_t('loadFailed')),
-              const SizedBox(height: OgLSpace.md),
-              FilledButton(
-                onPressed: () => _load(reset: true),
-                child: Text(OgLI18n.instance.t('common', 'retry')),
-              ),
-            ],
-          ),
-        ),
+      return OgLAsyncErrorPane(
+        message: _t('loadFailed'),
+        onRetry: () => _load(reset: true),
       );
     }
     if (_items.isEmpty && _loading) {
-      // 批 1b：标签列表加载骨架化。
       return const Align(
-          alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4));
-    }
-    if (_items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(OgLSpace.lg),
-          child: Text(_t('empty')),
-        ),
+        alignment: Alignment.topCenter,
+        child: OgLAsyncSkeleton(rows: 4),
       );
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification n) {
-        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
-            !_loading &&
-            _more) {
-          _load();
-        }
-        return false;
-      },
-      child: ListView.builder(
-        itemCount: _items.length + (_more ? 1 : 0),
-        itemBuilder: (BuildContext context, int index) {
-          if (index >= _items.length) {
-            return const Padding(
-              padding: EdgeInsets.all(OgLSpace.lg),
-              child: Center(child: OgLAsyncSkeleton(rows: 2)),
-            );
+    if (_items.isEmpty) {
+      return OgLAsyncEmptyPane(
+        icon: Icons.local_offer_outlined,
+        text: _t('empty'),
+        action: widget.canWrite
+            ? FilledButton.tonal(
+                onPressed: _busy ? null : _create,
+                child: Text(_t('create')),
+              )
+            : null,
+      );
+    }
+    return OgLRefreshIndicator(
+      onRefresh: () => _load(reset: true),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification n) {
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
+              !_loading &&
+              _more) {
+            _load();
           }
-          final GhTag tag = _items[index];
-          final ThemeData theme = Theme.of(context);
-          return OgLReveal(
-            delay: OgLAnim.staggerOf(context, index),
-            allowBlur: index < 6,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: OgLSpace.lg,
-                vertical: OgLSpace.xxs,
-              ),
-              minTileHeight: 64,
-              title: Text(
-                tag.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge,
-              ),
-              subtitle: Text(
-                tag.sha.substring(0, tag.sha.length > 7 ? 7 : tag.sha.length),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontFamily: kOglMonoFamily,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              leading: const OgLTonalIcon(Icons.local_offer_outlined),
-              trailing: widget.canWrite
-                  ? IconButton(
-                      tooltip: _t('delete'),
-                      icon: const Icon(OgLIcons.delete, size: OgLIconSize.md),
-                      onPressed: _busy ? null : () => _delete(tag),
-                    )
-                  : null,
-            ),
-          );
+          return false;
         },
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: _items.length + (_more ? 1 : 0),
+          itemBuilder: (BuildContext context, int index) {
+            if (index >= _items.length) {
+              return const Padding(
+                padding: EdgeInsets.all(OgLSpace.lg),
+                child: Center(child: OgLAsyncSkeleton(rows: 2)),
+              );
+            }
+            final GhTag tag = _items[index];
+            return OgLReveal(
+              delay: OgLAnim.staggerOf(context, index),
+              allowBlur: index < 6,
+              child: _tagTile(context, tag),
+            );
+          },
+        ),
       ),
     );
   }
-}
+
+  /// 单行标签：统一用 OgLListRow（与其它列表页同款，见动效审查 D2）。
+  Widget _tagTile(BuildContext context, GhTag tag) {
+    final ThemeData theme = Theme.of(context);
+    return OgLListRow(
+      leading: const OgLTonalIcon(Icons.local_offer_outlined),
+      title: tag.name,
+      subtitle: tag.sha.length > 7 ? tag.sha.substring(0, 7) : tag.sha,
+      titleMono: true,
+      trailing: widget.canWrite
+          ? IconButton(
+              tooltip: _t('delete'),
+              icon: const Icon(OgLIcons.delete, size: OgLIconSize.md),
+              onPressed: _busy ? null : () => _delete(tag),
+            )
+          : null,
+    );
+  }
 
 /// 创建标签的输入结果。
 class _TagDraft {

@@ -77,63 +77,79 @@ Future<String> startWebFlow({
   try {
     sub = server.listen((HttpRequest request) async {
       final Uri uri = request.uri;
-      // 回调页给浏览器一个友好结果（无论成败都关监听）。
       final HttpResponse response = request.response;
-      response.headers.contentType = ContentType.html;
-      if (uri.path == '/callback') {
-        final String? err = uri.queryParameters['error'];
-        final String? code = uri.queryParameters['code'];
-        final String? gotState = uri.queryParameters['state'];
-        if (err != null) {
-          response.statusCode = 200;
-          response.write(_page('授权已取消', 'err'));
-          await response.close();
-          if (!codeCompleter.isCompleted) {
-            codeCompleter.completeError(
-              GhAuthException('用户取消了授权（$err）', statusCode: 401),
-            );
-          }
-          return;
-        }
-        if (gotState != state) {
-          response.statusCode = 400;
-          response.write(_page('state 校验失败，请重试', 'err'));
-          await response.close();
-          if (!codeCompleter.isCompleted) {
-            codeCompleter.completeError(
-              const GhAuthException('回调 state 不匹配（可能的 CSRF）', statusCode: 400),
-            );
-          }
-          return;
-        }
-        if (code == null || code.isEmpty) {
-          response.statusCode = 400;
-          response.write(_page('回调缺少 code 参数', 'err'));
-          await response.close();
-          // ★ 第6批A P2-2：必须结束 completer，否则用户白等 10 分钟超时。
-          if (!codeCompleter.isCompleted) {
-            codeCompleter.completeError(
-              const GhAuthException('回调缺少 code 参数', statusCode: 400),
-            );
-          }
-          return;
-        }
-        response.statusCode = 200;
-        response.write(_page('授权成功，请回到应用', 'ok'));
+      // ★ 回调不锁死路径：只要 query 里带 code / error 就当作回调处理
+      //   （GitHub 会按我们传的 redirect_uri 原样回跳；万一将来加了尾斜杠
+      //   之类差异也不会被判成 404 而一直等到超时）。
+      final bool looksCallback =
+          uri.queryParameters.containsKey('code') ||
+              uri.queryParameters.containsKey('error');
+      if (!looksCallback) {
+        // 浏览器的 /favicon.ico 等杂请求：静默 404。
+        response.statusCode = 404;
         await response.close();
-        if (!codeCompleter.isCompleted) {
-          codeCompleter.complete(code);
-        }
         return;
       }
-      // 非 /callback 路径（浏览器 favicon 请求等）：静默 404。
-      response.statusCode = 404;
-      await response.close();
+      response.headers.contentType = ContentType.html;
+      final String? err = uri.queryParameters['error'];
+      final String? code = uri.queryParameters['code'];
+      final String? gotState = uri.queryParameters['state'];
+      OgLLogFile.line(
+        '登录',
+        'OAuth 回调到达：${uri.path} code=${code?.length ?? 0}位 '
+        'error=${err ?? '-'} stateMatch=${gotState == state}',
+      );
+      if (err != null) {
+        // ★ 先唤醒等待方、再写响应：写响应依赖浏览器连接状态，
+        //   绝不能让它卡住主流程（见下方 success 分支的注释）。
+        if (!codeCompleter.isCompleted) {
+          codeCompleter.completeError(
+            GhAuthException('用户取消了授权（$err）', statusCode: 401),
+          );
+        }
+        _respond(response, 200, _page('授权已取消', 'err'));
+        return;
+      }
+      if (gotState != state) {
+        if (!codeCompleter.isCompleted) {
+          codeCompleter.completeError(
+            const GhAuthException('回调 state 不匹配（可能的 CSRF）', statusCode: 400),
+          );
+        }
+        _respond(response, 400, _page('state 校验失败，请重试', 'err'));
+        return;
+      }
+      if (code == null || code.isEmpty) {
+        if (!codeCompleter.isCompleted) {
+          codeCompleter.completeError(
+            const GhAuthException('回调缺少 code 参数', statusCode: 400),
+          );
+        }
+        _respond(response, 400, _page('回调缺少 code 参数', 'err'));
+        return;
+      }
+      // ★★ 关键顺序：**先 complete，再写响应**。
+      //   此前是先 `await response.close()` 再 complete —— 浏览器侧页面
+      //   已显示「授权成功」，但若 close() 的 future 迟迟不完成（Chrome
+      //   的 keep-alive 连接 / 连接被代理截断等），主流程就永远卡在
+      //   `await codeCompleter.future` 上，表现为「浏览器说成功，App 没反应」。
+      //   现在拿到 code 就立刻唤醒等待方，响应写完与否都不影响登录。
+      if (!codeCompleter.isCompleted) {
+        codeCompleter.complete(code);
+      }
+      _respond(response, 200, _page('授权成功，请回到应用', 'ok'));
     });
 
     await openUrl(authorize.toString());
+    OgLLogFile.line('登录', 'OAuth Web Flow：已请求浏览器打开授权页');
 
-    final String code = await codeCompleter.future.timeout(timeout);
+    final String code = await codeCompleter.future.timeout(
+      timeout,
+      onTimeout: () {
+        throw const GhAuthException('等待浏览器授权超时', statusCode: 408);
+      },
+    );
+    OgLLogFile.line('登录', 'OAuth Web Flow：开始用 code 换取令牌');
     return await _exchangeToken(
       clientId: clientId,
       clientSecret: clientSecret,
@@ -145,6 +161,16 @@ Future<String> startWebFlow({
     await sub?.cancel();
     await server.close(force: true);
   }
+}
+
+/// 写回浏览器回调页（**不 await close**：响应只给用户看，绝不能让
+/// 它的完成与否影响登录主流程）。
+void _respond(HttpResponse response, int status, String html) {
+  response.statusCode = status;
+  response.headers.contentType = ContentType.html;
+  response.write(html);
+  // ignore: discarded_futures
+  response.close().catchError((Object _) {});
 }
 
 /// 用 code 换 access token（OAuth App 标准 Web Flow）。
@@ -181,6 +207,12 @@ Future<String> _exchangeToken({
         jsonDecode(body) as Map<String, dynamic>;
     final String? token = decoded['access_token'] as String?;
     if (token == null || token.isEmpty) {
+      OgLLogFile.line(
+        '登录',
+        'OAuth 换取令牌失败：HTTP ${response.statusCode} '
+        '${decoded['error'] ?? ''} ${decoded['error_description'] ?? ''}',
+        level: 'WARN',
+      );
       final String error = decoded['error'] as String? ?? body;
       final String desc = decoded['error_description'] as String? ?? '';
       throw GhAuthException(

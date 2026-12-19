@@ -87,3 +87,65 @@ class OgLAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
+
+/// MD3 吸顶应用栏（`SliverAppBar` 的薄封装）。
+///
+/// 首页用 `CustomScrollView` 承载分段列表，需要把标题栏作为 sliver 放进列表里；
+/// 此前它直接写 `SliverAppBar` 并自写 `titleLarge + w600` 样式——与 `OgLAppBar`
+/// 是两份定义，主题改了标题字重它不会跟。统一走本类，标题样式与 [OgLAppBar]
+/// 同源（`appBarTheme.titleTextStyle`），并固定 `pinned: true`。
+class OgLSliverAppBar extends StatelessWidget {
+  /// 创建。
+  const OgLSliverAppBar({
+    required this.title,
+    this.actions,
+    this.bottom,
+    this.leading,
+    this.automaticallyImplyLeading = true,
+    this.titleStyle,
+    this.backgroundColor,
+    this.scrolledUnderElevation,
+    super.key,
+  });
+
+  /// 标题。
+  final Widget title;
+
+  /// 右侧动作。
+  final List<Widget>? actions;
+
+  /// 底部。
+  final PreferredSizeWidget? bottom;
+
+  /// 左侧前导。
+  final Widget? leading;
+
+  /// 是否自动推导前导。
+  final bool automaticallyImplyLeading;
+
+  /// 可选标题样式（不传时继承 `appBarTheme.titleTextStyle`）。
+  final TextStyle? titleStyle;
+
+  /// 顶栏底色覆盖。
+  final Color? backgroundColor;
+
+  /// 滚动抬升投影高度。
+  final double? scrolledUnderElevation;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return SliverAppBar(
+      pinned: true,
+      title: title,
+      actions: actions,
+      bottom: bottom,
+      leading: leading,
+      automaticallyImplyLeading: automaticallyImplyLeading,
+      backgroundColor: backgroundColor,
+      titleTextStyle: titleStyle ?? theme.appBarTheme.titleTextStyle,
+      scrolledUnderElevation:
+          scrolledUnderElevation ?? theme.appBarTheme.scrolledUnderElevation,
+    );
+  }
+}

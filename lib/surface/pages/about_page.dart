@@ -246,10 +246,8 @@ class AboutPage extends StatelessWidget {
                 // 身份卡：应用名 / 版本是「关于」页的视觉锚点，先给一张
                 // 克制的音调卡，再进入键值行。
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: OgLSpace.lg,
-                    vertical: OgLSpace.md,
-                  ),
+                  // 列表本身已有左右 lg：这里只给上下，避免双层水平 padding。
+                  padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
                   child: Row(
                     children: <Widget>[
                       const OgLTonalIcon(
@@ -891,10 +889,10 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
           child: Center(
             child: Material(
               color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(OgLRadius.lg),
+              borderRadius: OgLRadius.cLg,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                borderRadius: BorderRadius.circular(OgLRadius.lg),
+                borderRadius: OgLRadius.cLg,
                 onTap: _next,
                 child: Padding(
                   padding: const EdgeInsets.all(OgLSpace.xl),

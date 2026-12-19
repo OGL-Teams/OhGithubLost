@@ -591,12 +591,8 @@ class _DashboardPageState extends State<DashboardPage> {
     Widget content = CustomScrollView(
       controller: _scroll,
       slivers: <Widget>[
-        SliverAppBar(
-          pinned: true,
-          title: Text(
-            _t('home'),
-            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
+        OgLSliverAppBar(
+          title: Text(_t('home')),
           actions: actions,
         ),
         SliverToBoxAdapter(

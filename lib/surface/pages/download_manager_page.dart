@@ -250,7 +250,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                   );
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.all(OgLSpace.md),
+                  padding: const EdgeInsets.all(OgLSpace.lg),
                   itemCount: tasks.length,
                   separatorBuilder: (BuildContext context, int index) =>
                       const SizedBox(height: OgLSpace.sm),

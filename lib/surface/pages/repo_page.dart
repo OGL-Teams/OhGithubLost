@@ -3225,7 +3225,11 @@ class _IssuesTabState extends State<_IssuesTab> {
       // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
-        child: FilledButton(onPressed: _create, child: Text(_t('newIssue'))),
+        child: FloatingActionButton.extended(
+          onPressed: _create,
+          icon: const Icon(Icons.add),
+          label: Text(_t('newIssue')),
+        ),
       ),
       body: Column(
         children: <Widget>[
@@ -3393,6 +3397,16 @@ class _PullsTabState extends State<_PullsTab> {
                   OgLMd3Row(
                 leading: const Icon(Icons.call_merge),
                 title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                titleWidget: OgLSharedTitle(
+                  tag: ogLSharedTagPullTitle(
+                      widget.fullName, ghInt(item, 'number')),
+                  child: Text(
+                    '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 subtitle: _t('prMeta', {
                   'author': ghLogin(item),
                   'date': ghDate(item, 'created_at')
@@ -3547,8 +3561,11 @@ class _ReleasesTabState extends State<_ReleasesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FilledButton(
-                  onPressed: _create, child: Text(_t('newRelease'))),
+              child: FloatingActionButton.extended(
+                onPressed: _create,
+                icon: const Icon(Icons.add),
+                label: Text(_t('newRelease')),
+              ),
             )
           : null,
       body: Column(
@@ -3601,12 +3618,23 @@ class _ReleasesTabState extends State<_ReleasesTab> {
                       if (release.isDraft) _t('draft'),
                       if (release.isPrerelease) _t('prerelease'),
                     ];
+                    final String relTitle = release.tagName +
+                        (release.name == null || release.name!.isEmpty
+                            ? ''
+                            : ' · ${release.name}');
                     return OgLMd3Row(
                       leading: const Icon(Icons.new_releases_outlined),
-                      title: release.tagName +
-                          (release.name == null || release.name!.isEmpty
-                              ? ''
-                              : ' · ${release.name}'),
+                      title: relTitle,
+                      titleWidget: OgLSharedTitle(
+                        tag: ogLSharedTagReleaseTitle(
+                            widget.fullName, release.tagName),
+                        child: Text(
+                          relTitle,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       subtitle: <String>[
                         if (release.publishedAt != null)
                           _t('releasePublishedAt', {
@@ -3839,8 +3867,11 @@ class _BranchesTabState extends State<_BranchesTab> {
       floatingActionButton: widget.canWrite
           ? ScrollAwareAction(
               controller: _scroll,
-              child: FilledButton(
-                  onPressed: _create, child: Text(_t('newBranch'))),
+              child: FloatingActionButton.extended(
+                onPressed: _create,
+                icon: const Icon(Icons.add),
+                label: Text(_t('newBranch')),
+              ),
             )
           : null,
       body: Column(
@@ -3989,6 +4020,15 @@ class _CommitsTabState extends State<_CommitsTab> {
         (BuildContext context, GhCommit commit, int index) => OgLMd3Row(
           leading: const Icon(Icons.history),
           title: commit.subject,
+          titleWidget: OgLSharedTitle(
+            tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
+            child: Text(
+              commit.subject,
+              style: Theme.of(context).textTheme.bodyLarge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           subtitle: '${ghCommitAuthor(commit)} · '
               '${commit.date?.toIso8601String().split('T').first ?? ''} · '
               '${ghShortSha(commit.sha)}',
@@ -4201,6 +4241,18 @@ class _ActionsTabState extends State<_ActionsTab> {
                           title: ghStr(run, 'display_title').isEmpty
                               ? ghStr(run, 'name')
                               : ghStr(run, 'display_title'),
+                          titleWidget: OgLSharedTitle(
+                            tag: ogLSharedTagRunTitle(
+                                widget.fullName, ghInt(run, 'id')),
+                            child: Text(
+                              ghStr(run, 'display_title').isEmpty
+                                  ? ghStr(run, 'name')
+                                  : ghStr(run, 'display_title'),
+                              style: Theme.of(context).textTheme.bodyLarge,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           subtitle:
                               '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
                               '${status.isEmpty ? '—' : status}'

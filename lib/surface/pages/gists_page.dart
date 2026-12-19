@@ -22,6 +22,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
+import '../view/widgets/scroll_aware_action.dart';
 import './gist_detail_page.dart';
 import './new_gist_page.dart';
 
@@ -46,6 +47,10 @@ class GistsPage extends StatefulWidget {
 class _GistsPageState extends State<GistsPage> {
   AsyncController<List<Map<String, dynamic>>>? _gists;
 
+  /// 列表滚动位置：交给 [ScrollAwareAction] 判定「下滑收边 / 上滑弹回」。
+  /// （此前 FAB 未包 ScrollAwareAction，与首页/仓库页的滚动手势反馈不一致。）
+  final ScrollController _scroll = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +59,7 @@ class _GistsPageState extends State<GistsPage> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _gists?.dispose();
     super.dispose();
   }
@@ -140,10 +146,13 @@ class _GistsPageState extends State<GistsPage> {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('title'))),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: Text(_t('new')),
+      floatingActionButton: ScrollAwareAction(
+        controller: _scroll,
+        child: FloatingActionButton.extended(
+          onPressed: _create,
+          icon: const Icon(Icons.add),
+          label: Text(_t('new')),
+        ),
       ),
       body: AsyncView<List<Map<String, dynamic>>>(
         controller: _gistsC(),
@@ -160,6 +169,7 @@ class _GistsPageState extends State<GistsPage> {
             OgLRefreshIndicator(
           onRefresh: () => _gistsC().load(),
           child: ListView.separated(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: gists.length + (gists.length >= 100 ? 1 : 0),
             separatorBuilder: (BuildContext context, int index) =>

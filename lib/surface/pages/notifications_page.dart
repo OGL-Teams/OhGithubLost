@@ -185,9 +185,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
               OgLSpace.md,
-              OgLSpace.md,
-              OgLSpace.md,
+              OgLSpace.lg,
               OgLSpace.sm,
             ),
             child: SegmentedButton<int>(
@@ -381,9 +381,7 @@ class _NotificationTile extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: theme
                                           .colorScheme.surfaceContainerHighest,
-                                      borderRadius: BorderRadius.circular(
-                                        OgLRadius.sm,
-                                      ),
+                                      borderRadius: OgLRadius.cSm,
                                     ),
                                     child: SelectableText(
                                       entry.toDisplay(),

@@ -572,6 +572,22 @@ String ogLSharedTagSettingsTitle(String sectionId) =>
 String ogLSharedTagIssueTitle(String repoFullName, int number) =>
     'ogl-issue-title:$repoFullName#$number';
 
+/// 仓库 PR 列表行 → PR 详情页应用栏：标题接力用 tag。
+String ogLSharedTagPullTitle(String repoFullName, int number) =>
+    'ogl-pull-title:$repoFullName#$number';
+
+/// 仓库发布列表行 → 发布详情页应用栏：标题接力用 tag。
+String ogLSharedTagReleaseTitle(String repoFullName, String tagName) =>
+    'ogl-release-title:$repoFullName:$tagName';
+
+/// 仓库提交列表行 → 提交详情页应用栏：标题接力用 tag。
+String ogLSharedTagCommitTitle(String repoFullName, String sha) =>
+    'ogl-commit-title:$repoFullName:$sha';
+
+/// 仓库运行列表行 → 运行详情页应用栏：标题接力用 tag。
+String ogLSharedTagRunTitle(String repoFullName, int runId) =>
+    'ogl-run-title:$repoFullName#$runId';
+
 /// 设置根页入口行 → 设置子页应用栏：图标接力用 tag。
 String ogLSharedTagSettingsIcon(String sectionId) =>
     'ogl-settings-icon:$sectionId';

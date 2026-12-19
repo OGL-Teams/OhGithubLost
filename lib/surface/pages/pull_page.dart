@@ -16,6 +16,7 @@ import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/diff_file_tile.dart';
@@ -122,88 +123,95 @@ class _PullPageState extends State<PullPage> {
     final String body = ghStrOrNull(widget.pull, 'body') ?? '';
     return Scaffold(
       appBar: OgLAppBar(
-        title: Text(
-          '#${widget.number}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        title: OgLSharedTitle(
+          tag: ogLSharedTagPullTitle(widget.fullName, widget.number),
+          child: Text(
+            '#${widget.number}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
-      body: CustomScrollView(
-        slivers: <Widget>[
-          // 头部：常量级 widget 数量，一次性构建即可；
-          // 数据行交给下面的 sliver 懒加载（长列表不再一次性构建）。
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(title, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: OgLSpace.sm),
-                  Row(
-                    children: <Widget>[
-                      OgLStatusPill(
-                        _stateText(),
-                        tone: _stateTone(),
-                      ),
-                      const SizedBox(width: OgLSpace.sm),
-                      Expanded(
-                        child: Text(
-                          '${_t('byAuthor', {
-                                'login': ghLogin(widget.pull)
-                              })} · '
-                          '${ghDate(widget.pull, 'created_at')}',
-                          style: theme.textTheme.bodySmall,
+      body: OgLRefreshIndicator(
+        onRefresh: () => _filesC().load(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: <Widget>[
+            // 头部：常量级 widget 数量，一次性构建即可；
+            // 数据行交给下面的 sliver 懒加载（长列表不再一次性构建）。
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                  OgLSpace.lg, OgLSpace.lg, OgLSpace.lg, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(title, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: OgLSpace.sm),
+                    Row(
+                      children: <Widget>[
+                        OgLStatusPill(
+                          _stateText(),
+                          tone: _stateTone(),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: OgLSpace.md),
-                  if (body.trim().isNotEmpty)
-                    Card(
-                      elevation: 0,
-                      color: theme.colorScheme.surfaceContainerLow,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: OgLRadius.cLg,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(OgLSpace.lg),
-                        child: ReadmeView(
-                          markdown: body,
-                          onOpenLink: (Uri uri) {
-                            unawaited(openExternalLink(uri, tag: 'PR'));
-                          },
+                        const SizedBox(width: OgLSpace.sm),
+                        Expanded(
+                          child: Text(
+                            '${_t('byAuthor', {
+                                  'login': ghLogin(widget.pull)
+                                })} · '
+                            '${ghDate(widget.pull, 'created_at')}',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  const SizedBox(height: OgLSpace.lg),
-                  const OgLDivider(height: 1),
-                  Text(_t('changedFiles'), style: theme.textTheme.titleMedium),
-                  const SizedBox(height: OgLSpace.sm)
-                ],
+                    const SizedBox(height: OgLSpace.md),
+                    if (body.trim().isNotEmpty)
+                      Card(
+                        elevation: 0,
+                        color: theme.colorScheme.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: OgLRadius.cLg,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(OgLSpace.lg),
+                          child: ReadmeView(
+                            markdown: body,
+                            onOpenLink: (Uri uri) {
+                              unawaited(openExternalLink(uri, tag: 'PR'));
+                            },
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: OgLSpace.lg),
+                    const OgLDivider(height: 1),
+                    Text(_t('changedFiles'), style: theme.textTheme.titleMedium),
+                    const SizedBox(height: OgLSpace.sm)
+                  ],
+                ),
               ),
             ),
-          ),
-          OgLAsyncSliver<List<Map<String, dynamic>>>(
-            controller: _filesC(),
-            padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-            itemCountOf: (List<Map<String, dynamic>> files) => files.length,
-            itemBuilder: (
-              BuildContext context,
-              List<Map<String, dynamic>> files,
-              int index,
-            ) =>
-                _fileTile(files[index]),
-            emptyIcon: Icons.description_outlined,
-            emptyText: _t('noChangedFiles'),
-            emptyAction: FilledButton.tonal(
-              onPressed: () => unawaited(_filesC().load()),
-              child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+            OgLAsyncSliver<List<Map<String, dynamic>>>(
+              controller: _filesC(),
+              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+              itemCountOf: (List<Map<String, dynamic>> files) => files.length,
+              itemBuilder: (
+                BuildContext context,
+                List<Map<String, dynamic>> files,
+                int index,
+              ) =>
+                  _fileTile(files[index]),
+              emptyIcon: Icons.description_outlined,
+              emptyText: _t('noChangedFiles'),
+              emptyAction: FilledButton.tonal(
+                onPressed: () => unawaited(_filesC().load()),
+                child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+              ),
             ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
-        ],
+            const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
+          ],
+        ),
       ),
     );
   }

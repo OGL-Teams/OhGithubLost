@@ -505,7 +505,7 @@ class _JobGroupListState extends State<_JobGroupList> {
     final int searchIndex = widget.searchIndex;
     final int jumpToken = widget.jumpToken;
     return ListView(
-      padding: const EdgeInsets.all(OgLSpace.md),
+      padding: const EdgeInsets.all(OgLSpace.lg),
       children: <Widget>[
         for (int i = 0; i < ordered.length; i++)
           OgLReveal(

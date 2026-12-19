@@ -26,6 +26,7 @@ import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -458,181 +459,186 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   child:
                       Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
                 ),
-                builder: (BuildContext context, _GistDetail detail) => ListView(
-                  padding: const EdgeInsets.all(OgLSpace.lg),
-                  children: OgLRevealList.of(context, <Widget>[
-                    Text(
-                      detail.description.isEmpty
-                          ? _t('noDescription')
-                          : detail.description,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: OgLSpace.xxs),
-                    Row(
-                      children: <Widget>[
-                        OgLStatusPill(
-                          detail.isPublic ? _t('public') : _t('private'),
-                          tone: detail.isPublic
-                              ? OgLTone.primary
-                              : OgLTone.neutral,
-                        ),
-                        const SizedBox(width: OgLSpace.sm),
-                        Text(
-                          _t('fileCount', <String, Object?>{
-                            'count': detail.files.length,
-                          }),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                    if (detail.htmlUrl.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: OgLSpace.sm),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () {
-                            unawaited(
-                              openLinkOrCopy(
-                                context,
-                                detail.htmlUrl,
-                                tag: 'Gist',
+                builder: (BuildContext context, _GistDetail detail) =>
+                    OgLRefreshIndicator(
+                      onRefresh: () => _detailC().load(),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(OgLSpace.lg),
+                        children: OgLRevealList.of(context, <Widget>[
+                            Text(
+                              detail.description.isEmpty
+                                  ? _t('noDescription')
+                                  : detail.description,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: OgLSpace.xxs),
+                            Row(
+                              children: <Widget>[
+                                OgLStatusPill(
+                                  detail.isPublic ? _t('public') : _t('private'),
+                                  tone: detail.isPublic
+                                      ? OgLTone.primary
+                                      : OgLTone.neutral,
+                                ),
+                                const SizedBox(width: OgLSpace.sm),
+                                Text(
+                                  _t('fileCount', <String, Object?>{
+                                    'count': detail.files.length,
+                                  }),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                            if (detail.htmlUrl.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: OgLSpace.sm),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: () {
+                                    unawaited(
+                                      openLinkOrCopy(
+                                        context,
+                                        detail.htmlUrl,
+                                        tag: 'Gist',
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(OgLIcons.openExternal),
+                                  label: Text(_t('openInBrowser')),
+                                ),
                               ),
-                            );
-                          },
-                          icon: const Icon(OgLIcons.openExternal),
-                          label: Text(_t('openInBrowser')),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: OgLSpace.lg),
-                    const Divider(),
-                    for (final _GistFile file in detail.files)
-                      Card(
-                        elevation: 0,
-                        color: theme.colorScheme.surfaceContainerLow,
-                        clipBehavior: Clip.antiAlias,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: OgLRadius.cLg,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                OgLSpace.md,
-                                OgLSpace.sm,
-                                OgLSpace.xxs,
-                                OgLSpace.sm,
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  const OgLTonalIcon(
-                                    Icons.description_outlined,
-                                    size: 36,
-                                    iconSize: 18,
-                                  ),
-                                  const SizedBox(width: OgLSpace.sm),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          file.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontFamily: kOglMonoFamily,
-                                            fontWeight: FontWeight.w600,
+                            ],
+                            const SizedBox(height: OgLSpace.lg),
+                            const Divider(),
+                            for (final _GistFile file in detail.files)
+                              Card(
+                                elevation: 0,
+                                color: theme.colorScheme.surfaceContainerLow,
+                                clipBehavior: Clip.antiAlias,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: OgLRadius.cLg,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        OgLSpace.md,
+                                        OgLSpace.sm,
+                                        OgLSpace.xxs,
+                                        OgLSpace.sm,
+                                      ),
+                                      child: Row(
+                                        children: <Widget>[
+                                          const OgLTonalIcon(
+                                            Icons.description_outlined,
+                                            size: 36,
+                                            iconSize: 18,
                                           ),
-                                        ),
-                                        Text(
-                                          ghSizeText(file.size),
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                        // 内容可能被截断（服务端截断 + raw 回退失败）：
-                                        // 在卡片上如实标注，绝不冒充完整内容。
-                                        if (file.truncated)
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: OgLSpace.xxs,
-                                            ),
-                                            child: Row(
+                                          const SizedBox(width: OgLSpace.sm),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: <Widget>[
-                                                Icon(
-                                                  Icons.warning_amber_rounded,
-                                                  size: OgLIconSize.xs,
-                                                  color:
-                                                      theme.colorScheme.error,
-                                                ),
-                                                const SizedBox(
-                                                  width: OgLSpace.xxs,
-                                                ),
-                                                Flexible(
-                                                  child: Text(
-                                                    _t('truncatedWarning'),
-                                                    style: theme
-                                                        .textTheme.bodySmall
-                                                        ?.copyWith(
-                                                      color: theme
-                                                          .colorScheme.error,
-                                                    ),
+                                                Text(
+                                                  file.name,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontFamily: kOglMonoFamily,
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
+                                                Text(
+                                                  ghSizeText(file.size),
+                                                  style: theme.textTheme.bodySmall,
+                                                ),
+                                                // 内容可能被截断（服务端截断 + raw 回退失败）：
+                                                // 在卡片上如实标注，绝不冒充完整内容。
+                                                if (file.truncated)
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(
+                                                      top: OgLSpace.xxs,
+                                                    ),
+                                                    child: Row(
+                                                      children: <Widget>[
+                                                        Icon(
+                                                          Icons.warning_amber_rounded,
+                                                          size: OgLIconSize.xs,
+                                                          color:
+                                                              theme.colorScheme.error,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: OgLSpace.xxs,
+                                                        ),
+                                                        Flexible(
+                                                          child: Text(
+                                                            _t('truncatedWarning'),
+                                                            style: theme
+                                                                .textTheme.bodySmall
+                                                                ?.copyWith(
+                                                              color: theme
+                                                                  .colorScheme.error,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                               ],
                                             ),
                                           ),
-                                      ],
+                                          IconButton(
+                                            icon: const Icon(OgLIcons.copyAll),
+                                            tooltip: _t('copyContent'),
+                                            onPressed: () => unawaited(_copy(file)),
+                                          ),
+                                          // 下载 raw 附件：加速与否由 `OgLAccelScope.gistFile`
+                                          // 决定（默认关；没有 raw_url 时按钮不出现）。
+                                          if (file.rawUrl.isNotEmpty)
+                                            IconButton(
+                                              icon: const Icon(Icons.download_outlined),
+                                              tooltip: _t('downloadFile'),
+                                              onPressed: () => unawaited(
+                                                  _downloadFile(context, file)),
+                                            ),
+                                          IconButton(
+                                            icon: const Icon(Icons.edit_outlined),
+                                            tooltip: _t('edit'),
+                                            onPressed: _busy
+                                                ? null
+                                                : () => unawaited(_editFile(file)),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(OgLIcons.copyAll),
-                                    tooltip: _t('copyContent'),
-                                    onPressed: () => unawaited(_copy(file)),
-                                  ),
-                                  // 下载 raw 附件：加速与否由 `OgLAccelScope.gistFile`
-                                  // 决定（默认关；没有 raw_url 时按钮不出现）。
-                                  if (file.rawUrl.isNotEmpty)
-                                    IconButton(
-                                      icon: const Icon(Icons.download_outlined),
-                                      tooltip: _t('downloadFile'),
-                                      onPressed: () => unawaited(
-                                          _downloadFile(context, file)),
-                                    ),
-                                  IconButton(
-                                    icon: const Icon(Icons.edit_outlined),
-                                    tooltip: _t('edit'),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => unawaited(_editFile(file)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (file.content.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.all(OgLSpace.lg),
-                                child: Text(_t('emptyOrUnreadable')),
-                              )
-                            else
-                              // 每个文件给定**确定高度**：re_editor 的 `_CodeField`
-                              // 在无界高度（ListView 直接子项）里会触发布局断言。
-                              // 半屏高兼顾「一屏内能看到内容」与「多个文件不会一次撑爆」。
-                              SizedBox(
-                                height: MediaQuery.sizeOf(context).height * 0.5,
-                                child: OgLCodeViewer(
-                                  code: file.content,
-                                  path: file.name,
-                                  language: file.language,
-                                  showLineNumbers: false,
+                                    if (file.content.isEmpty)
+                                      Padding(
+                                        padding: EdgeInsets.all(OgLSpace.lg),
+                                        child: Text(_t('emptyOrUnreadable')),
+                                      )
+                                    else
+                                      // 每个文件给定**确定高度**：re_editor 的 `_CodeField`
+                                      // 在无界高度（ListView 直接子项）里会触发布局断言。
+                                      // 半屏高兼顾「一屏内能看到内容」与「多个文件不会一次撑爆」。
+                                      SizedBox(
+                                        height: MediaQuery.sizeOf(context).height * 0.5,
+                                        child: OgLCodeViewer(
+                                          code: file.content,
+                                          path: file.name,
+                                          language: file.language,
+                                          showLineNumbers: false,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                          ],
-                        ),
+                            const SizedBox(height: OgLSpace.xl),
+                        ]),
                       ),
-                    const SizedBox(height: OgLSpace.xl),
-                  ]),
-                ),
+                    ),
               ),
             ),
           ],

@@ -135,8 +135,13 @@ class _LoginPageState extends State<LoginPage> {
           }
         },
       );
-      if (!mounted) {
-        return;
+      // ★ 不因「页面已 unmount」而放弃：授权成功意味着令牌已经到手，
+      //   `_finishLogin` 内部的 setState 都有 mounted 守卫，照常走完
+      //   落库 + 回读自检，宿主经 auth 通知刷新。
+      if (mounted) {
+        setState(() {
+          _phase = OgLI18n.instance.t('login', 'verifying');
+        });
       }
       await _finishLogin(GhToken(raw));
     } on GhAuthException catch (error) {

@@ -534,10 +534,13 @@ class _ActionRunPageState extends State<ActionRunPage> {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(
-        title: Text(
-          _t('runNumber', {'number': '${ghInt(widget.run, 'run_number')}'}),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        title: OgLSharedTitle(
+          tag: ogLSharedTagRunTitle(widget.fullName, widget.runId),
+          child: Text(
+            _t('runNumber', {'number': '${ghInt(widget.run, 'run_number')}'}),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         actions: <Widget>[
           // 下载日志到本地（actions/<repo>-run<id>.log）：与「查看日志」并存，
