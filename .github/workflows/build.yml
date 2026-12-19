@@ -20,13 +20,13 @@ on:
   push:
     branches: [main]
     # ★ 跳过纯文档提交（2026-11-10 加，依据实测）：
-    #   每次 push 都跑 9 腿矩阵 ≈ 7 分钟墙钟，而 `changed/` 归档、
+    #   push 现为增量矩阵（冒烟 3 腿），而 `changed/` 归档、
     #   `docs/`、`release_notes/`、README 这类提交**完全不影响产物**。
     #   实测连续两次发布入档（v12.5.1 / v12.5.2）各白烧一整轮构建，
     #   其中一次还撞上 NDK 下载损坏导致整条腿作废。
     #   作用域只限 **push**：
-    #     · PR 仍全量构建（合并门槛不能被绕过）；
-    #     · workflow_dispatch 不受 paths 过滤影响（正式发布照常全平台）。
+    #     · PR 一律触发（不受 paths 过滤），但矩阵是增量「冒烟 3 腿」；
+    #     · workflow_dispatch 不受 paths 过滤影响（正式发布照常全平台 9 腿）。
     #   `.github/workflows/**`、`lib/`、`tool/`、`pubspec.yaml` 不在忽略列表，
     #   改到构建配置本身必然触发验证。
     paths-ignore:
@@ -321,18 +321,6 @@ jobs:
         run: |
           H=$(grep -v '^version:' pubspec.yaml | sha256sum | cut -c1-16)
           echo "hash=$H" >> "$GITHUB_OUTPUT"
-
-      - name: Cache build hooks output
-        # ★ flutter build 也会重跑 build hooks（flutter_soloud 的 C++ 编译；
-        #   Android 腿实测 ~95s，且会因 "File modified during build" 再跑一遍）。
-        #   `.dart_tool/hooks_runner` 是 hooks_runner 的持久化输出目录。
-        #   按 matrix.label 区分（不同 target 架构的 hooks 输出不同）。
-        uses: actions/cache@v4
-        with:
-          path: .dart_tool/hooks_runner
-          key: hooks-${{ matrix.label }}-${{ steps.deps.outputs.hash }}
-          restore-keys: |
-            hooks-${{ matrix.label }}-
 
       - name: Restore Gradle cache
         id: android-cache
