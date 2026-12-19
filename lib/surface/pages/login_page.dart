@@ -69,10 +69,7 @@ class _LoginPageState extends State<LoginPage> {
   String? _error;
   String _phase = '';
 
-  /// OAuth Device Flow 状态（null = 未启动）。
-  /// Web Flow 状态直接写 `_phase`（复用页面现有提示行，无独立字段）。
-  GhOAuthStatus? _oauthStatus;
-  GhOAuthCode? _oauthCode;
+  /// OAuth Web Flow 的错误（null = 无）。
   String? _oauthError;
 
   @override
@@ -100,12 +97,14 @@ class _LoginPageState extends State<LoginPage> {
     await _finishLogin(token);
   }
 
-  /// OAuth 登录：**Web Flow 优先**（浏览器点一次 Continue 即完成，无抄码
-  /// 无轮询），平台不支持或用户取消时回落 Device Flow（手动输码）。
-  /// 两者产出的都是 OAuth App `gho_…` 令牌（永不过期，除非手动撤销）。
+  /// OAuth 登录：GitHub OAuth App **标准 Web Flow**（Authorization Code + PKCE）。
+  ///
+  /// 浏览器点一次 Authorize 即完成：本地回环收到 code → 带 client_secret +
+  /// code_verifier 换 `gho_…` 令牌。不再使用 Device Flow。
   Future<void> _loginWithOAuth() async {
     const String clientId = kOgLGitHubClientId;
-    if (clientId.isEmpty) {
+    const String clientSecret = kOgLGitHubClientSecret;
+    if (clientId.isEmpty || clientSecret.isEmpty) {
       setState(() {
         _oauthError = OgLI18n.instance.t('login', 'oauthClientMissing');
       });
@@ -115,15 +114,13 @@ class _LoginPageState extends State<LoginPage> {
       _busy = true;
       _oauthError = null;
       _error = null;
-      _phase = '';
-      _oauthStatus = null;
+      _phase = OgLI18n.instance.t('login', 'oauthWaiting');
     });
     try {
-      // ── 第一优先：Web Flow（本地回环回调）───────────────────────────
-      if (mounted) {
-        setState(() => _phase = OgLI18n.instance.t('login', 'oauthWaiting'));
-      }
-      final GhOAuthWebFlow webFlow = GhOAuthWebFlow(clientId: clientId);
+      final GhOAuthWebFlow webFlow = GhOAuthWebFlow(
+        clientId: clientId,
+        clientSecret: clientSecret,
+      );
       final String raw = await webFlow.authorize(
         openUrl: (String url) async {
           final bool ok = await openExternalLink(
@@ -138,24 +135,13 @@ class _LoginPageState extends State<LoginPage> {
             );
           }
         },
-        onStatus: null,
       );
       if (!mounted) {
         return;
       }
       await _finishLogin(GhToken(raw));
-    } on UnsupportedError {
-      // Web 平台无本地监听能力 → 直接走 Device Flow。
-      await _loginWithDeviceFlow();
     } on GhAuthException catch (error) {
       if (!mounted) {
-        return;
-      }
-      // 用户在浏览器点了取消 / 回调失败 → 回落 Device Flow（还能救）。
-      // 判定用 statusCode（domain 层语义），不匹配中文字面量。
-      final bool userCancelled = error.statusCode == 401;
-      if (userCancelled) {
-        await _loginWithDeviceFlow();
         return;
       }
       setState(() {
@@ -174,61 +160,6 @@ class _LoginPageState extends State<LoginPage> {
         _oauthError = ogLUserError(error);
         _busy = false;
       });
-    }
-  }
-
-  /// OAuth Device Flow 登录（抄码轮询，Web Flow 的回落通道）。
-  Future<void> _loginWithDeviceFlow() async {
-    const String clientId = kOgLGitHubClientId;
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _oauthError = null;
-      _phase = '';
-      _oauthStatus = GhOAuthStatus.pending;
-    });
-    try {
-      final GhOAuthDeviceFlow flow = GhOAuthDeviceFlow(clientId: clientId);
-      final GhOAuthCode code = await flow.start();
-      if (!mounted) {
-        return;
-      }
-      setState(() => _oauthCode = code);
-      final String raw = await flow.poll(
-        code,
-        onStatus: (GhOAuthStatus status) {
-          if (mounted) {
-            setState(() => _oauthStatus = status);
-          }
-        },
-      );
-      if (!mounted) {
-        return;
-      }
-      setState(() => _oauthCode = null);
-      await _finishLogin(GhToken(raw));
-    } on GhAuthException catch (error) {
-      if (mounted) {
-        setState(() {
-          _oauthError = ogLUserError(
-            error,
-            area: '登录', // i18n-allow: 日志区域名
-            action: 'OAuth 授权', // i18n-allow: 日志动作名
-          );
-          _busy = false;
-          _oauthCode = null;
-        });
-      }
-    } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _oauthError = ogLUserError(error);
-          _busy = false;
-          _oauthCode = null;
-        });
-      }
     }
   }
 
@@ -502,8 +433,9 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
               ],
-              // ── OAuth Device Flow（Client ID 未注入时整块隐藏）──────
-              if (kOgLGitHubClientId.isNotEmpty) ...<Widget>[
+              // ── OAuth App 标准 Web Flow（Client ID/Secret 未注入时整块隐藏）──
+              if (kOgLGitHubClientId.isNotEmpty &&
+                  kOgLGitHubClientSecret.isNotEmpty) ...<Widget>[
                 const SizedBox(height: OgLSpace.lg),
                 Row(
                   children: <Widget>[
@@ -525,54 +457,6 @@ class _LoginPageState extends State<LoginPage> {
                   icon: const Icon(OgLIcons.openExternal),
                   label: Text(OgLI18n.instance.t('login', 'oauthButton')),
                 ),
-                if (_oauthCode != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.lg),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(OgLSpace.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Text(
-                            OgLI18n.instance.t('login', 'oauthStep1'),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: OgLSpace.sm),
-                          SelectableText(
-                            _oauthCode!.verificationUri,
-                            style: const TextStyle(fontFamily: kOglMonoFamily),
-                          ),
-                          const SizedBox(height: OgLSpace.md),
-                          Text(
-                            OgLI18n.instance.t('login', 'oauthStep2'),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: OgLSpace.sm),
-                          SelectableText(
-                            _oauthCode!.userCode,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(
-                                  fontFamily: kOglMonoFamily,
-                                  letterSpacing: 4,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                          const SizedBox(height: OgLSpace.md),
-                          Text(
-                            _oauthStatus == GhOAuthStatus.granted
-                                ? OgLI18n.instance.t('login', 'oauthGranted')
-                                : OgLI18n.instance.t('login', 'oauthWaiting'),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
                 if (_oauthError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: OgLSpace.md),

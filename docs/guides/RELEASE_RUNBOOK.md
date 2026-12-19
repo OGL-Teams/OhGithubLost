@@ -12,7 +12,8 @@ Commands below are copied from the repository's workflows and tooling; run them 
 
 - Flutter `3.47.5`（`build.yml` 的 `FLUTTER_VERSION`），`flutter pub get` 成功。
 - Actions Secrets 已配置：`OGL_BOOT_KEY`（Ed25519 seed base64）、`OGL_ANDROID_KEYSTORE`（JKS base64）、
-  `OGL_GITHUB_CLIENT_ID`（公开 Client ID，非密钥；缺失仅隐藏登录授权按钮）。见 `.github/signing/README.md`。
+  `OGL_GITHUB_CLIENT_ID`（OAuth App Client ID）与 `OGL_GITHUB_CLIENT_SECRET`（OAuth App Client secret）——
+  OAuth App 标准 Web Flow 必需；缺失仅隐藏登录授权按钮。见 `docs/guides/OAUTH_ORG_SETUP.md`。
 - 目标版本号已定：`version_name`（形如 `2.0.0`，正则 `^[0-9]+\.[0-9]+(\.[0-9]+)?$`）与
   `version_number`（正整数，正则 `^[1-9][0-9]*$`）。
 - 权限：触发 `workflow_dispatch` 的写权限；Release 创建需 `contents: write`。

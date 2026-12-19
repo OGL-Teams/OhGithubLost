@@ -208,6 +208,27 @@ jobs:
         with:
           name: boot-manifest
 
+      - name: 注入 OAuth Client Secret（仅本机构建用，不上传）
+        # ★ 不能写进上传的 dart_define.json —— 它会打进公开的 boot-manifest 产物。
+        #   每个构建腿本地追加到 dart_define.json 后再 --dart-define-from-file。
+        shell: bash
+        env:
+          OGL_GITHUB_CLIENT_SECRET: ${{ secrets.OGL_GITHUB_CLIENT_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = 'dart_define.json'
+          with open(p, encoding='utf-8') as fh:
+              data = json.load(fh)
+          sec = os.environ.get('OGL_GITHUB_CLIENT_SECRET', '').strip()
+          if sec:
+              data['OGL_GITHUB_CLIENT_SECRET'] = sec
+          else:
+              print('::warning::未配置 OGL_GITHUB_CLIENT_SECRET，OAuth 登录不可用')
+          with open(p, 'w', encoding='utf-8') as fh:
+              json.dump(data, fh, ensure_ascii=False, sort_keys=True)
+          PY
+
       - name: 安装 Flutter
         # arm64 宿主（Linux/Windows）没有官方 SDK 归档，走下面独立的 git 安装。
         if: matrix.os != 'ubuntu-24.04-arm' && matrix.os != 'windows-11-arm'

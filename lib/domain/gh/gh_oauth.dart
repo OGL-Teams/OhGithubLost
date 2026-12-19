@@ -1,95 +1,67 @@
-/// L2 · GitHub OAuth **Device Flow** 登录（无后端方案）。
+/// L2 · GitHub OAuth App **标准 Web Flow** 登录（Authorization Code + PKCE）。
 ///
-/// ## 为什么用 Device Flow
-/// 本应用是纯客户端（无任何服务器）：标准 Authorization Code 流程要求
-/// redirect URI 回调，移动端既没有可长期稳定的回调域，也不允许把
-/// client secret 打进安装包。Device Flow 恰好为此设计：
-/// ① 应用向 GitHub 要一个**一次性用户码**；② 用户在浏览器打开
-/// github.com/login/device 输入该码并授权；③ 应用轮询换取 access token。
-/// 只需要 **Client ID**（不含 secret，可随包分发），权限只申请 `repo` +
-/// `read:user`（最小化）。
+/// ## 流程（GitHub 官方 "Authorizing OAuth apps" · Web application flow）
+/// 1. 浏览器打开 `https://github.com/login/oauth/authorize`（带 client_id、
+///    redirect_uri、scope、state、code_challenge、code_challenge_method）；
+/// 2. 用户点 Authorize 后 GitHub 回跳 `http://127.0.0.1:<随机端口>/callback?code=…`；
+/// 3. 应用 POST `https://github.com/login/oauth/access_token`，带
+///    client_id + client_secret + code + redirect_uri + code_verifier 换 token。
 ///
-/// ## 用法
-/// ```dart
-/// final flow = GhOAuthDeviceFlow(clientId: kOgLClientId);
-/// final code = await flow.start();          // 显示 userCode + verificationUri
-/// final token = await flow.poll();          // 轮询直至授权完成/过期
-/// ```
+/// ## 为什么需要 client_secret
+/// GitHub 的 OAuth App token 端点对 web flow **必须**校验 client_secret
+/// （实测：不带 secret 或仅带 PKCE 均返回 `incorrect_client_credentials`）。
+/// 本应用无服务端，client_secret 作为构建注入项（`--dart-define`）随包分发。
+///
+/// ## 不再使用 Device Flow
+/// Device Flow（抄码 + 轮询）已移除；本应用只走标准 OAuth App Web Flow。
 library;
 
 import 'dart:async';
 
 import 'gh_oauth_stub.dart' if (dart.library.io) 'gh_oauth_io.dart' as impl;
-import 'gh_oauth_types.dart';
 
-export 'gh_oauth_types.dart';
-
-/// Device Flow 配置（Client ID 由构建注入；空串 = 功能未启用）。
+/// OAuth App 的 Client ID（构建注入；空串 = 未启用 OAuth 登录）。
 const String kOgLGitHubClientId = String.fromEnvironment(
   'OGL_GITHUB_CLIENT_ID',
   defaultValue: '',
 );
 
-/// GitHub OAuth Device Flow 客户端。
-///
-/// 实现按平台条件导入：`dart:io` 平台走真实 HTTP；Web 版暂不支持
-/// （浏览器端需要另一套 CORS 通道，后续单独实现），调用会抛出明确异常，
-/// 而不是让整个 web 目标编译不过。
-class GhOAuthDeviceFlow {
-  /// 创建流程。`clientId` 为空抛 [ArgumentError]（未注入构建参数）。
-  GhOAuthDeviceFlow({required this.clientId}) {
-    if (clientId.isEmpty) {
-      throw ArgumentError('缺少 OGL_GITHUB_CLIENT_ID（--dart-define 注入）');
-    }
-  }
-
-  /// OAuth App 的 Client ID。
-  final String clientId;
-
-  /// 发起：申请用户码。
-  Future<GhOAuthCode> start() => impl.startDeviceFlow(clientId);
-
-  /// 轮询换取 token；返回 `gho_…` 原始令牌（调用方交由 GhAuth 保存）。
-  Future<String> poll(
-    GhOAuthCode code, {
-    void Function(GhOAuthStatus status)? onStatus,
-  }) =>
-      impl.pollDeviceFlow(clientId, code, onStatus: onStatus);
-}
+/// OAuth App 的 Client Secret（构建注入；空串 = 未启用 OAuth 登录）。
+const String kOgLGitHubClientSecret = String.fromEnvironment(
+  'OGL_GITHUB_CLIENT_SECRET',
+  defaultValue: '',
+);
 
 /// GitHub OAuth **Web Flow**（浏览器授权 + 本地回环回调）。
 ///
-/// 一次跳转完成：打开系统浏览器 → 用户点 Continue → GitHub 回跳
-/// `127.0.0.1` 本地端口 → 直接换 token。失败（平台不支持 / 用户取消 /
-/// 超时）由调用方回落 [GhOAuthDeviceFlow]。
+/// 一次跳转完成：打开系统浏览器 → 用户点 Authorize → GitHub 回跳
+/// `127.0.0.1:<随机端口>/callback` → 用 code + client_secret + PKCE 换 token。
 class GhOAuthWebFlow {
-  /// 创建流程。`clientId` 为空抛 [ArgumentError]。
-  GhOAuthWebFlow({required this.clientId}) {
+  /// 创建流程。`clientId` / `clientSecret` 为空抛 [ArgumentError]。
+  GhOAuthWebFlow({required this.clientId, required this.clientSecret}) {
     if (clientId.isEmpty) {
       throw ArgumentError('缺少 OGL_GITHUB_CLIENT_ID（--dart-define 注入）');
+    }
+    if (clientSecret.isEmpty) {
+      throw ArgumentError('缺少 OGL_GITHUB_CLIENT_SECRET（--dart-define 注入）');
     }
   }
 
   /// OAuth App 的 Client ID。
   final String clientId;
+
+  /// OAuth App 的 Client Secret。
+  final String clientSecret;
 
   /// 发起：打开浏览器等待授权，返回 `gho_…` 原始令牌。
   ///
   /// [openUrl] 由展示层注入（系统浏览器打开能力）。
   Future<String> authorize({
     required Future<void> Function(String url) openUrl,
-    void Function(GhOAuthStatus status)? onStatus,
-  }) async {
-    try {
-      final String token = await impl.startWebFlow(
+  }) =>
+      impl.startWebFlow(
         clientId: clientId,
+        clientSecret: clientSecret,
         openUrl: openUrl,
       );
-      onStatus?.call(GhOAuthStatus.granted);
-      return token;
-    } on Object {
-      onStatus?.call(GhOAuthStatus.failed);
-      rethrow;
-    }
-  }
 }
