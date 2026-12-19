@@ -75,5 +75,6 @@
   "storageWhere": "מיקום השמירה הנוכחי",
   "systemChannel": "[ערוץ מערכת] {text}",
   "systemNotifUnavailable": "התראות מערכת אינן זמינות (התראות רקע יירשמו בדיסק בלבד): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "כרגע לא ניתן למזג (יש התנגשויות / נדרש ביקורת / הבדיקות לא עברו)"
 }

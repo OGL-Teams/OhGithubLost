@@ -11,7 +11,8 @@ mixin GhApiChecksMixin on GhApiBase {
   /// 可直接用 [checkSummaryForRef] 拿汇总。
   Future<Map<String, dynamic>?> checkRuns(String fullName, String ref) =>
       client.getObject(
-        '/repos/$fullName/commits/$ref/check-runs',
+        // ref 可为分支名（含 `/`）：整段编码，否则 `/commits/feature/x/...` 404。
+        '/repos/$fullName/commits/${Uri.encodeComponent(ref)}/check-runs',
         query: const <String, String>{'per_page': '100'},
         label: 'GET commits/$ref/check-runs',
       );
@@ -19,13 +20,14 @@ mixin GhApiChecksMixin on GhApiBase {
   /// 某 ref 的组合状态（`GET commits/{ref}/status`；老式 commit status）。
   Future<Map<String, dynamic>?> combinedStatus(String fullName, String ref) =>
       client.getObject(
-        '/repos/$fullName/commits/$ref/status',
+        '/repos/$fullName/commits/${Uri.encodeComponent(ref)}/status',
         label: 'GET commits/$ref/status',
       );
 
   /// CI 汇总：把 check-runs 折成 `{total, success, failure, pending}`。
   ///
-  /// 失败/超时/取消都算 failure；queued/in_progress 算 pending；
+  /// 失败/超时/取消/缺结论都算 failure；neutral/skipped 算 success；
+  /// queued/in_progress 算 pending；
   /// 没有 check-runs 时回退到 combined status（`state`: success/failure/pending）。
   Future<({int total, int success, int failure, int pending})>
       checkSummaryForRef(
@@ -58,13 +60,16 @@ mixin GhApiChecksMixin on GhApiBase {
     for (final Map<String, dynamic> run in list) {
       final String status = '${run['status'] ?? ''}';
       final String conclusion = '${run['conclusion'] ?? ''}';
-      if (status != 'completed' || conclusion.isEmpty) {
+      if (status != 'completed') {
         pending++;
       } else if (conclusion == 'success' ||
           conclusion == 'neutral' ||
           conclusion == 'skipped') {
+        // neutral / skipped 计为通过（与 GitHub 的合并判定口径一致）。
         success++;
       } else {
+        // failure / timed_out / cancelled / action_required / 以及 completed
+        // 却缺 conclusion 的畸形数据——都计 failure，绝不永远「进行中」。
         failure++;
       }
     }

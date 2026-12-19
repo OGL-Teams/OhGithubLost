@@ -6,23 +6,37 @@ part of 'gh_api.dart';
 
 /// Drafts 端点。
 mixin GhApiDraftsMixin on GhApiBase {
-  /// 列出本机草稿（草稿箱数据源）。
+  /// 列出**当前账号**的本机草稿（草稿箱数据源 / 角标）。
+  ///
+  /// ★ 草稿键里带 accountId（多账号隔离）：不过滤会把上一账号未提交的正文
+  ///   显示给当前账号（切号后草稿箱串号），也与 [clearAccountDrafts] 的
+  ///   「草稿是用户数据、按账号隔离」语义一致。
   Future<List<GhDraft>> drafts() async {
     final store = _cache?.drafts;
     if (store == null) {
       return const <GhDraft>[];
     }
+    String want = 'guest';
+    try {
+      final String? id = await _accountIdProvider?.call();
+      if (id != null && id.isNotEmpty) {
+        want = id;
+      }
+    } catch (_) {
+      want = 'guest';
+    }
     final all = await store.all();
     return <GhDraft>[
       for (final record in all)
-        GhDraft(
-          repo: record.key.scope.repo,
-          branch: record.key.scope.branch,
-          path: record.key.path,
-          content: record.content,
-          revision: record.revision,
-          updatedAt: record.updatedAt,
-        ),
+        if (record.key.scope.accountId == want)
+          GhDraft(
+            repo: record.key.scope.repo,
+            branch: record.key.scope.branch,
+            path: record.key.path,
+            content: record.content,
+            revision: record.revision,
+            updatedAt: record.updatedAt,
+          ),
     ];
   }
 
@@ -51,8 +65,11 @@ mixin GhApiDraftsMixin on GhApiBase {
   }
 
   /// 兼容只读取正文的调用方。
-  Future<String?> loadDraft(String fullName, String path,
-          {String? branch}) async =>
+  Future<String?> loadDraft(
+    String fullName,
+    String path, {
+    String? branch,
+  }) async =>
       (await loadDraftRecord(fullName, path, branch: branch))?.content;
 
   /// 保存草稿（编辑器防抖调用）。

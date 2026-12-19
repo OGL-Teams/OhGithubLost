@@ -60,8 +60,10 @@ mixin GhApiPullsMixin on GhApiBase {
 
   /// 合并 PR（`merge_method`: merge / squash / rebase）。
   ///
-  /// 不可合并（冲突 / 需要评审）时 GitHub 返回 405/409——`GhClient` 会折成
-  /// `GhConflictException`，由 `error_presenter` 映射成人话。
+  /// 不可合并（冲突 / 缺必需评审 / 检查未通过 / head 变了）时 GitHub 返回
+  /// 405 或 422——这里折成 [GhUnmergeableException]，由 `error_presenter`
+  /// 映射成「当前无法合并」；不再复用「内容已被他人修改」的冲突语义，
+  /// 也不让它落到「权限不足」（405 以前被 presenter 归成 errorAuth）。
   Future<Map<String, dynamic>> mergePull(
     String fullName,
     int number, {
@@ -70,21 +72,28 @@ mixin GhApiPullsMixin on GhApiBase {
     String mergeMethod = 'merge',
     String? sha,
   }) async {
-    final response = await client.send(GhRequest(
-      path: '/repos/$fullName/pulls/$number/merge',
-      method: NetMethod.put,
-      body: <String, Object?>{
-        if (commitTitle != null && commitTitle.trim().isNotEmpty)
-          'commit_title': commitTitle.trim(),
-        if (commitMessage != null && commitMessage.trim().isNotEmpty)
-          'commit_message': commitMessage.trim(),
-        'merge_method': mergeMethod,
-        if (sha != null && sha.isNotEmpty) 'sha': sha,
-      },
-      label: 'PUT pulls/$number/merge',
-      conflictsAsRemoteConflict: true,
-    ));
-    return response.jsonObject ?? const <String, dynamic>{};
+    try {
+      final response = await client.send(GhRequest(
+        path: '/repos/$fullName/pulls/$number/merge',
+        method: NetMethod.put,
+        body: <String, Object?>{
+          if (commitTitle != null && commitTitle.trim().isNotEmpty)
+            'commit_title': commitTitle.trim(),
+          if (commitMessage != null && commitMessage.trim().isNotEmpty)
+            'commit_message': commitMessage.trim(),
+          'merge_method': mergeMethod,
+          if (sha != null && sha.isNotEmpty) 'sha': sha,
+        },
+        label: 'PUT pulls/$number/merge',
+      ));
+      return response.jsonObject ?? const <String, dynamic>{};
+    } on GhAuthException catch (error) {
+      if (error.statusCode == 405 || error.statusCode == 422) {
+        throw GhUnmergeableException(error.message,
+            statusCode: error.statusCode ?? 405);
+      }
+      rethrow;
+    }
   }
 
   /// 是否可合并（只读探测）：返回 `null` 表示 GitHub 还在算（稍后重试）。
@@ -127,12 +136,19 @@ mixin GhApiPullsMixin on GhApiBase {
       );
 
   /// PR 评审（`event`: APPROVE / REQUEST_CHANGES / COMMENT / DISMISS）。
+  ///
+  /// ★ `COMMENT` / `REQUEST_CHANGES` 必须带 `body`（GitHub 422 才有提示，
+  ///   体验差）；这里先本地校验，直接抛 [ArgumentError]。
   Future<Map<String, dynamic>> createPullReview(
     String fullName,
     int number, {
     required String event,
     String? body,
   }) async {
+    if ((event == 'COMMENT' || event == 'REQUEST_CHANGES') &&
+        (body == null || body.trim().isEmpty)) {
+      throw ArgumentError.value(event, 'event', '$event 评审必须填写正文（body）');
+    }
     final response = await client.send(GhRequest(
       path: '/repos/$fullName/pulls/$number/reviews',
       method: NetMethod.post,

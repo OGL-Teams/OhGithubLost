@@ -15,8 +15,13 @@ mixin GhApiUsersMixin on GhApiBase {
   ///
   /// 404（账号不存在 / 已改名）→ `null`；其余错误照常上抛。
   Future<GhUserProfile?> userProfile(String username) async {
-    final Map<String, dynamic>? object = await user(username);
-    return object == null ? null : GhUserProfile.fromJson(object);
+    try {
+      final Map<String, dynamic>? object = await user(username);
+      return object == null ? null : GhUserProfile.fromJson(object);
+    } on GhNotFoundException {
+      // 404 = 账号不存在 / 已改名（与 repoLicense 同口径），其余错误上抛。
+      return null;
+    }
   }
 
   /// 用户的关注者（`GET /users/{username}/followers`）。
@@ -94,8 +99,12 @@ mixin GhApiUsersMixin on GhApiBase {
 
   /// 类型化的组织资料（内部复用 [org]）。
   Future<GhOrg?> orgProfile(String orgName) async {
-    final Map<String, dynamic>? object = await org(orgName);
-    return object == null ? null : GhOrg.fromJson(object);
+    try {
+      final Map<String, dynamic>? object = await org(orgName);
+      return object == null ? null : GhOrg.fromJson(object);
+    } on GhNotFoundException {
+      return null;
+    }
   }
 
   /// 组织成员（`GET /orgs/{org}/members`）。

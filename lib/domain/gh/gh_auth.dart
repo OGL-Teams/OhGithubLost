@@ -169,6 +169,9 @@ class GhAuthService extends ChangeNotifier {
   /// 账号元数据前缀。
   static const String accountPrefix = 'ogl.gh.account.';
 
+  /// 损坏账号隔离前缀（**不在** [accountPrefix] 下，避免被再次枚举）。
+  static const String corruptPrefix = 'ogl.gh.corrupt.';
+
   /// 当前账号键。
   static const String activeKey = 'ogl.gh.active';
 
@@ -229,6 +232,11 @@ class GhAuthService extends ChangeNotifier {
       if (!key.startsWith(accountPrefix)) {
         continue;
       }
+      // 旧版把损坏账号写成 `<key>.corrupt`（仍带 accountPrefix），会被再次
+      // 枚举成「损坏账号」并无限套娃。这里跳过旧后缀，且新隔离键改前缀。
+      if (key.endsWith('.corrupt')) {
+        continue;
+      }
       final raw = await _store.read(key);
       if (raw == null) {
         continue;
@@ -239,7 +247,11 @@ class GhAuthService extends ChangeNotifier {
         // ★ B5-A-14：结构损坏不再**静默删除**（与「失败必留痕」铁律冲突，
         //   且删除后该账号令牌成孤儿）。改为**隔离 + 告警**：加损坏前缀
         //   使其不再被枚举为账号，但数据保留可人工排查。
-        await _store.write('$key.corrupt', raw);
+        // 隔离键放在 accountPrefix 之外（否则下一轮枚举又会把它当账号读）。
+        await _store.write(
+          '$corruptPrefix${key.substring(accountPrefix.length)}',
+          raw,
+        );
         await _store.remove(key);
         // domain 层不 import surface：用内核日志门面（B5-A-14 修复的分层
         // 更正——OgLAppLog 属 surface，此前误用会编译失败）。
@@ -320,6 +332,12 @@ class GhAuthService extends ChangeNotifier {
 
   /// 从磁盘刷新一次认证状态（启动时调用）。
   Future<void> refreshState() async {
+    // ★ guest 是会话级显式状态：`activeAccountId()` 在游客态恒为 null，
+    //   若不先返回会把 guest 冲成 signedOut（而 isGuest 仍为 true → 永久不一致）。
+    if (_guestMode) {
+      _setState(GhAuthState.guest, reason: '游客模式');
+      return;
+    }
     final id = await activeAccountId();
     if (id == null) {
       _setState(GhAuthState.signedOut);

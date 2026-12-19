@@ -75,5 +75,6 @@
   "storageWhere": "Nåværende lagringssted",
   "systemChannel": "[systemkanal] {text}",
   "systemNotifUnavailable": "Systemvarsler er utilgjengelige (bakgrunnsmeldinger lagres bare på disk): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Kan ikke slås sammen for øyeblikket (konflikter / krever gjennomgang / feilet kontroll)"
 }

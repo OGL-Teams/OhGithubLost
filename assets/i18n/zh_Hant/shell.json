@@ -75,5 +75,6 @@
   "storageWhere": "目前的儲存位置",
   "systemChannel": "[系統通道] {text}",
   "systemNotifUnavailable": "系統通知無法使用。背景提醒只會記錄為日誌：{error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "目前無法合併（有衝突／需要審核／檢查未通過）"
 }

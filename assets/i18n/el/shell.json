@@ -75,5 +75,6 @@
   "storageWhere": "Τρέχουσα τοποθεσία αποθήκευσης",
   "systemChannel": "[Συστημικό κανάλι] {text}",
   "systemNotifUnavailable": "Οι ειδοποιήσεις συστήματος δεν είναι διαθέσιμες (οι ειδοποιήσεις στο παρασκήνιο θα αποθηκεύονται μόνο στο δίσκο): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Δεν είναι δυνατή η συγχώνευση αυτή τη στιγμή (υπάρχουν συγκρούσεις / απαιτείται έλεγχος / ο έλεγχος απέτυχε)"
 }

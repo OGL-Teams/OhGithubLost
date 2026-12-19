@@ -6,6 +6,12 @@ part of 'gh_api.dart';
 
 /// Commits 端点。
 mixin GhApiCommitsMixin on GhApiBase {
+  /// GitHub 空仓库报错：`409 {"message":"Git Repository is empty."}`。
+  /// 只有它当作「没有提交」；其它 404/422 照常上抛（分支写错等要可见）。
+  bool _isEmptyRepoError(GhAuthException error) =>
+      (error.statusCode == 409 || error.statusCode == 422) &&
+      error.message.toLowerCase().contains('empty');
+
   /// 提交历史。
   Future<List<GhCommit>> commits(
     String fullName, {
@@ -26,11 +32,12 @@ mixin GhApiCommitsMixin on GhApiBase {
         label: 'GET commits',
       );
       return list.map(GhCommit.fromJson).toList();
-    } on GhNotFoundException {
-      return const <GhCommit>[];
     } on GhAuthException catch (error) {
-      // 空仓库 / 分支不存在 ⇒ "没有提交"，不是失败。
-      if (_isAbsentStatus(error.statusCode)) {
+      // 只把**空仓库**（GitHub 409 `Git Repository is empty.`）折成空列表。
+      // ★ 此前把 404/409/422 一律折空：分支名写错 / sha 不存在（422
+      //   `No commit found for SHA`）会伪装成「仓库没有提交」，与文件页
+      //   同场景报错的口径自相矛盾。
+      if (_isEmptyRepoError(error)) {
         return const <GhCommit>[];
       }
       rethrow;

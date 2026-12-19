@@ -75,5 +75,6 @@
   "storageWhere": "Aktuel lagringsplacering",
   "systemChannel": "[Systemkanal] {text}",
   "systemNotifUnavailable": "Systemnotifikationer er ikke tilgængelige. Beskeder i baggrunden logges kun: {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Kan ikke slås sammen i øjeblikket (der er konflikter / kræver gennemgang / kontrol er ikke bestået)"
 }

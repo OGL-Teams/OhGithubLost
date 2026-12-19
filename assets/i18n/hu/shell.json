@@ -75,5 +75,6 @@
   "storageWhere": "Jelenlegi mentési hely",
   "systemChannel": "[Rendszercsatorna] {text}",
   "systemNotifUnavailable": "A rendszerértesítések nem érhetők el (a háttérértesítések csak lemezre kerülnek): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Jelenleg nem egyesíthető (ütközés van / értékelésre vár / az ellenőrzés nem sikerült)"
 }

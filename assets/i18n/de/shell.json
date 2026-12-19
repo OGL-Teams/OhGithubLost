@@ -75,5 +75,6 @@
   "storageWhere": "Aktueller Speicherort",
   "systemChannel": "[Systemkanal] {text}",
   "systemNotifUnavailable": "Systembenachrichtigungen sind nicht verfügbar. Hintergrundwarnungen werden nur protokolliert: {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Derzeit nicht zusammenführbar (Konflikte, erforderliche Prüfung oder fehlgeschlagene Checks)"
 }

@@ -179,9 +179,10 @@ abstract class GhApiBase implements CacheRemote {
       _trackedKeys.clear();
     }
     await client.invalidateHttpReadCache();
+    _defaultBranchMemo.clear(); // 服务端改名后备忘作废（否则仍用旧分支名）
   }
 
-  /// 登记一个读取过的缓存键（有界 LRU：超限时丢最早的一半）。
+  /// 登记一个读取过的缓存键（有界 FIFO：超限丢最早一半；只防无界增长）。
   Future<void> _trackCacheKey(CacheKey key) async {
     if (_trackedKeys.length >= _kTrackedKeysLimit) {
       final List<CacheKey> list = _trackedKeys.toList(growable: false);
@@ -463,7 +464,7 @@ abstract class GhApiBase implements CacheRemote {
         'content': base64Encode(utf8.encode(content)),
         // SD-01：空串基线等价于"没有基线"（新建），绝不发 sha:'' 给服务端。
         if (baseSha != null && baseSha.isNotEmpty) 'sha': baseSha,
-        if (branch != null) 'branch': branch,
+        if (branch != null && branch.isNotEmpty) 'branch': branch,
       },
       label: 'PUT contents/$path',
       // 关键：让 409/422 变成结构化的远端冲突，交给 D2/D3 处理。
@@ -768,7 +769,7 @@ abstract class GhApiBase implements CacheRemote {
             body: <String, Object?>{
               'message': message,
               'sha': baseSha,
-              if (branch != null) 'branch': branch,
+              if (branch != null && branch.isNotEmpty) 'branch': branch,
             },
             label: 'DELETE contents/$path',
             conflictsAsRemoteConflict: true,

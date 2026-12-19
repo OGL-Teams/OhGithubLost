@@ -447,6 +447,77 @@ void main() {
       );
     });
   });
+  group('第1批审查回归（405 / 编码 / ttl / rawText / 空仓库）', () {
+    test('mergePull 405 ⇒ GhUnmergeableException（不再归成权限不足）', () async {
+      final _StatusTransport net =
+          _StatusTransport(405, 'Pull Request is not mergeable');
+      await expectLater(
+        _api2(net).mergePull('a/b', 3),
+        throwsA(isA<GhUnmergeableException>()),
+      );
+    });
+
+    test('checkRuns / combinedStatus 对分支名做路径编码', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      await _api(net).checkRuns('a/b', 'feature/x');
+      expect(
+          net.received.last.url, contains('/commits/feature%2Fx/check-runs'));
+      await _api(net).combinedStatus('a/b', 'feature/x');
+      expect(net.received.last.url, contains('/commits/feature%2Fx/status'));
+    });
+
+    test('renameBranch 对分支名做路径编码', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      await _api(net).renameBranch('a/b', 'feature/x', 'feature/y');
+      expect(net.received.last.url, contains('/branches/feature%2Fx/rename'));
+    });
+
+    test('rawText 拒绝非 GitHub 主机的绝对 URL', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      await expectLater(
+        _api(net).rawText('https://evil.example/x'),
+        throwsA(isA<GhNotFoundException>()),
+      );
+      await _api(net).rawText('https://gist.githubusercontent.com/raw/x');
+      expect(net.received.last.url,
+          startsWith('https://gist.githubusercontent.com/'));
+    });
+
+    test('commits：空仓库 409 折空；分支不存在 422 上抛', () async {
+      final _StatusTransport empty =
+          _StatusTransport(409, 'Git Repository is empty.');
+      expect(await _api2(empty).commits('a/b'), isEmpty);
+      final _StatusTransport bad =
+          _StatusTransport(422, 'No commit found for SHA: nope');
+      await expectLater(_api2(bad).commits('a/b', branch: 'nope'),
+          throwsA(isA<GhAuthException>()));
+    });
+
+    test('ttlForPath：/user/starred 状态查询不缓存；嵌套子资源按位置判定', () {
+      expect(GhClient.ttlForPath('/user/starred'), isNotNull);
+      expect(GhClient.ttlForPath('/user/starred/a/b'), isNull);
+      expect(
+          GhClient.ttlForPath('/repos/o/r/commits/abc/check-runs'), isNotNull);
+      // 仓库名恰叫 reviews：其余端点不该被当成嵌套子资源降 TTL。
+      expect(GhClient.ttlForPath('/repos/o/reviews/issues'),
+          const Duration(seconds: 60));
+    });
+  });
+}
+
+/// 按状态码回放的传输（测 405/409/422 分支）。
+class _StatusTransport implements NetTransport {
+  _StatusTransport(this.statusCode, this.message);
+
+  final int statusCode;
+  final String message;
+
+  @override
+  Future<NetResponse> send(NetRequest request) async => NetResponse(
+        statusCode: statusCode,
+        body: jsonEncode(<String, dynamic>{'message': message}),
+        duration: const Duration(milliseconds: 1),
+      );
 }
 
 /// 永远抛错的传输（用于验证"失败不吞"）。

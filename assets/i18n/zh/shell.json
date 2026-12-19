@@ -75,5 +75,6 @@
   "storageWhere": "当前保存位置",
   "systemChannel": "[系统通道] {text}",
   "systemNotifUnavailable": "系统通知不可用（后台提示将只落盘）：{error}",
-  "navNotReadyFallback": "根导航尚未就绪，严重通知降级为横幅：{title}"
+  "navNotReadyFallback": "根导航尚未就绪，严重通知降级为横幅：{title}",
+  "errorNotMergeable": "当前无法合并（有冲突 / 需要评审 / 检查未通过）"
 }

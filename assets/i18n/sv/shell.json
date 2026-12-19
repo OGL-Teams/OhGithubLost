@@ -75,5 +75,6 @@
   "storageWhere": "Nuvarande lagringsplats",
   "systemChannel": "[Systemkanal] {text}",
   "systemNotifUnavailable": "Systemnotiser är inte tillgängliga (bakgrundspåminnelser sparas bara på disk): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Kan för närvarande inte slås samman (konflikter / granskning krävs / kontroller misslyckades)"
 }

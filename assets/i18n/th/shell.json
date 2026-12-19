@@ -75,5 +75,6 @@
   "storageWhere": "ตำแหน่งที่บันทึกในปัจจุบัน",
   "systemChannel": "[ช่องทางระบบ] {text}",
   "systemNotifUnavailable": "การแจ้งเตือนระดับระบบใช้ไม่ได้ (การแจ้งเตือนเบื้องหลังจะบันทึกลงดิสก์เท่านั้น): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "ไม่สามารถรวมได้ในขณะนี้ (มีข้อขัดแย้ง / ต้องรอการตรวจสอบ / การตรวจสอบไม่ผ่าน)"
 }

@@ -75,5 +75,6 @@
   "storageWhere": "Geçerli kayıt konumu",
   "systemChannel": "[Sistem kanalı] {text}",
   "systemNotifUnavailable": "Sistem bildirimi kullanılamıyor (arka plan uyarıları yalnızca diske yazılır): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Şu anda birleştirilemiyor (çakışma var / inceleme gerekiyor / denetimden geçmedi)"
 }

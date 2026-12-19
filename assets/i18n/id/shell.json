@@ -75,5 +75,6 @@
   "storageWhere": "Lokasi penyimpanan saat ini",
   "systemChannel": "[Kanal sistem] {text}",
   "systemNotifUnavailable": "Notifikasi sistem tidak tersedia (pemberitahuan latar belakang hanya tersimpan di disk): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Saat ini tidak dapat digabungkan (ada konflik / perlu ditinjau / pemeriksaan gagal)"
 }

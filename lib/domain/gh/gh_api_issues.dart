@@ -179,12 +179,29 @@ mixin GhApiIssuesMixin on GhApiBase {
           ))
           .then((_) {});
 
-  /// PR 列表。
+  /// 取任意 raw 文本（gist 的 `raw_url` 等）。
+  ///
+  /// ★ 安全：url 只能来自 GitHub 响应里的 raw 地址——这里做**主机白名单**
+  ///   校验（`*.githubusercontent.com` / `raw.github.com` / `api.github.com`），
+  ///   拒绝任意 URL 被当作请求目标；即便放行，`GhClient.send` 也只对与
+  ///   API 基点同源的请求附 `authorization`（gist raw 主机拿不到令牌）。
   Future<String> rawText(String url) async {
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || !_isRawAllowedHost(uri.host)) {
+      throw GhNotFoundException(url, body: 'raw 文本地址不在允许的 GitHub 主机范围内');
+    }
     final response = await client.send(
       GhRequest(path: url, label: 'GET raw'),
     );
     return response.body;
+  }
+
+  static bool _isRawAllowedHost(String host) {
+    final String h = host.toLowerCase();
+    return h == 'api.github.com' ||
+        h == 'raw.github.com' ||
+        h == 'githubusercontent.com' ||
+        h.endsWith('.githubusercontent.com');
   }
 
   /// Actions 运行列表。

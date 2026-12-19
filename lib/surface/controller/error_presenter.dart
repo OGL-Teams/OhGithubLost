@@ -51,7 +51,15 @@ String ogLUserError(
   }
 
   // ── 按类型判定（优先）──────────────────────────────────────────────
+  if (error is GhUnmergeableException) {
+    // 405/422（PR 不可合并）：先于 GhAuthException 判定，不能把「无法合并」
+    // 说成「没有访问权限，请检查令牌」。
+    return _reason('errorNotMergeable');
+  }
   if (error is GhAuthException) {
+    if (error.statusCode == 405) {
+      return _reason('errorNotMergeable');
+    }
     return _reason('errorAuth');
   }
   if (error is GhRateLimitException) {

@@ -75,5 +75,6 @@
   "storageWhere": "Aktuální umístění uložených souborů",
   "systemChannel": "[Systémový kanál] {text}",
   "systemNotifUnavailable": "Systémová oznámení nejsou k dispozici (upozornění na pozadí se ukládají pouze na disk): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "V současné době nelze provést sloučení (existují konflikty / je nutné schválení / kontrola nebyla úspěšná)"
 }

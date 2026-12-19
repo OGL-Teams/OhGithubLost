@@ -104,7 +104,7 @@ mixin GhApiRepoMetaMixin on GhApiBase {
       path: '/repos/$fullName/stargazers',
       query: <String, String>{'per_page': '$perPage', 'page': '$page'},
       headers: const <String, String>{
-        'Accept': 'application/vnd.github.star+json',
+        'accept': 'application/vnd.github.star+json',
       },
       label: 'GET stargazers',
     ));

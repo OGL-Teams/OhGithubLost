@@ -9,7 +9,7 @@
 /// ## 设计要点（R4：缓存时长）
 /// - **只缓存成功的 GET**（2xx）；写请求一律让整体失效；
 /// - **账号隔离**：键里带 accountId，切换账号时 [clear]（用户明确要求）；
-/// - **换纪元清理**：`clear()` 只递增纪元计数，旧条目自然失联（无需删除 API）；
+/// - **换纪元清理**：`clear()` 递增纪元并显式删除 `ogl.rc.v1.*` 旧条目（不占盘）；
 /// - **任何异常都不阻断读取**：读失败 → 当作未命中（并留痕，不静默）。
 library;
 
@@ -174,12 +174,21 @@ class GhReadCache {
     return 'guest';
   }
 
-  /// 清空（切换账号 / 用户手动清缓存）：递增纪元，旧条目自然失联。
+  /// 清空（切换账号 / 用户手动清缓存 / 写后失效）：递增纪元**并删除旧条目**。
+  ///
+  /// ★ 只递增纪元会让旧条目永久失联不删除：私密仓库的响应正文长期留盘，
+  ///   而且每次写后失效都涨纪元，条目数随历史 GET 无限累积（磁盘无界增长）。
   Future<void> clear() async {
     try {
       final int next = (await _epoch(refresh: true)) + 1;
       await store.write(_epochKey, '$next');
       _epochMemo = next;
+      final List<String> keys = await store.keys();
+      for (final String key in keys) {
+        if (key.startsWith('$_prefix.')) {
+          await store.remove(key);
+        }
+      }
     } catch (error) {
       _diagnostics?.warn(
         'CACHE',

@@ -75,5 +75,6 @@
   "storageWhere": "Locația de salvare curentă",
   "systemChannel": "[Canal de sistem] {text}",
   "systemNotifUnavailable": "Notificările de sistem nu sunt disponibile (alertele din fundal vor fi doar înregistrate): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Fuziunea nu poate fi efectuată în prezent (există conflicte / este necesară o revizuire / verificarea a eșuat)"
 }

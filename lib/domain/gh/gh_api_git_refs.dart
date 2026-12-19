@@ -22,11 +22,20 @@ mixin GhApiGitRefsMixin on GhApiBase {
   }
 
   /// 单个标签（经 Git ref）。GET /repos/{fullName}/git/ref/tags/{name}
+  ///
+  /// ★ 返回的 `sha` 是 **ref 指向的对象**（注解标签为 tag 对象的 sha），
+  ///   而 [tags] 列的是 `commit.sha`——同一标签两个入口的 sha 语义不同。
+  ///   404（标签不存在）返回 `null`（与 [pagesInfo] 同口径）。
   Future<GhTag?> tag(String fullName, String name) async {
-    final object = await client.getObject(
-      '/repos/$fullName/git/ref/tags/$name',
-      label: 'GET /repos/$fullName/git/ref/tags/$name',
-    );
+    final Map<String, dynamic>? object;
+    try {
+      object = await client.getObject(
+        '/repos/$fullName/git/ref/tags/${Uri.encodeComponent(name)}',
+        label: 'GET /repos/$fullName/git/ref/tags/$name',
+      );
+    } on GhNotFoundException {
+      return null;
+    }
     if (object == null) {
       return null;
     }
@@ -166,7 +175,10 @@ mixin GhApiGitRefsMixin on GhApiBase {
   ) =>
       client
           .send(GhRequest(
-            path: '/repos/$fullName/branches/$from/rename',
+            // 分支名按单段整体编码：`feature/x` 必须成 `feature%2Fx`，
+            // 否则 GitHub 路由把 `feature` 当分支、`/x/rename` 当子资源 → 404。
+            path:
+                '/repos/$fullName/branches/${Uri.encodeComponent(from)}/rename',
             method: NetMethod.post,
             body: <String, Object?>{'new_name': to},
             label: 'POST branch rename',

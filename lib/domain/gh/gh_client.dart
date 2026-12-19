@@ -100,6 +100,24 @@ class GhAuthException implements Exception {
   String toString() => 'GhAuthException(${statusCode ?? '-'}): $message';
 }
 
+/// PR 当前无法合并（405 / 422：冲突、缺必需评审 / 检查未通过、head 被改）。
+///
+/// 与 [GhAuthException] 分开：以前 405 落到「请求失败（HTTP 405）」→ presenter
+/// 归成 errorAuth「请检查令牌权限」，把用户引向完全错误的方向。
+class GhUnmergeableException implements Exception {
+  /// 创建异常。
+  const GhUnmergeableException(this.message, {this.statusCode = 405});
+
+  /// 诊断消息（只进日志）。
+  final String message;
+
+  /// HTTP 状态码。
+  final int statusCode;
+
+  @override
+  String toString() => 'GhUnmergeableException($statusCode): $message';
+}
+
 /// 限流（含 Secondary Rate Limit）。
 class GhRateLimitException implements Exception {
   /// 创建异常。
@@ -272,7 +290,14 @@ class GhRequest {
 
   /// 拼出完整 URL。
   String toUrl(String base) {
-    final buffer = StringBuffer(path.startsWith('http') ? path : '$base$path');
+    // ★ 绝对 URL 只接受 https：`http://` 明文会把令牌送上明文链路；
+    //   `httpfoo` 这种以 http 开头的相对路径也不该被当作绝对。
+    final bool absolute =
+        path.startsWith('https://') || path.startsWith('http://');
+    if (path.startsWith('http://')) {
+      throw ArgumentError.value(path, 'path', '只允许 https 绝对 URL');
+    }
+    final buffer = StringBuffer(absolute ? path : '$base$path');
     if (query.isEmpty) {
       return buffer.toString();
     }
@@ -326,7 +351,9 @@ class GhResponse {
     try {
       final Object? decoded = _decode();
       return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
-    } catch (_) {
+    } on Object catch (error) {
+      // 至少留痕：静默变 null 会让「代理截断/半包」伪装成「没有数据」。
+      OgLLogFile.line('GH', '对象响应不是合法 JSON：$error', level: 'ERR');
       return null;
     }
   }
@@ -470,6 +497,7 @@ class GhClient {
     // ★ 限流快照是按账号/令牌独立计数的：切号时不清理，游客打满 60/h 后
     //   登录（5000/h）仍会被本地闸门拦到重置。切号路径会调本方法。
     _rateLimits.clear();
+    _cooldownUntil.clear();
   }
 
   /// 绑定只读端点缓存。
@@ -502,7 +530,10 @@ class GhClient {
       return null;
     }
     // 仅放行明确的只读端点前缀。
-    if (path.startsWith('/user/repos') || path.startsWith('/user/starred')) {
+    // `/user/starred` 只缓存**列表**；`/user/starred/{owner}/{repo}` 是
+    // 「我已 star 该仓库吗」的状态查询，必须新鲜（此前 startsWith 连状态
+    // 查询一起缓 30s，取消 star 后仍显示旧状态）。
+    if (path == '/user/starred' || path.startsWith('/user/repos')) {
       return const Duration(seconds: 30);
     }
     // ★ `/users/{u}...` 是公开用户资料（只读，可缓存），与当前账号的
@@ -553,10 +584,23 @@ class GhClient {
         }.contains(repoSub)) {
       return const Duration(seconds: 30);
     }
-    // 嵌套子资源：pulls/{n}/reviews、commits/{ref}/check-runs、issues/{n}/timeline。
-    if (hasSegment('check-runs') ||
-        hasSegment('reviews') ||
-        hasSegment('timeline')) {
+    // 嵌套子资源按**位置**判定（同样避免「仓库名恰好叫 reviews/timeline」
+    // 的其余端点被误降到 30s）：/repos/{o}/{r}/{pulls|issues|commits}/{n|ref}/…
+    final String? nested = segments.length >= 7 &&
+            segments[1] == 'repos' &&
+            (segments[4] == 'pulls' ||
+                segments[4] == 'issues' ||
+                segments[4] == 'commits')
+        ? segments[6]
+        : null;
+    if (nested != null &&
+        const <String>{
+          'reviews',
+          'comments',
+          'timeline',
+          'check-runs',
+          'status'
+        }.contains(nested)) {
       return const Duration(seconds: 30);
     }
     if (repoSub != null &&
@@ -597,6 +641,11 @@ class GhClient {
   /// search 额度耗尽会把 core 请求一并拦下（误伤）；core 耗尽后，
   /// 一次 search 响应又会把判断覆盖成"有额度"——两个方向都会出错。
   final Map<String, GhRateLimit> _rateLimits = <String, GhRateLimit>{};
+
+  /// **次要限流冷却**：429 / 403 abuse 返回的 `Retry-After`（或缺省 60s）。
+  /// 与主限流不同——主限流有 resetAt，次要限流没有剩余额度头，若只抛异常
+  /// 不记表，下一次请求会立刻再撞（用户连点/页面自动重试时持续 403）。
+  final Map<String, DateTime> _cooldownUntil = <String, DateTime>{};
 
   /// 最近一次已知额度（供仪表盘展示）。
   GhRateLimit? get lastRateLimit => _lastRateLimit;
@@ -676,6 +725,14 @@ class GhClient {
         resetAt: known.resetAt,
       );
     }
+    final DateTime? cool = _cooldownUntil[resource];
+    if (cool != null && cool.isAfter(DateTime.now())) {
+      throw GhRateLimitException(
+        message: '触发次要限流，请等待 ${cool.difference(DateTime.now()).inSeconds} 秒后重试',
+        retryAfter: cool.difference(DateTime.now()),
+        secondary: true,
+      );
+    }
 
     await _semaphore.acquire();
     try {
@@ -686,11 +743,17 @@ class GhClient {
       //   切号竞态下旧账号的迟到 401 不得把新账号踢回登录门。
       final String? tokenAccount =
           token != null ? await _auth.activeAccountId() : null;
-      final bool carriedToken = token != null;
+      // ★ 令牌只给「与 API 基点同源」的请求。`rawText(url)` 等接受任意
+      //   绝对 URL（如 gist 的 raw_url 指向 gist.githubusercontent.com）——
+      //   跨主机绝不附 authorization，避免响应被篡改时把令牌送出去。
+      final String requestUrl = request.toUrl(baseUrl);
+      final bool sameOriginAsApi =
+          Uri.parse(requestUrl).origin == Uri.parse(baseUrl).origin;
+      final bool carriedToken = token != null && sameOriginAsApi;
       final headers = <String, String>{
         'accept': 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
-        if (token != null) 'authorization': 'Bearer ${token.value}',
+        if (carriedToken) 'authorization': 'Bearer ${token!.value}',
         // 显式请求头最后合并（同名覆盖默认值——例如代码搜索的
         // `application/vnd.github.text-match+json`）。
         ...request.headers,
@@ -702,7 +765,7 @@ class GhClient {
       );
       final netResponse = await _net.send(NetRequest(
         method: request.method,
-        url: request.toUrl(baseUrl),
+        url: requestUrl,
         headers: headers,
         body: request.body == null ? null : jsonEncode(request.body),
         timeout: const Duration(seconds: 30),
@@ -890,6 +953,9 @@ class GhClient {
         // 注意：429 即使没有 Retry-After 头也**必须**归为限流——
         // 此前会掉到下面的"权限不足"，把限流误报成权限问题（误导排查方向）。
         if (status == 429 || retryAfter != null) {
+          // 记入冷却（缺省 60s），避免立刻重撞同一个限流窗口。
+          _cooldownUntil[resourceOfPath(request.path)] =
+              DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
           throw GhRateLimitException(
             message: '触发次要限流，建议退避后重试',
             retryAfter: retryAfter,
@@ -903,6 +969,8 @@ class GhClient {
         if (body403.contains('abuse') ||
             body403.contains('Abuse') ||
             body403.contains('secondary rate limit')) {
+          _cooldownUntil[resourceOfPath(request.path)] =
+              DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
           throw GhRateLimitException(
             message: '触发 GitHub 滥用拦截（稍等片刻即可恢复）',
             secondary: true,

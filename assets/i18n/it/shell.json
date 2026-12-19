@@ -75,5 +75,6 @@
   "storageWhere": "Posizione di salvataggio attuale",
   "systemChannel": "[Canale di sistema] {text}",
   "systemNotifUnavailable": "Notifiche di sistema non disponibili (gli avvisi in background verranno solo salvati su disco): {error}",
-  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}"
+  "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
+  "errorNotMergeable": "Impossibile eseguire il merge al momento (conflitti / revisione richiesta / controlli non superati)"
 }
