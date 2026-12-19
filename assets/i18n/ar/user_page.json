@@ -1,0 +1,14 @@
+{
+  "title": "الصفحة الرئيسية للمستخدم",
+  "notFound": "لم يتم العثور على هذا المستخدم",
+  "follow": "متابعة",
+  "following": "تتابعه بالفعل",
+  "followFailed": "فشل الإجراء: {error}",
+  "joined": "انضم في {date}",
+  "repos": "المستودعات",
+  "followers": "المتابعون",
+  "followingLabel": "متابعة",
+  "contribution": "مساهمات",
+  "noContribution": "لا توجد مساهمات عامة حاليًا",
+  "noRepos": "لا توجد مستودعات عامة حاليًا"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Profil utilisateur",
+  "notFound": "Utilisateur introuvable",
+  "follow": "Suivre",
+  "following": "Abonné",
+  "followFailed": "Échec de l'action : {error}",
+  "joined": "Inscrit le {date}",
+  "repos": "Dépôts",
+  "followers": "Abonnés",
+  "followingLabel": "Abonnements",
+  "contribution": "Contributions",
+  "noContribution": "Aucune contribution publique",
+  "noRepos": "Aucun dépôt public"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Brukerprofil",
+  "notFound": "Brukeren finnes ikke",
+  "follow": "Følg",
+  "following": "Følger",
+  "followFailed": "Operasjonen mislyktes: {error}",
+  "joined": "Ble med {date}",
+  "repos": "Depoter",
+  "followers": "Følgere",
+  "followingLabel": "Følger",
+  "contribution": "Bidrag",
+  "noContribution": "Ingen offentlige bidrag ennå",
+  "noRepos": "Ingen offentlige depoter ennå"
+}

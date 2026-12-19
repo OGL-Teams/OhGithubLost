@@ -1,0 +1,14 @@
+{
+  "title": "Trang cá nhân người dùng",
+  "notFound": "Không tìm thấy người dùng này",
+  "follow": "Theo dõi",
+  "following": "Đã theo dõi",
+  "followFailed": "Thao tác thất bại: {error}",
+  "joined": "Tham gia vào ngày {date}",
+  "repos": "Kho lưu trữ",
+  "followers": "Người theo dõi",
+  "followingLabel": "Đang theo dõi",
+  "contribution": "Đóng góp",
+  "noContribution": "Chưa có đóng góp công khai nào",
+  "noRepos": "Chưa có kho lưu trữ công khai nào"
+}

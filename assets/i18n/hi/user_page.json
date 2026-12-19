@@ -1,0 +1,14 @@
+{
+  "title": "उपयोगकर्ता होमपेज",
+  "notFound": "यह व्यक्ति नहीं मिला",
+  "follow": "फ़ॉलो करें",
+  "following": "फ़ॉलो किया जा चुका है",
+  "followFailed": "कार्रवाई विफल: {error}",
+  "joined": "जुड़े: {date}",
+  "repos": "रिपॉज़िटरी",
+  "followers": "अनुयायी",
+  "followingLabel": "फ़ॉलो करें",
+  "contribution": "योगदान",
+  "noContribution": "कोई सार्वजनिक योगदान नहीं",
+  "noRepos": "कोई सार्वजनिक रिपॉज़िटरी नहीं"
+}

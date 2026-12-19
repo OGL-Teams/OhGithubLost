@@ -1,0 +1,14 @@
+{
+  "title": "Kullanıcı Ana Sayfası",
+  "notFound": "Kullanıcı bulunamadı",
+  "follow": "Takip Et",
+  "following": "Takip Ediliyor",
+  "followFailed": "İşlem başarısız: {error}",
+  "joined": "{date} tarihinde katıldı",
+  "repos": "Depolar",
+  "followers": "Takipçiler",
+  "followingLabel": "Takip",
+  "contribution": "Katkı",
+  "noContribution": "Henüz herkese açık katkı bulunmuyor",
+  "noRepos": "Henüz herkese açık depo bulunmuyor"
+}

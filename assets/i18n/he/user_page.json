@@ -1,0 +1,14 @@
+{
+  "title": "דף הבית של המשתמש",
+  "notFound": "המשתמש לא נמצא",
+  "follow": "עקוב",
+  "following": "כבר עוקבים",
+  "followFailed": "הפעולה נכשלה: {error}",
+  "joined": "הצטרף ב־{date}",
+  "repos": "מאגרי קוד",
+  "followers": "עוקבים",
+  "followingLabel": "עוקב",
+  "contribution": "תרומות",
+  "noContribution": "אין כרגע תרומות פומביות",
+  "noRepos": "אין כרגע מאגרי קוד פומביים"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Käyttäjän etusivu",
+  "notFound": "Käyttäjää ei löytynyt",
+  "follow": "Seuraa",
+  "following": "Seuraat",
+  "followFailed": "Toiminto epäonnistui: {error}",
+  "joined": "Liittynyt {date}",
+  "repos": "Arkistot",
+  "followers": "Seuraajat",
+  "followingLabel": "Seuraat",
+  "contribution": "Osuudet",
+  "noContribution": "Ei julkaistuja osuuksia",
+  "noRepos": "Ei julkaistuja arkistoja"
+}

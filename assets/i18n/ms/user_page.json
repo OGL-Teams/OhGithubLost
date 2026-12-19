@@ -1,0 +1,14 @@
+{
+  "title": "Laman Utama Pengguna",
+  "notFound": "Pengguna tidak ditemui",
+  "follow": "Ikut",
+  "following": "Sudah mengikuti",
+  "followFailed": "Operasi gagal: {error}",
+  "joined": "Menyertai pada {date}",
+  "repos": "Repositori",
+  "followers": "Pengikut",
+  "followingLabel": "Mengikuti",
+  "contribution": "Sumbangan",
+  "noContribution": "Tiada sumbangan awam buat masa ini",
+  "noRepos": "Tiada repositori awam buat masa ini"
+}

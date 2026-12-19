@@ -1,0 +1,14 @@
+{
+  "title": "Nutzerprofil",
+  "notFound": "Kein solcher Nutzer",
+  "follow": "Folgen",
+  "following": "Gefolgt",
+  "followFailed": "Aktion fehlgeschlagen: {error}",
+  "joined": "Beigetreten am {date}",
+  "repos": "Repositories",
+  "followers": "Follower",
+  "followingLabel": "Folge ich",
+  "contribution": "Beiträge",
+  "noContribution": "Keine öffentlichen Beiträge",
+  "noRepos": "Keine öffentlichen Repositories"
+}

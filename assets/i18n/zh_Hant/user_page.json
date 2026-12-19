@@ -1,0 +1,14 @@
+{
+  "title": "使用者主頁",
+  "notFound": "查無此人",
+  "follow": "追蹤",
+  "following": "已追蹤",
+  "followFailed": "操作失敗：{error}",
+  "joined": "加入於 {date}",
+  "repos": "儲存庫",
+  "followers": "追蹤者",
+  "followingLabel": "追蹤中",
+  "contribution": "貢獻",
+  "noContribution": "暫無公開貢獻",
+  "noRepos": "暫無公開儲存庫"
+}

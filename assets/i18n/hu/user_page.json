@@ -1,0 +1,14 @@
+{
+  "title": "Felhasználói profil",
+  "notFound": "A felhasználó nem található",
+  "follow": "Követés",
+  "following": "Követed",
+  "followFailed": "A művelet sikertelen: {error}",
+  "joined": "Csatlakozott: {date}",
+  "repos": "Tárolók",
+  "followers": "Követők",
+  "followingLabel": "Követés",
+  "contribution": "Hozzájárulások",
+  "noContribution": "Jelenleg nincs nyilvános hozzájárulás",
+  "noRepos": "Jelenleg nincs nyilvános tároló"
+}

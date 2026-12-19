@@ -1,0 +1,14 @@
+{
+  "title": "ユーザーページ",
+  "notFound": "ユーザーが見つかりません",
+  "follow": "フォロー",
+  "following": "フォロー中",
+  "followFailed": "操作に失敗しました：{error}",
+  "joined": "{date}に参加",
+  "repos": "リポジトリ",
+  "followers": "フォロワー",
+  "followingLabel": "フォロー",
+  "contribution": "貢献",
+  "noContribution": "公開されている貢献はありません",
+  "noRepos": "公開されているリポジトリはありません"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Uživatelská stránka",
+  "notFound": "Uživatel nebyl nalezen",
+  "follow": "Sledovat",
+  "following": "Sleduji",
+  "followFailed": "Operace se nezdařila: {error}",
+  "joined": "Připojen dne {date}",
+  "repos": "Úložiště",
+  "followers": "Sledující",
+  "followingLabel": "Sledování",
+  "contribution": "Příspěvky",
+  "noContribution": "Zatím žádné veřejné příspěvky",
+  "noRepos": "Zatím žádná veřejná úložiště"
+}

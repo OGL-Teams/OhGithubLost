@@ -1,0 +1,14 @@
+{
+  "title": "Användarens startsida",
+  "notFound": "Användaren hittades inte",
+  "follow": "Följ",
+  "following": "Följer",
+  "followFailed": "Åtgärden misslyckades: {error}",
+  "joined": "Gick med den {date}",
+  "repos": "Arkiv",
+  "followers": "Följare",
+  "followingLabel": "Följer",
+  "contribution": "Bidrag",
+  "noContribution": "Inga offentliga bidrag än",
+  "noRepos": "Inga offentliga arkiv än"
+}

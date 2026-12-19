@@ -1,0 +1,14 @@
+{
+  "title": "Strona główna użytkownika",
+  "notFound": "Użytkownik nie znaleziony",
+  "follow": "Obserwuj",
+  "following": "Obserwujesz",
+  "followFailed": "Operacja nie powiodła się: {error}",
+  "joined": "Dołączył(a) {date}",
+  "repos": "Repozytoria",
+  "followers": "Obserwujący",
+  "followingLabel": "Obserwowanie",
+  "contribution": "Wkład",
+  "noContribution": "Brak publicznego wkładu",
+  "noRepos": "Brak publicznych repozytoriów"
+}

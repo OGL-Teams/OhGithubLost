@@ -156,6 +156,7 @@ class OgLI18n extends ChangeNotifier {
     'search_page',
     'settings',
     'shell',
+    'user_page',
     'workflow_dispatch_page',
   ];
 

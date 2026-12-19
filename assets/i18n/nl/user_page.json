@@ -1,0 +1,14 @@
+{
+  "title": "Gebruikersprofiel",
+  "notFound": "Deze gebruiker bestaat niet",
+  "follow": "Volgen",
+  "following": "Volgt u al",
+  "followFailed": "Handeling mislukt: {error}",
+  "joined": "Lid sinds {date}",
+  "repos": "Repositories",
+  "followers": "Volgers",
+  "followingLabel": "Volgt",
+  "contribution": "Bijdragen",
+  "noContribution": "Momenteel geen openbare bijdragen",
+  "noRepos": "Momenteel geen openbare repositories"
+}

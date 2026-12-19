@@ -1,0 +1,14 @@
+{
+  "title": "Pagina principală a utilizatorului",
+  "notFound": "Utilizatorul nu a fost găsit",
+  "follow": "Urmărește",
+  "following": "Urmărești",
+  "followFailed": "Operațiunea a eșuat: {error}",
+  "joined": "Alăturat la {date}",
+  "repos": "Depozite",
+  "followers": "Urmăritori",
+  "followingLabel": "Urmărește",
+  "contribution": "Contribuții",
+  "noContribution": "Nicio contribuție publică disponibilă",
+  "noRepos": "Niciun depozit public disponibil"
+}

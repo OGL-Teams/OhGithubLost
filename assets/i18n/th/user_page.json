@@ -1,0 +1,14 @@
+{
+  "title": "หน้าโปรไฟล์ผู้ใช้",
+  "notFound": "ไม่พบผู้ใช้",
+  "follow": "ติดตาม",
+  "following": "ติดตามแล้ว",
+  "followFailed": "ดำเนินการไม่สำเร็จ: {error}",
+  "joined": "เข้าร่วมเมื่อ {date}",
+  "repos": "คลัง",
+  "followers": "ผู้ติดตาม",
+  "followingLabel": "ติดตาม",
+  "contribution": "การมีส่วนร่วม",
+  "noContribution": "ยังไม่มีการมีส่วนร่วมที่เปิดเผย",
+  "noRepos": "ยังไม่มีคลังที่เปิดเผย"
+}

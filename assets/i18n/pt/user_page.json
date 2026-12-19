@@ -1,0 +1,14 @@
+{
+  "title": "Página do usuário",
+  "notFound": "Usuário não encontrado",
+  "follow": "Seguir",
+  "following": "Já segue",
+  "followFailed": "Falha na operação: {error}",
+  "joined": "Entrou em {date}",
+  "repos": "Repositórios",
+  "followers": "Seguidores",
+  "followingLabel": "Seguindo",
+  "contribution": "Contribuições",
+  "noContribution": "Nenhuma contribuição pública no momento",
+  "noRepos": "Nenhum repositório público no momento"
+}
