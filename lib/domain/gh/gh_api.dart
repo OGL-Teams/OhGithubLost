@@ -25,6 +25,7 @@ import '../../kernel/log/og_l_log_file.dart';
 import 'gh_client.dart';
 import 'gh_draft.dart';
 import 'gh_models.dart';
+import 'gh_models_user.dart';
 
 part 'gh_api_actions.dart';
 part 'gh_api_auth.dart';

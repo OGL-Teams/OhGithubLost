@@ -196,7 +196,7 @@ class _UserPageState extends State<UserPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(OgLSpace.lg),
               children: <Widget>[
-                OgLRevealList.of(context, <Widget>[
+                ...OgLRevealList.of(context, <Widget>[
                   _header(context, profile),
                   ..._metaRows(context, profile),
                   _statsRow(context, profile),
@@ -270,7 +270,7 @@ class _UserPageState extends State<UserPage> {
 
   List<Widget> _metaRows(BuildContext context, GhUserProfile profile) {
     final List<Widget> rows = <Widget>[];
-    void add(String icon, String text) {
+    void add(IconData icon, String text) {
       rows.add(Padding(
         padding: const EdgeInsets.only(top: OgLSpace.sm),
         child: Row(
