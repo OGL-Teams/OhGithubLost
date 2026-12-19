@@ -225,5 +225,6 @@
   "motionUltraDesc": "Paling lengkap: pergerakan besar, susunan panjang, spring elastik",
   "close": "Tutup",
   "ok": "OK",
-  "startupSound": "Bunyi permulaan"
+  "startupSound": "Bunyi permulaan",
+  "dnsCustomInvalid": "IP penghurai atau titik akhir DoH tidak sah (DoH hanya menyokong https://)"
 }

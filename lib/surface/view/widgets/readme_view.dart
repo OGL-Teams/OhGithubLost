@@ -47,6 +47,54 @@ final RegExp _htmlImage = RegExp(
 /// HTML 标签。
 final RegExp _htmlTag = RegExp(r'</?[a-zA-Z][^>]*>');
 
+/// 剥 HTML 标签，但保护**行内代码**（`` `List<String>` ``）与**自动链接**
+/// （`<https://…>` / `<mailto:…>` / `<a@b.c>`）：此前对整行 replaceAll，
+/// 泛型/占位符/自动链接里的 `<...>` 会被当标签删掉（静默丢内容）。
+String _stripHtmlOutsideCode(String line) {
+  final StringBuffer out = StringBuffer();
+  int i = 0;
+  while (i < line.length) {
+    final String ch = line[i];
+    if (ch == '`') {
+      int ticks = 0;
+      while (i + ticks < line.length && line[i + ticks] == '`') {
+        ticks++;
+      }
+      final String fence = List<String>.filled(ticks, '`').join();
+      final int close = line.indexOf(fence, i + ticks);
+      if (close < 0) {
+        out.write(line.substring(i));
+        break;
+      }
+      out.write(line.substring(i, close + ticks));
+      i = close + ticks;
+      continue;
+    }
+    if (ch == '<') {
+      final int close = line.indexOf('>', i);
+      if (close > 0) {
+        final String inner = line.substring(i + 1, close);
+        final String full = line.substring(i, close + 1);
+        final bool autoLink =
+            RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]+:[^\s>]+$').hasMatch(inner) ||
+                RegExp(r'^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$').hasMatch(inner);
+        if (!autoLink && _htmlTag.hasMatch(full)) {
+          i = close + 1; // 真标签：剥掉
+          continue;
+        }
+        if (autoLink) {
+          out.write(full);
+          i = close + 1;
+          continue;
+        }
+      }
+    }
+    out.write(ch);
+    i++;
+  }
+  return out.toString();
+}
+
 /// HTML 注释。
 final RegExp _htmlComment = RegExp(r'<!--[\s\S]*?-->');
 
@@ -185,7 +233,7 @@ String simplifyReadme(
           ? _t('readmeImageOmitted')
           : _t('readmeImageAlt', {'alt': alt});
     });
-    kept.add(swapped.replaceAll(_htmlTag, '').trimRight());
+    kept.add(_stripHtmlOutsideCode(swapped).trimRight());
   }
 
   // 压缩连续空行。

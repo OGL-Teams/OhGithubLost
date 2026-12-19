@@ -115,7 +115,8 @@ class KernelStageTiming {
 /// 诊断中枢。
 class KernelDiagnostics {
   /// 创建诊断中枢。
-  KernelDiagnostics({this.appVersion = '0.0.0', this.bufferCapacity = 512});
+  KernelDiagnostics({this.appVersion = '0.0.0', this.bufferCapacity = 512})
+      : assert(bufferCapacity > 0, 'bufferCapacity 必须为正数');
 
   /// 应用版本（进启动报告）。
   final String appVersion;
@@ -186,10 +187,14 @@ class KernelDiagnostics {
       code: code,
       data: data,
     );
-    if (_buffer.length >= bufferCapacity) {
-      _buffer.removeFirst();
+    // ★ bufferCapacity <= 0（release 下 assert 不生效）时不得在空队列上
+    //   removeFirst 抛 StateError —— 只跳过缓冲，照常分发 sink。
+    if (bufferCapacity > 0) {
+      if (_buffer.length >= bufferCapacity) {
+        _buffer.removeFirst();
+      }
+      _buffer.add(entry);
     }
-    _buffer.add(entry);
     for (final sink in List<KernelLogSink>.of(_sinks)) {
       try {
         sink.onLog(entry);

@@ -102,15 +102,25 @@ class _OgLAppState extends State<OgLApp> {
               )
                   ? 0
                   : current.motionLevel;
-              final ColorScheme? dynamicScheme =
-                  current.dynamicColor && dynamicLight != null
-                      ? (platformBrightness == Brightness.dark
-                          ? dynamicDark
-                          : dynamicLight)
-                      : null;
+              // ★ 动态配色必须按**已解析的明暗**（settings.mode 优先，system 才跟随
+              //   系统）选：此前按 platformBrightness 选 —— 手动选深色而系统是浅色
+              //   时，dynamicLight 的浅底配上 dark 的 textTheme（白字）= 不可读。
+              final Brightness resolvedBrightness =
+                  surface.brightnessFor(platformBrightness);
+              final ColorScheme? dynamicScheme = current.dynamicColor &&
+                      dynamicLight != null &&
+                      dynamicDark != null
+                  ? (resolvedBrightness == Brightness.dark
+                      ? dynamicDark
+                      : dynamicLight)
+                  : null;
               final String shellSig = <String>[
                 OgLI18n.instance.locale.toString(),
                 '$platformBrightness',
+                // ★ 用户明暗档（light/dark/system）必须在签名里：此前漏了
+                //   mode，切「浅色/深色/跟随系统」时命中旧缓存返回同一个旧
+                //   MaterialApp → 切换不生效直到其它设置变化或重启。
+                current.mode.name,
                 '$effectiveLevel',
                 current.seedColorId,
                 current.density,

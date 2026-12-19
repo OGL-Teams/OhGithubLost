@@ -225,5 +225,6 @@
   "motionUltraDesc": "Najbogatszy: duży ruch, długie opóźnienie, sprężysty",
   "close": "Zamknij",
   "ok": "OK",
-  "startupSound": "Dźwięk uruchamiania"
+  "startupSound": "Dźwięk uruchamiania",
+  "dnsCustomInvalid": "Nieprawidłowy adres IP analizatora lub punkt końcowy DoH (DoH obsługuje tylko https://)"
 }

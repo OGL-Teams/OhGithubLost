@@ -202,7 +202,31 @@ class OgLKernel {
     }
 
     // 安全模式：被排除的官方模块不参与装配（由引导层裁决）。
-    final excluded = bootResult.excludedModules;
+    // ★ 排除必须做**依赖闭包**：官方模块是链式依赖（base.layer requires
+    //   base.net/base.disk…）。只排除失败模块本身时，bus.verify() 会因
+    //   「依赖缺失」抛错 → 整个应用拒绝启动，安全模式永远走不到。
+    //   依赖被排除模块的模块一并排除并留痕。
+    final Set<String> excluded = <String>{...bootResult.excludedModules};
+    bool closureGrew = true;
+    while (closureGrew) {
+      closureGrew = false;
+      for (final OgLModule module in modules) {
+        final String id = module.descriptor.id;
+        if (excluded.contains(id)) {
+          continue;
+        }
+        if (module.descriptor.requires.any(excluded.contains)) {
+          excluded.add(id);
+          closureGrew = true;
+          diagnostics.warn(
+            'KERNEL',
+            '安全模式：依赖被排除模块，连锁排除',
+            code: 'OGL-KERNEL-102',
+            data: <String, Object?>{'module': id},
+          );
+        }
+      }
+    }
     for (final module in modules) {
       final id = module.descriptor.id;
       if (excluded.contains(id)) {

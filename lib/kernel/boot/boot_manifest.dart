@@ -56,16 +56,24 @@ void _writeCanonical(Object? value, StringBuffer out) {
     return;
   }
   if (value is Map) {
-    final keys = value.keys.map((key) => key.toString()).toList()..sort();
+    // ★ 键必须是 String：此前 map(toString) 后用字符串回查原 Map，非字符串
+    //   键会静默写成 null、toString 相同的键会产出重复键（签名字节源被改）。
+    final entries = value.entries.toList();
+    for (final entry in entries) {
+      if (entry.key is! String) {
+        throw FormatException(
+            '规范化 JSON 的 Map 键必须为 String: ${entry.key.runtimeType}');
+      }
+    }
+    entries.sort((a, b) => (a.key as String).compareTo(b.key as String));
     out.write('{');
-    for (var i = 0; i < keys.length; i++) {
+    for (var i = 0; i < entries.length; i++) {
       if (i > 0) {
         out.write(',');
       }
-      final key = keys[i];
-      out.write(jsonEncode(key));
+      out.write(jsonEncode(entries[i].key as String));
       out.write(':');
-      _writeCanonical(value[key], out);
+      _writeCanonical(entries[i].value, out);
     }
     out.write('}');
     return;

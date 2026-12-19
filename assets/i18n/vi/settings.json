@@ -225,5 +225,6 @@
   "motionUltraDesc": "Phong phú nhất: dịch chuyển lớn, dần khuếch đại dài, lò xo đàn hồi",
   "close": "Đóng",
   "ok": "Đồng ý",
-  "startupSound": "Âm thanh khởi động"
+  "startupSound": "Âm thanh khởi động",
+  "dnsCustomInvalid": "IP của trình phân giải hoặc điểm cuối DoH không hợp lệ (DoH chỉ hỗ trợ https://)"
 }

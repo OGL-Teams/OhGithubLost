@@ -225,5 +225,6 @@
   "motionUltraDesc": "El más completo: gran movimiento, largo escalonamiento, rebote",
   "close": "Cerrar",
   "ok": "Aceptar",
-  "startupSound": "Sonido de inicio"
+  "startupSound": "Sonido de inicio",
+  "dnsCustomInvalid": "La IP del analizador o el punto final de DoH no son válidos (DoH solo es compatible con https://)"
 }

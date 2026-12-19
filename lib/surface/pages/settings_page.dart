@@ -889,6 +889,12 @@ class _SettingsPageState extends State<SettingsPage> {
         return _t('uiFontMixed');
       case OgLBuiltinFonts.notoSerifSc:
         return _t('uiFontNotoSerif');
+      case OgLBuiltinFonts.notoSansSc:
+        return _t('uiFontNotoSans');
+      case OgLBuiltinFonts.lxgwWenkai:
+        return _t('uiFontLxgw');
+      case OgLBuiltinFonts.jetbrainsMono:
+        return 'JetBrains Mono'; // 品牌名，各语言同形
     }
     for (final OgLCustomFont font in value.customFonts) {
       if (font.id == value.uiFontId) {
@@ -904,6 +910,16 @@ class _SettingsPageState extends State<SettingsPage> {
       if (id == OgLBuiltinFonts.notoSerifSc) {
         _notifier.info(_t('uiFontLoading'));
         await OgLFontLoader.instance.ensureNotoSerifSc();
+      } else if (OgLBuiltinFonts.urlsOf(id).isNotEmpty) {
+        // ★ 其余「链接加载」内置字体（思源黑体/霞鹜文楷/JetBrains Mono）：
+        //   此前什么都没下载就写入 uiFontId → 主题编译器发现未加载只写
+        //   WARN 并回落系统字体（选了没反应）。必须先加载，失败不写入。
+        _notifier.info(_t('uiFontLoading'));
+        await OgLFontLoader.instance.ensureLoaded(OgLCustomFont(
+          id: id,
+          name: id,
+          source: OgLBuiltinFonts.urlsOf(id).first,
+        ));
       } else {
         for (final OgLCustomFont font in value.customFonts) {
           if (font.id == id) {
@@ -1321,7 +1337,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: value.dnsCustomIp.isEmpty
                           ? _t('dnsCustomHint')
                           : '${value.dnsCustomIp}'
-                              '${value.dnsCustomDohUrl.isEmpty ? '' : ' · DoH'}',
+                              // ★ DoH 徽标必须按「可用 DoH 端点」判定：此前
+                              //   只要非空就标 DoH，http:// 这类被底座拒绝的
+                              //   值也让界面声称走加密解析（实际明文 UDP）。
+                              '${widget.surface.netSettings.isUsableDohEndpoint(value.dnsCustomDohUrl) ? ' · DoH' : ''}',
                       leading: const Icon(Icons.edit_location_alt_outlined),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => unawaited(_editCustomDns(value)),
@@ -1398,17 +1417,32 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
       ),
     );
+    // ★ 立刻读出并释放控制器（await 之后 dispose 会让抛错路径泄漏）。
+    final String ipText = ip.text.trim();
+    final String dohText = doh.text.trim();
+    ip.dispose();
+    doh.dispose();
     if (ok != true) {
-      ip.dispose();
-      doh.dispose();
+      return;
+    }
+    // ★ 输入校验与底座同口径（归一化/DoH 仅 https）：此前零校验直接
+    //   "保存成功"，底层静默拒绝、解析策略不变。
+    final String? normalizedIp = ipText.isEmpty
+        ? null
+        : widget.surface.netSettings.normalizeDnsIp(ipText);
+    if (ipText.isNotEmpty && normalizedIp == null) {
+      _notifier.warning(_t('dnsCustomInvalid'));
+      return;
+    }
+    if (dohText.isNotEmpty &&
+        !widget.surface.netSettings.isUsableDohEndpoint(dohText)) {
+      _notifier.warning(_t('dnsCustomInvalid'));
       return;
     }
     // 先写 DoH 再写 IP：setDnsCustomIp 会把 serverId 切到 'custom'，
     // 顺序反了会让"填了 IP 但 DoH 还没落盘"的瞬间以明文生效。
-    await widget.surface.setDnsCustomDohUrl(doh.text.trim());
-    await widget.surface.setDnsCustomIp(ip.text.trim());
-    ip.dispose();
-    doh.dispose();
+    await widget.surface.setDnsCustomDohUrl(dohText);
+    await widget.surface.setDnsCustomIp(normalizedIp ?? '');
     if (mounted) {
       _notifier.success(_t('dnsCustomSaved'));
     }

@@ -225,5 +225,6 @@
   "motionUltraDesc": "Am reichhaltigsten: große Bewegung, lange Staffelung, Federung",
   "close": "Schließen",
   "ok": "OK",
-  "startupSound": "Startton"
+  "startupSound": "Startton",
+  "dnsCustomInvalid": "Ungültige Resolver-IP oder DoH-Adresse (DoH erfordert https://)"
 }

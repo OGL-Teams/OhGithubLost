@@ -225,5 +225,6 @@
   "motionUltraDesc": "Cea mai bogată: deplasare mare, decalaj lung, arc elastic",
   "close": "Închide",
   "ok": "OK",
-  "startupSound": "Sunet de pornire"
+  "startupSound": "Sunet de pornire",
+  "dnsCustomInvalid": "Adresa IP a resolverului sau endpointul DoH este invalid (DoH acceptă doar https://)"
 }

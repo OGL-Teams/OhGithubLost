@@ -225,5 +225,6 @@
   "motionUltraDesc": "가장 화려함: 크게 이동, 긴 지연, 탄성 스프링",
   "close": "닫기",
   "ok": "확인",
-  "startupSound": "시작 소리"
+  "startupSound": "시작 소리",
+  "dnsCustomInvalid": "해석기 IP 또는 DoH 엔드포인트가 유효하지 않습니다(DoH는 https://만 지원합니다)"
 }

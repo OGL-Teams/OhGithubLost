@@ -225,5 +225,6 @@
   "motionUltraDesc": "Richest: large travel, long stagger, springy",
   "close": "Close",
   "ok": "OK",
-  "startupSound": "Startup sound"
+  "startupSound": "Startup sound",
+  "dnsCustomInvalid": "Invalid resolver IP or DoH endpoint (DoH requires https://)"
 }

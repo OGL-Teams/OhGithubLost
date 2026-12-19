@@ -225,5 +225,6 @@
   "motionUltraDesc": "最豪華：大移動・長いずらし・弾けるバネ",
   "close": "閉じる",
   "ok": "OK",
-  "startupSound": "起動サウンド"
+  "startupSound": "起動サウンド",
+  "dnsCustomInvalid": "解析器のIPまたはDoHエンドポイントが無効です（DoHはhttps://のみサポートしています）"
 }

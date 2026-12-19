@@ -225,5 +225,6 @@
   "motionUltraDesc": "Rikkain: suuri liike, pitkä porrastus, kimmoisuus",
   "close": "Sulje",
   "ok": "OK",
-  "startupSound": "Käynnistysääni"
+  "startupSound": "Käynnistysääni",
+  "dnsCustomInvalid": "Tulkinta-IP-osoite tai DoH-päätepiste on virheellinen (DoH tukee vain https://-osoitteita)"
 }

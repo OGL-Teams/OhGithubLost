@@ -179,7 +179,9 @@ class BootIntegrityVerifier {
     final base = directory.endsWith('/')
         ? directory.substring(0, directory.length - 1)
         : directory;
-    final files = await fileSystem.listFilesRecursive(base);
+    // ★ 算法要求「按相对路径排序」后再拼接：自定义 BootFileSystem 忘了排序时
+    //   指纹会对不上（所有模块被误判篡改）。这里防御性排序，成本可忽略。
+    final files = (await fileSystem.listFilesRecursive(base)).toList()..sort();
     if (files.isEmpty) {
       return null;
     }

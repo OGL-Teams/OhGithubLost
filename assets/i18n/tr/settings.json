@@ -225,5 +225,6 @@
   "motionUltraDesc": "En zengin: büyük hareket, uzun gecikme, yaylı",
   "close": "Kapat",
   "ok": "Tamam",
-  "startupSound": "Açılış sesi"
+  "startupSound": "Açılış sesi",
+  "dnsCustomInvalid": "Çözümleyici IP'si veya DoH uç noktası geçersiz (DoH yalnızca https:// formatını destekler)"
 }

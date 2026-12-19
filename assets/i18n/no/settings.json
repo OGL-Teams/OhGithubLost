@@ -225,5 +225,6 @@
   "motionUltraDesc": "Rikest: stor bevegelse, lang forskyvning, fjærende",
   "close": "Lukk",
   "ok": "OK",
-  "startupSound": "Oppstartslyd"
+  "startupSound": "Oppstartslyd",
+  "dnsCustomInvalid": "Ugyldig IP-adresse for oppslag eller DoH-sluttpunkt (DoH støtter bare https://)"
 }

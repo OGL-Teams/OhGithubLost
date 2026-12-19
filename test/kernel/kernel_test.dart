@@ -129,20 +129,26 @@ Future<_Fixture> _buildFixture({
   );
 }
 
-_Harness _buildHarness(_Fixture fixture, {bool developmentBypass = false}) {
+_Harness _buildHarness(
+  _Fixture fixture, {
+  bool developmentBypass = false,
+  bool deferModuleIntegrity = false,
+  BootFileSystem? fileSystem,
+}) {
   final diagnostics = KernelDiagnostics(appVersion: '0.1.0');
   final warnings = TrustWarningCollector();
   return _Harness(
     loader: BootLoader(
-      fileSystem: fixture.fs,
+      fileSystem: fileSystem ?? fixture.fs,
       verifier: BootIntegrityVerifier(
-        fileSystem: fixture.fs,
+        fileSystem: fileSystem ?? fixture.fs,
         releasePublicKey: fixture.publicKey,
       ),
       diagnostics: diagnostics,
       warnings: warnings,
       manifestPath: fixture.manifestPath,
       developmentBypass: developmentBypass,
+      deferModuleIntegrity: deferModuleIntegrity,
     ),
     warnings: warnings,
     diagnostics: diagnostics,
@@ -730,4 +736,78 @@ void main() {
       expect(report.trustWarnings, isNotEmpty);
     });
   });
+
+  group('延后完整性校验（deferModuleIntegrity / verifyDeferredModules）', () {
+    test('延后模式 run() 放行且 integrity 为 null；verifyDeferredModules 落地校验',
+        () async {
+      final fixture = await _buildFixture(specs: _defaultSpecs());
+      final harness = _buildHarness(fixture, deferModuleIntegrity: true);
+      final result = await harness.loader.run();
+      expect(result.succeeded, isTrue);
+      expect(result.integrity, isNull, reason: '延后模式下 Stage 2 未跑');
+
+      final report = await harness.loader.verifyDeferredModules();
+      expect(report, isNotNull);
+      expect(report!.allPassed, isTrue);
+      expect(harness.warnings.count, 0);
+    });
+
+    test(
+        '延后模式 tamper 后 verifyDeferredModules 返回 allPassed=false 并报 OGL-BOOT-102',
+        () async {
+      final fixture = await _buildFixture(specs: _defaultSpecs());
+      final harness = _buildHarness(fixture, deferModuleIntegrity: true);
+      await harness.loader.run();
+      fixture.fs.writeText('lib/domain/api/gh_api.dart', 'class Evil {}');
+
+      final report = await harness.loader.verifyDeferredModules();
+      expect(report, isNotNull);
+      expect(report!.allPassed, isFalse);
+      expect(harness.warnings.count, greaterThan(0));
+      expect(harness.warnings.mostSevere?.code,
+          BootWarningCodes.moduleIntegrityFailed);
+      expect(harness.warnings.hasDanger, isTrue);
+    });
+
+    test('延后模式校验异常必须 rethrow（fail-closed，不返回 null 放行）', () async {
+      final fixture = await _buildFixture(specs: _defaultSpecs());
+      final throwingFs = _ThrowingListFs(fixture.fs);
+      final harness = _buildHarness(
+        fixture,
+        deferModuleIntegrity: true,
+        fileSystem: throwingFs,
+      );
+      final result = await harness.loader.run();
+      expect(result.succeeded, isTrue);
+
+      await expectLater(
+        harness.loader.verifyDeferredModules(),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('非延后模式 verifyDeferredModules 返回 null（调用方无职责）', () async {
+      final fixture = await _buildFixture(specs: _defaultSpecs());
+      final harness = _buildHarness(fixture);
+      await harness.loader.run();
+      expect(await harness.loader.verifyDeferredModules(), isNull);
+    });
+  });
+}
+
+/// 列目录必抛的文件系统（测延后校验的 fail-closed 分支）。
+class _ThrowingListFs extends BootFileSystem {
+  _ThrowingListFs(this.inner);
+
+  final InMemoryBootFileSystem inner;
+
+  @override
+  Future<bool> exists(String path) => inner.exists(path);
+
+  @override
+  Future<List<int>?> readBytes(String path) => inner.readBytes(path);
+
+  @override
+  Future<List<String>> listFilesRecursive(String directory) =>
+      throw StateError('模拟 IO 异常');
 }

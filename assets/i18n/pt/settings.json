@@ -225,5 +225,6 @@
   "motionUltraDesc": "O mais completo: deslocamento amplo, escalonamento longo, mola elástica",
   "close": "Fechar",
   "ok": "OK",
-  "startupSound": "Som de inicialização"
+  "startupSound": "Som de inicialização",
+  "dnsCustomInvalid": "O IP do resolvedor ou o endpoint DoH é inválido (DoH suporta apenas https://)"
 }

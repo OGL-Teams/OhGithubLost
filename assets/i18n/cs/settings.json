@@ -225,5 +225,6 @@
   "motionUltraDesc": "Nejbohatší: velký pohyb, dlouhá postupnost, pružnost",
   "close": "Zavřít",
   "ok": "OK",
-  "startupSound": "Zvuk spuštění"
+  "startupSound": "Zvuk spuštění",
+  "dnsCustomInvalid": "Neplatná IP adresa resolveru nebo koncový bod DoH (DoH podporuje pouze https://)"
 }

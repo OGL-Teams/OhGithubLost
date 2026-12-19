@@ -225,5 +225,6 @@
   "motionUltraDesc": "最豐富：大位移、長交錯、彈性回彈",
   "close": "關閉",
   "ok": "確定",
-  "startupSound": "啟動音效"
+  "startupSound": "啟動音效",
+  "dnsCustomInvalid": "解析器 IP 或 DoH 端點無效（DoH 僅支援 https://）"
 }

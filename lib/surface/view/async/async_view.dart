@@ -92,14 +92,29 @@ class AsyncView<T> extends StatelessWidget {
             );
           }
           if (controller.isEmptyResult) {
+            // ★ 空列表刷新失败也必须可见：此前直接 return 空态，
+            //   softError（刷新失败且旧空结果保留）永远不显示 —— 用户以为
+            //   「刷新成功、确实没有数据」。
+            final Widget empty = OgLAsyncEmptyPane(
+              icon: emptyIcon,
+              text: emptyText ?? _t('noContent'),
+              action: emptyAction,
+            );
+            final String? emptySoft = controller.softError;
             return _animatedState(
               context,
               'empty',
-              OgLAsyncEmptyPane(
-                icon: emptyIcon,
-                text: emptyText ?? _t('noContent'),
-                action: emptyAction,
-              ),
+              emptySoft == null
+                  ? empty
+                  : Column(
+                      children: <Widget>[
+                        OgLAsyncSoftErrorBar(
+                          message: emptySoft,
+                          onDismiss: controller.dismissError,
+                        ),
+                        if (fill) Expanded(child: empty) else empty,
+                      ],
+                    ),
             );
           }
           final String? soft = controller.softError;
@@ -587,11 +602,24 @@ class OgLAsyncSliver<T> extends StatelessWidget {
           String state;
           if (controller.isEmptyResult) {
             state = 'empty';
-            stateChild = OgLAsyncEmptyPane(
+            final Widget empty = OgLAsyncEmptyPane(
               icon: emptyIcon,
               text: emptyText ?? _t('noContent'),
               action: emptyAction,
             );
+            final String? emptySoft = controller.softError;
+            stateChild = emptySoft == null
+                ? empty
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      OgLAsyncSoftErrorBar(
+                        message: emptySoft,
+                        onDismiss: controller.dismissError,
+                      ),
+                      empty,
+                    ],
+                  );
           } else {
             final String? failure = controller.error;
             if (failure != null && !controller.isLoading) {

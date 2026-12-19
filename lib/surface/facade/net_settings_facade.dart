@@ -20,7 +20,21 @@ class NetSettingsFacade {
     required this.applyDnsTo,
     required this.dnsChoicesOf,
     required this.dnsSummaryOf,
+    required this.normalizeDnsIpOf,
+    required this.isUsableDohOf,
   });
+
+  /// 校验并归一化自定义 DNS IP（非法返回 null；装配根注入 base 实现）。
+  final String? Function(String raw) normalizeDnsIpOf;
+
+  /// 是否为可用的 DoH 端点（仅 https；装配根注入 base 实现）。
+  final bool Function(String? url) isUsableDohOf;
+
+  /// 归一化自定义 DNS IP；非法返回 null。
+  String? normalizeDnsIp(String raw) => normalizeDnsIpOf(raw);
+
+  /// DoH 端点是否可用（仅 https）。
+  bool isUsableDohEndpoint(String? url) => isUsableDohOf(url);
 
   /// 设置控制器。
   final OgLSettingsController settings;

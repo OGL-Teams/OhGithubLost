@@ -23,6 +23,7 @@ import '../base/disk/disk_store.dart';
 import '../base/disk/og_l_storage.dart';
 import '../base/log/log_dirs.dart';
 import '../base/net/net_bridge.dart';
+import '../base/net/net_dns.dart';
 import '../base/net/net_guard.dart';
 import '../domain/domain_bridge.dart';
 import '../domain/gh/repo_file_service.dart';
@@ -93,6 +94,9 @@ class SurfaceBridge {
     dnsChoicesOf: () => net?.dnsServerChoices ?? const <String, String>{},
     dnsSummaryOf: () =>
         net?.dnsSummary ?? OgLI18n.instance.t('common', 'systemResolve'),
+    // 校验规则由 base 唯一实现，经装配根注入（surface 不 import base）。
+    normalizeDnsIpOf: ogLNormalizeDnsAddress,
+    isUsableDohOf: ogLIsUsableDohEndpoint,
   );
 
   /// 存储子门面（落盘位置 / SAF / 可用性）。

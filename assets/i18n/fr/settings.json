@@ -225,5 +225,6 @@
   "motionUltraDesc": "Le plus riche : grand mouvement, long décalage, rebond",
   "close": "Fermer",
   "ok": "OK",
-  "startupSound": "Son de démarrage"
+  "startupSound": "Son de démarrage",
+  "dnsCustomInvalid": "IP de résolveur ou point de terminaison DoH invalide (DoH exige https://)"
 }

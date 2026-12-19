@@ -9,7 +9,8 @@
 /// **绝不抛**（日志链路不能因为脱敏而断掉）。
 library;
 
-final RegExp _bearer = RegExp(r'Bearer\s+[A-Za-z0-9._\-]+');
+final RegExp _bearer =
+    RegExp(r'Bearer\s+[A-Za-z0-9._\-]+', caseSensitive: false);
 final RegExp _ghToken = RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+');
 // ★ 第6批B P1-1：从精确枚举改为「键名含敏感语义」——
 //   client_secret / id_token / private_key / session_key / authorization_code
@@ -34,7 +35,8 @@ final RegExp _authToken = RegExp(
   caseSensitive: false,
 );
 final RegExp _xoxTok = RegExp(r'\bxox[baprs]-[A-Za-z0-9-]{10,}');
-final RegExp _basic = RegExp(r'\bBasic\s+[A-Za-z0-9+/=]{8,}');
+final RegExp _basic =
+    RegExp(r'\bBasic\s+[A-Za-z0-9+/=]{8,}', caseSensitive: false);
 
 /// 把文本里的凭证类内容替换为掩码。纯函数、不抛。
 String ogLRedactSecrets(String text) {

@@ -244,7 +244,10 @@ Duration? parseRetryAfterHeader(String? raw) {
   final String value = raw.trim();
   final int? seconds = int.tryParse(value);
   if (seconds != null) {
-    return Duration(seconds: seconds);
+    // ★ RFC 7231：delta-seconds 是非负整数。负值一律归 0（与 HTTP-date 分支的
+    //   `delta.isNegative ? Duration.zero` 同口径）；返回负时长会让冷却落在
+    //   过去（GhClient 的 _cooldownUntil = now + retryAfter）且界面显示负数秒。
+    return seconds <= 0 ? Duration.zero : Duration(seconds: seconds);
   }
   try {
     final DateTime? target = _parseHttpDate(value);

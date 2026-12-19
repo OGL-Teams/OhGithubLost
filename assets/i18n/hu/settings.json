@@ -225,5 +225,6 @@
   "motionUltraDesc": "A leggazdagabb: nagy eltolás, hosszú fokozat, rugós",
   "close": "Bezárás",
   "ok": "OK",
-  "startupSound": "Indítási hang"
+  "startupSound": "Indítási hang",
+  "dnsCustomInvalid": "Érvénytelen a feloldó IP-címe vagy DoH-végpontja (a DoH csak az https:// protokollt támogatja)"
 }

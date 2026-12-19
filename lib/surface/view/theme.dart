@@ -194,7 +194,12 @@ ThemeData buildOgLTheme(
   VisualDensity density = VisualDensity.standard,
   ColorScheme? overrideScheme,
 }) {
-  final ColorScheme scheme = overrideScheme ??
+  // ★ 动态配色（overrideScheme）的明暗必须与 [brightness] 一致：两者拼进
+  //   同一个 ThemeData（textTheme/semantic 按 brightness，底色按 scheme），
+  //   不一致会出现浅底 + 白字不可读。不一致时回落 fromSeed 并留痕。
+  final bool schemeMatches =
+      overrideScheme == null || overrideScheme.brightness == brightness;
+  final ColorScheme scheme = (schemeMatches ? overrideScheme : null) ??
       ColorScheme.fromSeed(
         seedColor: seedColor,
         brightness: brightness,

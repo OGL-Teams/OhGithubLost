@@ -225,5 +225,6 @@
   "motionUltraDesc": "Mest fyldige: stor bevægelse, lang forskydning, fjedring",
   "close": "Luk",
   "ok": "OK",
-  "startupSound": "Opstartslyd"
+  "startupSound": "Opstartslyd",
+  "dnsCustomInvalid": "Ugyldig resolver-IP eller DoH-slutpunkt (DoH understøtter kun https://)"
 }

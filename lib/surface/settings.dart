@@ -863,7 +863,11 @@ class OgLSettingsController extends ChangeNotifier {
     }
   }
 
-  /// 应用一份新设置（**先落盘**；失败保留内存新值并记录，绝不静默）。
+  /// 写链尾：把并发的 `apply()` 串行化（否则先发后至的旧快照会反过来
+  /// 覆盖磁盘上的新值——快速连拨两个开关即可静默丢失改动）。
+  Future<void> _writeChain = Future<void>.value();
+
+  /// 应用一份新设置（改内存并通知 → 串行写盘；失败保留内存新值并记录，绝不静默）。
   Future<void> apply(OgLSettings next) async {
     // ★ 世代递增：load 的 read 在途期间用户 apply 了新值——迟到的 load
     //   快照（旧数据）不得覆盖内存里更新的设置（否则改动被静默回退、
@@ -871,19 +875,27 @@ class OgLSettingsController extends ChangeNotifier {
     _loadGen++;
     _settings = next;
     notifyListeners();
-    try {
-      await _persistence.write(next.encode());
-      // 保存结果改变 UI 可见状态（错误横幅），必须通知——否则横幅双向
-      // 滞留：失败时横幅不出现，恢复成功后旧横幅不消失。
-      if (_lastError != null) {
-        _lastError = null;
+    // ★ 写序串行：每次 apply 排在上一次写完之后，且**写的是入队时捕获的
+    //   快照**（调用顺序即落盘顺序，先写更慢也不会倒挂）。
+    final Future<void> prev = _writeChain;
+    late final Future<void> current;
+    current = prev.then((_) async {
+      try {
+        await _persistence.write(next.encode());
+        // 保存结果改变 UI 可见状态（错误横幅），必须通知——否则横幅双向
+        // 滞留：失败时横幅不出现，恢复成功后旧横幅不消失。
+        if (_lastError != null) {
+          _lastError = null;
+          notifyListeners();
+        }
+      } catch (error) {
+        _lastError = OgLI18n.instance.t('settings', 'errorSave',
+            args: <String, String>{'error': ogLUserError(error)});
         notifyListeners();
       }
-    } catch (error) {
-      _lastError = OgLI18n.instance.t('settings', 'errorSave',
-          args: <String, String>{'error': ogLUserError(error)});
-      notifyListeners();
-    }
+    });
+    _writeChain = current;
+    await current;
   }
 
   /// 便捷：切换明暗。
@@ -926,12 +938,20 @@ class OgLSettingsController extends ChangeNotifier {
   /// 便捷：设置自定义 DNS 服务器 IP（空串 = 取消自定义）。
   ///
   /// 切换 id 到 `custom`：设置了 IP 即视为用户想用自定义解析器。
-  Future<void> setDnsCustomIp(String ip) => apply(
-        _settings.copyWith(
-          dnsCustomIp: ip.trim(),
-          dnsServerId: ip.trim().isEmpty ? _settings.dnsServerId : 'custom',
-        ),
-      );
+  Future<void> setDnsCustomIp(String ip) {
+    final String trimmed = ip.trim();
+    // ★ 清空 IP = 取消自定义：此前把 dnsServerId 留在 'custom'，底座在
+    //   「custom 但无 IP」时拒绝本次选择并沿用上一条自定义服务器 →
+    //   界面显示"已取消/空 IP"，实际仍在用旧的自定义解析器。
+    final String serverId = trimmed.isEmpty
+        ? (_settings.dnsServerId == 'custom'
+            ? OgLSettings.defaults.dnsServerId
+            : _settings.dnsServerId)
+        : 'custom';
+    return apply(
+      _settings.copyWith(dnsCustomIp: trimmed, dnsServerId: serverId),
+    );
+  }
 
   /// 便捷：设置自定义 DoH 端点（空串 = 只用明文 UDP）。
   Future<void> setDnsCustomDohUrl(String url) =>
@@ -1157,11 +1177,14 @@ class OgLSettingsController extends ChangeNotifier {
   /// 重置为默认（并清空持久化）。
   Future<void> reset() async {
     await apply(OgLSettings.defaults);
+    // 等写链收尾后再 clear：否则排队中的旧快照写在 clear 之后又把旧值写回。
+    await _writeChain;
     try {
       await _persistence.clear();
     } catch (error) {
       _lastError = OgLI18n.instance.t('settings', 'errorReset',
           args: <String, String>{'error': ogLUserError(error)});
+      notifyListeners(); // ★ 失败要通知：否则错误横幅直到下一次无关重建才出现
     }
   }
 }

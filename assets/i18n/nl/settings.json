@@ -225,5 +225,6 @@
   "motionUltraDesc": "Meest rijk: grote verplaatsing, lange fasering, veerkrachtige veer",
   "close": "Sluiten",
   "ok": "OK",
-  "startupSound": "Opstartgeluid"
+  "startupSound": "Opstartgeluid",
+  "dnsCustomInvalid": "De IP-adres of DoH-endpoint van de resolver is ongeldig (DoH ondersteunt alleen https://)"
 }

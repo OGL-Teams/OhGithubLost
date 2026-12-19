@@ -225,5 +225,6 @@
   "motionUltraDesc": "Mest rik: stor förflyttning, lång förskjutning, fjädrande",
   "close": "Stäng",
   "ok": "OK",
-  "startupSound": "Startljud"
+  "startupSound": "Startljud",
+  "dnsCustomInvalid": "Ogiltig IP-adress för DNS-uppslag eller DoH-slutpunkt (DoH stöder endast https://)"
 }

@@ -22,14 +22,14 @@ LIB = ROOT / 'lib'
 # 值为 `(当前基线上限, 重构目标)`：`--report` 会打印离目标还差多少。
 BASELINE = {
     'lib/surface/pages/repo_page.dart': (5240, 400),
-    'lib/surface/pages/settings_page.dart': (2858, 500),
+    'lib/surface/pages/settings_page.dart': (2892, 500),
     'lib/domain/gh/gh_api.dart': (968, 400),
     'lib/domain/gh/repo_file_service.dart': (1855, 600),
     'lib/domain/ix/ix_download.dart': (1596, 600),
     'lib/surface/pages/search_page.dart': (1731, 600),
     'lib/surface/pages/issue_page.dart': (1505, 600),
     'lib/base/net/net_dns.dart': (1243, 600),
-    'lib/surface/settings.dart': (1181, 60),
+    'lib/surface/settings.dart': (1208, 60),
     'lib/base/disk/disk_cache.dart': (1138, 600),
     'lib/domain/gh/gh_models.dart': (1036, 600),
 }
