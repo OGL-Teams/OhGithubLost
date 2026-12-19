@@ -1148,6 +1148,7 @@ Widget _pagedBody<T>(
       }
       return OgLReveal(
         delay: OgLAnim.staggerOf(context, index),
+        allowBlur: index < 6,
         child: itemBuilder(context, list[index], index),
       );
     },
@@ -3031,6 +3032,7 @@ class _CodeTabState extends State<_CodeTab> {
                           );
                           return OgLReveal(
                             delay: OgLAnim.staggerOf(context, index),
+                            allowBlur: index < 6,
                             child: OgLListRow(
                               leading: OgLTonalIcon(
                                 visual.icon,

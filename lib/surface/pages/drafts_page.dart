@@ -228,6 +228,7 @@ class _DraftsPageState extends State<DraftsPage> {
               final GhDraft draft = drafts[index];
               return OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
+                allowBlur: index < 6,
                 child: OgLListRow(
                   leading: const OgLTonalIcon(Icons.edit_note),
                   title: draft.path,

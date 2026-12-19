@@ -179,6 +179,7 @@ class _GistsPageState extends State<GistsPage> {
               final bool isPublic = gist['public'] == true;
               return OgLReveal(
                 delay: OgLAnim.staggerOf(context, index),
+                allowBlur: index < 6,
                 child: OgLListRow(
                   leading: OgLSharedElement(
                     tag: ogLSharedTagGistIcon('${gist['id']}'),

@@ -261,6 +261,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     }
                     return OgLReveal(
                       delay: OgLAnim.staggerOf(context, index),
+                      allowBlur: index < 6,
                       child: _taskCard(context, theme, tasks[index]),
                     );
                   },

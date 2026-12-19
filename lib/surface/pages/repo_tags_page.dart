@@ -244,6 +244,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
           final ThemeData theme = Theme.of(context);
           return OgLReveal(
             delay: OgLAnim.staggerOf(context, index),
+            allowBlur: index < 6,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: OgLSpace.lg,

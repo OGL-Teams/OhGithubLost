@@ -18,7 +18,7 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/diff_file_tile.dart';
 
 /// 取 `commit_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -175,81 +175,13 @@ class _CommitPageState extends State<CommitPage> {
     final String name = ghStr(file, 'filename');
     final int additions = ghInt(file, 'additions');
     final int deletions = ghInt(file, 'deletions');
-    final String? patch = ghStrOrNull(file, 'patch');
     final String subtitle =
         '${ghFileStatusText(ghStr(file, 'status'))} · +$additions / -$deletions';
-    if (patch == null || patch.trim().isEmpty) {
-      return OgLListRow(
-        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
-        title: name,
-        titleMono: true,
-        subtitle: subtitle,
-      );
-    }
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
-      child: ExpansionTile(
-        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
-        title: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontFamily: kOglMonoFamily,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        subtitle: Text(subtitle),
-        childrenPadding:
-            const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
-        children: <Widget>[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(OgLSpace.md),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: OgLRadius.cSm,
-            ),
-            child: _PatchView(patch: patch),
-          ),
-        ],
-      ),
+    return OgLDiffFileTile(
+      name: name,
+      subtitle: subtitle,
+      patch: ghStrOrNull(file, 'patch'),
     );
   }
 }
 
-/// 分色补丁：`+` 绿 / `-` 红 / `@@` 强调色 / 其余跟随主题。
-class _PatchView extends StatelessWidget {
-  const _PatchView({required this.patch});
-
-  final String patch;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final OgLSemanticColors sem =
-        Theme.of(context).extension<OgLSemanticColors>()!;
-    const TextStyle base =
-        TextStyle(fontFamily: kOglMonoFamily, fontSize: OgLFont.monoSm);
-    final List<TextSpan> spans = <TextSpan>[];
-    for (final String line in patch.split('\n')) {
-      Color color = scheme.onSurface;
-      if (line.startsWith('+')) {
-        color = sem.success;
-      } else if (line.startsWith('-')) {
-        color = scheme.error;
-      } else if (line.startsWith('@@')) {
-        color = scheme.primary;
-      }
-      spans.add(
-        TextSpan(
-          text: '$line\n',
-          style: base.copyWith(color: color),
-        ),
-      );
-    }
-    return SelectableText.rich(TextSpan(children: spans));
-  }
-}

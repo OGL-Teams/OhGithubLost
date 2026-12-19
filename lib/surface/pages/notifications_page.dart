@@ -239,6 +239,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     final bool expanded = _expanded.contains(id);
                     return OgLReveal(
                       delay: OgLAnim.staggerOf(context, index),
+                      allowBlur: index < 6,
                       child: _NotificationTile(
                         entry: entry,
                         read: read,

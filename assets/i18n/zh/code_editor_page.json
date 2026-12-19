@@ -42,8 +42,8 @@
   "wrapOff": "关闭自动换行",
   "wrapOn": "开启自动换行",
   "cancel": "取消",
-  "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥。继续上传将把它们写入仓库，是否继续？",
+  "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥，继续上传会写入仓库。要继续吗？",
   "tokenFoundTitle": "代码中疑似包含密钥",
-  "tokenScanFoundHint": "在 {where} 发现疑似密钥；这是私有仓库，请确认后再分享。",
+  "tokenScanFoundHint": "在 {where} 发现疑似密钥（私有仓库，请确认后再分享）。",
   "uploadAnyway": "仍然上传"
 }

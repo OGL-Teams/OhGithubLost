@@ -16,10 +16,9 @@ import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
-import '../view/theme.dart';
-import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/diff_file_tile.dart';
 import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 
@@ -213,37 +212,12 @@ class _PullPageState extends State<PullPage> {
     final String name = ghStr(file, 'filename');
     final int additions = ghInt(file, 'additions');
     final int deletions = ghInt(file, 'deletions');
-    final String? patch = ghStrOrNull(file, 'patch');
     final String subtitle =
         '${ghFileStatusText(ghStr(file, 'status'))} · +$additions / -$deletions';
-    if (patch == null || patch.trim().isEmpty) {
-      return ListTile(
-        leading: const Icon(Icons.description_outlined),
-        title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle),
-      );
-    }
-    return ExpansionTile(
-      leading: const Icon(Icons.description_outlined),
-      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(subtitle),
-      childrenPadding:
-          const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
-      children: <Widget>[
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(OgLSpace.md),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: OgLRadius.cSm,
-          ),
-          child: SelectableText(
-            patch,
-            style: const TextStyle(
-                fontFamily: kOglMonoFamily, fontSize: OgLFont.monoSm),
-          ),
-        ),
-      ],
+    return OgLDiffFileTile(
+      name: name,
+      subtitle: subtitle,
+      patch: ghStrOrNull(file, 'patch'),
     );
   }
 }

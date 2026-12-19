@@ -238,7 +238,7 @@
   "unstar": "Unstar",
   "unstarred": "Unstarred",
   "visibility": "Visibility",
-  "visibilityChangeConfirmPrivate": "Make {full} private: stars and watchers will be cleared and public access ends immediately. Continue?",
+  "visibilityChangeConfirmPrivate": "Make {full} private: stars and watchers will be removed, and public links will stop working. Continue?",
   "visibilityChangeConfirmPublic": "Make {full} public: all code and commits become visible to everyone. Continue?",
   "visibilityChanged": "Visibility updated",
   "workflowTriggered": "Workflow triggered",

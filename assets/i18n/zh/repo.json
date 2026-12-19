@@ -238,7 +238,7 @@
   "unstar": "取消星标",
   "unstarred": "已取消星标",
   "visibility": "可见性",
-  "visibilityChangeConfirmPrivate": "将 {full} 设为私有：星标与监控者将被清除，公开访问立即失效。确定继续？",
+  "visibilityChangeConfirmPrivate": "将 {full} 设为私有：星标与关注者会被清除，公开链接立即失效。确定继续？",
   "visibilityChangeConfirmPublic": "将 {full} 设为公开：所有代码与提交对任何人可见。确定继续？",
   "visibilityChanged": "可见性已更新",
   "workflowTriggered": "已触发工作流",

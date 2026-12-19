@@ -510,6 +510,7 @@ class _JobGroupListState extends State<_JobGroupList> {
         for (int i = 0; i < ordered.length; i++)
           OgLReveal(
             delay: OgLAnim.staggerOf(context, i),
+            allowBlur: i < 6,
             child: _JobCard(
               name: ordered[i],
               text: logs[ordered[i]] ?? '',
