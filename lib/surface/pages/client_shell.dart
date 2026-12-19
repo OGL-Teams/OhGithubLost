@@ -14,10 +14,10 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../kernel/kernel.dart';
 import '../controller/back_guard.dart';
+import '../controller/haptics.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -214,7 +214,7 @@ class _OgLClientShellState extends State<OgLClientShell> {
       return;
     }
     // 触感反馈：移动端切 tab 的"物理确认"（桌面无触感时静默无效）。
-    unawaited(HapticFeedback.selectionClick());
+    unawaited(ogLSelectionHaptic());
     setState(() {
       _tab = tab;
       _visited.add(tab);

@@ -18,22 +18,49 @@ ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / 'lib'
 
 # 存量基线（行数）——只许下降。达到目标后从表中删除。
+# 存量基线（行数）——只许下降。达到目标后从表中删除。
+# 值为 `(当前基线上限, 重构目标)`：`--report` 会打印离目标还差多少。
 BASELINE = {
-    'lib/surface/pages/repo_page.dart': 5240,
-    'lib/surface/pages/settings_page.dart': 2858,
-    'lib/domain/gh/gh_api.dart': 1244,
-    'lib/domain/gh/repo_file_service.dart': 1837,
-    'lib/domain/ix/ix_download.dart': 1596,
-    'lib/surface/pages/search_page.dart': 1731,
-    'lib/surface/pages/issue_page.dart': 1505,
-    'lib/base/net/net_dns.dart': 1243,
-    'lib/surface/settings.dart': 1181,
-    'lib/base/disk/disk_cache.dart': 1138,
-    'lib/domain/gh/gh_models.dart': 1036,
+    'lib/surface/pages/repo_page.dart': (5240, 400),
+    'lib/surface/pages/settings_page.dart': (2858, 500),
+    'lib/domain/gh/gh_api.dart': (1244, 400),
+    'lib/domain/gh/repo_file_service.dart': (1837, 600),
+    'lib/domain/ix/ix_download.dart': (1596, 600),
+    'lib/surface/pages/search_page.dart': (1731, 600),
+    'lib/surface/pages/issue_page.dart': (1505, 600),
+    'lib/base/net/net_dns.dart': (1243, 600),
+    'lib/surface/settings.dart': (1181, 60),
+    'lib/base/disk/disk_cache.dart': (1138, 600),
+    'lib/domain/gh/gh_models.dart': (1036, 600),
 }
+
+# 单类公有方法上限（`class X { ... }` 里 `  Type name(` 形的方法计数）。
+MAX_PUBLIC_METHODS = 60
 
 FATAL_LINES = 1500
 WARN_LINES = 800
+
+
+def _public_methods_per_class(text: str) -> list[tuple[str, int]]:
+    """扫 `class X` 块里的公有方法（`  Type name(` 顶层缩进、非下划线/构造）。"""
+    out: list[tuple[str, int]] = []
+    cur: str | None = None
+    cnt = 0
+    for line in text.splitlines():
+        m = re.match(r'^(?:abstract\s+)?(?:final\s+)?class\s+(\w+)', line)
+        if m:
+            if cur is not None:
+                out.append((cur, cnt))
+            cur, cnt = m.group(1), 0
+            continue
+        if cur is None:
+            continue
+        m2 = re.match(r'^  (?:Future<[^=;]+>|[A-Za-z_<>?, ]+?)\s+(?!_)(\w+)\s*\(', line)
+        if m2 and m2.group(1) != cur and 'class ' not in line:
+            cnt += 1
+    if cur is not None:
+        out.append((cur, cnt))
+    return out
 
 
 def scan():
@@ -42,10 +69,15 @@ def scan():
         rel = str(p.relative_to(ROOT)).replace('\\', '/')
         text = p.read_text(encoding='utf-8')
         n = text.count('\n') + (0 if text.endswith('\n') else 1)
-        base = BASELINE.get(rel)
-        if base is not None:
+        entry = BASELINE.get(rel)
+        if entry is not None:
+            base = entry[0] if isinstance(entry, tuple) else entry
             if n > base + 5:
                 fatal.append((rel, n, '超过基线 %d（+5 容差）' % base))
+            # 单类公有方法数也查（此前 docstring 写了没实现）。
+            for cls, cnt in _public_methods_per_class(text):
+                if cnt > MAX_PUBLIC_METHODS and not rel.endswith('gh_api.dart'):
+                    warn.append((rel, cnt, '类 %s 公有方法 %d > %d' % (cls, cnt, MAX_PUBLIC_METHODS)))
             continue
         if n > FATAL_LINES:
             fatal.append((rel, n, '超过硬阈值 %d' % FATAL_LINES))
@@ -64,6 +96,17 @@ def main():
         print('  WARN  %s: %d 行（%s）' % (rel, n, why))
     for rel, n, why in fatal:
         print('  FATAL %s: %d 行（%s）' % (rel, n, why))
+    # 存量基线离目标的差距（不失败，只提示）。
+    gaps = []
+    for rel, (base, target) in BASELINE.items():
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        n = p.read_text(encoding='utf-8').count('\n')
+        if n > target:
+            gaps.append('%s %d→%d' % (rel.split('/')[-1], n, target))
+    if gaps:
+        print('  （存量基线离重构目标还差：%s）' % '；'.join(gaps))
     if not fatal:
         print('体积审计通过：无新增 God 文件 ✅')
         return 0

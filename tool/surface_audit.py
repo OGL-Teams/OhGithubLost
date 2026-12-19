@@ -23,6 +23,12 @@ R4 `controller/**` 不得 import `pages/`。
 R5 `controller/**` 不得实例化 `view/` 的 Widget 类（读常量放行）。
 R6 `core/**` 只许被 view / controller / pages 依赖，不得反向依赖三者。
 R7 文件头 `/// L3-view` / `/// L3-controller` / `/// L3-core` 前缀须与目录一致。
+R8 `pages/**` 不得直接 import `dart:io` / `package:crypto`（IO/哈希属底座）。
+   `package:flutter/services` 本身是个大桶：页面可以用它的**表单输入**能力
+   （`TextInputFormatter`）与 `rootBundle`（资源读取）；但不得用它做**交互通道**
+   （`HapticFeedback` / `SystemChrome` / `Clipboard`）——那属 controller。
+R9 `controller/**` 不得**定义** Widget 类（`class X extends StatelessWidget|StatefulWidget`）——
+   交互包装壳属历史裁决，全部登记迁移基线（见 `R9_ALLOW`），不得新增。
 
 ## 迁移期豁免
 `MIGRATION_ALLOW` 登记存量例外（文件 → 规则集合），每条带到期版本；
@@ -76,13 +82,60 @@ VIEW_WIDGET_RE = re.compile(
     r'(?:<[^>]*>)?\s+extends\s+(?:StatelessWidget|StatefulWidget)',
     re.M)
 
-IMPORT_RE = re.compile(r"^\s*(?:import|export)\s+'([^']+)'", re.M)
+# ★ 2026-12-19 补：单/双引号 + r'' 前缀 + 条件 import 的多分支 + part/part of。
+#   此前只认「行首单引号」，双引号 / `import 'a' if (dart.library.io) 'b'` 能绕过。
+_STR = r"""(?:r?'[^']*'|r?"[^"]*")"""
+IMPORT_RE = re.compile(
+    r"^\s*(?:import|export|part|part\s+of)\s+((?:\S+\s+|\s*)?" + _STR + r")"
+    r"(?:\s*if\s*\([^)]*\)\s*" + _STR + r")?",
+    re.M)
+STR_LIT_RE = re.compile(r'r?\'([^\']*)\'|r?"([^"]*)"')
+
+def import_targets(line: str) -> list[str]:
+    """从一条 import/export/part 行里抽出所有字符串字面量（含条件分支）。"""
+    return [a or b for a, b in STR_LIT_RE.findall(line)]
+
 
 # 迁移期豁免：{相对路径: (规则集合, 到期版本)}
 MIGRATION_ALLOW: dict[str, tuple[set[str], str]] = {
     # 例：'app/async.dart': ({'R1'}, 'v18.0.0'),
 }
 
+# R8：pages 不得直接 import 这些（IO / 哈希 / 平台通道）——存量豁免，到期清零。
+R8_ALLOW: dict[str, str] = {
+    'pages/settings_page.dart': '字体选盘写盘待下沉 controller/platform',
+}
+
+# R9：controller 里**定义** Widget 类的存量（交互包装壳）；不得新增，迁出即删。
+R9_ALLOW: dict[str, str] = {
+    'controller/desktop_window.dart': 'OgLTitleBar / OgLWindowFrame（自绘标题栏壳）',
+    'controller/keyboard_guard.dart': 'OgLKeyboardGuard（交互包装）',
+    'controller/shortcuts.dart': 'OgLShortcuts（交互包装）',
+    'controller/notice_center.dart': 'OgLNoticeHost（通知宿主，需 Navigator）',
+}
+
+R8_FORBIDDEN = re.compile(
+    r"^\s*import\s+(?:'dart:io'|'package:crypto/[^']*')",
+    re.M)
+# pages 里 services 用在交互通道（触觉/系统 UI/剪贴板）也算 R8（表单格式化器与 rootBundle 放行）。
+R8_SERVICES_INTERACTION = re.compile(
+    r'\b(HapticFeedback|SystemChrome|Clipboard)\b')
+
+CONTROLLER_WIDGET_DEF_RE = re.compile(
+    r'^\s*(?:abstract\s+)?(?:final\s+)?class\s+\w+(?:<[^>]*>)?\s+extends\s+'
+    r'(?:StatelessWidget|StatefulWidget)',
+    re.M)
+
+
+
+def all_imports(text: str) -> list[str]:
+    """逐行扫 import/export/part，返回全部被引用的目标路径（含条件分支）。"""
+    out: list[str] = []
+    for line in text.splitlines():
+        if not re.match(r'^\s*(?:import|export|part)\b', line):
+            continue
+        out.extend(import_targets(line))
+    return out
 
 def norm(path: Path) -> str:
     return path.relative_to(SURFACE).as_posix()
@@ -145,7 +198,7 @@ def main() -> int:
             return rule in allow_rules
 
         if layer == 'view':
-            for imp in IMPORT_RE.findall(text):
+            for imp in all_imports(text):
                 if imp.startswith('package:'):
                     continue
                 target = resolve(rel, imp)
@@ -166,7 +219,7 @@ def main() -> int:
                     violations.append((rel, why, 'R3'))
 
         elif layer == 'controller':
-            for imp in IMPORT_RE.findall(text):
+            for imp in all_imports(text):
                 if imp.startswith('package:'):
                     continue
                 target = resolve(rel, imp)
@@ -178,9 +231,13 @@ def main() -> int:
                 for name in sorted(view_widgets):
                     if re.search(r'\b%s\s*[<(]' % re.escape(name), code):
                         violations.append((rel, name, 'R5 controller 不得实例化 view 组件'))
+            # ★ R9：controller 不得**定义** Widget 类（存量登记 R9_ALLOW，不得新增）。
+            if rel not in R9_ALLOW and CONTROLLER_WIDGET_DEF_RE.search(code):
+                violations.append(
+                    (rel, 'class ... extends StatelessWidget|StatefulWidget', 'R9 controller 不得定义 Widget 类'))
 
         elif layer == 'core':
-            for imp in IMPORT_RE.findall(text):
+            for imp in all_imports(text):
                 if imp.startswith('package:'):
                     continue
                 target = resolve(rel, imp)
@@ -189,6 +246,16 @@ def main() -> int:
                 if target.startswith(('view/', 'controller/', 'pages/')):
                     if not exempt('R6'):
                         violations.append((rel, imp, 'R6 core 不得依赖上层'))
+
+        # ★ R8：pages 不得直接 import dart:io / crypto；services 只许输入格式化器/rootBundle，
+        #   不得做交互通道（Haptic / SystemChrome / Clipboard）。存量豁免 R8_ALLOW。
+        if layer == 'pages' and rel not in R8_ALLOW:
+            if R8_FORBIDDEN.search(code):
+                violations.append(
+                    (rel, 'dart:io | crypto', 'R8 pages 不得直接 import IO/哈希'))
+            elif R8_SERVICES_INTERACTION.search(code):
+                violations.append(
+                    (rel, 'HapticFeedback | SystemChrome | Clipboard', 'R8 pages 不得用 services 做交互通道'))
 
         # R7：文件头前缀与目录一致
         if layer:
