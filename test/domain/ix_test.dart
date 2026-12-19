@@ -184,6 +184,7 @@ void main() {
           confirmed: true,
           channel: IxChannel.auto,
         ),
+        applyChannel: (IxBatchDecision decision) async {},
         work: (IxBatchItem item) async => item.id == 'b'
             ? IxTaskResult.skipped(item.id, item.label, '已存在')
             : IxTaskResult.success(item.id, item.label),

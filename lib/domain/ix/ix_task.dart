@@ -388,7 +388,28 @@ class IxTaskRunner extends ChangeNotifier {
     try {
       // 通道切换必须发生在**第一个请求之前**，且失败即整体失败——
       // 否则用户以为走的是镜像，实际走了直连。
+      // ★ 硬承诺：没有落地实现时**不得静默走直连**（此前 applier 为 null 默默继续）。
       final applier = applyChannel ?? _channelApplier;
+      // ★ 选了镜像/自动通道却没给落地实现：**拒绝执行**，绝不静默走直连
+      //   （此前 applier 为 null 就继续 —— 用户以为走镜像，实际直连）。
+      //   direct 无需切通道，不要求 applier。
+      if (decision.channel != IxChannel.direct && applier == null) {
+        _diagnostics?.error(
+          'IX',
+          '已选 ${decision.channel.name} 通道但未提供落地实现，拒绝执行（不静默走直连）',
+          code: 'OGL-IX-103',
+        );
+        throw StateError('未提供通道落地实现，拒绝执行批量操作');
+      }
+      // 镜像通道必须带 mirrorId，否则同样拒绝（避免"选了镜像却无镜像可用"）。
+      if (decision.channel == IxChannel.mirror &&
+          (decision.mirrorId == null || decision.mirrorId!.isEmpty)) {
+        throw ArgumentError.value(
+          decision.mirrorId,
+          'decision.mirrorId',
+          '镜像通道必须提供 mirrorId',
+        );
+      }
       if (applier != null) {
         await applier(decision);
       }

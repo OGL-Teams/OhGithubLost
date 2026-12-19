@@ -189,6 +189,13 @@ class IoDownloadBackend implements IxDownloadBackend {
     await _downloader.enqueue(task);
   }
 
+  /// 是否还有**活跃**的库任务。
+  ///
+  /// ★ 终态（complete / failed / canceled / notFound）必须移除 `_tasks` 记录：
+  ///   此前只增不删 → 对所有曾入队过的 id 永远返回 true → resume() 走
+  ///   `_backend.resume`（对已终结任务为空操作）而不是「重新入队」，
+  ///   界面随后 _applyStatus(running) 永久停在「下载中」；同时 _tasks /
+  ///   _idsByLibraryId 无界增长、id 复用时 hasLiveTask 仍是旧状态。
   @override
   bool hasLiveTask(String id) => _tasks.containsKey(id);
 
@@ -227,6 +234,23 @@ class IoDownloadBackend implements IxDownloadBackend {
     final DownloadTask? task = _tasks[id];
     if (task != null) {
       await _downloader.cancelTaskWithId(task.taskId);
+    }
+    _forget(id);
+  }
+
+  /// 忘记某任务（终态 / 取消后）：清 `_tasks` 与反向表，`_rounds` 保留（代次只增）。
+  void _forgetByTaskId(String taskId) {
+    final String? id = _idsByLibraryId.remove(taskId);
+    if (id != null) {
+      _tasks.remove(id);
+    }
+  }
+
+  void _forget(String id) {
+    final DownloadTask? task = _tasks.remove(id);
+    final String? taskId = task?.taskId;
+    if (taskId != null && _idsByLibraryId[taskId] == id) {
+      _idsByLibraryId.remove(taskId);
     }
   }
 
@@ -278,8 +302,12 @@ class IoDownloadBackend implements IxDownloadBackend {
 
   /// 把库的更新翻译成本层的状态 / 进度事件。
   void _onUpdate(TaskUpdate update) {
+    if (_events.isClosed) {
+      return;
+    }
     if (update is TaskStatusUpdate) {
-      final String? id = _idsByLibraryId[update.task.taskId];
+      final String taskId = update.task.taskId;
+      final String? id = _idsByLibraryId[taskId];
       if (id == null) {
         return;
       }
@@ -291,6 +319,13 @@ class IoDownloadBackend implements IxDownloadBackend {
           round: _rounds[id] ?? 0,
         ),
       );
+      // 终态后从活跃表移除（见 hasLiveTask 注释）。
+      if (update.status == TaskStatus.complete ||
+          update.status == TaskStatus.canceled ||
+          update.status == TaskStatus.failed ||
+          update.status == TaskStatus.notFound) {
+        _forgetByTaskId(taskId);
+      }
       return;
     }
     if (update is TaskProgressUpdate) {

@@ -27,6 +27,8 @@ import 'ix_notify.dart';
 
 export 'ix_download_types.dart';
 
+part 'ix_download_integrity.dart';
+
 IxDownloadErrorKind _kindOfFailure(Object error) {
   if (error is DownloadUnsupported) {
     return IxDownloadErrorKind.unsupported;
@@ -661,9 +663,17 @@ class IxDownloadManager extends ChangeNotifier {
       }
     }
 
-    // ★ 探测是 async 的：这期间用户可能已把任务移除/取消。此时必须直接退出，
-    //   否则下面的 `_snapshots[id] = ...` 会把条目**写回**（任务"复活"）。
+    // ★ 探测是 async 的（最长 15s）：
+    //   1) 这期间被新一轮 resume/retry 接管（_roundOf 已变）→ **直接退出**，
+    //      绝不能用过期 token 再起一个 fetch 并发写同一 targetPath，也不能
+    //      把新回合刚写的 running 进度清零；
+    //   2) 任务已被移除 → 退出（否则 `_snapshots[id] = ...` 会把条目写回"复活"）。
+    if (_roundOf[id] != myRound) {
+      return;
+    }
     if (!_snapshots.containsKey(id)) {
+      // 只摘自己的 token：新回合可能已把 _rangeTokens[id] 换成新 token，
+      // 旧回合删它会令 pause/cancel 变成空操作。
       _rangeTokens.remove(id);
       return;
     }
@@ -984,7 +994,8 @@ class IxDownloadManager extends ChangeNotifier {
           preferredConnections ?? _rangeConnections[id] ?? 1;
       _rangeConnections[id] = connections;
       _pausedIds.remove(id);
-      _applyStatus(id, IxDownloadStatus.running);
+      // 不在这里预写 running：等 _runRanged 拿到新回合号并在启动时再置
+      // 「running」（旧回合探测返回时若看到 running 会误通过状态闸门）。
       await _runRanged(id: id, connections: connections);
       return;
     }
@@ -1097,7 +1108,20 @@ class IxDownloadManager extends ChangeNotifier {
       return;
     }
     final IxDownloadTask? snap = _snapshots[id];
+    if (snap != null &&
+        (snap.status == IxDownloadStatus.running ||
+            snap.status == IxDownloadStatus.queued)) {
+      // ★ 正在跑/排队的任务再点重试：此前会把 90% 的下载打断并从 0 重来。
+      _diagnostics?.debug(
+        'DL',
+        '重试被忽略（任务仍在 ${snap.status.name}）：${snap.fileName}',
+        code: 'OGL-DL-410',
+        data: <String, Object?>{'taskId': id},
+      );
+      return;
+    }
     if (snap != null) {
+      _lastSample.remove(id); // 新一轮从 0 开始：旧采样会让速率计算失真
       _snapshots[id] = snap.copyWith(
         status: IxDownloadStatus.queued,
         received: 0,
@@ -1162,6 +1186,7 @@ class IxDownloadManager extends ChangeNotifier {
     _expectedSha256.remove(id);
     _urlCandidates.remove(id);
     _exportedToSaf.remove(id);
+    _libRound.remove(id); // 库任务代次表（与 clearFinished 对齐，防 id 复用串代）
     _safeNotify();
   }
 
@@ -1185,6 +1210,7 @@ class IxDownloadManager extends ChangeNotifier {
       _rangeConnections.remove(id);
       _pausedIds.remove(id);
       _roundOf.remove(id); // ★ C-16：与 remove() 逐表对齐
+      _libRound.remove(id); // 库任务代次表（与 remove() 对齐，防止 id 复用串代）
       _retrySavePaths.remove(id); // 撤销移除遗留的豁免不得跨任务误消费
       _specs.remove(id);
       _lastSample.remove(id);
@@ -1214,84 +1240,8 @@ class IxDownloadManager extends ChangeNotifier {
   /// 期望摘要（sha256 小写十六进制）→ 任务 id。
   final Map<String, String> _expectedSha256 = <String, String>{};
 
-  /// 完成后**校验完整性**，返回是否可信。
-  ///
-  /// ## 为什么必须有这一步
-  /// 加速通道把流量交给第三方服务器后，**代理有能力返回被替换的文件**。
-  /// GitHub Release 资产自带 `digest`（`sha256:…`），不比对等于开了一个
-  /// 无验证的内容入口 —— 加速省下的时间不值得换一个来路不明的包。
-  ///
-  /// 没有摘要时（私有仓库与旧资产常见）**如实标记为「未校验」**，绝不谎称验过。
-  /// **Web 上拿不到成品字节**（浏览器写在自己目录里），同样如实标记未校验。
-  Future<bool> _verifyIntegrity(String id) async {
-    final IxDownloadTask? snap = _snapshots[id];
-    if (snap == null) {
-      return false;
-    }
-    final String? expected = _expectedSha256[id];
-    if (expected == null || expected.isEmpty) {
-      _diagnostics?.info(
-        'DL',
-        '该资源没有可校验的摘要，已如实标记为未校验：${snap.fileName}',
-        code: 'OGL-DL-401',
-      );
-      return true;
-    }
-    if (!_backend.canReadLocalFile) {
-      _diagnostics?.warn(
-        'DL',
-        '本平台无法读回下载成品，完整性未能校验（如实标记为未校验）：'
-            '${snap.fileName}',
-        code: 'OGL-DL-406',
-        data: <String, Object?>{'expected': expected},
-      );
-      return true;
-    }
-    try {
-      // ★ 必须把**落盘路径**一并传下去：分片下载的成品不经过库队列，
-      //   只按 id 查库表会读到 `null` → 好好的文件被判"校验不匹配"。
-      final String? actual = await _backend.fileSha256(id, path: snap.savePath);
-      if (actual == null) {
-        // ★ B4-C-03：读不到成品 ≠ 校验不匹配。区分留痕，避免上层用
-        //   「坏文件已删除」的错误文案误导用户（文件根本不在）。
-        _diagnostics?.error(
-          'DL',
-          '成品文件读不到，无法校验完整性：${snap.fileName}',
-          code: 'OGL-DL-408',
-        );
-        return false;
-      }
-      final bool ok = actual == expected;
-      // ★ fileSha256 是 async 的：等待期间任务可能已被 remove()，也可能刚被
-      //   进度事件改写过。必须**重新取**快照再写回，否则旧快照（旧状态 /
-      //   旧进度）会覆盖回去，甚至把已移除的任务"复活"。
-      final IxDownloadTask? fresh = _snapshots[id];
-      if (fresh == null || _disposed) {
-        return ok;
-      }
-      _snapshots[id] = fresh.copyWith(verified: ok);
-      _touchTasksCache();
-      if (ok) {
-        _diagnostics?.info(
-          'DL',
-          '完整性校验通过：${fresh.fileName}',
-          code: 'OGL-DL-402',
-        );
-      } else {
-        _diagnostics?.error(
-          'DL',
-          '完整性校验不匹配，判定为失败：${fresh.fileName}',
-          code: 'OGL-DL-403',
-          data: <String, Object?>{'expected': expected, 'actual': actual},
-        );
-      }
-      _safeNotify();
-      return ok;
-    } catch (error) {
-      _diagnostics?.warn('DL', '完整性校验无法完成：$error', code: 'OGL-DL-404');
-      return false;
-    }
-  }
+  Future<_IntegrityOutcome> _verifyIntegrity(String id) =>
+      _verifyIntegrityImpl(this, id);
 
   /// 下载真正结束的收尾：**先校验，再宣告完成**。
   ///
@@ -1343,8 +1293,34 @@ class IxDownloadManager extends ChangeNotifier {
   }
 
   Future<void> _finishTaskBody(String id) async {
-    final bool ok = await _verifyIntegrity(id);
-    if (!ok) {
+    final _IntegrityOutcome outcome = await _verifyIntegrity(id);
+    if (outcome == _IntegrityOutcome.unreadable) {
+      // ★ 读不到成品（瞬时 IO / 权限延迟）：不删文件、不谎称「坏文件已删除」，
+      //   如实告知「无法读取成品，未能校验」，保留 savePath 供手动重试。
+      final IxDownloadTask? snap = _snapshots[id];
+      if (snap != null) {
+        _snapshots[id] = snap.copyWith(
+          status: IxDownloadStatus.failed,
+          error: const IxDownloadError(
+            IxDownloadErrorKind.unknown,
+            '无法读取已下载文件，未能完成校验（文件已保留，可稍后重试）',
+            code: 'OGL-DL-408',
+          ),
+        );
+        _touchTasksCache();
+        _safeNotify();
+        notifications?.push(
+          level: IxNotificationLevel.warning,
+          title: '下载校验未完成',
+          message: '${_fileNameOf(snap)}：无法读取已下载文件，文件已保留',
+          code: 'OGL-DL-408',
+          source: 'download',
+          subject: id,
+        );
+      }
+      return;
+    }
+    if (outcome == _IntegrityOutcome.mismatch) {
       final IxDownloadTask? snap = _snapshots[id];
       if (snap != null) {
         // ★ C-14：校验不匹配的成品必须删，但删除**可能失败**（读不到文件 /

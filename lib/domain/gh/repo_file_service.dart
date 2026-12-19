@@ -465,7 +465,7 @@ class RepoFileService {
         _emit(onProgress, RepoFilePhase.uploading, 0, 1, target);
         await api.putContent(
           fullName,
-          RepoFilePaths.encodeForUrl(target),
+          target, // ★ 原始路径：putContent 内部统一单次编码（此前二次编码 → 404）
           content: content,
           message: message ?? 'create: $target',
           branch: ref,
@@ -550,7 +550,7 @@ class RepoFileService {
       _emit(onProgress, RepoFilePhase.uploading, 0, 1, source);
       await api.deleteContent(
         fullName,
-        RepoFilePaths.encodeForUrl(source),
+        source, // ★ 原始路径（deleteContent 内部 _ghPath 编码；此前二次编码 → 404）
         message: message ?? 'delete: $source',
         baseSha: expectedFileSha ?? probe.content!.sha,
         branch: ref,
@@ -706,6 +706,14 @@ class RepoFileService {
             return _expansionFailure(ops, i, entries, error);
           }
         }
+        // ★ 批内 upsert 目标路径必须唯一：重复会让 Map 静默折叠（两条 success 谎报）
+        final Set<String> targets = <String>{};
+        for (final _PlannedEntry e in entries) {
+          if (e.setup != null && !targets.add(e.resultPath)) {
+            return _singleFailure(e.resultPath,
+                _RepoFileFailure('invalidOp', '同一批内目标路径重复：${e.resultPath}'));
+          }
+        }
         final int total = entries.length;
         if (total == 0) {
           return _singleFailure(
@@ -719,7 +727,17 @@ class RepoFileService {
 
         // ── 阶段 B：分块（读 + 提交） ──
         final List<String?> failures = List<String?>.filled(total, null);
+        // ★ 没传 expectedHeadSha 也要有基线：先读分支当前 head 作为链起点，
+        //   否则展开→提交窗口内他人的并发提交会被静默覆盖（C-02）。空则拒绝。
         String? chainSha = expectedHeadSha;
+        if (chainSha == null) {
+          final String head = await _headShaOf(fullName, ref);
+          if (head.isEmpty) {
+            return _singleFailure(ops.first.path,
+                const _RepoFileFailure('notFound', '无法确定分支当前提交（分支不存在或读取失败）'));
+          }
+          chainSha = head;
+        }
         String? commitSha;
         bool stopped = false;
         bool cancelledStop = false;

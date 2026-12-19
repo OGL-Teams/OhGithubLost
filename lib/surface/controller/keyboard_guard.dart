@@ -73,14 +73,25 @@ class _OgLKeyboardGuardState extends State<OgLKeyboardGuard>
       return false;
     }
     final BuildContext? context = focus.context;
-    if (context?.widget is EditableText) {
+    if (context == null) {
+      // 拿不到上下文（无法判定）时保留 inset：宁可多留，不可遮挡。
+      return true;
+    }
+    // ★ 焦点挂在 EditableText 内部的 `Focus` 上，`focus.context!.widget`
+    //   是 **Focus** 而不是 EditableText（此前 `is EditableText` 恒 false →
+    //   真键盘被当"幽灵键盘"归零、所有 TextField 都被键盘遮住）。
+    //   改用祖先查找 + debugLabel 双判据；re_editor 的 CodeEditor 焦点
+    //   是自绘输入（debugLabel = CodeEditor），也要保留 inset。
+    if (focus.debugLabel == 'EditableText' ||
+        context.widget is EditableText ||
+        context.findAncestorWidgetOfExactType<EditableText>() != null) {
       return true;
     }
     final String? label = focus.debugLabel;
     if (label != null && label.contains('CodeEditor')) {
       return true;
     }
-    return context == null;
+    return false;
   }
 
   void _logMetrics(String phase) {

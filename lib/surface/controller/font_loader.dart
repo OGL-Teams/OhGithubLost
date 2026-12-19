@@ -46,42 +46,32 @@ abstract final class OgLBuiltinFonts {
   /// JetBrains Mono（链接加载，英文等宽）。
   static const String jetbrainsMono = 'jetbrains-mono';
 
-  /// 思源宋体的获取地址（首个成功即用；多镜像见下方）。
-  ///
-  /// 单一 raw.githubusercontent 在国内常不可达，故给出多镜像顺序尝试。
+  /// 思源宋体的获取地址（官方源）：**不预置任何第三方代理**（NETWORK.md 约定）；
   /// 全部失败时由设置页提示"可从本地导入字体文件"（不假装能下载）。
   static const List<String> notoSerifScUrls = <String>[
     'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Serif/OTF/'
         'SimplifiedChinese/NotoSerifCJKsc-Regular.otf',
-    'https://ghproxy.net/https://raw.githubusercontent.com/googlefonts/'
-        'noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf',
   ];
 
   /// 兼容旧字段（单地址）。
   static String get notoSerifScUrl => notoSerifScUrls.first;
 
-  /// 思源黑体多镜像。
+  /// 思源黑体（官方源）。
   static const List<String> notoSansScUrls = <String>[
     'https://raw.githubusercontent.com/googlefonts/noto-cjk/main/Sans/OTF/'
         'SimplifiedChinese/NotoSansCJKsc-Regular.otf',
-    'https://ghproxy.net/https://raw.githubusercontent.com/googlefonts/'
-        'noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',
   ];
 
-  /// 霞鹜文楷多镜像（LXGW WenKai，约 20MB）。
+  /// 霞鹜文楷（LXGW WenKai，约 20MB，官方源）。
   static const List<String> lxgwWenkaiUrls = <String>[
     'https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/'
         'LXGWWenKai-Regular.ttf',
-    'https://ghproxy.net/https://raw.githubusercontent.com/lxgw/LxgwWenKai/'
-        'main/fonts/TTF/LXGWWenKai-Regular.ttf',
   ];
 
-  /// JetBrains Mono 多镜像。
+  /// JetBrains Mono（官方源）。
   static const List<String> jetbrainsMonoUrls = <String>[
     'https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/'
         'ttf/JetBrainsMono-Regular.ttf',
-    'https://ghproxy.net/https://raw.githubusercontent.com/JetBrains/'
-        'JetBrainsMono/master/fonts/ttf/JetBrainsMono-Regular.ttf',
   ];
 
   /// id → 下载候选地址（按顺序尝试）。
@@ -119,6 +109,18 @@ class OgLFontLoader {
   /// 是否已加载过（避免重复注册抛错）。
   bool isLoaded(String id) => _loaded.contains(id);
 
+  /// 落盘缓存键：内置字体按 id（候选 URL 固定），自定义链接按 source 哈希。
+  static String _cacheKeyOf(OgLCustomFont font) {
+    if (OgLBuiltinFonts.urlsOf(font.id).isNotEmpty) {
+      return font.id;
+    }
+    int h = 0x811c9dc5;
+    for (final int c in font.source.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF;
+    }
+    return 'src_${h.toRadixString(16)}';
+  }
+
   /// 取字体字节：私有字体按 filePath 读本地；内置「思源宋体」按需下载。
   Future<Uint8List> bytesOf(OgLCustomFont font) async {
     if (font.filePath.isNotEmpty && File(font.filePath).existsSync()) {
@@ -127,10 +129,13 @@ class OgLFontLoader {
     if (font.source.startsWith('http')) {
       // ★ B7-A-03/04：下载前先查私有字体目录的落盘缓存——思源宋体 ~30MB，
       //   此前每次冷启动都整只重新下载，落盘文件只写不读。
+      // ★ 缓存键不能只认 `font.id`：链接添加时调用方用固定 id 'pending' 做
+      //   探测 → 第二个链接字体会命中第一个的 pending 缓存（静默错字体）。
+      //   内置字体用它自己的 id；其余一律按 source 哈希（稳定 FNV-1a）。
       final File cached = File(
         '${(await privateFontsDirectory()).path}'
         '${Platform.pathSeparator}'
-        '${font.id}${_extOf(font.source)}',
+        '${_cacheKeyOf(font)}${_extOf(font.source)}',
       );
       if (cached.existsSync()) {
         final Uint8List bytes = await cached.readAsBytes();
