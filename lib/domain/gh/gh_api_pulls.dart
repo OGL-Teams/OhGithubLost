@@ -38,8 +38,6 @@ mixin GhApiPullsMixin on GhApiBase {
         label: 'GET pull files',
       );
 
-  /// Gist 列表。
-
   /// PR 详情（含 `mergeable` / `merged` / `head` / `base` / `additions` 等）。
   ///
   /// 列表接口（[pulls]）返回的是 `Pull Request Simple`，**没有** `merged`

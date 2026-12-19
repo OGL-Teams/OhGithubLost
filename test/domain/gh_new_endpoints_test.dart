@@ -13,6 +13,7 @@ import 'package:ohgithublost/base/net/net_types.dart';
 import 'package:ohgithublost/domain/gh/gh_api.dart';
 import 'package:ohgithublost/domain/gh/gh_auth.dart';
 import 'package:ohgithublost/domain/gh/gh_client.dart';
+import 'package:ohgithublost/domain/gh/gh_models_user.dart';
 
 class _RecordingTransport implements NetTransport {
   final List<NetRequest> received = <NetRequest>[];
@@ -359,5 +360,106 @@ void main() {
       expect(GhClient.ttlForPath('/notifications'), isNull);
       expect(GhClient.ttlForPath('/user/following/bob'), isNull);
     });
+
+    test('仓库名/组织名恰好叫 topics 等单词时不被误判成子资源端点', () {
+      // `/repos/{owner}/{repo}` 恰好两段：应走「仓库详情」60s，而不是
+      // 子资源 30s（否则只是 TTL 差，但语义分叉会继续长出错误）。
+      expect(GhClient.ttlForPath('/repos/topics/foo'),
+          const Duration(seconds: 60));
+      expect(GhClient.ttlForPath('/repos/license/foo'),
+          const Duration(seconds: 60));
+      expect(GhClient.ttlForPath('/repos/owner/topics'),
+          const Duration(seconds: 60));
+    });
+  });
+
+  group('Users / Orgs DTO 与类型化访问器', () {
+    test('userProfile 解析字段并保留 raw', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      net.bodies['/users/bob'] = jsonEncode(<String, Object?>{
+        'login': 'bob',
+        'id': 7,
+        'name': 'Bob',
+        'avatar_url': 'https://example.com/a.png',
+        'bio': 'hello',
+        'company': '@acme',
+        'location': 'Earth',
+        'blog': 'https://bob.dev',
+        'twitter_username': 'bob',
+        'email': 'bob@example.com',
+        'public_repos': 12,
+        'public_gists': 3,
+        'followers': 40,
+        'following': 5,
+        'created_at': '2020-01-02T03:04:05Z',
+        'hireable': true,
+        'site_admin': false,
+        'type': 'User',
+        'some_future_field': 'kept-in-raw',
+      });
+      final GhUserProfile? p = await _api(net).userProfile('bob');
+      expect(p, isNotNull);
+      expect(p!.login, 'bob');
+      expect(p.id, 7);
+      expect(p.name, 'Bob');
+      expect(p.bio, 'hello');
+      expect(p.company, '@acme');
+      expect(p.publicRepos, 12);
+      expect(p.followers, 40);
+      expect(p.following, 5);
+      expect(p.hireable, isTrue);
+      expect(p.createdAt, isNotNull);
+      expect(p.raw['some_future_field'], 'kept-in-raw');
+    });
+
+    test('userProfile 查无此人（getObject 返回 null）→ null', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      net.bodies['/users/'] = 'null';
+      final GhUserProfile? p = await _api(net).userProfile('nobody');
+      expect(p, isNull);
+    });
+
+    test('orgProfile 解析组织字段', () async {
+      final _RecordingTransport net = _RecordingTransport();
+      net.bodies['/orgs/OGL'] = jsonEncode(<String, Object?>{
+        'login': 'OGL',
+        'id': 9001,
+        'name': 'OGL Teams',
+        'description': 'tools',
+        'public_repos': 21,
+        'public_members': 4,
+        'is_verified': true,
+      });
+      final GhOrg? o = await _api(net).orgProfile('OGL');
+      expect(o, isNotNull);
+      expect(o!.login, 'OGL');
+      expect(o.name, 'OGL Teams');
+      expect(o.publicRepos, 21);
+      expect(o.publicMembers, 4);
+      expect(o.isVerified, isTrue);
+    });
+
+    test('userContribution 失败上抛（不再吞成 0）', () async {
+      final _ThrowingTransport net = _ThrowingTransport();
+      await expectLater(
+        _api2(net).userContribution('bob'),
+        throwsA(anything),
+      );
+    });
   });
 }
+
+/// 永远抛错的传输（用于验证"失败不吞"）。
+class _ThrowingTransport implements NetTransport {
+  @override
+  Future<NetResponse> send(NetRequest request) async {
+    throw Exception('boom');
+  }
+}
+
+GhApi _api2(NetTransport net) => GhApi(
+      client: GhClient(
+        net: NetBridge(transport: net, observer: NetObserver()),
+        auth: GhAuthService(vault: InMemoryVault(), store: InMemoryKv()),
+      ),
+    );

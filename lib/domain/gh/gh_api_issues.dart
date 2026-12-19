@@ -202,10 +202,7 @@ mixin GhApiIssuesMixin on GhApiBase {
     }
   }
 
-  /// 手动触发工作流（`workflow_dispatch`）。
-  ///
-  /// [workflowIdOrFile] 可用工作流数字 ID，或文件名（如 `build.yml`）。
-  /// GitHub 对**未声明 `workflow_dispatch`** 的工作流会返回 422。
+  /// 仓库标签列表。GET /repos/{fullName}/labels
   Future<List<Map<String, dynamic>>> labels(String fullName) =>
       client.getList('/repos/$fullName/labels', label: 'GET labels');
 

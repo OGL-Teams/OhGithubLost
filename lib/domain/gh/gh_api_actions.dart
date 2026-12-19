@@ -47,9 +47,10 @@ mixin GhApiActionsMixin on GhApiBase {
         .toList();
   }
 
-  /// 读取仓库内一个文件的**原始文本**（用于解析工作流 YAML）。
+  /// 手动触发工作流（`workflow_dispatch`）。
   ///
-  /// 走内容接口（`contents`），失败返回 `null`（调用方据此提示，不静默）。
+  /// [workflowIdOrFile] 可用工作流数字 ID，或文件名（如 `build.yml`）。
+  /// GitHub 对**未声明 `workflow_dispatch`** 的工作流会返回 422。
   Future<void> dispatchWorkflow(
     String fullName, {
     required String workflowIdOrFile,
@@ -144,6 +145,4 @@ mixin GhApiActionsMixin on GhApiBase {
         method: NetMethod.post,
         label: 'POST actions/runs/$runId/cancel',
       ));
-
-  /// 标签列表。
 }

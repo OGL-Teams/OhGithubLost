@@ -21,6 +21,9 @@ export '../domain/gh/gh_auth.dart' hide GhAuthService;
 export '../domain/gh/gh_client.dart' hide GhClient;
 export '../domain/gh/gh_draft.dart' show GhDraft, GhDraftRecord;
 export '../domain/gh/gh_models.dart';
+
+/// 用户主页 / 组织 DTO（`GhUserProfile` / `GhOrg`）。
+export '../domain/gh/gh_models_user.dart' show GhOrg, GhUserProfile;
 export '../domain/gh/gh_oauth.dart'
     show
         GhOAuthWebFlow,

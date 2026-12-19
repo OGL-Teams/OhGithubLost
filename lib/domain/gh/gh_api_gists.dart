@@ -77,6 +77,4 @@ mixin GhApiGistsMixin on GhApiBase {
         method: NetMethod.delete,
         label: 'DELETE gists/$id',
       ));
-
-  /// 读取任意纯文本 URL（Gist `raw_url`、原始文件等）。
 }

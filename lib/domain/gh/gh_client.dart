@@ -533,23 +533,44 @@ class GhClient {
     if (hasTail('actions') && segments.last == 'runs') {
       return const Duration(seconds: 30);
     }
-    // ★ 2026-12-19（端点扩展）：新增只读端点也纳入白名单——
-    //   languages/contributors/topics/license=仓库头部信息（60s）；
-    //   milestones/check-runs/status/reviews/timeline/assignees/stargazers/forks/
-    //   subscription=详情页（30s，比正文更易变）。
-    if (hasSegment('languages') ||
-        hasSegment('contributors') ||
-        hasSegment('topics') ||
-        hasSegment('license') ||
-        hasSegment('milestones') ||
-        hasSegment('check-runs') ||
-        hasSegment('reviews') ||
-        hasSegment('timeline') ||
-        hasSegment('assignees') ||
-        hasSegment('stargazers') ||
-        hasSegment('forks') ||
-        hasSegment('subscription')) {
+    // ★ 2026-12-19（端点扩展）：新增只读端点纳入白名单。
+    //   仓库级子资源按**位置**判定（`/repos/{owner}/{repo}/{sub}` 的 sub）：
+    //   若用"任意段包含"，名叫 topics / license / forks 的仓库或组织会被
+    //   误判成子资源端点（TTL 从 60s 变 30s）。
+    final String? repoSub =
+        segments.length >= 5 && segments[1] == 'repos' ? segments[4] : null;
+    if (repoSub != null &&
+        const <String>{
+          'languages',
+          'contributors',
+          'topics',
+          'license',
+          'milestones',
+          'assignees',
+          'stargazers',
+          'forks',
+          'subscription',
+        }.contains(repoSub)) {
       return const Duration(seconds: 30);
+    }
+    // 嵌套子资源：pulls/{n}/reviews、commits/{ref}/check-runs、issues/{n}/timeline。
+    if (hasSegment('check-runs') ||
+        hasSegment('reviews') ||
+        hasSegment('timeline')) {
+      return const Duration(seconds: 30);
+    }
+    if (repoSub != null &&
+        const <String>{
+          'releases',
+          'branches',
+          'commits',
+          'issues',
+          'pulls',
+          'readme',
+          'labels',
+          'workflows',
+        }.contains(repoSub)) {
+      return const Duration(seconds: 60);
     }
     if (hasSegment('releases') ||
         hasSegment('branches') ||

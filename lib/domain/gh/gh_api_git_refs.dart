@@ -7,7 +7,6 @@ part of 'gh_api.dart';
 mixin GhApiGitRefsMixin on GhApiBase {
   // ───────────────────────── 分支 ─────────────────────────
 
-  /// 分支列表。
   /// 仓库标签列表（分页）。GET /repos/{fullName}/tags
   Future<List<GhTag>> tags(
     String fullName, {
@@ -42,6 +41,7 @@ mixin GhApiGitRefsMixin on GhApiBase {
     );
   }
 
+  /// 分支列表（分页）。GET /repos/{fullName}/branches
   Future<List<GhBranch>> branches(
     String fullName, {
     int perPage = 100,

@@ -11,6 +11,14 @@ mixin GhApiUsersMixin on GhApiBase {
   Future<Map<String, dynamic>?> user(String username) =>
       client.getObject('/users/$username', label: 'GET users/$username');
 
+  /// 类型化的用户主页资料（内部复用 [user]，同一端点 + 同一 TTL 缓存）。
+  ///
+  /// 404（账号不存在 / 已改名）→ `null`；其余错误照常上抛。
+  Future<GhUserProfile?> userProfile(String username) async {
+    final Map<String, dynamic>? object = await user(username);
+    return object == null ? null : GhUserProfile.fromJson(object);
+  }
+
   /// 用户的关注者（`GET /users/{username}/followers`）。
   Future<List<Map<String, dynamic>>> userFollowers(
     String username, {
@@ -61,19 +69,18 @@ mixin GhApiUsersMixin on GhApiBase {
   /// `following` 不够；用 `/search/issues?q=author:{u}` 拿「参与度」的近似）。
   ///
   /// 返回 `{issues: 数, prs: 数}`——近似展示「名下仓库贡献度」。
+  /// ★ 失败不再吞成 0：搜索配额耗尽 / 网络错误要如实上抛，让页面显示错误态
+  ///   （否则用户看到「0 个 issue」会以为这人没贡献，其实是请求失败）。
   Future<({int issues, int prs})> userContribution(String username) async {
     Future<int> count(String q) async {
-      try {
-        final Map<String, dynamic>? object = await client.getObject(
-          '/search/issues',
-          query: <String, String>{'q': q, 'per_page': '1'},
-          label: 'GET search/issues ($q)',
-        );
-        final v = object?['total_count'];
-        return v is int ? v : 0;
-      } on Object {
-        return 0;
-      }
+      final Map<String, dynamic>? object = await client.getObject(
+        '/search/issues',
+        query: <String, String>{'q': q, 'per_page': '1'},
+        label: 'GET search/issues ($q)',
+      );
+      final int v =
+          GhJson.integer(object ?? const <String, dynamic>{}, 'total_count');
+      return v;
     }
 
     final int issues = await count('author:$username is:issue');
@@ -84,6 +91,12 @@ mixin GhApiUsersMixin on GhApiBase {
   /// 组织详情（`GET /orgs/{org}`）。
   Future<Map<String, dynamic>?> org(String orgName) =>
       client.getObject('/orgs/$orgName', label: 'GET orgs/$orgName');
+
+  /// 类型化的组织资料（内部复用 [org]）。
+  Future<GhOrg?> orgProfile(String orgName) async {
+    final Map<String, dynamic>? object = await org(orgName);
+    return object == null ? null : GhOrg.fromJson(object);
+  }
 
   /// 组织成员（`GET /orgs/{org}/members`）。
   Future<List<Map<String, dynamic>>> orgMembers(
