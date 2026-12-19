@@ -184,4 +184,3 @@ class _CommitPageState extends State<CommitPage> {
     );
   }
 }
-
