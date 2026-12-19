@@ -336,7 +336,7 @@ void main() {
 
       await api.repoStargazers('a/b');
       expect(net.received.last.url, contains('/repos/a/b/stargazers'));
-      expect(net.received.last.headers['Accept'], contains('star+json'));
+      expect(net.received.last.headers['accept'], contains('star+json'));
 
       await api.repoForks('a/b');
       expect(net.received.last.url, contains('/repos/a/b/forks'));

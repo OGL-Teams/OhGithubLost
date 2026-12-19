@@ -753,7 +753,7 @@ class GhClient {
       final headers = <String, String>{
         'accept': 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
-        if (carriedToken) 'authorization': 'Bearer ${token!.value}',
+        if (carriedToken) 'authorization': 'Bearer ${token.value}',
         // 显式请求头最后合并（同名覆盖默认值——例如代码搜索的
         // `application/vnd.github.text-match+json`）。
         ...request.headers,
