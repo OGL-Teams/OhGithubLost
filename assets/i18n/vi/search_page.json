@@ -55,5 +55,6 @@
   "feedReload": "Tải lại",
   "repoUpdated": "Cập nhật {time}",
   "issueStateOpen": "Mở",
-  "issueStateClosed": "Đã đóng"
+  "issueStateClosed": "Đã đóng",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

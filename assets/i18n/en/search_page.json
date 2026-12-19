@@ -55,5 +55,6 @@
   "feedReload": "Reload",
   "repoUpdated": "Updated {time}",
   "issueStateOpen": "Open",
-  "issueStateClosed": "Closed"
+  "issueStateClosed": "Closed",
+  "issuesStarFailed": "Failed to load issues from starred repos. Pull to retry."
 }

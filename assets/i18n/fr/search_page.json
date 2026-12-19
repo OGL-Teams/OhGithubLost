@@ -55,5 +55,6 @@
   "feedReload": "Recharger",
   "repoUpdated": "Mis à jour {time}",
   "issueStateOpen": "Ouvert",
-  "issueStateClosed": "Fermé"
+  "issueStateClosed": "Fermé",
+  "issuesStarFailed": "Échec du chargement des issues des dépôts étoilés. Tirez pour réessayer."
 }

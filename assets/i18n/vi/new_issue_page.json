@@ -10,5 +10,6 @@
   "titleHelper": "Tóm tắt vấn đề bằng tiêu đề ngắn",
   "bodyHelper": "Hỗ trợ Markdown; có thể để trống",
   "bodyTooLong": "Nội dung quá dài ({length}/{max} ký tự); hãy rút gọn",
-  "retry": "Thử lại"
+  "retry": "Thử lại",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

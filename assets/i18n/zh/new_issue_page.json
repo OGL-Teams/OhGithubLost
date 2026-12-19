@@ -10,5 +10,6 @@
   "titleHelper": "用一个简短标题概括问题",
   "bodyHelper": "支持 Markdown，可留空",
   "bodyTooLong": "正文过长（{length}/{max} 字符），请精简后重试",
-  "retry": "重试"
+  "retry": "重试",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

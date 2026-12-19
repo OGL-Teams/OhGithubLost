@@ -10,5 +10,6 @@
   "titleHelper": "Foglalja össze a problémát rövid címmel",
   "bodyHelper": "Markdown támogatott; üresen is hagyható",
   "bodyTooLong": "A törzs túl hosszú ({length}/{max} karakter); rövidítse",
-  "retry": "Újra próbálás"
+  "retry": "Újra próbálás",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

@@ -30,6 +30,9 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
 /// 正文字符上限（与 issue_page 的评论上限同量级；本地先拦，避免超大请求）。
 const int _kMaxBodyChars = 60000;
 
+/// 标题字符上限（GitHub API 限制 256）。
+const int _kMaxTitleChars = 256;
+
 /// 新建议题页。
 class NewIssuePage extends StatefulWidget {
   /// 创建页面。
@@ -81,6 +84,11 @@ class _NewIssuePageState extends State<NewIssuePage> {
       if (_body.text.trim().length <= _kMaxBodyChars) {
         _bodyError = null;
       }
+      if (_title.text.trim().length <= _kMaxTitleChars) {
+        _titleError = null;
+      }
+      // 字段改动后旧提交错误不再成立，一并清除。
+      _error = null;
     });
   }
 
@@ -107,7 +115,14 @@ class _NewIssuePageState extends State<NewIssuePage> {
     final String title = _title.text.trim();
     final String body = _body.text.trim();
     // 本地先校验，错误直接落在对应字段下方（不弹 toast，滚动后仍可见）。
-    final String? titleError = title.isEmpty ? _t('titleRequired') : null;
+    final String? titleError = title.isEmpty
+        ? _t('titleRequired')
+        : title.length > _kMaxTitleChars
+            ? _t('titleTooLong', {
+                'length': title.length,
+                'max': _kMaxTitleChars,
+              })
+            : null;
     final String? bodyError = body.length > _kMaxBodyChars
         ? _t('bodyTooLong', {'length': body.length, 'max': _kMaxBodyChars})
         : null;

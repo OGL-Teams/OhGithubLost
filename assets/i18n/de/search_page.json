@@ -55,5 +55,6 @@
   "feedReload": "Neu laden",
   "repoUpdated": "Aktualisiert {time}",
   "issueStateOpen": "Offen",
-  "issueStateClosed": "Geschlossen"
+  "issueStateClosed": "Geschlossen",
+  "issuesStarFailed": "Issues aus markierten Repos konnten nicht geladen werden. Zum erneuten Versuch nach unten ziehen."
 }

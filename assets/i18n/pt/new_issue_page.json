@@ -10,5 +10,6 @@
   "titleHelper": "Resuma o problema com um título curto",
   "bodyHelper": "Aceita Markdown; pode deixar em branco",
   "bodyTooLong": "O corpo é muito longo ({length}/{max} caracteres); reduza-o",
-  "retry": "Tentar novamente"
+  "retry": "Tentar novamente",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

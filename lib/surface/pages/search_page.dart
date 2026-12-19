@@ -258,6 +258,13 @@ class _RepoCardState extends State<_RepoCard> {
         label: '${repo.fullName}, $_subtitle',
         onTap: () => unawaited(widget.onOpen(repo)),
         onLongPress: () => unawaited(widget.onActions(context, repo)),
+        // excludeSemantics 会连卡片内「更多操作」按钮一起排除，读屏用户
+        // 无法触达——把该动作补进自定义语义动作。
+        customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(
+            label: OgLI18n.instance.t('search_page', 'actions'),
+          ): () => unawaited(widget.onActions(context, repo)),
+        },
         excludeSemantics: true,
         child: OgLPressScale(
           // 整卡可点：Material 水波在卡片上偏弱，补按压缩放给出更明确的
@@ -672,7 +679,11 @@ class _DiscoverPageState extends State<DiscoverPage>
   /// Issues 聚合：`author:@me` + star 仓库范围内的 open issue，
   /// 合并去重后按创建时间倒序（新的在上）。
   Future<void> _loadIssues() async {
-    _issues?.dispose();
+    final AsyncController<List<Map<String, dynamic>>>? existing = _issues;
+    if (existing != null) {
+      await existing.load();
+      return;
+    }
     _issues = AsyncController<List<Map<String, dynamic>>>(
       label: _t('issuesFeed'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
@@ -688,9 +699,11 @@ class _DiscoverPageState extends State<DiscoverPage>
                   'is:issue is:open $starredQuery',
                   sort: 'created',
                 );
+          _issuesStarFailed = false;
         } on Object catch (error) {
           // ★ B6-A-05：starred 请求失败时**保留 mine 的筛选集**——此前
           //   `_mineUrls` 已被覆盖成空，筛选行与数据版本不一致。
+          _issuesStarFailed = true;
           OgLLogFile.line(
             'GH',
             'starred 议题聚合失败（仅保留 mine）：$error',
@@ -729,6 +742,9 @@ class _DiscoverPageState extends State<DiscoverPage>
     await _issues!.load();
   }
 
+  /// starred 议题聚合失败标记（用于在 Issues tab 顶部给出可见提示）。
+  bool _issuesStarFailed = false;
+
   Future<String?> _starredReposQuery() async {
     try {
       final List<GhRepo> repos = await widget.surface.domain.api.starredRepos(
@@ -738,7 +754,9 @@ class _DiscoverPageState extends State<DiscoverPage>
         return null;
       }
       return repos.map((GhRepo r) => 'repo:${r.fullName}').join(' ');
-    } on Object {
+    } on Object catch (error) {
+      _issuesStarFailed = true;
+      OgLLogFile.line('GH', 'starred 仓库列表拉取失败：$error', level: 'ERR');
       return null;
     }
   }
@@ -784,16 +802,31 @@ class _DiscoverPageState extends State<DiscoverPage>
             : '';
     if (subjectType == 'Issue' || subjectType == 'PullRequest') {
       final String number = issueNumber;
-      if (repoName.isNotEmpty && number.isNotEmpty && mounted) {
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => IssuePage(
-              surface: widget.surface,
-              fullName: repoName,
-              issue: <String, dynamic>{'number': int.tryParse(number) ?? 0},
+      final int parsed = int.tryParse(number) ?? 0;
+      if (repoName.isNotEmpty && parsed > 0 && mounted) {
+        if (subjectType == 'PullRequest') {
+          // PR 通知进 PR 详情（而不是议题页）：PullPage 会取一次详情。
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => PullPage(
+                surface: widget.surface,
+                fullName: repoName,
+                pull: <String, dynamic>{'number': parsed},
+                number: parsed,
+              ),
             ),
-          ),
-        );
+          );
+        } else {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => IssuePage(
+                surface: widget.surface,
+                fullName: repoName,
+                issue: <String, dynamic>{'number': parsed},
+              ),
+            ),
+          );
+        }
         return;
       }
     }
@@ -859,12 +892,9 @@ class _DiscoverPageState extends State<DiscoverPage>
         builder: (BuildContext context) => IssuePage(
           surface: widget.surface,
           fullName: full,
-          // 只带定位所需字段（fullName + number），详情由 IssuePage 自行拉取。
-          issue: <String, dynamic>{
-            'number': number,
-            'title': ghStr(item, 'title'),
-            'html_url': ghStr(item, 'html_url'),
-          },
+          // 搜索结果是完整 issue 对象（含 state/user/comments）；IssuePage
+          // 发现关键字段缺失时仍会自行拉一次详情。
+          issue: item,
         ),
       ),
     );
@@ -1275,174 +1305,187 @@ class _DiscoverPageState extends State<DiscoverPage>
               setState(() => _issuesFilter = filter);
             },
           ),
+          if (_issuesStarFailed)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, 0),
+              child: Text(
+                _t('issuesStarFailed'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           Expanded(
             child: _issues == null
                 ? _SkeletonList(key: const ValueKey<String>('issues-skeleton'))
-                : AsyncView<List<Map<String, dynamic>>>(
-                    controller: _issues!,
-                    emptyIcon: Icons.inbox_outlined,
-                    emptyText: _t('issuesEmpty'),
-                    builder: (BuildContext context,
-                        List<Map<String, dynamic>> items) {
-                      final List<Map<String, dynamic>> shown = items
-                          .where(
-                              (Map<String, dynamic> item) => _matchFilter(item))
-                          .toList();
-                      if (shown.isEmpty) {
-                        return OgLAsyncEmptyPane(
-                          icon: Icons.inbox_outlined,
-                          text: _t('issuesEmpty'),
-                        );
-                      }
-                      return ListView.separated(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-                        itemCount: shown.length,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            const Divider(height: 1),
-                        itemBuilder: (BuildContext context, int index) {
-                          final Map<String, dynamic> item = shown[index];
-                          final bool mine = _mineUrls.contains(
-                            ghStr(item, 'html_url'),
+                : OgLRefreshIndicator(
+                    onRefresh: () => _issues!.load(),
+                    child: AsyncView<List<Map<String, dynamic>>>(
+                      controller: _issues!,
+                      emptyIcon: Icons.inbox_outlined,
+                      emptyText: _t('issuesEmpty'),
+                      builder: (BuildContext context,
+                          List<Map<String, dynamic>> items) {
+                        final List<Map<String, dynamic>> shown = items
+                            .where((Map<String, dynamic> item) =>
+                                _matchFilter(item))
+                            .toList();
+                        if (shown.isEmpty) {
+                          return OgLAsyncEmptyPane(
+                            icon: Icons.inbox_outlined,
+                            text: _t('issuesEmpty'),
                           );
-                          final ThemeData theme = Theme.of(context);
-                          // ★ 精修：状态由「仅色点」升级为**文字徽标**——
-                          //   开放/已关闭一眼可辨，读屏也拿到状态词；同时修掉
-                          //   此前把 issue_page 的加载态文案 openNow（「打开中」）
-                          //   误当「开放」状态词的缺陷。
-                          final String state = ghStr(item, 'state');
-                          final bool closed = state == 'closed';
-                          final String stateLabel = closed
-                              ? _t('issueStateClosed')
-                              : _t('issueStateOpen');
-                          // 状态色（closed = 次要色，open = 主色），供徽标取用。
-                          final Color stateColor = closed
-                              ? theme.colorScheme.secondaryContainer
-                              : theme.colorScheme.primaryContainer;
-                          // a11y：可点击议题行补 button 语义，状态词进 label。
-                          return Semantics(
-                            button: true,
-                            label: '$stateLabel, ${ghStr(item, 'title')}, '
-                                '${_repoFullOf(item)} #${ghInt(item, 'number')}',
-                            onTap: () => unawaited(_openIssue(item)),
-                            excludeSemantics: true,
-                            child: InkWell(
-                              key: ValueKey<String>(
-                                'issue-${ghStr(item, 'html_url')}',
-                              ),
+                        }
+                        return ListView.separated(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: OgLSpace.sm),
+                          itemCount: shown.length,
+                          separatorBuilder: (BuildContext context, int index) =>
+                              const Divider(height: 1),
+                          itemBuilder: (BuildContext context, int index) {
+                            final Map<String, dynamic> item = shown[index];
+                            final bool mine = _mineUrls.contains(
+                              ghStr(item, 'html_url'),
+                            );
+                            final ThemeData theme = Theme.of(context);
+                            // ★ 精修：状态由「仅色点」升级为**文字徽标**——
+                            //   开放/已关闭一眼可辨，读屏也拿到状态词；同时修掉
+                            //   此前把 issue_page 的加载态文案 openNow（「打开中」）
+                            //   误当「开放」状态词的缺陷。
+                            final String state = ghStr(item, 'state');
+                            final bool closed = state == 'closed';
+                            final String stateLabel = closed
+                                ? _t('issueStateClosed')
+                                : _t('issueStateOpen');
+                            // 状态色（closed = 次要色，open = 主色），供徽标取用。
+                            final Color stateColor = closed
+                                ? theme.colorScheme.secondaryContainer
+                                : theme.colorScheme.primaryContainer;
+                            // a11y：可点击议题行补 button 语义，状态词进 label。
+                            return Semantics(
+                              button: true,
+                              label: '$stateLabel, ${ghStr(item, 'title')}, '
+                                  '${_repoFullOf(item)} #${ghInt(item, 'number')}',
                               onTap: () => unawaited(_openIssue(item)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: OgLSpace.lg,
-                                  vertical: OgLSpace.sm,
+                              excludeSemantics: true,
+                              child: InkWell(
+                                key: ValueKey<String>(
+                                  'issue-${ghStr(item, 'html_url')}',
                                 ),
-                                child: Row(
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: <Widget>[
-                                              // 状态徽标：文字 + 容器色底，
-                                              // 全部取自 colorScheme，无裸色值。
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: OgLSpace.sm,
-                                                  vertical: OgLSpace.xxs,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: stateColor,
-                                                  borderRadius: OgLRadius.cXs,
-                                                ),
-                                                child: Text(
-                                                  stateLabel,
-                                                  style: theme
-                                                      .textTheme.labelSmall
-                                                      ?.copyWith(
-                                                    color: closed
-                                                        ? theme.colorScheme
-                                                            .onSecondaryContainer
-                                                        : theme.colorScheme
-                                                            .onPrimaryContainer,
+                                onTap: () => unawaited(_openIssue(item)),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: OgLSpace.lg,
+                                    vertical: OgLSpace.sm,
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: <Widget>[
+                                                // 状态徽标：文字 + 容器色底，
+                                                // 全部取自 colorScheme，无裸色值。
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: OgLSpace.sm,
+                                                    vertical: OgLSpace.xxs,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: stateColor,
+                                                    borderRadius: OgLRadius.cXs,
+                                                  ),
+                                                  child: Text(
+                                                    stateLabel,
+                                                    style: theme
+                                                        .textTheme.labelSmall
+                                                        ?.copyWith(
+                                                      color: closed
+                                                          ? theme.colorScheme
+                                                              .onSecondaryContainer
+                                                          : theme.colorScheme
+                                                              .onPrimaryContainer,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                              const SizedBox(
-                                                  width: OgLSpace.sm),
-                                              Expanded(
-                                                child: Text(
-                                                  ghStr(item, 'title'),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: theme
-                                                      .textTheme.titleMedium,
+                                                const SizedBox(
+                                                    width: OgLSpace.sm),
+                                                Expanded(
+                                                  child: Text(
+                                                    ghStr(item, 'title'),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: theme
+                                                        .textTheme.titleMedium,
+                                                  ),
                                                 ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                                height: OgLSpace.xxs),
+                                            Text(
+                                              '${mine ? '@me · ' : ''}'
+                                              '${_repoFullOf(item)} '
+                                              '#${ghInt(item, 'number')} · '
+                                              '${ghLogin(item)} · '
+                                              '${_relativeTime(ghStr(item, 'created_at'))}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                color: theme.colorScheme
+                                                    .onSurfaceVariant,
                                               ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: OgLSpace.xxs),
-                                          Text(
-                                            '${mine ? '@me · ' : ''}'
-                                            '${_repoFullOf(item)} '
-                                            '#${ghInt(item, 'number')} · '
-                                            '${ghLogin(item)} · '
-                                            '${_relativeTime(ghStr(item, 'created_at'))}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.bodySmall
-                                                ?.copyWith(
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: OgLSpace.sm),
+                                      // 右侧：评论数 + 进入箭头。
+                                      Semantics(
+                                        label: _t('issuesComments', {
+                                          'count': ghInt(item, 'comments'),
+                                        }),
+                                        excludeSemantics: true,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Icon(
+                                              Icons.chat_bubble_outline,
+                                              size: OgLIconSize.sm,
                                               color: theme
                                                   .colorScheme.onSurfaceVariant,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: OgLSpace.xxs),
+                                            Text(
+                                              '${ghInt(item, 'comments')}',
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                            const SizedBox(width: OgLSpace.xxs),
+                                            Icon(
+                                              Icons.chevron_right,
+                                              size: OgLIconSize.md,
+                                              color: theme
+                                                  .colorScheme.onSurfaceVariant,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: OgLSpace.sm),
-                                    // 右侧：评论数 + 进入箭头。
-                                    Semantics(
-                                      label: _t('issuesComments', {
-                                        'count': ghInt(item, 'comments'),
-                                      }),
-                                      excludeSemantics: true,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Icon(
-                                            Icons.chat_bubble_outline,
-                                            size: OgLIconSize.sm,
-                                            color: theme
-                                                .colorScheme.onSurfaceVariant,
-                                          ),
-                                          const SizedBox(width: OgLSpace.xxs),
-                                          Text(
-                                            '${ghInt(item, 'comments')}',
-                                            style: theme.textTheme.bodySmall,
-                                          ),
-                                          const SizedBox(width: OgLSpace.xxs),
-                                          Icon(
-                                            Icons.chevron_right,
-                                            size: OgLIconSize.md,
-                                            color: theme
-                                                .colorScheme.onSurfaceVariant,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ), // Semantics 议题行
-                          );
-                        },
-                      );
-                    },
+                              ), // Semantics 议题行
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

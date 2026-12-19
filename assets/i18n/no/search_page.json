@@ -55,5 +55,6 @@
   "feedReload": "Last inn på nytt",
   "repoUpdated": "Oppdatert {time}",
   "issueStateOpen": "Åpen",
-  "issueStateClosed": "Lukket"
+  "issueStateClosed": "Lukket",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

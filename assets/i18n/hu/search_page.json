@@ -55,5 +55,6 @@
   "feedReload": "Újratöltés",
   "repoUpdated": "Frissítve {time}",
   "issueStateOpen": "Nyitott",
-  "issueStateClosed": "Lezárt"
+  "issueStateClosed": "Lezárt",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

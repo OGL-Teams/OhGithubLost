@@ -9,8 +9,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
@@ -59,10 +61,38 @@ class PullPage extends StatefulWidget {
 class _PullPageState extends State<PullPage> {
   AsyncController<List<Map<String, dynamic>>>? _files;
 
+  /// PR 详情镜像：列表项（Pull Request Simple）没有布尔 `merged` / `mergeable`，
+  /// 打开后取一次 `GET pulls/{n}` 回填（P2-1）；通知入口只有 number 也能用。
+  late Map<String, dynamic> _pull = widget.pull;
+
   @override
   void initState() {
     super.initState();
     _filesC().loadIfNeeded();
+    unawaited(_loadDetail());
+  }
+
+  Future<void> _loadDetail() async {
+    try {
+      final Map<String, dynamic>? detail =
+          await widget.surface.domain.api.pull(widget.fullName, widget.number);
+      if (!mounted || detail == null) {
+        return;
+      }
+      setState(() => _pull = detail);
+    } on Object catch (error) {
+      if (!mounted) {
+        return;
+      }
+      OgLNotifier.of(context).warning(ogLUserError(error));
+    }
+  }
+
+  Future<void> _refresh() async {
+    await Future.wait<void>(<Future<void>>[
+      _filesC().load(),
+      _loadDetail(),
+    ]);
   }
 
   @override
@@ -79,48 +109,58 @@ class _PullPageState extends State<PullPage> {
     final controller = AsyncController<List<Map<String, dynamic>>>(
       label: _t('changedFiles'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () =>
-          widget.surface.domain.api.pullFiles(widget.fullName, widget.number),
+      // 超过 100 个文件的 PR 不能只取第 1 页（P1-3）。
+      loader: () => _allPullFiles(),
     );
     _files = controller;
     return controller;
   }
 
+  Future<List<Map<String, dynamic>>> _allPullFiles() async {
+    final List<Map<String, dynamic>> all = <Map<String, dynamic>>[];
+    const int perPage = 100;
+    for (int page = 1; page <= 10; page++) {
+      final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
+          .pullFiles(widget.fullName, widget.number,
+              perPage: perPage, page: page);
+      all.addAll(chunk);
+      if (chunk.length < perPage) {
+        break;
+      }
+    }
+    return all;
+  }
+
   /// PR 状态 → 中文（打开 / 已合并 / 草稿 / 已关闭）。
   String _stateText() {
-    final String state = ghStr(widget.pull, 'state');
-    // 列表接口（Pull Request Simple）没有布尔 merged；靠 merged_at / merge_commit_sha。
-    final bool merged = ghStr(widget.pull, 'merged_at').isNotEmpty ||
-        ghStr(widget.pull, 'merge_commit_sha').isNotEmpty;
-    final bool draft = widget.pull['draft'] == true;
-    if (merged) {
+    final String state = ghStr(_pull, 'state');
+    if (_isMerged) {
       return _t('merged');
     }
     if (state == 'closed') {
       return _t('closed');
     }
-    if (draft) {
+    if (_pull['draft'] == true) {
       return _t('draft');
     }
-    return state == 'open' ? _t('open') : state;
+    return state == 'open' || state.isEmpty ? _t('open') : _t('closed');
   }
 
+  bool get _isMerged =>
+      _pull['merged'] == true || ghStr(_pull, 'merged_at').isNotEmpty;
+
   OgLTone _stateTone() {
-    if (ghStr(widget.pull, 'merged_at').isNotEmpty ||
-        widget.pull['merged'] == true ||
-        ghStr(widget.pull, 'merge_commit_sha').isNotEmpty) {
+    if (_isMerged) {
       return OgLTone.primary;
     }
-    return ghStr(widget.pull, 'state') == 'open'
-        ? OgLTone.primary
-        : OgLTone.neutral;
+    return ghStr(_pull, 'state') == 'open' ? OgLTone.primary : OgLTone.neutral;
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final String title = ghStr(widget.pull, 'title');
-    final String body = ghStrOrNull(widget.pull, 'body') ?? '';
+    final String title = ghStr(_pull, 'title');
+    final String body = ghStrOrNull(_pull, 'body') ?? '';
     return Scaffold(
       appBar: OgLAppBar(
         title: OgLSharedTitle(
@@ -133,7 +173,7 @@ class _PullPageState extends State<PullPage> {
         ),
       ),
       body: OgLRefreshIndicator(
-        onRefresh: () => _filesC().load(),
+        onRefresh: _refresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: <Widget>[
@@ -157,10 +197,8 @@ class _PullPageState extends State<PullPage> {
                         const SizedBox(width: OgLSpace.sm),
                         Expanded(
                           child: Text(
-                            '${_t('byAuthor', {
-                                  'login': ghLogin(widget.pull)
-                                })} · '
-                            '${ghDate(widget.pull, 'created_at')}',
+                            '${_t('byAuthor', {'login': ghLogin(_pull)})} · '
+                            '${ghDate(_pull, 'created_at')}',
                             style: theme.textTheme.bodySmall,
                           ),
                         ),

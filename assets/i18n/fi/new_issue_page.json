@@ -10,5 +10,6 @@
   "titleHelper": "Tiivistä ongelma lyhyessä otsikossa",
   "bodyHelper": "Markdown tuettu; voi jättää tyhjäksi",
   "bodyTooLong": "Leipäteksti on liian pitkä ({length}/{max} merkkiä); lyhennä",
-  "retry": "Yritä uudelleen"
+  "retry": "Yritä uudelleen",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

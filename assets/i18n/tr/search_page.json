@@ -55,5 +55,6 @@
   "feedReload": "Yeniden yükle",
   "repoUpdated": "{time} güncellendi",
   "issueStateOpen": "Açık",
-  "issueStateClosed": "Kapalı"
+  "issueStateClosed": "Kapalı",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

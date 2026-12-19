@@ -55,5 +55,6 @@
   "feedReload": "โหลดใหม่",
   "repoUpdated": "อัปเดตเมื่อ {time}",
   "issueStateOpen": "เปิด",
-  "issueStateClosed": "ปิด"
+  "issueStateClosed": "ปิด",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

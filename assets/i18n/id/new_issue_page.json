@@ -10,5 +10,6 @@
   "titleHelper": "Ringkas masalah dengan judul singkat",
   "bodyHelper": "Mendukung Markdown; boleh dikosongkan",
   "bodyTooLong": "Isi terlalu panjang ({length}/{max} karakter); persingkat",
-  "retry": "Coba lagi"
+  "retry": "Coba lagi",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

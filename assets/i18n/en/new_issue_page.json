@@ -10,5 +10,6 @@
   "titleHelper": "Summarize the issue in a short title",
   "bodyHelper": "Markdown supported; leave blank if unnecessary",
   "bodyTooLong": "Body is too long ({length}/{max} characters); please shorten it",
-  "retry": "Retry"
+  "retry": "Retry",
+  "titleTooLong": "Title is too long ({length}/{max} characters). Please shorten it and try again."
 }

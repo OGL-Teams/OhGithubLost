@@ -55,5 +55,6 @@
   "feedReload": "Ladda om",
   "repoUpdated": "Uppdaterad {time}",
   "issueStateOpen": "Öppen",
-  "issueStateClosed": "Stängd"
+  "issueStateClosed": "Stängd",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

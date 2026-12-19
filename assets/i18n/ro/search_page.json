@@ -55,5 +55,6 @@
   "feedReload": "Reîncarcă",
   "repoUpdated": "Actualizat {time}",
   "issueStateOpen": "Deschis",
-  "issueStateClosed": "Închis"
+  "issueStateClosed": "Închis",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

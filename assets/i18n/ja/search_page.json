@@ -55,5 +55,6 @@
   "feedReload": "再読み込み",
   "repoUpdated": "{time} に更新",
   "issueStateOpen": "オープン",
-  "issueStateClosed": "クローズ"
+  "issueStateClosed": "クローズ",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

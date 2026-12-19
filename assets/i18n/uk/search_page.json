@@ -55,5 +55,6 @@
   "feedReload": "Перезавантажити",
   "repoUpdated": "Оновлено {time}",
   "issueStateOpen": "Відкрито",
-  "issueStateClosed": "Закрито"
+  "issueStateClosed": "Закрито",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

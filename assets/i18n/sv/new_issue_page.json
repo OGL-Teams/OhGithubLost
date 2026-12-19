@@ -10,5 +10,6 @@
   "titleHelper": "Sammanfatta problemet med en kort rubrik",
   "bodyHelper": "Markdown stöds; kan lämnas tom",
   "bodyTooLong": "Brödtexten är för lång ({length}/{max} tecken); korta ner den",
-  "retry": "Försök igen"
+  "retry": "Försök igen",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

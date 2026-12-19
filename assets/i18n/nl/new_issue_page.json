@@ -10,5 +10,6 @@
   "titleHelper": "Vat het probleem samen in een korte titel",
   "bodyHelper": "Markdown ondersteund; mag leeg blijven",
   "bodyTooLong": "Body is te lang ({length}/{max} tekens); verkort het",
-  "retry": "Opnieuw proberen"
+  "retry": "Opnieuw proberen",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

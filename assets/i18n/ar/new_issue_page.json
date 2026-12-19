@@ -10,5 +10,6 @@
   "titleHelper": "لخّص المشكلة بعنوان قصير",
   "bodyHelper": "يدعم Markdown؛ يمكن تركه فارغًا",
   "bodyTooLong": "النص طويل جدًا ({length}/{max} حرفًا)؛ يرجى اختصاره",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

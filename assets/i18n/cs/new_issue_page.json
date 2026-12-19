@@ -10,5 +10,6 @@
   "titleHelper": "Shrňte problém krátkým názvem",
   "bodyHelper": "Markdown podporován; lze nechat prázdné",
   "bodyTooLong": "Text je příliš dlouhý ({length}/{max} znaků); zkraťte jej",
-  "retry": "Zkusit znovu"
+  "retry": "Zkusit znovu",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

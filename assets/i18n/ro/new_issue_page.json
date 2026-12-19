@@ -10,5 +10,6 @@
   "titleHelper": "Rezumă problema într-un titlu scurt",
   "bodyHelper": "Markdown acceptat; poate rămâne gol",
   "bodyTooLong": "Corpul este prea lung ({length}/{max} caractere); scurtează-l",
-  "retry": "Reîncearcă"
+  "retry": "Reîncearcă",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

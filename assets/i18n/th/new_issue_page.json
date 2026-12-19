@@ -10,5 +10,6 @@
   "titleHelper": "สรุปปัญหาด้วยหัวข้อสั้น ๆ",
   "bodyHelper": "รองรับ Markdown เว้นว่างได้",
   "bodyTooLong": "เนื้อหายาวเกินไป ({length}/{max} ตัวอักษร) กรุณาย่อให้สั้นลง",
-  "retry": "ลองอีกครั้ง"
+  "retry": "ลองอีกครั้ง",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
 }

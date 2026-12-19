@@ -28,6 +28,17 @@ mixin GhApiIssuesMixin on GhApiBase {
                   !item.containsKey('pull_request'))
               .toList());
 
+  /// 单条 Issue 详情（`GET /repos/{o}/{r}/issues/{n}`）。
+  ///
+  /// 搜索 / 通知给出的可能只有定位字段（number），或精简对象；IssuePage
+  /// 打开时必须拉一次详情再回填状态/标题/正文/标签/指派人/评论数。
+  /// （PR 同样走这个接口，但合并/mergeable 另见 [pull]。）
+  Future<Map<String, dynamic>?> issue(String fullName, int number) =>
+      client.getObject(
+        '/repos/$fullName/issues/$number',
+        label: 'GET issues/$number',
+      );
+
   /// 新建 Issue。
   Future<Map<String, dynamic>> createIssue(
     String fullName, {
@@ -72,10 +83,14 @@ mixin GhApiIssuesMixin on GhApiBase {
   /// Issue 评论。
   Future<List<Map<String, dynamic>>> issueComments(
     String fullName,
-    int number,
-  ) =>
+    int number, {
+    int perPage = 100,
+    int page = 1,
+  }) =>
       client.getList(
         '/repos/$fullName/issues/$number/comments',
+        // ★ per_page 默认 30 会静默截断 >30 条的评论（头部计数仍按总数）。
+        query: <String, String>{'per_page': '$perPage', 'page': '$page'},
         label: 'GET issue comments',
       );
 
@@ -187,7 +202,10 @@ mixin GhApiIssuesMixin on GhApiBase {
   ///   API 基点同源的请求附 `authorization`（gist raw 主机拿不到令牌）。
   Future<String> rawText(String url) async {
     final Uri? uri = Uri.tryParse(url);
-    if (uri == null || uri.scheme != 'https' || !_isRawAllowedHost(uri.host)) {
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        (uri.hasPort && uri.port != 443) ||
+        !_isRawAllowedHost(uri.host)) {
       throw GhNotFoundException(url, body: 'raw 文本地址不在允许的 GitHub 主机范围内');
     }
     final response = await client.send(
@@ -204,7 +222,7 @@ mixin GhApiIssuesMixin on GhApiBase {
         h.endsWith('.githubusercontent.com');
   }
 
-  /// Actions 运行列表。
+  /// 读取仓库文件文本（走 `contents` 一致性缓存；文件不存在返回 null）。
   Future<String?> rawFileText(
     String fullName,
     String path, {
@@ -220,8 +238,16 @@ mixin GhApiIssuesMixin on GhApiBase {
   }
 
   /// 仓库标签列表。GET /repos/{fullName}/labels
-  Future<List<Map<String, dynamic>>> labels(String fullName) =>
-      client.getList('/repos/$fullName/labels', label: 'GET labels');
+  Future<List<Map<String, dynamic>>> labels(
+    String fullName, {
+    int perPage = 100,
+    int page = 1,
+  }) =>
+      client.getList(
+        '/repos/$fullName/labels',
+        query: <String, String>{'per_page': '$perPage', 'page': '$page'},
+        label: 'GET labels',
+      );
 
   /// README（Markdown 原文）。
   ///

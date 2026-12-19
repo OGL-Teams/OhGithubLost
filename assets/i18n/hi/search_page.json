@@ -55,5 +55,6 @@
   "feedReload": "फिर से लोड करें",
   "repoUpdated": "{time} अपडेट किया गया",
   "issueStateOpen": "खुला",
-  "issueStateClosed": "बंद"
+  "issueStateClosed": "बंद",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

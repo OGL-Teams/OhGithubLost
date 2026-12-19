@@ -10,5 +10,6 @@
   "titleHelper": "Fasse das Problem mit einem kurzen Titel zusammen",
   "bodyHelper": "Markdown unterstützt; kann leer bleiben",
   "bodyTooLong": "Textkörper ist zu lang ({length}/{max} Zeichen); bitte kürzen",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "titleTooLong": "Der Titel ist zu lang ({length}/{max} Zeichen). Bitte kürzen Sie ihn und versuchen Sie es erneut."
 }

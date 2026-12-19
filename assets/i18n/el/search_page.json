@@ -55,5 +55,6 @@
   "feedReload": "Φόρτωση ξανά",
   "repoUpdated": "Ενημερώθηκε {time}",
   "issueStateOpen": "Ανοιχτό",
-  "issueStateClosed": "Κλειστό"
+  "issueStateClosed": "Κλειστό",
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
 }

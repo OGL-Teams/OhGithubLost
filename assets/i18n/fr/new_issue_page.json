@@ -10,5 +10,6 @@
   "titleHelper": "Résumez le problème par un titre court",
   "bodyHelper": "Markdown pris en charge ; peut rester vide",
   "bodyTooLong": "Le corps est trop long ({length}/{max} caractères) ; raccourcissez-le",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "titleTooLong": "Le titre est trop long ({length}/{max} caractères). Veuillez le raccourcir et réessayer."
 }

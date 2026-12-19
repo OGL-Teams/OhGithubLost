@@ -27,6 +27,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import 'issue/issue_dialogs.dart';
 import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
 
@@ -139,7 +140,12 @@ class IssuePage extends StatefulWidget {
 
 class _IssuePageState extends State<IssuePage> {
   AsyncController<List<Map<String, dynamic>>>? _comments;
-  late String _state = ghStr(widget.issue, 'state');
+
+  /// 当前详情镜像：列表/通知可能只给定位字段（number），initState 里
+  /// 取一次 `GET issues/{n}` 回填（此前整页只读 _issue → 状态/标题/
+  /// 正文/作者/时间/评论数全部空白或错误）。
+  late Map<String, dynamic> _issue = widget.issue;
+  late String _state = ghStr(_issue, 'state');
   bool _busy = false;
   bool _locked = false;
 
@@ -153,6 +159,18 @@ class _IssuePageState extends State<IssuePage> {
 
   /// 评论输入。
   final TextEditingController _comment = TextEditingController();
+
+  /// 对话框控制器（P1-2）：必须随 State 释放，不能在 `await ogLShowDialog`
+  /// 返回当帧 dispose——对话框退场动画期间 TextField 仍会访问 controller。
+  TextEditingController? _editTitleCtrl;
+  TextEditingController? _editBodyCtrl;
+  TextEditingController? _assigneesCtrl;
+  TextEditingController? _editCommentCtrl;
+
+  TextEditingController _takeCtrl(TextEditingController? old, String text) {
+    old?.dispose();
+    return TextEditingController(text: text);
+  }
 
   /// 评论输入框焦点：空态「写评论」CTA 滚动到输入区后聚焦（批 1a 接真）。
   final FocusNode _commentFocus = FocusNode();
@@ -170,30 +188,67 @@ class _IssuePageState extends State<IssuePage> {
   bool? _canWrite;
 
   /// 详情页可变字段的本地镜像（编辑 / 标签 / 指派人成功后刷新）。
-  late String _title = ghStr(widget.issue, 'title');
+  late String _title = ghStr(_issue, 'title');
 
-  /// 正文本地镜像：编辑成功后立即回显（此前只更新 _title，正文读 widget.issue）。
-  late String _body = ghStrOrNull(widget.issue, 'body') ?? '';
-  late List<String> _labels = _labelNamesOf(widget.issue);
-  late List<String> _assignees = _loginsOf(widget.issue, 'assignees');
+  /// 正文本地镜像：编辑成功后立即回显（此前只更新 _title，正文读 _issue）。
+  late String _body = ghStrOrNull(_issue, 'body') ?? '';
+  late List<String> _labels = _labelNamesOf(_issue);
+  late List<String> _assignees = _loginsOf(_issue, 'assignees');
 
   /// 列表接口给出的评论数；本地发表成功后自增，保持头部计数与列表一致。
-  late int _commentCount = ghInt(widget.issue, 'comments');
+  late int _commentCount = ghInt(_issue, 'comments');
 
-  int get _number => ghInt(widget.issue, 'number');
+  int get _number => ghInt(_issue, 'number');
 
   @override
   void initState() {
     super.initState();
-    _locked = widget.issue['locked'] == true;
+    _locked = _issue['locked'] == true;
     _commentsC().loadIfNeeded();
     _resolveCanWrite();
     _resolveViewerLogin();
+    // 精简对象（只有 number/title/html_url）必须补详情；完整列表对象跳过。
+    if (_state.isEmpty ||
+        _title.isEmpty ||
+        _issue['user'] == null ||
+        !_issue.containsKey('created_at')) {
+      _loadIssueDetail();
+    }
+  }
+
+  /// 拉取一次 Issue 详情并回填本地镜像与编辑态字段。
+  Future<void> _loadIssueDetail() async {
+    try {
+      final Map<String, dynamic>? detail =
+          await widget.surface.domain.api.issue(widget.fullName, _number);
+      if (!mounted || detail == null) {
+        return;
+      }
+      setState(() {
+        _issue = detail;
+        _state = ghStr(detail, 'state');
+        _title = ghStr(detail, 'title');
+        _body = ghStrOrNull(detail, 'body') ?? '';
+        _labels = _labelNamesOf(detail);
+        _assignees = _loginsOf(detail, 'assignees');
+        _commentCount = ghInt(detail, 'comments');
+        _locked = detail['locked'] == true;
+      });
+    } catch (error) {
+      final String msg = ogLUserError(error);
+      if (mounted) {
+        OgLNotifier.of(context).warning(msg);
+      }
+    }
   }
 
   @override
   void dispose() {
     _comments?.dispose();
+    _editTitleCtrl?.dispose();
+    _editBodyCtrl?.dispose();
+    _assigneesCtrl?.dispose();
+    _editCommentCtrl?.dispose();
     _comment.dispose();
     _commentFocus.dispose();
     _scroll.dispose();
@@ -223,11 +278,25 @@ class _IssuePageState extends State<IssuePage> {
     final controller = AsyncController<List<Map<String, dynamic>>>(
       label: _t('comments'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () =>
-          widget.surface.domain.api.issueComments(widget.fullName, _number),
+      loader: _allComments,
     );
     _comments = controller;
     return controller;
+  }
+
+  Future<List<Map<String, dynamic>>> _allComments() async {
+    final List<Map<String, dynamic>> all = <Map<String, dynamic>>[];
+    const int perPage = 100;
+    for (int page = 1; page <= 20; page++) {
+      final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
+          .issueComments(widget.fullName, _number,
+              perPage: perPage, page: page);
+      all.addAll(chunk);
+      if (chunk.length < perPage) {
+        break;
+      }
+    }
+    return all;
   }
 
   /// 判定写权限：`GET /repos/{o}/{r}` 返回 `permissions.push`。
@@ -334,8 +403,8 @@ class _IssuePageState extends State<IssuePage> {
     if (_busy) {
       return;
     }
-    final titleController = TextEditingController(text: _title);
-    final bodyController = TextEditingController(text: _body);
+    final titleController = _editTitleCtrl = _takeCtrl(_editTitleCtrl, _title);
+    final bodyController = _editBodyCtrl = _takeCtrl(_editBodyCtrl, _body);
 
     // 写在对话框内原地发起：保存后不立即 pop，_runWrite 期间 _dialogBusy
     // 驱动按钮内 spinner；成功才 pop(true)，失败则对话框留着让用户修改重试（F-01）。
@@ -382,15 +451,13 @@ class _IssuePageState extends State<IssuePage> {
     await ogLShowDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => _EditIssueDialog(
+      builder: (BuildContext dialogContext) => OgLIssueEditDialog(
         titleController: titleController,
         bodyController: bodyController,
         busy: _dialogBusy,
         onSave: saveInDialog,
       ),
     );
-    titleController.dispose();
-    bodyController.dispose();
   }
 
   // ───────────────────────── 标签管理 ─────────────────────────
@@ -401,7 +468,16 @@ class _IssuePageState extends State<IssuePage> {
     }
     List<Map<String, dynamic>> allLabels;
     try {
-      allLabels = await widget.surface.domain.api.labels(widget.fullName);
+      allLabels = <Map<String, dynamic>>[];
+      const int perPage = 100;
+      for (int page = 1; page <= 10; page++) {
+        final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
+            .labels(widget.fullName, perPage: perPage, page: page);
+        allLabels.addAll(chunk);
+        if (chunk.length < perPage) {
+          break;
+        }
+      }
     } catch (error) {
       // 标签清单拉取失败：写日志留痕，并给用户可见提示（此前完全静默）。
       OgLAppLog.instance.add(
@@ -451,7 +527,7 @@ class _IssuePageState extends State<IssuePage> {
     await ogLShowDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => _LabelsDialog(
+      builder: (BuildContext dialogContext) => OgLIssueLabelsDialog(
         allNames: allNames,
         selected: selected,
         busy: _dialogBusy,
@@ -466,7 +542,8 @@ class _IssuePageState extends State<IssuePage> {
     if (_busy) {
       return;
     }
-    final controller = TextEditingController(text: _assignees.join(', '));
+    final controller =
+        _assigneesCtrl = _takeCtrl(_assigneesCtrl, _assignees.join(', '));
     Future<void> saveInDialog(BuildContext dialogContext) async {
       final List<String> target = controller.text
           .split(',')
@@ -498,13 +575,12 @@ class _IssuePageState extends State<IssuePage> {
     await ogLShowDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => _AssigneesDialog(
+      builder: (BuildContext dialogContext) => OgLIssueAssigneesDialog(
         controller: controller,
         busy: _dialogBusy,
         onSave: saveInDialog,
       ),
     );
-    controller.dispose();
   }
 
   // ───────────────────────── 锁定 / 解锁 ─────────────────────────
@@ -606,7 +682,8 @@ class _IssuePageState extends State<IssuePage> {
       return;
     }
     final int commentId = ghInt(comment, 'id');
-    final controller = TextEditingController(text: ghStr(comment, 'body'));
+    final controller =
+        _editCommentCtrl = _takeCtrl(_editCommentCtrl, ghStr(comment, 'body'));
     Future<void> saveInDialog(BuildContext dialogContext) async {
       final String body = controller.text.trim();
       if (body.isEmpty) {
@@ -653,13 +730,12 @@ class _IssuePageState extends State<IssuePage> {
     await ogLShowDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => _EditCommentDialog(
+      builder: (BuildContext dialogContext) => OgLIssueEditCommentDialog(
         controller: controller,
         busy: _dialogBusy,
         onSave: saveInDialog,
       ),
     );
-    controller.dispose();
   }
 
   Future<void> _deleteComment(Map<String, dynamic> comment) async {
@@ -950,7 +1026,7 @@ class _IssuePageState extends State<IssuePage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final String body = ghStrOrNull(widget.issue, 'body') ?? '';
+    final String body = ghStrOrNull(_issue, 'body') ?? '';
     final bool open = _state == 'open';
     final bool canWrite = _canWrite == true;
     return Scaffold(
@@ -1020,11 +1096,11 @@ class _IssuePageState extends State<IssuePage> {
                         Expanded(
                           child: Text(
                             _t('openedBy', {
-                              'author': ghLogin(widget.issue).isEmpty
+                              'author': ghLogin(_issue).isEmpty
                                   ? OgLI18n.instance.t('common', 'unknown')
-                                  : ghLogin(widget.issue),
-                              'time': _relativeTime(
-                                  ghStr(widget.issue, 'created_at')),
+                                  : ghLogin(_issue),
+                              'time':
+                                  _relativeTime(ghStr(_issue, 'created_at')),
                             }),
                             style: theme.textTheme.bodySmall,
                             maxLines: 2,
@@ -1038,7 +1114,7 @@ class _IssuePageState extends State<IssuePage> {
                     // 更多操作里，头部只留一行摘要，评论更早进入首屏。
                     _metaSummaryRow(theme, open),
                     // 里程碑：仅在数据里带 milestone 时展示，缺口不占位。
-                    if (widget.issue['milestone']
+                    if (_issue['milestone']
                         case final Map<Object?, Object?> milestone)
                       ..._milestoneRows(theme, milestone),
                     const SizedBox(height: OgLSpace.md),
@@ -1277,234 +1353,6 @@ class _CommentCardState extends State<_CommentCard> {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// 对话框「取消」按钮：保存进行中禁用（避免中途关框后请求完成时误判）。
-Widget _dialogCancelButton(ValueListenable<bool> busy) {
-  return ValueListenableBuilder<bool>(
-    valueListenable: busy,
-    builder: (BuildContext context, bool saving, Widget? child) {
-      return TextButton(
-        onPressed: saving ? null : () => Navigator.of(context).pop(false),
-        child: child ?? Text(_t('cancel')),
-      );
-    },
-    child: Text(_t('cancel')),
-  );
-}
-
-/// 对话框「保存」按钮：忙碌时原地显示 spinner 并禁用，不立即 pop（F-01）。
-///
-/// 复用现有 `OgLInlineSpinner()` 规格（对齐
-/// `code_editor_page.dart:601`），文案复用 common 分片已有的 `loading` 键，
-/// 不新增键。忙碌时 `onPressed: null` 同时防重入。
-Widget _dialogSaveButton(
-  ValueListenable<bool> busy, {
-  required VoidCallback onSaved,
-}) {
-  return ValueListenableBuilder<bool>(
-    valueListenable: busy,
-    builder: (BuildContext context, bool saving, Widget? child) {
-      return FilledButton(
-        onPressed: saving ? null : onSaved,
-        child: saving
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox(
-                    width: OgLIconSize.sm,
-                    height: OgLIconSize.sm,
-                    child: OgLInlineSpinner(),
-                  ),
-                  const SizedBox(width: OgLSpace.xxs),
-                  Text(OgLI18n.instance.t('common', 'loading')),
-                ],
-              )
-            : child,
-      );
-    },
-    child: Text(_t('save')),
-  );
-}
-
-/// 编辑议题对话框（标题 + 正文）。
-class _EditIssueDialog extends StatelessWidget {
-  const _EditIssueDialog({
-    required this.titleController,
-    required this.bodyController,
-    required this.busy,
-    required this.onSave,
-  });
-
-  final TextEditingController titleController;
-  final TextEditingController bodyController;
-
-  /// 写操作进度（由页面的 [_dialogBusy] 提供）。
-  final ValueListenable<bool> busy;
-
-  /// 点保存的回调：由页面校验输入并发起写操作，成功后才 pop 对话框。
-  final void Function(BuildContext) onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_t('editIssue')),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            TextField(
-              controller: titleController,
-              decoration: InputDecoration(
-                labelText: _t('title'),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            TextField(
-              controller: bodyController,
-              minLines: 4,
-              maxLines: 10,
-              decoration: InputDecoration(
-                labelText: _t('bodyHint'),
-                helperText: _t('bodyMarkdownHint'),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: <Widget>[
-        _dialogCancelButton(busy),
-        _dialogSaveButton(busy, onSaved: () => onSave(context)),
-      ],
-    );
-  }
-}
-
-/// 标签多选对话框（PATCH 全量替换语义：勾选集合即目标集合）。
-class _LabelsDialog extends StatefulWidget {
-  const _LabelsDialog({
-    required this.allNames,
-    required this.selected,
-    required this.busy,
-    required this.onSave,
-  });
-
-  final List<String> allNames;
-  final Set<String> selected;
-  final ValueListenable<bool> busy;
-  final void Function(BuildContext) onSave;
-
-  @override
-  State<_LabelsDialog> createState() => _LabelsDialogState();
-}
-
-class _LabelsDialogState extends State<_LabelsDialog> {
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_t('labels')),
-      content: SizedBox(
-        width: 320,
-        child: widget.allNames.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.all(OgLSpace.md),
-                child: Text(_t('noLabels')),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    for (final String name in widget.allNames)
-                      CheckboxListTile(
-                        key: ValueKey<String>('label-$name'),
-                        value: widget.selected.contains(name),
-                        onChanged: (bool? checked) {
-                          setState(() {
-                            if (checked == true) {
-                              widget.selected.add(name);
-                            } else {
-                              widget.selected.remove(name);
-                            }
-                          });
-                        },
-                        title: Text(
-                          name,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-      ),
-      actions: <Widget>[
-        _dialogCancelButton(widget.busy),
-        _dialogSaveButton(widget.busy, onSaved: () => widget.onSave(context)),
-      ],
-    );
-  }
-}
-
-/// 指派人编辑对话框（登录名逗号分隔；PATCH 全量替换）。
-class _AssigneesDialog extends StatelessWidget {
-  const _AssigneesDialog({
-    required this.controller,
-    required this.busy,
-    required this.onSave,
-  });
-
-  final TextEditingController controller;
-  final ValueListenable<bool> busy;
-  final void Function(BuildContext) onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_t('assignees')),
-      content: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          hintText: _t('assigneesHint'),
-        ),
-      ),
-      actions: <Widget>[
-        _dialogCancelButton(busy),
-        _dialogSaveButton(busy, onSaved: () => onSave(context)),
-      ],
-    );
-  }
-}
-
-/// 编辑评论对话框。
-class _EditCommentDialog extends StatelessWidget {
-  const _EditCommentDialog({
-    required this.controller,
-    required this.busy,
-    required this.onSave,
-  });
-
-  final TextEditingController controller;
-  final ValueListenable<bool> busy;
-  final void Function(BuildContext) onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_t('commentEdit')),
-      content: TextField(
-        controller: controller,
-        minLines: 4,
-        maxLines: 10,
-        decoration: InputDecoration(
-          hintText: _t('bodyHint'),
-        ),
-      ),
-      actions: <Widget>[
-        _dialogCancelButton(busy),
-        _dialogSaveButton(busy, onSaved: () => onSave(context)),
-      ],
     );
   }
 }
