@@ -15,3 +15,14 @@ Future<void> ogLSelectionHaptic() async {
     // 平台通道不可用：忽略（无触感的设备本来就没有反馈）。
   }
 }
+
+/// 退出应用（Android 返回键双击退出）：`SystemNavigator.pop`。
+///
+/// 页面不得直接 import `flutter/services`（R8）；交互通道全部收在 controller。
+Future<void> ogLExitApp() async {
+  try {
+    await SystemNavigator.pop();
+  } on Object {
+    // 平台通道不可用：忽略。
+  }
+}

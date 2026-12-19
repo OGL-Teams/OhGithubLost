@@ -8,8 +8,7 @@
 ///   规则集中在这个文件。
 library;
 
-import 'dart:ui' show Color;
-
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 
 import '../../kernel/log/og_l_log_file.dart';

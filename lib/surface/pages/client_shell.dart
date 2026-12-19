@@ -200,7 +200,7 @@ class _OgLClientShellState extends State<OgLClientShell> {
           OgLNotifier.of(context)
               .info(OgLI18n.instance.t('shell', kOgLBackExitHintKey));
         case OgLBackAction.exit:
-          await SystemNavigator.pop();
+          await ogLExitApp();
       }
     } finally {
       _backHandling = false;
