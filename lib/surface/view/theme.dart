@@ -478,18 +478,11 @@ ThemeData buildOgLTheme(
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
     ),
 
-    // ── 页面转场（控件级进出场）─────────────────────────────────────
-    // Material 3 的 FadeForwards：新页淡入+轻微前移、旧页淡出；
-    // iOS/macOS 保留平台原生 Cupertino 侧滑返回。
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: <TargetPlatform, PageTransitionsBuilder>{
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-      },
-    ),
+    // ── 页面转场不在这里设 ──────────────────────────────────────────
+    // 转场只由 `SurfaceBridge.themeFor` 里的 `OgLMotion.pageTransitions(level)`
+    // 产出（按动效档位给时长/曲线/窗口，并遵守「减少动效」）。此前这里另写了
+    // 一份静态 FadeForwards/Cupertino 配置，与档位化转场是两套语言——
+    // 删掉，避免「改这份却没生效」的影子配置。
 
     // ── Tab（仓库页 9 个标签）：短下划线 + 无整条分隔线 ───────────────
     tabBarTheme: TabBarThemeData(

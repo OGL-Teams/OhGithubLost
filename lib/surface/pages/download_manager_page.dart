@@ -18,6 +18,7 @@ import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -241,21 +242,11 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 //   `ValueListenableBuilder` 的行为。这里必须自己从桥读快照。
                 final List<IxDownloadTask> tasks = surface.downloadTasks;
                 if (tasks.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          Icons.download_outlined,
-                          size: OgLIconSize.empty,
-                          color: theme.colorScheme.outlineVariant,
-                        ),
-                        const SizedBox(height: OgLSpace.md),
-                        Text(_t('empty')),
-                        const SizedBox(height: OgLSpace.xxs),
-                        Text(_t('emptyHint'), style: theme.textTheme.bodySmall),
-                      ],
-                    ),
+                  // 统一空态组件（与其它页面同结构/同字阶/带切换淡入）。
+                  return OgLAsyncEmptyPane(
+                    icon: Icons.download_outlined,
+                    text: _t('empty'),
+                    subtitle: _t('emptyHint'),
                   );
                 }
                 return ListView.separated(

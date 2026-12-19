@@ -59,7 +59,36 @@ class SettingsSectionPage extends StatefulWidget {
 class _SettingsSectionPageState extends State<SettingsSectionPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: OgLAppBar(title: Text(widget.title)),
+        // ★ 入口行 ↔ 子页应用栏共享元素（根页的 Hero 源在此闭合）：图标 +
+        //   标题从设置分类行生长到应用栏，与仓库页（repo_page）同一套机制。
+        appBar: OgLAppBar(
+          title: widget.sharedTag == null
+              ? Text(widget.title)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    OgLSharedElement(
+                      tag: ogLSharedTagSettingsIcon(widget.sharedTag!),
+                      material: false,
+                      child: OgLTonalIcon(
+                        widget.sharedIcon ?? Icons.settings_outlined,
+                        tone: widget.sharedTone,
+                      ),
+                    ),
+                    const SizedBox(width: OgLSpace.sm),
+                    Flexible(
+                      child: OgLSharedTitle(
+                        tag: ogLSharedTagSettingsTitle(widget.sharedTag!),
+                        child: Text(
+                          widget.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
         body: ListenableBuilder(
           listenable: widget.listenable,
           builder: (BuildContext context, Widget? _) {

@@ -68,20 +68,16 @@ class OgLSettingsGroup extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       // ★ 增删动画：子页里「字体管理」「自定义配色」这类可展开区段会让
       //   行数变化，直接换 children 是"啪"地跳一下；AnimatedSize 给出
-      //   高度过渡，逐项 Reveal 给出进入淡入。
+      //   高度过渡。行级入场由外层（settings_section_page 的 OgLRevealList）
+      //   统一驱动——这里再逐项 OgLReveal 就是两层动画、且每组 stagger 都从
+      //   0 重算（动效一致性审查 A6）。
       child: AnimatedSize(
         duration: OgLAnim.medium(context),
         curve: OgLAnim.curve(context),
         alignment: Alignment.topCenter,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (int i = 0; i < children.length; i++)
-              OgLReveal(
-                delay: OgLAnim.staggerOf(context, i),
-                child: children[i],
-              ),
-          ],
+          children: children,
         ),
       ),
     );

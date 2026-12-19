@@ -175,6 +175,40 @@ class RepoPage extends StatefulWidget {
   State<RepoPage> createState() => _RepoPageState();
 }
 
+/// 仓库页的 TabBar 包装：实现 [PreferredSizeWidget]，其 build context 天然
+/// 位于 DefaultTabController 之下——这样 onTap 里才能取到 controller 并用
+/// 档位化时长/曲线驱动切换（框架默认 200ms/ease，与其它页面不一致）。
+class _RepoTabBar extends StatelessWidget implements PreferredSizeWidget {
+  const _RepoTabBar({required this.tabs});
+
+  final List<Widget> tabs;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kTextTabBarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return TabBar(
+      tabs: tabs,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+      onTap: (int index) {
+        final TabController controller = DefaultTabController.of(context);
+        if (!OgLAnim.enabled(context)) {
+          controller.index = index;
+          return;
+        }
+        controller.animateTo(
+          index,
+          duration: OgLAnim.shellDuration(context),
+          curve: OgLAnim.curve(context),
+        );
+      },
+    );
+  }
+}
+
 class _RepoPageState extends State<RepoPage> {
   late GhRepo _repo = widget.repo;
   late String _branch = widget.repo.defaultBranch;
@@ -695,12 +729,7 @@ class _RepoPageState extends State<RepoPage> {
           ),
           // 9 个标签在窄屏放不下：MD3 用 isScrollable + 每页最小宽度，
           // 让标签横向滚动而不是把文字挤成竖排/裁切（截图实证）。
-          bottom: TabBar(
-            tabs: tabs,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-          ),
+          bottom: _RepoTabBar(tabs: tabs),
           actions: <Widget>[
             IconButton(
               icon: const Icon(Icons.search),

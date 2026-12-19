@@ -201,7 +201,7 @@ class OgLReveal extends StatefulWidget {
   /// 侧滑方向：1 = 从右/下进入，-1 = 从左/上进入。
   final int slideDirection;
 
-  /// 是否允许模糊入场。默认 `true`；列表里**尾部的项**应关掉。
+  /// 是否允许模糊入场。默认 `false`；只有前几项（`index < _kBlurItemLimit`）才开。
   ///
   /// 为什么需要：模糊是 `ImageFiltered` → 一次 `saveLayer`。一个长列表在
   /// `high` 以上档位会同时出现十几到几十层离屏合成，滚动直接掉帧——这正是
