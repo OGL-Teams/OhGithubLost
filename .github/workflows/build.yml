@@ -14,7 +14,7 @@
 #      - beta / alpha      → Pre-release（tag v{版本名}-{通道}）
 #    版本名 / 版本号会灌进 Android 产物（versionName / versionCode）。
 # ============================================================================
-name: Build
+name: build
 
 on:
   push:
@@ -82,14 +82,14 @@ jobs:
   # 启动时拒绝启动（开发旁路只对调试构建开放）。见 `tool/boot_manifest.py`。
   # ---------------------------------------------------------------------------
   manifest:
-    name: 生成引导清单（Ed25519签名）
+    name: manifest
     runs-on: ubuntu-latest
     steps:
       # ★ 发布参数护栏：手动触发时版本号必须**显式给出**。
       # 旧版给 version_name 默认值 `0.1.0`，于是"忘了填"就会产出 0.1.0 的包
       # （真事故：APK 显示 0.1.0，而 App 内部版本来自代码常量，看起来"正常"）。
       # 现在默认值已删除，这里再做一道硬校验，空值/非法值一律拒绝。
-      - name: 校验发布参数（手动触发必填）
+      - name: Validate inputs
         if: github.event_name == 'workflow_dispatch'
         env:
           VN: ${{ inputs.version_name }}
@@ -102,22 +102,22 @@ jobs:
           echo "$VNUM" | grep -Eq '^[1-9][0-9]*$' || { echo "::error::version_number 需为正整数，当前：$VNUM"; exit 1; }
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 安装签名依赖
+      - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check cryptography
 
       # ★ 私钥不随仓库保管：从 Secret `OGL_BOOT_KEY` 还原到 runner 临时目录。
       # 首次配置 / 轮换方式见 `.github/signing/README.md`。
-      - name: 还原签名私钥（Actions Secret）
+      - name: Restore signing key
         env:
           OGL_BOOT_KEY: ${{ secrets.OGL_BOOT_KEY }}
         run: |
           [ -n "$OGL_BOOT_KEY" ] || { echo '缺少 OGL_BOOT_KEY Secret（见 .github/signing/README.md）'; exit 1; }
           printf '%s' "$OGL_BOOT_KEY" > "$RUNNER_TEMP/ogl-boot-ed25519.key"
 
-      - name: 生成并注入 .dart_define.json
+      - name: Generate dart_define.json
         env:
           VERSION_INPUT: ${{ inputs.version_name }}
           # ★ 组织名下的 OAuth App Client ID（公开标识，非密钥）。
@@ -145,7 +145,7 @@ jobs:
               json.dump(data, fh, ensure_ascii=False, sort_keys=True)
           PY
 
-      - name: 上传注入件
+      - name: Upload dart_define.json
         uses: actions/upload-artifact@v4
         with:
           name: boot-manifest
@@ -155,7 +155,7 @@ jobs:
           retention-days: 14
 
   plan:
-    name: 构建计划（增量）
+    name: plan
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -200,15 +200,15 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
     steps:
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 下载引导清单注入件
+      - name: Download dart_define.json
         uses: actions/download-artifact@v4
         with:
           name: boot-manifest
 
-      - name: 注入 OAuth Client Secret（仅本机构建用，不上传）
+      - name: Inject OAuth client secret
         # ★ 不能写进上传的 dart_define.json —— 它会打进公开的 boot-manifest 产物。
         #   每个构建腿本地追加到 dart_define.json 后再 --dart-define-from-file。
         shell: bash
@@ -229,7 +229,7 @@ jobs:
               json.dump(data, fh, ensure_ascii=False, sort_keys=True)
           PY
 
-      - name: 安装 Flutter
+      - name: Set up Flutter
         # arm64 宿主（Linux/Windows）没有官方 SDK 归档，走下面独立的 git 安装。
         if: matrix.os != 'ubuntu-24.04-arm' && matrix.os != 'windows-11-arm'
         uses: subosito/flutter-action@v2
@@ -238,7 +238,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: 安装 Flutter（arm64 宿主 · git 方式）
+      - name: Set up Flutter (arm64 host)
         if: matrix.os == 'ubuntu-24.04-arm' || matrix.os == 'windows-11-arm'
         shell: bash
         run: |
@@ -257,10 +257,10 @@ jobs:
             echo "$HOME/flutter-sdk/bin" >> "$GITHUB_PATH"
           fi
 
-      - name: 环境信息
+      - name: Flutter version
         run: flutter --version
 
-      - name: 获取依赖
+      - name: Install dependencies
         run: flutter pub get
 
       # ★ 平台工程脚手架在**构建时生成**，不提交进仓库。
@@ -307,7 +307,17 @@ jobs:
       #
       # 键的设计：绑定 FLUTTER_VERSION + pubspec.yaml，并带 restore-keys
       #   前缀回退 —— 依赖变更不会用到旧缓存，版本递进也能命中旧缓存。
-      - name: 恢复 Gradle 依赖缓存（Maven 制品 / 发行版）
+      - name: Hash dependency manifest
+        # ★ 发版会改 pubspec 的 version 行 —— 若缓存键哈希整份 pubspec，
+        #   每次发版 Gradle 缓存都失效（v26.3.2 AAB 腿 575s 即冷缓存）。
+        #   去掉 version 行再哈希：只随依赖变化失效。
+        id: deps
+        shell: bash
+        run: |
+          H=$(grep -v '^version:' pubspec.yaml | sha256sum | cut -c1-16)
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Gradle cache
         id: android-cache
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
         uses: actions/cache/restore@v4
@@ -315,12 +325,12 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.yaml') }}
+          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
           restore-keys: |
             android-gradle-${{ env.FLUTTER_VERSION }}-
 
 
-      - name: 缓存 Flutter SDK（arm64 宿主 · git 方式克隆的）
+      - name: Cache Flutter SDK (arm64)
         # arm64 宿主没有官方 SDK 归档，只能 git clone —— 实测 Windows 这条
         # 要 124s、Linux 27s；且首次拉 SDK 后 Flutter 要自编译工具
         # （Windows 实测 54s）。缓存 clone 结果后全部省掉。
@@ -331,7 +341,7 @@ jobs:
           key: flutter-sdk-git-${{ env.FLUTTER_VERSION }}-${{ matrix.os }}
 
 
-      - name: 生成平台工程脚手架
+      - name: Generate platform projects
         # ★ Windows 默认 shell 是 pwsh，而下面的 `flutter create` / `rm -f`
         #   是 bash 语法；pwsh 会把 `-f` 判为歧义参数并直接退出（CI 实证）。
         shell: bash
@@ -343,7 +353,7 @@ jobs:
       #   这里只注入**物理上写不了 Dart** 的部分（安装期权限、编译期属性与宏、
       #   图标资源）—— 全部由 `tool/platform_spec.yaml` 声明，
       #   每一条都必须写清 why（脚本会强制校验）。
-      - name: 注入 Android 平台私有文件（权限 / 编译属性 / 图标）
+      - name: Inject Android platform files
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
         shell: bash
         run: |
@@ -353,7 +363,7 @@ jobs:
           #   （permissions.dart 的 requestStorage()），这里只保证能装。
           python3 tool/pin_min_sdk.py --gradle android/app/build.gradle.kts --min-sdk 21 || exit 1
 
-      - name: 注入 Windows 平台私有文件（编译宏 / 图标）
+      - name: Inject Windows platform files
         # ★ Windows runner 上 `python3` 不一定存在（通常只有 `python`），
         #   故这里探测解释器，避免"命令找不到"直接把整条腿打红。
         if: matrix.build == 'windows'
@@ -368,7 +378,7 @@ jobs:
           echo "python: $PY"
           "$PY" tool/inject_platform_spec.py --target windows || exit 1
 
-      - name: 注入 Linux 平台私有文件（图标母版）
+      - name: Inject Linux platform files
         if: matrix.build == 'linux'
         shell: bash
         env:
@@ -381,7 +391,7 @@ jobs:
       # GTK 工具链：Flutter Linux 桌面构建的**必需**依赖。
       # 缺 libgtk-3-dev 时 CMake 会报
       # `FindPkgConfig ... The following required packages were not found`。
-      - name: 安装 Linux 桌面依赖
+      - name: Install Linux desktop deps
         if: matrix.build == 'linux'
         run: |
           sudo apt-get update
@@ -391,7 +401,7 @@ jobs:
             gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
       # 脚手架生成后**再跑一次** pub get：让插件按平台目录补齐注册文件。
-      - name: 重新获取依赖（补齐插件注册）
+      - name: Re-run pub get
         run: flutter pub get
 
       # ★ 6.0.1 起：直接在宿主上构建，不再套 ubuntu:20.04 容器。
@@ -399,7 +409,7 @@ jobs:
       #   等于把全量编译跑两遍——曾把这条腿挂死 5h50m。
       #   现在 x64 腿固定 ubuntu-22.04、arm64 腿 ubuntu-24.04-arm，
       #   glibc 下限抬到 2.35（Ubuntu 22.04 / Debian 12 / Fedora 36+ 满足）。
-      - name: 构建 Linux（宿主直编 · glibc 2.35 下限）
+      - name: Build Linux
         if: matrix.build == 'linux'
         shell: bash
         run: |
@@ -434,7 +444,7 @@ jobs:
       # 证书不随仓库保管：从 Secret `OGL_ANDROID_KEYSTORE`（base64 文本）还原到
       # 标准位置（$HOME/.android/debug.keystore），所有构建同一证书。
       # 【轮换注意】证书更换后，旧签名安装包需先卸载一次才能安装新证书版本。
-      - name: 还原 Android 签名证书（Actions Secret · 可覆盖安装）
+      - name: Restore Android keystore
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
         shell: bash
         env:
@@ -449,7 +459,7 @@ jobs:
       # Manager 下载 cmake；若恰逢网络截断会报 "Archive is not a ZIP archive"
       # 整条腿失败（run 36872184715 实证）。这里提前装好，失败不阻塞
       # （构建时 Gradle 还会自行重试）。
-      - name: 预装 CMake（防中途下载损坏）
+      - name: Preinstall CMake
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
         # ★ 2026-11-07 严格模式：CMake 预装失败不再静默跳过（Gradle 的自动
         #   重试留作兜底，但预装失败必须可见——否则构建在几分钟后才以一条
@@ -471,7 +481,7 @@ jobs:
       #   不需要也不需要 SkSL bundle（传了会被忽略）。
       # 调试符号：`--split-debug-info` 把它从产物剥离（体积更小、加载更快），
       # 崩溃栈需要它来符号化 —— 单独存 artifact，不进安装包。
-      - name: 上传调试符号（符号化用）
+      - name: Upload debug symbols
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -480,7 +490,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: 预编译着色器（SkSL bundle · 可选）
+      - name: Warm up SkSL shaders
         id: sksl
         shell: bash
         run: |
@@ -506,7 +516,7 @@ jobs:
       #   在 runner 上会返回 504（run_attempt=2 仍复现）。这里把 distributionUrl
       #   换成 Gradle 官方 CDN（services.gradle.org），并显式预热一次；
       #   失败如实保留原地址由 Gradle 自行重试，不静默吞错。
-      - name: 预热 Gradle 发行版（备用源，规避 GitHub 504）
+      - name: Warm up Gradle distribution
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
         shell: bash
         run: |
@@ -524,14 +534,14 @@ jobs:
               || echo '::warning::Gradle 预热失败，构建阶段将再次尝试'
           fi
 
-      - name: 构建 ${{ matrix.label }}（非发布：按 pubspec 版本）
+      - name: Build ${{ matrix.label }} (non-release)
         if: github.event_name != 'workflow_dispatch' && matrix.build != 'linux'
         run: >-
           flutter build ${{ matrix.build }} ${{ matrix.args }}
           ${{ env.SKSL_FLAG }}
           --dart-define-from-file=dart_define.json
 
-      - name: 构建 ${{ matrix.label }}（发布：全平台注入版本号）
+      - name: Build ${{ matrix.label }} (release)
         # ★ 所有平台都灌入 versionName / versionCode（旧版只给 Android，导致
         #   Windows/Linux/macOS/iOS 产物仍停留在 pubspec 版本，跨平台不一致）。
         if: github.event_name == 'workflow_dispatch' && matrix.build != 'linux'
@@ -543,7 +553,7 @@ jobs:
           --build-number=${{ inputs.version_number }}
           --dart-define-from-file=dart_define.json
 
-      - name: 重签 APK（固定证书 · 保证可覆盖安装）
+      - name: Re-sign APK
         # 背景（实证）：Flutter 模板的 release 用 Gradle "debug" 签名配置，
         # 而 runner 上 AGP 未必采用我们铺到 ~/.android/debug.keystore 的那把 ——
         # 两个构建的证书互不相同（DD:53:… vs AC:F7:…），覆盖安装仍然报
@@ -569,7 +579,7 @@ jobs:
             python3 tool/verify_apk_cert.py --apk "$APK" --keystore "$KS"
           done
 
-      - name: 版本号护栏（Android：versionName 必须等于发布版本）
+      - name: Check Android version name
         # ★ 针对"发布出来却是 0.1.0"的事故加的硬护栏：
         # 逐个 APK 读它的 versionName，与输入框的 version_name 比对，不一致即失败。
         if: matrix.build == 'apk' && github.event_name == 'workflow_dispatch'
@@ -594,7 +604,7 @@ jobs:
           done
           [ "$found" = "1" ] || { echo '::error::未找到 APK 产物'; exit 1; }
 
-      - name: 网络权限护栏（Android：release 必须含 INTERNET）
+      - name: Check Android permissions
         # 注意：矩阵里 Android 腿的 build 值是 apk / appbundle（不是 'android'）；
         # 早期条件写错导致本护栏从未执行（已修正为 apk 腿逐一开包验证）。
         if: matrix.build == 'apk'
@@ -603,7 +613,7 @@ jobs:
             python3 -c "import sys,zipfile;d=zipfile.ZipFile(sys.argv[1]).read('AndroidManifest.xml');need=[n for n in ('INTERNET','POST_NOTIFICATIONS','MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE') if n.encode('utf-16-le') not in d];assert not need,('缺权限/属性: '+','.join(need)+' <- '+sys.argv[1]);print('护栏通过: '+sys.argv[1])" "$APK" || exit 1
           done
 
-      - name: 引导清单注入校验（防空注入回归）
+      - name: Verify manifest injection
         # 用与构建同一份 `dart_define.json` 校验：注入必须非空、可解析、
         # 签名能被内嵌公钥验证 —— 防"注入静默失败 → 发布包拒绝启动"。
         # ★ 原先跑 `flutter test`（实测 Linux 腿 109s / Android 腿 66s）；
@@ -613,7 +623,7 @@ jobs:
         if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
         run: python3 tool/verify_boot_define.py dart_define.json
 
-      - name: 上传产物
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}
@@ -623,7 +633,7 @@ jobs:
 
       # ★ 独占保存：只有 AAB 腿写缓存，其余 4 条腿 restore-only 零上传。
       #   命中缓存时不再重复保存；构建失败时不写半拉好的状态。
-      - name: 保存 Gradle 依赖缓存（仅 AAB 腿 · 独占写）
+      - name: Save Gradle cache
         # `success()` 而非 `always()`：构建失败时产物目录可能不完整，
         #   把半拉好的 Gradle 状态存进缓存会污染后续所有 run。
         #   AAB 腿失败 → 本轮不写缓存，下一轮冷启动重试即可（正确性优先）。
@@ -636,7 +646,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.yaml') }}
+          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
 
 
   # ---------------------------------------------------------------------------
@@ -647,7 +657,7 @@ jobs:
   # 说明：2026-11-07 起严格模式——所有构建腿失败都会让本任务红。
   # ---------------------------------------------------------------------------
   release:
-    name: 发布 Release
+    name: release
     needs: [build]
     if: github.event_name == 'workflow_dispatch' && needs.build.result == 'success'
     runs-on: ubuntu-latest
@@ -662,24 +672,24 @@ jobs:
       #   此前**没有这一步**，工作目录是空的，于是脚本永远找不到；
       #   而打包步骤带 `|| true`，把错误整个吞掉了 —— 结果是 README 承诺的
       #   deb / rpm / AppImage **从未真正发布过**（v5.6.0、v6.0.0、v6.2.0 均无）。
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 下载全部产物
+      - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist
 
-      - name: 准备压缩工具
+      - name: Install p7zip
         # 7z 在 ubuntu runner 上一般已预装；显式装一次，缺失即失败（不吞错）。
         run: sudo apt-get update -qq && sudo apt-get install -y p7zip-full >/dev/null
-      - name: 安装 Linux 打包工具
+      - name: Install Linux packaging tools
         # ★ 第7批A P1-1：安装失败不再 `|| true` 吞掉——否则 rpm/file 缺失
         #   会让 rpm 格式静默缺席，而发版照样"成功"。
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y rpm file >/dev/null
-      - name: Linux 安装包（deb / rpm / AppImage · 裸放直传）
+      - name: Build Linux packages
         # 三种格式**自身已深度压缩**，不再套外层压缩包。
         # AppImage 用 `--appimage-extract-and-run` 绕过 CI 无 FUSE 的限制。
         #
@@ -700,7 +710,7 @@ jobs:
           python3 tool/linux_packages.py --dist dist --out out --version "${VN}" \
             || { echo '::error::Linux 安装包生成失败'; exit 1; }
 
-      - name: 整理产物（**只发压缩包** · zip + 7z · 极限压缩）
+      - name: Package artifacts (zip + 7z)
         shell: bash
         run: |
           set -u
@@ -744,7 +754,7 @@ jobs:
           echo '=== 最终产物（仅压缩包） ==='
           ls -la out/
 
-      - name: 计算标签
+      - name: Compute tag
         id: tag
         shell: bash
         run: |
@@ -760,7 +770,7 @@ jobs:
           echo "tag=$T" >> "$GITHUB_OUTPUT"
           echo "→ 标签: $T"
 
-      - name: 生成发布说明
+      - name: Generate release notes
         shell: bash
         env:
           NOTES: ${{ inputs.release_notes }}
@@ -802,7 +812,7 @@ jobs:
             echo "> macOS / iOS 自 5.6.0 起**不再提供**；最后支持的版本是 **v5.3.0**。"
           } > notes.md
 
-      - name: 创建 GitHub Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}

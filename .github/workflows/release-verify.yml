@@ -14,7 +14,7 @@
 #     不等于设备实拍；平台差异覆盖 ThemeData 级别。
 # ============================================================================
 
-name: Release Verify
+name: release-verify
 
 on:
   workflow_dispatch:
@@ -52,13 +52,13 @@ jobs:
   # 解析目标 Release
   # ---------------------------------------------------------------------------
   resolve:
-    name: 解析目标 Release
+    name: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.rel.outputs.tag }}
     steps:
-      - name: 解析标签
+      - name: Resolve tag
         id: rel
         shell: bash
         env:
@@ -73,7 +73,7 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "目标 Release: **$TAG**" >> "$GITHUB_STEP_SUMMARY"
-      - name: 列出产物清单
+      - name: List assets
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -87,7 +87,7 @@ jobs:
   # Android：APK 签名（v2 证书指纹）/ 版本号 / 权限 / AAB 结构 / zip 完整性
   # ---------------------------------------------------------------------------
   android:
-    name: Android 核验（5 产物）
+    name: verify android
     needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -95,14 +95,14 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.resolve.outputs.tag }}
     steps:
-      - name: 下载 Android 产物
+      - name: Download Android artifacts
         shell: bash
         run: |
           mkdir -p dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern 'OGL-*.apk' --pattern 'OGL-*.aab' --pattern 'Android.*.zip'
           ls -la
-      - name: 核验
+      - name: Verify
         shell: bash
         run: |
           python3 - <<'PY'
@@ -162,7 +162,7 @@ jobs:
   # Linux：ELF 架构（x86_64 / aarch64）/ 可执行文件 / zip 完整性
   # ---------------------------------------------------------------------------
   linux:
-    name: Linux 核验（x64 + arm64）
+    name: verify linux
     needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -170,13 +170,13 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.resolve.outputs.tag }}
     steps:
-      - name: 下载 Linux 产物
+      - name: Download Linux artifacts
         shell: bash
         run: |
           mkdir -p dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Linux.*.zip'
           ls -la
-      - name: 核验
+      - name: Verify
         shell: bash
         run: |
           python3 - <<'PY'
@@ -231,7 +231,7 @@ jobs:
   # Windows：PE 架构（x64: 0x8664 / arm64: 0xAA64）/ exe / zip 完整性
   # ---------------------------------------------------------------------------
   windows:
-    name: Windows 核验（x64 + arm64）
+    name: verify windows
     needs: resolve
     runs-on: windows-latest
     timeout-minutes: 20
@@ -239,13 +239,13 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.resolve.outputs.tag }}
     steps:
-      - name: 下载 Windows 产物
+      - name: Download Windows artifacts
         shell: bash
         run: |
           mkdir -p dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Windows.*.zip'
           ls -la
-      - name: 核验
+      - name: Verify
         shell: bash
         env:
           PYTHONIOENCODING: utf-8
@@ -297,7 +297,7 @@ jobs:
   # macOS：.app 结构 / Info.plist 版本 / Mach-O 架构 / 签名状态
   # ---------------------------------------------------------------------------
   macos:
-    name: macOS 核验（x64 + arm64）
+    name: verify macos
     needs: resolve
     runs-on: macos-latest
     timeout-minutes: 30
@@ -306,13 +306,13 @@ jobs:
       TAG: ${{ needs.resolve.outputs.tag }}
       STRICT: ${{ inputs.strict_apple_signed }}
     steps:
-      - name: 下载 macOS 产物
+      - name: Download macOS artifacts
         shell: bash
         run: |
           mkdir -p dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'macOS.*.zip'
           ls -la
-      - name: 核验
+      - name: Verify
         shell: bash
         run: |
           set -euo pipefail
@@ -356,7 +356,7 @@ jobs:
   # iOS（可选）：.app 结构 / Info.plist / Mach-O 架构 / 签名状态
   # ---------------------------------------------------------------------------
   ios:
-    name: iOS 核验（可选 · 默认跳过）
+    name: verify ios
     needs: resolve
     if: ${{ inputs.include_ios }}
     runs-on: macos-latest
@@ -366,13 +366,13 @@ jobs:
       TAG: ${{ needs.resolve.outputs.tag }}
       STRICT: ${{ inputs.strict_apple_signed }}
     steps:
-      - name: 下载 iOS 产物
+      - name: Download iOS artifacts
         shell: bash
         run: |
           mkdir -p dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'iOS.*.zip'
           ls -la
-      - name: 核验（结构与签名状态；未签名属预期）
+      - name: Verify (unsigned expected)
         shell: bash
         run: |
           set -euo pipefail
@@ -402,26 +402,26 @@ jobs:
   # UI / 内核测试 + 全平台截屏矩阵（构建产物）
   # ---------------------------------------------------------------------------
   ui-shots:
-    name: UI/内核测试 + 截屏样本
+    name: verify ui
     needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: 拉取源码
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_ref }}
-      - name: 安装 Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.5'
           channel: stable
           cache: true
-      - name: 获取依赖
+      - name: Install dependencies
         run: flutter pub get
-      - name: UI/内核全量测试（kernel + base + domain + surface）
+      - name: Run tests
         run: flutter test --reporter expanded
-      - name: 生成截屏样本（竖屏 + 横屏）
+      - name: Generate screenshots
         shell: bash
         env:
           OGL_SCREENSHOTS: '1'
@@ -433,7 +433,7 @@ jobs:
           find build/ui_shots -name '*.png' | sort > build/ui_shots/INDEX.txt
           [ "$PNG_COUNT" -ge 2 ] || { echo "::error::截屏数量不足（$PNG_COUNT < 2：需竖屏 + 横屏各一份）"; exit 1; }
           echo "### 截屏矩阵：$PNG_COUNT 张 ✅" >> "$GITHUB_STEP_SUMMARY"
-      - name: 上传截屏（构建产物）
+      - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
           name: ui-shots-${{ needs.resolve.outputs.tag }}

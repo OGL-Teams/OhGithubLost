@@ -1,4 +1,4 @@
-name: Web
+name: web
 
 # Web（JS/Wasm）双构建、按版本发布到 `app/`、并更新入口页。
 #
@@ -49,27 +49,27 @@ env:
 
 jobs:
   build-web:
-    name: 构建并发布 Web（wasm + js 双产物）
+    name: build web
     runs-on: ubuntu-latest
     timeout-minutes: 30  # 单构建（dart2js），wasm 待 transitive dep 升级
     permissions:
       contents: write
     steps:
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 安装签名依赖
+      - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check cryptography
 
       # ★ 私钥不随仓库保管：从 Secret `OGL_BOOT_KEY` 还原到 runner 临时目录。
-      - name: 还原签名私钥（Actions Secret）
+      - name: Restore signing key
         env:
           OGL_BOOT_KEY: ${{ secrets.OGL_BOOT_KEY }}
         run: |
           [ -n "$OGL_BOOT_KEY" ] || { echo '缺少 OGL_BOOT_KEY Secret（见 .github/signing/README.md）'; exit 1; }
           printf '%s' "$OGL_BOOT_KEY" > "$RUNNER_TEMP/ogl-boot-ed25519.key"
 
-      - name: 安装 Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -80,7 +80,7 @@ jobs:
       #   两份（dart2js + dart2wasm），各自都要重新解析依赖并编译
       #   整个依赖树。缓存 ~/.pub-cache 与 .dart_tool 后，
       #   第二次起省掉依赖解析与下载。
-      - name: 缓存 pub 制品与依赖解析结果
+      - name: Cache pub artifacts
         uses: actions/cache@v4
         with:
           path: |
@@ -90,15 +90,15 @@ jobs:
           restore-keys: |
             web-pub-${{ env.FLUTTER_VERSION }}-
 
-      - name: 取依赖
+      - name: Install dependencies
         run: flutter pub get
 
       # 平台目录不提交，由 CI 现场生成。web/ 已在仓库里（PWA 脚手架 + 图标），
       # `flutter create` 只补齐缺失项，不覆盖已有文件。
-      - name: 生成平台目录
+      - name: Generate platform folders
         run: flutter create --platforms=web --org com.yingo --project-name ohgithublost .
 
-      - name: 生成并注入 .dart_define.json（Ed25519 签名引导清单）
+      - name: Generate dart_define.json
         run: |
           python3 tool/boot_manifest.py \
             --version "${{ github.ref_name }}" \
@@ -129,7 +129,7 @@ jobs:
       # dart2wasm → main.dart.wasm（<1MB），现代浏览器直取；
       # dart2js  → main.dart.js（~5MB），无 wasm GC 的老浏览器兜底。
       # 入口页 app/index.html 用双层嗅探（基础 wasm + GC 提案）决定 iframe 指向。
-      - name: 构建 wasm 主载（dart2wasm）
+      - name: Build wasm (dart2wasm)
         run: >-
           flutter build web --release --wasm
           --no-web-resources-cdn
@@ -137,7 +137,7 @@ jobs:
           --dart-define-from-file=dart_define.json
           && mv build/web build/web-wasm
 
-      - name: 构建 js 兜底（dart2js）
+      - name: Build js (dart2js)
         run: >-
           flutter build web --release
           --no-web-resources-cdn
@@ -145,7 +145,7 @@ jobs:
           --dart-define-from-file=dart_define.json
           && mv build/web build/web-js
 
-      - name: 读出版本号
+      - name: Read version
         id: ver
         run: |
           set -eu
@@ -153,7 +153,7 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "版本：$V"
 
-      - name: 验证双产物
+      - name: Verify outputs
         run: |
           set -eu
           for d in build/web-wasm build/web-js; do
@@ -166,13 +166,13 @@ jobs:
           echo "双产物校验通过：wasm $(du -sh build/web-wasm | awk '{print $1}') / js $(du -sh build/web-js | awk '{print $1}')"
 
       # 双桶发布：wasm 先（权威写者，负责 versions.json + 入口页），js 后。
-      - name: 按版本发布到 app/wasm/
+      - name: Publish to app/wasm
         run: python3 tool/web_publish.py build/web-wasm "${{ steps.ver.outputs.version }}" --subdir wasm
 
-      - name: 按版本发布到 app/js/
+      - name: Publish to app/js
         run: python3 tool/web_publish.py build/web-js "${{ steps.ver.outputs.version }}" --subdir js
 
-      - name: 上传 js 产物（便于排查）
+      - name: Upload js artifacts
         uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -184,7 +184,7 @@ jobs:
       # 提交回分支：app/ 下的版本目录与入口页需要长期可访问。
       # ★ 提交信息里**不要**加 `[skip ci]` —— Netlify 会连带跳过部署，
       #   导致产物永远上不了站点。防自触发改用 workflow 的 `paths-ignore`。
-      - name: 提交 app/
+      - name: Commit app
         env:
           # 用仓库所有者的 PAT 走 REST API 推送：web 分支有分支保护。
           # ★ 为什么不用 git push：branch protection 的 restrictions 对
@@ -261,7 +261,7 @@ jobs:
       #
       # 用 curl 自带的 --retry 做等待（GitHub raw 对新提交有几十秒可见性延迟），
       # 不额外写 sleep。
-      - name: 预热 jsDelivr（让 CDN 边缘先回源一遍）
+      - name: Warm jsDelivr cache
         if: success()
         run: |
           set -u

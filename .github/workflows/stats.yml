@@ -8,7 +8,7 @@
 # 为什么写独立分支：main 的 push 会触发 ci.yml 与 build.yml。
 # 若每 10 分钟向 main 提交一次，会持续触发构建；写 stats 分支可避免。
 # ============================================================================
-name: Stats
+name: stats
 
 on:
   schedule:
@@ -30,14 +30,14 @@ permissions:
 
 jobs:
   update:
-    name: 更新星标与提交折线图
+    name: update charts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 在独立目录准备 stats 分支
+      - name: Prepare stats branch
         env:
           STATS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -57,10 +57,10 @@ jobs:
           fi
           mkdir -p stats
 
-      - name: 图表数学自检（不联网）
+      - name: Chart self-test
         run: python3 tool/stats_chart.py --selftest
 
-      - name: 生成数据与折线图
+      - name: Generate charts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -70,7 +70,7 @@ jobs:
             --history /tmp/stats-repo/stats/history.json \
             --out-dir /tmp/stats-repo/stats
 
-      - name: 提交到 stats 分支
+      - name: Commit to stats branch
         id: commit
         env:
           STATS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -89,7 +89,7 @@ jobs:
       # ★ jsDelivr 对分支引用的缓存约 12 小时：不清缓存，README 上的图
       #   会一直发旧版。purge 接口逐 URL 提交，成功即返回 200；
       #   失败不阻断 workflow（旧图多挂一会儿，不值得为它红一次 CI）。
-      - name: 清除 jsDelivr CDN 缓存（让 README 立即拿到新图）
+      - name: Purge jsDelivr cache
         if: always() && steps.commit.outcome == 'success'
         run: |
           set -eu

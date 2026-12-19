@@ -1,4 +1,4 @@
-name: CI
+name: ci
 
 # 质量门：静态分析 + 单元测试
 # 任何 push / PR / 手动触发都会执行；CI 未通过禁止合入。
@@ -21,14 +21,14 @@ concurrency:
 # 现在每步都跑完，报告里能看到全部问题，修复者一次改完而不是挤牙膏。
 jobs:
   quality:
-    name: 质量门（analyze + test）
+    name: quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 安装 Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.5'
@@ -39,7 +39,7 @@ jobs:
       #   「静态分析」15s +「单元测试」40s 占 55s。两次运行之间 pubspec
       #   往往没变，.dart_tool/package_config.json 可直接复用，
       #   省掉依赖树的重复解析（多语言分片多时这一项并不便宜）。
-      - name: 缓存依赖解析结果（.dart_tool）
+      - name: Cache .dart_tool
         uses: actions/cache@v4
         with:
           path: .dart_tool/package_config.json
@@ -47,10 +47,10 @@ jobs:
           restore-keys: |
             pubspec-
 
-      - name: 环境信息
+      - name: Flutter version
         run: flutter --version
 
-      - name: 获取依赖
+      - name: Install dependencies
         # ★ 严格模式：pub get 失败（pub.dev 网络瞬态等）也算一项失败，
         #   写入汇总文件让终审如实列出；否则前置步骤红了、后续 always()
         #   审计用旧依赖缓存照跑全绿，终审却报「全部审计通过」——自相矛盾。
@@ -62,7 +62,7 @@ jobs:
 
       # 结构与多语言审计：把「四层依赖方向」「界面文案是否全部本地化」
       # 变成**可执行的门禁**（违反即失败），而不是只写在文档里靠人记。
-      - name: 分层审计（依赖只能向下）
+      - name: Layer audit
         run: >-
           python3 tool/layer_audit.py --fatal || echo "FAIL: layer_audit" >> /tmp/strict_failures.txt
         if: always()
@@ -72,12 +72,12 @@ jobs:
       #   的结构契约审计，同类滞后以后自动暴露。
       # ★ v17.1 L3 内部双子层门禁：view（视觉）不得依赖 controller/pages/门面，
       #   controller 不得依赖 pages、不得实例化 view 组件，core 不得反向依赖。
-      - name: L3 子层审计（view / controller / core 依赖方向）
+      - name: Surface sublayer audit
         run: >-
           python3 tool/surface_audit.py --fatal || echo "FAIL: surface_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 结构契约审计（export / 层级头 / 平台门面 / 文档引用）
+      - name: Contract audit
         run: >-
           python3 tool/contract_audit.py --fatal || echo "FAIL: contract_audit" >> /tmp/strict_failures.txt
         if: always()
@@ -85,7 +85,7 @@ jobs:
       # 版本一致性：`lib/main.dart` 的 kOgLAppVersion 必须与 pubspec 一致。
       # 历史上它长期停留在 7.4.0 而 pubspec 已到 9.x ——「关于」页与诊断日志
       # 谎报版本，构建与发布流程却浑然不知。这条门禁杜绝复发。
-      - name: 门禁之门禁（错误 CWD 下仍有效 + 反向验证）
+      - name: Gate-of-gates
         # ★ 批 9 交叉 X-01：layer_audit / i18n_scan 曾依赖 CWD，
         #   在 /tmp 下跑会「0 文件 → 0 违规 → 通过」。这一步把
         #   「每支门禁确实扫到了东西」和「能拦下注入缺陷」钉成契约。
@@ -93,22 +93,22 @@ jobs:
           python3 tool/gate_of_gates.py --fatal || echo "FAIL: gate_of_gates" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 门面类型面审计（export / 桥字段不得扩散实现类）
+      - name: Facade audit
         run: >-
           python3 tool/facade_audit.py --fatal || echo "FAIL: facade_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: Action 版本守卫（禁浮动分支 / 基线锁定）
+      - name: Action pin audit
         run: >-
           python3 tool/action_pin_audit.py --fatal || echo "FAIL: action_pin_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 动效档位覆盖守卫（B9 静态部分）
+      - name: Motion coverage audit
         run: >-
           python3 tool/motion_coverage_audit.py --fatal || echo "FAIL: motion_coverage_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: CI 配置自检（缓存键 / 路径 / 并行压缩）
+      - name: CI config audit
         # ★ 自检依赖 PyYAML：runner 通常预装，但不作假设 —— 缺则显式补装，
         #   避免「新加的门禁自己因为环境缺包而误红」。
         run: >-
@@ -116,17 +116,17 @@ jobs:
           python3 tool/ci_config_audit.py --fatal || echo "FAIL: ci_config_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 版本一致性审计（main.dart 与 pubspec 对齐）
+      - name: Version sync
         run: >-
           python3 tool/version_sync.py || echo "FAIL: version_sync" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: i18n 审计（界面文案 0 遗漏 / 分片键集合一致）
+      - name: i18n scan
         run: >-
           python3 tool/i18n_scan.py --check || echo "FAIL: i18n_scan" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 动效分级审计（动画必须听档位质量表）
+      - name: Motion audit
         run: >-
           python3 tool/motion_audit.py --fatal || echo "FAIL: motion_audit" >> /tmp/strict_failures.txt
         if: always()
@@ -134,76 +134,76 @@ jobs:
       # ★ UI 细节度门禁：设计令牌之外的字面值一律拦下。
       #   防的是「卡片圆角 2/6/8/12/24 并存」「间距 10/20/28 散落」
       #   「同一角色按钮两处圆角不同」这类**编译器不会报错**的问题。
-      - name: UI 细节度门禁（设计令牌一致性）
+      - name: UI audit
         run: >-
           python3 tool/ui_audit.py --fatal || echo "FAIL: ui_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 性能反模式审计（shrinkWrap / 宽 MediaQuery.of）
+      - name: Performance audit
         run: >-
           python3 tool/perf_audit.py --fatal || echo "FAIL: perf_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 用户文案门禁：异常对象不得直接插进用户可见文案（技术黑话直出）。
-      - name: 用户文案门禁（异常不得直出用户文案）
+      - name: UX copy audit
         run: >-
           python3 tool/ux_copy_audit.py --fatal || echo "FAIL: ux_copy_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 日志保真：用户看人话，原始异常与堆栈必须进日志。
-      - name: 日志保真门禁（原始异常进日志）
+      - name: Log fidelity audit
         run: >-
           python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ God 文件防膨胀：新增 >1500 行或超过登记基线即失败。
-      - name: 文件体积门禁（防 God 文件增长）
+      - name: Size audit
         run: >-
           python3 tool/size_audit.py --fatal || echo "FAIL: size_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ README 事实：语言数 / Flutter 版本 / 未完成占位必须与代码一致。
-      - name: 页面 i18n 键绑定门禁（_t key 必须存在于绑定分片）
+      - name: i18n key audit
         run: >-
           python3 tool/i18n_key_audit.py --fatal || echo "FAIL: i18n_key_audit" >> /tmp/strict_failures.txt
         if: always()
-      - name: README 事实门禁（语言数 / 版本 / 占位）
+      - name: README fact audit
         run: >-
           python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ Dart 语法门禁：全仓可解析（本地 analyze 会跳过缺依赖文件，这里兜底）。
-      - name: Dart 语法门禁（全仓可解析）
+      - name: Dart syntax audit
         run: >-
           python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 文档口风门禁：技术/使用/宣传三类文档各守其口风，防止串味与无证承诺。
-      - name: 文档口风门禁（技术/使用/宣传三类）
+      - name: Voice audit
         run: >-
           python3 tool/voice_audit.py --fatal || echo "FAIL: voice_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 法律声明门禁：仅仓库 LICENSE 有效力，其它文案必须声明为说明性。
-      - name: 法律声明门禁（仅 LICENSE 有效力）
+      - name: Legal audit
         run: >-
           python3 tool/legal_audit.py --fatal || echo "FAIL: legal_audit" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 文档规整：考古层提醒 + 版本戳漂移 + 死链。
-      - name: 文档规整门禁（版本戳 / 死链 / 考古层）
+      - name: Docs audit
         run: >-
           python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 图表自检（统计曲线的坐标系 / 刻度 / 降采样）
+      - name: Chart self-test
         run: >-
           python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
         if: always()
 
       # 平台私有文件注入器自检：必须在 CI 里守住"注入不是逃生舱"这条纪律
       # （缺 `why` 的注入项会被拒绝；幂等性也在此验证）。
-      - name: 平台注入器自检（幂等 / 缺 why 拒绝）
+      - name: Platform spec self-test
         run: >-
           python3 tool/inject_platform_spec_selftest.py || echo "FAIL: inject_platform_spec_selftest" >> /tmp/strict_failures.txt
         if: always()
@@ -213,29 +213,29 @@ jobs:
       # 用 CI 镜像里自带的 `dart format --set-exit-if-changed`（不读
       # `analysis_options.yaml`，避免 flutter_lints 解析失败误杀）。
       # 范围 `lib test`：源码 + widget 测试都要格式化一致。
-      - name: 格式护栏（dart format）
+      - name: Format check
         run: >-
           dart format --language-version=3.6 --set-exit-if-changed --output=none lib test || echo "FAIL: dart format" >> /tmp/strict_failures.txt
         if: always()
 
       # ── C-12：import 规范化纳入门禁（有工具无门禁 → 严格模式步）。
       #   --dry-run = --check：检测到可排序的块只报告不写盘，违规即非零退出。
-      - name: import 规范化审计（dart:/package:/相对 三组有序）
+      - name: Import order check
         run: >-
           python3 tool/sort_imports.py --dry-run --fatal || echo "FAIL: sort_imports" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 发布说明文案审查（面向用户 / 无技术词）
+      - name: Release notes review
         run: >-
           python3 changed/check_content.py --check || echo "FAIL: check_content" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 静态分析（警告即失败）
+      - name: Static analysis
         run: >-
           flutter analyze --fatal-infos --fatal-warnings || echo "FAIL: flutter analyze" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: 单元测试（含渲染快照）
+      - name: Unit tests
         # ★ 截图矩阵用真实令牌拍真实 GitHub 数据：令牌只经环境注入测试进程，
         #   测试内从 Platform.environment 读取并放进内存保险库（不进 dart-define、
         #   不进参数、不落产物）；Secret 缺失/失效时测试自动回落脚本化假件。
@@ -247,7 +247,7 @@ jobs:
         if: always()
 
       # ── 严格模式终审：收集到的全部失败一次性抛出（fail） ──
-      - name: 严格模式终审（全部失败一起 fail）
+      - name: Final gate
         if: always()
         # ★ C-13 修复：`N=$(grep -c ... || echo 0)` 有两处缺陷 ——
         #   ① 文件存在但 grep 无匹配时退出码 1，`||` 分支同时再 echo 一个 0，
@@ -275,7 +275,7 @@ jobs:
 
       # 渲染快照产物：把主壳在 N 套主题 × N 种屏幕形态下真实渲染成 PNG 上传。
       # 这样"界面到底长什么样"第一次变成可看、可比、可回溯的事实。
-      - name: 上传 UI 渲染快照
+      - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:

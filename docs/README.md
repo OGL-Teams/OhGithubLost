@@ -48,6 +48,7 @@
 | [`RELEASE_RUNBOOK.md`](guides/RELEASE_RUNBOOK.md) | 发布运行手册 / How-to | ✅ |
 | [`BOOT_TRUST_CHAIN.md`](guides/BOOT_TRUST_CHAIN.md) | 引导信任链 / Reference | ✅ |
 | [`CI_BUILD_BASELINE.md`](guides/CI_BUILD_BASELINE.md) | CI 实测基线 / Status snapshot | 🕒 实测快照 |
+| [`CI_NAMING.md`](guides/CI_NAMING.md) | CI 命名规范 / Reference | ✅ |
 | [`INDEX_TRANSLATE_API.md`](guides/INDEX_TRANSLATE_API.md) | 翻译 API 契约 / Reference | ✅ |
 | [`fonts.md`](guides/fonts.md) | 字体决策记录 / Historical decision | 🕒 |
 | [`REPO_HYGIENE.md`](guides/REPO_HYGIENE.md) | 文档整理报告 / Historical report | 🕒 含勘误注记 |

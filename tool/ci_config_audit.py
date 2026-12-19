@@ -135,9 +135,9 @@ def main() -> int:
         #      · zip/7z 启动行以 & 结尾；
         #      · 块内存在对具体 PID 的 wait（wait "$p_zip" 等）；
         #      · 块内存在外层 wait（等所有后台任务）。
+        # 按 run 内容找打包步骤（不再绑定步骤名 —— 步骤名已统一为英文标准名）。
         pack_steps = [s for s in doc_all_steps(doc)
-                      if '整理产物' in str(s.get('name', ''))
-                      and 'zip -r -9' in str(s.get('run', ''))]
+                      if 'zip -r -9' in str(s.get('run', ''))]
         for s in pack_steps:
             run = str(s.get('run', ''))
             zip_lines = [ln for ln in run.splitlines()
