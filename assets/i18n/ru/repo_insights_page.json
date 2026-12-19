@@ -1,0 +1,12 @@
+{
+  "title": "Обзор репозитория",
+  "languages": "Языки",
+  "topics": "Темы",
+  "license": "Лицензия",
+  "contributors": "Участники",
+  "noLanguages": "Нет статистики языков",
+  "noTopics": "Темы не заданы",
+  "noLicense": "Лицензия не указана",
+  "noContributors": "Нет данных об участниках",
+  "contributions": "{count} коммитов"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Repository-Einblicke",
+  "languages": "Sprachen",
+  "topics": "Themen",
+  "license": "Lizenz",
+  "contributors": "Mitwirkende",
+  "noLanguages": "Keine Sprachstatistik",
+  "noTopics": "Keine Themen gesetzt",
+  "noLicense": "Keine Lizenz angegeben",
+  "noContributors": "Keine Mitwirkendendaten",
+  "contributions": "{count} Commits"
+}

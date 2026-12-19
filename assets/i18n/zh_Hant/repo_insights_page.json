@@ -1,0 +1,12 @@
+{
+  "title": "倉庫洞察",
+  "languages": "語言",
+  "topics": "主題",
+  "license": "許可證",
+  "contributors": "貢獻者",
+  "noLanguages": "暫無語言統計",
+  "noTopics": "未設定主題標籤",
+  "noLicense": "未宣告許可證",
+  "noContributors": "暫無貢獻者資料",
+  "contributions": "{count} 次提交"
+}

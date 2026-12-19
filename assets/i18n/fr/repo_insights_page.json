@@ -1,0 +1,12 @@
+{
+  "title": "Aperçu du dépôt",
+  "languages": "Langages",
+  "topics": "Thèmes",
+  "license": "Licence",
+  "contributors": "Contributeurs",
+  "noLanguages": "Aucune statistique de langage",
+  "noTopics": "Aucun thème défini",
+  "noLicense": "Aucune licence déclarée",
+  "noContributors": "Aucune donnée de contributeur",
+  "contributions": "{count} commits"
+}
