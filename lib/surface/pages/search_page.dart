@@ -1003,13 +1003,14 @@ class _DiscoverPageState extends State<DiscoverPage>
             // 空态也给明确动作：重新探测登录 / 重新拉取通知流，
             // 而不是让用户对着空页无从下手。错误态由 AsyncView 自带的
             // OgLAsyncErrorPane(onRetry) 提供重试按钮，无需重复。
-            emptyAction: OutlinedButton.icon(
+            emptyAction: FilledButton.tonalIcon(
               onPressed: () => unawaited(_feed!.load()),
               icon: const Icon(OgLIcons.refresh),
               label: Text(_t('feedReload')),
             ),
             builder: (BuildContext context, List<Map<String, dynamic>> items) =>
                 ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
               itemCount: items.length,
               separatorBuilder: (BuildContext context, int index) =>
@@ -1683,7 +1684,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                     emptyText: _t('noResults', {'query': _query}),
                     // 3A-P2-3：重搜必须真正发请求。`_run()` 在 q 未变且
                     //    结果非空时会提前 return，空态按钮因此是空操作。
-                    emptyAction: TextButton(
+                    emptyAction: FilledButton.tonal(
                       onPressed: () {
                         _query = '';
                         unawaited(_run());

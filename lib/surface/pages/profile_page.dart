@@ -317,6 +317,7 @@ class _ProfilePageState extends State<ProfilePage> {
       body: OgLRefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: OgLRevealList.of(context, <Widget>[
             // ★ 批 1 · A 席 P0-1：账号摘要 + 快捷入口是**稳定锚点**，
             //   不受 accounts 异步态影响；只有账号列表那一小段随加载切换。

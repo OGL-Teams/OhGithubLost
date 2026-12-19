@@ -1090,7 +1090,7 @@ class _IssuePageState extends State<IssuePage> {
               emptyText: _t('noComments'),
               // 批 1a：接真——滚动到评论输入区并聚焦。评论列表很长时
               // 输入框在视口外，需先确保可见再请求焦点。
-              emptyAction: TextButton(
+              emptyAction: FilledButton.tonal(
                 onPressed: () => unawaited(_focusComposer()),
                 child: Text(
                   OgLI18n.instance.t('common', 'emptyActionWriteComment'),

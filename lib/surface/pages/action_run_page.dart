@@ -576,7 +576,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
       body: AsyncView<_RunDetail>(
         controller: _detailC(),
         emptyText: _t('noRunDetail'),
-        emptyAction: TextButton(
+        emptyAction: FilledButton.tonal(
           onPressed: () => unawaited(_detailC().load()),
           child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
         ),

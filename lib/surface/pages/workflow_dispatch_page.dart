@@ -455,7 +455,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           controller: _workflowsC(),
           emptyIcon: Icons.play_circle_outline,
           emptyText: _t('noWorkflows'),
-          emptyAction: TextButton(
+          emptyAction: FilledButton.tonal(
             onPressed: () => unawaited(_workflowsC().load()),
             child: Text(OgLI18n.instance.t('common', 'emptyActionRetry')),
           ),
