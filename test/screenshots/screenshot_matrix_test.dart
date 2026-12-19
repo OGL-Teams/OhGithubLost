@@ -44,6 +44,7 @@ import 'package:ohgithublost/domain/gh/gh_api.dart';
 import 'package:ohgithublost/domain/gh/gh_auth.dart';
 import 'package:ohgithublost/domain/gh/gh_client.dart';
 import 'package:ohgithublost/domain/gh/gh_models.dart';
+import 'package:ohgithublost/domain/ix/ix_download.dart';
 import 'package:ohgithublost/domain/ix/ix_notify.dart';
 import 'package:ohgithublost/domain/ix/ix_session.dart';
 import 'package:ohgithublost/domain/ix/ix_task.dart';
@@ -316,6 +317,10 @@ Future<({SurfaceBridge bridge, InMemoryVault vault, InMemoryKv kv})>
     notifications: notifications,
     sysInfo: sysInfo,
     sysAccess: sysAccess,
+    // ★ 空下载后端：默认 IxDownloadManager() 会构造 background_downloader
+    //   的 FileDownloader，它在 flutter test 里会订阅 connectivity 平台通道
+    //   → MissingPluginException 在测试收尾时冒出。截图不需要下载能力。
+    downloads: IxDownloadManager(backend: _NoopDownloadBackend()),
   );
   final OgLSettingsController settings = OgLSettingsController(
     persistence: OgLInMemorySettingsPersistence(),
@@ -326,6 +331,65 @@ Future<({SurfaceBridge bridge, InMemoryVault vault, InMemoryKv kv})>
     vault: vault,
     kv: kv,
   );
+}
+
+/// 截图测试专用的空下载后端：不发网络、不碰平台通道。
+class _NoopDownloadBackend implements IxDownloadBackend {
+  @override
+  Stream<IxDownloadEvent> get events => const Stream<IxDownloadEvent>.empty();
+
+  @override
+  bool get canReadLocalFile => false;
+
+  @override
+  bool get supportsRanged => false;
+
+  @override
+  bool get supportsPauseResume => false;
+
+  @override
+  bool hasLiveTask(String id) => false;
+
+  @override
+  int roundOf(String id) => 0;
+
+  @override
+  Future<bool> openFile(String path) async => false;
+
+  @override
+  Future<String> pathFor(IxDownloadSpec spec) async => '/tmp/${spec.fileName}';
+
+  @override
+  Future<String> resolveUniqueSavePath(IxDownloadSpec spec,
+          {String? intendedPath}) async =>
+      intendedPath ?? await pathFor(spec);
+
+  @override
+  Future<void> enqueue(IxDownloadSpec spec) async {}
+
+  @override
+  Future<void> pause(String id) async {}
+
+  @override
+  Future<void> resume(String id) async {}
+
+  @override
+  Future<void> cancel(String id) async {}
+
+  @override
+  Future<int?> completedSize(String id, {String? path}) async => null;
+
+  @override
+  Future<String?> fileSha256(String id, {String? path}) async => null;
+
+  @override
+  Future<void> deleteFile(String id, {String? path}) async {}
+
+  @override
+  void dispose() {}
+
+  @override
+  set downloadDirProvider(Future<String?> Function()? provider) {}
 }
 
 /// 每页所需的最小真实数据；空列表字段表示取数失败 → 该页标 skip。

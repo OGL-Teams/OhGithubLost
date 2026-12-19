@@ -58,9 +58,8 @@ Future<String> startWebFlow({
   final String state = 'ogl-${_randomToken(32)}';
   // ★ PKCE（RFC 7636）：GitHub 官方 docs 标为 strongly recommended。
   final String codeVerifier = _randomToken(32);
-  final String codeChallenge = base64Url
-      .encode(sha256.convert(utf8.encode(codeVerifier)).bytes)
-      .replaceAll('=', '');
+  final List<int> digest = sha256.convert(utf8.encode(codeVerifier)).bytes;
+  final String codeChallenge = base64Url.encode(digest).replaceAll('=', '');
 
   final Uri authorize =
       Uri.parse(_authorizeUrl).replace(queryParameters: <String, String>{
@@ -197,14 +196,13 @@ Future<String> _exchangeToken({
 }
 
 /// 密码学随机的 base64url 令牌（无填充）。
-String _randomToken(int byteCount) => base64Url
-    .encode(
-      List<int>.generate(
-        byteCount,
-        (_) => math.Random.secure().nextInt(256),
-      ),
-    )
-    .replaceAll('=', '');
+String _randomToken(int byteCount) {
+  final List<int> bytes = List<int>.generate(
+    byteCount,
+    (_) => math.Random.secure().nextInt(256),
+  );
+  return base64Url.encode(bytes).replaceAll('=', '');
+}
 
 /// 回调页 HTML（用户在浏览器里看到的临时页）。
 String _page(String message, String kind) =>
