@@ -186,7 +186,8 @@ class _PullPageState extends State<PullPage> {
                       ),
                     const SizedBox(height: OgLSpace.lg),
                     const OgLDivider(height: 1),
-                    Text(_t('changedFiles'), style: theme.textTheme.titleMedium),
+                    Text(_t('changedFiles'),
+                        style: theme.textTheme.titleMedium),
                     const SizedBox(height: OgLSpace.sm)
                   ],
                 ),

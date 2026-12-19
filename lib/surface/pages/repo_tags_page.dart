@@ -268,6 +268,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
           : null,
     );
   }
+}
 
 /// 创建标签的输入结果。
 class _TagDraft {

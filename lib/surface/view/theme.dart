@@ -211,9 +211,6 @@ ThemeData buildOgLTheme(
   final RoundedRectangleBorder shapeSm = RoundedRectangleBorder(
     borderRadius: OgLRadius.cSm,
   );
-  final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cMd,
-  );
   // ★ 卡片统一圆角：页面手写 `Card(shape: cLg)` 的地方占多数（见动效审查
   //   D5），把主题的 Card 默认也定为 lg，两路才一致；内嵌小卡需要 md 时
   //   显式覆写即可。

@@ -680,7 +680,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                       ),
                       trailing: IconButton(
                         visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                        icon:
+                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
                         tooltip: _t('assetActions'),
                         onPressed: () => unawaited(_showAssetActions(asset)),
                       ),

@@ -81,9 +81,8 @@ Future<String> startWebFlow({
       // ★ 回调不锁死路径：只要 query 里带 code / error 就当作回调处理
       //   （GitHub 会按我们传的 redirect_uri 原样回跳；万一将来加了尾斜杠
       //   之类差异也不会被判成 404 而一直等到超时）。
-      final bool looksCallback =
-          uri.queryParameters.containsKey('code') ||
-              uri.queryParameters.containsKey('error');
+      final bool looksCallback = uri.queryParameters.containsKey('code') ||
+          uri.queryParameters.containsKey('error');
       if (!looksCallback) {
         // 浏览器的 /favicon.ico 等杂请求：静默 404。
         response.statusCode = 404;
@@ -97,7 +96,7 @@ Future<String> startWebFlow({
       OgLLogFile.line(
         '登录',
         'OAuth 回调到达：${uri.path} code=${code?.length ?? 0}位 '
-        'error=${err ?? '-'} stateMatch=${gotState == state}',
+            'error=${err ?? '-'} stateMatch=${gotState == state}',
       );
       if (err != null) {
         // ★ 先唤醒等待方、再写响应：写响应依赖浏览器连接状态，
@@ -210,7 +209,7 @@ Future<String> _exchangeToken({
       OgLLogFile.line(
         '登录',
         'OAuth 换取令牌失败：HTTP ${response.statusCode} '
-        '${decoded['error'] ?? ''} ${decoded['error_description'] ?? ''}',
+            '${decoded['error'] ?? ''} ${decoded['error_description'] ?? ''}',
         level: 'WARN',
       );
       final String error = decoded['error'] as String? ?? body;
