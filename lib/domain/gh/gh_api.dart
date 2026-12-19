@@ -26,7 +26,6 @@ import 'gh_client.dart';
 import 'gh_draft.dart';
 import 'gh_models.dart';
 
-
 part 'gh_api_actions.dart';
 part 'gh_api_auth.dart';
 part 'gh_api_cache_remote.dart';

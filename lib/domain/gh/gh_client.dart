@@ -505,7 +505,10 @@ class GhClient {
     if (path.startsWith('/user/repos') || path.startsWith('/user/starred')) {
       return const Duration(seconds: 30);
     }
-    if (path.startsWith('/user')) {
+    // ★ `/users/{u}...` 是公开用户资料（只读，可缓存），与当前账号的
+    //   `/user`（必须新鲜）不是一回事——此前 startsWith('/user') 把 `/users/`
+    //   也一锅端成 null，用户主页的 TTL 规则永远到不了（CI 测试抓到）。
+    if (path == '/user' || path.startsWith('/user/')) {
       return null;
     }
     if (RegExp(r'^/(users|orgs)/[^/]+/repos$').hasMatch(path)) {

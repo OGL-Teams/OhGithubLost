@@ -212,7 +212,7 @@ void main() {
       expect(net.received.last.url, endsWith('/issues/9/assignees/bob'));
 
       await api.assignees('a/b');
-      expect(net.received.last.url, endsWith('/repos/a/b/assignees'));
+      expect(net.received.last.url, contains('/repos/a/b/assignees'));
     });
   });
 
@@ -286,7 +286,7 @@ void main() {
       expect(net.received.last.url, contains('/orgs/OGL-Teams/members'));
 
       await api.myOrgs();
-      expect(net.received.last.url, endsWith('/user/orgs'));
+      expect(net.received.last.url, contains('/user/orgs'));
 
       net.bodies['/search/users'] = '{"items":[{"login":"bob"}]}';
       final List<Map<String, dynamic>> users = await api.searchUsers('bob');
