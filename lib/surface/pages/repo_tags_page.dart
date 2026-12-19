@@ -16,7 +16,6 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
-import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
@@ -253,7 +252,6 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
 
   /// 单行标签：统一用 OgLListRow（与其它列表页同款，见动效审查 D2）。
   Widget _tagTile(BuildContext context, GhTag tag) {
-    final ThemeData theme = Theme.of(context);
     return OgLListRow(
       leading: const OgLTonalIcon(Icons.local_offer_outlined),
       title: tag.name,
