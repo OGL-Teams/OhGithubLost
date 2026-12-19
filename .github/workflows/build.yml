@@ -606,12 +606,12 @@ jobs:
       - name: 引导清单注入校验（防空注入回归）
         # 用与构建同一份 `dart_define.json` 校验：注入必须非空、可解析、
         # 签名能被内嵌公钥验证 —— 防"注入静默失败 → 发布包拒绝启动"。
-        # ★ 原先跑 `flutter test`（实测 Linux 腿 109s / Android 腿 66s），
-        #   改为纯 Dart 脚本（不拉 flutter_test），秒级完成；测试文件保留
-        #   （`flutter test` 未注入时显式 skip）。
+        # ★ 原先跑 `flutter test`（实测 Linux 腿 109s / Android 腿 66s）；
+        #   改纯 Dart 仍要 ~98s（build hooks）。最终改用 Python + openssl
+        #   验签（实测 ~1s）；测试文件保留（`flutter test` 未注入时 skip）。
         # ★ 第7批A P0：校验覆盖 Android 与 Linux 各一条腿。
         if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
-        run: dart run tool/verify_boot_define.dart dart_define.json
+        run: python3 tool/verify_boot_define.py dart_define.json
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
