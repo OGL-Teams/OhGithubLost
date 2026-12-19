@@ -1,0 +1,10 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark all read",
+  "filterAll": "All",
+  "filterParticipating": "Participating",
+  "empty": "No notifications",
+  "unread": "Unread",
+  "allReadDone": "All marked as read",
+  "markReadFailed": "Couldn't mark as read: {error}"
+}

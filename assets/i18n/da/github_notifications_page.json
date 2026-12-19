@@ -1,0 +1,10 @@
+{
+  "title": "Meddelelser på platformen",
+  "markAllRead": "Alle markeret som læst",
+  "filterAll": "Alle",
+  "filterParticipating": "Kun deltagende",
+  "empty": "Ingen meddelelser endnu",
+  "unread": "Ulæst",
+  "allReadDone": "Alle er nu markeret som læst",
+  "markReadFailed": "Fejl ved markering: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Oldalbeli értesítések",
+  "markAllRead": "Összes olvasottként megjelölve",
+  "filterAll": "Összes",
+  "filterParticipating": "Csak az általam kezdeményezettek",
+  "empty": "Jelenleg nincs értesítés",
+  "unread": "Olvatatlan",
+  "allReadDone": "Minden értesítés olvasottként megjelölve",
+  "markReadFailed": "A megjelölés sikertelen: {error}"
+}

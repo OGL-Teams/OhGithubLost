@@ -1,0 +1,10 @@
+{
+  "title": "Benachrichtigungen",
+  "markAllRead": "Alle als gelesen",
+  "filterAll": "Alle",
+  "filterParticipating": "Beteiligt",
+  "empty": "Keine Benachrichtigungen",
+  "unread": "Ungelesen",
+  "allReadDone": "Alle als gelesen markiert",
+  "markReadFailed": "Markieren fehlgeschlagen: {error}"
+}

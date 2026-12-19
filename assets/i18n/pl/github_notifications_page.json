@@ -1,0 +1,10 @@
+{
+  "title": "Powiadomienia w aplikacji",
+  "markAllRead": "Oznacz wszystko jako przeczytane",
+  "filterAll": "Wszystkie",
+  "filterParticipating": "Tylko te, w których biorę udział",
+  "empty": "Brak powiadomień",
+  "unread": "Nieprzeczytane",
+  "allReadDone": "Wszystko zostało oznaczone jako przeczytane",
+  "markReadFailed": "Błąd oznaczania: {error}"
+}

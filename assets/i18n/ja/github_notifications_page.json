@@ -1,0 +1,10 @@
+{
+  "title": "サイト内通知",
+  "markAllRead": "すべて既読にする",
+  "filterAll": "すべて",
+  "filterParticipating": "参加中のみ",
+  "empty": "現在、通知はありません",
+  "unread": "未読",
+  "allReadDone": "すべて既読にしました",
+  "markReadFailed": "既読表示に失敗しました：{error}"
+}

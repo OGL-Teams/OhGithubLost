@@ -1,0 +1,10 @@
+{
+  "title": "Varsler i appen",
+  "markAllRead": "Marker alle som lest",
+  "filterAll": "Alle",
+  "filterParticipating": "Bare mine deltagelser",
+  "empty": "Ingen varsler ennå",
+  "unread": "Ulest",
+  "allReadDone": "Alle er nå markert som lest",
+  "markReadFailed": "Feil ved merking: {error}"
+}

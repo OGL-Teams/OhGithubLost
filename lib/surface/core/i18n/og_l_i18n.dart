@@ -138,6 +138,7 @@ class OgLI18n extends ChangeNotifier {
     'dashboard_page',
     'download_manager_page',
     'drafts_page',
+    'github_notifications_page',
     'gist_detail_page',
     'gists_page',
     'issue_page',

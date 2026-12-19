@@ -1,0 +1,10 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Tout marquer comme lu",
+  "filterAll": "Tout",
+  "filterParticipating": "Participant",
+  "empty": "Aucune notification",
+  "unread": "Non lu",
+  "allReadDone": "Tout marqué comme lu",
+  "markReadFailed": "Échec du marquage : {error}"
+}

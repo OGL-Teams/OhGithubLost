@@ -1,0 +1,10 @@
+{
+  "title": "إشعارات داخلية",
+  "markAllRead": "تحديد الكل كمقروء",
+  "filterAll": "الكل",
+  "filterParticipating": "التي شاركت فيها فقط",
+  "empty": "لا توجد إشعارات حاليًا",
+  "unread": "غير مقروء",
+  "allReadDone": "تم تحديد الكل كمقروء",
+  "markReadFailed": "فشل التحديد: {error}"
+}

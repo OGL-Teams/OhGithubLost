@@ -1,0 +1,10 @@
+{
+  "title": "Thông báo trong ứng dụng",
+  "markAllRead": "Đánh dấu đã đọc tất cả",
+  "filterAll": "Tất cả",
+  "filterParticipating": "Chỉ các thông báo đã tham gia",
+  "empty": "Chưa có thông báo nào",
+  "unread": "Chưa đọc",
+  "allReadDone": "Đã đánh dấu tất cả là đã đọc",
+  "markReadFailed": "Đánh dấu thất bại: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Meddelanden på webbplatsen",
+  "markAllRead": "Markera alla som lästa",
+  "filterAll": "Alla",
+  "filterParticipating": "Endast de jag deltar i",
+  "empty": "Inga meddelanden för tillfället",
+  "unread": "Olästa",
+  "allReadDone": "Alla har markerats som lästa",
+  "markReadFailed": "Misslyckades med att markera: {error}"
+}

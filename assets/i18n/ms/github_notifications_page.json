@@ -1,0 +1,10 @@
+{
+  "title": "Notifikasi Dalam Tapak",
+  "markAllRead": "Semua telah dibaca",
+  "filterAll": "Semua",
+  "filterParticipating": "Hanya yang disertai",
+  "empty": "Tiada notifikasi buat masa ini",
+  "unread": "Belum dibaca",
+  "allReadDone": "Semua telah ditanda sebagai dibaca",
+  "markReadFailed": "Penandaan gagal: {error}"
+}

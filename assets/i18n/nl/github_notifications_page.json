@@ -1,0 +1,10 @@
+{
+  "title": "Berichten op de site",
+  "markAllRead": "Alles als gelezen markeren",
+  "filterAll": "Alles",
+  "filterParticipating": "Alleen waar ik aan deelneem",
+  "empty": "Er zijn momenteel geen berichten",
+  "unread": "Niet gelezen",
+  "allReadDone": "Alles is als gelezen gemarkeerd",
+  "markReadFailed": "Markeren mislukt: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "הודעות באתר",
+  "markAllRead": "סימון הכול כנקרא",
+  "filterAll": "הכול",
+  "filterParticipating": "רק אלה שהשתתפתי בהן",
+  "empty": "אין הודעות כרגע",
+  "unread": "לא נקראו",
+  "allReadDone": "הכול סומן כנקרא",
+  "markReadFailed": "הסימון נכשל: {error}"
+}

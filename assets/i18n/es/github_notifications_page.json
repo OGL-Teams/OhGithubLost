@@ -1,0 +1,10 @@
+{
+  "title": "Notificaciones del sitio",
+  "markAllRead": "Marcar todo como leído",
+  "filterAll": "Todos",
+  "filterParticipating": "Solo los que me interesan",
+  "empty": "No hay notificaciones por el momento",
+  "unread": "No leídos",
+  "allReadDone": "Todo se ha marcado como leído",
+  "markReadFailed": "Error al marcar: {error}"
+}

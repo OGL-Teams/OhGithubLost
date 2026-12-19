@@ -1,0 +1,10 @@
+{
+  "title": "Notifikace v aplikaci",
+  "markAllRead": "Označit vše jako přečtené",
+  "filterAll": "Všechny",
+  "filterParticipating": "Pouze zúčastněné",
+  "empty": "V současnosti nejsou žádné notifikace",
+  "unread": "Nepřečtené",
+  "allReadDone": "Vše bylo označeno jako přečtené",
+  "markReadFailed": "Označení selhalo: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Notificări interne",
+  "markAllRead": "Marquează toate ca citite",
+  "filterAll": "Toate",
+  "filterParticipating": "Doar cele la care am participat",
+  "empty": "Nicio notificare momentană",
+  "unread": "Necitite",
+  "allReadDone": "Toate au fost marcate ca citite",
+  "markReadFailed": "Eșec la marcarea ca citit: {error}"
+}

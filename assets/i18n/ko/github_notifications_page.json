@@ -1,0 +1,10 @@
+{
+  "title": "사이트 내 공지",
+  "markAllRead": "모두 읽음",
+  "filterAll": "전체",
+  "filterParticipating": "참여한 것만",
+  "empty": "아직 공지가 없습니다",
+  "unread": "읽지 않음",
+  "allReadDone": "모두 읽음으로 표시되었습니다",
+  "markReadFailed": "표시 실패: {error}"
+}

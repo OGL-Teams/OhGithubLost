@@ -1,0 +1,10 @@
+{
+  "title": "Notifikasi Situs",
+  "markAllRead": "Tandai Semua Sudah Dibaca",
+  "filterAll": "Semua",
+  "filterParticipating": "Hanya yang Saya Ikuti",
+  "empty": "Belum ada notifikasi",
+  "unread": "Belum Dibaca",
+  "allReadDone": "Semua telah ditandai sebagai sudah dibaca",
+  "markReadFailed": "Gagal menandai: {error}"
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Sivuston ilmoitukset",
+  "markAllRead": "Kaikki luettu",
+  "filterAll": "Kaikki",
+  "filterParticipating": "Vain osallistumani",
+  "empty": "Ei ilmoituksia",
+  "unread": "Lukematon",
+  "allReadDone": "Kaikki on merkitty luetuksi",
+  "markReadFailed": "Merkitseminen epäonnistui: {error}"
+}

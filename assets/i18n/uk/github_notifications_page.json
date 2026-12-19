@@ -1,0 +1,10 @@
+{
+  "title": "Повідомлення на сайті",
+  "markAllRead": "Усе прочитано",
+  "filterAll": "Усе",
+  "filterParticipating": "Тільки мої",
+  "empty": "Повідомлень поки що немає",
+  "unread": "Непрочитано",
+  "allReadDone": "Усе позначено як прочитане",
+  "markReadFailed": "Позначення не вдалося: {error}"
+}

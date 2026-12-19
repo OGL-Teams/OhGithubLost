@@ -1,0 +1,10 @@
+{
+  "title": "Site İçi Bildirimler",
+  "markAllRead": "Tümünü Okundu Olarak İşaretle",
+  "filterAll": "Tümü",
+  "filterParticipating": "Sadece Katıldıklarım",
+  "empty": "Henüz bildirim yok",
+  "unread": "Okunmamış",
+  "allReadDone": "Tümü okundu olarak işaretlendi",
+  "markReadFailed": "İşaretleme başarısız: {error}"
+}

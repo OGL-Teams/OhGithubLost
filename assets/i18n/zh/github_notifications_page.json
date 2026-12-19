@@ -1,0 +1,10 @@
+{
+  "title": "站内通知",
+  "markAllRead": "全部已读",
+  "filterAll": "全部",
+  "filterParticipating": "仅参与的",
+  "empty": "暂无通知",
+  "unread": "未读",
+  "allReadDone": "已全部标为已读",
+  "markReadFailed": "标记失败：{error}"
+}

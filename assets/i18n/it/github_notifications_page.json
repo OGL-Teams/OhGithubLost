@@ -1,0 +1,10 @@
+{
+  "title": "Notifiche interne",
+  "markAllRead": "Segna tutto come letto",
+  "filterAll": "Tutti",
+  "filterParticipating": "Solo quelli a cui partecipo",
+  "empty": "Nessuna notifica al momento",
+  "unread": "Non letti",
+  "allReadDone": "Tutto è stato contrassegnato come letto",
+  "markReadFailed": "Impossibile contrassegnare: {error}"
+}

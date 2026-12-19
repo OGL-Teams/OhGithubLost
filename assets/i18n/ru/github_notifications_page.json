@@ -1,0 +1,10 @@
+{
+  "title": "Уведомления",
+  "markAllRead": "Отметить все прочитанными",
+  "filterAll": "Все",
+  "filterParticipating": "С участием",
+  "empty": "Уведомлений нет",
+  "unread": "Непрочитанное",
+  "allReadDone": "Все отмечены как прочитанные",
+  "markReadFailed": "Не удалось отметить: {error}"
+}
