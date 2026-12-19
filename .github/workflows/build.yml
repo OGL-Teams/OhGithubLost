@@ -685,15 +685,12 @@ jobs:
         with:
           path: dist
 
-      - name: Install p7zip
-        # 7z 在 ubuntu runner 上一般已预装；显式装一次，缺失即失败（不吞错）。
-        run: sudo apt-get update -qq && sudo apt-get install -y p7zip-full >/dev/null
-      - name: Install Linux packaging tools
-        # ★ 第7批A P1-1：安装失败不再 `|| true` 吞掉——否则 rpm/file 缺失
-        #   会让 rpm 格式静默缺席，而发版照样"成功"。
+      - name: Install packaging tools
+        # 合并为一次 apt-get update：p7zip 供 zip 后端的 7z 压缩；rpm/file 供
+        # Linux 打包（★ 安装失败不吞错——否则 rpm/file 缺失会让格式静默缺席）。
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y rpm file >/dev/null
+          sudo apt-get install -y p7zip-full rpm file >/dev/null
       - name: Build Linux packages
         # 三种格式**自身已深度压缩**，不再套外层压缩包。
         # AppImage 用 `--appimage-extract-and-run` 绕过 CI 无 FUSE 的限制。
@@ -712,8 +709,12 @@ jobs:
             echo '::error::tool/linux_packages.py 不存在 —— 发布作业缺少 actions/checkout，或仓库里该文件被删了'
             exit 1
           fi
-          python3 tool/linux_packages.py --dist dist --out out --version "${VN}" \
-            || { echo '::error::Linux 安装包生成失败'; exit 1; }
+          # ★ 与「Package artifacts」并行：压缩步骤会跳过 Linux.* 目录，两步互不依赖。
+          #   后台启动（日志/退出码落 /tmp），由后面的「Wait for Linux packages」汇总；
+          #   失败仍整体失败（不静默）。
+          ( python3 tool/linux_packages.py --dist dist --out out --version "${VN}" \
+              > /tmp/linux_packages.log 2>&1 ; echo $? > /tmp/linux_packages.rc ) &
+          echo "Linux 打包已在后台启动（pid $!）"
 
       - name: Package artifacts (zip + 7z)
         shell: bash
@@ -758,6 +759,26 @@ jobs:
 
           echo '=== 最终产物（仅压缩包） ==='
           ls -la out/
+
+      - name: Wait for Linux packages
+        # 等后台的 Linux 打包结束并汇总结果（失败即失败，不静默）。
+        shell: bash
+        run: |
+          set -u
+          for _ in $(seq 1 600); do
+            [ -f /tmp/linux_packages.rc ] && break
+            sleep 2
+          done
+          cat /tmp/linux_packages.log || true
+          if [ ! -f /tmp/linux_packages.rc ]; then
+            echo '::error::Linux 安装包生成超时（20 分钟未完成）'
+            exit 1
+          fi
+          RC=$(cat /tmp/linux_packages.rc)
+          if [ "$RC" -ne 0 ]; then
+            echo '::error::Linux 安装包生成失败'
+            exit 1
+          fi
 
       - name: Compute tag
         id: tag
