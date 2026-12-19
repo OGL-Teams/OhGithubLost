@@ -604,19 +604,14 @@ jobs:
           done
 
       - name: 引导清单注入校验（防空注入回归）
-        # 用与构建同一份 `dart_define.json` 跑聚焦测试：注入必须非空、
-        # 可解析、且签名能被内嵌公钥验证 —— 防"注入静默失败 → 发布包拒绝启动"。
-        # ★ 令牌只经环境传给测试进程（供截图矩阵按需读取），不写 dart_define、
-        #   不打印、不进产物；缺失时截图测试自动回落假件。
-        env:
-          OGL_SCREENSHOT_TOKEN: ${{ secrets.OGL_SCREENSHOT_TOKEN }}
-        # ★ 第7批A P0：校验覆盖 Android 与 Linux 各一条腿——Linux 曾是
-        #   唯一不注入 dart_define 的平台，注入校验也不覆盖它（长期假绿）。
+        # 用与构建同一份 `dart_define.json` 校验：注入必须非空、可解析、
+        # 签名能被内嵌公钥验证 —— 防"注入静默失败 → 发布包拒绝启动"。
+        # ★ 原先跑 `flutter test`（实测 Linux 腿 109s / Android 腿 66s），
+        #   改为纯 Dart 脚本（不拉 flutter_test），秒级完成；测试文件保留
+        #   （`flutter test` 未注入时显式 skip）。
+        # ★ 第7批A P0：校验覆盖 Android 与 Linux 各一条腿。
         if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
-        run: |
-          flutter test \
-            --dart-define="OGL_BOOT_MANIFEST=$(python3 -c 'import json;print(json.load(open("dart_define.json"))["OGL_BOOT_MANIFEST"])')" \
-            test/kernel/boot_define_injection_test.dart
+        run: dart run tool/verify_boot_define.dart dart_define.json
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
