@@ -30,16 +30,16 @@ import '../domain/gh/repo_file_service.dart';
 import '../kernel/bridge_registry.dart';
 import '../kernel/contract/module.dart';
 import '../kernel/di.dart';
-import '../kernel/log/og_l_log_file.dart';
 import './controller/accel.dart';
 import './controller/download_proxy.dart';
-import './controller/font_loader.dart';
 import './controller/notice_center.dart';
+import './controller/theme_compiler.dart';
 import './core/i18n/og_l_i18n.dart';
+import './facade/downloads_facade.dart';
+import './facade/net_settings_facade.dart';
+import './facade/storage_facade.dart';
 import 'settings.dart';
 import 'types.dart';
-import 'view/motion/motion.dart';
-import 'view/theme.dart';
 
 /// 表面桥：展示层对外的唯一入口。
 class SurfaceBridge {
@@ -54,6 +54,72 @@ class SurfaceBridge {
     this.storageRoot,
     this.runtimeGateSnapshotOf,
   });
+
+  /// 下载子门面（下载能力唯一入口：转发到 `domain.downloads`）。
+  late final DownloadsFacade downloads = DownloadsFacade(
+    settings: settings,
+    listenable: domain.downloads,
+    tasksOf: () => domain.downloads.tasks,
+    supportsPauseResume: domain.downloads.supportsPauseResume,
+    isRangedOf: (String id) => domain.downloads.isRanged(id),
+    connectionsOf: (String id) => domain.downloads.connectionsOf(id),
+    clearFinished: () => domain.downloads.clearFinished(),
+    pauseOf: (String id) => domain.downloads.pause(id),
+    resumeOf: (String id) => domain.downloads.resume(id),
+    retryOf: (String id) => domain.downloads.retry(id),
+    restoreOf: (IxDownloadTask task) async {
+      domain.downloads.restoreTask(task);
+    },
+    cancelOf: (String id) => domain.downloads.cancel(id),
+    removeOf: (String id) => domain.downloads.remove(id),
+  );
+
+  /// 网络设置子门面（DNS / 加速通道 / 代理开关）。
+  late final NetSettingsFacade netSettings = NetSettingsFacade(
+    settings: settings,
+    applyDnsTo: ({
+      required bool custom,
+      required String serverId,
+      required bool preferDoh,
+      required String customIp,
+      required String customDohUrl,
+    }) =>
+        net?.applyDnsSelection(
+      custom: custom,
+      serverId: serverId,
+      preferDoh: preferDoh,
+      customIp: customIp,
+      customDohUrl: customDohUrl,
+    ),
+    dnsChoicesOf: () => net?.dnsServerChoices ?? const <String, String>{},
+    dnsSummaryOf: () =>
+        net?.dnsSummary ?? OgLI18n.instance.t('common', 'systemResolve'),
+  );
+
+  /// 存储子门面（落盘位置 / SAF / 可用性）。
+  late final StorageFacade storage = StorageFacade(
+    storageProbe: storageProbe,
+    storageRoot: storageRoot,
+    appRootOf: OgLAppDirs.root,
+    storageInfoOf: () async {
+      final OgLStoragePlan plan = await OgLStorage.plan();
+      return (path: plan.root, visible: plan.userVisible);
+    },
+    storageModeOf: () async => (await OgLStorage.plan()).label,
+    safTreeUriOf: () async {
+      await OgLStorage.ensureLoaded();
+      return OgLStorage.safTreeUri;
+    },
+    pickSafOf: () async {
+      final String? uri = await OgLSaf.pickDirectory();
+      if (uri == null) {
+        return false;
+      }
+      await OgLStorage.setSafTreeUri(uri);
+      return true;
+    },
+    clearSafOf: () => OgLStorage.setSafTreeUri(null),
+  );
 
   /// 从内核桥表解析（展示层的标准取用方式）。
   static SurfaceBridge of(KernelBridgeRegistry bridges) =>
@@ -122,69 +188,30 @@ class SurfaceBridge {
   }
 
   /// 探测存储是否可用（无探针时按可用处理）。
-  Future<bool> ensureStorage() async {
-    final probe = storageProbe;
-    if (probe == null) {
-      return true;
-    }
-    try {
-      return await probe();
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> ensureStorage() => storage.ensure();
 
   /// 应用根目录展示串（供"关于"等处展示实际落盘位置）。
-  Future<String> appRootPath() async {
-    try {
-      return await OgLAppDirs.root();
-    } catch (_) {
-      return OgLI18n.instance.t('common', 'unknown');
-    }
-  }
+  Future<String> appRootPath() => storage.appRoot();
 
   /// 当前落盘位置（路径串；供权限说明里如实展示）。
-  Future<String> appStoragePath() async => (await appStorageInfo()).path;
+  Future<String> appStoragePath() => storage.appPath();
 
   /// 当前落盘位置摘要：路径 + **是否用户可见**（文件管理器 / 电脑能找到）。
   ///
   /// 可见性由**三档方案**裁决：公共目录 ✅ / SAF 文件夹 ✅ / 应用内部 ⚠️。
-  Future<({String path, bool visible})> appStorageInfo() async {
-    try {
-      final OgLStoragePlan plan = await OgLStorage.plan();
-      return (path: plan.root, visible: plan.userVisible);
-    } catch (_) {
-      return (path: OgLI18n.instance.t('common', 'unknown'), visible: false);
-    }
-  }
+  Future<({String path, bool visible})> appStorageInfo() => storage.appInfo();
 
   /// 当前落盘档位（`public` / `saf` / `internal`；供 UI 如实展示）。
-  Future<String> appStorageMode() async {
-    try {
-      return (await OgLStorage.plan()).label;
-    } catch (_) {
-      return 'internal';
-    }
-  }
+  Future<String> appStorageMode() => storage.mode();
 
   /// 已授权的 SAF 文件夹 URI（未授权 = `null`）。
-  Future<String?> safTreeUri() async {
-    await OgLStorage.ensureLoaded();
-    return OgLStorage.safTreeUri;
-  }
+  Future<String?> safTreeUri() => storage.safTreeUri();
 
   /// 让用户**选一个文件夹**（SAF）并持久化授权；返回是否成功。
-  Future<bool> pickSafDirectory() async {
-    final String? uri = await OgLSaf.pickDirectory();
-    if (uri == null) {
-      return false;
-    }
-    await OgLStorage.setSafTreeUri(uri);
-    return true;
-  }
+  Future<bool> pickSafDirectory() => storage.pickSafDirectory();
 
   /// 取消 SAF 授权（回到"内部存储"档）。
-  Future<void> clearSafDirectory() => OgLStorage.setSafTreeUri(null);
+  Future<void> clearSafDirectory() => storage.clearSafDirectory();
 
   /// 清空本机仓库缓存。
   ///
@@ -264,86 +291,63 @@ class SurfaceBridge {
   }
 
   /// DNS 可选服务器（id → 展示名）。
-  Map<String, String> get dnsServerChoices =>
-      net?.dnsServerChoices ?? const <String, String>{};
+  Map<String, String> get dnsServerChoices => netSettings.dnsServerChoices;
 
   /// 当前 DNS 策略摘要（UI 必须向用户展示，不得让用户猜）。
-  String get dnsSummary =>
-      net?.dnsSummary ?? OgLI18n.instance.t('common', 'systemResolve');
+  String get dnsSummary => netSettings.dnsSummary;
 
   /// 把当前设置里的 DNS 选择应用到网络底座（策略对象可变 → 即时生效）。
-  void applyDns() {
-    final OgLSettings current = settings.settings;
-    net?.applyDnsSelection(
-      custom: current.dnsMode == 'custom',
-      serverId: current.dnsServerId,
-      preferDoh: current.dnsPreferDoh,
-      customIp: current.dnsCustomIp,
-      customDohUrl: current.dnsCustomDohUrl,
-    );
-  }
+  void applyDns() => netSettings.applyDns();
 
   /// 便捷：改 DNS 模式并即刻应用。
-  Future<void> setDnsMode(String mode) async {
-    await settings.setDnsMode(mode);
-    applyDns();
-  }
+  Future<void> setDnsMode(String mode) => netSettings.setDnsMode(mode);
 
   /// 便捷：换 DNS 服务器并即刻应用。
-  Future<void> setDnsServer(String serverId) async {
-    await settings.setDnsServer(serverId);
-    applyDns();
-  }
+  Future<void> setDnsServer(String serverId) =>
+      netSettings.setDnsServer(serverId);
 
   /// 便捷：切换 DoH 优先并即刻应用。
-  Future<void> setDnsPreferDoh(bool enabled) async {
-    await settings.setDnsPreferDoh(enabled);
-    applyDns();
-  }
+  Future<void> setDnsPreferDoh(bool enabled) =>
+      netSettings.setDnsPreferDoh(enabled);
 
   /// 便捷：设置自定义 DNS 服务器 IP 并即刻应用（空串 = 取消自定义）。
-  Future<void> setDnsCustomIp(String ip) async {
-    await settings.setDnsCustomIp(ip);
-    applyDns();
-  }
+  Future<void> setDnsCustomIp(String ip) => netSettings.setDnsCustomIp(ip);
 
   /// 便捷：设置自定义 DoH 端点并即刻应用（空串 = 只用明文 UDP）。
-  Future<void> setDnsCustomDohUrl(String url) async {
-    await settings.setDnsCustomDohUrl(url);
-    applyDns();
-  }
+  Future<void> setDnsCustomDohUrl(String url) =>
+      netSettings.setDnsCustomDohUrl(url);
 
   // ── Release 下载加速通道（总开关 / 通道增删选 / 协议同意）───────────────
 
   /// 便捷：Release 附件是否走加速通道（总开关）。
   Future<void> setReleaseProxyEnabled(bool enabled) =>
-      settings.setReleaseProxyEnabled(enabled);
+      netSettings.setReleaseProxyEnabled(enabled);
 
   /// 便捷：选择生效的加速通道。
   Future<void> setReleaseProxySelected(String channelId) =>
-      settings.setReleaseProxySelected(channelId);
+      netSettings.setReleaseProxySelected(channelId);
 
   /// 便捷：开关某个加速适用范围。
   Future<void> setAccelScope(OgLAccelScope scope, bool enabled) =>
-      settings.setAccelScope(scope, enabled);
+      netSettings.setAccelScope(scope, enabled);
 
   /// 便捷：设置「私有仓库是否允许走加速」。
   ///
   /// 语义见 `OgLSettings.accelPrivateRepoAccepted`：
   /// `true` = 用户知情接受（令牌会交给第三方代理）；`false` = 不加速。
   Future<void> setAccelPrivateRepoAccepted(bool on) =>
-      settings.setAccelPrivateRepoAccepted(on);
+      netSettings.setAccelPrivateRepoAccepted(on);
 
   /// 便捷：新增 / 更新一个自定义加速通道。
   Future<void> upsertAccelChannel(OgLAccelChannel channel) =>
-      settings.upsertAccelChannel(channel);
+      netSettings.upsertAccelChannel(channel);
 
   /// 便捷：删除一个自定义加速通道（内置通道不可删）。
   Future<void> removeAccelChannel(String channelId) =>
-      settings.removeAccelChannel(channelId);
+      netSettings.removeAccelChannel(channelId);
 
   /// 便捷：记录"已同意当前版本协议"（含时间凭据）。
-  Future<void> acceptAccelConsent() => settings.acceptAccelConsent();
+  Future<void> acceptAccelConsent() => netSettings.acceptAccelConsent();
 
   // ── 下载地址解析（加速的前置步骤）────────────────────────────────────
 
@@ -450,66 +454,62 @@ class SurfaceBridge {
     int? size,
     OgLAccelScope scope = OgLAccelScope.repoFile,
   }) {
-    final OgLSettings current = settings.settings;
-    final bool privateOk = !repoPrivate || current.accelPrivateRepoAccepted;
-    // v6.4.3：不再有"内置通道"这一概念；有自建通道、协议在有效期、且**该类资源
-    // 的适用范围开着**才加速。私有仓库还需用户知情接受。
-    return current.accelPrefixesFor(scope).isNotEmpty &&
-        privateOk &&
-        (size == null || size > kOgLAccelMinBytes);
+    return netSettings.repoFileAccelerated(
+      repoPrivate: repoPrivate,
+      size: size,
+      scope: scope,
+    );
   }
 
   // ── 下载能力（交互层**通过桥取用**，不接触逻辑层的管理器实现）──────────
 
   /// 下载状态监听（任务增删 / 进度变化）。
-  Listenable get downloadsListenable => domain.downloads;
+  Listenable get downloadsListenable => downloads.listenable;
 
   /// 全部下载任务快照。
-  List<IxDownloadTask> get downloadTasks => domain.downloads.tasks;
+  List<IxDownloadTask> get downloadTasks => downloads.tasks;
 
   /// 下载后端是否支持**暂停 / 继续**（Web = `false`，页面据此隐藏这两个按钮）。
-  bool get supportsPauseResume => domain.downloads.supportsPauseResume;
+  bool get supportsPauseResume => downloads.supportsPauseResume;
 
   /// 是否由分片引擎接管（页面据此显示"多线程"标记；Web 上恒为 `false`）。
-  bool isRangedDownload(String id) => domain.downloads.isRanged(id);
+  bool isRangedDownload(String id) => downloads.isRanged(id);
 
   /// 该任务的并发连接数（非分片任务 = 1；页面据此显示「N 线程」）。
-  int downloadConnectionsOf(String id) => domain.downloads.connectionsOf(id);
+  int downloadConnectionsOf(String id) => downloads.connectionsOf_(id);
 
   /// 清除已完成任务。
-  void clearFinishedDownloads() => domain.downloads.clearFinished();
+  void clearFinishedDownloads() => downloads.clearFinishedAll();
 
   /// 暂停某个下载。
-  Future<void> pauseDownload(String id) => domain.downloads.pause(id);
+  Future<void> pauseDownload(String id) => downloads.pause(id);
 
   /// 继续某个下载。
-  Future<void> resumeDownload(String id) => domain.downloads.resume(id);
+  Future<void> resumeDownload(String id) => downloads.resume(id);
 
   /// 重试某个失败下载。
-  Future<void> retryDownload(String id) => domain.downloads.retry(id);
+  Future<void> retryDownload(String id) => downloads.retry(id);
 
   /// ★ C-05：撤销「移除」——把快照原样放回列表。
   /// `remove()` 已清 spec/快照，`retry(id)` 找不到记录是死路；
   /// 这里走中枢的 restoreTask（同时消费重名重试豁免）。
   Future<void> restoreDownload(IxDownloadTask task) async {
-    domain.downloads.restoreTask(task);
+    await downloads.restore(task);
   }
 
   /// 取消某个下载。
-  Future<void> cancelDownload(String id) => domain.downloads.cancel(id);
+  Future<void> cancelDownload(String id) => downloads.cancel(id);
 
   /// 从列表移除某个下载记录。
-  Future<void> removeDownload(String id) => domain.downloads.remove(id);
+  Future<void> removeDownload(String id) => downloads.remove(id);
 
   /// 设置下载并发连接数（非法档位由 `settings` 回落默认）。
   ///
   /// 同步推给下载管理器：对**失败重试 / 继续**的任务立即生效
   /// （此前沿用入队时的旧值，改设置后重试大文件仍然用老并发）。
   Future<void> setDownloadConnections(int value) async {
-    await settings.setDownloadConnections(value);
-    // ★ 用**夹紧后的**设置值，而不是原始入参：setDownloadConnections 会把
-    //   非法值回落默认，若把原始 999 传给下载管理器，内存设置是 4
-    //   而管理器真的去开 999 个连接。
+    await downloads.setConnections(value);
+    // ★ 用**夹紧后的**设置值：setDownloadConnections 会把非法值回落默认。
     domain.downloads.preferredConnections =
         settings.settings.downloadConnections;
   }
@@ -534,140 +534,21 @@ class SurfaceBridge {
       };
 
   /// 按当前设置编译主题（全应用唯一的一次编译）。
-  /// 主题缓存键（三者任一变化才重算）。
-  Brightness? _themeCacheBrightness;
-  String? _themeCacheSeed;
-  String? _themeCacheDensity;
-  int? _themeCacheMotion;
-  String? _themeCacheUiFont;
-
-  /// 动态配色是否参与上次编译（参与缓存键）。
-  bool _themeCacheDynamic = false;
-  ThemeData? _themeCache;
-
-  /// 当前主题（**带缓存**）。
   ///
-  /// `ThemeData` 构造不便宜，而每次设置 / 语言 / 通知变化都会走到这里；
-  /// 键不变就复用同一实例——顺带让 `AnimatedTheme` 不再把"等价主题"当成变化。
-  /// [motionLevel] 参与缓存键，因为过渡主题随档位变化。
-  /// [dynamicScheme] 为系统动态配色（Android 12+ Material You，经
-  /// `DynamicColorBuilder` 取得）；仅当用户开启「跟随系统配色」时传入生效。
+  /// 实现在 `controller/theme_compiler.dart`（`ogLThemeCompiler`）——
+  /// 它依赖 controller 层的字体加载器（view 不能 import controller），
+  /// 桥这里只做「亮暗解析 + 转发」。
   ThemeData themeFor(
     Brightness systemBrightness, {
     int motionLevel = 1,
     ColorScheme? dynamicScheme,
-  }) {
-    final OgLSettings current = settings.settings;
-    final Brightness brightness = brightnessFor(systemBrightness);
-    final String seed = current.seedColorId;
-    final String density = current.density;
-    final String uiFontId = current.uiFontId;
-    // 动态配色参与缓存键：开/关或系统配色变化都要重编译。
-    final bool useDynamic =
-        current.dynamicColor && dynamicScheme != null && seed == 'github';
-    // 流分析已从 useDynamic 传播 dynamicScheme 非空，此处不必再判空。
-    final ColorScheme? dynamicOverride =
-        useDynamic ? dynamicScheme.harmonized() : null;
-    final ThemeData? cached = _themeCache;
-    if (cached != null &&
-        _themeCacheBrightness == brightness &&
-        _themeCacheSeed == seed &&
-        _themeCacheDensity == density &&
-        _themeCacheMotion == motionLevel &&
-        _themeCacheUiFont == uiFontId &&
-        _themeCacheDynamic == useDynamic) {
-      return cached;
-    }
-    final ThemeData base = buildOgLTheme(
-      brightness,
-      seedColor: ogLSeedColorOf(seed),
-      density: ogLDensityOf(density),
-      overrideScheme: dynamicOverride,
-    );
-    // ★ 外观字体（v11.4）：按 uiFontId 决定正文族。
-    //   · system：平台默认（不动 textTheme）；
-    //   · ubuntu-mono / 思源宋体 / 私有字体：覆写正文与标题族。
-    //   私有字体若尚未注册（启动早期），先回落系统字体；加载完成后
-    //   设置页会触发主题重建，字体随下一次编译生效。
-    final ThemeData built = base.copyWith(
-      // ★ 字体逻辑（B7 收口）：外观字体**只影响正文阅读**（body* 三档），
-      //   label/title/display 等控件字形保持平台默认——按钮、芯片、
-      //   分段控件混入等宽/衬线会破坏 Material 可读性（截图实证）。
-      //   · _uiFontFamilyOf 返回 null = 全部保持平台字体。
-      textTheme: base.textTheme.copyWith(
-        bodyLarge: base.textTheme.bodyLarge?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
-        ),
-        bodyMedium: base.textTheme.bodyMedium?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
-        ),
-        bodySmall: base.textTheme.bodySmall?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
-        ),
-      ),
-      pageTransitionsTheme: OgLMotion.pageTransitions(motionLevel),
-      // ExpansionTile（关于页的诊断折叠组等）也接**动效档位**：
-      // 时长 / 曲线与整页动效同源（档位 0 → 零时长，即"立即展开"）。
-      expansionTileTheme: ExpansionTileThemeData(
-        expansionAnimationStyle: AnimationStyle(
-          duration: OgLOAnimQuality.of(motionLevel).medium,
-          curve: OgLOAnimQuality.of(motionLevel).curve,
-        ),
-      ),
-    );
-    _themeCache = built;
-    _themeCacheBrightness = brightness;
-    _themeCacheSeed = seed;
-    _themeCacheDensity = density;
-    _themeCacheMotion = motionLevel;
-    _themeCacheUiFont = uiFontId;
-    _themeCacheDynamic = useDynamic;
-    return built;
-  }
-
-  /// 界面字体 → 引擎 family 名（B2 后外观字体管理）。
-  ///
-  /// · system → 返回 `null`（保留 Material 默认，不动 textTheme）；
-  /// · ubuntu-mono → 打包字体；
-  /// · 私有字体 → `custom:<id>`（未加载时回落 null）；
-  /// · 思源宋体 → 首次选择由设置页触发下载注册，此后按 family 生效。
-  String? _uiFontFamilyOf(String uiFontId) {
-    if (uiFontId == OgLBuiltinFonts.system || uiFontId.isEmpty) {
-      return null;
-    }
-    if (uiFontId == OgLBuiltinFonts.ubuntuMono) {
-      return kOglMonoFamily;
-    }
-    if (uiFontId == OgLBuiltinFonts.mixed) {
-      return kOglMonoFamily; // 英文/数字等宽
-    }
-    // ★ B7-A-04：私有/思源宋体未注册（启动早期或下载失败）时回落系统
-    //   字体——回落必须留痕，否则用户"选了字体却没变化"无从排查。
-    // ★ 此前这里无条件记 ERR 并照旧返回 family（根本没回落）：
-    //   themeFor 对三段文字各调一次 → 每次主题编译刷 3 条 ERR。
-    //   现在真判 isLoaded：未加载才留痕并返回 null（真回落系统字体）。
-    if (!OgLFontLoader.instance.isLoaded(uiFontId)) {
-      OgLLogFile.line('UI', '字体未注册，回落系统字体：$uiFontId', level: 'WARN');
-      return null;
-    }
-    return ogLCustomFontFamily(uiFontId);
-  }
-
-  /// 混合字体的中文回退：思源宋体已注册则用它，否则交给平台默认中文字体。
-  /// 顺序即渲染优先级，未注册的 family 会被 Flutter 跳过。
-  List<String>? _uiFontFallbackOf(String uiFontId) {
-    if (uiFontId != OgLBuiltinFonts.mixed) {
-      return null;
-    }
-    final bool notoReady =
-        OgLFontLoader.instance.isLoaded(OgLBuiltinFonts.notoSerifSc);
-    return <String>[
-      if (notoReady) ogLCustomFontFamily(OgLBuiltinFonts.notoSerifSc),
-    ];
-  }
+  }) =>
+      ogLThemeCompiler.themeFor(
+        settings.settings,
+        brightness: brightnessFor(systemBrightness),
+        motionLevel: motionLevel,
+        dynamicScheme: dynamicScheme,
+      );
 
   @override
   String toString() => 'SurfaceBridge(mode=${settings.settings.mode.name}, '

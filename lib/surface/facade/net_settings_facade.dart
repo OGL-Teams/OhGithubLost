@@ -1,0 +1,130 @@
+/// L3 展示级 · **网络设置门面**（`SurfaceBridge` 的子门面之一）。
+///
+/// 管「DNS 选择 + 加速通道 + 下载地址解析」这一组设置/解析能力：把它们从
+/// `SurfaceBridge` 里拆出来，桥保留同名方法转发（零破坏）。
+library;
+
+import '../controller/accel.dart';
+import '../controller/download_proxy.dart';
+import '../settings.dart';
+
+/// 网络设置子门面。
+///
+/// 子门面不得 import base（分层门禁）：`NetBridge` 经**函数**注入——
+/// `applyDnsTo(…模式参数…)`、`dnsChoicesOf()`、`dnsSummaryOf()` 由装配根
+/// `SurfaceBridge` 提供闭包（它有权 import base/net）。
+class NetSettingsFacade {
+  /// 创建。
+  const NetSettingsFacade({
+    required this.settings,
+    required this.applyDnsTo,
+    required this.dnsChoicesOf,
+    required this.dnsSummaryOf,
+  });
+
+  /// 设置控制器。
+  final OgLSettingsController settings;
+
+  /// 把 DNS 选择应用到网络底座（装配根注入）。
+  final void Function({
+    required bool custom,
+    required String serverId,
+    required bool preferDoh,
+    required String customIp,
+    required String customDohUrl,
+  }) applyDnsTo;
+
+  /// DNS 可选服务器（id → 展示名）。
+  final Map<String, String> Function() dnsChoicesOf;
+
+  /// DNS 策略摘要。
+  final String Function() dnsSummaryOf;
+
+  /// DNS 可选服务器（id → 展示名）。
+  Map<String, String> get dnsServerChoices => dnsChoicesOf();
+
+  /// DNS 策略摘要（UI 必须向用户展示）。
+  String get dnsSummary => dnsSummaryOf();
+
+  /// 把当前设置里的 DNS 选择应用到网络底座（即时生效）。
+  void applyDns() {
+    final OgLSettings current = settings.settings;
+    applyDnsTo(
+      custom: current.dnsMode == 'custom',
+      serverId: current.dnsServerId,
+      preferDoh: current.dnsPreferDoh,
+      customIp: current.dnsCustomIp,
+      customDohUrl: current.dnsCustomDohUrl,
+    );
+  }
+
+  /// 改 DNS 模式并即刻应用。
+  Future<void> setDnsMode(String mode) async {
+    await settings.setDnsMode(mode);
+    applyDns();
+  }
+
+  /// 换 DNS 服务器并即刻应用。
+  Future<void> setDnsServer(String serverId) async {
+    await settings.setDnsServer(serverId);
+    applyDns();
+  }
+
+  /// 切换 DoH 优先并即刻应用。
+  Future<void> setDnsPreferDoh(bool enabled) async {
+    await settings.setDnsPreferDoh(enabled);
+    applyDns();
+  }
+
+  /// 设置自定义 DNS 服务器 IP 并即刻应用（空串 = 取消自定义）。
+  Future<void> setDnsCustomIp(String ip) async {
+    await settings.setDnsCustomIp(ip);
+    applyDns();
+  }
+
+  /// 设置自定义 DoH 端点并即刻应用（空串 = 只用明文 UDP）。
+  Future<void> setDnsCustomDohUrl(String url) async {
+    await settings.setDnsCustomDohUrl(url);
+    applyDns();
+  }
+
+  /// Release 附件是否走加速通道（总开关）。
+  Future<void> setReleaseProxyEnabled(bool enabled) =>
+      settings.setReleaseProxyEnabled(enabled);
+
+  /// 选择生效的加速通道。
+  Future<void> setReleaseProxySelected(String channelId) =>
+      settings.setReleaseProxySelected(channelId);
+
+  /// 开关某个加速适用范围。
+  Future<void> setAccelScope(OgLAccelScope scope, bool enabled) =>
+      settings.setAccelScope(scope, enabled);
+
+  /// 设置「私有仓库是否允许走加速」。
+  Future<void> setAccelPrivateRepoAccepted(bool on) =>
+      settings.setAccelPrivateRepoAccepted(on);
+
+  /// 新增 / 更新一个自定义加速通道。
+  Future<void> upsertAccelChannel(OgLAccelChannel channel) =>
+      settings.upsertAccelChannel(channel);
+
+  /// 删除一个自定义加速通道（内置通道不可删）。
+  Future<void> removeAccelChannel(String channelId) =>
+      settings.removeAccelChannel(channelId);
+
+  /// 记录「已同意当前版本协议」。
+  Future<void> acceptAccelConsent() => settings.acceptAccelConsent();
+
+  /// 仓库文件是否会走加速（供界面如实说明当前取法）。
+  bool repoFileAccelerated({
+    required bool repoPrivate,
+    int? size,
+    OgLAccelScope scope = OgLAccelScope.repoFile,
+  }) {
+    final OgLSettings current = settings.settings;
+    final bool privateOk = !repoPrivate || current.accelPrivateRepoAccepted;
+    return current.accelPrefixesFor(scope).isNotEmpty &&
+        privateOk &&
+        (size == null || size > kOgLAccelMinBytes);
+  }
+}
