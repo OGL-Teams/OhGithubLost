@@ -36,7 +36,7 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
 /// 应用根。
-class OgLApp extends StatelessWidget {
+class OgLApp extends StatefulWidget {
   /// 创建应用根。
   const OgLApp({required this.surface, required this.report, super.key});
 
@@ -53,6 +53,25 @@ class OgLApp extends StatelessWidget {
   /// context 才能工作（否则 critical 弹窗会抛 "does not include a Navigator"）。
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
+
+  @override
+  State<OgLApp> createState() => _OgLAppState();
+}
+
+class _OgLAppState extends State<OgLApp> {
+  SurfaceBridge get surface => widget.surface;
+  KernelReport get report => widget.report;
+  GlobalKey<NavigatorState> get navigatorKey => OgLApp.navigatorKey;
+
+  /// 上一次构建的 MaterialApp 与其"外壳签名"。
+  ///
+  /// ★ 为什么要有：设置控制器一变（**任何一个开关**）就重建整个 MaterialApp，
+  ///   会连带重建 Navigator → 当前路由 → 当前页（设置页再被整页重算一遍）。
+  ///   多数设置（如启动音、代码换行、DNS…）并不影响外壳；外壳签名没变时
+  ///   直接返回**同一个** MaterialApp 实例，Flutter 对比 widget 同一实例后
+  ///   跳过整棵子树的重建。
+  Widget? _cachedApp;
+  String? _cachedSig;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -89,7 +108,22 @@ class OgLApp extends StatelessWidget {
                           ? dynamicDark
                           : dynamicLight)
                       : null;
-              return MaterialApp(
+              final String shellSig = <String>[
+                OgLI18n.instance.locale.toString(),
+                '$platformBrightness',
+                '$effectiveLevel',
+                current.seedColorId,
+                current.density,
+                current.uiFontId,
+                '${current.dynamicColor}',
+                '${dynamicLight.hashCode}',
+                '${dynamicDark.hashCode}',
+                '${current.fontScale}',
+              ].join('|');
+              if (_cachedSig == shellSig && _cachedApp != null) {
+                return _cachedApp!;
+              }
+              final Widget app = MaterialApp(
                 title: 'OhGithubLost',
                 debugShowCheckedModeBanner: false,
                 navigatorKey: navigatorKey,
@@ -159,10 +193,23 @@ class OgLApp extends StatelessWidget {
                   child: OgLClientShell(surface: surface, report: report),
                 ),
               ); // MaterialApp
+              _cachedSig = shellSig;
+              _cachedApp = app;
+              return app;
             }, // DynamicColorBuilder.builder
           ); // DynamicColorBuilder
         },
       );
+
+  @override
+  void didUpdateWidget(covariant OgLApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.surface, widget.surface) ||
+        !identical(oldWidget.report, widget.report)) {
+      _cachedSig = null;
+      _cachedApp = null;
+    }
+  }
 }
 
 /// 启动被拒时的兜底界面。

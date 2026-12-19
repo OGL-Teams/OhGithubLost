@@ -224,6 +224,9 @@ class _DashboardPageState extends State<DashboardPage> {
     // ★ 自动加载：滚动到距底部 300px 时触发当前分页控制器的 loadMore。
     _scroll.addListener(_onScroll);
     ogLStarRevision.addListener(_onStarChanged);
+    // ★ 认证状态可观察：登录 / 登出 / 切号 / 游客态变化都会通知——
+    //   此前只在 initState 读一次，别处登录后本页仍当自己是游客、列表不换。
+    widget.surface.domain.auth.addListener(_onAuthChanged);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_bootstrap()),
     );
@@ -233,6 +236,20 @@ class _DashboardPageState extends State<DashboardPage> {
     // - 列表前几项的 owner 头像 → 数据落地后才登记（见 [_preloadRepoAvatars]）。
     // 登记动作本身不碰 UI、不持有 context；档位不够时被策略表**拒收**（不排队）。
     unawaited(_preloadAccountAvatar());
+  }
+
+  /// 认证状态变化：重判游客态、重取当前列表、重登记头像。
+  void _onAuthChanged() {
+    if (!mounted) {
+      return;
+    }
+    unawaited(_resolveGuest());
+    unawaited(_preloadAccountAvatar());
+    // 账号变化后旧列表属于旧账号（或游客的空列表），必须重取。
+    unawaited(_mine.refresh());
+    if (_segment == 1) {
+      unawaited(_starred.refresh());
+    }
   }
 
   /// 游客态判定（供「新建仓库」按钮分流）：未登录时不弹创建页，
@@ -294,6 +311,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   void dispose() {
+    widget.surface.domain.auth.removeListener(_onAuthChanged);
     _mine.dispose();
     ogLStarRevision.removeListener(_onStarChanged);
     _starred.dispose();

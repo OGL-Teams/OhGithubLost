@@ -211,7 +211,14 @@ class _LoginPageState extends State<LoginPage> {
       //   了 pendingId，失败登录会在保险库留下读不回 token 的半成品账号）。
       promotedId = 'user-${me.id}';
       await auth.saveAccount(
-        GhAccount(id: promotedId, login: me.login, name: me.name),
+        GhAccount(
+          id: promotedId,
+          login: me.login,
+          name: me.name,
+          // ★ 头像地址必须存下来：此前不存 → GhAccount.avatarUrl 恒空，
+          //   首页/个人页的头像永远不显示（只能显示占位图标）。
+          avatarUrl: me.avatarUrl,
+        ),
         token,
       );
       await auth.switchTo(promotedId);

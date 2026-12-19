@@ -93,14 +93,63 @@ class _ProfilePageState extends State<ProfilePage> {
     _accountsC().loadIfNeeded();
     // 草稿变更可观察：编辑保存 / 提交清稿后角标实时刷新。
     widget.surface.domain.api.draftsChanged.addListener(_onDraftsChanged);
+    // ★ 认证状态可观察：登录 / 登出 / 切号 / 游客态变化都会通知。
+    //   此前不监听：访客态进入本页后（或别处登录后）列表与「未登录」提示
+    //   要手动下拉刷新才更新——用户看到的是一份过期的账号快照。
+    widget.surface.domain.auth.addListener(_onAuthChanged);
     unawaited(_loadDraftCount());
+    unawaited(_backfillAvatar());
   }
 
   @override
   void dispose() {
+    widget.surface.domain.auth.removeListener(_onAuthChanged);
     widget.surface.domain.api.draftsChanged.removeListener(_onDraftsChanged);
     _accounts?.dispose();
     super.dispose();
+  }
+
+  /// 认证状态变化（登录 / 登出 / 切号 / 游客态）：账号列表立即重取。
+  void _onAuthChanged() {
+    if (!mounted) {
+      return;
+    }
+    unawaited(_accountsC().load());
+    unawaited(_loadDraftCount());
+    unawaited(_backfillAvatar());
+  }
+
+  /// 给当前账号补拉一次头像地址。
+  ///
+  /// 旧版本登录时没把 `avatarUrl` 存进账号元数据（GhAccount.avatarUrl 恒空），
+  /// 那些账号的头像永远显示不出来；这里在进入页面/认证变化时补一次：
+  /// 取 `GET /user` 的 avatar_url 写回账号并重载列表。失败静默（头像只是装饰）。
+  Future<void> _backfillAvatar() async {
+    try {
+      final auth = widget.surface.domain.auth;
+      final GhAccount? active = await auth.activeAccount();
+      if (active == null) {
+        return;
+      }
+      if (active.avatarUrl != null && active.avatarUrl!.isNotEmpty) {
+        return;
+      }
+      final GhToken? token = await auth.activeToken();
+      if (token == null) {
+        return;
+      }
+      final GhUser me = await widget.surface.domain.api.currentUser();
+      final String? avatar = me.avatarUrl;
+      if (avatar == null || avatar.isEmpty) {
+        return;
+      }
+      await auth.saveAccount(active.copyWith(avatarUrl: avatar), token);
+      if (mounted) {
+        unawaited(_accountsC().load());
+      }
+    } catch (_) {
+      // 头像补拉失败不打扰用户：下次进入页面会再试。
+    }
   }
 
   void _onDraftsChanged() {
@@ -407,6 +456,33 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  /// 账号头像：有地址就显示真实头像（圆裁），失败/无地址回落图标。
+  Widget _accountAvatar(GhAccount account, bool active) {
+    final Widget fallback = OgLTonalIcon(
+      active ? Icons.check_circle : Icons.account_circle_outlined,
+      tone: active ? OgLTone.primary : OgLTone.neutral,
+    );
+    final String? url = account.avatarUrl;
+    if (url == null || url.isEmpty) {
+      return fallback;
+    }
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: OgLRadius.avatar,
+        height: OgLRadius.avatar,
+        fit: BoxFit.cover,
+        // 头像按 3 倍显示尺寸解码即可（40dp × 3 = 120px），别整张原图解码。
+        cacheWidth: 120,
+        loadingBuilder: (BuildContext context, Widget child,
+                ImageChunkEvent? progress) =>
+            progress == null ? child : fallback,
+        errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
+            fallback,
+      ),
+    );
+  }
+
   /// 单行账号：切换 / 移除。行高由 MD2 双行列表决定（72dp）。
   Widget _accountTile(ThemeData theme, GhAccount account) {
     final bool active = account.id == _activeId;
@@ -416,10 +492,7 @@ class _ProfilePageState extends State<ProfilePage> {
         vertical: OgLSpace.xxs,
       ),
       minTileHeight: 72,
-      leading: OgLTonalIcon(
-        active ? Icons.check_circle : Icons.account_circle_outlined,
-        tone: active ? OgLTone.primary : OgLTone.neutral,
-      ),
+      leading: _accountAvatar(account, active),
       title: Text(
         '@${account.login}',
         style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
