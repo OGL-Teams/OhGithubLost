@@ -17,7 +17,6 @@ import 'package:flutter/material.dart';
 import '../controller/async_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
@@ -258,7 +257,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         ClipRRect(
-          borderRadius: BorderRadius.circular(OgLRadius.cSm),
+          borderRadius: OgLRadius.cSm,
           child: Row(
             children: <Widget>[
               for (int i = 0; i < top.length; i++)
