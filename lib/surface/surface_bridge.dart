@@ -689,12 +689,6 @@ class SurfaceLayerModule extends OgLModule {
   }
 }
 
-/// 组装 L3 全部模块（供 `main` 一行接入，与 L1/L2 的装配入口保持同构）。
-///
-/// **只暴露一个模块**：展示层的所有能力都从 [SurfaceBridge] 出去，
-/// 不像 L1/L2 那样需要按子系统拆分——因为 UI 本来就是"一张皮"。
-List<OgLModule> surfaceLayerModules() => <OgLModule>[SurfaceLayerModule()];
-
 /// 存储探针：**按三档方案裁决**「用户拿不拿得到文件」。
 ///
 /// 三个关键点（此前踩过的坑）：

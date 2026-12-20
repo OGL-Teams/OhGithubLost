@@ -1,6 +1,6 @@
 # CI 命名规范 / CI Naming Conventions
 
-> **更新时间 / Last Updated**：2026-12-19 21:00:00　**对应版本 / Version**：v26.3.2
+> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v27.0.0
 
 参照主流开源仓库（`vuejs/core`、`vercel/next.js`、`flutter/flutter`、`denoland/deno`）的
 GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时照此执行。

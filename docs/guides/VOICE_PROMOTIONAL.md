@@ -1,7 +1,7 @@
 # 宣传文档写作细则 / Promotional Copy Voice
 
 
-> **更新时间 / Last Updated**：2026-12-17 01:30:00　**对应版本 / Version**：v26.2.1
+> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v26.2.1
 
 > 体例从属于 [`../DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) §一·五。
 > 适用：README 卷首价值陈述、`README-en.md`、发布公告、应用商店描述、

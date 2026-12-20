@@ -215,7 +215,7 @@ def check_boot_order(files: dict[str, str]) -> list[str]:
     RANK_MODULE = {'kernel': 0, 'base': 1, 'domain': 2, 'surface': 3}
     # 层工厂函数名 → 层（domainLayerModules() / baseLayerModules…）。
     FACTORY_LAYER = {'baseLayerModules': 'base', 'baseLayerModulesOnPlatform': 'base',
-                     'domainLayerModules': 'domain', 'surfaceLayerModules': 'surface'}
+                     'domainLayerModules': 'domain'}
     body = text[m.start():text.find('];', m.start())]
     # 展开序列：`...factory()` / 裸变量 / 直接构造。
     seq: list[tuple[str, str | None]] = []

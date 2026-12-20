@@ -3,7 +3,7 @@
 /// ## 这一层存在的理由
 /// 过去窗口能力散在 `surface/app/desktop_window.dart`：一个文件里同时有
 /// `Platform.isWindows` / `isLinux` / `isMacOS` 的平台分支，又有 Dart 调用。
-/// 于是"改一个窗口标题"要去 patch C++（`tool/inject_desktop_shell.py`），
+/// 于是"改一个窗口标题"要去 patch C++（已移除的原生注入脚本），
 /// 逻辑被迫分散在两处。
 ///
 /// 现在改为：

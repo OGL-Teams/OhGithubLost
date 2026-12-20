@@ -1,7 +1,7 @@
 # 使用文档写作细则 / Usage Documentation Voice
 
 
-> **更新时间 / Last Updated**：2026-12-17 01:30:00　**对应版本 / Version**：v26.2.1
+> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v26.2.1
 
 > 体例从属于 [`../DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) §一·五。
 > 适用目录：`docs/guides/USAGE.md` 及面向终端使用者的操作指南。

@@ -10,6 +10,43 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 27.0.0（2026-12-21 · 正式版）
+
+> 跨全部代码层的系统性审查与修复：登录与 OAuth、下载与仓库操作、界面适配与发布流程均得到加固。
+> A systematic, all-layer review and fix release covering sign-in and OAuth, downloads and repository operations, UI adaptation and the release pipeline.
+
+### 修复 / Fixed
+
+- 登录：OAuth 浏览器授权可在等待期间取消（最长不再锁住十分钟）；超时、打不开浏览器、用户取消分别给出准确提示；授权成功后的回读自检未通过时不再提前进入主界面。
+  Sign-in: browser authorization can be cancelled while waiting; timeout, browser launch failure and user cancellation now report accurate messages; the app no longer enters the main shell before the post-authorization token read-back check passes.
+- 登录：「退出登录」在游客模式下不再误删其他已保存账号的凭据；令牌输入框关闭输入法联想与自动填充。
+  Sign-in: sign-out in guest mode no longer deletes credentials of other saved accounts; the token field disables keyboard suggestions and autofill.
+- 仓库：只读用户与归档仓库不再显示无效写入入口；分支切换/改名/删除后页面状态与缓存立即同步；仓库改名后各标签页自动重建。
+  Repository: read-only users and archived repositories no longer see ineffective write entries; branch switch/rename/delete immediately sync page state and caches; tabs rebuild after a repository rename.
+- 仓库：批量操作失败按原因归类提示；搜索直达文件不存在时回到仓库根目录；设置页不再用旧值覆盖服务端 topics/description。
+  Repository: batch failures are grouped by cause; a missing search-target file falls back to the repository root; the settings tab no longer overwrites server-side topics/description with stale values.
+- 下载：首次按分类下载自动创建保存目录（此前必然失败）；坏文件删除失败如实告知；撤销移除保留认证头/校验值/候选地址，恢复后可继续下载。
+  Downloads: the destination folder is created automatically on first use of a category; failed deletion of a corrupt file is reported; undo-remove keeps auth headers, checksum and fallback URLs so the restored task can continue.
+- 预览与编辑：空文件不再被误报为「文件过大」；不存在的路径给出准确原因；私有仓库图片先取凭据再请求；代码编辑器遵守字号/自动换行设置；编辑器保存与跳转对话框避免在退场动画期间释放控制器。
+  Preview & editor: empty files are no longer reported as too large; missing paths report the right cause; private-repo images fetch credentials before requesting; the code editor honours font size / word-wrap settings; save and go-to-line dialogs avoid disposing controllers during the exit animation.
+- Actions：日志查找按任务内命中序号精确定位并自动展开折叠任务；工作流手动触发的参数读取失败时禁止提交；运行取消/产物下载失败给出可见反馈并留痕。
+  Actions: log search jumps by per-job match index and auto-expands collapsed jobs; manual workflow dispatch blocks submission when input parsing fails; run cancellation and artifact download failures are visibly reported and logged.
+- 界面：引导底栏、状态标签、更多操作面板与加速通道对话框在窄屏/横屏/大字距下不再溢出；新建发布、仓库、Gist 提交中禁止返回；状态胶囊单行省略。
+  UI: the onboarding bottom bar, status pills, overflow action sheet and acceleration-channel dialog no longer overflow on narrow/landscape/large-text layouts; new release/repo/gist pages block back navigation while submitting; status pills ellipsize on one line.
+- 通知与设置：首页告警徽标在全部已读后清零；DNS 与存储授权失败如实提示；繁体中文法律正文补全为完整十七章；法律效力声明在三十种语言统一指向仓库 LICENSE。
+  Notifications & settings: the home alert badge clears after mark-all-read; DNS and storage-authorization failures are reported; the Traditional Chinese legal text is restored to all 17 sections; the legal-authority statement points to the repository LICENSE in all 30 locales.
+- 安全：传输层 429 响应正确触发冷却并保留 Retry-After；L1 缓存按凭据摘要隔离且失效代次内的在途响应不写回；重定向目标仅 https 且拒绝回环/私网；日志脱敏覆盖签名参数；应用内验签公钥与发布校验脚本增加一致性测试。
+  Security: transport-level 429 responses trigger cooldown and preserve Retry-After; the L1 cache is isolated by credential digest and stale in-flight responses are dropped after invalidation; redirect targets must be https and reject loopback/private hosts; log redaction covers signature parameters; a sync test binds the embedded trust-root key to the release verification script.
+
+### 变更 / Changed
+
+- 清理 139 个无人引用的界面文案键（30 种语言同步），移除未接线的日志追踪文件与设置旧组件，类型门面改为显式 `show` 白名单。
+  Removed 139 unused UI string keys (across 30 locales), the unwired trace utility and dead settings widgets; the surface type facade now uses explicit `show` lists.
+- 文档：动效档位统一为七档；依赖/测试/页面/产物数量与现状对齐；更新日志标题去 `v` 前缀；版本戳更新至 v27.0.0。
+  Docs: motion tiers unified to seven levels; dependency/test/page/artifact counts aligned with reality; changelog headings drop the `v` prefix; version stamps updated to v27.0.0.
+- CI 与发布：核验脚本补齐变量与资产命名、恢复 Linux 压缩包核验；移出关键路径的调试符号上传改到构建之后；产物缺失即失败；手动触发版本号与 pubspec 自动对账；i18n 部分失败写 `.part` 并在合并前跑一致性校验。
+  CI & release: verification scripts fix missing variables and asset naming, restoring Linux zip verification; debug-symbol upload moves after the build; missing artifacts fail the release; manual dispatch version inputs are checked against pubspec; partial i18n failures write `.part` and a consistency check runs before committing merge results.
+
 ## 26.3.2（2026-12-19 · 正式版）
 
 > GitHub 登录改为 OAuth App 标准 Web Flow，移除 Device Flow。

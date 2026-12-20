@@ -39,8 +39,6 @@ LIB = ROOT / 'lib'
 # ── 例外登记（文件 → 理由）────────────────────────────────────────────────
 # 只登记"这些字面值本身就是数据"的文件，**不登记**"懒得改"的文件。
 ALLOW = {
-    'lib/surface/md1/md1_tokens.dart': 'MD1 设计令牌源 —— 色板/阴影定义自身',
-    'lib/surface/md1/md1_painters.dart': 'MD1 CustomPainter 控件源 —— 自绘色值',
     'lib/surface/view/tokens/og_l_space.dart': '间距令牌定义自身',
     'lib/surface/view/tokens/og_l_radius.dart': '圆角 / 图标令牌定义自身',
     'lib/surface/view/theme.dart': '组件级主题 —— 设计令牌的唯一来源',
@@ -124,8 +122,6 @@ COLOR_NEUTRAL = {'Colors.transparent'}
 #   不是控件造型；MD3 无对应物，故登记豁免并写明理由。
 PAINT_EXEMPT = {
     'lib/surface/view/widgets/code_editor_field.dart':
-        '语法高亮渲染器：领域数据渲染（token→彩色片段），非控件造型',
-    'lib/surface/view/widgets/code_editor_view.dart':
         '语法高亮渲染器：领域数据渲染（token→彩色片段），非控件造型',
 }
 

@@ -3,7 +3,7 @@
 /// ## 为什么要有它
 /// 此前各页面 `catch` 后直接把异常对象塞进文案占位符：
 /// ```dart
-/// _notifier.warning(_t('actionFailed', {'error': error}));
+/// _notifier.warning(_t('errorUnknown', {'error': error}));
 /// ```
 /// `OgLI18n.t` 对值做 `'$v'`，于是用户看到的是
 /// `GhAuthException(401): Bad credentials`、`SocketException: …`——

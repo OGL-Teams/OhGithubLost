@@ -74,7 +74,7 @@ Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases)
 | Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`, `ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage` (plus `ohgithublost-<version>-1.x86_64.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
 | Web | Use online | <https://oghapp.344977.xyz/> |
 
-`<version>` looks like `v26.3.2` in `OGL-` assets; Linux packages omit the `v` (e.g. `ohgithublost_26.3.2_amd64.deb`); `<arch>` looks like `x64` / `arm64`.
+`<version>` looks like `v27.0.0` in `OGL-` assets; Linux packages omit the `v` (e.g. `ohgithublost_27.0.0_amd64.deb`); `<arch>` looks like `x64` / `arm64`.
 
 ## Build from source
 

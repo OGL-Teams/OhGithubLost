@@ -2,7 +2,7 @@
 ///
 /// 统一"复制 / 刷新 / 打开外部 / 删除 / 分享"等动作图标的选择，避免
 /// `Icons.link` 顶替"复制"、`Icons.language` 顶替"外部打开"这类
-/// 图文语义冲突（见 docs/UX_STABILITY_PLAN.md G-11）。
+/// 图文语义冲突（见 docs/plans/UX_STABILITY_PLAN.md G-11）。
 ///
 /// 约定：
 /// - 页面里出现动作图标时引用本层常量，不直接写 `Icons.*`；

@@ -14,7 +14,7 @@
 /// 3. 静默降级（桌面环境千差万别，绝不外抛）。
 ///
 /// ## 为什么原生标题不再需要 C++ 注入
-/// 原先由 `tool/inject_desktop_shell.py` 改 `Runner.rc` / `main.cpp` 来设置
+/// 原先由 （已移除的原生注入脚本） 改 `Runner.rc` / `main.cpp` 来设置
 /// 任务栏标题。实际上 `windowManager.setTitle()` 写的**就是**窗口管理器读的
 /// 那个标题，注入是重复劳动 —— 现已删除，标题由 Dart 唯一负责。
 library;

@@ -3,7 +3,7 @@
 > 状态 / Status：操作型（How-to） · 面向技术人员 / For engineers
 > 适用 / Applies to：`.github/workflows/build.yml`、`.github/workflows/release-verify.yml`、`tool/version_sync.py`、`changed/`
 
-> **更新时间 / Last Updated**：2026-11-21 16:14:39　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v14.0.0
 
 本手册按真实 workflow 步骤编写；命令均在仓库根执行（`cd /root/OhGithubLost`）。
 Commands below are copied from the repository's workflows and tooling; run them from the repository root.

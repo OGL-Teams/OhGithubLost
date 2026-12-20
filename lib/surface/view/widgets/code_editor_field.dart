@@ -60,9 +60,6 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
-/// 高亮语言注册的上限（超过即跳过高亮，避免超大文件拖垮渲染）。
-const int kOgLHighlightMaxChars = 400 * 1024;
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 配色（项目语义：设置页的预设与自定义颜色都在这里收口）
 // ─────────────────────────────────────────────────────────────────────────────

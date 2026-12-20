@@ -75,39 +75,3 @@ Future<bool> ogLCopyText(String text, {String tag = 'OGL'}) async {
     return false;
   }
 }
-
-/// 从剪贴板读取文本。
-///
-/// 与 [ogLCopyText] 对称 —— 同样的"失败可见"原则：
-/// Web 上常因**未获焦**或**未授权**而读不到，返回 `null` 而不是抛异常。
-///
-/// [tag] 用于日志定位调用方。
-Future<String?> ogLPasteText({String tag = 'OGL'}) async {
-  try {
-    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
-    return data?.text;
-  } catch (error, stack) {
-    OgLAppLog.instance.add(
-      tag,
-      '读取剪贴板失败：$error',
-      severity: OgLNoticeSeverity.warning,
-    );
-    OgLNoticeCenter.instance.report(
-      title: _t('copyFailedRead'),
-      detail: '$error\n$stack',
-      severity: OgLNoticeSeverity.warning,
-    );
-    return null;
-  }
-}
-
-/// 复制文本到剪贴板的"安全别名"（语义与 [ogLCopyText] 一致）。
-///
-/// 名字与项目早期约定一致（`safeClipboardSet`），新页面建议直接用
-/// [ogLCopyText] —— `ogLCopyText` 命名更短，意图更清晰。本别名保留是为
-/// 不强制改历史命名，且让旧调用点（`release_detail_page` / `gist_detail_page` /
-/// `about_page`）的迁移是"重命名 import 即可"，不动调用方代码。
-@Deprecated(
-    'Prefer ogLCopyText; this alias will be removed in the next cleanup pass.')
-Future<bool> safeClipboardSet(String text, {String tag = 'OGL'}) =>
-    ogLCopyText(text, tag: tag);

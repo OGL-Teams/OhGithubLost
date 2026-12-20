@@ -60,7 +60,8 @@ def patch_kotlin(path: str, min_sdk: int) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description='钉 minSdk 到目标 API')
-    ap.add_argument('--gradle', default='android/app/build.gradle.kts')
+    ap.add_argument('--gradle', default='android/app/build.gradle.kts',
+                    help='生成的 Gradle 文件路径（android/ 未生成时默认跳过）')
     ap.add_argument('--min-sdk', type=int, default=21)
     args = ap.parse_args()
     if not os.path.isfile(args.gradle):

@@ -73,7 +73,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`、`ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage`（x64 另有 `ohgithublost-<version>-1.x86_64.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
 | Web | 在线访问 | <https://oghapp.344977.xyz/> |
 
-`<version>` 在 `OGL-` 前缀资产中形如 `v26.3.2`；Linux 安装包与 AppImage 不含 `v`（形如 `ohgithublost_26.3.2_amd64.deb`）；`<arch>` 形如 `x64` / `arm64`。
+`<version>` 在 `OGL-` 前缀资产中形如 `v27.0.0`；Linux 安装包与 AppImage 不含 `v`（形如 `ohgithublost_27.0.0_amd64.deb`）；`<arch>` 形如 `x64` / `arm64`。
 
 ## 从源码构建
 

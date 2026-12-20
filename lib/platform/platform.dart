@@ -5,7 +5,7 @@
 /// （目录规划 `base/disk/app_dirs.dart`、权限网关与通知
 /// `surface/controller/permissions.dart` / `system_notifier.dart`、设备信息
 /// `domain/sys/sys_info.dart`）。那句「全项目只有这一处」与实际不符，已更正；
-/// 把这几处也收敛到本层是待办（见 docs/NETWORK.md 的待办一节）。
+/// 把这几处也收敛到本层是后续工作（见 `docs/guides/NETWORK.md` 的待办一节）。
 ///
 /// ## 平台分流**不用 `dart:io`**
 /// 判平台一律走 `defaultTargetPlatform`（本文件是这套约定的出处），
@@ -65,16 +65,6 @@ OgLTargetPlatform ogLDetectPlatform() {
       return OgLTargetPlatform.unknown;
   }
 }
-
-/// 平台展示名。
-String ogLPlatformLabel(OgLTargetPlatform platform) => switch (platform) {
-      OgLTargetPlatform.android => 'Android',
-      OgLTargetPlatform.windows => 'Windows',
-      OgLTargetPlatform.linux => 'Linux',
-      OgLTargetPlatform.macos => 'macOS',
-      OgLTargetPlatform.ios => 'iOS',
-      OgLTargetPlatform.unknown => '未知平台',
-    };
 
 /// 当前平台的窗口能力（**全项目唯一的窗口能力入口**）。
 ///

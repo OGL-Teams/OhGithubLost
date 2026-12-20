@@ -2,7 +2,7 @@
 
 > **状态 / Status**：权威契约（规范域最高效力，与 [`ARCHITECTURE.md`](ARCHITECTURE.md) 同级裁决 L3 内部）
 > **生效 / Effective**：自 v17.1.0 起
-> **更新时间 / Last Updated**：2026-12-05
+> **更新时间 / Last Updated**：2026-12-21 10:00:00
 
 本文件裁决 L3（`lib/surface/`）**内部**的细分架构。L3 对外的四层纪律（surface → domain → base → kernel）见 [`ARCHITECTURE.md`](ARCHITECTURE.md) §4，本文件不重复。
 
