@@ -19,7 +19,7 @@
   "licenseHighlights": "At a glance\n· No personal data collected or uploaded.\n· GitHub token stays in the device's secure storage, masked in the interface and logs.\n· All data lives on your device and is removed on uninstall.\n· Without acceleration, requests go only to GitHub's official domains.\n· Source and build configuration are public.\n· Released under Apache-2.0; third-party components keep their own licenses.\n· The repository LICENSE file is authoritative.",
   "licenseIntro": "This page describes what the application actually does and is not a legal agreement. The only legally binding document is the Apache License 2.0 supplied with the program.",
   "licenseOfficialCopy": "※ This statement is binding only for the copy released officially with this application and not subsequently modified. Any version republished, altered, excerpted or otherwise distributed by a third party does not represent the position of the application's developer, and the application is not responsible for its content.",
-  "licenseOfficialLine": "Translations are for understanding only; if they differ, the English text prevails. The only legally binding text is the repository LICENSE file.",
+  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
   "licenseSimple": "This is open-source software under Apache License 2.0, with public source and build configuration. It collects no personal data, and your GitHub token stays on your own device. This page is a summary; the LICENSE file at the repository root is authoritative.",
   "licenseTitle": "§ Privacy and Agreement Statement §",
   "next": "Next",

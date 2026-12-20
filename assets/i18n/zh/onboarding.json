@@ -19,7 +19,7 @@
   "licenseHighlights": "要点速览\n· 不收集、不上传任何个人数据。\n· GitHub 令牌只存在本机安全存储，界面与日志一律脱敏。\n· 数据只存在设备上，卸载即清除。\n· 未启用加速时，请求只发往 GitHub 官方域名。\n· 代码与构建配置全部公开。\n· 以 Apache-2.0 发布，第三方组件适用各自许可。\n· 授权条款以仓库根目录的 LICENSE 为准。",
   "licenseIntro": "本页说明本应用的实际做法，不构成法律协议。唯一具有法律效力的授权文件是随程序发布的 Apache License 2.0 全文。",
   "licenseOfficialCopy": "本声明仅对随本应用官方发布且未经修改的副本有效。任何第三方转载、改动或重新发布，均不代表开发者立场，本应用对其内容不负责任。",
-  "licenseOfficialLine": "译本仅供理解，如有出入以中文原文为准；唯一具法律效力的是仓库根目录的 LICENSE。",
+  "licenseOfficialLine": "译本仅供理解；唯一具法律效力的是仓库根目录的 LICENSE（Apache License 2.0，英文原文）。",
   "licenseSimple": "本应用以 Apache License 2.0 开源，代码与构建配置公开；不收集个人数据，GitHub 令牌只保存在你的设备上。本页仅为说明，授权条款以仓库根目录的 LICENSE 为准。",
   "licenseTitle": "§ 隐私与协议声明 §",
   "next": "下一步",

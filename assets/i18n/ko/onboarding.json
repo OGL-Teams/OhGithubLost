@@ -19,7 +19,7 @@
   "licenseHighlights": "요점 요약\n· 본 앱은 개인 데이터를 수집하거나 어떤 데이터도 업로드하지 않습니다.\n· GitHub 토큰은 기기의 안전한 저장소에만 보관되며, 화면과 로그에서는 항상 마스킹됩니다.\n· 모든 데이터는 사용자의 기기에만 저장되며, 앱을 삭제하면 함께 지워집니다.\n· 가속을 켜지 않으면 네트워크 요청은 GitHub 공식 도메인으로만 전송됩니다.\n· 코드와 빌드 설정은 모두 공개되어 있으므로 직접 검토하실 수 있습니다.\n· 본 앱은 Apache-2.0으로 배포되며, 제3자 구성 요소에는 각각 자체 라이선스가 적용됩니다.\n· 이용 조건 전문은 저장소 루트의 LICENSE 파일에 있습니다.\n· This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseIntro": "본 선언은 앱의 실제 관행을 있는 그대로 설명해 사용자가 이해할 수 있도록 작성되었습니다. 설명을 위한 문서이며 법적 계약을 구성하지 않습니다. 유일하게 법적 효력을 갖는 라이선스 문서는 프로그램과 함께 배포되는 Apache License 2.0 전문입니다.",
   "licenseOfficialCopy": "본 선언은 본 앱과 함께 공식 배포되고 수정되지 않은 사본에만 적용됩니다. 제3자의 전재, 변경 또는 재배포는 개발자의 입장을 대변하지 않으며, 본 앱은 그 내용에 대해 책임지지 않습니다.",
-  "licenseOfficialLine": "번역은 이해를 돕기 위한 것입니다. 원문과 다를 경우 영어 원문이 우선합니다. 법적 효력이 있는 것은 저장소의 LICENSE 파일뿐입니다.",
+  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
   "licenseSimple": "본 앱은 오픈 소스 소프트웨어로, 코드와 빌드 설정이 모두 공개되어 있고 이용 조건은 저장소 루트의 LICENSE 파일에 적혀 있습니다. 앱은 개인 데이터를 수집하지 않으며, GitHub 토큰은 사용자의 기기에만 보관됩니다. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ 개인정보 및 약관 선언 §",
   "next": "다음",

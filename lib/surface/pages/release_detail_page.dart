@@ -100,8 +100,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           return;
         }
       }
-    } catch (_) {
-      // 刷新失败保留当前内容，不清空页面。
+    } catch (error) {
+      // ★ 4批C P2-3：刷新失败如实提示，保留当前内容。
+      if (mounted) {
+        _notifier.warning(_t('updateFailed', {'error': ogLUserError(error)}));
+      }
     }
   }
 
@@ -132,110 +135,116 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setLocal) => AlertDialog(
-          title: Text(_t('editTitle')),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextField(
-                  controller: tag,
-                  enabled: !saving,
-                  decoration: InputDecoration(labelText: _t('tagLabel')),
-                ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: name,
-                  enabled: !saving,
-                  decoration: InputDecoration(labelText: _t('titleLabel')),
-                ),
-                const SizedBox(height: OgLSpace.md),
-                TextField(
-                  controller: body,
-                  enabled: !saving,
-                  minLines: 5,
-                  maxLines: 12,
-                  decoration: InputDecoration(
-                    labelText: _t('bodyLabel'),
-                    alignLabelWithHint: true,
+        // ★ 4批C P1-3：保存中禁止系统返回关闭对话框。
+        builder: (BuildContext ctx, StateSetter setLocal) => PopScope(
+          canPop: !saving,
+          child: AlertDialog(
+            title: Text(_t('editTitle')),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextField(
+                    controller: tag,
+                    enabled: !saving,
+                    decoration: InputDecoration(labelText: _t('tagLabel')),
                   ),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_t('draft')),
-                  value: draft,
-                  onChanged:
-                      saving ? null : (bool v) => setLocal(() => draft = v),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_t('prerelease')),
-                  value: prerelease,
-                  onChanged: saving
-                      ? null
-                      : (bool v) => setLocal(() => prerelease = v),
-                ),
-                if (err != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.sm),
-                  OgLFormErrorCard(err!),
+                  const SizedBox(height: OgLSpace.md),
+                  TextField(
+                    controller: name,
+                    enabled: !saving,
+                    decoration: InputDecoration(labelText: _t('titleLabel')),
+                  ),
+                  const SizedBox(height: OgLSpace.md),
+                  TextField(
+                    controller: body,
+                    enabled: !saving,
+                    minLines: 5,
+                    maxLines: 12,
+                    decoration: InputDecoration(
+                      labelText: _t('bodyLabel'),
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_t('draft')),
+                    value: draft,
+                    onChanged:
+                        saving ? null : (bool v) => setLocal(() => draft = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_t('prerelease')),
+                    value: prerelease,
+                    onChanged: saving
+                        ? null
+                        : (bool v) => setLocal(() => prerelease = v),
+                  ),
+                  if (err != null) ...<Widget>[
+                    const SizedBox(height: OgLSpace.sm),
+                    OgLFormErrorCard(err!),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed:
-                  saving ? null : () => Navigator.of(dialogContext).pop(),
-              child: Text(_t('cancel')),
-            ),
-            FilledButton(
-              onPressed: saving
-                  ? null
-                  : () async {
-                      final String tagText = tag.text.trim();
-                      if (tagText.isEmpty) {
-                        setLocal(() => err = _t('tagRequired'));
-                        return;
-                      }
-                      setLocal(() {
-                        saving = true;
-                        err = null;
-                      });
-                      try {
-                        final GhRelease result =
-                            await widget.surface.domain.api.updateRelease(
-                          widget.fullName,
-                          _release.id,
-                          tagName: tagText,
-                          name: name.text.trim(),
-                          body: body.text,
-                          draft: draft,
-                          prerelease: prerelease,
-                        );
-                        if (dialogContext.mounted) {
-                          Navigator.of(dialogContext).pop(result);
+            actions: <Widget>[
+              TextButton(
+                onPressed:
+                    saving ? null : () => Navigator.of(dialogContext).pop(),
+                child: Text(_t('cancel')),
+              ),
+              FilledButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        final String tagText = tag.text.trim();
+                        if (tagText.isEmpty) {
+                          setLocal(() => err = _t('tagRequired'));
+                          return;
                         }
-                      } catch (error) {
-                        OgLAppLog.instance.add(
-                          _t('publish'),
-                          _t(
-                            'updateFailed',
-                            {'error': ogLUserError(error)},
-                          ),
-                          severity: OgLNoticeSeverity.critical,
-                        );
                         setLocal(() {
-                          saving = false;
-                          err = _t(
-                            'saveFailed',
-                            {'error': ogLUserError(error)},
-                          );
+                          saving = true;
+                          err = null;
                         });
-                      }
-                    },
-              child: Text(_t('save')),
-            ),
-          ],
+                        try {
+                          final GhRelease result =
+                              await widget.surface.domain.api.updateRelease(
+                            widget.fullName,
+                            _release.id,
+                            tagName: tagText,
+                            name: name.text.trim(),
+                            body: body.text,
+                            draft: draft,
+                            prerelease: prerelease,
+                          );
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop(result);
+                          }
+                        } catch (error) {
+                          OgLAppLog.instance.add(
+                            _t('publish'),
+                            _t(
+                              'updateFailed',
+                              {'error': ogLUserError(error)},
+                            ),
+                            severity: OgLNoticeSeverity.critical,
+                          );
+                          if (ctx.mounted) {
+                            setLocal(() {
+                              saving = false;
+                              err = _t(
+                                'saveFailed',
+                                {'error': ogLUserError(error)},
+                              );
+                            });
+                          }
+                        }
+                      },
+                child: Text(_t('save')),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -482,9 +491,14 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       _notifier.warning(_t('assetNoUrl'));
       return;
     }
-    await ogLCopyText(url, tag: '资产链接');
+    final bool copied = await ogLCopyText(url, tag: '资产链接');
     if (mounted) {
-      _notifier.success(_t('copiedDownloadLink'));
+      if (copied) {
+        _notifier.success(_t('copiedDownloadLink'));
+      } else {
+        _notifier
+            .warning(_t('updateFailed', {'error': _t('copyDownloadLink')}));
+      }
     }
   }
 
@@ -522,9 +536,13 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       if (mounted) _notifier.info(_t('noNotes'));
       return;
     }
-    await ogLCopyText(text, tag: '发布说明');
+    final bool copied = await ogLCopyText(text, tag: '发布说明');
     if (mounted) {
-      _notifier.success(_t('copiedNotes'));
+      if (copied) {
+        _notifier.success(_t('copiedNotes'));
+      } else {
+        _notifier.warning(_t('updateFailed', {'error': _t('copyNotes')}));
+      }
     }
   }
 

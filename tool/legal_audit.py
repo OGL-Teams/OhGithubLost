@@ -60,6 +60,19 @@ def scan():
             for danger in ('this agreement grants', '本声明授予', '本协议授予'):
                 if danger in lowered or danger in text:
                     problems.append((loc, key, '出现自我授权表述：' + danger))
+    # R4（★ 4批C P0-1）：onboardingLicenseBody 不得被截断——
+    #  所有语种正文长度不得低于中文基准的 50%（繁体/译本均须完整）。
+    zh_path = I18N / 'zh' / 'onboarding.json'
+    if zh_path.exists():
+        zh_len = len(json.loads(zh_path.read_text(encoding='utf-8')).get('onboardingLicenseBody', ''))
+        if zh_len > 0:
+            for path in sorted(I18N.glob('*/onboarding.json')):
+                loc = path.parent.name
+                data = json.loads(path.read_text(encoding='utf-8'))
+                body = data.get('onboardingLicenseBody', '')
+                if isinstance(body, str) and len(body) < zh_len * 0.5:
+                    problems.append((loc, 'onboardingLicenseBody',
+                                     '正文疑似截断（%d 字符 < 中文基准 %d 的 50%%）' % (len(body), zh_len)))
     license_path = ROOT / 'LICENSE'
     if not license_path.exists():
         problems.append(('-', 'LICENSE', '仓库根目录缺 LICENSE'))

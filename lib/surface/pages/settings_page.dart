@@ -1287,9 +1287,7 @@ class _SettingsPageState extends State<SettingsPage> {
         _SettingsSwitchRow(
           title: _t('customDns'),
           value: value.dnsMode == 'custom',
-          onChanged: (bool on) {
-            widget.surface.setDnsMode(on ? 'custom' : 'system');
-          },
+          onChanged: (bool on) => unawaited(_toggleDnsMode(on)),
         ),
         // 自定义 DNS 子项：条件内容带**过渡**（不再瞬间插拔）。
         AnimatedSize(
@@ -1329,8 +1327,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: _t('doh'),
                       indent: OgLSettingsIndent.step,
                       value: value.dnsPreferDoh,
-                      onChanged: (bool on) =>
-                          unawaited(widget.surface.setDnsPreferDoh(on)),
+                      onChanged: (bool on) => unawaited(_toggleDoh(on)),
                     ),
                     // ★ 自定义 DNS 服务器（IP + 可选 DoH 端点）。
                     //   内置五家覆盖不了所有网络（企业内网 / 自建解析器），
@@ -1360,9 +1357,38 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// 落盘 DNS 服务器选择（选择弹窗已收口到 [OgLSettingsChoiceTile]）。
   Future<void> _applyDnsServer(String serverId) async {
-    await widget.surface.setDnsServer(serverId);
-    if (mounted) {
+    final bool ok = await widget.surface.setDnsServer(serverId);
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
       _notifier.success(_t('dnsSaved'));
+    } else {
+      _notifier.warning(_t('dnsCustomInvalid'));
+    }
+  }
+
+  /// 开关自定义 DNS（★ 4批C P1-1：消费底座「是否已应用」结果）。
+  Future<void> _toggleDnsMode(bool on) async {
+    final bool ok = await widget.surface.setDnsMode(on ? 'custom' : 'system');
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      _notifier.success(_t('dnsSaved'));
+    } else {
+      _notifier.warning(_t('dnsCustomInvalid'));
+    }
+  }
+
+  /// 开/关 DoH 优先（失败如实提示）。
+  Future<void> _toggleDoh(bool on) async {
+    final bool ok = await widget.surface.setDnsPreferDoh(on);
+    if (!mounted) {
+      return;
+    }
+    if (!ok) {
+      _notifier.warning(_t('dnsCustomInvalid'));
     }
   }
 
@@ -1445,10 +1471,14 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     // 先写 DoH 再写 IP：setDnsCustomIp 会把 serverId 切到 'custom'，
     // 顺序反了会让"填了 IP 但 DoH 还没落盘"的瞬间以明文生效。
-    await widget.surface.setDnsCustomDohUrl(dohText);
-    await widget.surface.setDnsCustomIp(normalizedIp ?? '');
+    final bool dohOk = await widget.surface.setDnsCustomDohUrl(dohText);
+    final bool ipOk = await widget.surface.setDnsCustomIp(normalizedIp ?? '');
     if (mounted) {
-      _notifier.success(_t('dnsCustomSaved'));
+      if (dohOk && ipOk) {
+        _notifier.success(_t('dnsCustomSaved'));
+      } else {
+        _notifier.warning(_t('dnsCustomInvalid'));
+      }
     }
   }
 
@@ -1622,10 +1652,18 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 取消 SAF 授权。
   Future<void> _clearSafFolder(BuildContext dialogContext) async {
     Navigator.of(dialogContext).pop();
-    await widget.surface.clearSafDirectory();
-    if (mounted) {
-      // 授权被撤销 = 下载落点重新受限，属"被拦下"，用告警语气（不是成功）。
-      _notifier.warning(_t('storageClearFolder'));
+    final bool ok = await widget.surface.clearSafDirectory();
+    if (!mounted) {
+      return;
+    }
+    // ★ 4批C P1-2：写盘失败必须如实提示（否则重启后授权会复活）。
+    if (ok) {
+      _notifier.success(_t('storageClearFolder'));
+    } else {
+      _notifier.warning(_t(
+        'actionFailed',
+        {'error': OgLI18n.instance.t('shell', 'permStorageProblem')},
+      ));
     }
   }
 
@@ -1775,13 +1813,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   // 写死"哪些加速"必然有人用不了，所以逐项可关。
                   _subTitle(theme, _t('accelScopes')),
                   _SettingsRow(title: _t('accelScopesHint')),
+                  // ★ 4批C P2-1：未接入的适用域不渲染（假选项比没有更糟）。
                   for (final OgLAccelScope scope in OgLAccelScope.values)
-                    _SettingsSwitchRow(
-                      title: _t(scope.labelKey),
-                      value: value.accelScopeEnabled(scope),
-                      onChanged: (bool on) =>
-                          unawaited(widget.surface.setAccelScope(scope, on)),
-                    ),
+                    if (scope.id != 'actionLog' && scope.id != 'avatarImage')
+                      _SettingsSwitchRow(
+                        title: _t(scope.labelKey),
+                        value: value.accelScopeEnabled(scope),
+                        onChanged: (bool on) =>
+                            unawaited(widget.surface.setAccelScope(scope, on)),
+                      ),
                   const _SettingsInsetDivider(height: 24),
                   _subTitle(theme, _t('accelChannels')),
                   // 说明一行：通道由用户自备，本应用不预置任何通道。

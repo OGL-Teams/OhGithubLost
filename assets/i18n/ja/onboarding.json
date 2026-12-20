@@ -19,7 +19,7 @@
   "licenseHighlights": "要点早見\n· 本アプリは個人データを一切収集せず、いかなるデータもアップロードしません。\n· GitHub トークンは端末内の安全な保管領域にのみ保存され、画面表示とログでは常にマスキングされます。\n· すべてのデータはあなたの端末内にのみ保存され、アンインストールすれば消去されます。\n· 加速が無効な場合、ネットワークリクエストは GitHub の公式ドメインにのみ送信されます。\n· コードとビルド設定はすべて公開されています。自由にご確認ください。\n· 本アプリは Apache-2.0 で公開され、サードパーティのコンポーネントにはそれぞれのライセンスが適用されます。\n· ライセンス条項の全文はリポジトリのルートにある LICENSE ファイルに記載されています。\n· This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseIntro": "本声明は本アプリの実際の運用をありのままに説明し、ユーザーの理解を助けるものです。これは説明のための文書であり、法的な契約を構成するものではありません。唯一法的効力を持つライセンス文書は、プログラムとともに公開される Apache License 2.0 の全文です。",
   "licenseOfficialCopy": "本声明は、本アプリとともに公式に公開された未改変の副本に対してのみ有効です。サードパーティによる転載、改変、再公開は開発者の立場を表すものではなく、本アプリはその内容について責任を負いません。",
-  "licenseOfficialLine": "翻訳は理解を助けるためのものです。原文と異なる場合は英語原文が優先されます。法的効力を持つのはリポジトリの LICENSE ファイルのみです。",
+  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
   "licenseSimple": "本アプリはオープンソースソフトウェアで、コードとビルド設定はすべて公開され、ライセンス条項はリポジトリのルートにある LICENSE ファイルに記載されています。個人データは一切収集せず、あなたの GitHub トークンはあなた自身の端末内にのみ保存されます。 This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ プライバシーと規約の声明 §",
   "next": "次へ",

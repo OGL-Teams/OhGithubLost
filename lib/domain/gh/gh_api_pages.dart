@@ -30,8 +30,10 @@ mixin GhApiPagesMixin on GhApiBase {
         ? await _defaultBranchOf(fullName)
         : branch;
     if (target.isEmpty) {
+      // ★ 4批C P2-5：带 422 状态码 → 映射为「请求被拒绝」，不再误报权限/令牌。
       throw GhAuthException(
         '无法确定 Pages 的源分支（仓库详情未返回 default_branch），请稍后重试或先补齐仓库信息',
+        statusCode: 422,
       );
     }
     await client

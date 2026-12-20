@@ -308,21 +308,21 @@ class SurfaceBridge {
   bool applyDns() => netSettings.applyDns();
 
   /// 便捷：改 DNS 模式并即刻应用。
-  Future<void> setDnsMode(String mode) => netSettings.setDnsMode(mode);
+  Future<bool> setDnsMode(String mode) => netSettings.setDnsMode(mode);
 
-  /// 便捷：换 DNS 服务器并即刻应用。
-  Future<void> setDnsServer(String serverId) =>
+  /// 便捷：换 DNS 服务器并即刻应用（false = 被底座拒绝）。
+  Future<bool> setDnsServer(String serverId) =>
       netSettings.setDnsServer(serverId);
 
-  /// 便捷：切换 DoH 优先并即刻应用。
-  Future<void> setDnsPreferDoh(bool enabled) =>
+  /// 便捷：切换 DoH 优先并即刻应用（false = 被底座拒绝）。
+  Future<bool> setDnsPreferDoh(bool enabled) =>
       netSettings.setDnsPreferDoh(enabled);
 
   /// 便捷：设置自定义 DNS 服务器 IP 并即刻应用（空串 = 取消自定义）。
-  Future<void> setDnsCustomIp(String ip) => netSettings.setDnsCustomIp(ip);
+  Future<bool> setDnsCustomIp(String ip) => netSettings.setDnsCustomIp(ip);
 
   /// 便捷：设置自定义 DoH 端点并即刻应用（空串 = 只用明文 UDP）。
-  Future<void> setDnsCustomDohUrl(String url) =>
+  Future<bool> setDnsCustomDohUrl(String url) =>
       netSettings.setDnsCustomDohUrl(url);
 
   // ── Release 下载加速通道（总开关 / 通道增删选 / 协议同意）───────────────
