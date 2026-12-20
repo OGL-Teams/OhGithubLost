@@ -109,13 +109,23 @@ jobs:
           [ -n "${VN:-}" ] || { echo '::error::version_name 必填（不再有 0.1.0 默认值）'; exit 1; }
           echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "::error::version_name 需形如 2.0 或 2.0.0，当前：$VN"; exit 1; }
           echo "$VNUM" | grep -Eq '^[1-9][0-9]*$' || { echo "::error::version_number 需为正整数，当前：$VNUM"; exit 1; }
-          PUB=$(grep '^version:' pubspec.yaml | awk '{print $2}')
-          [ "${PUB%%+*}" = "$VN" ] || { echo "::error::version_name=$VN 与 pubspec（${PUB%%+*}）不一致"; exit 1; }
-          [ "${PUB##*+}" = "$VNUM" ] || { echo "::error::version_number=$VNUM 与 pubspec（${PUB##*+}）不一致"; exit 1; }
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # ★ 版本号对账必须在 checkout 之后（pubspec.yaml 此时才存在）。
+      - name: Validate version against pubspec
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VN: ${{ inputs.version_name }}
+          VNUM: ${{ inputs.version_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUB=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          [ "${PUB%%+*}" = "$VN" ] || { echo "::error::version_name=$VN 与 pubspec（${PUB%%+*}）不一致"; exit 1; }
+          [ "${PUB##*+}" = "$VNUM" ] || { echo "::error::version_number=$VNUM 与 pubspec（${PUB##*+}）不一致"; exit 1; }
+          echo "版本对账通过：$PUB"
       - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check --break-system-packages cryptography
 
