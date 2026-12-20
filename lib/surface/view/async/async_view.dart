@@ -72,66 +72,68 @@ class AsyncView<T> extends StatelessWidget {
         listenable: controller,
         builder: (BuildContext context, Widget? _) {
           final T? data = controller.data;
-          if (data == null) {
-            final String? failure = controller.error;
-            if (failure != null && !controller.isLoading) {
+          // ★ 3批A P1-1：先判「已加载」——T 可空时 data==null 也可能是
+          //   合法数据（如 404→null 的许可证），否则会永远停在骨架。
+          if (controller.hasLoaded) {
+            if (controller.isEmptyResult) {
+              // ★ 空列表刷新失败也必须可见：此前直接 return 空态，
+              //   softError（刷新失败且旧空结果保留）永远不显示。
+              final Widget empty = OgLAsyncEmptyPane(
+                icon: emptyIcon,
+                text: emptyText ?? _t('noContent'),
+                action: emptyAction,
+              );
+              final String? emptySoft = controller.softError;
               return _animatedState(
                 context,
-                'error',
-                OgLAsyncErrorPane(message: failure, onRetry: controller.load),
+                'empty',
+                emptySoft == null
+                    ? empty
+                    : Column(
+                        children: <Widget>[
+                          OgLAsyncSoftErrorBar(
+                            message: emptySoft,
+                            onDismiss: controller.dismissError,
+                          ),
+                          if (fill) Expanded(child: empty) else empty,
+                        ],
+                      ),
               );
             }
+            final T value = data as T;
+            final String? soft = controller.softError;
+            if (soft == null) {
+              return _enterData(builder(context, value));
+            }
+            return Column(
+              children: <Widget>[
+                OgLAsyncSoftErrorBar(
+                  message: soft,
+                  onDismiss: controller.dismissError,
+                ),
+                if (fill)
+                  Expanded(child: _enterData(builder(context, value)))
+                else
+                  _enterData(builder(context, value)),
+              ],
+            );
+          }
+          final String? failure = controller.error;
+          if (failure != null && !controller.isLoading) {
             return _animatedState(
               context,
-              'loading',
-              // 顶部对齐：加载占位不该在整屏里垂直居中（会留下大片空白）。
-              const Align(
-                alignment: Alignment.topCenter,
-                child: OgLAsyncSkeleton(rows: 4),
-              ),
+              'error',
+              OgLAsyncErrorPane(message: failure, onRetry: controller.load),
             );
           }
-          if (controller.isEmptyResult) {
-            // ★ 空列表刷新失败也必须可见：此前直接 return 空态，
-            //   softError（刷新失败且旧空结果保留）永远不显示 —— 用户以为
-            //   「刷新成功、确实没有数据」。
-            final Widget empty = OgLAsyncEmptyPane(
-              icon: emptyIcon,
-              text: emptyText ?? _t('noContent'),
-              action: emptyAction,
-            );
-            final String? emptySoft = controller.softError;
-            return _animatedState(
-              context,
-              'empty',
-              emptySoft == null
-                  ? empty
-                  : Column(
-                      children: <Widget>[
-                        OgLAsyncSoftErrorBar(
-                          message: emptySoft,
-                          onDismiss: controller.dismissError,
-                        ),
-                        if (fill) Expanded(child: empty) else empty,
-                      ],
-                    ),
-            );
-          }
-          final String? soft = controller.softError;
-          if (soft == null) {
-            return _enterData(builder(context, data));
-          }
-          return Column(
-            children: <Widget>[
-              OgLAsyncSoftErrorBar(
-                message: soft,
-                onDismiss: controller.dismissError,
-              ),
-              if (fill)
-                Expanded(child: _enterData(builder(context, data)))
-              else
-                _enterData(builder(context, data)),
-            ],
+          return _animatedState(
+            context,
+            'loading',
+            // 顶部对齐：加载占位不该在整屏里垂直居中（会留下大片空白）。
+            const Align(
+              alignment: Alignment.topCenter,
+              child: OgLAsyncSkeleton(rows: 4),
+            ),
           );
         },
       );
@@ -562,15 +564,16 @@ class OgLAsyncSliver<T> extends StatelessWidget {
         listenable: controller,
         builder: (BuildContext context, Widget? _) {
           final T? data = controller.data;
-          if (data != null && !controller.isEmptyResult) {
+          if (controller.hasLoaded && !controller.isEmptyResult) {
+            final T value = data as T;
             // ★ 数据态保持 SliverList.builder 的懒加载语义，
             //   不套动画容器（否则 300 行会一次性构建，性能倒退）。
             final Widget list = SliverPadding(
               padding: padding,
               sliver: SliverList.builder(
-                itemCount: itemCountOf(data),
+                itemCount: itemCountOf(value),
                 itemBuilder: (BuildContext context, int index) =>
-                    itemBuilder(context, data, index),
+                    itemBuilder(context, value, index),
               ),
             );
             // ★ 软错误（刷新失败但旧数据还在）也必须可见：此前 sliver 形态

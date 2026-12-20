@@ -27,6 +27,9 @@ abstract interface class AsyncSource<T> implements Listenable {
   /// 是否正在加载。
   bool get isLoading;
 
+  /// 是否已经成功加载过至少一次（T 可空时用来区分「已加载且为 null」与「还没加载」）。
+  bool get hasLoaded;
+
   /// 数据已就绪但结果为空。
   bool get isEmptyResult;
 

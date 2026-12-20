@@ -53,6 +53,7 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   T? _data;
   String? _error;
   bool _empty = false;
+  bool _loadedOk = false;
   bool _loading = false;
   bool _everLoaded = false;
 
@@ -85,17 +86,23 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   /// 首次加载中（尚无任何可展示内容）。
   bool get isFirstLoading => _data == null && _error == null && !_empty;
 
+  /// 是否已成功加载过（★ 3批A P1-1：可空 T 的空态判定基础）。
+  @override
+  bool get hasLoaded => _loadedOk;
+
   /// 加载成功但结果为空（与"加载中"严格区分）。
   @override
-  bool get isEmptyResult => _data != null && _empty;
+  bool get isEmptyResult => _loadedOk && _empty;
 
   /// 失败原因（无数据可展示时；**不允许只显示"出错了"**）。
   String? get failureMessage =>
-      (!_loading && _data == null && _error != null) ? _error : null;
+      (!_loading && _data == null && _error != null && !_loadedOk)
+          ? _error
+          : null;
 
   /// 刷新失败（此时旧数据仍然可看）。
   @override
-  String? get softError => _data != null ? _error : null;
+  String? get softError => _loadedOk ? _error : null;
 
   /// 释放：置位后所有在途回写不再通知（避免"dispose 后 notifyListeners"断言）。
   @override
@@ -159,6 +166,7 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
       if (loadError == null) {
         final T result = value as T;
         _data = result;
+        _loadedOk = true;
         _empty = isEmpty(result);
         _error = null;
         OgLAppLog.instance.result(
@@ -198,6 +206,7 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   void reset() {
     _generation++; // 作废所有在途请求的回写
     _data = null;
+    _loadedOk = false;
     _error = null;
     _empty = false;
     _loading = false;

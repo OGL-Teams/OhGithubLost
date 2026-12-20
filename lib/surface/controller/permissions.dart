@@ -234,7 +234,8 @@ abstract class _HandlerGateway implements OgLPermissionGateway {
     if (await _storageOk()) {
       return OgLPermissionStatus.granted;
     }
-    await _openAppSettings();
+    // ★ 3批B P2-1：不自动跳系统设置（由 UI 的「去设置」按钮显式触发），
+    //   与 Android 专用网关行为一致。
     return OgLPermissionStatus.needsUserAction;
   }
 

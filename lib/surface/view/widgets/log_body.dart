@@ -256,8 +256,12 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     if (cursor < blockEnd) {
       spans.add(TextSpan(text: chunk.substring(cursor - blockStart)));
     }
-    return RichText(
-      text: TextSpan(children: spans, style: base),
+    // ★ 3批A P1-2：Text.rich 合并默认样式并应用 textScaler（RichText 两者都丢）。
+    return Text.rich(
+      TextSpan(
+        children: spans,
+        style: base.copyWith(color: theme.colorScheme.onSurface),
+      ),
     );
   }
 }

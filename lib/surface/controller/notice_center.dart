@@ -610,34 +610,47 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
       _presentAmbient(notice);
       return;
     }
-    ogLShowDialog<void>(
-      context: navContext,
-      // 严重告警**必须被阅读**：遮罩点击与系统返回键都不允许关掉，
-      // 只留「知道了」这一个出口（避免误触把关键告警一扫而过）。
-      barrierDismissible: false,
-      builder: (BuildContext context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: Text(notice.title),
-          content: notice.detail == null || notice.detail!.isEmpty
-              ? null
-              : SelectableText(notice.detail!),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(_t('gotIt')),
-            ),
-          ],
+    // ★ 3批B P1-2：同步抛错（navContext 失效等）也必须复位 _showing，
+    //   否则后续所有通知永久停摆。
+    try {
+      ogLShowDialog<void>(
+        context: navContext,
+        // 严重告警**必须被阅读**：遮罩点击与系统返回键都不允许关掉，
+        // 只留「知道了」这一个出口（避免误触把关键告警一扫而过）。
+        barrierDismissible: false,
+        builder: (BuildContext context) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: Text(notice.title),
+            content: notice.detail == null || notice.detail!.isEmpty
+                ? null
+                : SelectableText(notice.detail!),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(_t('gotIt')),
+              ),
+            ],
+          ),
         ),
-      ),
-    ).whenComplete(() {
-      if (!mounted) {
-        return;
-      }
+      ).whenComplete(() {
+        if (!mounted) {
+          return;
+        }
+        _showing = false;
+        // 继续消费队列（可能还有更多）。
+        WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
+      });
+    } catch (error) {
+      OgLLogFile.line(
+        _t('notification'),
+        '严重通知弹窗失败，降级为横幅：$error',
+        level: 'WARN',
+      );
       _showing = false;
-      // 继续消费队列（可能还有更多）。
+      _presentAmbient(notice);
       WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
-    });
+    }
   }
 
   /// 一般：横幅（不打断操作）。

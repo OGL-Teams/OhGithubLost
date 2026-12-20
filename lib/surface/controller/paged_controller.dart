@@ -213,8 +213,12 @@ class PagedController<T> extends ChangeNotifier {
       }
     }
     if (reset) {
+      // ★ 3批B P1-1：loading 必须在 await onManualRefresh 之前置位，
+      //   否则等待期间 loadMore / 二次 refresh 可进入同一代并发写数据。
+      loading = true;
+      error = null;
+      _notify();
       // 用户显式刷新 → 让只读端点缓存失效，保证真的回源（R4）。
-      // GhReadCache.clear 自身不抛异常，这里无需再包 try。
       if (force && onManualRefresh != null) {
         await onManualRefresh!();
       }
@@ -224,10 +228,11 @@ class PagedController<T> extends ChangeNotifier {
       error = null;
     } else if (done) {
       return;
+    } else {
+      loading = true;
+      error = null;
+      _notify();
     }
-    loading = true;
-    error = null;
-    _notify();
     try {
       final List<T> list = await loader(_page);
       if (_disposed || generation != _generation) {

@@ -28,10 +28,12 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
 Future<bool> openExternalLink(Uri url, {String tag = '链接'}) async {
   OgLAppLog.instance.add(tag, '打开外部链接：$url');
   try {
-    if (url.scheme.isEmpty) {
+    // ★ 3批B P2-4：外链协议白名单（拒绝 javascript:/file:/intent: 等）。
+    const Set<String> allowedSchemes = <String>{'http', 'https', 'mailto'};
+    if (!allowedSchemes.contains(url.scheme.toLowerCase())) {
       OgLAppLog.instance.add(
         tag,
-        '链接缺少协议，拒绝打开：$url',
+        '链接协议不在白名单，拒绝打开：$url',
         severity: OgLNoticeSeverity.warning,
       );
       return false;
@@ -69,8 +71,13 @@ Future<void> openLinkOrCopy(BuildContext context, String href,
   if (ok) {
     return;
   }
-  await ogLCopyText(href, tag: tag);
+  final bool copied = await ogLCopyText(href, tag: tag);
   if (context.mounted) {
-    OgLNotifier.of(context).info(_t('linkOpenFailedCopy', {'url': href}));
+    if (copied) {
+      OgLNotifier.of(context).info(_t('linkOpenFailedCopy', {'url': href}));
+    } else {
+      // ★ 3批B P2-3：复制失败不得谎称已复制。
+      OgLNotifier.of(context).warning(_t('linkInvalid'));
+    }
   }
 }
