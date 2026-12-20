@@ -43,6 +43,7 @@ const String _tokenUrl = 'https://github.com/login/oauth/access_token';
 Future<String> startWebFlow({
   required String clientId,
   required String clientSecret,
+  String exchangeUrl = '',
   required Future<void> Function(String url) openUrl,
   String scope = 'repo read:user',
   Duration timeout = const Duration(minutes: 10),
@@ -152,6 +153,7 @@ Future<String> startWebFlow({
     return await _exchangeToken(
       clientId: clientId,
       clientSecret: clientSecret,
+      exchangeUrl: exchangeUrl,
       code: code,
       redirectUri: redirectUri,
       codeVerifier: codeVerifier,
@@ -179,26 +181,34 @@ void _respond(HttpResponse response, int status, String html) {
 Future<String> _exchangeToken({
   required String clientId,
   required String clientSecret,
+  String exchangeUrl = '',
   required String code,
   required String redirectUri,
   required String codeVerifier,
 }) async {
   final HttpClient client = HttpClient();
+  // ★ 生产路径：走中继（secret 只在中继端），客户端不发 secret。
+  final bool viaRelay = exchangeUrl.isNotEmpty;
+  final Uri endpoint = Uri.parse(viaRelay ? exchangeUrl : _tokenUrl);
+  if (viaRelay && endpoint.scheme != 'https') {
+    throw const GhAuthException('OAuth 中继地址必须为 https', statusCode: 400);
+  }
   try {
-    final HttpClientRequest request =
-        await client.postUrl(Uri.parse(_tokenUrl)).timeout(
-              const Duration(seconds: 15),
-            );
+    final HttpClientRequest request = await client.postUrl(endpoint).timeout(
+          const Duration(seconds: 15),
+        );
     request.headers.set('Accept', 'application/json');
     request.headers.set('Content-Type', 'application/x-www-form-urlencoded');
     request.headers.set('User-Agent', 'OhGithubLost');
-    request.write(
-      'client_id=${Uri.encodeComponent(clientId)}'
-      '&client_secret=${Uri.encodeComponent(clientSecret)}'
-      '&code=${Uri.encodeComponent(code)}'
-      '&redirect_uri=${Uri.encodeComponent(redirectUri)}'
-      '&code_verifier=${Uri.encodeComponent(codeVerifier)}',
-    );
+    request.write(viaRelay
+        ? 'code=${Uri.encodeComponent(code)}'
+            '&redirect_uri=${Uri.encodeComponent(redirectUri)}'
+            '&code_verifier=${Uri.encodeComponent(codeVerifier)}'
+        : 'client_id=${Uri.encodeComponent(clientId)}'
+            '&client_secret=${Uri.encodeComponent(clientSecret)}'
+            '&code=${Uri.encodeComponent(code)}'
+            '&redirect_uri=${Uri.encodeComponent(redirectUri)}'
+            '&code_verifier=${Uri.encodeComponent(codeVerifier)}');
     final HttpClientResponse response =
         await request.close().timeout(const Duration(seconds: 15));
     final String body = await response.transform(utf8.decoder).join();
@@ -219,7 +229,8 @@ Future<String> _exchangeToken({
         statusCode: response.statusCode,
       );
     }
-    OgLLogFile.line('登录', 'OAuth Web Flow：令牌获取成功（${token.substring(0, 4)}…）');
+    OgLLogFile.line('登录',
+        'OAuth Web Flow：令牌获取成功（${viaRelay ? '中继' : '直连'}，${token.substring(0, 4)}…）');
     return token;
   } finally {
     client.close(force: true);

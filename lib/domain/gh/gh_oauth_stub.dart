@@ -5,6 +5,7 @@ library;
 Future<String> startWebFlow({
   required String clientId,
   required String clientSecret,
+  String exchangeUrl = '',
   required Future<void> Function(String url) openUrl,
   String scope = 'repo read:user',
   Duration timeout = const Duration(minutes: 10),

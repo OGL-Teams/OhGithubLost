@@ -1,6 +1,6 @@
 # 组织名下 GitHub OAuth App（标准 Web Flow）配置指引
 
-> **更新时间 / Last Updated**：2026-12-19 20:00:00　**对应版本 / Version**：v26.3.1
+> **更新时间 / Last Updated**：2026-12-20　**对应版本 / Version**：v26.3.2
 
 本应用使用 GitHub OAuth App 的**标准 Web Flow**（Authorization Code + PKCE）：
 浏览器打开 `https://github.com/login/oauth/authorize` → 用户点 Authorize →
@@ -36,24 +36,39 @@ GitHub 回跳本地回环 `http://127.0.0.1:<随机端口>/callback?code=…` �
 随后在该应用的 **Client secrets** 区点 **Generate a new client secret**，
 复制生成的 **Client secret**（只显示一次）。
 
-> Client ID（`Ov23li…`）与 Client secret 都是构建注入项；本应用无服务端，
-> client_secret 随包分发（GitHub 的 OAuth App token 端点对 Web Flow **必须**
-> 校验 client_secret——实测不带或仅带 PKCE 均返回 `incorrect_client_credentials`）。
+> Client ID（`Ov23li…`）是公开值，可以写进客户端；
+> **Client secret 不能编进安装包**（GitHub 的 OAuth App token 端点对 Web Flow
+> **必须**校验 client_secret——实测不带或仅带 PKCE 均返回
+> `incorrect_client_credentials`）。因此 code→token 交换由 Netlify Function
+> 中继完成：`netlify/functions/oauth-exchange.mjs`，secret 只保存在 Netlify
+> 站点的环境变量里。
 
-## 三、注入构建（GitHub Actions Secrets）
+## 三、注入构建
 
-组织 `Settings` → `Secrets and variables` → `Actions`（或仓库级 Secrets）：
+### 3.1 客户端（公开值，构建注入）
 
-| Secret 名 | 值 |
+- `build.yml` 的「Inject OAuth relay URL」步骤把公开的
+  `OGL_OAUTH_EXCHANGE_URL=https://oghapp.344977.xyz/.netlify/functions/oauth-exchange`
+  写进各构建腿的 `dart_define.json`（`--dart-define-from-file` 注入）。
+- `OGL_GITHUB_CLIENT_ID` 仍由 `build.yml` 的「生成并注入 .dart_define.json」
+  写进上传的 boot-manifest 产物（公开值）。
+- 未配置时登录页自动隐藏「使用 GitHub 授权登录」按钮，不影响令牌登录。
+
+### 3.2 中继（Netlify 站点环境变量，含 secret）
+
+Netlify 站点（`oghapp.344977.xyz` 对应站点）→ **Site configuration →
+Environment variables** 添加（Functions 作用域）：
+
+| 变量名 | 值 |
 | --- | --- |
 | `OGL_GITHUB_CLIENT_ID` | OAuth App 的 **Client ID**（`Ov23li…`） |
 | `OGL_GITHUB_CLIENT_SECRET` | 上一步生成的 **Client secret** |
+| `OGL_OAUTH_ALLOWED_ORIGIN`（可选） | 默认 `https://oghapp.344977.xyz` |
 
-- `build.yml` 的「生成并注入 .dart_define.json」把 Client ID 写进上传的
-  `dart_define.json`；**Client secret 不写进上传件**（它会被打进公开的
-  boot-manifest 产物）——每个构建腿在「注入 OAuth Client Secret」步骤本地
-  追加到 `dart_define.json` 后再 `--dart-define-from-file` 编译注入。
-- 未配置时登录页自动隐藏「使用 GitHub 授权登录」按钮，不影响令牌登录。
+- 中继只接受 POST、只允许 loopback 的 `redirect_uri`、不记录 code/token；
+- 仓库里**不需要**再配置 `OGL_GITHUB_CLIENT_SECRET` 这个 GitHub Actions
+  Secret（可删除，避免误注入）；本地开发仍可通过 `--dart-define` 注入前者
+  走直连回退路径。
 
 ## 四、组织侧放行（若有限制）
 
@@ -68,6 +83,7 @@ GitHub 回跳本地回环 `http://127.0.0.1:<随机端口>/callback?code=…` �
   回到应用即完成登录；浏览器页面显示「✓ 授权成功，请回到应用」；
 - 登录后令牌仅入本机安全存储（`DiskVault`），退出登录即删除；
 - Web 版为独立分支，`gh_oauth_stub.dart` 明确不支持，仍使用令牌登录。
+- 中继健康检查：`curl -X POST https://oghapp.344977.xyz/.netlify/functions/oauth-exchange -d '{}'` 应返回 `400 missing_parameters`（而非 404）。
 
 ## 六、声明
 

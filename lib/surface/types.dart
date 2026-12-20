@@ -30,7 +30,8 @@ export '../domain/gh/gh_oauth.dart'
         // 登录页用 `const String clientId = kOgLGitHubClientId;`
         // 必须是编译期常量（String.fromEnvironment），故必须显式导出。
         kOgLGitHubClientId,
-        kOgLGitHubClientSecret; // 显式白名单（A-09）：其余符号不得自动进入页面可见面
+        kOgLGitHubClientSecret,
+        kOgLGitHubExchangeUrl; // 显式白名单（A-09）：其余符号不得自动进入页面可见面
 
 /// 仓库文件操作：暴露结果 / 进度 / 阶段 / 逐项明细，**隐藏**服务实现。
 export '../domain/gh/repo_file_service.dart' hide RepoFileService;

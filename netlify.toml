@@ -1,0 +1,7 @@
+# Netlify 构建配置（OAuth code→token 中继函数所在目录）。
+#
+# 发布根（app/）由站点 UI / 既有部署流程维护，这里只声明 Functions 目录，
+# 不改动 publish 目录，避免覆盖站点现有配置。
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
