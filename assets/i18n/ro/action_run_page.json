@@ -20,7 +20,6 @@
   "logDownloaded": "Jurnal salvat",
   "logDownloadedAt": "Jurnalul a fost salvat în {path}",
   "logEmpty": "Niciun jurnal (poate fi încă în curs)",
-  "noArtifacts": "Această rulare nu a produs artefacte",
   "noJobs": "Nicio înregistrare de job",
   "noRunDetail": "Niciun detaliu despre rulare",
   "openInBrowser": "Deschide în browser",

@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefato de build",
   "categoryOther": "Outro",
   "verified": "Verificado",
-  "unverified": "Não verificado",
   "verifyFailed": "Falha na verificação de integridade",
   "retryAllFailed": "Tentar novamente todos os que falharam",
   "noFailedToRetry": "Nenhum download falho para tentar novamente",

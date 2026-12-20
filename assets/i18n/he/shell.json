@@ -21,7 +21,6 @@
   "errorRateLimited": "יותר מדי בקשות. נסה שוב בעוד רגע.",
   "errorConflict": "התוכן שונה במקום אחר. רענן ונסה שוב.",
   "errorFormat": "הנתונים שהתקבלו אינם תקינים. נסה שוב מאוחר יותר.",
-  "failedParen": "{label} נכשל ({text})",
   "failedWith": "{label} נכשל: {text}",
   "featureActionsZip": "פיצוח zip של יומני Actions",
   "featureCodeEditor": "מנוע עורך הקוד (מספרי שורות / מציאה והחלפה / ביטול וביצוע חוזר / כיווץ)",

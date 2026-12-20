@@ -7,11 +7,9 @@
 ///
 /// - [OgLSettingsGroup]：单层平铺的设置分组（不再可折叠），
 ///   本组件只管"长什么样"与展开动画（时长 / 曲线跟动效档位）；
-/// - [OgLSettingsChoiceTile]：**选择行**（右侧显示当前值，点开弹窗选）；
 ///   选择项不再平铺成色板 / 分段按钮 —— 那是把一屏挤成两屏的主因；
 /// - [OgLSettingsSwitchRow]：开关行；
 /// - [OgLSettingsSliderRow]：滑杆行（草稿值在自己 State 里，拖动不重建整页）；
-/// - [OgLSettingsDangerCard]：危险区卡片（与普通条目在**颜色 + 间距**上拉开）。
 ///
 /// ## 依赖纪律
 /// 本文件只依赖 Flutter 框架与展示层的动效档位（[OgLAnim]），
@@ -29,10 +27,6 @@ import '../../tokens/og_l_space.dart';
 const EdgeInsetsDirectional kOgLSettingsRowPadding =
     EdgeInsetsDirectional.symmetric(
         horizontal: OgLSpace.lg, vertical: OgLSpace.md);
-
-/// 选项之间的垂直间距（行与行之间只留 1px 分隔线，不再叠 SizedBox）。
-/// 选择弹窗内每个选项的上下内边距与此同源。
-const double kOgLSettingsRowGap = OgLSpace.md;
 
 /// 子项缩进台阶（"依赖某开关才出现"的条目用）。
 abstract final class OgLSettingsIndent {
@@ -84,110 +78,6 @@ class OgLSettingsGroup extends StatelessWidget {
   }
 }
 
-/// 选择行：标题 + （可选）说明 + 当前值 + 箭头；点开 [ogLShowSettingsChoice]。
-class OgLSettingsChoiceTile<T> extends StatelessWidget {
-  /// 创建。
-  const OgLSettingsChoiceTile({
-    required this.title,
-    required this.options,
-    required this.current,
-    required this.onSelected,
-    required this.onPick,
-    this.subtitle,
-    this.leading,
-    this.valueLabel,
-    this.indent = 0,
-    this.dense = false,
-    this.dialogTitle,
-    this.onTap,
-    super.key,
-  });
-
-  /// 行标题（同时作为弹窗标题）。
-  final String title;
-
-  /// 说明（一行；超长省略 —— 说明文字不该把条目挤出屏幕）。
-  final String? subtitle;
-
-  /// 前置图标。
-  final Widget? leading;
-
-  /// 可选值。
-  final List<({T value, String label, String? hint, Widget? leading})> options;
-
-  /// 当前值。
-  final T current;
-
-  /// 当前值的展示文本（右对齐）。
-  final String? valueLabel;
-
-  /// 选中回调（值未变化时不触发）。
-  final ValueChanged<T> onSelected;
-
-  /// 缩进台阶（子项用）。
-  final double indent;
-
-  /// 紧凑行（子项用）。
-  final bool dense;
-
-  /// 选择弹窗的标题（默认与 [title] 相同）。
-  ///
-  /// 只在"行标题"与"弹窗标题"本就该不同时使用（如行写「DNS 服务器」、
-  /// 弹窗写「选择 DNS 服务器」）——**不新增文案**，沿用原有措辞。
-  final String? dialogTitle;
-
-  /// 点开选择（由页面接线到交互层的选择弹窗）。
-  final VoidCallback onPick;
-
-  /// 覆盖默认的点开行为（默认：弹出 [options] 选择）。
-  ///
-  /// 只在"没得选 / 需要前置检查"时使用（如 DNS 服务器列表为空 → 先给一句提示，
-  /// 而不是弹一个空气泡）；正常情况留 `null`，用内置弹窗。
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return ListTile(
-      dense: dense,
-      contentPadding: kOgLSettingsRowPadding.copyWith(
-        start: kOgLSettingsRowPadding.start + indent,
-      ),
-      leading: leading,
-      title: Text(title),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: theme.textTheme.bodySmall,
-              // ★ 批 9 · B21：大字体下保留两行，避免整句被截。
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (valueLabel != null)
-            Text(
-              valueLabel!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          const SizedBox(width: OgLSpace.xxs),
-          const Icon(Icons.chevron_right, size: OgLIconSize.md),
-        ],
-      ),
-      onTap: onTap ??
-          () async {
-            onPick();
-          },
-    );
-  }
-}
-
-/// 开关行（与选择行同内边距、同缩进语义）。
-/// 可点击的动作行（带缩进层级）：字体管理入口等"点一下做一件事"的行。
 @immutable
 class OgLSettingsActionRow extends StatelessWidget {
   /// 创建。
@@ -464,76 +354,6 @@ class _OgLSettingsSliderRowState extends State<OgLSettingsSliderRow> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// 危险区卡片：与普通条目**在颜色与间距上双重拉开**。
-///
-/// 只放"会造成损失、需要二次确认"的操作（当前是"重置设置"）：
-/// - 颜色：`errorContainer` / `error`（页面里错误提示已用同一套色，不引入新语言）；
-/// - 间距：调用方在它前面留出额外空白 + 一条分隔线（见设置页 build）。
-class OgLSettingsDangerCard extends StatelessWidget {
-  /// 创建。
-  const OgLSettingsDangerCard({
-    required this.title,
-    required this.actionTitle,
-    required this.actionSubtitle,
-    required this.onTap,
-    this.actionIcon = Icons.settings_backup_restore,
-    super.key,
-  });
-
-  /// 卡片内标题（"危险区"）。
-  final String title;
-
-  /// 危险条目标题（如"重置设置"）。
-  final String actionTitle;
-
-  /// 危险条目说明（后果一句话，如"恢复外观 / 代码 / 网络的默认值"）。
-  final String actionSubtitle;
-
-  /// 危险条目前置图标。
-  final IconData actionIcon;
-
-  /// 点击回调（二次确认由调用方负责）。
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
-          child: Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.error,
-            ),
-          ),
-        ),
-        ListTile(
-          contentPadding: kOgLSettingsRowPadding,
-          leading: Icon(
-            actionIcon,
-            color: theme.colorScheme.error,
-          ),
-          title: Text(
-            actionTitle,
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-          subtitle: Text(
-            actionSubtitle,
-            style: theme.textTheme.bodySmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          onTap: onTap,
-        ),
-      ],
     );
   }
 }

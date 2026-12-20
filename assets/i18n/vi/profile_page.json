@@ -2,7 +2,6 @@
   "accounts": "Tài khoản",
   "addAccount": "Thêm tài khoản",
   "cancel": "Hủy",
-  "clearCacheFailed": "Xóa bộ nhớ cache của kho lưu trữ thất bại (không ảnh hưởng đến thao tác): {error}",
   "content": "Nội dung",
   "currentAccount": "Tài khoản hiện tại",
   "dangerZone": "Vùng nguy hiểm",

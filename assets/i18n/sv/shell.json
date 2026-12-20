@@ -21,7 +21,6 @@
   "errorRateLimited": "För många förfrågningar. Försök igen om en stund.",
   "errorConflict": "Innehållet ändrades någon annanstans. Uppdatera och försök igen.",
   "errorFormat": "Mottagen data är ogiltig. Försök igen senare.",
-  "failedParen": "{label} misslyckades ({text})",
   "failedWith": "{label} misslyckades: {text}",
   "featureActionsZip": "Upackning av Actions-loggzip",
   "featureCodeEditor": "Kodredigerarkärna (radnummer / sök och ersätt / ångra och gör om / fäll ihop)",

@@ -2,7 +2,6 @@
   "accounts": "帳號",
   "addAccount": "新增帳號",
   "cancel": "取消",
-  "clearCacheFailed": "無法清除儲存庫快取（作業仍繼續進行）：{error}",
   "content": "內容",
   "currentAccount": "目前帳號",
   "dangerZone": "危險區域",

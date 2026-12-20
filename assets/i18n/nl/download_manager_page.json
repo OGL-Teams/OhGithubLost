@@ -27,7 +27,6 @@
   "categoryArtifact": "Buildartefact",
   "categoryOther": "Overig",
   "verified": "Gecontroleerd",
-  "unverified": "Niet gecontroleerd",
   "verifyFailed": "Integriteitscontrole mislukt",
   "retryAllFailed": "Alle mislukte taken opnieuw proberen",
   "noFailedToRetry": "Geen mislukte taken om opnieuw te proberen",

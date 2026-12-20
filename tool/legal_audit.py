@@ -22,10 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / 'assets' / 'i18n'
 SUMMARY_KEYS = (
-    'licenseSimple', 'licenseHighlights', 'onboardingLicenseHighlights',
-    'licenseOfficialLine', 'licenseAuthoritativeLine',
+    'licenseSimple', 'licenseOfficialLine', 'licenseAuthoritativeLine',
 )
-BODY_KEYS = ('licenseBody', 'onboardingLicenseBody')
+BODY_KEYS = ('onboardingLicenseBody',)
 
 
 def scan():

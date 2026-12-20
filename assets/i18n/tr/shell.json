@@ -21,7 +21,6 @@
   "errorRateLimited": "Çok fazla istek. Birazdan tekrar deneyin.",
   "errorConflict": "İçerik başka bir yerde değiştirildi. Yenileyip tekrar deneyin.",
   "errorFormat": "Alınan veriler geçersiz. Daha sonra tekrar deneyin.",
-  "failedParen": "{label} başarısız ({text})",
   "failedWith": "{label} başarısız: {text}",
   "featureActionsZip": "Actions günlük zip açma",
   "featureCodeEditor": "Kod editörü çekirdeği (satır numaraları / bul-değiştir / geri al-yinele / katlama)",

@@ -20,7 +20,6 @@
   "logDownloaded": "Log salvo",
   "logDownloadedAt": "Log salvo em {path}",
   "logEmpty": "Nenhum log (a execução pode não ter terminado)",
-  "noArtifacts": "Esta execução não tem artefatos de build",
   "noJobs": "Nenhum registro de job",
   "noRunDetail": "Nenhum detalhe da execução",
   "openInBrowser": "Abrir no navegador",

@@ -20,7 +20,6 @@
   "logDownloaded": "로그가 저장되었습니다",
   "logDownloadedAt": "로그가 {path}에 저장되었습니다",
   "logEmpty": "로그가 없습니다(아직 완료되지 않았을 수 있습니다).",
-  "noArtifacts": "이 실행에는 빌드 산출물이 없습니다",
   "noJobs": "작업 기록이 없습니다",
   "noRunDetail": "실행 상세 정보가 없습니다",
   "openInBrowser": "브라우저에서 열기",

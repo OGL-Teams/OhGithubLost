@@ -2,7 +2,6 @@
   "accounts": "账户",
   "addAccount": "新增账户",
   "cancel": "取消",
-  "clearCacheFailed": "清空仓库缓存失败（不影响操作）：{error}",
   "content": "内容",
   "currentAccount": "当前账号",
   "dangerZone": "危险区",

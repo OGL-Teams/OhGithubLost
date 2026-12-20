@@ -21,7 +21,6 @@
   "errorRateLimited": "请求过于频繁，请稍后再试",
   "errorConflict": "内容已被他人修改，请刷新后重试",
   "errorFormat": "返回的数据格式异常，请稍后重试",
-  "failedParen": "{label}失败（{text}）",
   "failedWith": "{label}失败：{text}",
   "featureActionsZip": "Actions 日志 zip 解压",
   "featureCodeEditor": "代码编辑器（行号 / 查找替换 / 撤销重做 / 代码折叠）",

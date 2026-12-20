@@ -20,7 +20,6 @@
   "logDownloaded": "تم حفظ السجل",
   "logDownloadedAt": "تم حفظ السجل في {path}",
   "logEmpty": "لا توجد سجلات (ربما لم تكتمل بعد)",
-  "noArtifacts": "لا توجد مخرجات بناء في هذا التشغيل",
   "noJobs": "لا توجد سجلات للوظائف",
   "noRunDetail": "لا توجد تفاصيل للتشغيل",
   "openInBrowser": "فتح في المتصفح",

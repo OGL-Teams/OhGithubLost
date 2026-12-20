@@ -2,7 +2,6 @@
   "accounts": "Konti",
   "addAccount": "Tilføj konto",
   "cancel": "Annuller",
-  "clearCacheFailed": "Kunne ikke rydde repository-cache (handlingen fortsætter): {error}",
   "content": "Indhold",
   "currentAccount": "Aktuel konto",
   "dangerZone": "Farezone",

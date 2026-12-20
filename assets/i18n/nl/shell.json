@@ -21,7 +21,6 @@
   "errorRateLimited": "Te veel verzoeken. Probeer het zo opnieuw.",
   "errorConflict": "De inhoud is elders gewijzigd. Vernieuw en probeer opnieuw.",
   "errorFormat": "De ontvangen gegevens zijn ongeldig. Probeer het later opnieuw.",
-  "failedParen": "{label} mislukt ({text})",
   "failedWith": "{label} mislukt: {text}",
   "featureActionsZip": "Uitpakken van Actions-log-zips",
   "featureCodeEditor": "Kern van de code-editor (regelnummers / zoeken en vervangen / ongedaan maken en opnieuw / inklappen)",

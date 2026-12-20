@@ -21,7 +21,6 @@
   "errorRateLimited": "請求過於頻繁，請稍後再試",
   "errorConflict": "內容已被他人修改，請重新整理後重試",
   "errorFormat": "傳回的資料格式異常，請稍後重試",
-  "failedParen": "{label} 失敗 ({text})",
   "failedWith": "{label} 失敗：{text}",
   "featureActionsZip": "Actions 日誌 ZIP 解壓縮",
   "featureCodeEditor": "程式碼編輯器核心（行號／搜尋取代／復原／重做／折疊）",

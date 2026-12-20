@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefactos de compilación",
   "categoryOther": "Otros",
   "verified": "Verificado",
-  "unverified": "Sin verificar",
   "verifyFailed": "La comprobación de integridad no ha pasado",
   "retryAllFailed": "Reintentar todas las fallidas",
   "noFailedToRetry": "No hay descargas fallidas que reintentar",

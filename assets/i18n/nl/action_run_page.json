@@ -20,7 +20,6 @@
   "logDownloaded": "Log opgeslagen",
   "logDownloadedAt": "Log opgeslagen in {path}",
   "logEmpty": "Geen logs (misschien nog niet voltooid)",
-  "noArtifacts": "Deze uitvoering heeft geen buildartefacten",
   "noJobs": "Geen jobgegevens",
   "noRunDetail": "Geen details van de uitvoering",
   "openInBrowser": "Openen in browser",

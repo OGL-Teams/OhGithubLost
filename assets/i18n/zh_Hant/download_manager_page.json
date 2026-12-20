@@ -27,7 +27,6 @@
   "categoryArtifact": "建置產生檔",
   "categoryOther": "其他",
   "verified": "已驗證",
-  "unverified": "未驗證",
   "verifyFailed": "完整性檢查失敗",
   "retryAllFailed": "全部重試失敗",
   "noFailedToRetry": "沒有可重試的失敗任務",

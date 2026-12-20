@@ -20,7 +20,6 @@
   "logDownloaded": "Log tersimpan",
   "logDownloadedAt": "Log disimpan di {path}",
   "logEmpty": "Tidak ada log (mungkin belum selesai)",
-  "noArtifacts": "Running ini tidak memiliki artefak build",
   "noJobs": "Tidak ada catatan job",
   "noRunDetail": "Tidak ada detail running",
   "openInBrowser": "Buka di browser",

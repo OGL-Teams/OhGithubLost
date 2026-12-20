@@ -27,7 +27,6 @@
   "categoryArtifact": "构建产物",
   "categoryOther": "其它",
   "verified": "已校验",
-  "unverified": "未校验",
   "verifyFailed": "完整性校验未通过",
   "retryAllFailed": "重试全部失败",
   "noFailedToRetry": "没有失败的任务需要重试",

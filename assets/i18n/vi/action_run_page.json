@@ -20,7 +20,6 @@
   "logDownloaded": "Đã lưu nhật ký",
   "logDownloadedAt": "Nhật ký đã được lưu tại {path}",
   "logEmpty": "Không có nhật ký (có thể chưa hoàn tất)",
-  "noArtifacts": "Lần chạy này không có sản phẩm build nào",
   "noJobs": "Không có bản ghi job nào",
   "noRunDetail": "Không có chi tiết lần chạy",
   "openInBrowser": "Mở trong trình duyệt",

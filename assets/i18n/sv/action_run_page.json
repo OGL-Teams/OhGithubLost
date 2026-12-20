@@ -20,7 +20,6 @@
   "logDownloaded": "Loggen har sparats",
   "logDownloadedAt": "Loggen har sparats till {path}",
   "logEmpty": "Inga loggar (körningen kanske inte är klar ännu)",
-  "noArtifacts": "Den här körningen har inga byggartefakter",
   "noJobs": "Inga jobbposter",
   "noRunDetail": "Inga detaljer för körningen",
   "openInBrowser": "Öppna i webbläsaren",

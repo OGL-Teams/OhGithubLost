@@ -27,7 +27,6 @@
   "categoryArtifact": "Build-artifact",
   "categoryOther": "Andet",
   "verified": "Verificeret",
-  "unverified": "Ikke verificeret",
   "verifyFailed": "Integritetskontrollen mislykkedes",
   "retryAllFailed": "Prøv alle fejlede igen",
   "noFailedToRetry": "Ingen fejlede opgaver at prøve igen",

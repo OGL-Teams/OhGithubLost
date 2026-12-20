@@ -21,7 +21,6 @@
   "errorRateLimited": "For mange anmodninger. Prøv igen om lidt.",
   "errorConflict": "Indholdet blev ændret et andet sted. Opdater og prøv igen.",
   "errorFormat": "De modtagne data er ugyldige. Prøv igen senere.",
-  "failedParen": "{label} mislykkedes ({text})",
   "failedWith": "{label} mislykkedes: {text}",
   "featureActionsZip": "Udpakning af Actions-log-zip",
   "featureCodeEditor": "Kodeeditor-kerne (linjenumre / find-erstat / fortryd-gendan / sammenfoldning)",

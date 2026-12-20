@@ -20,7 +20,6 @@
   "logDownloaded": "Lokit tallennettu",
   "logDownloadedAt": "Lokit tallennettu kohteeseen {path}",
   "logEmpty": "Ei lokkeja (ajo ei ehkä ole valmis)",
-  "noArtifacts": "Tämä ajo ei tuottanut artefakteja",
   "noJobs": "Ei jobitietoja",
   "noRunDetail": "Ajon tietoja ei ole saatavilla",
   "openInBrowser": "Avaa selaimessa",

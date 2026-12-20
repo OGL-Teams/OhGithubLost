@@ -45,7 +45,7 @@ LINE_COMMENT = re.compile(r'//[^\n]*')
 #   「第三方服务，需自行确认可信…」这类界面文案。
 #   新增日志入口时请显式加在这里，不要放宽成通配。
 LOG_CONTEXT = re.compile(
-    r'(debugPrint\(|print\(|Logger\.|OgLAppLog|OgLLogFile|OgLTrace|'
+    r'(debugPrint\(|print\(|Logger\.|OgLAppLog|OgLLogFile|'
     r'OgLNoticeSeverity|diagnostics\.|assert\(|throw\b|UnsupportedError|'
     r'StateError|ArgumentError|FormatException|tag:|tag ?=|'
     r'announce\(|unavailableReason)')
@@ -68,14 +68,12 @@ ALLOW_ITEMS = {
 
 # 文件 → 页面分片 的映射（新增页面时在这里补一条）。
 PAGE_BY_PREFIX = [
-    ('lib/surface/pages/', 'shell'),
     ('lib/surface/pages/settings_page.dart', 'settings'),
     ('lib/surface/pages/login_page.dart', 'login'),
     ('lib/surface/pages/onboarding_page.dart', 'onboarding'),
     ('lib/surface/pages/repo_page.dart', 'repo'),
-    ('lib/surface/pages/', None),          # 其余页面：按文件名定
     ('lib/surface/view/widgets/', 'common'),
-    ('lib/surface/util/', 'common'),
+    ('lib/surface/pages/', None),          # 其余页面：按文件名定
 ]
 
 

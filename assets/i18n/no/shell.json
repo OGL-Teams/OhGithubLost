@@ -21,7 +21,6 @@
   "errorRateLimited": "For mange forespørsler. Prøv igjen om litt.",
   "errorConflict": "Innholdet ble endret et annet sted. Oppdater og prøv igjen.",
   "errorFormat": "Mottatte data er ugyldige. Prøv igjen senere.",
-  "failedParen": "{label}mislyktes ({text})",
   "failedWith": "{label}mislyktes: {text}",
   "featureActionsZip": "Utpakking av zip med Actions-logger",
   "featureCodeEditor": "Koderedigeringsmotor (linjenummer / søk og erstatt / angre og gjør om / sammenfolding)",

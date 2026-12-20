@@ -27,7 +27,6 @@
   "categoryArtifact": "빌드 산출물",
   "categoryOther": "기타",
   "verified": "검증됨",
-  "unverified": "검증되지 않음",
   "verifyFailed": "무결성 검증에 실패했습니다",
   "retryAllFailed": "실패한 항목 모두 재시도",
   "noFailedToRetry": "재시도할 실패 작업이 없습니다",

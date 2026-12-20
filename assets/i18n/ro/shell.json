@@ -21,7 +21,6 @@
   "errorRateLimited": "Prea multe cereri. Încercați din nou imediat.",
   "errorConflict": "Conținutul a fost modificat altundeva. Reîmprospătați și încercați din nou.",
   "errorFormat": "Datele primite sunt invalide. Încercați mai târziu.",
-  "failedParen": "{label} eșuat ({text})",
   "failedWith": "{label} eșuat: {text}",
   "featureActionsZip": "Extragerea arhivelor zip ale jurnalelor Actions",
   "featureCodeEditor": "Nucleul editorului de cod (numerotare linii / căutare-înlocuire / anulare-refacere / pliere)",

@@ -1274,7 +1274,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 不再是一个"可折叠分组"。
   ///
   /// ## 行型与设置页同一套零件
-  /// 开关走 [OgLSettingsSwitchRow]、可选值走 [OgLSettingsChoiceTile] ——
+  /// 开关走 [OgLSettingsSwitchRow]、可选值走 [_SettingsChoiceRow] ——
   /// 子页面不再自造第二种内边距（原来自带默认 16/16，与设置页的 16/12
   /// 不一致），也不再各自手写选择弹窗（选 DNS 的弹窗与设置页的选择行
   /// 是同一个 [ogLShowSettingsChoice]）。
@@ -1355,7 +1355,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ..._accelTiles(context, theme, value),
       ];
 
-  /// 落盘 DNS 服务器选择（选择弹窗已收口到 [OgLSettingsChoiceTile]）。
+  /// 落盘 DNS 服务器选择（选择弹窗已收口到 [_SettingsChoiceRow]）。
   Future<void> _applyDnsServer(String serverId) async {
     final bool ok = await widget.surface.setDnsServer(serverId);
     if (!mounted) {
@@ -1711,7 +1711,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 只给固定档位（1 / 2 / 4 / 8）：用户不需要理解 TCP，只需要「快一点 / 稳一点」。
   /// 服务端不支持 Range 时中枢层会自动回退单连接，所以调高并发不会把下载搞坏。
   ///
-  /// 行型用共享的 [OgLSettingsChoiceTile]（原来自己搭 ListTile + 自己写弹窗，
+  /// 行型用共享的 [_SettingsChoiceRow]（原来自己搭 ListTile + 自己写弹窗，
   /// 与设置页的选择行是两套外观）。
   List<Widget> _downloadTiles(OgLSettings value) => <Widget>[
         _SettingsChoiceRow<int>(
@@ -1734,7 +1734,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ];
 
-  /// 落盘并发连接数（选择弹窗已收口到 [OgLSettingsChoiceTile]）。
+  /// 落盘并发连接数（选择弹窗已收口到 [_SettingsChoiceRow]）。
   Future<void> _applyDownloadConnections(int picked) async {
     await widget.surface.setDownloadConnections(picked);
     if (mounted) {

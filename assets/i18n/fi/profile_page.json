@@ -2,7 +2,6 @@
   "accounts": "Tilit",
   "addAccount": "Lisää tili",
   "cancel": "Peruuta",
-  "clearCacheFailed": "Repositorion välimuistin tyhjennys epäonnistui (ei vaikuta toimintoihin): {error}",
   "content": "Sisältö",
   "currentAccount": "Nykyinen tili",
   "dangerZone": "Vaaravyöhyke",

@@ -2,7 +2,6 @@
   "accounts": "חשבונות",
   "addAccount": "הוספת חשבון",
   "cancel": "ביטול",
-  "clearCacheFailed": "ניקוי מטמון המאגרים נכשל (אין השפעה על הפעולה): {error}",
   "content": "תוכן",
   "currentAccount": "חשבון נוכחי",
   "dangerZone": "אזור מסוכן",

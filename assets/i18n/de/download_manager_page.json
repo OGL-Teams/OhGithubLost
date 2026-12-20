@@ -27,7 +27,6 @@
   "categoryArtifact": "Build-Artefakt",
   "categoryOther": "Sonstiges",
   "verified": "Verifiziert",
-  "unverified": "Nicht verifiziert",
   "verifyFailed": "Integritätsprüfung fehlgeschlagen",
   "retryAllFailed": "Alle fehlgeschlagenen erneut versuchen",
   "noFailedToRetry": "Keine fehlgeschlagenen Aufgaben zum Wiederholen",

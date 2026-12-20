@@ -27,7 +27,6 @@
   "categoryArtifact": "Build artefaktum",
   "categoryOther": "Egyéb",
   "verified": "Ellenőrizve",
-  "unverified": "Nem ellenőrizve",
   "verifyFailed": "Az integritás ellenőrzése nem sikerült",
   "retryAllFailed": "Összes sikertelen újrapróbálása",
   "noFailedToRetry": "Nincs újrapróbálnivaló sikertelen feladat",

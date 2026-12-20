@@ -447,7 +447,6 @@ void main() {
         final String json =
             File('assets/i18n/$loc/settings.json').readAsStringSync();
         expect(json.contains('"accountSummary"'), isTrue, reason: loc);
-        expect(json.contains('"aboutSummary"'), isTrue, reason: loc);
       }
       // ★ exam mode：零气泡 / 间距统一 / 字体加载无临时目录。
       for (final String p in <String>[
@@ -460,7 +459,6 @@ void main() {
             .readAsStringSync()
             .replaceAll('_accountCard(', '')
             .replaceAll('_logsCard(', '')
-            .replaceAll('OgLSettingsDangerCard(', '')
             .replaceAll('_SettingsDangerCard(', '')
             .replaceAll('OgMd1Card(', '')
             .replaceAll('_Md1DangerCard(', '');

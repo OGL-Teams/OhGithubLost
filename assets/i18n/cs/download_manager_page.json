@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefakt sestavení",
   "categoryOther": "Ostatní",
   "verified": "Ověřeno",
-  "unverified": "Neověřeno",
   "verifyFailed": "Kontrola integrity neprošla",
   "retryAllFailed": "Zkusit znovu všechna selhání",
   "noFailedToRetry": "Žádná selhaná úloha k opakování",

@@ -2,7 +2,6 @@
   "accounts": "บัญชี",
   "addAccount": "เพิ่มบัญชี",
   "cancel": "ยกเลิก",
-  "clearCacheFailed": "ล้างแคชคลังเก็บไม่สำเร็จ (ไม่กระทบการทำงาน): {error}",
   "content": "เนื้อหา",
   "currentAccount": "บัญชีปัจจุบัน",
   "dangerZone": "โซนอันตราย",

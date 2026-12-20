@@ -20,7 +20,6 @@
   "logDownloaded": "Log zapisany",
   "logDownloadedAt": "Log zapisano w {path}",
   "logEmpty": "Brak logów (być może uruchomienie jeszcze się nie zakończyło)",
-  "noArtifacts": "To uruchomienie nie ma artefaktów kompilacji",
   "noJobs": "Brak zapisów jobów",
   "noRunDetail": "Brak szczegółów uruchomienia",
   "openInBrowser": "Otwórz w przeglądarce",

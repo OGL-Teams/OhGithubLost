@@ -27,7 +27,6 @@
   "categoryArtifact": "ผลลัพธ์บิลด์",
   "categoryOther": "อื่น ๆ",
   "verified": "ตรวจสอบแล้ว",
-  "unverified": "ยังไม่ตรวจสอบ",
   "verifyFailed": "การตรวจสอบความครบถ้วนไม่ผ่าน",
   "retryAllFailed": "ลองใหม่ทั้งหมดที่ล้มเหลว",
   "noFailedToRetry": "ไม่มีรายการที่ล้มเหลวและต้องลองใหม่",

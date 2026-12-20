@@ -20,7 +20,6 @@
   "logDownloaded": "日志已保存",
   "logDownloadedAt": "日志已保存到 {path}",
   "logEmpty": "没有日志（可能尚未完成）",
-  "noArtifacts": "本次运行没有构建产物",
   "noJobs": "没有作业记录",
   "noRunDetail": "没有运行详情",
   "openInBrowser": "浏览器打开",

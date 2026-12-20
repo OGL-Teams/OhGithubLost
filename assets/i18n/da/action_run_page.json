@@ -20,7 +20,6 @@
   "logDownloaded": "Logs gemt",
   "logDownloadedAt": "Logs gemt i {path}",
   "logEmpty": "Ingen logs (kørslen kører måske stadig)",
-  "noArtifacts": "Denne kørsel producerede ingen artifacts",
   "noJobs": "Ingen jobposter",
   "noRunDetail": "Ingen detaljer om kørslen tilgængelige",
   "openInBrowser": "Åbn i browser",

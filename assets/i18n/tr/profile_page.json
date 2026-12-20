@@ -2,7 +2,6 @@
   "accounts": "Hesaplar",
   "addAccount": "Hesap ekle",
   "cancel": "İptal",
-  "clearCacheFailed": "Depo önbelleği temizlenemedi (işlemi etkilemez): {error}",
   "content": "İçerik",
   "currentAccount": "Geçerli hesap",
   "dangerZone": "Tehlikeli bölge",

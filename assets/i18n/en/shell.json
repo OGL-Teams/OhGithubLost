@@ -21,7 +21,6 @@
   "errorRateLimited": "Too many requests. Try again in a moment.",
   "errorConflict": "The content was changed elsewhere. Refresh and try again.",
   "errorFormat": "The returned data was malformed. Try again later.",
-  "failedParen": "{label} failed ({text})",
   "failedWith": "{label} failed: {text}",
   "featureActionsZip": "Actions log zip extraction",
   "featureCodeEditor": "Code editor (line numbers / find & replace / undo / code folding)",

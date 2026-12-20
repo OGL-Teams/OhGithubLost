@@ -20,7 +20,6 @@
   "logDownloaded": "Logs saved",
   "logDownloadedAt": "Logs saved to {path}",
   "logEmpty": "No logs (may still be running)",
-  "noArtifacts": "This run produced no artifacts",
   "noJobs": "No job records",
   "noRunDetail": "No run details available",
   "openInBrowser": "Open in Browser",

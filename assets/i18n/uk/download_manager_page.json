@@ -27,7 +27,6 @@
   "categoryArtifact": "Артефакт збірки",
   "categoryOther": "Інше",
   "verified": "Перевірено",
-  "unverified": "Не перевірено",
   "verifyFailed": "Перевірка цілісності не пройшла",
   "retryAllFailed": "Повторити всі помилкові",
   "noFailedToRetry": "Немає помилкових завдань для повтору",

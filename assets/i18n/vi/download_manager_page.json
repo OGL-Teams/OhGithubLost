@@ -27,7 +27,6 @@
   "categoryArtifact": "Sản phẩm build",
   "categoryOther": "Khác",
   "verified": "Đã xác minh",
-  "unverified": "Chưa xác minh",
   "verifyFailed": "Kiểm tra toàn vẹn không thành công",
   "retryAllFailed": "Thử lại tất cả tác vụ thất bại",
   "noFailedToRetry": "Không có tác vụ thất bại cần thử lại",

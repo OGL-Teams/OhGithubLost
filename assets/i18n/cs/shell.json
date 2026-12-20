@@ -21,7 +21,6 @@
   "errorRateLimited": "Příliš mnoho požadavků. Zkuste to za chvíli znovu.",
   "errorConflict": "Obsah byl změněn jinde. Obnovte a zkuste to znovu.",
   "errorFormat": "Přijatá data jsou neplatná. Zkuste to později.",
-  "failedParen": "{label} selhalo ({text})",
   "failedWith": "{label} selhalo: {text}",
   "featureActionsZip": "Rozbalování zipu s logy Actions",
   "featureCodeEditor": "Jádro editoru kódu (čísla řádků / najít a nahradit / zpět a znovu / skládání)",

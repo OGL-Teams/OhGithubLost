@@ -2,7 +2,6 @@
   "accounts": "Conturi",
   "addAccount": "Adaugă cont",
   "cancel": "Anulează",
-  "clearCacheFailed": "Golirea cache-ului repository-urilor a eșuat (operația continuă): {error}",
   "content": "Conținut",
   "currentAccount": "Contul curent",
   "dangerZone": "Zonă periculoasă",

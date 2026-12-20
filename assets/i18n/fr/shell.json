@@ -21,7 +21,6 @@
   "errorRateLimited": "Trop de requêtes. Réessayez dans un instant.",
   "errorConflict": "Le contenu a été modifié ailleurs. Actualisez puis réessayez.",
   "errorFormat": "Les données reçues sont invalides. Réessayez plus tard.",
-  "failedParen": "{label} a échoué ({text})",
   "failedWith": "{label} a échoué : {text}",
   "featureActionsZip": "Extraction du zip du journal Actions",
   "featureCodeEditor": "Noyau de l'éditeur de code (numéros de ligne / recherche et remplacement / annulation/réparation / repliement)",

@@ -2,7 +2,6 @@
   "accounts": "Cuentas",
   "addAccount": "Añadir una cuenta",
   "cancel": "Cancelar",
-  "clearCacheFailed": "No se ha podido vaciar la caché de repositorios (no afecta a las operaciones): {error}",
   "content": "Contenido",
   "currentAccount": "Cuenta actual",
   "dangerZone": "Zona de peligro",

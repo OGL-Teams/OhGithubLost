@@ -27,7 +27,6 @@
   "categoryArtifact": "Build artifact",
   "categoryOther": "Other",
   "verified": "Verified",
-  "unverified": "Not verified",
   "verifyFailed": "Integrity check failed",
   "retryAllFailed": "Retry all failed",
   "noFailedToRetry": "No failed tasks to retry",

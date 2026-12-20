@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefak build",
   "categoryOther": "Lainnya",
   "verified": "Terverifikasi",
-  "unverified": "Belum diverifikasi",
   "verifyFailed": "Verifikasi integritas gagal",
   "retryAllFailed": "Coba lagi semua yang gagal",
   "noFailedToRetry": "Tidak ada tugas gagal untuk dicoba lagi",

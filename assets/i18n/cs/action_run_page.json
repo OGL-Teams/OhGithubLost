@@ -20,7 +20,6 @@
   "logDownloaded": "Log byl uložen",
   "logDownloadedAt": "Log byl uložen do {path}",
   "logEmpty": "Žádný log (možná ještě nedoběhl)",
-  "noArtifacts": "Tento běh nemá žádné artefakty sestavení",
   "noJobs": "Žádné záznamy úloh",
   "noRunDetail": "Žádné podrobnosti běhu",
   "openInBrowser": "Otevřít v prohlížeči",

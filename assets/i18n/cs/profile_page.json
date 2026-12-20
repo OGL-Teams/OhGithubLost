@@ -2,7 +2,6 @@
   "accounts": "Účty",
   "addAccount": "Přidat účet",
   "cancel": "Zrušit",
-  "clearCacheFailed": "Vymazání mezipaměti repozitářů selhalo (nemá to vliv na činnost): {error}",
   "content": "Obsah",
   "currentAccount": "Aktuální účet",
   "dangerZone": "Nebezpečná zóna",

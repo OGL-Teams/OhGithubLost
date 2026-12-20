@@ -20,7 +20,6 @@
   "logDownloaded": "Napló elmentve",
   "logDownloadedAt": "A napló ide lett mentve: {path}",
   "logEmpty": "Nincs napló (lehet, hogy még nem készült el)",
-  "noArtifacts": "Ennek a futtatásnak nincs build artefaktuma",
   "noJobs": "Nincs job-bejegyzés",
   "noRunDetail": "Nincs futtatási részlet",
   "openInBrowser": "Megnyitás a böngészőben",

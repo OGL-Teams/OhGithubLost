@@ -20,7 +20,6 @@
   "logDownloaded": "Loggen er lagret",
   "logDownloadedAt": "Loggen er lagret i {path}",
   "logEmpty": "Ingen logger (kanskje ikke fullført ennå)",
-  "noArtifacts": "Denne kjøringen har ingen byggeartefakter",
   "noJobs": "Ingen jobbposter",
   "noRunDetail": "Ingen kjøringsdetaljer",
   "openInBrowser": "Åpne i nettleser",

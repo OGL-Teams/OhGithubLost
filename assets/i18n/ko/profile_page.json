@@ -2,7 +2,6 @@
   "accounts": "계정",
   "addAccount": "계정 추가",
   "cancel": "취소",
-  "clearCacheFailed": "저장소 캐시 비우기 실패(작업에는 영향 없음): {error}",
   "content": "내용",
   "currentAccount": "현재 계정",
   "dangerZone": "위험 구역",

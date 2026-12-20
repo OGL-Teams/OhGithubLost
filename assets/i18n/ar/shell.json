@@ -21,7 +21,6 @@
   "errorRateLimited": "طلبات كثيرة جدًا. حاول مرة أخرى بعد قليل.",
   "errorConflict": "تم تغيير المحتوى في مكان آخر. حدّث وحاول مرة أخرى.",
   "errorFormat": "البيانات المستلمة غير صالحة. حاول لاحقًا.",
-  "failedParen": "فشل {label} ({text})",
   "failedWith": "فشل {label}: {text}",
   "featureActionsZip": "فك ضغط zip لسجلات Actions",
   "featureCodeEditor": "نواة محرّر الشيفرة (أرقام الأسطر / بحث واستبدال / تراجع وإعادة / طيّ)",

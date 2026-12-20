@@ -21,7 +21,6 @@
   "errorRateLimited": "Muitas solicitações. Tente novamente em instantes.",
   "errorConflict": "O conteúdo foi alterado em outro local. Atualize e tente novamente.",
   "errorFormat": "Os dados recebidos são inválidos. Tente mais tarde.",
-  "failedParen": "{label} falhou ({text})",
   "failedWith": "{label} falhou: {text}",
   "featureActionsZip": "Extração de zip de logs de Actions",
   "featureCodeEditor": "Núcleo do editor de código (números de linha / buscar e substituir / desfazer e refazer / recolher)",

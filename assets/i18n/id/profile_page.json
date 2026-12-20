@@ -2,7 +2,6 @@
   "accounts": "Akun",
   "addAccount": "Tambah akun",
   "cancel": "Batal",
-  "clearCacheFailed": "Gagal menghapus cache repositori (tidak memengaruhi operasi): {error}",
   "content": "Konten",
   "currentAccount": "Akun saat ini",
   "dangerZone": "Zona berbahaya",

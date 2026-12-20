@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefakt kompilacji",
   "categoryOther": "Inne",
   "verified": "Zweryfikowano",
-  "unverified": "Niezweryfikowane",
   "verifyFailed": "Weryfikacja integralności nie powiodła się",
   "retryAllFailed": "Ponów wszystkie nieudane",
   "noFailedToRetry": "Brak nieudanych zadań do ponowienia",

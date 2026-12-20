@@ -2,7 +2,6 @@
   "accounts": "Account",
   "addAccount": "Aggiungi account",
   "cancel": "Annulla",
-  "clearCacheFailed": "Cancellazione della cache della repository non riuscita (non influisce sulle operazioni): {error}",
   "content": "Contenuto",
   "currentAccount": "Account attuale",
   "dangerZone": "Area sensibile",

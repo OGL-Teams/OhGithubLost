@@ -2,7 +2,6 @@
   "accounts": "الحسابات",
   "addAccount": "إضافة حساب",
   "cancel": "إلغاء",
-  "clearCacheFailed": "تعذّر مسح ذاكرة المستودعات المؤقتة (لا يؤثر على العمليات): {error}",
   "content": "المحتوى",
   "currentAccount": "الحساب الحالي",
   "dangerZone": "منطقة الخطر",

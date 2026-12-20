@@ -39,14 +39,12 @@ INTERP = re.compile(r'\$\{([^}]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)')
 PLACEHOLDER = re.compile(r'\{([A-Za-z0-9_]+)\}')
 
 PAGE_BY_PREFIX = [
-    ('lib/surface/pages/', 'shell'),
     ('lib/surface/pages/settings_page.dart', 'settings'),
     ('lib/surface/pages/login_page.dart', 'login'),
     ('lib/surface/pages/onboarding_page.dart', 'onboarding'),
     ('lib/surface/pages/repo_page.dart', 'repo'),
-    ('lib/surface/pages/', None),
     ('lib/surface/view/widgets/', 'common'),
-    ('lib/surface/util/', 'common'),
+    ('lib/surface/pages/', None),
     ('lib/surface/', 'common'),
 ]
 

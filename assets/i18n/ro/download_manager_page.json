@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefact de build",
   "categoryOther": "Altele",
   "verified": "Verificat",
-  "unverified": "Neverificat",
   "verifyFailed": "Verificarea integrității a eșuat",
   "retryAllFailed": "Reîncearcă toate sarcinile eșuate",
   "noFailedToRetry": "Nicio sarcină eșuată de reîncercat",

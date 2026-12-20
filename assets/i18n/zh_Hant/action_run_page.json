@@ -20,7 +20,6 @@
   "logDownloaded": "日誌已儲存",
   "logDownloadedAt": "日誌已儲存到 {path}",
   "logEmpty": "沒有日誌（可能尚未完成）",
-  "noArtifacts": "本次執行未產生任何檔案",
   "noJobs": "沒有工作記錄",
   "noRunDetail": "沒有可用的執行詳細資料",
   "openInBrowser": "在瀏覽器中開啟",

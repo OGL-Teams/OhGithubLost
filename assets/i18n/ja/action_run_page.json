@@ -20,7 +20,6 @@
   "logDownloaded": "ログを保存しました",
   "logDownloadedAt": "ログを {path} に保存しました",
   "logEmpty": "ログがありません（まだ完了していない可能性があります）",
-  "noArtifacts": "この実行にはビルド成果物がありません",
   "noJobs": "ジョブの記録がありません",
   "noRunDetail": "実行の詳細がありません",
   "openInBrowser": "ブラウザで開く",

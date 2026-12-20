@@ -27,7 +27,6 @@
   "categoryArtifact": "مخرجات البناء",
   "categoryOther": "أخرى",
   "verified": "تم التحقّق",
-  "unverified": "لم يتم التحقّق",
   "verifyFailed": "لم يجتز فحص السلامة",
   "retryAllFailed": "إعادة محاولة الكل الفاشلة",
   "noFailedToRetry": "لا توجد مهام فاشلة لإعادة المحاولة",

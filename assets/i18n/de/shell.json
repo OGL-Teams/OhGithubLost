@@ -21,7 +21,6 @@
   "errorRateLimited": "Zu viele Anfragen. Versuche es gleich noch einmal.",
   "errorConflict": "Der Inhalt wurde andernorts geändert. Aktualisiere und versuche es erneut.",
   "errorFormat": "Die empfangenen Daten waren fehlerhaft. Versuche es später erneut.",
-  "failedParen": "{label} fehlgeschlagen ({text})",
   "failedWith": "{label} fehlgeschlagen: {text}",
   "featureActionsZip": "Extraktion des Actions-Protokoll-Zips",
   "featureCodeEditor": "Kern des Code-Editors (Zeilennummern / Suchen und Ersetzen / Rückgängig/Wiederherstellen / Einklappen)",

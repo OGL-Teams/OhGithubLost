@@ -21,7 +21,6 @@
   "errorRateLimited": "Terlalu banyak permintaan. Cuba lagi sebentar lagi.",
   "errorConflict": "Kandungan diubah di tempat lain. Muat semula dan cuba lagi.",
   "errorFormat": "Data yang diterima tidak sah. Cuba lagi kemudian.",
-  "failedParen": "{label} gagal（{text}）",
   "failedWith": "{label} gagal: {text}",
   "featureActionsZip": "Penyahmampatan zip log Actions",
   "featureCodeEditor": "Teras editor kod (nombor baris / cari ganti / undur buat semula / lipat)",

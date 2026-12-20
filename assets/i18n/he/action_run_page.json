@@ -20,7 +20,6 @@
   "logDownloaded": "היומן נשמר",
   "logDownloadedAt": "היומן נשמר אל {path}",
   "logEmpty": "אין יומנים (אולי ההרצה עוד לא הסתיימה)",
-  "noArtifacts": "בהרצה הזו אין פלטי בנייה",
   "noJobs": "אין רשומות job",
   "noRunDetail": "אין פרטי הרצה",
   "openInBrowser": "פתיחה בדפדפן",

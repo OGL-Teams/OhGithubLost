@@ -2,7 +2,6 @@
   "accounts": "Kontoer",
   "addAccount": "Legg til konto",
   "cancel": "Avbryt",
-  "clearCacheFailed": "Kunne ikke tømme repo-cachen (påvirker ikke bruken): {error}",
   "content": "Innhold",
   "currentAccount": "Gjeldende konto",
   "dangerZone": "Fareområde",

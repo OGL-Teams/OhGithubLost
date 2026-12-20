@@ -27,7 +27,6 @@
   "categoryArtifact": "Derleme çıktısı",
   "categoryOther": "Diğer",
   "verified": "Doğrulandı",
-  "unverified": "Doğrulanmadı",
   "verifyFailed": "Bütünlük doğrulaması başarısız",
   "retryAllFailed": "Başarısız olanların tümünü yeniden dene",
   "noFailedToRetry": "Yeniden denenecek başarısız görev yok",

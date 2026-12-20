@@ -27,7 +27,6 @@
   "categoryArtifact": "Artefact de build",
   "categoryOther": "Autre",
   "verified": "Vérifié",
-  "unverified": "Non vérifié",
   "verifyFailed": "Échec de la vérification d'intégrité",
   "retryAllFailed": "Réessayer toutes les tâches échouées",
   "noFailedToRetry": "Aucune tâche échouée à réessayer",

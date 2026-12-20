@@ -27,7 +27,6 @@
   "categoryArtifact": "Byggartefakter",
   "categoryOther": "Övrigt",
   "verified": "Verifierad",
-  "unverified": "Ej verifierad",
   "verifyFailed": "Integritetskontrollen misslyckades",
   "retryAllFailed": "Försök igen med alla misslyckade",
   "noFailedToRetry": "Inga misslyckade nedladdningar att försöka igen med",

@@ -20,7 +20,6 @@
   "logDownloaded": "Registro guardado",
   "logDownloadedAt": "Registro guardado en {path}",
   "logEmpty": "No hay registros (puede que la ejecución aún no haya terminado)",
-  "noArtifacts": "Esta ejecución no tiene artefactos de compilación",
   "noJobs": "No hay registro de trabajos",
   "noRunDetail": "No hay detalles de la ejecución",
   "openInBrowser": "Abrir en el navegador",

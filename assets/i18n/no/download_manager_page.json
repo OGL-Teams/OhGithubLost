@@ -27,7 +27,6 @@
   "categoryArtifact": "Byggeartefakter",
   "categoryOther": "Annet",
   "verified": "Kontrollert",
-  "unverified": "Ikke kontrollert",
   "verifyFailed": "Fullstendighetskontrollen mislyktes",
   "retryAllFailed": "Prøv alle feilede på nytt",
   "noFailedToRetry": "Ingen feilede oppgaver å prøve på nytt",

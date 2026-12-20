@@ -21,7 +21,6 @@
   "errorRateLimited": "बहुत अधिक अनुरोध। थोड़ी देर बाद पुनः प्रयास करें।",
   "errorConflict": "सामग्री कहीं और बदली गई है। रीफ़्रेश करके पुनः प्रयास करें।",
   "errorFormat": "प्राप्त डेटा का प्रारूप गलत है। बाद में पुनः प्रयास करें।",
-  "failedParen": "{label} विफल ({text})",
   "failedWith": "{label} विफल: {text}",
   "featureActionsZip": "Actions लॉग zip का अनज़िप",
   "featureCodeEditor": "कोड एडिटर कोर (लाइन नंबर / खोज-बदल / पूर्ववत्-फिर / समेटना)",

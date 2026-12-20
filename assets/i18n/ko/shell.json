@@ -21,7 +21,6 @@
   "errorRateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
   "errorConflict": "다른 곳에서 내용이 변경되었습니다. 새로 고친 후 다시 시도하세요.",
   "errorFormat": "받은 데이터 형식이 올바르지 않습니다. 나중에 다시 시도하세요.",
-  "failedParen": "{label} 실패({text})",
   "failedWith": "{label} 실패: {text}",
   "featureActionsZip": "Actions 로그 zip 압축 해제",
   "featureCodeEditor": "코드 편집기 커널(줄 번호 / 찾기 바꾸기 / 실행 취소 다시 실행 / 접기)",

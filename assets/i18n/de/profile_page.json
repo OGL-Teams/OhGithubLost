@@ -2,7 +2,6 @@
   "accounts": "Konten",
   "addAccount": "Konto hinzufügen",
   "cancel": "Abbrechen",
-  "clearCacheFailed": "Cache des Repositories konnte nicht gelöscht werden (Vorgang wird fortgesetzt): {error}",
   "content": "Inhalt",
   "currentAccount": "Aktuelles Konto",
   "dangerZone": "Gefahrenzone",

@@ -20,7 +20,6 @@
   "logDownloaded": "Günlük kaydedildi",
   "logDownloadedAt": "Günlük şuraya kaydedildi: {path}",
   "logEmpty": "Günlük yok (henüz tamamlanmamış olabilir)",
-  "noArtifacts": "Bu çalıştırmada derleme çıktısı yok",
   "noJobs": "Job kaydı yok",
   "noRunDetail": "Çalıştırma ayrıntısı yok",
   "openInBrowser": "Tarayıcıda aç",

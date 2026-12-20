@@ -2,7 +2,6 @@
   "accounts": "アカウント",
   "addAccount": "アカウントを追加",
   "cancel": "キャンセル",
-  "clearCacheFailed": "リポジトリのキャッシュを消去できませんでした（操作には影響しません）：{error}",
   "content": "内容",
   "currentAccount": "現在のアカウント",
   "dangerZone": "危険な操作",

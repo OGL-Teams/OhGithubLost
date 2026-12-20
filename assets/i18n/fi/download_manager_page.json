@@ -27,7 +27,6 @@
   "categoryArtifact": "Build-artefakti",
   "categoryOther": "Muut",
   "verified": "Tarkistettu",
-  "unverified": "Tarkistamaton",
   "verifyFailed": "Eheystarkistus epäonnistui",
   "retryAllFailed": "Yritä kaikkia epäonnistuneita uudelleen",
   "noFailedToRetry": "Ei epäonnistuneita tehtäviä, jotka pitäisi yrittää uudelleen",

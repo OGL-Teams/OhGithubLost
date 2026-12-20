@@ -27,7 +27,6 @@
   "categoryArtifact": "ビルド成果物",
   "categoryOther": "その他",
   "verified": "検証済み",
-  "unverified": "未検証",
   "verifyFailed": "整合性検証に失敗しました",
   "retryAllFailed": "失敗したすべてを再試行",
   "noFailedToRetry": "再試行が必要な失敗タスクはありません",

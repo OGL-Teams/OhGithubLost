@@ -2,7 +2,6 @@
   "accounts": "Comptes",
   "addAccount": "Ajouter un compte",
   "cancel": "Annuler",
-  "clearCacheFailed": "Échec de la suppression du cache du dépôt (l'opération se poursuit) : {error}",
   "content": "Contenu",
   "currentAccount": "Compte actuel",
   "dangerZone": "Zone dangereuse",

@@ -21,7 +21,6 @@
   "errorRateLimited": "Zbyt wiele żądań. Spróbuj ponownie za chwilę.",
   "errorConflict": "Treść została zmieniona gdzie indziej. Odśwież i spróbuj ponownie.",
   "errorFormat": "Otrzymane dane są nieprawidłowe. Spróbuj później.",
-  "failedParen": "{label} nie powiodło się ({text})",
   "failedWith": "{label} nie powiodło się: {text}",
   "featureActionsZip": "Rozpakowywanie zip logów Actions",
   "featureCodeEditor": "Jądro edytora kodu (numery wierszy / znajdź i zamień / cofnij i ponów / zwijanie)",

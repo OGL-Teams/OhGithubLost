@@ -2,7 +2,6 @@
   "accounts": "Accounts",
   "addAccount": "Add Account",
   "cancel": "Cancel",
-  "clearCacheFailed": "Failed to clear repo cache (operation continues): {error}",
   "content": "Content",
   "currentAccount": "Current Account",
   "dangerZone": "Danger Zone",

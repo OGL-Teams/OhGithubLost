@@ -27,7 +27,6 @@
   "categoryArtifact": "बिल्ड आर्टिफैक्ट",
   "categoryOther": "अन्य",
   "verified": "सत्यापित",
-  "unverified": "असत्यापित",
   "verifyFailed": "अखंडता जाँच में विफल",
   "retryAllFailed": "सभी विफल को फिर से आज़माएँ",
   "noFailedToRetry": "दोबारा कोशिश के लिए कोई विफल कार्य नहीं है",

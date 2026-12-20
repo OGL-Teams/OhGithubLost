@@ -2,7 +2,6 @@
   "accounts": "Konton",
   "addAccount": "Lägg till konto",
   "cancel": "Avbryt",
-  "clearCacheFailed": "Det gick inte att rensa repositoriernas cache (påverkar inte åtgärden): {error}",
   "content": "Innehåll",
   "currentAccount": "Nuvarande konto",
   "dangerZone": "Riskzon",

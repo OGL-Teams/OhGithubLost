@@ -2,7 +2,6 @@
   "accounts": "Fiókok",
   "addAccount": "Fiók hozzáadása",
   "cancel": "Mégse",
-  "clearCacheFailed": "A repository-gyorsítótár ürítése nem sikerült (a műveletre nincs hatással): {error}",
   "content": "Tartalom",
   "currentAccount": "Jelenlegi fiók",
   "dangerZone": "Veszélyzóna",

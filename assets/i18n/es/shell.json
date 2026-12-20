@@ -21,7 +21,6 @@
   "errorRateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un momento.",
   "errorConflict": "El contenido se modificó en otro lugar. Actualiza e inténtalo de nuevo.",
   "errorFormat": "Los datos recibidos no son válidos. Inténtalo más tarde.",
-  "failedParen": "{label} ha fallado ({text})",
   "failedWith": "{label} ha fallado: {text}",
   "featureActionsZip": "Descompresión de los zip de los registros de Actions",
   "featureCodeEditor": "Núcleo del editor de código (números de línea / buscar y reemplazar / deshacer y rehacer / plegado)",

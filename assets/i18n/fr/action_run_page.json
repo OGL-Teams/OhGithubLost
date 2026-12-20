@@ -20,7 +20,6 @@
   "logDownloaded": "Logs enregistrés",
   "logDownloadedAt": "Logs enregistrés dans {path}",
   "logEmpty": "Aucun log (peut-être encore en cours)",
-  "noArtifacts": "Cette exécution n'a produit aucun artefact",
   "noJobs": "Aucun enregistrement de job",
   "noRunDetail": "Aucun détail d'exécution disponible",
   "openInBrowser": "Ouvrir dans le navigateur",
