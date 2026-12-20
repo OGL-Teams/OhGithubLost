@@ -8,7 +8,6 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
@@ -27,9 +26,9 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import 'issue/issue_dialogs.dart';
 import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
+import 'issue/issue_dialogs.dart';
 
 /// 取 `issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

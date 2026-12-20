@@ -87,6 +87,7 @@ class OgLIssueEditDialog extends StatelessWidget {
     required this.bodyController,
     required this.busy,
     required this.onSave,
+    super.key,
   });
 
   final TextEditingController titleController;
@@ -143,6 +144,7 @@ class OgLIssueLabelsDialog extends StatefulWidget {
     required this.selected,
     required this.busy,
     required this.onSave,
+    super.key,
   });
 
   final List<String> allNames;
@@ -206,6 +208,7 @@ class OgLIssueAssigneesDialog extends StatelessWidget {
     required this.controller,
     required this.busy,
     required this.onSave,
+    super.key,
   });
 
   final TextEditingController controller;
@@ -238,6 +241,7 @@ class OgLIssueEditCommentDialog extends StatelessWidget {
     required this.controller,
     required this.busy,
     required this.onSave,
+    super.key,
   });
 
   final TextEditingController controller;
