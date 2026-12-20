@@ -52,11 +52,11 @@
 
 ### 边界与纪律
 
-- `paths-ignore` **只作用于 push**：PR 全量构建（合并门槛不可绕过），
-  `workflow_dispatch` 不受 paths 过滤（正式发布照常全平台）。
+- `paths-ignore` **只作用于 push**：PR 走 **smoke 3 腿**（Android arm64 / Windows x64 / Linux x64）最小验证；
+  外部 fork PR 拿不到仓库 secrets，build 整条跳过（不判红）；`workflow_dispatch` 不受 paths 过滤（正式发布照常全平台）。
 - `.github/workflows/**`、`lib/`、`tool/`、`pubspec.yaml` 不在忽略列表：
   改到构建配置本身**必然**触发 Build 验证。
-- 缓存键绑定 `FLUTTER_VERSION` + `hashFiles('pubspec.yaml')`，
+- 缓存键绑定 `FLUTTER_VERSION` + 「去掉 `version:` 行后的 pubspec sha256 前 16 位」（发版改版本号不再冷缓存），
   并带 `restore-keys` 前缀回退；依赖变更不会用到旧缓存。
 - 缓存路径不许写死平台专属绝对路径（Windows arm64 的 HOME 与 Linux 不同），
   一律用 `~` 或 `env.*`——由 `ci_config_audit.py` 强制。

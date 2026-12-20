@@ -70,7 +70,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | 解压后安装 APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | 运行解压目录下的 `oghl.exe` |
-| Linux | `OGL-<version>-Linux.<arch>.deb` / `.AppImage`（x64 另有 `.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
+| Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`、`ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage`（x64 另有 `ohgithublost-<version>-1.x86_64.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
 | Web | 在线访问 | <https://oghapp.344977.xyz/> |
 
 `<version>` 形如 `v8.0.0`，`<arch>` 形如 `x64` / `arm64`。

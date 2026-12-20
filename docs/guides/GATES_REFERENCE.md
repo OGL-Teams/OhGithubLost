@@ -58,16 +58,18 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 
 ## 3. CI 实际执行顺序 / CI execution order
 
-`.github/workflows/ci.yml` 的 quality job 按顺序执行上述门禁（每步失败写入 `/tmp/strict_failures.txt`，
-终审统一 fail）：`layer_audit` → `contract_audit` → `gate_of_gates` → `facade_audit` →
-`surface_audit` → `action_pin_audit` → `motion_coverage_audit` → `ci_config_audit` → `version_sync` →
-`i18n_scan --check` → `motion_audit` → `ui_audit` → `perf_audit` → `stats_chart --selftest` →
+`.github/workflows/ci.yml` 的 quality job 按顺序执行门禁（每步失败写入 `/tmp/strict_failures.txt`，
+终审统一 fail）：`layer_audit` → `surface_audit` → `contract_audit` → `gate_of_gates` → `facade_audit` →
+`action_pin_audit` → `motion_coverage_audit` → `ci_config_audit` → `version_sync` →
+`i18n_scan --check` → `motion_audit` → `ui_audit` → `perf_audit` → `ux_copy_audit` →
+`log_fidelity_audit` → `size_audit` → `i18n_key_audit` → `readme_fact_audit` →
+`dart_syntax_audit` → `voice_audit` → `legal_audit` → `docs_audit` → `stats_chart --selftest` →
 `inject_platform_spec_selftest` → `dart format` → `sort_imports --dry-run --fatal` →
 `check_content --check` → `flutter analyze` → `flutter test` → 严格模式终审。
 
 `build.yml`（发布构建）额外执行：Android ABI 产物版本号护栏（`aapt dump badging`）、
 网络权限护栏（UTF-16LE 扫描 `INTERNET` 等）、`verify_apk_cert.py`、
-`test/kernel/boot_define_injection_test.dart`（仅 arm64-v8a 腿）。
+`verify_boot_define.py dart_define.json`（Android arm64-v8a + Linux x64 两腿）。
 
 本地最小自检 / Minimal local self-check：
 

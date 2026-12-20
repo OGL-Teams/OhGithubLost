@@ -47,17 +47,20 @@ env:
   # 整体不可用。关闭后只走 dart2js 单构建（旧行为）。
   WASM_SUPPORTED: 'true'
 
+permissions:
+  contents: read
+
 jobs:
   build-web:
     name: build web
     runs-on: ubuntu-latest
     timeout-minutes: 30  # 单构建（dart2js），wasm 待 transitive dep 升级
+    # 推送 app/ 走 PAT（secrets.OGL_WEB_PUSH_TOKEN），GITHUB_TOKEN 只需只读。
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check cryptography
 
@@ -70,7 +73,7 @@ jobs:
           printf '%s' "$OGL_BOOT_KEY" > "$RUNNER_TEMP/ogl-boot-ed25519.key"
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -81,7 +84,7 @@ jobs:
       #   整个依赖树。缓存 ~/.pub-cache 与 .dart_tool 后，
       #   第二次起省掉依赖解析与下载。
       - name: Cache pub artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.pub-cache
@@ -173,7 +176,7 @@ jobs:
         run: python3 tool/web_publish.py build/web-js "${{ steps.ver.outputs.version }}" --subdir js
 
       - name: Upload js artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: ogl-web-js

@@ -418,11 +418,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.source_ref }}
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.47.5'
           channel: stable
@@ -444,7 +444,7 @@ jobs:
           [ "$PNG_COUNT" -ge 2 ] || { echo "::error::截屏数量不足（$PNG_COUNT < 2：需竖屏 + 横屏各一份）"; exit 1; }
           echo "### 截屏矩阵：$PNG_COUNT 张 ✅" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ui-shots-${{ needs.resolve.outputs.tag }}
           path: build/ui_shots/**

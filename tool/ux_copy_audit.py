@@ -53,7 +53,18 @@ def scan():
         rel = str(p.relative_to(ROOT)).replace('\\', '/')
         if rel in EXEMPT:
             continue
-        for i, line in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
+        full = p.read_text(encoding='utf-8')
+        # ★ 7 批 P3：补扫跨行 map（逐行正则对 `{\n 'error': x,\n}` 漏判）。
+        for mm in re.finditer(r"\{\s*'(error|detail)'\s*:\s*([^{}]+?)\s*\}",
+                              full, re.S):
+            frag = mm.group(0)
+            if '\n' not in frag:
+                continue
+            val = mm.group(2).strip()
+            if unsafe(val):
+                ln = full.count('\n', 0, mm.start()) + 1
+                hits.append((rel, ln, mm.group(1), val[:80]))
+        for i, line in enumerate(full.split('\n'), 1):
             s = line.strip()
             if s.startswith('//') or s.startswith('///'):
                 continue

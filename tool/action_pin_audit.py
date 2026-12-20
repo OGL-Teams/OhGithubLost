@@ -1,11 +1,8 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""OGL · workflow 第三方 Action 版本守卫（B8-B-06 收敛）。
+"""OGL · workflow 第三方 Action 版本守卫。
 
-真钉 40 位 commit SHA 需要逐个解析并 CI 实跑验证，属发布信任链专项；
-本门禁先锁定**可机械确证**的部分：所有 `uses:` 必须带版本、
-禁止浮动分支（@main/@master/@HEAD）、版本必须与已审基线一致。
-新增/升级 Action 必须显式更新本文件的 ALLOWED，避免无声漂移。
+所有 `uses:` 必须钉 40 位 commit SHA（`owner/repo@<40hex> # vN` 注释可选但推荐），
+禁止浮动分支（@main/@master/@HEAD/@latest）与只写 major tag（@v4 会随上游漂移）。
+新增/升级 Action 必须显式更新本文件的 ALLOWED 并写清版本注释。
 """
 from __future__ import annotations
 
@@ -19,17 +16,18 @@ WF = ROOT / '.github' / 'workflows'
 
 # 已审基线：action@版本（全部为官方 major tag，非浮动分支）。
 ALLOWED = {
-    'actions/cache@v4',
-    'actions/cache/restore@v4',
-    'actions/cache/save@v4',
-    'actions/checkout@v4',
-    'actions/download-artifact@v4',
-    'actions/setup-python@v5',
-    'actions/upload-artifact@v4',
-    'softprops/action-gh-release@v2',
-    'subosito/flutter-action@v2',
+    'actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830',
+    'actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830',
+    'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830',
+    'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
+    'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093',
+    'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065',
+    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
+    'softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65',
+    'subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc',
 }
 FLOATING = re.compile(r'@(main|master|HEAD|latest)\b')
+SHA = re.compile(r'@[0-9a-f]{40}$')
 USES = re.compile(r'^\s*-?\s*uses:\s*([^\s#]+)')
 
 
@@ -48,6 +46,9 @@ def audit() -> list[str]:
                 issues.append(f'{path.name}:{lineno} {spec} 缺少版本')
             elif FLOATING.search(spec):
                 issues.append(f'{path.name}:{lineno} {spec} 使用浮动分支')
+            elif not SHA.search(spec):
+                issues.append(
+                    f'{path.name}:{lineno} {spec} 未钉 40 位 SHA（@vN 可随上游漂移）')
             elif spec not in ALLOWED:
                 issues.append(
                     f'{path.name}:{lineno} {spec} 不在已审基线（新增/升级需登记）')

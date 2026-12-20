@@ -12,9 +12,9 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 | workflow `name` | 小写 kebab-case，短 | `ci`、`build`、`web`、`stats`、`release-verify`、`i18n-translate` |
 | job `id` | 小写 kebab-case（不变） | `quality`、`manifest`、`build`、`release` |
 | job `name` | 小写短词组，不用中文、不用括号 | `quality gate`、`verify android`、`update charts` |
-| matrix job `name` | 用 `${{ matrix.label }}`（标签沿用既有平台名） | `Android · arm64-v8a` |
-| step `name` | 英文祈使/名词短语，句首大写，≤ 32 字符左右，**不带括号后缀** | `Checkout`、`Set up Flutter`、`Layer audit`、`Upload artifacts` |
-| artifact `name` | 小写 kebab-case | `boot-manifest`、`ui-shots`、`ui-shots-<tag>` |
+| matrix job `name` | 用 `${{ matrix.label }}`（标签沿用既有平台名；i18n 用 `${{ matrix.lang }}`） | `Android · arm64-v8a`、`translate ja` |
+| step `name` | 英文祈使/名词短语，句首大写，尽量 ≤ 32 字符；括号补充说明仅在必要处使用（如 `Build … (release)`） | `Checkout`、`Set up Flutter`、`Layer audit`、`Upload artifacts` |
+| artifact `name` | 小写 kebab-case；build 平台腿用 `${{ matrix.label }}`（GitHub 会把空格/`·` 规范成 `.`，发布资产形如 `OGL-v<ver>-Android.arm64-v8a.zip`） | `boot-manifest`、`ui-shots`、`ui-shots-<tag>` |
 
 ### 说明
 
@@ -35,4 +35,4 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 | `release-verify.yml` | `release-verify` | `resolve` / `verify android` / `verify linux` / `verify windows` / `verify macos` / `verify ios` / `verify ui` |
 | `web.yml` | `web` | `build-web` |
 | `stats.yml` | `stats` | `update` |
-| `i18n_translate.yml` | `i18n-translate` | `translate` / `collect` |
+| `i18n_translate.yml` | `i18n-translate` | `translate` (name `translate ${{ matrix.lang }}`) / `collect` (name `collect and commit`) |

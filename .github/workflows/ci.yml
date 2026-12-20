@@ -26,10 +26,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.47.5'
           channel: stable
@@ -48,7 +47,7 @@ jobs:
           echo "hash=$H" >> "$GITHUB_OUTPUT"
 
       - name: Cache .dart_tool
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .dart_tool/package_config.json
           key: pubspec-${{ steps.deps.outputs.hash }}
@@ -285,10 +284,10 @@ jobs:
       # 这样"界面到底长什么样"第一次变成可看、可比、可回溯的事实。
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ui-shots
           path: build/ui_shots/*.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 

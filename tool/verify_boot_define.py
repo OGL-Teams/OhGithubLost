@@ -81,6 +81,18 @@ def main() -> int:
     schema = payload.get('schema')
     if not isinstance(schema, int) or schema < 1 or schema > SUPPORTED_MANIFEST_SCHEMA:
         return _fail('清单 schema 不受支持（%r）' % (schema,))
+    # ★ 7 批 P3：纵深校验——版本/构建号/核心指纹必须存在且格式合法
+    #   （防旧版本签名清单被复用到新版本注入）。
+    import re as _re
+    app_version = payload.get('appVersion')
+    if not isinstance(app_version, str) or not _re.match(r'^\d+\.\d+(\.\d+)?', app_version):
+        return _fail('清单 appVersion 缺失或格式非法（%r）' % (app_version,))
+    build_id = payload.get('buildId')
+    if not isinstance(build_id, (int, str)) or str(build_id).strip() in ('', '0'):
+        return _fail('清单 buildId 缺失或非法（%r）' % (build_id,))
+    core_digest = payload.get('coreDigest')
+    if not isinstance(core_digest, str) or not _re.fullmatch(r'[0-9a-f]{64}', core_digest):
+        return _fail('清单 coreDigest 缺失或不是 64 位小写十六进制')
     modules = payload.get('modules')
     if not isinstance(modules, list):
         return _fail('清单缺少 modules 数组')

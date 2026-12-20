@@ -71,7 +71,7 @@ Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases)
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | Unzip and install the APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | Run `oghl.exe` from the unzipped folder |
-| Linux | `OGL-<version>-Linux.<arch>.deb` / `.AppImage` (plus `.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
+| Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`, `ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage` (plus `ohgithublost-<version>-1.x86_64.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
 | Web | Use online | <https://oghapp.344977.xyz/> |
 
 `<version>` looks like `v8.0.0`; `<arch>` looks like `x64` / `arm64`.

@@ -131,10 +131,10 @@ job 与判据 / Jobs and criteria：
 | Job | 判据 / Criterion |
 | --- | --- |
 | `resolve` | `gh api repos/<repo>/releases/latest -q .tag_name` 或指定 tag；列出全部 assets |
-| `android` | 4 个 APK + ≥1 AAB；证书 SHA256 `3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b`；`versionName` 等于 tag 去 `v`；含 `android.permission.INTERNET`；zip/AAB `testzip()` 为 None；AAB 含 `BundleConfig.pb` |
-| `linux` | `Linux.x64.zip`（ELF machine=62）；arm64（=183）可缺；可执行文件名为 `ohgithublost` 且有执行位 |
-| `windows` | `Windows.x64.zip`（PE machine=0x8664）；arm64（0xAA64）可缺；`ohgithublost.exe` |
-| `macos` / `ios` | 历史产物核验：`.app` / `Info.plist` / `lipo -archs`；未签名属预期，`strict_apple_signed=true` 时未签名即失败；`include_ios` 默认跳过 |
+| `android` | 下载 `OGL-*-Android.*.zip`（5.6.0 起只发压缩包）；解包后 4 个 APK + ≥1 AAB；证书 SHA256 `3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b`；`versionName` 等于 tag 去 `v`；含 `android.permission.INTERNET`；zip/AAB `testzip()` 为 None；AAB 含 `BundleConfig.pb` |
+| `linux` | `OGL-<tag>-Linux.x64.zip`（ELF machine=62）；`OGL-<tag>-Linux.arm64.zip`（=183）；可执行文件名为 `ohgithublost` 且有执行位 |
+| `windows` | `OGL-<tag>-Windows.x64.zip`（PE machine=0x8664）；`OGL-<tag>-Windows.arm64.zip`（0xAA64）；`ohgithublost.exe` |
+| `macos` / `ios` | 5.6.0 起不再发布 Apple 产物：无匹配资产时如实跳过；历史产物核验 `.app` / `Info.plist` / `lipo -archs`；未签名属预期，`strict_apple_signed=true` 时未签名即失败；`include_ios` 默认跳过 |
 | `ui-shots` | `flutter test --reporter expanded` 全量；`OGL_SCREENSHOTS=1 flutter test test/screenshots/screenshot_matrix_test.dart`；截屏 ≥ 2 张（竖屏 + 横屏）；产物 `ui-shots-<tag>` 保留 30 天 |
 
 产物期望数 / Expected asset count：`resolve` 步骤打印 `产物共 N 个`，应与 `out/*` 上传清单一致；
@@ -165,7 +165,10 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test --reporter expanded
 ```
 
-CI 的 quality job 还跑 `layer_audit / contract_audit / facade_audit / ui_audit / motion_audit /
-motion_coverage_audit / perf_audit / action_pin_audit / ci_config_audit / contrast_audit /
-sort_imports --dry-run --fatal / dart format --set-exit-if-changed`；全部门禁详见
-[`GATES_REFERENCE.md`](GATES_REFERENCE.md)。
+CI 的 quality job 还跑 `layer_audit / surface_audit / contract_audit / gate_of_gates / facade_audit /
+action_pin_audit / motion_coverage_audit / ci_config_audit / version_sync / i18n_scan --check /
+motion_audit / ui_audit / perf_audit / ux_copy_audit / log_fidelity_audit / size_audit /
+i18n_key_audit / readme_fact_audit / dart_syntax_audit / voice_audit / legal_audit / docs_audit /
+stats_chart --selftest / inject_platform_spec_selftest / dart format --set-exit-if-changed /
+sort_imports --dry-run --fatal / check_content --check`；`contrast_audit` 由 `gate_of_gates` 间接执行；
+全部门禁详见 [`GATES_REFERENCE.md`](GATES_REFERENCE.md)。

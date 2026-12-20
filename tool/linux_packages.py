@@ -95,8 +95,7 @@ def find_exe(bundle: str) -> str:
 def make_deb(bundle: str, out: str, version: str, deb_arch: str) -> str | None:
     """生成 .deb（安装到 /opt，附 .desktop 与 hicolor 图标）。"""
     if shutil.which('dpkg-deb') is None:
-        print('  [跳过] 没有 dpkg-deb')
-        return None
+        raise RuntimeError('缺少 dpkg-deb，无法生成 .deb（不静默少发格式）')
     stage = os.path.join(out, '_deb_' + deb_arch)
     shutil.rmtree(stage, ignore_errors=True)
     opt = os.path.join(stage, 'opt', APP)
@@ -140,8 +139,7 @@ def make_rpm(bundle: str, out: str, version: str, rpm_arch: str) -> str | None:
        `No compatible architectures found for build`。
     """
     if shutil.which('rpmbuild') is None:
-        print('  [跳过] 没有 rpmbuild')
-        return None
+        raise RuntimeError('缺少 rpmbuild，无法生成 .rpm（不静默少发格式）')
     # ★ 第7批A P1-1 后续：Ubuntu 的 rpmbuild 在 x86_64 宿主上以 --target aarch64
     #   构建会报 No compatible architectures found for build（历史发布也一直
     #   只有 x86_64 rpm，该失败此前被「异常→跳过」吞掉）。显式跳过并说明。

@@ -92,6 +92,7 @@ jobs:
     #   跳过构建而非必红；同仓库 PR / push / dispatch 照常。
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       # ★ 发布参数护栏：手动触发时版本号必须**显式给出**。
       # 旧版给 version_name 默认值 `0.1.0`，于是"忘了填"就会产出 0.1.0 的包
@@ -111,8 +112,7 @@ jobs:
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check cryptography
 
@@ -154,7 +154,7 @@ jobs:
           PY
 
       - name: Upload dart_define.json
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: boot-manifest
           path: |
@@ -165,6 +165,7 @@ jobs:
   plan:
     name: plan
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       mode: ${{ steps.plan.outputs.mode }}
@@ -210,10 +211,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download dart_define.json
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: boot-manifest
 
@@ -241,7 +241,7 @@ jobs:
       - name: Set up Flutter
         # arm64 宿主（Linux/Windows）没有官方 SDK 归档，走下面独立的 git 安装。
         if: matrix.os != 'ubuntu-24.04-arm' && matrix.os != 'windows-11-arm'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -278,10 +278,10 @@ jobs:
       # 也避免了"仓库里的脚手架与 SDK 版本漂移"。
       # 生成物里的示例测试会引用不存在的 MyApp，这里顺手删掉。
       #
-      # 顺序很关键：**生成脚手架必须在 `pub get` 之前**。
-      # 插件注册文件（GeneratedPluginRegistrant / Podfile 的插件段 / CMake 的
-      # 插件列表）是按"平台目录是否存在"来生成的；先 pub get 后 create 会让
-      # 这些文件缺内容，表现为 Linux/Windows 链接期找不到插件符号。
+      # 顺序：先 `pub get` → `flutter create` 生成脚手架 → 在脚手架之后
+      # 再补一次 `pub get`（Re-run pub get 步骤）让插件注册文件
+      # （GeneratedPluginRegistrant / Podfile 插件段 / CMake 插件列表）
+      # 按「平台目录已存在」重新生成，避免链接期找不到插件符号。
       # ── 缓存层（2026-11-10 加）──────────────────────────────────────
       # 实测：Android 各腿构建 350~380s，大头是**每次重下**：
       #   · Gradle 依赖（Maven 制品，数百 MB）；
@@ -329,7 +329,7 @@ jobs:
       - name: Restore Gradle cache
         id: android-cache
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.gradle/caches/modules-2
@@ -344,7 +344,7 @@ jobs:
         # 要 124s、Linux 27s；且首次拉 SDK 后 Flutter 要自编译工具
         # （Windows 实测 54s）。缓存 clone 结果后全部省掉。
         if: matrix.os == 'ubuntu-24.04-arm' || matrix.os == 'windows-11-arm'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ env.FLUTTER_SDK_GIT_DIR }}
           key: flutter-sdk-git-${{ env.FLUTTER_VERSION }}-${{ matrix.os }}
@@ -367,7 +367,7 @@ jobs:
         shell: bash
         run: |
           python3 tool/inject_platform_spec.py --target android || exit 1
-          # ★ 兼容到 Android 5.1（API 22）：显式钉 minSdk（模板默认值随
+          # ★ 兼容到 Android 5.0（API 21）：显式钉 minSdk（模板默认值随
           #   引擎版本浮动）。运行期「自动回退」由权限网关实现
           #   （permissions.dart 的 requestStorage()），这里只保证能装。
           python3 tool/pin_min_sdk.py --gradle android/app/build.gradle.kts --min-sdk 21 || exit 1
@@ -492,7 +492,7 @@ jobs:
       # 崩溃栈需要它来符号化 —— 单独存 artifact，不进安装包。
       - name: Upload debug symbols
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: symbols-${{ matrix.label }}
           path: build/symbols
@@ -633,7 +633,7 @@ jobs:
         run: python3 tool/verify_boot_define.py dart_define.json
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.label }}
           path: ${{ matrix.artifact }}
@@ -650,7 +650,7 @@ jobs:
           success() &&
           matrix.label == 'Android · AAB' &&
           steps.android-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.gradle/caches/modules-2
@@ -670,6 +670,7 @@ jobs:
     needs: [build]
     if: github.event_name == 'workflow_dispatch' && needs.build.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     env:
@@ -682,10 +683,9 @@ jobs:
       #   而打包步骤带 `|| true`，把错误整个吞掉了 —— 结果是 README 承诺的
       #   deb / rpm / AppImage **从未真正发布过**（v5.6.0、v6.0.0、v6.2.0 均无）。
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
 
@@ -843,7 +843,7 @@ jobs:
           } > notes.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: ${{ steps.tag.outputs.tag }}
