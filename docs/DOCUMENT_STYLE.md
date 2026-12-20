@@ -4,7 +4,7 @@
 > **生效 / Effective**：自 v12.6.10 起 / Since v12.6.10  
 > **适用 / Scope**：本仓库全部 Markdown 文档 / All Markdown documents in this repository
 
-> **更新时间 / Last Updated**：2026-12-17 10:00:00　**对应版本 / Version**：v26.3.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v26.3.2
 
 本文件确立唯一的文档体例。各目录既有规范（如 `changed/_content/_STYLE.md`、
 `release_notes/README.md`）不得与本文件冲突；冲突时以本文件为准。

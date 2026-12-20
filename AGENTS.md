@@ -30,7 +30,7 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 
 1. **layer_audit.py --fatal**：分层 import 检查（见上）。
 1a. **contract_audit.py --fatal**：结构契约检查（export/import 真实指向、L0–L3 文件头层级前缀、平台判定必须经 `lib/platform` 门面、docs 引用的契约文档必须存在；组合根与平台适配分派文件已登记白名单）。
-2. **perf_audit.py --fatal**（扫 lib/surface/）：fatal 硬规则 —— `shrinkWrap: true`、宽依赖 `MediaQuery.of(context)`（须用 `sizeOf`/`paddingOf`/`textScalerOf`）、四类 saveLayer 着色器源：`BackdropFilter(`、`ImageFilter.blur|BlurStyle`、`ColorFiltered(`、`ShaderMask(`（着色器不受整文件 ALLOW 豁免，SHADER_ALLOW 必须保持为空）。只报告不拦截：ListView(children:[...for]) 急加载长列表、非动画 `Opacity(`。白名单：ALLOW 6 文件 + REVIEWED_BOUNDED 7 文件（以 `tool/perf_audit.py` 内登记为准，文档不另维护计数）。
+2. **perf_audit.py --fatal**（扫 lib/surface/）：fatal 硬规则 —— `shrinkWrap: true`、宽依赖 `MediaQuery.of(context)`（须用 `sizeOf`/`paddingOf`/`textScalerOf`）、四类 saveLayer 着色器源：`BackdropFilter(`、`ImageFilter.blur|BlurStyle`、`ColorFiltered(`、`ShaderMask(`（着色器不受整文件 ALLOW 豁免；例外只许逐文件写进 `SHADER_ALLOW` 并写明理由，以脚本登记为准）。只报告不拦截：ListView(children:[...for]) 急加载长列表、非动画 `Opacity(`。白名单：ALLOW 6 文件 + REVIEWED_BOUNDED 7 文件（以 `tool/perf_audit.py` 内登记为准，文档不另维护计数）。
 3. **motion_audit.py --fatal**（扫 lib/surface/**）：禁止硬编码动画/等待时长 `Duration(milliseconds:/seconds:/minutes:/hours:/days: n)`、`ScaleTransition(`/`AnimatedScale(`/`AnimatedXxx(` 隐式动效、`BackdropFilter(`/`ImageFilter.blur(`、`Curves.linear`（一律走 ease-out 阶梯）。行内豁免仅限逐行精确匹配等待语义（`Timer(`、`throttle`、`ttl`、`debounce`、`exitWindow`、`cache` 等提示词所在行），不再整行子串放行全部规则。白名单仅 `lib/surface/view/motion/motion.dart`、`lib/surface/view/motion/animations.dart`。
 4. **i18n_scan.py --check**：① lib/ 中文界面文案 0 处未本地化（log 豁免、`// i18n-allow:` 豁免）；② 所有语言分片 key 集合与 zh 完全一致；③ 三处语言清单一致（`OgLI18n.locales` × assets/i18n 目录 × pubspec assets）；④ **每个分片必须列入 `OgLI18n.pages`**（漏列会在运行时回退成键名，repo_tags 曾实测）。
 5. **ui_audit.py --fatal**：设计令牌一致性 —— 间距刻度仅 {4,8,12,16,24,32,48,64}（`OgLSpace.*`）；圆角刻度仅 {4,8,12,16,24,999}（`OgLRadius.*`）；`fontSize` 必须走 `textTheme.*`（等宽上下文放行）；字面色禁止（仅放行 `Colors.transparent`、`Colors.entries`），须用 `colorScheme.*` / `OgLSemanticColors`；曲线白名单 = `tool/ui_audit.py` 的 `CURVES_ALLOWED`（ease-out 阶梯 + 特例，与 `app/motion.dart` 档位表一致，以脚本内登记为准）。
@@ -69,7 +69,7 @@ CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：
 - 5 条升级为 error：`unused_import`、`unused_local_variable`、`dead_code`、`missing_required_param`、`missing_return`。
 - 追加 22 条：`always_declare_return_types`、`annotate_overrides`、`avoid_print`、`cancel_subscriptions`、`close_sinks`、`directives_ordering`、`prefer_single_quotes`、`use_super_parameters`、`valid_regexps` 等。
 - 有意不启用：`prefer_final_locals`、`sort_pub_dependencies`、`comment_references`（各有理由，勿随手加回）。
-- **依赖削减**：只用真实被 import 的包（cryptography、crypto、path_provider、secure_storage、markdown、url_launcher、archive、background_downloader）；展示层只用 Material 3 原生组件，不引视觉框架/状态管理库。dependency_overrides：`connectivity_plus: 6.1.4`。
+- **依赖削减**：只用真实被 import 的包；清单以 `pubspec.yaml` 与 `tool/contract_audit.py` 为准；展示层只用 Material 3 原生组件，不引视觉框架/状态管理库。dependency_overrides：`connectivity_plus: 6.1.4`。
 - **文件头注释是硬惯例**：`/// L1 底座级 · …` 层级前缀 + `library;` + 中文设计说明（含表格/ASCII 图）；事件码 `OGL-BOOT-107`、`OGL-BASE-001` 带层标签。
 - **命名**：类前缀 `OgL`（domain 层 `Gh*`/`Ix*`/`Sys*`），私有常量 `kOgL…`，文件名 snake_case。
 - **import 顺序**：`dart:` → `package:` → 相对路径按层级从深到浅（kernel → base → 同目录），一律相对 import。
@@ -80,26 +80,26 @@ CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：
 
 `main.dart` 二次 `runApp` 模式：先渲染零依赖 `OgLBootSplash`（不读磁盘/不碰内核），随后四段 await（日志落盘 → 平台存储 → kernel.boot 信任链校验 → 装配）后顶替为 `OgLApp`。全局错误捕获三件套（FlutterError.onError / platformDispatcher.onError / ErrorWidget.builder 局部错误卡）。发布构建经 `--dart-define-from-file` 注入 CI 签名清单，**缺签名清单 = 拒绝启动**；调试构建走 `developmentBypass` + OGL-BOOT-107 告警。
 
-BootLoader 五阶段：清单自检 → Ed25519 验签（公钥内嵌，私钥仅 CI）→ 官方模块目录指纹 → 扩展策略 → 就绪上报。签名无效 → `KernelBootException`；部分模块失败 → 安全模式（safeMode + excludedModules）。
+BootLoader 六阶段：清单读取 → 清单自检 → Ed25519 验签（公钥内嵌，私钥仅 CI）→ 官方模块目录指纹 → 扩展策略 → 就绪上报。签名无效 → `KernelBootException`；部分模块失败 → 安全模式（safeMode + excludedModules）。
 
 内核启动链：`BootLoader.run → 过滤排除模块 → ModuleBus.register（拓扑排序）→ seal → Lifecycle.registerAll → Di.seal + Bridges.seal → startAll（失败逆序回滚）→ KernelReport`。Di 与 BridgeRegistry 封存后运行期注册即抛错。
 
 ## 5. 关键设计（改动前必读）
 
-- **缓存一致性七道防线（disk_cache.dart；权威描述见 `docs/CONSISTENCY.md`）**：D1 写前必读（**远端已存在且无基线才拒绝；远端不存在且无基线为合法新建**；空串基线归一化为「无基线」）、D2 SHA 乐观锁、D3 409/422 冲突重试、D4 逐键串行互斥、D5 写后回读校验（回读不一致按「已提交待确认」收尾）、D6 失败返回结果不外抛、D7 危险操作二次确认。合法例外（重放不重复入队、force 需用户确认、裸写旁路仍带服务端乐观锁、官方新建）已在 CONSISTENCY.md 界定，不算「防线开关」。D8 = Write Journal（可恢复事务，持久化 force/hadRebase）；D9 = 草稿先落盘（带 baseSha）。
+- **缓存一致性 D1–D9（disk_cache.dart；权威描述见 `docs/CONSISTENCY.md`）**：D1 写前必读（**远端已存在且无基线才拒绝；远端不存在且无基线为合法新建**；空串基线归一化为「无基线」）、D2 SHA 乐观锁、D3 409/422 冲突重试、D4 逐键串行互斥、D5 写后回读校验（回读不一致按「已提交待确认」收尾）、D6 失败返回结果不外抛、D7 危险操作二次确认。合法例外（重放不重复入队、force 需用户确认、裸写旁路仍带服务端乐观锁、官方新建）已在 CONSISTENCY.md 界定，不算「防线开关」。D8 = Write Journal（可恢复事务，持久化 force/hadRebase）；D9 = 草稿先落盘（带 baseSha）。
 - **提交链路回归守卫**：`test/domain/gh_submit_e2e_test.dart` 锁死「编辑已有文件必须提交成功且 PUT 带 body」「远端 409 不得被当作不存在而发无基线 PUT」。改动 `gh_api.dart` / `io_net_transport.dart` / `disk_cache.dart` 写路径后必跑。历史 P0：守卫首跳丢 body、302/303 错降级 GET、缓存锁内自锁死锁、D1 误判静默覆盖、草稿箱打开即删草稿。
 - **网络**：`NetBridge → ResilientTransport → IoNetTransport`；**只重试幂等方法**（默认仅 GET/HEAD，PUT/DELETE 刻意移除）；Retry-After 优先 + jitter（支持 HTTP-date）；换通道不吃重试预算但尊重退避；**所有请求统一走手动重定向守卫**（跨主机一律不跟随、拒绝 http 降级/私网/云元数据，敏感头集合 6 种）；DoH 客户端拒绝 https→http 降级；分片下载每片 ≥1MB。
 - **结构契约门禁**：`tool/contract_audit.py --fatal` 解析 export/import 指向、文件头层级前缀、平台门面、文档契约引用；与 layer/ui/motion/perf/i18n 一起在 ci.yml 严格模式汇总，任一失败统一 fail。
 - **令牌安全**：令牌只进系统密钥库，toString 脱敏；OAuth App 标准 Web Flow（回调走 127.0.0.1，令牌仅进密钥库）；预签名第一跳本地完成、**令牌不出设备**；SSRF 防护（拒绝回环/私网/169.254.169.254）。
 - **批量操作**：>200 分批且 expectedHeadSha 链式推进；`IxTaskRunner` 在类型上强制 `IxBatchDecision`（用户确认）否则抛 `IxConfirmationRequired`。
-- **动效四档**（0 静默 → 3 拉满）：降档=降质量不是丢功能，全部参数进 `OgLOAnimQuality` 数据表，页面禁止硬编码。
+- **动效七档**（0 静默 → 6 拉满：关闭/low/middle/high/xhigh/max/ultra）：降档=降质量不是丢功能，全部参数进 `OgLOAnimQuality` 数据表，页面禁止硬编码（档位定义见 `lib/surface/view/motion/motion.dart`）。
 - **平台存储失败退回内存但大声上报**（不允许静默丢失登录态）。
 
-## 6. i18n 规范（zh / en 双语）
+## 6. i18n 规范（zh 为源、en 为基线、30 语种同步）
 
 - 分片 `assets/i18n/<locale>/<page>.json`（一语言一目录一页面一分片），2 空格缩进 + 键排序 + 末尾换行。
 - 取文案 `_t(page, key)` / `t(page, key, {args})`；兜底：当前语言 → 英文基线 → 键名，绝不返回空串。
-- 新增文案：zh 分片加键 → 代码 `_t('键')`（去掉所在行 const）→ 翻译 en（GitHub/Release/Actions/PR/Token/Commit 等术语**不译**）→ `i18n_scan.py --check` 0 失败。
+- 新增文案：zh 分片加键 → 代码 `_t('键')`（去掉所在行 const）→ 翻译 en 与其他 28 个语种（GitHub/Release/Actions/PR/Token/Commit 等术语**不译**；流程见 `docs/guides/I18N.md` §4.1）→ `i18n_scan.py --check` 0 失败。
 - 新增页面：文案全走 `_t` → `og_l_i18n.dart` pages 列表注册 → 为 `assets/i18n/` 下**全部已接入语言**建分片（数量以 `ls assets/i18n/` 与 `i18n_scan.py --check` 的三处清单一致为准，不在此维护语言清单）→ pubspec 加目录 → `i18n_scan.py --check` 0 失败 → 跑 i18n_test.dart。
 
 ## 7. 测试规范

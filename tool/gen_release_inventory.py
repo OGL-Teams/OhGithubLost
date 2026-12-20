@@ -52,7 +52,7 @@ L.append('| 版本 / Version | 发布日 / Date | 类型 / Channel | 产物 / Ar
 L.append('|---|---|---|---|---|---|')
 for _, k, dt, pre, n in rels:
     short = k.lstrip('v')
-    notes = f'[说明](../release_notes/{k}.md)' if k in rn_files else ('[说明](../release_notes/{k.split("-")[0]}.md)' if k.split('-')[0] in rn_files else '—')
+    notes = f'[说明](../release_notes/{k}.md)' if k in rn_files else (f'[说明](../release_notes/{k.split("-")[0]}.md)' if k.split('-')[0] in rn_files else '—')
     post = f'[日志](../changed/_content/{k}.md)' if k in ct_files else '—'
     L.append(f'| {k} | {dt} | {"预发布 / Pre-release" if pre else "正式 / Stable"} | {n} | {notes} | {post} |')
 L.append('')

@@ -101,7 +101,7 @@ lib/surface/
   controller/ async_controller | paged_controller | notifier | notice_center | theme_compiler
               | haptics | error_presenter | overlays | … | (未来) user_controller
   view/     theme | og_l_app_bar | refresh_indicator | async/ | motion/ | tokens/ | widgets/ | shell/
-  pages/    32 个页面 + (未来) repo/ | settings/ | user_page.dart | notifications/
+  pages/    33 个页面（`ls lib/surface/pages/*_page.dart | wc -l` 实测） + (未来) repo/ | settings/ | user_page.dart | notifications/
 ```
 
 （详见 `docs/plans/API_EXPANSION_3STEPS.md` 的「目标目录结构」一节。）

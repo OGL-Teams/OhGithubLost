@@ -1,6 +1,6 @@
 # Italiano (it) — glossario i18n (OhGithubLost)
 # Registro: Lei formale nei testi lunghi; cartella (non "file") per directory;
-# telefono per il dispositivo; termini tecnici da保留 originale.
+# telefono per il dispositivo; termini tecnici da mantenere in originale.
 
 # Termini tecnici — NON tradurre
 GitHub, Release, Actions, PR, Token, Pages, Commit, OhGithubLost, Gist,

@@ -1,6 +1,6 @@
 # 一致性契约（D1–D9）
 
-> 本文是 `lib/base/disk/disk_cache.dart` 七道防线的**外部规范基线**。
+> 本文是 `lib/base/disk/disk_cache.dart` 一致性防线（D1–D9，含 D2′）的外部规范基线。
 > 源码内联表格、测试、`DiskBridge` 注释均引用本文。
 > 纪律：改实现必须同步改本文；本文与源码冲突时，以**源码**为准并立即修正本文。
 > 原则依据：`docs/QUALITY_STANDARD.md`（数据无价、防线没有开关、失败必留痕）。

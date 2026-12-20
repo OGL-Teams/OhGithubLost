@@ -25,7 +25,7 @@ lib/surface/controller/project_info.dart. It is kept in sync with pubspec.yaml a
 contains only packages actually imported at runtime (development-only tools
 such as flutter_lints are not shipped).
 
-By licence (20 runtime dependencies):
+By licence (19 third-party dependencies + flutter_localizations from the SDK):
 
   BSD-3-Clause (9)
     flutter_localizations, path_provider, crypto, flutter_markdown,
@@ -41,7 +41,7 @@ By licence (20 runtime dependencies):
     cryptography
 
   Flutter and the Dart SDK (Google LLC) - BSD-3-Clause (SDK, shipped with
-  the application but not counted among the 20 pubspec dependencies above).
+  the application but included above as the SDK-provided localization package; the other 19 are third-party).
 
 Why this matters:
   * Apache-2.0 grants an express patent licence and requires that a copy of

@@ -69,12 +69,12 @@ Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases)
 
 | Platform | File | Install |
 | --- | --- | --- |
-| Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | Unzip and install the APK |
+| Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` / `OGL-<version>-Android.universal-APK.zip` | Unzip and install the APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | Run `oghl.exe` from the unzipped folder |
 | Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`, `ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage` (plus `ohgithublost-<version>-1.x86_64.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
 | Web | Use online | <https://oghapp.344977.xyz/> |
 
-`<version>` looks like `v8.0.0`; `<arch>` looks like `x64` / `arm64`.
+`<version>` looks like `v26.3.2` in `OGL-` assets; Linux packages omit the `v` (e.g. `ohgithublost_26.3.2_amd64.deb`); `<arch>` looks like `x64` / `arm64`.
 
 ## Build from source
 
@@ -95,6 +95,7 @@ The codebase has five layers with strictly downward dependencies (`surface → d
 
 ```
 lib/
+  platform/  platform layer  window / audio capabilities (kernel only)
   kernel/    boot layer    boot manifest, Ed25519 signing, trust root
   base/      hardware layer  network (DoH / retry / backoff), disk (atomic writes / cache)
   domain/    logic layer     GitHub API, local deep info
@@ -125,7 +126,7 @@ First-time users: [`docs/guides/USAGE.md`](docs/guides/USAGE.md) covers sign-in,
 
 ## License and acknowledgements
 
-Licensed under the [Apache License 2.0](LICENSE). There are 20 third-party runtime dependencies, grouped by licence: 9 BSD-3-Clause, 10 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
+Licensed under the [Apache License 2.0](LICENSE). There are 20 runtime dependencies (19 third-party + `flutter_localizations` from the SDK), grouped by licence: 9 BSD-3-Clause, 10 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
 
 <br>
 

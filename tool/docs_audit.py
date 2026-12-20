@@ -43,7 +43,7 @@ def scan():
         if m and m.group(1) != ver:
             errs.append('%s 版本戳 v%s ≠ pubspec v%s' % (p.name, m.group(1), ver))
 
-    link = re.compile(r'\]\((?!https?:|#|mailto:)([^)]+\.md)(?:#[^)]*)?\)')
+    link = re.compile(r'\]\((?!https?:|#|mailto:)([^)\n]+\.md)(?:#[^)]*)?\)')
     for p in DOCS.rglob('*.md'):
         if any(part in ARCHIVE_DIRS for part in p.parts):
             continue

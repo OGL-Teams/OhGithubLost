@@ -138,7 +138,7 @@ job 与判据 / Jobs and criteria：
 | `ui-shots` | `flutter test --reporter expanded` 全量；`OGL_SCREENSHOTS=1 flutter test test/screenshots/screenshot_matrix_test.dart`；截屏 ≥ 2 张（竖屏 + 横屏）；产物 `ui-shots-<tag>` 保留 30 天 |
 
 产物期望数 / Expected asset count：`resolve` 步骤打印 `产物共 N 个`，应与 `out/*` 上传清单一致；
-历史核验基线为 **23 件**（双压缩格式、5 Android 包、Linux 三格式等）；若数量变化，
+历史核验基线：v26.3.0 及更早 23 件；v26.3.1 起 25 件（双压缩格式、5 Android 包、Linux 三格式等）；若数量变化，
 以 `gh release view <tag> --json assets -q '.assets[].name'` 实测为准。
 
 ## 6. 归档与失败处置 / Archiving and failure handling

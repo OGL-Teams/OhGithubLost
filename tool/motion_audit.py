@@ -23,7 +23,6 @@
 时长规则，且逐行精确匹配；隐式动效组件在其 duration/curve 走档位表
 （`OgLAnim.*` 或 `Duration.zero` 关档）时放行；确属非动效的时长令牌
 可用上方 2 行内的 `motion-allow:` 注释显式登记（理由写在注释里）。
-静态 iOS 磨砂玻璃（`STATIC_GLASS_ALLOW`，仅 og_l_glass.dart 一处，
 限 AppBar/导航/Sheet）豁免「硬编码模糊」，其余规则照常扫描。
 
 ## 用法
@@ -67,7 +66,6 @@ DURATION_HINTS = (
 # iOS 磨砂玻璃（静态模糊，不随时序变化）：仅此文件豁免「硬编码模糊」规则，
 # 其余规则（时长/隐式动效/匀速曲线）照常扫描。范围限 AppBar/导航/Sheet 三处。
 STATIC_GLASS_ALLOW = {
-    'lib/surface/view/widgets/og_l_glass.dart',
 }
 
 PATTERNS = [

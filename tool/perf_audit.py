@@ -120,7 +120,6 @@ SHADER_RULES = (
 # 着色器例外（文件 → 理由）。
 SHADER_ALLOW = {
     # iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处（OgLGlassContainer 唯一实现）。
-    'lib/surface/view/widgets/og_l_glass.dart': 'iOS 磨砂玻璃专用，限 AppBar/导航/Sheet 三处',
     # 动画模糊入场：AnimatedBlur 内部仅在 sigma>0 时启用，且静态态为 0；
     # 由动效档位严格门控（high 以下 blurSigma=0，不产生 saveLayer）。
     'lib/surface/view/motion/animations.dart': '动画模糊：按档位门控，静态态 sigma=0',

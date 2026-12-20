@@ -9,7 +9,7 @@
 
 | 文件 / File | 类 / 符号 | 职责 / Role |
 | --- | --- | --- |
-| `lib/kernel/boot/boot_loader.dart` | `BootLoader`、`BootStage`、`BootResult` | 六段引导结果引导序列；`run()`、`_refuse()`、`evaluateExtension()` |
+| `lib/kernel/boot/boot_loader.dart` | `BootLoader`、`BootStage`、`BootResult` | 六阶段引导序列；`run()`、`_refuse()`、`evaluateExtension()` |
 | `lib/kernel/boot/boot_manifest.dart` | `BootManifest`、`BootModuleEntry`、`canonicalJsonEncode()`、`kSupportedManifestSchema` | 清单模型、容错解析、规范化序列化；`canonicalPayloadBytes()`、`fromJson()`、`isSchemaSupported`、`malformedModuleCount` |
 | `lib/kernel/boot/integrity_verifier.dart` | `BootIntegrityVerifier`、`IntegrityReport`、`ModuleIntegrityResult` | `verifySignature()`、`verifyModules()`、`verifyModule()`、`directoryFingerprint()`、`hashBytes()`；`ed25519PublicKeyLength = 32` |
 | `lib/kernel/boot/release_trust_root.dart` | `kOgLReleasePublicKey`、`kOgLReleasePublicKeyBase64` | 内嵌 Ed25519 公钥（v2） |
@@ -66,7 +66,7 @@ Python `canonical_json()` 为 `json.dumps(obj, sort_keys=True, separators=(',', 
 两侧必须逐字节一致；改动须同步 `lib/kernel/boot/boot_manifest.dart` 的 `canonicalJsonEncode()` 并跑
 `test/kernel/boot_release_chain_test.dart`。
 
-### 2.3 启动期五阶段 / Five boot stages
+### 2.3 启动期六阶段 / Six boot stages
 
 `BootLoader.run()` 依次产生 `BootStage`（`name` / `ok` / `duration` / `detail`）：
 

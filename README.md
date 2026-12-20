@@ -64,16 +64,16 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 
 ## 安装
 
-从 [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases) 下载。每个产物同时提供 `.zip` 与 `.7z`（极限压缩），任选其一。
+从 [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases) 下载。除 Linux 安装包（deb / rpm / AppImage）外，每个产物同时提供 `.zip` 与 `.7z`（极限压缩），任选其一。
 
 | 平台 | 文件 | 安装 |
 | --- | --- | --- |
-| Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` | 解压后安装 APK |
+| Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` / `OGL-<version>-Android.universal-APK.zip` | 解压后安装 APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | 运行解压目录下的 `oghl.exe` |
 | Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`、`ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage`（x64 另有 `ohgithublost-<version>-1.x86_64.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
 | Web | 在线访问 | <https://oghapp.344977.xyz/> |
 
-`<version>` 形如 `v8.0.0`，`<arch>` 形如 `x64` / `arm64`。
+`<version>` 在 `OGL-` 前缀资产中形如 `v26.3.2`；Linux 安装包与 AppImage 不含 `v`（形如 `ohgithublost_26.3.2_amd64.deb`）；`<arch>` 形如 `x64` / `arm64`。
 
 ## 从源码构建
 
@@ -90,7 +90,7 @@ flutter build web --release --wasm --no-web-resources-cdn   # Web
 
 ## 架构概览
 
-代码分为五层，依赖方向只能向下（`surface → domain → base → kernel`，`platform` 仅依赖 `kernel`），由 `tool/layer_audit.py --fatal` 在 CI 强制；另有 i18n、动效分级、性能反模式三道门禁。完整说明见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+代码分为五层（分层门禁按 kernel/base/domain/surface 四层 + platform 门面层计），依赖方向只能向下（`surface → domain → base → kernel`，`platform` 仅依赖 `kernel`），由 `tool/layer_audit.py --fatal` 在 CI 强制；另有 i18n、动效分级、性能反模式等十余道门禁（清单见 `docs/guides/GATES_REFERENCE.md`）。完整说明见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ```
 lib/
@@ -125,12 +125,7 @@ lib/
 
 ## 许可证与致谢
 
-本项目使用 [Apache License 2.0](LICENSE)。第三方运行时依赖共 20 项，按协议分组：BSD-3-Clause 9 项、MIT 10 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
-
-<br>
-
-<sub>星标与提交历史见页首图表，数据源为 `stats` 分支的 `history.json`。</sub>
-(NOTICE) 与应用内「许可」页面。
+本项目使用 [Apache License 2.0](LICENSE)。依赖共 20 项（19 项第三方 + Flutter SDK 随附的 `flutter_localizations`），按协议分组：BSD-3-Clause 9 项、MIT 10 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
 
 <br>
 
