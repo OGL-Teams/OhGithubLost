@@ -36,5 +36,10 @@
   "retriedCount": "실패한 작업 {n}개를 재시도했습니다",
   "threads": "{n}개 스레드",
   "viewDownloadsFallback": "다운로드 관리 페이지를 열지 못했습니다. 경로를 복사했습니다: /download",
-  "sizeUnknown": "전체 크기를 알 수 없습니다(다운로드는 계속 가능합니다)."
+  "sizeUnknown": "전체 크기를 알 수 없습니다(다운로드는 계속 가능합니다).",
+  "errorNetwork": "네트워크 오류로 다운로드에 실패했습니다",
+  "errorDisk": "디스크에 쓸 수 없습니다",
+  "errorIntegrity": "파일 무결성 검사를 통과하지 못했습니다",
+  "errorNeedsAuth": "로그인 후 다운로드할 수 있습니다",
+  "errorUnsupported": "현재 플랫폼에서는 해당 다운로드를 지원하지 않습니다"
 }

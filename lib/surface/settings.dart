@@ -251,7 +251,10 @@ class OgLSettings {
               : 'system',
       customFonts: _customFontsOf(raw['customFonts']),
       // ★ v13：坏值一律回落保守默认，fromJson 永不抛。
-      tagSort: raw['tagSort'] == 'updated' ? 'updated' : 'name',
+      // ★ 5B P2-5：`updated`（实为按名称倒序）改名 `nameDesc`，旧值迁移。
+      tagSort: raw['tagSort'] == 'nameDesc' || raw['tagSort'] == 'updated'
+          ? 'nameDesc'
+          : 'name',
       // ★ 先判 `is int`：`{20,30,50,100}.contains(30.0)` 在 Dart 里为真
       //   （num 的 == 不区分 int/double），随后 `as int` 会抛
       //   TypeError → 被 load 的上层 catch 吞掉 → **全部设置被重置为默认**。
@@ -598,7 +601,7 @@ class OgLSettings {
   final List<OgLCustomFont> customFonts;
 
   /// 复制并覆盖部分字段。
-  /// 标签列表排序（`name` / `updated`）。
+  /// 标签列表排序（`name` 名称升序 / `nameDesc` 名称倒序；旧 `updated` 迁移）。
   final String tagSort;
 
   /// 标签列表每页数量。
@@ -902,9 +905,9 @@ class OgLSettingsController extends ChangeNotifier {
   Future<void> setMode(OgLThemeMode mode) =>
       apply(_settings.copyWith(mode: mode));
 
-  /// 便捷：设置 DNS 解析模式（`system` / `custom`）。
-  Future<void> setTagSort(String sort) =>
-      apply(_settings.copyWith(tagSort: sort));
+  /// 便捷：设置标签排序（`name` / `nameDesc`，非法值回落 `name`）。
+  Future<void> setTagSort(String sort) => apply(
+      _settings.copyWith(tagSort: sort == 'nameDesc' ? 'nameDesc' : 'name'));
 
   /// 每页标签数白名单（与 fromJson 的容错口径一致，非法值回落默认 30）。
   static const List<int> tagsPerPageChoices = <int>[20, 30, 50, 100];

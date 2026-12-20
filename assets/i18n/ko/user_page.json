@@ -10,5 +10,6 @@
   "followingLabel": "팔로우",
   "contribution": "기여",
   "noContribution": "공개된 기여가 없습니다",
-  "noRepos": "공개된 저장소가 없습니다"
+  "noRepos": "공개된 저장소가 없습니다",
+  "followStateFailed": "팔로우 상태를 불러올 수 없습니다"
 }

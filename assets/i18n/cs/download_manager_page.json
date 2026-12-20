@@ -36,5 +36,10 @@
   "retriedCount": "Znovu spuštěno {n} selhaných úloh",
   "threads": "{n} vláken",
   "viewDownloadsFallback": "Stránku správy stahování se nepodařilo otevřít, cesta byla zkopírována: /download",
-  "sizeUnknown": "Celková velikost není známa (stahování lze přesto pokračovat)"
+  "sizeUnknown": "Celková velikost není známa (stahování lze přesto pokračovat)",
+  "errorNetwork": "Síťová chyba, stahování se nezdařilo",
+  "errorDisk": "Zápis na disk se nezdařil",
+  "errorIntegrity": "Ověření integrity souboru nebylo úspěšné",
+  "errorNeedsAuth": "Pro stažení je nutné se přihlásit",
+  "errorUnsupported": "Tato platforma toto stahování nepodporuje"
 }

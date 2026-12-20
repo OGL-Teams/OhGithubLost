@@ -43,37 +43,142 @@ import 'net_types.dart';
 bool ogLIsBlockedLiteralIp(String host) {
   final String lower =
       host.toLowerCase().replaceAll('[', '').replaceAll(']', '');
+  // ★ 6 P2-3：非规范写法（`0x7f.0.0.1` / `0177.0.0.1` / 纯数字 `2130706433`）
+  //   getaddrinfo 会把它们解析成回环等私网地址——一律按危险拒绝。
+  if (lower.isEmpty) {
+    return false;
+  }
+  if (RegExp(r'^[0-9]+$').hasMatch(lower) ||
+      RegExp(r'^0x[0-9a-f]+$').hasMatch(lower) ||
+      lower.contains('0x')) {
+    return true;
+  }
   final RegExpMatch? ipv4 =
       RegExp(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$').firstMatch(lower);
   if (ipv4 != null) {
+    for (int i = 1; i <= 4; i++) {
+      final String part = ipv4.group(i)!;
+      // 前导零（八进制歧义）按危险写法拒绝。
+      if (part.length > 1 && part.startsWith('0')) {
+        return true;
+      }
+    }
     final List<int> parts = <int>[
       for (int i = 1; i <= 4; i++) int.tryParse(ipv4.group(i)!) ?? 256,
     ];
     if (parts.any((int p) => p > 255)) {
       return true;
     }
-    final int a = parts[0], b = parts[1];
-    return a == 10 ||
-        a == 127 ||
-        a == 0 ||
-        (a == 172 && b >= 16 && b <= 31) ||
-        (a == 192 && b == 168) ||
-        (a == 169 && b == 254) ||
-        (a == 100 && b >= 64 && b <= 127);
+    return _isBlockedIpv4(parts[0], parts[1]);
   }
-  // IPv6 字面量：回环 / 未指定 / 链路本地 / 唯一本地 / IPv4 映射私网。
+  // IPv6 字面量：先规范展开为 8 组（覆盖展开式 `0000:…:0001`），
+  // 再判回环 / 未指定 / 链路本地 / 唯一本地 / IPv4 映射私网。
   if (lower.contains(':')) {
-    return lower == '::1' ||
-        lower == '::' ||
-        lower.startsWith('fe80') ||
-        lower.startsWith('fc') ||
-        lower.startsWith('fd') ||
-        lower.startsWith('::ffff:10.') ||
-        lower.startsWith('::ffff:127.') ||
-        lower.startsWith('::ffff:192.168.') ||
-        lower.startsWith('::ffff:169.254.');
+    final List<int>? groups = _expandIpv6(lower);
+    if (groups == null) {
+      return false;
+    }
+    final bool allZeroBeforeLast =
+        groups.sublist(0, 7).every((int g) => g == 0);
+    if (allZeroBeforeLast && (groups[7] == 0 || groups[7] == 1)) {
+      return true; // :: 或 ::1
+    }
+    final int first = groups[0];
+    // fe80::/10 链路本地
+    if ((first & 0xffc0) == 0xfe80) {
+      return true;
+    }
+    // fc00::/7 唯一本地
+    if ((first & 0xfe00) == 0xfc00) {
+      return true;
+    }
+    // ::ffff:a.b.c.d IPv4 映射
+    if (groups[0] == 0 &&
+        groups[1] == 0 &&
+        groups[2] == 0 &&
+        groups[3] == 0 &&
+        groups[4] == 0 &&
+        groups[5] == 0xffff) {
+      final int a = (groups[6] >> 8) & 0xff;
+      final int b = groups[6] & 0xff;
+      return _isBlockedIpv4(a, b);
+    }
+    return false;
   }
   return false;
+}
+
+/// IPv4 私网/回环/链路本地/元数据判定（`b` 为第二段）。
+bool _isBlockedIpv4(int a, int b) {
+  return a == 10 ||
+      a == 127 ||
+      a == 0 ||
+      (a == 172 && b >= 16 && b <= 31) ||
+      (a == 192 && b == 168) ||
+      (a == 169 && b == 254) ||
+      (a == 100 && b >= 64 && b <= 127);
+}
+
+/// 把 IPv6 文本展开成 8 个 16 位分组；含 `::` 压缩与尾部 IPv4 映射写法。
+/// 解析失败返回 null。
+List<int>? _expandIpv6(String input) {
+  String s = input;
+  // 尾部内嵌 IPv4（如 ::ffff:1.2.3.4）先转成两个十六进制分组。
+  final int lastColon = s.lastIndexOf(':');
+  if (lastColon >= 0 && s.substring(lastColon + 1).contains('.')) {
+    final String tail = s.substring(lastColon + 1);
+    final List<String> octets = tail.split('.');
+    if (octets.length != 4) {
+      return null;
+    }
+    final List<int> vals = <int>[];
+    for (final String o in octets) {
+      final int? v = int.tryParse(o);
+      if (v == null || v < 0 || v > 255) {
+        return null;
+      }
+      vals.add(v);
+    }
+    final String hex = '${((vals[0] << 8) | vals[1]).toRadixString(16)}:'
+        '${((vals[2] << 8) | vals[3]).toRadixString(16)}';
+    s = '${s.substring(0, lastColon + 1)}$hex';
+  }
+  final List<String> halves = s.split('::');
+  if (halves.length > 2) {
+    return null;
+  }
+  List<String> splitGroups(String part) =>
+      part.isEmpty ? <String>[] : part.split(':');
+  final List<String> head = splitGroups(halves[0]);
+  final List<String> tail =
+      halves.length == 2 ? splitGroups(halves[1]) : <String>[];
+  if (halves.length == 1 && head.length != 8) {
+    return null;
+  }
+  final int fill = 8 - head.length - tail.length;
+  if (halves.length == 2 && fill < 0) {
+    return null;
+  }
+  final List<String> groups = <String>[
+    ...head,
+    for (int i = 0; i < (halves.length == 2 ? fill : 0); i++) '0',
+    ...tail,
+  ];
+  if (groups.length != 8) {
+    return null;
+  }
+  final List<int> out = <int>[];
+  for (final String g in groups) {
+    if (g.isEmpty || g.length > 4) {
+      return null;
+    }
+    final int? v = int.tryParse(g, radix: 16);
+    if (v == null || v < 0 || v > 0xffff) {
+      return null;
+    }
+    out.add(v);
+  }
+  return out;
 }
 
 /// 重定向/跟随目标是否安全：仅 https，拒绝 localhost 与私网/回环/云元数据
@@ -275,7 +380,10 @@ class ResilientTransport implements NetTransport {
       // （与异常路径共用同一份解析——两处不一致就是缺陷温床）。
       final Duration? serverWait =
           _parseRetryAfter(response.headers['retry-after']);
-      final delay = mayRetry
+      // ★ 6 P1-2：429 不在传输层做多轮长睡（曾白等 2×Retry-After 且丢掉
+      //   Retry-After）；交还上层 GhClient 走限流分类/冷却闸门。
+      final bool isRateLimited = response.statusCode == 429;
+      final delay = (mayRetry && !isRateLimited)
           ? _policy.delayFor(
               attempt,
               statusCode: response.statusCode,
@@ -285,12 +393,16 @@ class ResilientTransport implements NetTransport {
       if (delay == null) {
         // 铁律 2：重试已耗尽（或方法不幂等）——必须显式失败，
         // 绝不把 5xx / 429 当成"正常响应"交给上层。
-        throw NetException(
+        final NetException failure = NetException(
           _kindForStatus(response.statusCode),
           'HTTP ${response.statusCode}：重试已耗尽',
           statusCode: response.statusCode,
+          retryAfter: serverWait,
           body: _snippet(response.body),
         );
+        // ★ 6 P2-4：HTTP 终态失败也要进观测器（否则 G01 失败率系统性低估）。
+        _observer.onFailure(current, failure);
+        throw failure;
       }
       _observer.onRetry(current, attempt, 'HTTP ${response.statusCode}');
       await _sleep(_withServerJitter(delay, serverWait));

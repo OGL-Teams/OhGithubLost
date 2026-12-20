@@ -40,9 +40,6 @@ enum OgLTargetPlatform {
   /// iOS。
   ios,
 
-  /// 浏览器。
-  web,
-
   /// 其它 / 无法识别。
   unknown,
 }
@@ -76,7 +73,6 @@ String ogLPlatformLabel(OgLTargetPlatform platform) => switch (platform) {
       OgLTargetPlatform.linux => 'Linux',
       OgLTargetPlatform.macos => 'macOS',
       OgLTargetPlatform.ios => 'iOS',
-      OgLTargetPlatform.web => 'Web',
       OgLTargetPlatform.unknown => '未知平台',
     };
 
@@ -96,8 +92,6 @@ OgLWindowCapability get ogLWindow {
       return const OgLNoWindow('Android');
     case OgLTargetPlatform.ios:
       return const OgLNoWindow('iOS');
-    case OgLTargetPlatform.web:
-      return const OgLNoWindow('Web');
     case OgLTargetPlatform.unknown:
       return OgLUnknownWindow();
   }

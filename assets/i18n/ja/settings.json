@@ -196,7 +196,7 @@
   "aboutSummary": "バージョンとヘルプ",
   "tagSort": "タグの並び順",
   "tagSortName": "名前順",
-  "tagSortUpdated": "更新日時順",
+  "tagSortNameDesc": "名前で降順",
   "tagsPerPage": "1 ページあたりのタグ数",
   "tagDeleteConfirm": "削除前に確認する",
   "tagDeleteConfirmDesc": "タグを削除する前に再確認を表示します",

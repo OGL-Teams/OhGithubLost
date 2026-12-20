@@ -6,5 +6,7 @@
   "empty": "暂无通知",
   "unread": "未读",
   "allReadDone": "已全部标为已读",
-  "markReadFailed": "标记失败：{error}"
+  "markReadFailed": "标记失败：{error}",
+  "loadMore": "加载更多",
+  "detailMeta": "类型 {type} · 原因 {reason}"
 }

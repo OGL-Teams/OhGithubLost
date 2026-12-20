@@ -6,5 +6,7 @@
   "empty": "Повідомлень поки що немає",
   "unread": "Непрочитано",
   "allReadDone": "Усе позначено як прочитане",
-  "markReadFailed": "Позначення не вдалося: {error}"
+  "markReadFailed": "Позначення не вдалося: {error}",
+  "loadMore": "Завантажити ще",
+  "detailMeta": "Тип: {type} · Причина: {reason}"
 }

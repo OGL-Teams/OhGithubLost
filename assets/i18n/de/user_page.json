@@ -10,5 +10,6 @@
   "followingLabel": "Folge ich",
   "contribution": "Beiträge",
   "noContribution": "Keine öffentlichen Beiträge",
-  "noRepos": "Keine öffentlichen Repositories"
+  "noRepos": "Keine öffentlichen Repositories",
+  "followStateFailed": "Folgestatus konnte nicht geladen werden"
 }

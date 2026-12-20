@@ -28,6 +28,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../kernel/log/og_l_log_file.dart';
 import 'disk_bridge.dart';
 import 'disk_cache.dart';
 import 'disk_draft.dart';
@@ -403,8 +404,9 @@ class IoDiskKv implements DiskKv {
         return null;
       }
       return decoded['v'] as String;
-    } catch (_) {
-      // 结构损坏：清掉，避免每次读取都报错。
+    } catch (error) {
+      // ★ 6 P2-7：结构损坏清掉前留痕（KV 同时承载索引/日志/草稿）。
+      OgLLogFile.line('DISK', 'KV 记录结构损坏已丢弃：$error', level: 'ERR');
       await _store.delete(_nameOf(key));
       return null;
     }

@@ -115,7 +115,7 @@ class IoNetTransport implements NetTransport {
     // 自定义 DNS：接管 connectionFactory，把域名换成我们解析出的 IP。
     client.connectionFactory =
         (Uri uri, String? proxyHost, int? proxyPort) async {
-      const Duration connectTimeout = Duration(seconds: 15);
+      // ★ 6 P3-6：不再用局部 const 遮蔽实例字段 connectTimeout。
       if (proxyHost != null && proxyPort != null) {
         return Socket.startConnect(
           proxyHost,
@@ -397,11 +397,12 @@ class IoNetTransport implements NetTransport {
   ///
   /// 清缓存是为了让**下一次重试重新解析**，避免钉死在某个坏 IP 上。
   Future<String> _selfTestReport(NetRequest request) async {
-    _dns?.cache.clear();
     final String host = Uri.tryParse(request.url)?.host ?? '';
     if (host.isEmpty) {
       return '（无主机名，跳过自检）';
     }
+    // ★ 6 P3-6：只作废当前主机的解析缓存（此前清空全部域名，殃及并发下载）。
+    _dns?.cache.invalidate(host);
     try {
       return await NetSelfTest.cachedOrRun(host);
     } on Object catch (error) {

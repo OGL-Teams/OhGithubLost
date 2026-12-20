@@ -40,7 +40,7 @@ class NetSettingsFacade {
   final OgLSettingsController settings;
 
   /// 把 DNS 选择应用到网络底座（装配根注入）。
-  final void Function({
+  final bool Function({
     required bool custom,
     required String serverId,
     required bool preferDoh,
@@ -61,9 +61,10 @@ class NetSettingsFacade {
   String get dnsSummary => dnsSummaryOf();
 
   /// 把当前设置里的 DNS 选择应用到网络底座（即时生效）。
-  void applyDns() {
+  /// 返回是否真正生效（★ 6 P2-8：false = 底座拒绝，见 OGL-DNS-409）。
+  bool applyDns() {
     final OgLSettings current = settings.settings;
-    applyDnsTo(
+    return applyDnsTo(
       custom: current.dnsMode == 'custom',
       serverId: current.dnsServerId,
       preferDoh: current.dnsPreferDoh,
@@ -73,33 +74,33 @@ class NetSettingsFacade {
   }
 
   /// 改 DNS 模式并即刻应用。
-  Future<void> setDnsMode(String mode) async {
+  Future<bool> setDnsMode(String mode) async {
     await settings.setDnsMode(mode);
-    applyDns();
+    return applyDns();
   }
 
   /// 换 DNS 服务器并即刻应用。
-  Future<void> setDnsServer(String serverId) async {
+  Future<bool> setDnsServer(String serverId) async {
     await settings.setDnsServer(serverId);
-    applyDns();
+    return applyDns();
   }
 
   /// 切换 DoH 优先并即刻应用。
-  Future<void> setDnsPreferDoh(bool enabled) async {
+  Future<bool> setDnsPreferDoh(bool enabled) async {
     await settings.setDnsPreferDoh(enabled);
-    applyDns();
+    return applyDns();
   }
 
   /// 设置自定义 DNS 服务器 IP 并即刻应用（空串 = 取消自定义）。
-  Future<void> setDnsCustomIp(String ip) async {
+  Future<bool> setDnsCustomIp(String ip) async {
     await settings.setDnsCustomIp(ip);
-    applyDns();
+    return applyDns();
   }
 
   /// 设置自定义 DoH 端点并即刻应用（空串 = 只用明文 UDP）。
-  Future<void> setDnsCustomDohUrl(String url) async {
+  Future<bool> setDnsCustomDohUrl(String url) async {
     await settings.setDnsCustomDohUrl(url);
-    applyDns();
+    return applyDns();
   }
 
   /// Release 附件是否走加速通道（总开关）。

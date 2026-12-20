@@ -6,5 +6,7 @@
   "empty": "Brak powiadomień",
   "unread": "Nieprzeczytane",
   "allReadDone": "Wszystko zostało oznaczone jako przeczytane",
-  "markReadFailed": "Błąd oznaczania: {error}"
+  "markReadFailed": "Błąd oznaczania: {error}",
+  "loadMore": "Wczytaj więcej",
+  "detailMeta": "Typ {type} · Powód {reason}"
 }

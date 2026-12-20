@@ -36,5 +36,10 @@
   "retriedCount": "Prøvede {n} fejlede opgaver igen",
   "threads": "{n} tråde",
   "viewDownloadsFallback": "Kunne ikke åbne download-siden; stien er kopieret: /download",
-  "sizeUnknown": "Samlet størrelse ukendt (downloaden fortsætter)"
+  "sizeUnknown": "Samlet størrelse ukendt (downloaden fortsætter)",
+  "errorNetwork": "Netværksfejl – download mislykkedes",
+  "errorDisk": "Fejl ved skrivning til disken",
+  "errorIntegrity": "Filen bestod ikke integritetskontrollen",
+  "errorNeedsAuth": "Du skal logge ind for at kunne downloade",
+  "errorUnsupported": "Denne download understøttes ikke på den aktuelle platform"
 }

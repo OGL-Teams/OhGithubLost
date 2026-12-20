@@ -196,7 +196,7 @@
   "aboutSummary": "Versjon og hjelp",
   "tagSort": "Sortering av merker",
   "tagSortName": "Etter navn",
-  "tagSortUpdated": "Etter oppdatering",
+  "tagSortNameDesc": "Sorter navn i omvendt rekkefølge",
   "tagsPerPage": "Merker per side",
   "tagDeleteConfirm": "Bekreft før sletting",
   "tagDeleteConfirmDesc": "Vis en ekstra bekreftelse før et merke slettes",

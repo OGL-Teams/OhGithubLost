@@ -36,5 +36,10 @@
   "retriedCount": "{n} download(s) falho(s) retentado(s)",
   "threads": "{n} linha(s) de execução",
   "viewDownloadsFallback": "Não foi possível abrir a página de downloads; o caminho foi copiado: /download",
-  "sizeUnknown": "Tamanho total desconhecido (o download pode continuar)"
+  "sizeUnknown": "Tamanho total desconhecido (o download pode continuar)",
+  "errorNetwork": "Erro de rede. Falha ao baixar",
+  "errorDisk": "Falha ao gravar no disco",
+  "errorIntegrity": "Verificação de integridade do arquivo falhou",
+  "errorNeedsAuth": "É necessário fazer login para baixar",
+  "errorUnsupported": "Esta plataforma não suporta este download"
 }

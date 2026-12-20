@@ -36,5 +36,10 @@
   "retriedCount": "{n} muat turun gagal telah dicuba semula",
   "threads": "{n} benang",
   "viewDownloadsFallback": "Gagal membuka halaman pengurusan muat turun; laluan telah disalin: /download",
-  "sizeUnknown": "Saiz keseluruhan tidak diketahui (muat turun masih boleh diteruskan)"
+  "sizeUnknown": "Saiz keseluruhan tidak diketahui (muat turun masih boleh diteruskan)",
+  "errorNetwork": "Rangkaian tidak normal, muat turun gagal",
+  "errorDisk": "Gagal menulis ke cakera",
+  "errorIntegrity": "Pengesahan integriti fail tidak berjaya",
+  "errorNeedsAuth": "Perlu log masuk sebelum boleh muat turun",
+  "errorUnsupported": "Platform semasa tidak menyokong muat turun ini"
 }

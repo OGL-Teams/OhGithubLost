@@ -10,5 +10,6 @@
   "followingLabel": "Siguiendo",
   "contribution": "Contribuciones",
   "noContribution": "No hay contribuciones públicas",
-  "noRepos": "No hay repositorios públicos"
+  "noRepos": "No hay repositorios públicos",
+  "followStateFailed": "Error al cargar el estado de seguimiento"
 }

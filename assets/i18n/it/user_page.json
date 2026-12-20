@@ -10,5 +10,6 @@
   "followingLabel": "Seguendo",
   "contribution": "Contributi",
   "noContribution": "Nessun contributo pubblico al momento",
-  "noRepos": "Nessun repository pubblico al momento"
+  "noRepos": "Nessun repository pubblico al momento",
+  "followStateFailed": "Caricamento dello stato di follow fallito"
 }

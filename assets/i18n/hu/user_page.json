@@ -10,5 +10,6 @@
   "followingLabel": "Követés",
   "contribution": "Hozzájárulások",
   "noContribution": "Jelenleg nincs nyilvános hozzájárulás",
-  "noRepos": "Jelenleg nincs nyilvános tároló"
+  "noRepos": "Jelenleg nincs nyilvános tároló",
+  "followStateFailed": "A követési állapot betöltése sikertelen"
 }

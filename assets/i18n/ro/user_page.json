@@ -10,5 +10,6 @@
   "followingLabel": "Urmărește",
   "contribution": "Contribuții",
   "noContribution": "Nicio contribuție publică disponibilă",
-  "noRepos": "Niciun depozit public disponibil"
+  "noRepos": "Niciun depozit public disponibil",
+  "followStateFailed": "Încărcarea stării de urmărire a eșuat"
 }

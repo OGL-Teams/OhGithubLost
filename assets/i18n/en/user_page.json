@@ -10,5 +10,6 @@
   "followingLabel": "Following",
   "contribution": "Contributions",
   "noContribution": "No public contributions",
-  "noRepos": "No public repositories"
+  "noRepos": "No public repositories",
+  "followStateFailed": "Failed to load follow status"
 }

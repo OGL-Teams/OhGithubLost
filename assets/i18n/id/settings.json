@@ -196,7 +196,7 @@
   "aboutSummary": "Versi dan bantuan",
   "tagSort": "Urutan tag",
   "tagSortName": "Berdasarkan nama",
-  "tagSortUpdated": "Berdasarkan pembaruan",
+  "tagSortNameDesc": "Urutkan nama secara terbalik",
   "tagsPerPage": "Jumlah tag per halaman",
   "tagDeleteConfirm": "Konfirmasi sebelum menghapus",
   "tagDeleteConfirmDesc": "Tampilkan konfirmasi kedua sebelum menghapus tag",

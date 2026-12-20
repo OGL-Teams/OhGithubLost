@@ -36,5 +36,10 @@
   "retriedCount": "Nuovo tentativo per {n} download falliti",
   "threads": "{n} thread",
   "viewDownloadsFallback": "Impossibile aprire la pagina di gestione download, percorso copiato: /download",
-  "sizeUnknown": "Dimensione totale sconosciuta (è possibile continuare il download)"
+  "sizeUnknown": "Dimensione totale sconosciuta (è possibile continuare il download)",
+  "errorNetwork": "Rete anomala, download fallito",
+  "errorDisk": "Impossibile scrivere su disco",
+  "errorIntegrity": "Verifica dell'integrità del file non superata",
+  "errorNeedsAuth": "È necessario effettuare l'accesso per scaricare",
+  "errorUnsupported": "Questa piattaforma non supporta il download"
 }

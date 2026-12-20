@@ -36,5 +36,10 @@
   "retriedCount": "Đã thử lại {n} tác vụ thất bại",
   "threads": "{n} luồng",
   "viewDownloadsFallback": "Không thể mở trang quản lý tải xuống, đã sao chép đường dẫn: /download",
-  "sizeUnknown": "Không rõ tổng kích thước (vẫn có thể tiếp tục tải)"
+  "sizeUnknown": "Không rõ tổng kích thước (vẫn có thể tiếp tục tải)",
+  "errorNetwork": "Lỗi mạng, không thể tải xuống",
+  "errorDisk": "Không thể ghi vào đĩa",
+  "errorIntegrity": "Kiểm tra tính toàn vẹn của tệp không thành công",
+  "errorNeedsAuth": "Cần đăng nhập để tải xuống",
+  "errorUnsupported": "Nền tảng hiện tại không hỗ trợ tải xuống này"
 }

@@ -196,7 +196,7 @@
   "aboutSummary": "Versie en hulp",
   "tagSort": "Sorteren op tag",
   "tagSortName": "Op naam",
-  "tagSortUpdated": "Op bijwerkdatum",
+  "tagSortNameDesc": "Op naam aflopend sorteren",
   "tagsPerPage": "Tags per pagina",
   "tagDeleteConfirm": "Bevestigen voor verwijderen",
   "tagDeleteConfirmDesc": "Toon een extra bevestiging voordat een tag wordt verwijderd",

@@ -9,9 +9,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
 import '../controller/gh_format.dart';
 import '../controller/link_opener.dart';
+import '../controller/paged_controller.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -45,7 +45,11 @@ class GistsPage extends StatefulWidget {
 }
 
 class _GistsPageState extends State<GistsPage> {
-  AsyncController<List<Map<String, dynamic>>>? _gists;
+  /// 每页条数（也是「可能还有更多」的判据：本页返回数 < perPage 即到底）。
+  static const int _perPage = 100;
+
+  /// 分页控制器：累积列表 + 加载更多 + 请求代次（旧响应丢弃）。
+  PagedController<Map<String, dynamic>>? _paged;
 
   /// 列表滚动位置：交给 [ScrollAwareAction] 判定「下滑收边 / 上滑弹回」。
   /// （此前 FAB 未包 ScrollAwareAction，与首页/仓库页的滚动手势反馈不一致。）
@@ -54,27 +58,30 @@ class _GistsPageState extends State<GistsPage> {
   @override
   void initState() {
     super.initState();
-    _gistsC().loadIfNeeded();
+    unawaited(_pagedC().refresh());
   }
 
   @override
   void dispose() {
     _scroll.dispose();
-    _gists?.dispose();
+    _paged?.dispose();
     super.dispose();
   }
 
-  AsyncController<List<Map<String, dynamic>>> _gistsC() {
-    final existing = _gists;
+  PagedController<Map<String, dynamic>> _pagedC() {
+    final PagedController<Map<String, dynamic>>? existing = _paged;
     if (existing != null) {
       return existing;
     }
-    final controller = AsyncController<List<Map<String, dynamic>>>(
-      label: 'Gist',
-      isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () => widget.surface.domain.api.gists(perPage: 100),
+    final PagedController<Map<String, dynamic>> controller =
+        PagedController<Map<String, dynamic>>(
+      loader: (int page) =>
+          widget.surface.domain.api.gists(perPage: _perPage, page: page),
+      pageSize: _perPage,
+      // 翻页期间有新 Gist 时条目会整体位移：按 id 去重，避免重复行。
+      keyOf: (Map<String, dynamic> gist) => gist['id'],
     );
-    _gists = controller;
+    _paged = controller;
     return controller;
   }
 
@@ -114,7 +121,7 @@ class _GistsPageState extends State<GistsPage> {
       ),
     );
     if (changed == true && mounted) {
-      await _gistsC().load();
+      await _pagedC().refresh();
     }
   }
 
@@ -126,7 +133,7 @@ class _GistsPageState extends State<GistsPage> {
     );
     if (created == true && mounted) {
       OgLNotifier.of(context).info(_t('created'));
-      await _gistsC().load();
+      await _pagedC().refresh();
     }
   }
 
@@ -139,6 +146,148 @@ class _GistsPageState extends State<GistsPage> {
       return;
     }
     await openLinkOrCopy(context, url, tag: 'Gist');
+  }
+
+  /// 列表尾部：分页错误（可重试）/ 加载下一页 / 「可能还有更多 + 加载更多」。
+  Widget? _footer(
+    BuildContext context,
+    ThemeData theme,
+    PagedController<Map<String, dynamic>> paged,
+  ) {
+    final String? error = paged.error;
+    if (error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(OgLSpace.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Flexible(
+              child: Text(error, style: theme.textTheme.bodySmall),
+            ),
+            const SizedBox(width: OgLSpace.sm),
+            TextButton(
+              onPressed:
+                  paged.loading ? null : () => unawaited(paged.loadMore()),
+              child: Text(OgLI18n.instance.t('common', 'retry')),
+            ),
+          ],
+        ),
+      );
+    }
+    if (paged.loading) {
+      return const Padding(
+        padding: EdgeInsets.all(OgLSpace.md),
+        child: Center(child: OgLInlineSpinner()),
+      );
+    }
+    if (paged.done) {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: OgLSpace.lg,
+        vertical: OgLSpace.md,
+      ),
+      child: Column(
+        children: <Widget>[
+          Text(
+            _t('gistsMore'),
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: OgLSpace.sm),
+          OutlinedButton(
+            onPressed: () => unawaited(paged.loadMore()),
+            child: Text(_t('gistsLoadMore')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, ThemeData theme) {
+    final PagedController<Map<String, dynamic>> paged = _pagedC();
+    if (paged.items.isEmpty && paged.loading) {
+      return const Align(
+        alignment: Alignment.topCenter,
+        child: OgLAsyncSkeleton(rows: 4),
+      );
+    }
+    if (paged.error != null && paged.items.isEmpty) {
+      return OgLAsyncErrorPane(
+        message: paged.error!,
+        onRetry: paged.refresh,
+      );
+    }
+    if (paged.items.isEmpty) {
+      return OgLAsyncEmptyPane(
+        icon: Icons.article_outlined,
+        text: _t('empty'),
+        action: FilledButton.tonal(
+          onPressed: _create,
+          child: Text(OgLI18n.instance.t('common', 'emptyActionGoCreate')),
+        ),
+      );
+    }
+    final List<Map<String, dynamic>> gists = paged.items;
+    final Widget? footer = _footer(context, theme, paged);
+    return OgLRefreshIndicator(
+      onRefresh: paged.refresh,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification n) {
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300 &&
+              !paged.loading &&
+              !paged.done &&
+              paged.error == null) {
+            unawaited(paged.loadMore());
+          }
+          return false;
+        },
+        child: ListView.separated(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: gists.length + (footer == null ? 0 : 1),
+          separatorBuilder: (BuildContext context, int index) =>
+              const Divider(height: 1),
+          itemBuilder: (BuildContext context, int index) {
+            if (index >= gists.length) {
+              return footer ?? const SizedBox.shrink();
+            }
+            final Map<String, dynamic> gist = gists[index];
+            final bool isPublic = gist['public'] == true;
+            return OgLReveal(
+              delay: OgLAnim.staggerOf(context, index),
+              allowBlur: index < 6,
+              child: OgLListRow(
+                leading: OgLSharedElement(
+                  tag: ogLSharedTagGistIcon('${gist['id']}'),
+                  material: false,
+                  child: const OgLTonalIcon(Icons.article_outlined),
+                ),
+                title: _titleOf(gist),
+                subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
+                    ' · ${ghDate(gist, 'updated_at')}',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    OgLStatusPill(
+                      isPublic ? _t('public') : _t('private'),
+                      tone: isPublic ? OgLTone.primary : OgLTone.neutral,
+                    ),
+                    IconButton(
+                      icon: const Icon(OgLIcons.openExternal),
+                      tooltip: _t('openInBrowser'),
+                      onPressed: () => unawaited(_openInBrowser(gist)),
+                    ),
+                  ],
+                ),
+                onTap: () => unawaited(_openDetail(gist)),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -154,71 +303,9 @@ class _GistsPageState extends State<GistsPage> {
           label: Text(_t('new')),
         ),
       ),
-      body: AsyncView<List<Map<String, dynamic>>>(
-        controller: _gistsC(),
-        emptyIcon: Icons.article_outlined,
-        emptyText: _t('empty'),
-        emptyAction: FilledButton.tonal(
-          onPressed: _create,
-          child: Text(OgLI18n.instance.t('common', 'emptyActionGoCreate')),
-        ),
-        builder: (
-          BuildContext context,
-          List<Map<String, dynamic>> gists,
-        ) =>
-            OgLRefreshIndicator(
-          onRefresh: () => _gistsC().load(),
-          child: ListView.separated(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: gists.length + (gists.length >= 100 ? 1 : 0),
-            separatorBuilder: (BuildContext context, int index) =>
-                const Divider(height: 1),
-            itemBuilder: (BuildContext context, int index) {
-              if (index >= gists.length) {
-                return Padding(
-                  padding: const EdgeInsets.all(OgLSpace.md),
-                  child: Text(
-                    _t('gistsMore'),
-                    style: theme.textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                );
-              }
-              final Map<String, dynamic> gist = gists[index];
-              final bool isPublic = gist['public'] == true;
-              return OgLReveal(
-                delay: OgLAnim.staggerOf(context, index),
-                allowBlur: index < 6,
-                child: OgLListRow(
-                  leading: OgLSharedElement(
-                    tag: ogLSharedTagGistIcon('${gist['id']}'),
-                    material: false,
-                    child: const OgLTonalIcon(Icons.article_outlined),
-                  ),
-                  title: _titleOf(gist),
-                  subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
-                      ' · ${ghDate(gist, 'updated_at')}',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      OgLStatusPill(
-                        isPublic ? _t('public') : _t('private'),
-                        tone: isPublic ? OgLTone.primary : OgLTone.neutral,
-                      ),
-                      IconButton(
-                        icon: const Icon(OgLIcons.openExternal),
-                        tooltip: _t('openInBrowser'),
-                        onPressed: () => unawaited(_openInBrowser(gist)),
-                      ),
-                    ],
-                  ),
-                  onTap: () => unawaited(_openDetail(gist)),
-                ),
-              );
-            },
-          ),
-        ),
+      body: ListenableBuilder(
+        listenable: _pagedC(),
+        builder: (BuildContext context, Widget? child) => _body(context, theme),
       ),
     );
   }

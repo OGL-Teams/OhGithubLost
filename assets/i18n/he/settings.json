@@ -196,7 +196,7 @@
   "aboutSummary": "גרסה ועזרה",
   "tagSort": "מיון תגיות",
   "tagSortName": "לפי שם",
-  "tagSortUpdated": "לפי עדכון",
+  "tagSortNameDesc": "מיון לפי שם בסדר יורד",
   "tagsPerPage": "מספר תגיות בעמוד",
   "tagDeleteConfirm": "אישור לפני מחיקה",
   "tagDeleteConfirmDesc": "הצגת אישור נוסף לפני מחיקת תגית",

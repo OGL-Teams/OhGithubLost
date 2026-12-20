@@ -196,7 +196,7 @@
   "aboutSummary": "Version och hjälp",
   "tagSort": "Sortering av taggar",
   "tagSortName": "Efter namn",
-  "tagSortUpdated": "Efter uppdatering",
+  "tagSortNameDesc": "Sortera namn i omvänd ordning",
   "tagsPerPage": "Taggar per sida",
   "tagDeleteConfirm": "Bekräfta före borttagning",
   "tagDeleteConfirmDesc": "Visa en extra bekräftelse innan en tagg tas bort",

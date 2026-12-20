@@ -6,5 +6,7 @@
   "empty": "Ei ilmoituksia",
   "unread": "Lukematon",
   "allReadDone": "Kaikki on merkitty luetuksi",
-  "markReadFailed": "Merkitseminen epäonnistui: {error}"
+  "markReadFailed": "Merkitseminen epäonnistui: {error}",
+  "loadMore": "Lataa lisää",
+  "detailMeta": "Tyyppi {type} · Syy {reason}"
 }

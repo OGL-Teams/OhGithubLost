@@ -17,7 +17,7 @@ final RegExp _ghToken = RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+');
 //   等复合键此前两面都漏（_kvSecret 与 _jsonSecret 均精确匹配）。
 //   宁可多替也不让凭证原样落盘（正文误伤限于恰好含这些词的键名）。
 final RegExp _kvSecret = RegExp(
-  r'''((?:[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*)\s*[:=]\s*)("?)([^\s,;&"']+)''',
+  r'''((?:[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie|signature|sig)[\w-]*)\s*[:=]\s*)("?)([^\s,;&"']+)''',
   caseSensitive: false,
 );
 final RegExp _awsKey = RegExp(r'\bAKIA[0-9A-Z]{16}\b');
@@ -27,7 +27,7 @@ final RegExp _skKey = RegExp(r'\bsk-[A-Za-z0-9_-]{16,}');
 // ★ 第 7 批审查补：JSON 引号键值形态（`{"access_token":"…"}`）与
 //   `Authorization: token <secret>` —— 此前都会原样落盘。
 final RegExp _jsonSecret = RegExp(
-  r'''("[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*"\s*:\s*)"[^"]*"''',
+  r'''("[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie|signature|x-amz-sig)[\w-]*"\s*:\s*)"[^"]*"''',
   caseSensitive: false,
 );
 final RegExp _authToken = RegExp(

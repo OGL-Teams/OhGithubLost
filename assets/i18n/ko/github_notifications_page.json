@@ -6,5 +6,7 @@
   "empty": "아직 공지가 없습니다",
   "unread": "읽지 않음",
   "allReadDone": "모두 읽음으로 표시되었습니다",
-  "markReadFailed": "표시 실패: {error}"
+  "markReadFailed": "표시 실패: {error}",
+  "loadMore": "더 보기",
+  "detailMeta": "유형 {type} · 사유 {reason}"
 }

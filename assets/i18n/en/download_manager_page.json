@@ -36,5 +36,10 @@
   "retriedCount": "Retried {n} failed tasks",
   "threads": "{n} threads",
   "viewDownloadsFallback": "Could not open download manager; path copied: /download",
-  "sizeUnknown": "Total size unknown (download continues)"
+  "sizeUnknown": "Total size unknown (download continues)",
+  "errorNetwork": "Network error — download failed",
+  "errorDisk": "Failed to write to disk",
+  "errorIntegrity": "File integrity check failed",
+  "errorNeedsAuth": "Sign in required to download",
+  "errorUnsupported": "This download isn't supported on this platform"
 }

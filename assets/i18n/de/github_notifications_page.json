@@ -6,5 +6,7 @@
   "empty": "Keine Benachrichtigungen",
   "unread": "Ungelesen",
   "allReadDone": "Alle als gelesen markiert",
-  "markReadFailed": "Markieren fehlgeschlagen: {error}"
+  "markReadFailed": "Markieren fehlgeschlagen: {error}",
+  "loadMore": "Mehr laden",
+  "detailMeta": "Typ {type} · Grund {reason}"
 }

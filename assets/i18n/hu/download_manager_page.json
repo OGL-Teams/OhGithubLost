@@ -36,5 +36,10 @@
   "retriedCount": "{n} sikertelen feladat újrapróbálva",
   "threads": "{n} szál",
   "viewDownloadsFallback": "A letöltéskezelő oldal nem nyitható meg, az útvonal másolva lett: /download",
-  "sizeUnknown": "A teljes méret ismeretlen (a letöltés folytatható)"
+  "sizeUnknown": "A teljes méret ismeretlen (a letöltés folytatható)",
+  "errorNetwork": "Hálózati hiba: a letöltés sikertelen",
+  "errorDisk": "Nem sikerült az írás a lemezre",
+  "errorIntegrity": "A fájl integritás-ellenőrzése nem sikerült",
+  "errorNeedsAuth": "Bejelentkezés szükséges a letöltéshez",
+  "errorUnsupported": "A letöltés jelenlegi platformon nem támogatott"
 }

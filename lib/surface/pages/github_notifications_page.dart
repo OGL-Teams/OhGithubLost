@@ -5,7 +5,9 @@
 ///
 /// - 顶部筛选：全部 / 仅参与；
 /// - 右上角「全部已读」（`PUT /notifications`）；
-/// - 点一行：标为已读（`PUT /notifications/threads/{id}`）；
+/// - 点一行：未读标为已读（`PUT /notifications/threads/{id}`，成功后就地更新，
+///   不整页重载）；已读行点一下展开 / 收起详情（类型与原因）；
+/// - 分页：触底自动加载下一页，并有「加载更多」按钮兜底；
 /// - 下拉刷新。
 library;
 
@@ -13,7 +15,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
+import '../controller/paged_controller.dart';
 import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notifier.dart';
@@ -46,7 +48,11 @@ class GithubNotificationsPage extends StatefulWidget {
 }
 
 class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
-  AsyncController<List<Map<String, dynamic>>>? _items;
+  /// 每页条数（也是「到底」的判据：本页返回数 < perPage）。
+  static const int _perPage = 50;
+
+  /// 分页控制器：累积列表 + 加载更多 + 请求代次（旧响应丢弃）。
+  PagedController<Map<String, dynamic>>? _items;
 
   /// false = 全部（默认）；true = 仅参与（`participating=true`）。
   bool _participating = false;
@@ -54,10 +60,22 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
   /// 正在「全部已读」时禁用按钮。
   bool _markingAll = false;
 
+  /// 筛选代次：切筛选即自增；旧的「全部已读」完成时据此判断该刷新谁。
+  int _filterRev = 0;
+
+  /// 正在标为已读的线程 id：按 id 闸门（双击只发一次 PUT）。
+  final Set<String> _markingIds = <String>{};
+
+  /// 本地已标为已读的 id：成功后**就地更新条目**（不整页 `load()`，滚动不跳）。
+  final Set<String> _readIds = <String>{};
+
+  /// 已展开详情的已读行 id。
+  final Set<String> _expandedIds = <String>{};
+
   @override
   void initState() {
     super.initState();
-    _itemsC().loadIfNeeded();
+    unawaited(_itemsC().refresh());
   }
 
   @override
@@ -66,17 +84,20 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     super.dispose();
   }
 
-  AsyncController<List<Map<String, dynamic>>> _itemsC() {
-    final AsyncController<List<Map<String, dynamic>>>? existing = _items;
+  PagedController<Map<String, dynamic>> _itemsC() {
+    final PagedController<Map<String, dynamic>>? existing = _items;
     if (existing != null) {
       return existing;
     }
-    final AsyncController<List<Map<String, dynamic>>> controller =
-        AsyncController<List<Map<String, dynamic>>>(
-      label: _t('title'),
-      isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () => widget.surface.domain.api
-          .notifications(participating: _participating, perPage: 50),
+    final PagedController<Map<String, dynamic>> controller =
+        PagedController<Map<String, dynamic>>(
+      loader: (int page) => widget.surface.domain.api.notifications(
+        participating: _participating,
+        perPage: _perPage,
+        page: page,
+      ),
+      pageSize: _perPage,
+      keyOf: (Map<String, dynamic> item) => ghStr(item, 'id'),
     );
     _items = controller;
     return controller;
@@ -87,15 +108,25 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     if (_participating == participating) {
       return;
     }
+    // 代次自增：在途的「全部已读」完成后据此改走「按当前筛选重拉」，
+    // 不会把旧状态写进新筛选的列表、也不会把 load() 落到已销毁的旧控制器。
+    _filterRev++;
     setState(() {
       _participating = participating;
+      _expandedIds.clear();
+      _items?.dispose();
+      _items = null;
     });
-    _items?.dispose();
-    _items = null;
-    await _itemsC().load();
+    await _itemsC().refresh();
   }
 
-  bool _isUnread(Map<String, dynamic> item) => item['unread'] == true;
+  bool _isUnread(Map<String, dynamic> item) {
+    if (item['unread'] != true) {
+      return false;
+    }
+    final String id = ghStr(item, 'id');
+    return id.isEmpty || !_readIds.contains(id);
+  }
 
   String _repoOf(Map<String, dynamic> item) {
     final Object? repo = item['repository'];
@@ -119,20 +150,43 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     return ghStr(item, 'id');
   }
 
+  String _subjectTypeOf(Map<String, dynamic> item) {
+    final Object? subject = item['subject'];
+    if (subject is Map<Object?, Object?>) {
+      final Object? type = subject['type'];
+      if (type is String) {
+        return type;
+      }
+    }
+    return '';
+  }
+
+  String _reasonOf(Map<String, dynamic> item) {
+    final Object? reason = item['reason'];
+    return reason is String ? reason : '';
+  }
+
+  /// 标为已读：按 id 防重入（双击只发一次 PUT）；成功后**本地更新**条目，
+  /// 不再整页 `load()`（否则滚动位置被重置）。
   Future<void> _markRead(Map<String, dynamic> item) async {
     final String id = ghStr(item, 'id');
-    if (id.isEmpty || !_isUnread(item)) {
+    if (id.isEmpty || !_isUnread(item) || _markingIds.contains(id)) {
       return;
     }
+    setState(() => _markingIds.add(id));
     try {
       await widget.surface.domain.api.markNotificationThreadRead(id);
       if (mounted) {
-        await _itemsC().load();
+        setState(() => _readIds.add(id));
       }
     } on Object catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
             .warning(_t('markReadFailed', {'error': ogLUserError(error)}));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _markingIds.remove(id));
       }
     }
   }
@@ -141,13 +195,28 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     if (_markingAll) {
       return;
     }
+    final int rev = _filterRev;
     setState(() => _markingAll = true);
     try {
       await widget.surface.domain.api.markAllNotificationsRead();
-      if (mounted) {
-        OgLNotifier.of(context).info(_t('allReadDone'));
-        await _itemsC().load();
+      if (!mounted) {
+        return;
       }
+      OgLNotifier.of(context).info(_t('allReadDone'));
+      if (rev != _filterRev) {
+        // 期间已切筛选：按**当前**筛选态重新拉取，旧结果不覆盖新列表。
+        await _itemsC().refresh();
+        return;
+      }
+      final PagedController<Map<String, dynamic>> paged = _itemsC();
+      setState(() {
+        for (final Map<String, dynamic> item in paged.items) {
+          final String id = ghStr(item, 'id');
+          if (id.isNotEmpty) {
+            _readIds.add(id);
+          }
+        }
+      });
     } on Object catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
@@ -158,6 +227,190 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
         setState(() => _markingAll = false);
       }
     }
+  }
+
+  void _toggleExpanded(String id) {
+    if (id.isEmpty) {
+      return;
+    }
+    setState(() {
+      if (!_expandedIds.remove(id)) {
+        _expandedIds.add(id);
+      }
+    });
+  }
+
+  /// 列表尾部：分页错误（可重试）/ 加载下一页 / 「加载更多」。
+  Widget? _footer(
+    BuildContext context,
+    ThemeData theme,
+    PagedController<Map<String, dynamic>> paged,
+  ) {
+    final String? error = paged.error;
+    if (error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(OgLSpace.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Flexible(
+              child: Text(error, style: theme.textTheme.bodySmall),
+            ),
+            const SizedBox(width: OgLSpace.sm),
+            TextButton(
+              onPressed:
+                  paged.loading ? null : () => unawaited(paged.loadMore()),
+              child: Text(OgLI18n.instance.t('common', 'retry')),
+            ),
+          ],
+        ),
+      );
+    }
+    if (paged.loading) {
+      return const Padding(
+        padding: EdgeInsets.all(OgLSpace.md),
+        child: Center(child: OgLInlineSpinner()),
+      );
+    }
+    if (paged.done) {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.all(OgLSpace.md),
+      child: Center(
+        child: OutlinedButton(
+          onPressed: () => unawaited(paged.loadMore()),
+          child: Text(_t('loadMore')),
+        ),
+      ),
+    );
+  }
+
+  Widget _tile(
+    BuildContext context,
+    ThemeData theme,
+    Map<String, dynamic> item,
+    int index,
+  ) {
+    final String id = ghStr(item, 'id');
+    final bool unread = _isUnread(item);
+    final bool marking = _markingIds.contains(id);
+    final bool expanded = _expandedIds.contains(id);
+    final String subtitle = <String>[
+      _repoOf(item),
+      ghDate(item, 'updated_at'),
+    ].where((String s) => s.isNotEmpty).join(' · ');
+    return OgLReveal(
+      delay: OgLAnim.staggerOf(context, index),
+      allowBlur: index < 6,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          OgLListRow(
+            leading: unread
+                ? const OgLTonalIcon(
+                    Icons.notifications_active_outlined,
+                    tone: OgLTone.primary,
+                  )
+                : const OgLTonalIcon(Icons.notifications_none),
+            title: _subjectOf(item),
+            subtitle: subtitle,
+            trailing: marking
+                ? const SizedBox(
+                    width: OgLSpace.md,
+                    height: OgLSpace.md,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : (unread
+                    ? Text(
+                        _t('unread'),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      )
+                    : null),
+            // 未读：点一下标为已读；已读：点一下展开 / 收起详情
+            //（此前已读行的 onTap 直接早退，整行点了没任何反馈）。
+            onTap: () {
+              if (unread) {
+                unawaited(_markRead(item));
+              } else {
+                _toggleExpanded(id);
+              }
+            },
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                0,
+                OgLSpace.lg,
+                OgLSpace.md,
+              ),
+              child: Text(
+                _t('detailMeta', <String, Object?>{
+                  'type':
+                      _subjectTypeOf(item).isEmpty ? '—' : _subjectTypeOf(item),
+                  'reason': _reasonOf(item).isEmpty ? '—' : _reasonOf(item),
+                }),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, ThemeData theme) {
+    final PagedController<Map<String, dynamic>> paged = _itemsC();
+    if (paged.items.isEmpty && paged.loading) {
+      return const Align(
+        alignment: Alignment.topCenter,
+        child: OgLAsyncSkeleton(rows: 4),
+      );
+    }
+    if (paged.error != null && paged.items.isEmpty) {
+      return OgLAsyncErrorPane(
+        message: paged.error!,
+        onRetry: paged.refresh,
+      );
+    }
+    if (paged.items.isEmpty) {
+      return OgLAsyncEmptyPane(
+        icon: Icons.notifications_none_outlined,
+        text: _t('empty'),
+      );
+    }
+    final List<Map<String, dynamic>> items = paged.items;
+    final Widget? footer = _footer(context, theme, paged);
+    return OgLRefreshIndicator(
+      onRefresh: paged.refresh,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification n) {
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300 &&
+              !paged.loading &&
+              !paged.done &&
+              paged.error == null) {
+            unawaited(paged.loadMore());
+          }
+          return false;
+        },
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: items.length + (footer == null ? 0 : 1),
+          separatorBuilder: (BuildContext context, int index) =>
+              const Divider(height: 1),
+          itemBuilder: (BuildContext context, int index) {
+            if (index >= items.length) {
+              return footer ?? const SizedBox.shrink();
+            }
+            return _tile(context, theme, items[index], index);
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -195,51 +448,10 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
             ),
           ),
           Expanded(
-            child: AsyncView<List<Map<String, dynamic>>>(
-              controller: _itemsC(),
-              emptyIcon: Icons.notifications_none_outlined,
-              emptyText: _t('empty'),
-              builder: (
-                BuildContext context,
-                List<Map<String, dynamic>> items,
-              ) =>
-                  OgLRefreshIndicator(
-                onRefresh: () => _itemsC().load(),
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: items.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const Divider(height: 1),
-                  itemBuilder: (BuildContext context, int index) {
-                    final Map<String, dynamic> item = items[index];
-                    final bool unread = _isUnread(item);
-                    return OgLReveal(
-                      delay: OgLAnim.staggerOf(context, index),
-                      allowBlur: index < 6,
-                      child: OgLListRow(
-                        leading: unread
-                            ? OgLTonalIcon(
-                                Icons.notifications_active_outlined,
-                                tone: OgLTone.primary,
-                              )
-                            : const OgLTonalIcon(Icons.notifications_none),
-                        title: _subjectOf(item),
-                        subtitle: <String>[
-                          _repoOf(item),
-                          ghDate(item, 'updated_at'),
-                        ].where((String s) => s.isNotEmpty).join(' · '),
-                        trailing: unread
-                            ? Text(_t('unread'),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                ))
-                            : null,
-                        onTap: () => unawaited(_markRead(item)),
-                      ),
-                    );
-                  },
-                ),
-              ),
+            child: ListenableBuilder(
+              listenable: _itemsC(),
+              builder: (BuildContext context, Widget? child) =>
+                  _body(context, theme),
             ),
           ),
         ],

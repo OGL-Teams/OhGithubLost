@@ -23,18 +23,11 @@
   "trustWarnings": "Avisos de confiança",
   "version": "Versão {version}",
   "credits": "Agradecimentos",
-  "creditsDesc": "Estes projetos de código aberto viabilizam o aplicativo",
   "licenseCare": "Sobre as licenças",
-  "licenseCareDesc": "Este projeto usa Apache-2.0; as dependências usam licenças permissivas",
   "licenseWhyApache": "A Apache-2.0 inclui concessão de patentes e exige que a licença e uma cópia do NOTICE acompanhem a distribuição.",
   "licenseWhyOthers": "MIT e BSD-3-Clause exigem a manutenção do aviso de direitos autorais; nenhuma tem efeito copyleft.",
   "licenseWhyNoCopyleft": "Todas as dependências usam licenças permissivas, compatíveis com a licença deste projeto.",
   "contributors": "Colaboradores",
-  "contributorsDesc": "A partir do histórico de commits do repositório",
-  "roleMaintainer": "Desenvolvedor principal",
-  "roleAutomation": "Build e publicação automatizados",
-  "roleCommit": "Envio de código",
-  "commitCount": "{count} commit(s)",
   "licenseSection": "Por licença",
   "viewLicenses": "Ver todas as licenças",
   "dependencies": "Dependências",
@@ -52,5 +45,6 @@
   "updateAvailable": "Nova versão {version} disponível — toque para ver",
   "upToDate": "Você está atualizado",
   "quoteHint": "Toque para outra",
-  "quoteUnavailable": "Citações indisponíveis"
+  "quoteUnavailable": "Citações indisponíveis",
+  "checkUpdateUnknownVersion": "Versão atual desconhecida. Não é possível verificar atualizações"
 }

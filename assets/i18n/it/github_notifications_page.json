@@ -6,5 +6,7 @@
   "empty": "Nessuna notifica al momento",
   "unread": "Non letti",
   "allReadDone": "Tutto è stato contrassegnato come letto",
-  "markReadFailed": "Impossibile contrassegnare: {error}"
+  "markReadFailed": "Impossibile contrassegnare: {error}",
+  "loadMore": "Carica altro",
+  "detailMeta": "Tipo {type} · Motivo {reason}"
 }

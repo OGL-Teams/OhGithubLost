@@ -23,18 +23,11 @@
   "trustWarnings": "Amaran kepercayaan",
   "version": "Versi {version}",
   "credits": "Penghargaan",
-  "creditsDesc": "Projek sumber terbuka berikut menyokong aplikasi ini",
   "licenseCare": "Nota lesen",
-  "licenseCareDesc": "Projek ini menggunakan Apache-2.0; semua kebergantungan berlesen permissive",
   "licenseWhyApache": "Apache-2.0 mengandungi geran paten dan memerlukan salinan lesen serta NOTICE disertakan bersama pengedaran.",
   "licenseWhyOthers": "MIT dan BSD-3-Clause memerlukan penggekalan kenyataan hak cipta; tiada copyleft yang berjangkit.",
   "licenseWhyNoCopyleft": "Semua kebergantungan berlesen permissive dan serasi dengan lesen projek ini.",
   "contributors": "Penyumbang",
-  "contributorsDesc": "Daripada rekod komit repositori",
-  "roleMaintainer": "Pembangun utama",
-  "roleAutomation": "Bina dan terbit automatik",
-  "roleCommit": "Komit kod",
-  "commitCount": "{count} komit",
   "licenseSection": "Mengikut lesen",
   "viewLicenses": "Lihat semua lesen",
   "dependencies": "Pergantungan",
@@ -52,5 +45,6 @@
   "updateAvailable": "Versi baharu {version} tersedia — ketik untuk lihat",
   "upToDate": "Anda sudah terkini",
   "quoteHint": "Ketik untuk yang lain",
-  "quoteUnavailable": "Petikan tidak tersedia"
+  "quoteUnavailable": "Petikan tidak tersedia",
+  "checkUpdateUnknownVersion": "Versi semasa tidak diketahui, tidak dapat menyemak kemas kini"
 }

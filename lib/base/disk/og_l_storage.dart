@@ -127,11 +127,14 @@ abstract final class OgLStorage {
     _safUri = await OgLSafBridge.loadConfig();
   }
 
-  /// 记录 / 清除 SAF 授权（`null` = 清除）。
-  static Future<void> setSafTreeUri(String? uri) async {
+  /// 记录 / 清除 SAF 授权（`null` = 清除）。返回是否成功持久化。
+  ///
+  /// ★ 6 P2-6：写盘失败时内存仍生效（本会话可用），但返回 false 让调用方
+  ///   如实告知「重启后需重新授权」。
+  static Future<bool> setSafTreeUri(String? uri) async {
     _safLoaded = true;
     _safUri = (uri == null || uri.isEmpty) ? null : uri;
-    await OgLSafBridge.saveConfig(_safUri);
+    return OgLSafBridge.saveConfig(_safUri);
   }
 
   /// **裁决当前落盘方案**（每次都会重新探测公共目录可写性）。

@@ -36,5 +36,10 @@
   "retriedCount": "Se ha reintentado {n} descargas fallidas",
   "threads": "{n} hilos",
   "viewDownloadsFallback": "No se ha podido abrir el gestor de descargas; se ha copiado la ruta: /download",
-  "sizeUnknown": "Tamaño total desconocido (la descarga puede continuar)"
+  "sizeUnknown": "Tamaño total desconocido (la descarga puede continuar)",
+  "errorNetwork": "Error de red. No se pudo descargar",
+  "errorDisk": "Error al escribir en el disco",
+  "errorIntegrity": "La verificación de integridad del archivo ha fallado",
+  "errorNeedsAuth": "Es necesario iniciar sesión para descargar",
+  "errorUnsupported": "Esta descarga no es compatible con la plataforma actual"
 }

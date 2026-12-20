@@ -6,5 +6,7 @@
   "empty": "Er zijn momenteel geen berichten",
   "unread": "Niet gelezen",
   "allReadDone": "Alles is als gelezen gemarkeerd",
-  "markReadFailed": "Markeren mislukt: {error}"
+  "markReadFailed": "Markeren mislukt: {error}",
+  "loadMore": "Meer laden",
+  "detailMeta": "Type {type} · Reden {reason}"
 }

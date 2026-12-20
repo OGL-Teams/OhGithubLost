@@ -104,6 +104,9 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   /// 用户已确认「改用 raw 链接」。
   bool _useRaw = false;
 
+  /// 私有仓库取 raw 所需的认证头 Future（存进 State，避免每次 rebuild 重取）。
+  Future<Map<String, String>>? _rawHeadersFuture;
+
   /// raw 直链（`raw.githubusercontent.com`）。
   String get _rawUrl => 'https://raw.githubusercontent.com/${widget.fullName}/'
       '${Uri.encodeComponent(widget.branch)}/'
@@ -117,18 +120,14 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       .accelPrefixesFor(OgLAccelScope.repoFile)
       .isNotEmpty;
 
-  /// 加速已开启时的 raw 地址候选（含直连兜底）；未开启时只给直连。
+  /// raw 地址候选：与公开仓库同一套判定（含私有仓库的「知情接受」闸门）。
+  ///
+  /// `ogLAccelCandidates` 内部已处理私有仓库：未在设置页知情接受时只给直连
+  /// （令牌不出设备），接受后才与公开仓库一样走通道。
   List<String> get _rawCandidates {
     // 预览页取的是「仓库文件」这一类；范围没开就等于没加速。
     final List<String> prefixes = widget.surface.settings.settings
         .accelPrefixesFor(OgLAccelScope.repoFile);
-    // ★ B7-B-01（P0）：私有仓库的图片预览**绝不经第三方代理**——
-    //   `Image.network` 无法做逐次确认与留痕，带令牌经通道 = 零交互外泄。
-    //   改为直连官方 raw 域（带令牌，目标始终是 githubusercontent.com），
-    //   代理只对公开仓库生效。
-    if (widget.repoPrivate) {
-      return <String>[_rawUrl];
-    }
     return ogLAccelCandidates(
       url: _rawUrl,
       prefixes: prefixes,
@@ -141,6 +140,10 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     );
   }
 
+  /// 私有仓库的 raw 认证头（Future 只取一次，重试时由 [_load] 清空重取）。
+  Future<Map<String, String>> _rawHeaders() =>
+      _rawHeadersFuture ??= widget.surface.downloadAuthHeaders();
+
   @override
   void initState() {
     super.initState();
@@ -150,6 +153,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   Future<void> _load() async {
     // 重试前**复位错误态**：否则重试成功后仍会卡在错误页
     //（`_buildBody` 先看 `_error`，旧错误没清就永远看不到内容）。
+    _rawHeadersFuture = null;
     if (mounted) {
       setState(() {
         _loading = true;
@@ -480,6 +484,46 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     }
   }
 
+  /// 按 raw 地址渲染图片（[headers] 为空 = 匿名访问，仅公开仓库）。
+  Widget _rawImage(
+    ThemeData theme,
+    String url,
+    Map<String, String> headers,
+  ) {
+    return InteractiveViewer(
+      minScale: 0.5,
+      maxScale: 6,
+      child: Center(
+        child: Image.network(
+          url,
+          headers: headers.isEmpty ? null : headers,
+          fit: BoxFit.contain,
+          loadingBuilder: (
+            BuildContext context,
+            Widget child,
+            ImageChunkEvent? progress,
+          ) =>
+              progress == null
+                  ? child
+                  : const Center(child: CircularProgressIndicator()),
+          errorBuilder: (
+            BuildContext context,
+            Object error,
+            StackTrace? stack,
+          ) =>
+              // ★ 这里**不能**说「文件过大」：>1 MB 已经由 `_tooLargePane`
+              //   处理过了，走到这里说明是加载失败（认证、限流、网络），
+              //   说成文件过大会让人白折腾。
+              _notice(
+            theme,
+            Icons.broken_image_outlined,
+            _t('previewLoadFailed'),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// 用 raw 链接渲染（图片直接显示；音频交系统播放器）。
   ///
   /// ## 认证头：这里曾有一个必然失败的分支
@@ -505,53 +549,40 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
 
     switch (widget.kind) {
       case OgLPreviewKind.image:
+        // 公开仓库：不带任何认证头，直接按 raw 地址显示图像。
+        if (!widget.repoPrivate) {
+          return _rawImage(theme, url, const <String, String>{});
+        }
+        // 私有仓库：raw 一律需要令牌 —— 先取认证头，**等待中 / 取头失败时
+        // 不创建 `Image.network`**：否则会先发出一个无头的请求（必然 404），
+        // 把界面闪成「加载失败」。Future 存在 State 字段里，rebuild 不重取。
         return FutureBuilder<Map<String, String>>(
-          // ★ 判据是「私有仓库」，不是「是否走代理」。
-          //   私有仓库的 raw 一律需要令牌 —— 即便走了代理也一样
-          //   （实测：代理会原样转发 Authorization 头，没有它代理自己也取不到）。
-          //   公开仓库则相反：一个头都不该带。
-          //   旧写法 `proxied || !repoPrivate` 会在「私有 + 已接受加速」时
-          //   给出空头，于是代理拿到一个取不到内容的地址 —— 必然 404。
-          future: widget.repoPrivate
-              ? widget.surface.downloadAuthHeaders()
-              : Future<Map<String, String>>.value(const <String, String>{}),
-          builder:
-              (BuildContext context, AsyncSnapshot<Map<String, String>> snap) {
-            final Map<String, String> headers =
-                snap.data ?? const <String, String>{};
-            return InteractiveViewer(
-              minScale: 0.5,
-              maxScale: 6,
-              child: Center(
-                child: Image.network(
-                  url,
-                  // 空 map 等同不带头；这里只在私有仓库且未走代理时才有内容。
-                  headers: headers.isEmpty ? null : headers,
-                  fit: BoxFit.contain,
-                  loadingBuilder: (
-                    BuildContext context,
-                    Widget child,
-                    ImageChunkEvent? progress,
-                  ) =>
-                      progress == null
-                          ? child
-                          : const Center(child: CircularProgressIndicator()),
-                  errorBuilder: (
-                    BuildContext context,
-                    Object error,
-                    StackTrace? stack,
-                  ) =>
-                      // ★ 这里**不能**说「文件过大」：>1 MB 已经由
-                      //   `_tooLargePane` 处理过了，走到这里说明是加载失败
-                      //   （认证、限流、网络），说成文件过大会让人白折腾。
-                      _notice(
-                    theme,
-                    Icons.broken_image_outlined,
-                    _t('previewLoadFailed'),
-                  ),
+          future: _rawHeaders(),
+          builder: (
+            BuildContext context,
+            AsyncSnapshot<Map<String, String>> snap,
+          ) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: OgLSpace.md),
+                    Text(_t('loading'), style: theme.textTheme.bodySmall),
+                  ],
                 ),
-              ),
-            );
+              );
+            }
+            final Map<String, String>? headers = snap.data;
+            if (snap.hasError || headers == null) {
+              return _notice(
+                theme,
+                Icons.lock_outline,
+                _t('previewLoadFailed'),
+              );
+            }
+            return _rawImage(theme, url, headers);
           },
         );
       case OgLPreviewKind.audio:

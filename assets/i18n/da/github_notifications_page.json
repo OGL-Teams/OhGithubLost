@@ -6,5 +6,7 @@
   "empty": "Ingen meddelelser endnu",
   "unread": "Ulæst",
   "allReadDone": "Alle er nu markeret som læst",
-  "markReadFailed": "Fejl ved markering: {error}"
+  "markReadFailed": "Fejl ved markering: {error}",
+  "loadMore": "Indlæs flere",
+  "detailMeta": "Type {type} · Årsag {reason}"
 }

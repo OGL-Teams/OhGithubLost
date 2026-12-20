@@ -196,7 +196,7 @@
   "aboutSummary": "संस्करण और सहायता",
   "tagSort": "टैग क्रम",
   "tagSortName": "नाम अनुसार",
-  "tagSortUpdated": "अपडेट अनुसार",
+  "tagSortNameDesc": "नाम के अनुसार उल्टा क्रम",
   "tagsPerPage": "प्रति पृष्ठ टैग की संख्या",
   "tagDeleteConfirm": "हटाने से पहले पुष्टि",
   "tagDeleteConfirmDesc": "टैग हटाने से पहले दूसरी बार पुष्टि दिखाएँ",

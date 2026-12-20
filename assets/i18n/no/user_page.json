@@ -10,5 +10,6 @@
   "followingLabel": "Følger",
   "contribution": "Bidrag",
   "noContribution": "Ingen offentlige bidrag ennå",
-  "noRepos": "Ingen offentlige depoter ennå"
+  "noRepos": "Ingen offentlige depoter ennå",
+  "followStateFailed": "Klarte ikke å laste inn følgestatusen"
 }

@@ -25,6 +25,10 @@ class NetSelfTest {
   static DateTime? _cachedAt;
   static String? _cachedHost;
 
+  /// 同主机在途自检合并（★ 6 P2-5：并发失败不再各自跑一份完整自检）。
+  static final Map<String, Future<String>> _inFlight =
+      <String, Future<String>>{};
+
   /// 带缓存的运行：`ttl` 内、**同一主机**重复调用直接返回上次报告
   /// （重试链路只自测一次，避免拖慢失败路径）。
   static Future<String> cachedOrRun(
@@ -40,11 +44,23 @@ class NetSelfTest {
         DateTime.now().difference(lastAt) < ttl) {
       return last;
     }
-    final report = await run(host, timeout: timeout);
-    _cachedReport = report;
-    _cachedAt = DateTime.now();
-    _cachedHost = host;
-    return report;
+    final Future<String>? pending = _inFlight[host];
+    if (pending != null) {
+      return pending;
+    }
+    final Future<String> task = run(host, timeout: timeout);
+    _inFlight[host] = task;
+    try {
+      final String report = await task;
+      _cachedReport = report;
+      _cachedAt = DateTime.now();
+      _cachedHost = host;
+      return report;
+    } finally {
+      if (identical(_inFlight[host], task)) {
+        _inFlight.remove(host);
+      }
+    }
   }
 
   /// 运行自检（平台实现见文件头注释）。

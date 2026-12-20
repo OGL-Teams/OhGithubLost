@@ -10,5 +10,6 @@
   "followingLabel": "フォロー",
   "contribution": "貢献",
   "noContribution": "公開されている貢献はありません",
-  "noRepos": "公開されているリポジトリはありません"
+  "noRepos": "公開されているリポジトリはありません",
+  "followStateFailed": "フォロー状態の読み込みに失敗しました"
 }

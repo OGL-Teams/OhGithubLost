@@ -6,5 +6,7 @@
   "empty": "Nenhuma notificação no momento",
   "unread": "Não lidas",
   "allReadDone": "Todas as notificações foram marcadas como lidas",
-  "markReadFailed": "Falha ao marcar: {error}"
+  "markReadFailed": "Falha ao marcar: {error}",
+  "loadMore": "Carregar mais",
+  "detailMeta": "Tipo {type} · Motivo {reason}"
 }

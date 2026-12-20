@@ -1048,7 +1048,7 @@ class RepositoryCache implements ConsistencyCache {
       _pruneInFlight = false;
       if (removed > 0) {
         _diagnostics.info('CACHE', '周期性淘汰完成',
-            code: 'OGL-CONS-004', data: <String, Object?>{'removed': removed});
+            code: 'OGL-CONS-006', data: <String, Object?>{'removed': removed});
       }
     }).catchError((Object error) {
       _pruneInFlight = false;
@@ -1078,10 +1078,11 @@ class RepositoryCache implements ConsistencyCache {
       // 撕裂写（掉电 / 中断）在这里被挡住，坏内容绝不会流向上层或远端。
       if (content.length != expectedLength ||
           (await _hashOf(content)) != expectedHash) {
+        // ★ 6 P3-4：完整性失败独立事件码（208 是 D7 需确认）。
         _diagnostics.error(
           'CACHE',
           '本地内容完整性校验失败，已丢弃',
-          code: 'OGL-CONS-208',
+          code: 'OGL-CONS-211',
           data: <String, Object?>{
             'key': encoded,
             'expectedLen': expectedLength,

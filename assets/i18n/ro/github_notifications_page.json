@@ -6,5 +6,7 @@
   "empty": "Nicio notificare momentană",
   "unread": "Necitite",
   "allReadDone": "Toate au fost marcate ca citite",
-  "markReadFailed": "Eșec la marcarea ca citit: {error}"
+  "markReadFailed": "Eșec la marcarea ca citit: {error}",
+  "loadMore": "Încărcare mai multe",
+  "detailMeta": "Tip {type} · Motiv {reason}"
 }

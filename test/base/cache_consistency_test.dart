@@ -559,7 +559,7 @@ void main() {
       final again = await isolated.read(_keyA);
       expect(again?.content, 'clean-content', reason: '必须回源取干净内容');
       expect(
-        diagnostics.logTail.any((entry) => entry.code == 'OGL-CONS-208'),
+        diagnostics.logTail.any((entry) => entry.code == 'OGL-CONS-211'),
         isTrue,
       );
     });

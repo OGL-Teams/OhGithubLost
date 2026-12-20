@@ -10,6 +10,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -67,9 +68,18 @@ class AboutPage extends StatelessWidget {
   OgLNotifier _notifier(BuildContext context) =>
       OgLNotifier(ScaffoldMessenger.of(context));
 
-  /// 打开外链（失败时把链接复制到剪贴板并如实提示，不谎报成功）。
+  /// 打开外链（只放行 http/https；失败时把链接复制到剪贴板并如实提示）。
   Future<void> _openUrl(BuildContext context, String url) async {
     if (url.isEmpty) {
+      return;
+    }
+    // ★ 只放行 http/https：`file://` / `javascript:` 之类一律拒绝并提示，
+    //   既不去打开，也不把不安全链接复制给用户。
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      if (context.mounted) {
+        _notifier(context).warning(OgLI18n.instance.t('common', 'linkInvalid'));
+      }
       return;
     }
     // ★ launchUrl 在"没有应用能处理"时是**返回 false** 而不是抛异常；
@@ -77,8 +87,7 @@ class AboutPage extends StatelessWidget {
     //   （ogLCopyText 返回 bool），此前忽略返回值 → 复制失败仍提示"已复制"。
     bool launched = false;
     try {
-      launched =
-          await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       launched = false;
     }
@@ -105,25 +114,11 @@ class AboutPage extends StatelessWidget {
   }
 
   /// 打开仓库页面（赞助 = 给仓库加星，落在 GitHub 上完成）。
-  Future<void> _openSponsor(BuildContext context) async {
-    final String url = OgLProjectInfo.repositoryUrl;
-    final Uri uri = Uri.parse(url);
-    bool launched = false;
-    try {
-      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      launched = false;
-    }
-    if (launched) {
-      return;
-    }
-    // 打不开外部浏览器时的兜底：**先真的把链接写进剪贴板**，再按结果如实提示
-    // —— 此前只弹提示不复制，属于谎报成功；tag 也与此前统一。
-    if (!context.mounted) {
-      return;
-    }
-    await _copyFallback(context, url);
-  }
+  ///
+  /// 与 [_openUrl] 同一实现：scheme 白名单（http/https）、打不开时复制兜底
+  /// 都只在一处定义。
+  Future<void> _openSponsor(BuildContext context) =>
+      _openUrl(context, OgLProjectInfo.repositoryUrl);
 
   Future<void> _copy(BuildContext context, String text, String label) async {
     final bool ok = await ogLCopyText(text, tag: label);
@@ -380,7 +375,7 @@ class AboutPage extends StatelessWidget {
                         _KeyValueRow(label: entry.key, value: entry.value),
                       _KeyValueRow(
                         label: _t('layerBridges'),
-                        value: snapshot.bridges.join('、'),
+                        value: snapshot.bridges.join(', '),
                       ),
                       _KeyValueRow(
                         label: _t('services'),
@@ -444,7 +439,7 @@ class AboutPage extends StatelessWidget {
                     ],
                   ),
                   if (runtimeGate != null && runtimeGate!.isNotEmpty)
-                    _runtimeGateTile(theme),
+                    _runtimeGateTile(),
                   _permissionSelfTestTile(theme),
                 ],
                 const SizedBox(height: OgLSpace.xl),
@@ -504,9 +499,8 @@ class AboutPage extends StatelessWidget {
         rows.add(const Divider(
             height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg));
       }
-      if (rows.isNotEmpty) {
-        rows.removeLast(); // 组尾不留分隔线（下组标题自带间距）
-      }
+      // 组尾不留分隔线（下组标题自带间距）：上一行刚 add 过，必有元素。
+      rows.removeLast();
     }
     return rows;
   }
@@ -585,7 +579,7 @@ class AboutPage extends StatelessWidget {
   ///
   /// 告警已由 diagnostics → 通知中心实时触达；此处只是"关于页自检"的
   /// 静态快照（构建时取一次，不轮询），让技术人员能看到阈值与当前统计。
-  Widget _runtimeGateTile(ThemeData theme) {
+  Widget _runtimeGateTile() {
     final Map<String, Object?> gate = runtimeGate ?? const <String, Object?>{};
     return _diagnosticTile(
       title: _t('runtimeGates'),
@@ -728,14 +722,19 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
   bool _done = false;
   OgLAppUpdateInfo? _info;
 
+  /// 当前版本未知（空串 / 纯空白）：没法比较，不该显示成「检查失败」。
+  bool get _versionUnknown => widget.currentVersion.trim().isEmpty;
+
   @override
   void initState() {
     super.initState();
-    unawaited(_check());
+    if (!_versionUnknown) {
+      unawaited(_check());
+    }
   }
 
   Future<void> _check() async {
-    if (_checking) {
+    if (_checking || _versionUnknown) {
       return;
     }
     if (_done) {
@@ -759,6 +758,9 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
   }
 
   String get _subtitle {
+    if (_versionUnknown) {
+      return _t('checkUpdateUnknownVersion');
+    }
     if (_checking) {
       return _t('checkUpdateChecking');
     }
@@ -786,11 +788,13 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
         tone: newer ? OgLTone.primary : OgLTone.neutral,
       ),
       subtitleMaxLines: 2,
-      onTap: newer ? () => unawaited(widget.openUrl(info.releaseUrl)) : _check,
+      onTap: newer
+          ? () => unawaited(widget.openUrl(info.releaseUrl))
+          : (_versionUnknown ? null : _check),
       trailing: IconButton(
         icon: const Icon(OgLIcons.refresh),
         tooltip: _t('checkUpdate'),
-        onPressed: _checking ? null : _check,
+        onPressed: (_checking || _versionUnknown) ? null : _check,
       ),
     );
   }
@@ -818,14 +822,25 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
   @override
   void initState() {
     super.initState();
+    // 语料已加载过：本帧直接给出内容（不闪 spinner；此时尚未 build，
+    // 直接赋值即可，不能在 initState 里 setState）。
+    if (OgLQuoteService.cached != null) {
+      _quote = OgLQuoteService.random();
+      _loading = false;
+      return;
+    }
     unawaited(_load());
   }
 
   Future<void> _load() async {
-    // 语料已加载过：本帧直接给出内容（不闪 spinner）。
+    // 语料已加载过：直接给出内容（不闪 spinner）。
+    // ★ 走 setState：重试按钮把 `_loading` 置真后调用本方法，若只赋值
+    //   不通知，界面会永远停在 spinner 上。
     if (OgLQuoteService.cached != null) {
-      _quote = OgLQuoteService.random();
-      _loading = false;
+      setState(() {
+        _quote = OgLQuoteService.random();
+        _loading = false;
+      });
       return;
     }
     try {
@@ -885,7 +900,11 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
           SingleChildScrollView(
         padding: const EdgeInsets.all(OgLSpace.lg),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: c.maxHeight - OgLSpace.lg * 2),
+          // 矮屏 / 横屏下 `maxHeight - 2*lg` 可能为负（BoxConstraints 会断言），
+          // 夹到 0 等价于「内容不足时不额外撑高」。
+          constraints: BoxConstraints(
+            minHeight: math.max(0.0, c.maxHeight - OgLSpace.lg * 2),
+          ),
           child: Center(
             child: Material(
               color: theme.colorScheme.surfaceContainerLow,

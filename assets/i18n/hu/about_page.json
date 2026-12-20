@@ -23,18 +23,11 @@
   "trustWarnings": "Bizalmi figyelmeztetések",
   "version": "{version} verzió",
   "credits": "Köszönetnyilvánítás",
-  "creditsDesc": "Ez az alkalmazás a következő nyílt forráskódú projektekre épül",
   "licenseCare": "Licencek ismertetése",
-  "licenseCareDesc": "A projekt Apache-2.0 licenc alatt áll; a függőségek mind permisszív licencek",
   "licenseWhyApache": "Az Apache-2.0 szabadalmi engedélyt tartalmaz, és a terjesztéskor megkívánja a licenc és a NOTICE másolatának mellékelését.",
   "licenseWhyOthers": "Az MIT és a BSD-3-Clause megkívánja a szerzői jogi nyilatkozat megőrzését; egyiknek sincs copyleft hatása.",
   "licenseWhyNoCopyleft": "Minden függőség permisszív licenc alatt áll, így összeegyeztethető a projekt licencével.",
   "contributors": "Közreműködők",
-  "contributorsDesc": "A repository commit-előzményei alapján",
-  "roleMaintainer": "Fő fejlesztő",
-  "roleAutomation": "Automatikus build és kiadás",
-  "roleCommit": "Kód hozzájárulás",
-  "commitCount": "{count} commit",
   "licenseSection": "Licenc szerint",
   "viewLicenses": "Összes licenc megtekintése",
   "dependencies": "Függőségek",
@@ -52,5 +45,6 @@
   "updateAvailable": "Új verzió: {version} — koppintson",
   "upToDate": "Naprakész",
   "quoteHint": "Koppintson a következőért",
-  "quoteUnavailable": "Az idézetek nem elérhetők"
+  "quoteUnavailable": "Az idézetek nem elérhetők",
+  "checkUpdateUnknownVersion": "A jelenlegi verzió ismeretlen, ezért nem ellenőrizhető frissítés"
 }

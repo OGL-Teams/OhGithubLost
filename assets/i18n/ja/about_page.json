@@ -23,18 +23,11 @@
   "trustWarnings": "信頼チェーンの警告",
   "version": "バージョン {version}",
   "credits": "クレジット",
-  "creditsDesc": "本アプリを支えるオープンソースプロジェクト",
   "licenseCare": "ライセンスについて",
-  "licenseCareDesc": "本プロジェクトは Apache-2.0 を採用しています。依存関係はいずれもパーミッシブライセンスです",
   "licenseWhyApache": "Apache-2.0 には特許ライセンスが含まれ、配布時にライセンスと NOTICE の写しを添付することが求められます。",
   "licenseWhyOthers": "MIT と BSD-3-Clause は著作権表示の保持を求めます。いずれも copyleft による伝播はありません。",
   "licenseWhyNoCopyleft": "すべての依存関係がパーミッシブライセンスであり、本プロジェクトのライセンスと互換性があります。",
   "contributors": "コントリビューター",
-  "contributorsDesc": "リポジトリのコミット履歴から",
-  "roleMaintainer": "主な開発者",
-  "roleAutomation": "ビルドとリリースの自動化",
-  "roleCommit": "コードのコミット",
-  "commitCount": "{count} 件のコミット",
   "licenseSection": "ライセンス別",
   "viewLicenses": "すべてのライセンスを表示",
   "dependencies": "依存関係",
@@ -52,5 +45,6 @@
   "updateAvailable": "新しいバージョン {version} があります — タップして表示",
   "upToDate": "最新です",
   "quoteHint": "タップして次へ",
-  "quoteUnavailable": "名言は利用できません"
+  "quoteUnavailable": "名言は利用できません",
+  "checkUpdateUnknownVersion": "現在のバージョンが不明なため、アップデートの確認ができません"
 }

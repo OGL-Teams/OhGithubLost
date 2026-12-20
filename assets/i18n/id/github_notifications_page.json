@@ -6,5 +6,7 @@
   "empty": "Belum ada notifikasi",
   "unread": "Belum Dibaca",
   "allReadDone": "Semua telah ditandai sebagai sudah dibaca",
-  "markReadFailed": "Gagal menandai: {error}"
+  "markReadFailed": "Gagal menandai: {error}",
+  "loadMore": "Muat lebih banyak",
+  "detailMeta": "Tipe {type} · Alasan {reason}"
 }

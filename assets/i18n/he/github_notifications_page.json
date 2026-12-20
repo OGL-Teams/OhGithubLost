@@ -6,5 +6,7 @@
   "empty": "אין הודעות כרגע",
   "unread": "לא נקראו",
   "allReadDone": "הכול סומן כנקרא",
-  "markReadFailed": "הסימון נכשל: {error}"
+  "markReadFailed": "הסימון נכשל: {error}",
+  "loadMore": "טען עוד",
+  "detailMeta": "סוג {type} · סיבה {reason}"
 }

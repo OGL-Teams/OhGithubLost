@@ -36,5 +36,10 @@
   "retriedCount": "Försökte igen med {n} misslyckade nedladdningar",
   "threads": "{n} trådar",
   "viewDownloadsFallback": "Kunde inte öppna sidan Nedladdningar, sökvägen har kopierats: /download",
-  "sizeUnknown": "Total storlek okänd (nedladdningen kan ändå fortsätta)"
+  "sizeUnknown": "Total storlek okänd (nedladdningen kan ändå fortsätta)",
+  "errorNetwork": "Nätverksfel, nedladdningen misslyckades",
+  "errorDisk": "Misslyckades med att skriva till disken",
+  "errorIntegrity": "Filintegritetskontrollen misslyckades",
+  "errorNeedsAuth": "Du måste logga in för att kunna ladda ner",
+  "errorUnsupported": "Denna nedladdning stöds inte på den aktuella plattformen"
 }

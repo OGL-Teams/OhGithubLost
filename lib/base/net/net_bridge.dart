@@ -91,7 +91,7 @@ class NetBridge implements NetTransport {
   /// ★ 真正的写入点是 [DnsService.applySelection]（它会**作废旧解析缓存**）。
   ///   早先这里直接改字段，缓存里的旧答案会照旧返回最多 TTL（5 分钟）——
   ///   用户看到的就是"设置改了却没生效"。
-  void applyDnsSelection({
+  bool applyDnsSelection({
     required bool custom,
     required String serverId,
     required bool preferDoh,
@@ -100,7 +100,7 @@ class NetBridge implements NetTransport {
   }) {
     final service = dns;
     if (service == null) {
-      return;
+      return false;
     }
     // ★ 自定义 DNS：用户在设置里填了 IP 就构造一个临时 DnsServer 传下去。
     //   DoH 端点必须是 `https://`（明文 HTTP 的 DoH 等于不设防），
@@ -119,14 +119,15 @@ class NetBridge implements NetTransport {
                 ? customDohUrl.trim()
                 : null,
           );
-    service.applySelection(
+    // ★ F-07：applySelection 返回 false = 策略未生效（自定义地址为空/非法、
+    //   或服务商 id 无效）。它内部已写 OGL-DNS-409 诊断。
+    // ★ 6 P2-8：结果透传给上层（此前丢弃，界面只能显示"已保存"）。
+    return service.applySelection(
       custom: custom,
       serverId: serverId,
       preferDoh: preferDoh,
       customServer: customServer,
     );
-    // ★ F-07：applySelection 返回 false = 策略未生效（自定义地址为空/非法、
-    //   或服务商 id 无效）。它内部已写 OGL-DNS-409 诊断，不静默。
   }
 
   /// 发送请求。

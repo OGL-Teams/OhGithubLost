@@ -1119,8 +1119,8 @@ class _SettingsPageState extends State<SettingsPage> {
           _SettingsRow(title: _t('codeDesc')),
           _SettingsChoiceRow<String>(
             title: _t('tagSort'),
-            valueLabel: value.tagSort == 'updated'
-                ? _t('tagSortUpdated')
+            valueLabel: value.tagSort == 'nameDesc'
+                ? _t('tagSortNameDesc')
                 : _t('tagSortName'),
             current: value.tagSort,
             options: <OgLSettingsChoice<String>>[
@@ -1129,8 +1129,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 label: _t('tagSortName'),
               ),
               OgLSettingsChoice<String>(
-                value: 'updated',
-                label: _t('tagSortUpdated'),
+                value: 'nameDesc',
+                label: _t('tagSortNameDesc'),
               ),
             ],
             onSelected: (String v) => unawaited(_settings.setTagSort(v)),

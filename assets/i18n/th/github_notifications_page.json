@@ -6,5 +6,7 @@
   "empty": "ยังไม่มีประกาศ",
   "unread": "ยังไม่ได้อ่าน",
   "allReadDone": "ทำเครื่องหมายว่าอ่านแล้วทั้งหมดเรียบร้อยแล้ว",
-  "markReadFailed": "ทำเครื่องหมายล้มเหลว: {error}"
+  "markReadFailed": "ทำเครื่องหมายล้มเหลว: {error}",
+  "loadMore": "โหลดเพิ่มเติม",
+  "detailMeta": "ประเภท {type} · เหตุผล {reason}"
 }

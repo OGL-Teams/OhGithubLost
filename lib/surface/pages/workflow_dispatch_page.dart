@@ -279,14 +279,26 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   }
 
   /// 从下拉变更工作流时调用。
-  void _selectWorkflow(Map<String, dynamic> wf) {
+  ///
+  /// 表单已修改（[_dirty]）且换的是**不同**工作流时，先确认放弃改动 ——
+  /// 切换会重新加载 YAML 表单、清掉用户填写的参数，不允许静默丢弃。
+  Future<void> _selectWorkflow(Map<String, dynamic> wf) async {
+    final String nextPath = ghStr(wf, 'path');
+    if (nextPath != _selectedPath && _dirty) {
+      final bool? discard = await _confirmDiscard();
+      if (discard != true || !mounted) {
+        return;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _selected = ghInt(wf, 'id').toString();
-      _selectedPath = ghStr(wf, 'path');
+      _selectedPath = nextPath;
     });
-    final String? path = _selectedPath;
-    if (path != null && path.isNotEmpty) {
-      _loadForm(path);
+    if (nextPath.isNotEmpty) {
+      await _loadForm(nextPath);
     }
   }
 
@@ -501,7 +513,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
               // 放到下一帧执行。
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted && _selected == null) {
-                  _selectWorkflow(workflows.first);
+                  unawaited(_selectWorkflow(workflows.first));
                 }
               });
             }
@@ -535,7 +547,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          onTap: _busy ? null : () => _selectWorkflow(wf),
+                          onTap: _busy
+                              ? null
+                              : () => unawaited(_selectWorkflow(wf)),
                         ),
                     ],
                   ),

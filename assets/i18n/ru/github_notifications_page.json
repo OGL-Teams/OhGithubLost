@@ -6,5 +6,7 @@
   "empty": "Уведомлений нет",
   "unread": "Непрочитанное",
   "allReadDone": "Все отмечены как прочитанные",
-  "markReadFailed": "Не удалось отметить: {error}"
+  "markReadFailed": "Не удалось отметить: {error}",
+  "loadMore": "Загрузить ещё",
+  "detailMeta": "Тип {type} · Причина {reason}"
 }

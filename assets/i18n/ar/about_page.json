@@ -23,18 +23,11 @@
   "trustWarnings": "تحذيرات الثقة",
   "version": "الإصدار {version}",
   "credits": "شكر وتقدير",
-  "creditsDesc": "تدعم هذه المشاريع مفتوحة المصدر هذا التطبيق",
   "licenseCare": "ملاحظات الترخيص",
-  "licenseCareDesc": "يعتمد هذا المشروع رخصة Apache-2.0، وجميع اعتماداته برخ permissive (متساهلة)",
   "licenseWhyApache": "تتضمّن Apache-2.0 تفويضًا ببراءات الاختراع، وتشترط توفير نسخة من الرخصة وملف NOTICE مع كل عملية توزيع.",
   "licenseWhyOthers": "تشترط MIT وBSD-3-Clause الإبقاء على إشعار حقوق النشر؛ وكلاهما خالٍ من copyleft المعدي.",
   "licenseWhyNoCopyleft": "جميع الاعتمادات برخ permissive (متساهلة) ومتوافقة مع رخصة هذا المشروع.",
   "contributors": "المساهمون",
-  "contributorsDesc": "من سجلّ التزامات المستودع",
-  "roleMaintainer": "المطوّر الرئيسي",
-  "roleAutomation": "البناء الآلي والنشر",
-  "roleCommit": "إيداع الشيفرة",
-  "commitCount": "‏{count} التزامًا",
   "licenseSection": "حسب الترخيص",
   "viewLicenses": "عرض كل التراخيص",
   "dependencies": "تبعيات وقت التشغيل",
@@ -52,5 +45,6 @@
   "updateAvailable": "إصدار جديد {version} متاح — انقر للعرض",
   "upToDate": "أنت على أحدث إصدار",
   "quoteHint": "انقر لاقتباس آخر",
-  "quoteUnavailable": "الاقتباسات غير متاحة"
+  "quoteUnavailable": "الاقتباسات غير متاحة",
+  "checkUpdateUnknownVersion": "الإصدار الحالي غير معروف، تعذر التحقق من وجود تحديثات"
 }

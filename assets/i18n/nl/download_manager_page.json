@@ -36,5 +36,10 @@
   "retriedCount": "{n} mislukte taken opnieuw geprobeerd",
   "threads": "{n} verbindingen",
   "viewDownloadsFallback": "Kan de downloadpagina niet openen; het pad is gekopieerd: /download",
-  "sizeUnknown": "Totale grootte onbekend (downloaden kan doorgaan)"
+  "sizeUnknown": "Totale grootte onbekend (downloaden kan doorgaan)",
+  "errorNetwork": "Netwerkprobleem; download mislukt",
+  "errorDisk": "Schrijven naar schijf mislukt",
+  "errorIntegrity": "Bestandsintegriteitscontrole mislukt",
+  "errorNeedsAuth": "Inloggen is vereist om te downloaden",
+  "errorUnsupported": "Dit platform ondersteunt deze download niet"
 }

@@ -85,12 +85,13 @@ class SurfaceBridge {
       required String customDohUrl,
     }) =>
         net?.applyDnsSelection(
-      custom: custom,
-      serverId: serverId,
-      preferDoh: preferDoh,
-      customIp: customIp,
-      customDohUrl: customDohUrl,
-    ),
+          custom: custom,
+          serverId: serverId,
+          preferDoh: preferDoh,
+          customIp: customIp,
+          customDohUrl: customDohUrl,
+        ) ??
+        false,
     dnsChoicesOf: () => net?.dnsServerChoices ?? const <String, String>{},
     dnsSummaryOf: () =>
         net?.dnsSummary ?? OgLI18n.instance.t('common', 'systemResolve'),
@@ -118,10 +119,12 @@ class SurfaceBridge {
       if (uri == null) {
         return false;
       }
-      await OgLStorage.setSafTreeUri(uri);
-      return true;
+      // ★ 6 P2-6：写盘失败如实返回 false（当前会话仍可写，但重启会丢授权）。
+      return OgLStorage.setSafTreeUri(uri);
     },
-    clearSafOf: () => OgLStorage.setSafTreeUri(null),
+    clearSafOf: () async {
+      await OgLStorage.setSafTreeUri(null);
+    },
   );
 
   /// 从内核桥表解析（展示层的标准取用方式）。
@@ -300,7 +303,8 @@ class SurfaceBridge {
   String get dnsSummary => netSettings.dnsSummary;
 
   /// 把当前设置里的 DNS 选择应用到网络底座（策略对象可变 → 即时生效）。
-  void applyDns() => netSettings.applyDns();
+  /// 把 DNS 选择应用到网络底座；返回是否生效（false = 被底座拒绝）。
+  bool applyDns() => netSettings.applyDns();
 
   /// 便捷：改 DNS 模式并即刻应用。
   Future<void> setDnsMode(String mode) => netSettings.setDnsMode(mode);

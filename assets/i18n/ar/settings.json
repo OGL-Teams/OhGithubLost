@@ -196,7 +196,7 @@
   "aboutSummary": "الإصدار والمساعدة",
   "tagSort": "ترتيب الوسوم",
   "tagSortName": "حسب الاسم",
-  "tagSortUpdated": "حسب التحديث",
+  "tagSortNameDesc": "ترتيب حسب الاسم تنازليًا",
   "tagsPerPage": "عدد الوسوم في الصفحة",
   "tagDeleteConfirm": "تأكيد قبل الحذف",
   "tagDeleteConfirmDesc": "إظهار رسالة تأكيد ثانية قبل حذف الوسم",

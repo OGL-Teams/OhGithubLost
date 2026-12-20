@@ -10,5 +10,6 @@
   "followingLabel": "Volgt",
   "contribution": "Bijdragen",
   "noContribution": "Momenteel geen openbare bijdragen",
-  "noRepos": "Momenteel geen openbare repositories"
+  "noRepos": "Momenteel geen openbare repositories",
+  "followStateFailed": "Fout bij het laden van de volgstatus"
 }

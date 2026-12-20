@@ -38,6 +38,10 @@ export '../domain/gh/repo_file_service.dart' hide RepoFileService;
 /// 下载：暴露任务 / 分类 / 状态，**隐藏**下载管理器。
 export '../domain/ix/ix_download.dart' hide IxDownloadManager;
 
+/// 下载失败的结构化分类（页面按 kind 映射本地化文案，而不是回显域层中文）。
+export '../domain/ix/ix_download_error.dart'
+    show IxDownloadError, IxDownloadErrorKind;
+
 /// 通知：暴露通知模型，**隐藏**通知中心实现。
 export '../domain/ix/ix_notify.dart' hide IxNotificationCenter;
 

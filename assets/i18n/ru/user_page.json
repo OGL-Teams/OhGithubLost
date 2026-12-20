@@ -10,5 +10,6 @@
   "followingLabel": "Подписки",
   "contribution": "Вклад",
   "noContribution": "Публичного вклада нет",
-  "noRepos": "Публичных репозиториев нет"
+  "noRepos": "Публичных репозиториев нет",
+  "followStateFailed": "Не удалось загрузить статус подписки"
 }

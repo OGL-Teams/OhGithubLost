@@ -664,14 +664,14 @@ class DnsCache {
   /// 当前条目数。
   int get size => _entries.length;
 
-  /// 读取（自动剔除过期项）。
+  /// 读取（自动剔除过期项）。键统一小写（域名大小写不敏感）。
   DnsAnswer? get(String host) {
-    final answer = _entries[host];
+    final answer = _entries[host.toLowerCase()];
     if (answer == null) {
       return null;
     }
     if (answer.isExpiredAt(DateTime.now())) {
-      _entries.remove(host);
+      _entries.remove(host.toLowerCase());
       return null;
     }
     return answer;
@@ -679,7 +679,7 @@ class DnsCache {
 
   /// 写入。
   void put(String host, DnsAnswer answer) {
-    _entries[host] = answer;
+    _entries[host.toLowerCase()] = answer;
     if (_entries.length <= maxEntries) {
       return;
     }
@@ -709,6 +709,11 @@ class DnsCache {
       }
       _entries.remove(soonest);
     }
+  }
+
+  /// 只作废单个主机的缓存（连接失败善后用，不再一锅端全部域名）。
+  void invalidate(String host) {
+    _entries.remove(host.toLowerCase());
   }
 
   /// 清空。
@@ -869,7 +874,10 @@ class DnsService {
         : builtinDnsServers
             .where((DnsServer server) => server.id == serverId)
             .toList();
-    if (picked.isEmpty) {
+    // ★ 6 P1-1：系统模式不依赖 serverId 合法性——关闭「自定义 DNS」时
+    //   `dnsServerId` 可能仍是 `'custom'`（settings 只改 dnsMode），此前
+    //   这里 selected 为空 → 提前 return false，策略永远停在 custom。
+    if (picked.isEmpty && custom) {
       _diagnostics?.warn(
         'DNS',
         'DNS 服务商 id 无效，维持原策略（不静默套用旧服务器）',
@@ -955,6 +963,8 @@ class DnsService {
     if (host.isEmpty) {
       throw const DnsException('主机名为空');
     }
+    // ★ 6 P3-7：域名大小写不敏感——统一小写，缓存/in-flight 不再分叉。
+    host = host.toLowerCase();
     if (_ipv4Shape.hasMatch(host)) {
       // B1-B-09：逐段 0..255；私网/回环 IP 字面量不作为解析目标
       // （避免自定义 DNS 把域名指向内网或云元数据）。
@@ -993,7 +1003,11 @@ class DnsService {
     try {
       return await task;
     } finally {
-      _inFlight.remove(host);
+      // ★ 6 P3-7：只移除自己登记的那一条（策略切换后新建的任务不能被旧
+      //   finally 删掉，否则同域会并发两份解析互相覆盖）。
+      if (identical(_inFlight[host], task)) {
+        _inFlight.remove(host);
+      }
     }
   }
 

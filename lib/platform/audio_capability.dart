@@ -60,6 +60,9 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
   /// 在途的引擎初始化（并发 playAsset 合并成一次 init）。
   Future<void>? _initializing;
 
+  /// 已 dispose：在途 init 完成后不得再置 `_ready`。
+  bool _disposed = false;
+
   /// 回调抛错不得逃出本方法（契约：不抛异常）。
   static void _safeReport(void Function(Object error)? onError, Object error) {
     if (onError == null) {
@@ -96,6 +99,13 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
           } finally {
             _initializing = null;
           }
+          if (_disposed) {
+            // ★ 6 P3-13：初始化期间已 dispose → 立即释放，不置 _ready。
+            try {
+              soloud.deinit();
+            } catch (_) {}
+            return false;
+          }
           _ready = true;
         }
       } catch (error) {
@@ -122,6 +132,14 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
 
   @override
   Future<void> dispose() async {
+    _disposed = true;
+    // ★ 6 P3-13：等待在途 init 落地后再释放，避免与 init 竞态。
+    final Future<void>? pending = _initializing;
+    if (pending != null) {
+      try {
+        await pending;
+      } catch (_) {}
+    }
     if (!_ready) {
       return;
     }

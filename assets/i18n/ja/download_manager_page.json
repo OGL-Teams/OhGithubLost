@@ -36,5 +36,10 @@
   "retriedCount": "{n} 件の失敗タスクを再試行しました",
   "threads": "{n} スレッド",
   "viewDownloadsFallback": "ダウンロード管理ページを開けませんでした。パスをコピーしました：/download",
-  "sizeUnknown": "合計サイズは不明です（ダウンロードは続行できます）"
+  "sizeUnknown": "合計サイズは不明です（ダウンロードは続行できます）",
+  "errorNetwork": "ネットワークに異常が発生し、ダウンロードに失敗しました",
+  "errorDisk": "ディスクへの書き込みに失敗しました",
+  "errorIntegrity": "ファイルの整合性チェックに失敗しました",
+  "errorNeedsAuth": "ログイン後にダウンロードできます",
+  "errorUnsupported": "現在のプラットフォームではこのダウンロードはサポートされていません"
 }

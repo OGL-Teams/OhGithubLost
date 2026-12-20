@@ -178,7 +178,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
                         for (final OgLLocale item in OgLI18n.locales)
                           DropdownMenuItem<String>(
                             value: item.code,
-                            child: Text('${item.label}（${item.code}）'),
+                            child: Text('${item.label} (${item.code})'),
                           ),
                       ],
                     ),

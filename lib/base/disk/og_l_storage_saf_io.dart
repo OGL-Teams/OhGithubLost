@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:saf_stream/saf_stream.dart';
 import 'package:saf_util/saf_util.dart';
 
+import '../../kernel/log/og_l_log_file.dart';
+
 /// SAF（Storage Access Framework）与 SAF 配置的平台侧实现。
 abstract final class OgLSafBridge {
   /// SAF 配置文件名（存在**应用支持目录**：一定可写，不需要任何权限）。
@@ -89,8 +91,11 @@ abstract final class OgLSafBridge {
     return null;
   }
 
-  /// 持久化 SAF 授权（`null` = 清除）。
-  static Future<void> saveConfig(String? uri) async {
+  /// 持久化 SAF 授权（`null` = 清除）。返回是否真正落盘。
+  ///
+  /// ★ 6 P2-6：写失败此前只 debugPrint（release 被剥离）→ 用户以为授权
+  ///   成功、重启后无声退回内部目录。现在写失败留痕并如实返回 false。
+  static Future<bool> saveConfig(String? uri) async {
     try {
       final File file = await _configFile();
       if (uri == null) {
@@ -100,10 +105,11 @@ abstract final class OgLSafBridge {
       } else {
         await file.writeAsString(uri, flush: true);
       }
+      return true;
     } catch (error) {
-      // 纯静态工具类、无 KernelDiagnostics 注入点；写失败不阻断流程，
-      // 保留 debugPrint 留痕（release 下被剥离不影响功能，见 R7 审计）。
+      OgLLogFile.line('STORAGE', '写入 SAF 配置失败：$error', level: 'ERR');
       debugPrint('OGL 存储：写入 SAF 配置失败：$error');
+      return false;
     }
   }
 

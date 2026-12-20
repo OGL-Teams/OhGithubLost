@@ -6,5 +6,7 @@
   "empty": "Inga meddelanden för tillfället",
   "unread": "Olästa",
   "allReadDone": "Alla har markerats som lästa",
-  "markReadFailed": "Misslyckades med att markera: {error}"
+  "markReadFailed": "Misslyckades med att markera: {error}",
+  "loadMore": "Ladda fler",
+  "detailMeta": "Typ {type} · Anledning {reason}"
 }

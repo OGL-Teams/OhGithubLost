@@ -36,5 +36,10 @@
   "retriedCount": "Prøvde {n} feilede oppgaver på nytt",
   "threads": "{n} tråder",
   "viewDownloadsFallback": "Kunne ikke åpne nedlastingssiden, stien er kopiert: /download",
-  "sizeUnknown": "Totalstørrelsen er ukjent (nedlastingen kan fortsette likevel)"
+  "sizeUnknown": "Totalstørrelsen er ukjent (nedlastingen kan fortsette likevel)",
+  "errorNetwork": "Nettverksfeil – nedlastingen mislyktes",
+  "errorDisk": "Klarte ikke å skrive til disken",
+  "errorIntegrity": "Filintegritetskontrollen mislyktes",
+  "errorNeedsAuth": "Du må logge inn for å laste ned",
+  "errorUnsupported": "Denne nedlastingen støttes ikke på den aktuelle plattformen"
 }

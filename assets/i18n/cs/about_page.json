@@ -23,18 +23,11 @@
   "trustWarnings": "Varování důvěry",
   "version": "Verze {version}",
   "credits": "Poděkování",
-  "creditsDesc": "Tyto open source projekty stojí za aplikací",
   "licenseCare": "K licenci",
-  "licenseCareDesc": "Tento projekt používá Apache-2.0; závislosti jsou všechny pod permisivními licencemi",
   "licenseWhyApache": "Apache-2.0 zahrnuje udělení patentových práv a vyžaduje přiložení kopie licence a souboru NOTICE při distribuci.",
   "licenseWhyOthers": "MIT a BSD-3-Clause vyžadují zachování oznámení o autorských právech; ani jedna licence nemá copyleftový přenos povinností.",
   "licenseWhyNoCopyleft": "Všechny závislosti jsou pod permisivními licencemi, které jsou s licencí tohoto projektu kompatibilní.",
   "contributors": "Přispěvatelé",
-  "contributorsDesc": "Z historie commitů v repozitáři",
-  "roleMaintainer": "Hlavní vývojář",
-  "roleAutomation": "Automatizovaná tvorba sestavení a vydávání",
-  "roleCommit": "Commitování kódu",
-  "commitCount": "Počet commitů: {count}",
   "licenseSection": "Podle licence",
   "viewLicenses": "Zobrazit všechny licence",
   "dependencies": "Závislosti za běhu",
@@ -52,5 +45,6 @@
   "updateAvailable": "Nová verze {version} je k dispozici — klepněte",
   "upToDate": "Jste aktuální",
   "quoteHint": "Klepněte pro další",
-  "quoteUnavailable": "Citáty nejsou dostupné"
+  "quoteUnavailable": "Citáty nejsou dostupné",
+  "checkUpdateUnknownVersion": "Aktuální verze není známa, aktualizace nelze zkontrolovat"
 }

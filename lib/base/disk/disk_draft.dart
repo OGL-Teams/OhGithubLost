@@ -148,11 +148,24 @@ class DraftStore extends ChangeNotifier {
       final DraftRecord? record =
           DraftRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       if (record == null) {
+        // ★ 6 P2-7：损坏草稿删除前留痕（用户编辑不能无声消失）。
+        _diagnostics.error(
+          'DRAFT',
+          '草稿记录结构损坏，已丢弃',
+          code: 'OGL-DRAFT-004',
+          data: <String, Object?>{'key': key.encode()},
+        );
         await _store.remove(_keyOf(key));
       }
       return record;
-    } catch (_) {
+    } catch (error) {
       // 记录损坏：直接清掉，不走队列（此刻可能正在队列里）。
+      _diagnostics.error(
+        'DRAFT',
+        '草稿记录解析失败，已丢弃：$error',
+        code: 'OGL-DRAFT-004',
+        data: <String, Object?>{'key': key.encode()},
+      );
       await _store.remove(_keyOf(key));
       return null;
     }

@@ -196,7 +196,7 @@
   "aboutSummary": "Versio ja ohje",
   "tagSort": "Tunnisteiden järjestys",
   "tagSortName": "Nimen mukaan",
-  "tagSortUpdated": "Päivityksen mukaan",
+  "tagSortNameDesc": "Nimellä käänteisessä järjestyksessä",
   "tagsPerPage": "Tunnisteita sivulla",
   "tagDeleteConfirm": "Vahvista ennen poistamista",
   "tagDeleteConfirmDesc": "Näytä toinen vahvistus ennen tunnisteen poistamista",

@@ -196,7 +196,7 @@
   "aboutSummary": "Wersja i pomoc",
   "tagSort": "Sortowanie Tagów",
   "tagSortName": "Według nazwy",
-  "tagSortUpdated": "Według aktualizacji",
+  "tagSortNameDesc": "Sortuj według nazwy w porządku odwrotnym",
   "tagsPerPage": "Tagów na stronę",
   "tagDeleteConfirm": "Potwierdzenie przed usunięciem",
   "tagDeleteConfirmDesc": "Pokaż dodatkowe potwierdzenie przed usunięciem tagu",

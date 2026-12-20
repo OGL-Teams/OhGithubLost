@@ -23,18 +23,11 @@
   "trustWarnings": "אזהרות אמון",
   "version": "גרסה {version}",
   "credits": "תודות",
-  "creditsDesc": "הפרויקטים הקוד פתוח הבאים תומכים באפליקציה הזו",
   "licenseCare": "הבהרת רישיון",
-  "licenseCareDesc": "הפרויקט משתמש ב-Apache-2.0; כל התלויות הן ברישיונות מותרים",
   "licenseWhyApache": "Apache-2.0 כולל הענקת פטנטים ומחייב לספק עם ההפצה עותקים של הרישיון ושל NOTICE.",
   "licenseWhyOthers": "MIT ו-BSD-3-Clause מחייבות לשמור על הודעת זכויות היוצר; אף אחת מהן אינה כוללת copyleft נגיע.",
   "licenseWhyNoCopyleft": "כל התלויות הן ברישיונות מותרים, התואמים לרישיון של הפרויקט.",
   "contributors": "תורמים",
-  "contributorsDesc": "מתוך רשומות ה-commit של המאגר",
-  "roleMaintainer": "המפתח הראשי",
-  "roleAutomation": "בנייה והפצה אוטומטיים",
-  "roleCommit": "commit בקוד",
-  "commitCount": "{count} commit-ים",
   "licenseSection": "לפי רישיון",
   "viewLicenses": "הצגת כל הרישיונות",
   "dependencies": "תלויות זמן ריצה",
@@ -52,5 +45,6 @@
   "updateAvailable": "גרסה חדשה {version} זמינה — הקש לצפייה",
   "upToDate": "אתה מעודכן",
   "quoteHint": "הקש לציטוט נוסף",
-  "quoteUnavailable": "הציטוטים אינם זמינים"
+  "quoteUnavailable": "הציטוטים אינם זמינים",
+  "checkUpdateUnknownVersion": "הגרסה הנוכחית אינה ידועה; לא ניתן לבדוק עדכונים"
 }

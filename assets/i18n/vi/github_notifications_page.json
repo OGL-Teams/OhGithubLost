@@ -6,5 +6,7 @@
   "empty": "Chưa có thông báo nào",
   "unread": "Chưa đọc",
   "allReadDone": "Đã đánh dấu tất cả là đã đọc",
-  "markReadFailed": "Đánh dấu thất bại: {error}"
+  "markReadFailed": "Đánh dấu thất bại: {error}",
+  "loadMore": "Tải thêm",
+  "detailMeta": "Loại {type} · Lý do {reason}"
 }

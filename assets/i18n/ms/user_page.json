@@ -10,5 +10,6 @@
   "followingLabel": "Mengikuti",
   "contribution": "Sumbangan",
   "noContribution": "Tiada sumbangan awam buat masa ini",
-  "noRepos": "Tiada repositori awam buat masa ini"
+  "noRepos": "Tiada repositori awam buat masa ini",
+  "followStateFailed": "Gagal memuatkan status mengikuti"
 }

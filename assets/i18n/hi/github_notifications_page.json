@@ -6,5 +6,7 @@
   "empty": "अभी कोई सूचना नहीं",
   "unread": "अनपढ़",
   "allReadDone": "सभी को पढ़ा हुआ चिह्नित कर दिया गया है",
-  "markReadFailed": "चिह्नित करने में विफल: {error}"
+  "markReadFailed": "चिह्नित करने में विफल: {error}",
+  "loadMore": "और लोड करें",
+  "detailMeta": "प्रकार {type} · कारण {reason}"
 }

@@ -6,5 +6,7 @@
   "empty": "لا توجد إشعارات حاليًا",
   "unread": "غير مقروء",
   "allReadDone": "تم تحديد الكل كمقروء",
-  "markReadFailed": "فشل التحديد: {error}"
+  "markReadFailed": "فشل التحديد: {error}",
+  "loadMore": "تحميل المزيد",
+  "detailMeta": "النوع {type} · السبب {reason}"
 }

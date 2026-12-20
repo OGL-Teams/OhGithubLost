@@ -196,7 +196,7 @@
   "aboutSummary": "Version & Hilfe",
   "tagSort": "Tag-Reihenfolge",
   "tagSortName": "Nach Name",
-  "tagSortUpdated": "Nach Aktualisierung",
+  "tagSortNameDesc": "Nach Name (absteigend)",
   "tagsPerPage": "Tags pro Seite",
   "tagDeleteConfirm": "Löschen bestätigen",
   "tagDeleteConfirmDesc": "Vor dem Löschen eines Tags bestätigen",

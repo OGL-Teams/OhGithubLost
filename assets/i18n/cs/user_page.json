@@ -10,5 +10,6 @@
   "followingLabel": "Sledování",
   "contribution": "Příspěvky",
   "noContribution": "Zatím žádné veřejné příspěvky",
-  "noRepos": "Zatím žádná veřejná úložiště"
+  "noRepos": "Zatím žádná veřejná úložiště",
+  "followStateFailed": "Nepodařilo se načíst stav sledování"
 }

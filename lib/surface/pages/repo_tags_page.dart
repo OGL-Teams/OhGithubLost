@@ -54,25 +54,48 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
   Object? _error;
   bool _busy = false;
 
+  /// 请求代次：`reset` 时自增，旧代次的响应一律丢弃。
+  ///
+  /// 此前 `reset: true` 在 `_loading` 为真时被直接挡掉 —— 写后刷新 / 下拉刷新
+  /// 被静默丢弃，列表停在旧数据；而若简单放行，旧请求的响应又可能晚到并
+  /// `addAll` 进新列表（重复条目）。
+  int _rev = 0;
+
   @override
   void initState() {
     super.initState();
     _load(reset: true);
   }
 
+  /// 按名称排序（聚合后整体排，而不是只在单页内排）。
+  ///
+  /// `GhTag` 没有时间字段：`updated`（按更新）实际只能按名称倒序 ——
+  /// 选项已如实改名为「按名称倒序」（`nameDesc`）。
+  void _sortItems() {
+    final bool desc = widget.surface.settings.settings.tagSort == 'nameDesc';
+    _items.sort((GhTag a, GhTag b) =>
+        desc ? b.name.compareTo(a.name) : a.name.compareTo(b.name));
+  }
+
   Future<void> _load({bool reset = false}) async {
-    // reset=true 是写后显式刷新：此时 _busy 正为 true，若一起拦会永不刷新（B7-B P1-5）。
-    if (_loading || (!reset && _busy)) {
+    // reset=true 是写后显式刷新：此时 _busy 正为 true，若一起拦会永不刷新（B7-B P1-5）；
+    // 且在途请求不应挡住刷新 —— 用代次作废旧响应，而不是丢弃这次刷新。
+    if (!reset && (_loading || _busy)) {
       return;
     }
     if (reset) {
+      _rev++;
       _page = 1;
       _more = true;
       _items.clear();
+      _error = null;
     }
     if (!_more) {
       return;
     }
+    final int rev = _rev;
+    final int pageNo = _page;
+    final int perPage = widget.surface.settings.settings.tagsPerPage;
     setState(() {
       _loading = true;
       _error = null;
@@ -80,27 +103,23 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     try {
       final List<GhTag> page = await widget.surface.domain.api.tags(
         widget.fullName,
-        perPage: widget.surface.settings.settings.tagsPerPage,
-        page: _page,
+        perPage: perPage,
+        page: pageNo,
       );
-      if (!mounted) {
+      // 旧代次的响应：期间已发生 reset，不能回写到新列表，也不能清掉
+      // 新代次的加载态（`_loading` 只由当前代次设置）。
+      if (!mounted || rev != _rev) {
         return;
       }
-      final String sort = widget.surface.settings.settings.tagSort;
-      final List<GhTag> sorted = List<GhTag>.of(page);
-      if (sort == 'updated') {
-        sorted.sort((GhTag a, GhTag b) => b.name.compareTo(a.name));
-      } else {
-        sorted.sort((GhTag a, GhTag b) => a.name.compareTo(b.name));
-      }
       setState(() {
-        _items.addAll(sorted);
-        _more = page.length >= widget.surface.settings.settings.tagsPerPage;
-        _page += 1;
+        _items.addAll(page);
+        _sortItems();
+        _more = page.length >= perPage;
+        _page = pageNo + 1;
         _loading = false;
       });
     } on Object catch (error) {
-      if (!mounted) {
+      if (!mounted || rev != _rev) {
         return;
       }
       setState(() {
@@ -172,7 +191,26 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
   @override
   Widget build(BuildContext context) {
     if (widget.embedded) {
-      return _buildBody(context);
+      // 内嵌在仓库页标签里：不再套一层 AppBar；但必须仍有「新建标签」入口
+      //（此前内嵌模式只有空态才有创建按钮，列表有数据后无处新建）。
+      final Widget body = _buildBody(context);
+      if (!widget.canWrite || _items.isEmpty) {
+        return body;
+      }
+      return Stack(
+        children: <Widget>[
+          Positioned.fill(child: body),
+          Positioned(
+            right: OgLSpace.lg,
+            bottom: OgLSpace.lg,
+            child: FloatingActionButton.extended(
+              onPressed: _busy ? null : () => _create(),
+              icon: const Icon(Icons.add),
+              label: Text(_t('create')),
+            ),
+          ),
+        ],
+      );
     }
     return Scaffold(
       appBar: OgLAppBar(
@@ -188,6 +226,39 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
       ),
       body: _buildBody(context),
     );
+  }
+
+  /// 列表尾部占位：分页失败（已有数据时）显示「加载失败 + 重试」行；
+  /// 加载下一页时显示骨架（仅在 `_loading && _more` 时）。
+  Widget? _footer(BuildContext context) {
+    if (_error != null && _items.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(OgLSpace.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Flexible(
+              child: Text(
+                _t('loadFailed'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(width: OgLSpace.sm),
+            TextButton(
+              onPressed: _loading ? null : () => _load(),
+              child: Text(OgLI18n.instance.t('common', 'retry')),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_loading && _more) {
+      return const Padding(
+        padding: EdgeInsets.all(OgLSpace.lg),
+        child: Center(child: OgLAsyncSkeleton(rows: 2)),
+      );
+    }
+    return null;
   }
 
   Widget _buildBody(BuildContext context) {
@@ -217,26 +288,26 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
             : null,
       );
     }
+    final Widget? footer = _footer(context);
     return OgLRefreshIndicator(
       onRefresh: () => _load(reset: true),
       child: NotificationListener<ScrollNotification>(
         onNotification: (ScrollNotification n) {
           if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
               !_loading &&
-              _more) {
+              !_busy &&
+              _more &&
+              _error == null) {
             _load();
           }
           return false;
         },
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: _items.length + (_more ? 1 : 0),
+          itemCount: _items.length + (footer == null ? 0 : 1),
           itemBuilder: (BuildContext context, int index) {
             if (index >= _items.length) {
-              return const Padding(
-                padding: EdgeInsets.all(OgLSpace.lg),
-                child: Center(child: OgLAsyncSkeleton(rows: 2)),
-              );
+              return footer ?? const SizedBox.shrink();
             }
             final GhTag tag = _items[index];
             return OgLReveal(

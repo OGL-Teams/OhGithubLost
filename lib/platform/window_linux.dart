@@ -8,7 +8,8 @@
 /// 只能靠 `setTitleBarStyle(normal)`（它才是跨平台可控的开关）。
 library;
 
-import 'package:flutter/foundation.dart';
+import 'dart:ui' show Size;
+
 import 'package:window_manager/window_manager.dart';
 
 import 'window_capability.dart';
@@ -30,6 +31,8 @@ class OgLLinuxWindow implements OgLWindowCapability {
   @override
   Future<void> init({required OgLWindowDecoration decoration}) async {
     await windowManager.ensureInitialized();
+    // ★ 6 P3-2：契约声明的最小尺寸，不设可被拖到无法操作。
+    await windowManager.setMinimumSize(const Size(960, 640));
     await windowManager.setTitle(appTitle);
     await applyDecoration(decoration);
   }
@@ -63,16 +66,4 @@ class OgLLinuxWindow implements OgLWindowCapability {
 
   @override
   Future<void> startDragging() => windowManager.startDragging();
-
-  /// 静默执行（平铺 WM / 精简会话可能不支持，绝不外抛）。
-  static Future<void> guard(Future<void> Function() action) async {
-    try {
-      await action();
-    } catch (error) {
-      // 本实现为 `const` 构造、无 KernelDiagnostics 注入点，且平台层不得
-      // 引入全局单例；此处是"静默降级"路径，保留 debugPrint 留痕（release
-      // 下被剥离不影响功能，见 R7 审计）。
-      debugPrint('OGL Linux 窗口：操作失败（已忽略）：$error');
-    }
-  }
 }

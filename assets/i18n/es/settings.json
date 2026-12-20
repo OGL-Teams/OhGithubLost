@@ -196,7 +196,7 @@
   "aboutSummary": "Versión y ayuda",
   "tagSort": "Orden de las etiquetas",
   "tagSortName": "Por nombre",
-  "tagSortUpdated": "Por actualización",
+  "tagSortNameDesc": "Ordenar por nombre en orden descendente",
   "tagsPerPage": "Etiquetas por página",
   "tagDeleteConfirm": "Confirmación antes de eliminar",
   "tagDeleteConfirmDesc": "Pedir una segunda confirmación antes de eliminar una etiqueta",

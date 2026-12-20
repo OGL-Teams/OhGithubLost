@@ -36,5 +36,10 @@
   "retriedCount": "{n} fehlgeschlagene Aufgaben erneut versucht",
   "threads": "{n} Verbindungen",
   "viewDownloadsFallback": "Downloadverwaltung konnte nicht geöffnet werden; Pfad kopiert: /download",
-  "sizeUnknown": "Gesamtgröße unbekannt (Download läuft weiter)"
+  "sizeUnknown": "Gesamtgröße unbekannt (Download läuft weiter)",
+  "errorNetwork": "Netzwerkfehler – Download fehlgeschlagen",
+  "errorDisk": "Schreiben auf den Datenträger fehlgeschlagen",
+  "errorIntegrity": "Integritätsprüfung der Datei fehlgeschlagen",
+  "errorNeedsAuth": "Zum Herunterladen ist eine Anmeldung erforderlich",
+  "errorUnsupported": "Dieser Download wird auf dieser Plattform nicht unterstützt"
 }

@@ -23,18 +23,11 @@
   "trustWarnings": "Tillitsadvarsler",
   "version": "Versjon {version}",
   "credits": "Bidragsytere",
-  "creditsDesc": "Følgende åpne kildekodeprosjekter støtter denne appen",
   "licenseCare": "Om lisensen",
-  "licenseCareDesc": "Dette prosjektet bruker Apache-2.0, og alle avhengigheter har tillatelige lisenser",
   "licenseWhyApache": "Apache-2.0 gir patentlisens og krever at lisensen og en kopi av NOTICE følger med ved distribusjon.",
   "licenseWhyOthers": "MIT og BSD-3-Clause krever at copyright-merkningen beholdes; ingen av dem har smittsom (copyleft)-virkning.",
   "licenseWhyNoCopyleft": "Alle avhengigheter har tillatelige lisenser og er kompatible med lisensen til dette prosjektet.",
   "contributors": "Bidragsytere",
-  "contributorsDesc": "Fra commit-loggen i repoet",
-  "roleMaintainer": "Hovedutvikler",
-  "roleAutomation": "Automatisert bygging og utgivelse",
-  "roleCommit": "Kodecommits",
-  "commitCount": "Antall commits: {count}",
   "licenseSection": "Etter lisens",
   "viewLicenses": "Se alle lisenser",
   "dependencies": "Avhengigheter",
@@ -52,5 +45,6 @@
   "updateAvailable": "Ny versjon {version} tilgjengelig — trykk for å se",
   "upToDate": "Du er oppdatert",
   "quoteHint": "Trykk for et annet",
-  "quoteUnavailable": "Sitater ikke tilgjengelige"
+  "quoteUnavailable": "Sitater ikke tilgjengelige",
+  "checkUpdateUnknownVersion": "Den aktuelle versjonen er ukjent, så oppdateringer kan ikke kontrolleres"
 }

@@ -82,7 +82,7 @@ class OgLRangeDownloader implements DownloadEngine {
       //   折叠成「服务端不支持 Range」这种与事实相反的结论。
       OgLLogFile.line(
         'DL',
-        '分片探测 HEAD 失败（$url）：$error；改用 Range 复核',
+        '分片探测 HEAD 失败（${_redactedUrl(url)}）：$error；改用 Range 复核',
         level: 'WARN',
       );
       try {
@@ -90,7 +90,7 @@ class OgLRangeDownloader implements DownloadEngine {
       } catch (inner) {
         OgLLogFile.line(
           'DL',
-          '分片探测 Range 复核亦失败（$url）：$inner；按不支持分片回退单连接',
+          '分片探测 Range 复核亦失败（${_redactedUrl(url)}）：$inner；按不支持分片回退单连接',
           level: 'WARN',
         );
         return const DownloadProbe(supportsRange: false);
@@ -414,3 +414,8 @@ class OgLRangeDownloader implements DownloadEngine {
     return match?.group(1);
   }
 }
+
+/// 日志用 URL：去掉 query（预签名地址含 `X-Amz-Signature` 等凭据，不得落盘）。
+///
+/// ★ 6 P3-11。
+String _redactedUrl(Uri url) => url.replace(query: '', fragment: '').toString();

@@ -10,5 +10,6 @@
   "followingLabel": "Följer",
   "contribution": "Bidrag",
   "noContribution": "Inga offentliga bidrag än",
-  "noRepos": "Inga offentliga arkiv än"
+  "noRepos": "Inga offentliga arkiv än",
+  "followStateFailed": "Kunde inte ladda följestatusen"
 }

@@ -196,7 +196,7 @@
   "aboutSummary": "版本與說明",
   "tagSort": "標籤排序",
   "tagSortName": "按名稱",
-  "tagSortUpdated": "按更新",
+  "tagSortNameDesc": "按名稱倒序",
   "tagsPerPage": "每頁標籤數",
   "tagDeleteConfirm": "刪除前確認",
   "tagDeleteConfirmDesc": "刪除標籤前顯示二次確認",

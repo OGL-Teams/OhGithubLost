@@ -196,7 +196,7 @@
   "aboutSummary": "เวอร์ชันและความช่วยเหลือ",
   "tagSort": "การเรียงลำดับแท็ก",
   "tagSortName": "ตามชื่อ",
-  "tagSortUpdated": "ตามเวลาอัปเดต",
+  "tagSortNameDesc": "เรียงตามชื่อจากมากไปน้อย",
   "tagsPerPage": "จำนวนแท็กต่อหน้า",
   "tagDeleteConfirm": "ยืนยันก่อนลบ",
   "tagDeleteConfirmDesc": "แสดงข้อความยืนยันก่อนลบแท็ก",

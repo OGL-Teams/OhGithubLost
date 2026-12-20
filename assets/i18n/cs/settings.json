@@ -196,7 +196,7 @@
   "aboutSummary": "Verze a nápověda",
   "tagSort": "Řazení štítků",
   "tagSortName": "Podle názvu",
-  "tagSortUpdated": "Podle aktualizace",
+  "tagSortNameDesc": "Seřadit podle názvu vzestupně",
   "tagsPerPage": "Počet štítků na stránku",
   "tagDeleteConfirm": "Potvrzení před smazáním",
   "tagDeleteConfirmDesc": "Před smazáním štítku se zobrazí potvrzení",

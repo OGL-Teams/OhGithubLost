@@ -6,5 +6,7 @@
   "empty": "Henüz bildirim yok",
   "unread": "Okunmamış",
   "allReadDone": "Tümü okundu olarak işaretlendi",
-  "markReadFailed": "İşaretleme başarısız: {error}"
+  "markReadFailed": "İşaretleme başarısız: {error}",
+  "loadMore": "Daha fazlasını yükle",
+  "detailMeta": "Tür {type} · Sebep {reason}"
 }

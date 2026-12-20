@@ -10,5 +10,6 @@
   "followingLabel": "Mengikuti",
   "contribution": "Kontribusi",
   "noContribution": "Belum ada kontribusi publik",
-  "noRepos": "Belum ada repositori publik"
+  "noRepos": "Belum ada repositori publik",
+  "followStateFailed": "Gagal memuat status mengikuti"
 }

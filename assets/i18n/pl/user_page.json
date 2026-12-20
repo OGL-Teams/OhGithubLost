@@ -10,5 +10,6 @@
   "followingLabel": "Obserwowanie",
   "contribution": "Wkład",
   "noContribution": "Brak publicznego wkładu",
-  "noRepos": "Brak publicznych repozytoriów"
+  "noRepos": "Brak publicznych repozytoriów",
+  "followStateFailed": "Nie udało się załadować statusu obserwowania"
 }

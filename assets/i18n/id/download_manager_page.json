@@ -36,5 +36,10 @@
   "retriedCount": "{n} tugas gagal dicoba lagi",
   "threads": "{n} utas",
   "viewDownloadsFallback": "Gagal membuka halaman unduhan, jalur disalin: /download",
-  "sizeUnknown": "Ukuran total tidak diketahui (unduhan tetap dapat dilanjutkan)"
+  "sizeUnknown": "Ukuran total tidak diketahui (unduhan tetap dapat dilanjutkan)",
+  "errorNetwork": "Jaringan bermasalah, unduhan gagal",
+  "errorDisk": "Gagal menulis ke disk",
+  "errorIntegrity": "Verifikasi integritas file tidak berhasil",
+  "errorNeedsAuth": "Perlu masuk untuk mengunduh",
+  "errorUnsupported": "Platform saat ini tidak mendukung unduhan ini"
 }

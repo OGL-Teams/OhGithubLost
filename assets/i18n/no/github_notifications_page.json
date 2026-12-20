@@ -6,5 +6,7 @@
   "empty": "Ingen varsler ennå",
   "unread": "Ulest",
   "allReadDone": "Alle er nå markert som lest",
-  "markReadFailed": "Feil ved merking: {error}"
+  "markReadFailed": "Feil ved merking: {error}",
+  "loadMore": "Last inn flere",
+  "detailMeta": "Type {type} · Årsak {reason}"
 }

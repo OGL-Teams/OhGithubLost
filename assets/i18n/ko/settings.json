@@ -196,7 +196,7 @@
   "aboutSummary": "버전과 도움말",
   "tagSort": "태그 정렬",
   "tagSortName": "이름순",
-  "tagSortUpdated": "업데이트순",
+  "tagSortNameDesc": "이름 기준 내림차순",
   "tagsPerPage": "페이지별 태그 수",
   "tagDeleteConfirm": "삭제 전 확인",
   "tagDeleteConfirmDesc": "태그를 삭제하기 전에 한 번 더 확인합니다",

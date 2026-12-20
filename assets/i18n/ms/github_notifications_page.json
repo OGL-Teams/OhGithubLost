@@ -6,5 +6,7 @@
   "empty": "Tiada notifikasi buat masa ini",
   "unread": "Belum dibaca",
   "allReadDone": "Semua telah ditanda sebagai dibaca",
-  "markReadFailed": "Penandaan gagal: {error}"
+  "markReadFailed": "Penandaan gagal: {error}",
+  "loadMore": "Muat lebih banyak",
+  "detailMeta": "Jenis {type} · Sebab {reason}"
 }

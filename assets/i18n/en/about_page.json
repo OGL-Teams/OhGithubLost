@@ -23,18 +23,11 @@
   "trustWarnings": "Trust Warnings",
   "version": "Version {version}",
   "credits": "Credits",
-  "creditsDesc": "Open-source projects behind this app",
   "licenseCare": "Licence notes",
-  "licenseCareDesc": "Released under Apache-2.0; all dependencies are permissive",
   "licenseWhyApache": "Apache-2.0 grants an express patent licence and requires the licence text and copyright notice to accompany every distribution.",
   "licenseWhyOthers": "MIT and BSD-3-Clause require copyright and licence notices to be preserved; neither imposes copyleft obligations on derived works.",
   "licenseWhyNoCopyleft": "All dependencies are permissive and compatible with this project licence.",
   "contributors": "Contributors",
-  "contributorsDesc": "From repository commit history",
-  "roleMaintainer": "Main developer",
-  "roleAutomation": "Build and release automation",
-  "roleCommit": "Code contribution",
-  "commitCount": "{count} commits",
   "licenseSection": "By licence",
   "viewLicenses": "View all licences",
   "dependencies": "Dependencies",
@@ -52,5 +45,6 @@
   "updateAvailable": "New version {version} available — tap to view",
   "upToDate": "You're up to date",
   "quoteHint": "Tap for another",
-  "quoteUnavailable": "Quotes unavailable"
+  "quoteUnavailable": "Quotes unavailable",
+  "checkUpdateUnknownVersion": "Current version unknown — can't check for updates"
 }

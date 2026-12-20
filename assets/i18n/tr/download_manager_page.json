@@ -36,5 +36,10 @@
   "retriedCount": "{n} başarısız görev yeniden denendi",
   "threads": "{n} iş parçacığı",
   "viewDownloadsFallback": "İndirmeler sayfası açılamadı, yol kopyalandı: /download",
-  "sizeUnknown": "Toplam boyut bilinmiyor (indirmeye devam edilebilir)"
+  "sizeUnknown": "Toplam boyut bilinmiyor (indirmeye devam edilebilir)",
+  "errorNetwork": "Ağ hatası, indirme başarısız",
+  "errorDisk": "Diske yazma başarısız",
+  "errorIntegrity": "Dosya bütünlük kontrolü başarısız",
+  "errorNeedsAuth": "İndirmek için giriş yapmanız gerekiyor",
+  "errorUnsupported": "Bu indirme mevcut platformda desteklenmiyor"
 }

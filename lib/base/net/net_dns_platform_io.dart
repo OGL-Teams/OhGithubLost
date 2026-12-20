@@ -42,8 +42,14 @@ class DnsPlatform {
     List<int> query, {
     required Duration timeout,
   }) async {
-    final RawDatagramSocket socket =
-        await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+    // ★ 6 P2-2：按目标地址族绑定（此前恒 anyIPv4，向 IPv6 地址 send 必抛）。
+    final InternetAddress target = InternetAddress(serverIp);
+    final RawDatagramSocket socket = await RawDatagramSocket.bind(
+      target.type == InternetAddressType.IPv6
+          ? InternetAddress.anyIPv6
+          : InternetAddress.anyIPv4,
+      0,
+    );
     final Completer<List<int>?> completer = Completer<List<int>?>();
     Timer? timer;
     StreamSubscription<RawSocketEvent>? subscription;
@@ -58,7 +64,8 @@ class DnsPlatform {
         }
         // **来源校验**：只接受目标服务器发来的响应，其它来源的数据包直接忽略
         // （配合事务 ID 校验，构成"来源 + 串包"双重防伪）。
-        if (datagram.address.address != serverIp) {
+        // 来源校验按**原始字节**比较（同一地址的不同书写形式/大小写都等价）。
+        if (!_sameRawAddress(datagram.address, target)) {
           return;
         }
         completer.complete(datagram.data);
@@ -68,12 +75,26 @@ class DnsPlatform {
           completer.complete(null);
         }
       });
-      socket.send(query, InternetAddress(serverIp), 53);
+      socket.send(query, target, 53);
       return await completer.future;
     } finally {
       timer?.cancel();
       await subscription?.cancel();
       socket.close();
     }
+  }
+
+  static bool _sameRawAddress(InternetAddress a, InternetAddress b) {
+    final List<int> ra = a.rawAddress;
+    final List<int> rb = b.rawAddress;
+    if (ra.length != rb.length) {
+      return false;
+    }
+    for (int i = 0; i < ra.length; i++) {
+      if (ra[i] != rb[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 }

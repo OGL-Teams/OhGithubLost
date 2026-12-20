@@ -36,6 +36,33 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
 
+/// 下载失败的**本地化**说明：按结构化分类 [IxDownloadErrorKind] 映射到当前语言。
+///
+/// 域层 `IxDownloadError.message` 是中文硬编码，只用于日志 / 详情（不进界面）；
+/// 拿不到分类或分类为 `unknown` 时回退到通用「失败」文案。
+String? _errorLineOf(IxDownloadTask task) {
+  final IxDownloadError? error = task.error;
+  if (error == null) {
+    return null;
+  }
+  switch (error.kind) {
+    case IxDownloadErrorKind.network:
+      return _t('errorNetwork');
+    case IxDownloadErrorKind.disk:
+      return _t('errorDisk');
+    case IxDownloadErrorKind.integrity:
+      return _t('errorIntegrity');
+    case IxDownloadErrorKind.canceled:
+      return _t('statusCanceled');
+    case IxDownloadErrorKind.unsupported:
+      return _t('errorUnsupported');
+    case IxDownloadErrorKind.needsAuth:
+      return _t('errorNeedsAuth');
+    case IxDownloadErrorKind.unknown:
+      return _t('statusFailed');
+  }
+}
+
 /// 提示样式枚举：4 种通知共用一个入口（避免页面内 SnackBar 风格不统一）。
 enum DownloadNoticeKind { queued, success, warning, info }
 
@@ -335,6 +362,8 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
   }
 
   Widget _taskCard(BuildContext context, ThemeData theme, IxDownloadTask task) {
+    // 失败原因按结构化分类映射本地化文案（不回显域层中文 message）。
+    final String? errorLine = _errorLineOf(task);
     final bool active = task.status == IxDownloadStatus.running;
     final bool paused = task.status == IxDownloadStatus.paused;
     final bool done = task.status == IxDownloadStatus.completed;
@@ -431,11 +460,11 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 ),
               ],
             ),
-            if (task.errorText.isNotEmpty)
+            if (errorLine != null)
               Padding(
                 padding: const EdgeInsets.only(top: OgLSpace.xxs),
                 child: Text(
-                  task.errorText,
+                  errorLine,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(

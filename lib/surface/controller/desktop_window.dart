@@ -5,7 +5,8 @@
 /// - 契约：`lib/platform/window_capability.dart`
 /// - Windows / Linux / macOS：各自一份**纯 Dart** 实现
 /// - 移动端 / Web / 未知：空操作实现
-/// - 选平台：`lib/platform/platform.dart`（**全项目唯一** `Platform.isXxx`）
+/// - 选平台：`lib/platform/platform.dart`（按 `defaultTargetPlatform` 选型，
+///   不再直接读 `Platform.isXxx`；本层经 `export` 复用同一判据）
 ///
 /// 这里**只保留**三件事，保证上层调用点零改动：
 /// 1. 原有的函数名 / 枚举 / 常量（原样转发）；
@@ -28,6 +29,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import './notice_center.dart';
 
+export '../../platform/platform.dart' show ogLIsDesktopPlatform;
 export '../../platform/window_capability.dart' show OgLWindowDecoration;
 
 /// 取 `shell` 分片文案（标题栏窗口控件的无障碍标签）。
@@ -35,9 +37,6 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     'shell', key,
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
-
-/// 当前是否为桌面平台（Windows / Linux / macOS）。
-bool get ogLIsDesktopPlatform => ogLWindow.isDesktop;
 
 /// 标题栏高度（自绘）。
 const double kOgLTitleBarHeight = 38;

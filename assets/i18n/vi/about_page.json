@@ -23,18 +23,11 @@
   "trustWarnings": "Cảnh báo tin cậy",
   "version": "Phiên bản {version}",
   "credits": "Lời cảm ơn",
-  "creditsDesc": "Ứng dụng này được hỗ trợ bởi các dự án mã nguồn mở sau",
   "licenseCare": "Giải thích giấy phép",
-  "licenseCareDesc": "Dự án dùng Apache-2.0; các phụ thuộc đều là giấy phép permissive",
   "licenseWhyApache": "Apache-2.0 bao gồm cấp quyền bằng sáng chế và yêu cầu kèm bản sao giấy phép cùng tệp NOTICE khi phân phối.",
   "licenseWhyOthers": "MIT và BSD-3-Clause yêu cầu giữ lại thông báo bản quyền; cả hai đều không có hiệu ứng copyleft.",
   "licenseWhyNoCopyleft": "Tất cả phụ thuộc đều dùng giấy phép permissive, tương thích với giấy phép của dự án này.",
   "contributors": "Người đóng góp",
-  "contributorsDesc": "Từ lịch sử commit trong kho lưu trữ",
-  "roleMaintainer": "Nhà phát triển chính",
-  "roleAutomation": "Tự động build và phát hành",
-  "roleCommit": "Đóng góp mã",
-  "commitCount": "{count} commit",
   "licenseSection": "Theo giấy phép",
   "viewLicenses": "Xem tất cả giấy phép",
   "dependencies": "Phụ thuộc",
@@ -52,5 +45,6 @@
   "updateAvailable": "Đã có phiên bản mới {version} — chạm để xem",
   "upToDate": "Đã cập nhật",
   "quoteHint": "Chạm để xem câu khác",
-  "quoteUnavailable": "Danh ngôn không khả dụng"
+  "quoteUnavailable": "Danh ngôn không khả dụng",
+  "checkUpdateUnknownVersion": "Phiên bản hiện tại không xác định, không thể kiểm tra bản cập nhật"
 }

@@ -196,7 +196,7 @@
   "aboutSummary": "Версія та довідка",
   "tagSort": "Порядок тегів",
   "tagSortName": "За назвою",
-  "tagSortUpdated": "За оновленням",
+  "tagSortNameDesc": "Сортувати за назвою за спаданням",
   "tagsPerPage": "Тегів на сторінку",
   "tagDeleteConfirm": "Підтверджувати видалення",
   "tagDeleteConfirmDesc": "Показувати повторне підтвердження перед видаленням тегу",

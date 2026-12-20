@@ -23,18 +23,11 @@
   "trustWarnings": "Vertrauenswarnungen",
   "version": "Version: {version}",
   "credits": "Danksagungen",
-  "creditsDesc": "Open-Source-Projekte hinter dieser App",
   "licenseCare": "Lizenzhinweise",
-  "licenseCareDesc": "Veröffentlicht unter Apache-2.0; alle Abhängigkeiten sind permissiv",
   "licenseWhyApache": "Apache-2.0 gewährt eine ausdrückliche Patentrechte-Lizenz und verlangt, dass Lizenztext und Urheberrechtshinweis jeder Verteilung beiliegen.",
   "licenseWhyOthers": "MIT und BSD-3-Clause verlangen, Urheber- und Lizenzhinweise zu erhalten; keine davon erzwingt Copyleft-Pflichten für abgeleitete Werke.",
   "licenseWhyNoCopyleft": "Alle Abhängigkeiten sind permissiv und mit der Lizenz dieses Projekts vereinbar.",
   "contributors": "Mitwirkende",
-  "contributorsDesc": "Aus der Commit-Historie",
-  "roleMaintainer": "Hauptentwickler",
-  "roleAutomation": "Build- und Release-Automatisierung",
-  "roleCommit": "Code-Beitrag",
-  "commitCount": "{count} Commits",
   "licenseSection": "Nach Lizenz",
   "viewLicenses": "Alle Lizenzen ansehen",
   "dependencies": "Laufzeitabhängigkeiten",
@@ -52,5 +45,6 @@
   "updateAvailable": "Neue Version {version} verfügbar — zum Anzeigen tippen",
   "upToDate": "Sie sind auf dem neuesten Stand",
   "quoteHint": "Tippen für ein weiteres",
-  "quoteUnavailable": "Zitate nicht verfügbar"
+  "quoteUnavailable": "Zitate nicht verfügbar",
+  "checkUpdateUnknownVersion": "Aktuelle Version unbekannt – Update-Prüfung nicht möglich"
 }

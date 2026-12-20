@@ -196,7 +196,7 @@
   "aboutSummary": "Version og hjælp",
   "tagSort": "Tag-rækkefølge",
   "tagSortName": "Efter navn",
-  "tagSortUpdated": "Efter opdatering",
+  "tagSortNameDesc": "Sortér efter navn i omvendt rækkefølge",
   "tagsPerPage": "Tags pr. side",
   "tagDeleteConfirm": "Bekræft sletning",
   "tagDeleteConfirmDesc": "Spørg før sletning af et tag",

@@ -6,5 +6,7 @@
   "empty": "No notifications",
   "unread": "Unread",
   "allReadDone": "All marked as read",
-  "markReadFailed": "Couldn't mark as read: {error}"
+  "markReadFailed": "Couldn't mark as read: {error}",
+  "loadMore": "Load more",
+  "detailMeta": "Type {type} · Reason {reason}"
 }

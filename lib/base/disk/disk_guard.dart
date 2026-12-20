@@ -259,13 +259,33 @@ class DiskGuard implements KernelLogSink {
         code.startsWith('OGL-DRAFT');
   }
 
+  /// 只认**真正的落盘失败**：`OGL-CONS-206`（写入/删除异常终止）、
+  /// `OGL-CONS-004-ERR`（淘汰落盘失败）、`OGL-DISK-*` 错误。
+  ///
+  /// ★ 6 P2-1：D1/D2/D7 语义拒绝（201/202/203/207/208/209/210）与完整性
+  ///   校验是 `WriteOutcome` 语义返回，不是磁盘故障——此前全被算进写失败，
+  ///   用户连点 3 次「保存」就误报磁盘降级（OGL-DISK-G02）。
+  static const Set<String> _writeFailureCodes = <String>{
+    'OGL-CONS-206',
+    'OGL-CONS-004-ERR',
+  };
+
   static bool _isWriteFailure(KernelLogEntry entry) {
     if (entry.level != KernelLogLevel.error) {
       return false;
     }
     final String? code = entry.code;
-    if (code != null && code.startsWith('OGL-CONS')) {
-      return true;
+    if (code != null) {
+      if (_writeFailureCodes.contains(code)) {
+        return true;
+      }
+      // OGL-CONS-2xx（冲突/需确认/不存在/完整性）：语义拒绝，不算磁盘故障。
+      if (code.startsWith('OGL-CONS')) {
+        return false;
+      }
+      if (code.startsWith('OGL-DISK')) {
+        return true;
+      }
     }
     return entry.tag == 'CACHE' || entry.tag == 'DISK';
   }

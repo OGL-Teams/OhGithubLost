@@ -196,7 +196,7 @@
   "aboutSummary": "Versiune și ajutor",
   "tagSort": "Ordonarea etichetelor",
   "tagSortName": "După nume",
-  "tagSortUpdated": "După actualizare",
+  "tagSortNameDesc": "Sortare descrescătoare după nume",
   "tagsPerPage": "Etichete pe pagină",
   "tagDeleteConfirm": "Confirmare la ștergere",
   "tagDeleteConfirmDesc": "Afișează o confirmare înainte de ștergerea unei etichete",

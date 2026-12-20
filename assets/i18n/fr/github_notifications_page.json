@@ -6,5 +6,7 @@
   "empty": "Aucune notification",
   "unread": "Non lu",
   "allReadDone": "Tout marqué comme lu",
-  "markReadFailed": "Échec du marquage : {error}"
+  "markReadFailed": "Échec du marquage : {error}",
+  "loadMore": "Charger plus",
+  "detailMeta": "Type {type} · Raison {reason}"
 }

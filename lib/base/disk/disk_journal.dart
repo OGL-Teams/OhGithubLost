@@ -17,6 +17,7 @@
 /// 所以「上次提交因为基线过期而失败」的记录，重放时仍会被拦下并再次询问用户。
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import '../../kernel/diagnostics.dart';
@@ -195,6 +196,26 @@ class WriteJournal {
   KernelDiagnostics _diagnostics;
   int _sequence = 0;
 
+  /// 按 id 串行化（★ 6 P3-10：`fail` 读-改-写并发会丢 attempts 计数）。
+  final Map<String, Future<void>> _chains = <String, Future<void>>{};
+
+  Future<T> _serial<T>(String id, Future<T> Function() action) {
+    final Future<void> previous = _chains[id] ?? Future<void>.value();
+    final Completer<void> done = Completer<void>();
+    final Future<void> current = done.future;
+    _chains[id] = current;
+    return previous.whenComplete(() async {
+      try {
+        return await action();
+      } finally {
+        done.complete();
+        if (identical(_chains[id], current)) {
+          _chains.remove(id);
+        }
+      }
+    });
+  }
+
   /// 绑定诊断中枢（装配阶段调用）。
   void attachDiagnostics(KernelDiagnostics diagnostics) {
     _diagnostics = diagnostics;
@@ -228,15 +249,15 @@ class WriteJournal {
   }
 
   /// 标记完成（移除记录）。
-  Future<void> complete(String id) async {
-    await _store.remove(_keyOf(id));
-    _diagnostics.info(
-      'JOURNAL',
-      '提交已完成',
-      code: 'OGL-JOURNAL-002',
-      data: <String, Object?>{'id': id, 'pending': await pendingCount()},
-    );
-  }
+  Future<void> complete(String id) => _serial<void>(id, () async {
+        await _store.remove(_keyOf(id));
+        _diagnostics.info(
+          'JOURNAL',
+          '提交已完成',
+          code: 'OGL-JOURNAL-002',
+          data: <String, Object?>{'id': id, 'pending': await pendingCount()},
+        );
+      });
 
   /// 标记可重试失败（保留 pending，供后续重放）。
   /// 重试上限：超过后转 abandoned——
@@ -244,21 +265,22 @@ class WriteJournal {
   /// 上限内保持 pending（启动 / 网络恢复时自动重放）。
   static const int maxAttempts = 5;
 
-  Future<void> fail(String id, String error) async {
-    final record = await _read(id);
-    if (record == null) {
-      return;
-    }
-    final int attempts = record.attempts + 1;
-    if (attempts >= maxAttempts) {
-      await abandon(id, '重试 $attempts 次仍未成功：$error');
-      return;
-    }
-    await _write(record.copyWith(
-      attempts: attempts,
-      lastError: error,
-    ));
-  }
+  Future<void> fail(String id, String error) => _serial<void>(id, () async {
+        final record = await _read(id);
+        if (record == null) {
+          return;
+        }
+        final int attempts = record.attempts + 1;
+        if (attempts >= maxAttempts) {
+          // 已在串行区内：直接走内部实现，避免再次入队自等待。
+          await _abandonLocked(id, '重试 $attempts 次仍未成功：$error');
+          return;
+        }
+        await _write(record.copyWith(
+          attempts: attempts,
+          lastError: error,
+        ));
+      });
 
   /// 按目标键标记"可重试失败"。
   ///
@@ -285,7 +307,10 @@ class WriteJournal {
   }
 
   /// 放弃（语义性冲突，需用户重新决策，**不自动重放**）。
-  Future<void> abandon(String id, String reason) async {
+  Future<void> abandon(String id, String reason) =>
+      _serial<void>(id, () => _abandonLocked(id, reason));
+
+  Future<void> _abandonLocked(String id, String reason) async {
     final record = await _read(id);
     if (record == null) {
       return;
@@ -315,7 +340,13 @@ class WriteJournal {
       }
       final record = _decode(raw);
       if (record == null) {
-        // 结构损坏：清掉，避免每次启动都报错。
+        // ★ 6 P2-7：结构损坏不能零留痕（可能丢掉待同步提交）。
+        _diagnostics.error(
+          'JOURNAL',
+          '日志记录结构损坏，已丢弃（可能丢失待同步提交）',
+          code: 'OGL-JOURNAL-005',
+          data: <String, Object?>{'key': key},
+        );
         await _store.remove(key);
         continue;
       }

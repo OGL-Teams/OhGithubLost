@@ -36,5 +36,10 @@
   "retriedCount": "Yritettiin uudelleen {n} epäonnistunutta tehtävää",
   "threads": "{n} säiettä",
   "viewDownloadsFallback": "Latausten hallintasivua ei voitu avata, polku kopioitiin: /download",
-  "sizeUnknown": "Kokonaiskoko tuntematon (lataus voidaan jatkaa)"
+  "sizeUnknown": "Kokonaiskoko tuntematon (lataus voidaan jatkaa)",
+  "errorNetwork": "Verkkovirhe. Lataus epäonnistui",
+  "errorDisk": "Kirjoittaminen levylle epäonnistui",
+  "errorIntegrity": "Tiedoston eheydentarkistus epäonnistui",
+  "errorNeedsAuth": "Lataaminen edellyttää kirjautumista",
+  "errorUnsupported": "Tätä latausta ei tueta nykyisellä alustalla"
 }

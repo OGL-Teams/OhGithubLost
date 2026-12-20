@@ -6,5 +6,7 @@
   "empty": "現在、通知はありません",
   "unread": "未読",
   "allReadDone": "すべて既読にしました",
-  "markReadFailed": "既読表示に失敗しました：{error}"
+  "markReadFailed": "既読表示に失敗しました：{error}",
+  "loadMore": "さらに読み込む",
+  "detailMeta": "タイプ {type} · 理由 {reason}"
 }

@@ -10,5 +10,6 @@
   "followingLabel": "Seuraat",
   "contribution": "Osuudet",
   "noContribution": "Ei julkaistuja osuuksia",
-  "noRepos": "Ei julkaistuja arkistoja"
+  "noRepos": "Ei julkaistuja arkistoja",
+  "followStateFailed": "Seurantatilan lataus epäonnistui"
 }

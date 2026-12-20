@@ -196,7 +196,7 @@
   "aboutSummary": "Phiên bản và trợ giúp",
   "tagSort": "Sắp xếp nhãn",
   "tagSortName": "Theo tên",
-  "tagSortUpdated": "Theo thời gian cập nhật",
+  "tagSortNameDesc": "Sắp xếp giảm dần theo tên",
   "tagsPerPage": "Số nhãn mỗi trang",
   "tagDeleteConfirm": "Xác nhận trước khi xóa",
   "tagDeleteConfirmDesc": "Hiện hộp xác nhận lại trước khi xóa nhãn",

@@ -6,5 +6,7 @@
   "empty": "V současnosti nejsou žádné notifikace",
   "unread": "Nepřečtené",
   "allReadDone": "Vše bylo označeno jako přečtené",
-  "markReadFailed": "Označení selhalo: {error}"
+  "markReadFailed": "Označení selhalo: {error}",
+  "loadMore": "Načíst více",
+  "detailMeta": "Typ {type} · Důvod {reason}"
 }

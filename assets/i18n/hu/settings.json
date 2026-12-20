@@ -196,7 +196,7 @@
   "aboutSummary": "Verzió és súgó",
   "tagSort": "Címkék rendezése",
   "tagSortName": "Név szerint",
-  "tagSortUpdated": "Frissítés szerint",
+  "tagSortNameDesc": "Név szerinti csökkenő sorrend",
   "tagsPerPage": "Címkék száma oldalanként",
   "tagDeleteConfirm": "Megerősítés törlés előtt",
   "tagDeleteConfirmDesc": "Másodlagos megerősítés megjelenítése címke törlése előtt",

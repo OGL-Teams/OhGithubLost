@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
 import '../controller/error_presenter.dart';
+import '../controller/link_opener.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -65,6 +66,16 @@ class _UserPageState extends State<UserPage> {
   /// 当前登录用户是否关注了目标用户（访客态保持 false，不请求）。
   bool _following = false;
   bool _followKnown = false;
+
+  /// 关注态的请求代次：读 / 写任一发起即自增；旧代次的读取结果一律丢弃
+  /// （否则在途的「读关注态」晚到，会把用户刚切换好的按钮覆盖回去）。
+  int _followRev = 0;
+
+  /// 关注 / 取关请求在途（闸门 + 按钮禁用并转圈，防连点发两次请求）。
+  bool _followBusy = false;
+
+  /// 读取关注态失败：按钮不会出现 —— 资料区给可重试入口，不永久沉默。
+  bool _followError = false;
 
   @override
   void initState() {
@@ -130,7 +141,15 @@ class _UserPageState extends State<UserPage> {
   }
 
   /// 读关注状态：游客（未登录）不发请求——`GET /user/following/...` 会 401。
+  ///
+  /// 代次 [_followRev]：若期间用户点了关注 / 取关或又发起了一次读取，
+  /// 这次的结果直接丢弃（旧值不能覆盖新状态）。
   Future<void> _loadFollowState() async {
+    if (_followBusy) {
+      // 正在切换关注态：此刻读到的可能是切换前的旧值，丢弃。
+      return;
+    }
+    final int rev = ++_followRev;
     try {
       final GhAccount? account =
           await widget.surface.domain.auth.activeAccount();
@@ -139,25 +158,34 @@ class _UserPageState extends State<UserPage> {
       }
       final bool following =
           await widget.surface.domain.api.isFollowingUser(widget.username);
-      if (mounted) {
-        setState(() {
-          _following = following;
-          _followKnown = true;
-        });
+      if (!mounted || rev != _followRev) {
+        return;
       }
+      setState(() {
+        _following = following;
+        _followKnown = true;
+        _followError = false;
+      });
     } on Object {
-      // 关注态只是装饰：失败保持未展示（不打扰用户）。
+      // 失败不能全吞：否则按钮永远不出现，用户不知道为什么。
+      if (!mounted || rev != _followRev) {
+        return;
+      }
+      setState(() => _followError = true);
     }
   }
 
   Future<void> _toggleFollow() async {
-    if (!_followKnown) {
+    if (!_followKnown || _followBusy) {
       return;
     }
     final bool target = !_following;
+    // 用户操作：作废在途的读取（它的结果属于切换前）。
+    final int rev = ++_followRev;
+    setState(() => _followBusy = true);
     try {
       await widget.surface.domain.api.setFollowingUser(widget.username, target);
-      if (mounted) {
+      if (mounted && rev == _followRev) {
         setState(() => _following = target);
       }
     } on Object catch (error) {
@@ -166,7 +194,44 @@ class _UserPageState extends State<UserPage> {
           _t('followFailed', <String, Object?>{'error': ogLUserError(error)}),
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _followBusy = false);
+      }
     }
+  }
+
+  /// 打开用户主页填写的博客 / 外链（只放行 http/https）。
+  Future<void> _openBlog(String raw) async {
+    final String href = _blogHref(raw);
+    if (href.isEmpty) {
+      if (mounted) {
+        OgLNotifier.of(context)
+            .warning(OgLI18n.instance.t('common', 'linkInvalid'));
+      }
+      return;
+    }
+    await openLinkOrCopy(context, href, tag: 'User');
+  }
+
+  /// 把 `blog` 字段归一成 http/https 链接；返回空串 = 拒绝（不安全的 scheme）。
+  String _blogHref(String raw) {
+    final String s = raw.trim();
+    if (s.isEmpty) {
+      return '';
+    }
+    final Uri? parsed = Uri.tryParse(s);
+    if (parsed == null) {
+      return '';
+    }
+    if (parsed.scheme == 'http' || parsed.scheme == 'https') {
+      return s;
+    }
+    if (parsed.scheme.isEmpty) {
+      // GitHub 的 blog 字段允许省略协议（如 example.com），补成 https://。
+      return 'https://$s';
+    }
+    return '';
   }
 
   Future<void> _refresh() async {
@@ -258,8 +323,35 @@ class _UserPageState extends State<UserPage> {
               const SizedBox(height: OgLSpace.sm),
               if (_followKnown)
                 FilledButton.tonal(
-                  onPressed: _toggleFollow,
-                  child: Text(_following ? _t('following') : _t('follow')),
+                  onPressed:
+                      _followBusy ? null : () => unawaited(_toggleFollow()),
+                  child: _followBusy
+                      ? const SizedBox(
+                          width: OgLSpace.md,
+                          height: OgLSpace.md,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(_following ? _t('following') : _t('follow')),
+                )
+              else if (_followError)
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        _t('followStateFailed'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: theme.colorScheme.error),
+                      ),
+                    ),
+                    const SizedBox(width: OgLSpace.sm),
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _followError = false);
+                        unawaited(_loadFollowState());
+                      },
+                      child: Text(OgLI18n.instance.t('common', 'retry')),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -269,6 +361,7 @@ class _UserPageState extends State<UserPage> {
   }
 
   List<Widget> _metaRows(BuildContext context, GhUserProfile profile) {
+    final ThemeData theme = Theme.of(context);
     final List<Widget> rows = <Widget>[];
     void add(IconData icon, String text) {
       rows.add(Padding(
@@ -277,24 +370,54 @@ class _UserPageState extends State<UserPage> {
           children: <Widget>[
             Icon(icon,
                 size: OgLIconSize.sm,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: OgLSpace.sm),
-            Expanded(
-                child:
-                    Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+            Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
           ],
         ),
       ));
     }
 
-    if (profile.company != null) {
-      add(Icons.business_outlined, profile.company!);
+    /// 可点开的外链行（博客地址）。
+    void addLink(IconData icon, String text, VoidCallback onTap) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(top: OgLSpace.sm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: OgLRadius.cSm,
+          child: Row(
+            children: <Widget>[
+              Icon(icon,
+                  size: OgLIconSize.sm,
+                  color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: Text(
+                  text,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ));
     }
-    if (profile.location != null) {
-      add(Icons.location_on_outlined, profile.location!);
+
+    // 空串 / 纯空白不渲染（GitHub 对未填字段常回空串，此前会多出空行）。
+    final String? company = profile.company?.trim();
+    if (company != null && company.isNotEmpty) {
+      add(Icons.business_outlined, company);
     }
-    if (profile.blog != null) {
-      add(Icons.link_outlined, profile.blog!);
+    final String? location = profile.location?.trim();
+    if (location != null && location.isNotEmpty) {
+      add(Icons.location_on_outlined, location);
+    }
+    final String? blog = profile.blog?.trim();
+    if (blog != null && blog.isNotEmpty) {
+      addLink(Icons.link_outlined, blog, () => unawaited(_openBlog(blog)));
     }
     final DateTime? joined = profile.createdAt;
     if (joined != null) {

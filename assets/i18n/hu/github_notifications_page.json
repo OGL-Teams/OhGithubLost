@@ -6,5 +6,7 @@
   "empty": "Jelenleg nincs értesítés",
   "unread": "Olvatatlan",
   "allReadDone": "Minden értesítés olvasottként megjelölve",
-  "markReadFailed": "A megjelölés sikertelen: {error}"
+  "markReadFailed": "A megjelölés sikertelen: {error}",
+  "loadMore": "Továbbiak betöltése",
+  "detailMeta": "Típus: {type} · Ok: {reason}"
 }

@@ -196,7 +196,7 @@
   "aboutSummary": "Sürüm ve yardım",
   "tagSort": "Etiket sıralaması",
   "tagSortName": "Ada göre",
-  "tagSortUpdated": "Güncellemeye göre",
+  "tagSortNameDesc": "Adana göre azalan",
   "tagsPerPage": "Sayfa başına etiket sayısı",
   "tagDeleteConfirm": "Silmeden önce onay iste",
   "tagDeleteConfirmDesc": "Etiketi silmeden önce ikinci bir onay göster",

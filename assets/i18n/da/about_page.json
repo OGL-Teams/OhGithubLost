@@ -23,18 +23,11 @@
   "trustWarnings": "Tillidsadvarsler",
   "version": "Ver. {version}",
   "credits": "Tak til",
-  "creditsDesc": "Open source-projekterne bag denne app",
   "licenseCare": "Licensoplysninger",
-  "licenseCareDesc": "Projektet bruger Apache-2.0; alle afhængigheder har tilladende licenser",
   "licenseWhyApache": "Apache-2.0 giver en udtrykkelig patentlicens og kræver, at licensteksten og copyrightmeddelelsen ledsager hver distribution.",
   "licenseWhyOthers": "MIT og BSD-3-Clause kræver, at copyright- og licensmeddelelser bevares; ingen af dem pålægger copyleft-forpligtelser på afledte værker.",
   "licenseWhyNoCopyleft": "Alle afhængigheder har tilladende licenser, der er forenelige med projektets licens.",
   "contributors": "Bidragydere",
-  "contributorsDesc": "Fra repositoryets commit-historik",
-  "roleMaintainer": "Ledende udvikler",
-  "roleAutomation": "Automatisering af build og release",
-  "roleCommit": "Kodebidrag",
-  "commitCount": "{count} commits foretaget",
   "licenseSection": "Efter licens",
   "viewLicenses": "Se alle licenser",
   "dependencies": "Kørselsafhængigheder",
@@ -52,5 +45,6 @@
   "updateAvailable": "Ny version {version} tilgængelig — tryk for at se",
   "upToDate": "Du er opdateret",
   "quoteHint": "Tryk for et andet",
-  "quoteUnavailable": "Citater ikke tilgængelige"
+  "quoteUnavailable": "Citater ikke tilgængelige",
+  "checkUpdateUnknownVersion": "Den aktuelle version er ukendt, så opdateringer kan ikke kontrolleres"
 }

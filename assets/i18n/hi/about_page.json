@@ -23,18 +23,11 @@
   "trustWarnings": "ट्रस्ट चेतावनियाँ",
   "version": "संस्करण {version}",
   "credits": "आभार",
-  "creditsDesc": "यह ऐप इन ओपन सोर्स प्रोजेक्ट पर निर्भर है",
   "licenseCare": "लाइसेंस जानकारी",
-  "licenseCareDesc": "यह प्रोजेक्ट Apache-2.0 का उपयोग करता है; सभी निर्भरताएँ उदार लाइसेंस वाली हैं",
   "licenseWhyApache": "Apache-2.0 में पेटेंट अनुदान शामिल है और वितरण के साथ लाइसेंस तथा NOTICE की प्रति देने की आवश्यकता होती है।",
   "licenseWhyOthers": "MIT और BSD-3-Clause में कॉपीराइट सूचना बनाए रखने की आवश्यकता होती है; किसी में भी copyleft की संक्रामकता नहीं है।",
   "licenseWhyNoCopyleft": "सभी निर्भरताएँ उदार लाइसेंस वाली हैं और इस प्रोजेक्ट के लाइसेंस के अनुकूल हैं।",
   "contributors": "योगदानकर्ता",
-  "contributorsDesc": "रिपॉजिटरी की कमिट इतिहास से",
-  "roleMaintainer": "मुख्य डेवलपर",
-  "roleAutomation": "स्वचालित बिल्ड और रिलीज़",
-  "roleCommit": "कोड कमिट",
-  "commitCount": "{count} कमिट",
   "licenseSection": "लाइसेंस अनुसार",
   "viewLicenses": "सभी लाइसेंस देखें",
   "dependencies": "रनटाइम निर्भरताएँ",
@@ -52,5 +45,6 @@
   "updateAvailable": "नया संस्करण {version} उपलब्ध है — देखने के लिए टैप करें",
   "upToDate": "आप अद्यतित हैं",
   "quoteHint": "एक और के लिए टैप करें",
-  "quoteUnavailable": "उद्धरण उपलब्ध नहीं"
+  "quoteUnavailable": "उद्धरण उपलब्ध नहीं",
+  "checkUpdateUnknownVersion": "वर्तमान संस्करण अज्ञात है, अपडेट की जाँच नहीं की जा सकती"
 }

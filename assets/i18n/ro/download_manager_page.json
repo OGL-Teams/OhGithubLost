@@ -36,5 +36,10 @@
   "retriedCount": "Am reîncercat {n} sarcini eșuate",
   "threads": "{n} fire",
   "viewDownloadsFallback": "Pagina de descărcări nu a putut fi deschisă; calea a fost copiată: /download",
-  "sizeUnknown": "Dimensiune totală necunoscută (descărcarea continuă)"
+  "sizeUnknown": "Dimensiune totală necunoscută (descărcarea continuă)",
+  "errorNetwork": "Eroare de rețea, descărcarea a eșuat",
+  "errorDisk": "Eroare la scrierea pe disc",
+  "errorIntegrity": "Verificarea integrității fișierului a eșuat",
+  "errorNeedsAuth": "Descărcarea necesită autentificare",
+  "errorUnsupported": "Descărcarea nu este acceptată pe platforma curentă"
 }

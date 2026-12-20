@@ -105,17 +105,17 @@ void main() {
 
   test('Tags 三项设置持久化往返（含 false 与坏值回落）', () {
     final OgLSettings a = OgLSettings.fromJson(<String, Object?>{
-      'tagSort': 'updated',
+      'tagSort': 'nameDesc',
       'tagsPerPage': 100,
       'tagDeleteConfirm': false,
     });
-    expect(a.tagSort, 'updated');
+    expect(a.tagSort, 'nameDesc');
     expect(a.tagsPerPage, 100);
     expect(a.tagDeleteConfirm, isFalse);
     final OgLSettings b = OgLSettings.fromJson(a.encode().isEmpty
         ? const <String, Object?>{}
         : jsonDecode(a.encode()) as Object?);
-    expect(b.tagSort, 'updated');
+    expect(b.tagSort, 'nameDesc');
     expect(b.tagsPerPage, 100);
     expect(b.tagDeleteConfirm, isFalse);
     final OgLSettings bad = OgLSettings.fromJson(<String, Object?>{
@@ -126,5 +126,9 @@ void main() {
     expect(bad.tagSort, 'name');
     expect(bad.tagsPerPage, 30);
     expect(bad.tagDeleteConfirm, isTrue);
+    // 旧配置里的 `updated`（实为按名称倒序）迁移为 `nameDesc`（保留排序方向）。
+    final OgLSettings legacy =
+        OgLSettings.fromJson(<String, Object?>{'tagSort': 'updated'});
+    expect(legacy.tagSort, 'nameDesc');
   });
 }

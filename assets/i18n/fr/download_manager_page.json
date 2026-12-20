@@ -36,5 +36,10 @@
   "retriedCount": "{n} tâches échouées réessayées",
   "threads": "{n} connexions",
   "viewDownloadsFallback": "Impossible d’ouvrir le gestionnaire de téléchargements ; chemin copié : /download",
-  "sizeUnknown": "Taille totale inconnue (téléchargement en cours)"
+  "sizeUnknown": "Taille totale inconnue (téléchargement en cours)",
+  "errorNetwork": "Erreur réseau – échec du téléchargement",
+  "errorDisk": "Échec de l'écriture sur le disque",
+  "errorIntegrity": "Échec de la vérification d'intégrité du fichier",
+  "errorNeedsAuth": "Connexion requise pour télécharger",
+  "errorUnsupported": "Ce téléchargement n'est pas pris en charge sur cette plateforme"
 }

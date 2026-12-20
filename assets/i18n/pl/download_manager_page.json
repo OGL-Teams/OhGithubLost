@@ -36,5 +36,10 @@
   "retriedCount": "Ponowiono {n} nieudanych zadań",
   "threads": "{n} wątków",
   "viewDownloadsFallback": "Nie udało się otworzyć strony pobierania, ścieżka została skopiowana: /download",
-  "sizeUnknown": "Nieznany rozmiar całkowity (pobieranie można kontynuować)"
+  "sizeUnknown": "Nieznany rozmiar całkowity (pobieranie można kontynuować)",
+  "errorNetwork": "Błąd sieciowy, pobieranie nie powiodło się",
+  "errorDisk": "Nie udało się zapisać na dysku",
+  "errorIntegrity": "Weryfikacja integralności pliku nie powiodła się",
+  "errorNeedsAuth": "Aby pobrać, należy się zalogować",
+  "errorUnsupported": "Pobieranie nie jest obsługiwane na bieżącej platformie"
 }

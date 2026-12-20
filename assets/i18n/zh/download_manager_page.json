@@ -36,5 +36,10 @@
   "retriedCount": "已重试 {n} 个失败任务",
   "threads": "{n} 线程",
   "viewDownloadsFallback": "未能打开下载管理页，路径已复制：/download",
-  "sizeUnknown": "总大小未知（仍可继续下载）"
+  "sizeUnknown": "总大小未知（仍可继续下载）",
+  "errorNetwork": "网络异常，下载失败",
+  "errorDisk": "写入磁盘失败",
+  "errorIntegrity": "文件完整性校验未通过",
+  "errorNeedsAuth": "需要登录后才能下载",
+  "errorUnsupported": "当前平台不支持该下载"
 }

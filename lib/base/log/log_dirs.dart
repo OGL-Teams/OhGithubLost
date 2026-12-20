@@ -28,8 +28,8 @@ void ogLInvalidateLogDirectoryCandidates() => _cachedCandidates = null;
 /// 解析日志目录候选清单（去重、规整为正斜杠路径）。
 ///
 /// 返回的**第一个**可写目录会被 `OgLLogFile` 采用；结果按进程缓存
-/// （权限变化后需要重新探测的场景由 `OgLAppDirs.invalidate()` 覆盖，
-/// 本处复用同一探测链，缓存随首次解析一次性建立）。
+/// （权限变化后需要重新探测的场景由 `ogLInvalidateLogDirectoryCandidates()`
+/// 显式失效，本处复用同一探测链）。
 Future<List<String>> ogLLogDirectoryCandidates() async {
   final List<String>? cached = _cachedCandidates;
   if (cached != null) {
