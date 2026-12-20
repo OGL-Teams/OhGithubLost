@@ -418,7 +418,7 @@ class _OgLSettingsSliderRowState extends State<OgLSettingsSliderRow> {
       child: Padding(
         padding: EdgeInsetsDirectional.only(
           start: kOgLSettingsRowPadding.start + widget.indent,
-          end: 16,
+          end: OgLSpace.lg,
           // ★ 上下留白：此前标题紧贴上下分隔线（垂直 0），观感拥挤。
           top: OgLSpace.xxs,
           bottom: OgLSpace.xxs,

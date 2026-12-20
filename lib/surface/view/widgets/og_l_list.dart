@@ -203,8 +203,12 @@ class OgLStatusPill extends StatelessWidget {
         color: bg,
         borderRadius: OgLRadius.cXs,
       ),
+      // ★ 7批C P1-4：胶囊不可无限变宽（长文案语言 × 3.2x 会溢出）。
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        softWrap: false,
         style: Theme.of(context)
             .textTheme
             .labelSmall

@@ -69,5 +69,3 @@ List<Widget> ogLFlatRows(List<Widget> rows) {
   }
   return out;
 }
-
-/// 带说明的平铺行（统一内边距与标题/副标题排版）。

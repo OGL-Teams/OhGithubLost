@@ -2140,6 +2140,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final TextEditingController url = TextEditingController();
     final bool? ok = await _showOgLDialog<bool>(
       builder: (BuildContext dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(_t('addCustomChannel')),
         content: Column(
           mainAxisSize: MainAxisSize.min,

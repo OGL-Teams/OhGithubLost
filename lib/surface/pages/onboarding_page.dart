@@ -312,15 +312,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
         children: <Widget>[
           if (_step > 0)
             TextButton(onPressed: _back, child: Text(_t('previous'))),
-          const Spacer(),
-          Text('${_step + 1} / $_stepCount', style: theme.textTheme.bodySmall),
-          const Spacer(),
-          if (permissionPending)
-            Padding(
-              padding: const EdgeInsets.only(right: OgLSpace.sm),
+          // ★ 7批C P1-1：中点与提示可收缩，避免 320dp × 3.2x 溢出。
+          Expanded(
+            child: Center(
               child: Text(
-                _t('detectingPermissions'),
+                '${_step + 1} / $_stepCount',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ),
+          if (permissionPending)
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(right: OgLSpace.sm),
+                child: Text(
+                  _t('detectingPermissions'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
             ),
           FilledButton(
@@ -432,11 +444,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               style: theme.textTheme.titleSmall,
                             ),
                           ),
-                          OgLStatusPill(
-                            _statusText(info.status),
-                            tone: info.status == OgLPermissionStatus.granted
-                                ? OgLTone.primary
-                                : OgLTone.neutral,
+                          Flexible(
+                            child: OgLStatusPill(
+                              _statusText(info.status),
+                              tone: info.status == OgLPermissionStatus.granted
+                                  ? OgLTone.primary
+                                  : OgLTone.neutral,
+                            ),
                           ),
                         ],
                       ),

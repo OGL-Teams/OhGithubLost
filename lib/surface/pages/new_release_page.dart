@@ -156,9 +156,10 @@ class _NewReleasePageState extends State<NewReleasePage> {
   Widget build(BuildContext context) {
     return PopScope(
       // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
-      canPop: !_dirty,
+      // ★ 7批C P2-3：提交中禁止返回。
+      canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (didPop) {
+        if (didPop || _busy) {
           return;
         }
         final bool? leave = await _confirmDiscard();

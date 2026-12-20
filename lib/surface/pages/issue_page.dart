@@ -898,57 +898,61 @@ class _IssuePageState extends State<IssuePage> {
           context: context,
           builder: (BuildContext sheetContext) => SafeArea(
             top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.lg,
-                    OgLSpace.sm,
-                    OgLSpace.lg,
-                    OgLSpace.sm,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _t('menu'),
-                      style: Theme.of(sheetContext).textTheme.titleMedium,
+            // ★ 7批C P1-2：横屏/大字号下 5 项菜单会超过面板上限，必须可滚。
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      OgLSpace.lg,
+                      OgLSpace.sm,
+                      OgLSpace.lg,
+                      OgLSpace.sm,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _t('menu'),
+                        style: Theme.of(sheetContext).textTheme.titleMedium,
+                      ),
                     ),
                   ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.edit_outlined),
-                  title: Text(_t('editIssue')),
-                  onTap: () => Navigator.of(sheetContext).pop('edit'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.label_outline),
-                  title: Text(
-                    '${_t('manage')} · ${_t('labels')}'
-                    '${_labels.isEmpty ? '' : ' (${_labels.length})'}',
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(_t('editIssue')),
+                    onTap: () => Navigator.of(sheetContext).pop('edit'),
                   ),
-                  onTap: () => Navigator.of(sheetContext).pop('labels'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: Text(
-                    '${_t('manage')} · ${_t('assignees')}'
-                    '${_assignees.isEmpty ? '' : ' (${_assignees.length})'}',
+                  ListTile(
+                    leading: const Icon(Icons.label_outline),
+                    title: Text(
+                      '${_t('manage')} · ${_t('labels')}'
+                      '${_labels.isEmpty ? '' : ' (${_labels.length})'}',
+                    ),
+                    onTap: () => Navigator.of(sheetContext).pop('labels'),
                   ),
-                  onTap: () => Navigator.of(sheetContext).pop('assignees'),
-                ),
-                ListTile(
-                  leading: Icon(open ? Icons.task_alt : Icons.undo),
-                  title: Text(open ? _t('closeIssueTitle') : _t('reopen')),
-                  onTap: () => Navigator.of(sheetContext).pop('toggle'),
-                ),
-                ListTile(
-                  leading: Icon(_locked ? Icons.lock_open : Icons.lock_outline),
-                  title: Text(_locked ? _t('unlock') : _t('lock')),
-                  onTap: () => Navigator.of(sheetContext).pop('lock'),
-                ),
-                const SizedBox(height: OgLSpace.sm),
-              ],
+                  ListTile(
+                    leading: const Icon(Icons.person_outline),
+                    title: Text(
+                      '${_t('manage')} · ${_t('assignees')}'
+                      '${_assignees.isEmpty ? '' : ' (${_assignees.length})'}',
+                    ),
+                    onTap: () => Navigator.of(sheetContext).pop('assignees'),
+                  ),
+                  ListTile(
+                    leading: Icon(open ? Icons.task_alt : Icons.undo),
+                    title: Text(open ? _t('closeIssueTitle') : _t('reopen')),
+                    onTap: () => Navigator.of(sheetContext).pop('toggle'),
+                  ),
+                  ListTile(
+                    leading:
+                        Icon(_locked ? Icons.lock_open : Icons.lock_outline),
+                    title: Text(_locked ? _t('unlock') : _t('lock')),
+                    onTap: () => Navigator.of(sheetContext).pop('lock'),
+                  ),
+                  const SizedBox(height: OgLSpace.sm),
+                ],
+              ),
             ),
           ),
         ) ??
@@ -987,7 +991,7 @@ class _IssuePageState extends State<IssuePage> {
         Icon(
           open ? Icons.task_alt : Icons.task_outlined,
           size: theme.textTheme.bodySmall?.fontSize,
-          color: theme.hintColor,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
         const SizedBox(width: OgLSpace.sm),
         Expanded(
