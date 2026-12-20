@@ -107,7 +107,7 @@
   "language": "Dil",
   "legalLanguages": "Yasal metin dili",
   "legalText": "Yasal metin (çok dilli)",
-  "legalTextEmpty": "Bu dilde metin henüz yok, Çince metin esas alınır.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (bu proje)",
   "licenseTextMissing": "Lisans tam metni okunamadı (kaynak eksik)",
   "licenses": "Açık kaynak lisansları",

@@ -535,7 +535,12 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
         );
       },
     );
-    controller.dispose();
+    // ★ 5批B P2-4：等退场动画结束再释放（showDialog 在 didPop 即完成）。
+    // ui-allow: debounce；motion-allow: 等待路由退场（非动画）
+    unawaited(Future<void>.delayed(
+      const Duration(milliseconds: 350),
+      controller.dispose,
+    ));
     if (input == null || !mounted) return;
     final int? target = int.tryParse(input);
     if (target == null) return;

@@ -107,7 +107,7 @@
   "language": "Idioma",
   "legalLanguages": "Idioma dos textos legais",
   "legalText": "Textos legais (multilíngue)",
-  "legalTextEmpty": "O texto deste idioma ainda não está disponível; o texto em chinês prevalece.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (este projeto)",
   "licenseTextMissing": "Não foi possível ler o texto completo da licença (recurso ausente)",
   "licenses": "Licenças de código aberto",

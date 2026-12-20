@@ -107,7 +107,7 @@
   "language": "言語",
   "legalLanguages": "法的文書の言語",
   "legalText": "法的文書（多言語）",
-  "legalTextEmpty": "この言語の本文はまだありません。中国語の本文を基準とします。",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name}（本プロジェクト）",
   "licenseTextMissing": "ライセンス全文を読み取れませんでした（リソースがありません）",
   "licenses": "オープンソースライセンス",

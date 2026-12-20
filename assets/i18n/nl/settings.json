@@ -107,7 +107,7 @@
   "language": "Taal",
   "legalLanguages": "Taal van juridische teksten",
   "legalText": "Juridische teksten (meertalig)",
-  "legalTextEmpty": "De tekst is in deze taal nog niet beschikbaar; de Chinese tekst geldt als uitgangspunt.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (dit project)",
   "licenseTextMissing": "Kan de volledige licentie niet lezen (bron ontbreekt)",
   "licenses": "Open-sourcelicenties",

@@ -107,7 +107,7 @@
   "language": "اللغة",
   "legalLanguages": "لغة النص القانوني",
   "legalText": "النص القانوني (متعدد اللغات)",
-  "legalTextEmpty": "النص بهذه اللغة غير متاح حاليًا، ويُعتدّ بالنص الأصلي.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (هذا المشروع)",
   "licenseTextMissing": "تعذّرت قراءة النص الكامل للرخصة (المورد مفقود)",
   "licenses": "التراخيص مفتوحة المصدر",

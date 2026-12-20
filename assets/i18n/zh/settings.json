@@ -107,7 +107,7 @@
   "language": "语言",
   "legalLanguages": "法律文本语言",
   "legalText": "法律文本（多语言）",
-  "legalTextEmpty": "该语言正文暂缺，以中文文本为准。",
+  "legalTextEmpty": "该语言正文暂缺；以仓库根目录 LICENSE（Apache License 2.0，英文原文）为准。",
   "licenseSelf": "{name}（本项目）",
   "licenseTextMissing": "未能读取许可全文（资源缺失）",
   "licenses": "开源许可",

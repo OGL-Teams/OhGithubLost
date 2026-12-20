@@ -132,7 +132,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
         targetCommitish:
             widget.defaultBranch.isEmpty ? null : widget.defaultBranch,
       );
-      OgLAppLog.instance.result('发布', _t('created'), release.tagName);
+      OgLAppLog.instance.result(_t('title'), _t('created'), release.tagName);
       if (!mounted) {
         return;
       }

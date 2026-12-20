@@ -107,7 +107,7 @@
   "language": "Jazyk",
   "legalLanguages": "Jazyk právních textů",
   "legalText": "Právní text (více jazyků)",
-  "legalTextEmpty": "Znění v tomto jazyce zatím chybí, rozhoduje čínské znění.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (tento projekt)",
   "licenseTextMissing": "Úplné znění licence se nepodařilo načíst (chybí zdroj)",
   "licenses": "Licence open source",

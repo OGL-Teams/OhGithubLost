@@ -107,7 +107,7 @@
   "language": "Bahasa",
   "legalLanguages": "Bahasa teks undang-undang",
   "legalText": "Teks undang-undang (berbilang bahasa)",
-  "legalTextEmpty": "Teks untuk bahasa ini belum tersedia; teks Cina yang dijadikan rujukan.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (projek ini)",
   "licenseTextMissing": "Gagal membaca teks penuh lesen (sumber hilang)",
   "licenses": "Lesen sumber terbuka",

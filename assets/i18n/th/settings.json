@@ -107,7 +107,7 @@
   "language": "ภาษา",
   "legalLanguages": "ภาษาของข้อความทางกฎหมาย",
   "legalText": "ข้อความทางกฎหมาย (หลายภาษา)",
-  "legalTextEmpty": "ยังไม่มีข้อความฉบับเต็มของภาษานี้ ให้ยึดต้นฉบับภาษาจีนเป็นหลัก",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (โครงการนี้)",
   "licenseTextMissing": "อ่านข้อความสัญญาอนุญาตฉบับเต็มไม่ได้ (ทรัพยากรหายไป)",
   "licenses": "สัญญาอนุญาตโอเพนซอร์ส",

@@ -107,7 +107,7 @@
   "language": "Limbă",
   "legalLanguages": "Limba textelor legale",
   "legalText": "Text legal (multilingv)",
-  "legalTextEmpty": "Textul pentru această limbă nu este încă disponibil; textul în limba chineză are prioritate.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (acest proiect)",
   "licenseTextMissing": "Textul integral al licenței nu a putut fi citit (resursă lipsă)",
   "licenses": "Licențe open source",

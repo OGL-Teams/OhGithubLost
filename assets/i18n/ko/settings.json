@@ -107,7 +107,7 @@
   "language": "언어",
   "legalLanguages": "법률 문서 언어",
   "legalText": "법률 문서(다국어)",
-  "legalTextEmpty": "이 언어의 본문이 아직 없습니다. 중국어 원문을 기준으로 합니다.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name}(이 프로젝트)",
   "licenseTextMissing": "라이선스 전문을 읽지 못했습니다(리소스 누락)",
   "licenses": "오픈 소스 라이선스",

@@ -125,7 +125,11 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
       return false;
     }
     final String id = ghStr(item, 'id');
-    return id.isEmpty || !_readIds.contains(id);
+    // ★ 5批C：空 id 不能显示「未读」（点不动）。
+    if (id.isEmpty) {
+      return false;
+    }
+    return !_readIds.contains(id);
   }
 
   String _repoOf(Map<String, dynamic> item) {

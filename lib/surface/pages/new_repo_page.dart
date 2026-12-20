@@ -53,7 +53,10 @@ class _NewRepoPageState extends State<NewRepoPage> {
 
   /// 表单是否已输入内容。
   bool get _dirty =>
-      _name.text != _initialName || _description.text != _initialDescription;
+      _name.text != _initialName ||
+      _description.text != _initialDescription ||
+      // ★ 5批C：私有仓库开关也是改动。
+      _private;
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);

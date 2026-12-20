@@ -75,8 +75,19 @@ class NetworkSettingsPage extends StatelessWidget {
   /// 网络状态摘要：解析方式 + 下载并发（只读，值来自 settings 默认值或已加载值）。
   Widget _summaryTile(BuildContext context) {
     final OgLSettings value = surface.settings.settings;
-    // ★ 4批C P2-2：摘要与底座实际策略同源（surface.dnsSummary）。
-    final String dns = surface.dnsSummary;
+    // ★ 5批B P1-1：摘要必须本地化（dnsSummary 是 base 层硬编码中文）。
+    final String dns;
+    if (value.dnsMode == 'custom') {
+      final bool isCustomServer =
+          value.dnsServerId == 'custom' || value.dnsServerId.isEmpty;
+      if (isCustomServer) {
+        dns = value.dnsCustomIp.isEmpty ? _t('dnsCustom') : value.dnsCustomIp;
+      } else {
+        dns = surface.dnsServerChoices[value.dnsServerId] ?? value.dnsServerId;
+      }
+    } else {
+      dns = OgLI18n.instance.t('common', 'systemResolve');
+    }
     final ThemeData theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(OgLSpace.lg),

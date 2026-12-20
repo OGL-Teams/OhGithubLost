@@ -1079,6 +1079,35 @@ class IxDownloadManager extends ChangeNotifier {
   /// 展示层据此显示「N 线程」；只读派生值，不引入新的可变状态。
   int connectionsOf(String id) => _rangeConnections[id] ?? 1;
 
+  /// ★ 5批B P1-2：移除时保存有界 spec / 校验值 / 候选地址，供撤销恢复。
+  final Map<String, IxDownloadSpec> _removedSpecs = <String, IxDownloadSpec>{};
+  final Map<String, String> _removedSha = <String, String>{};
+  final Map<String, List<String>> _removedCandidates = <String, List<String>>{};
+
+  void _rememberRemoved(String id) {
+    final IxDownloadSpec? s = _specs[id];
+    if (s != null) {
+      _removedSpecs[id] = s;
+      while (_removedSpecs.length > 32) {
+        _removedSpecs.remove(_removedSpecs.keys.first);
+      }
+    }
+    final String? sha = _expectedSha256[id];
+    if (sha != null) {
+      _removedSha[id] = sha;
+      while (_removedSha.length > 32) {
+        _removedSha.remove(_removedSha.keys.first);
+      }
+    }
+    final List<String>? cands = _urlCandidates[id];
+    if (cands != null) {
+      _removedCandidates[id] = cands;
+      while (_removedCandidates.length > 32) {
+        _removedCandidates.remove(_removedCandidates.keys.first);
+      }
+    }
+  }
+
   /// ★ C-05：撤销「移除」——把 `_lastRemoved` 快照原样放回列表。
   ///
   /// `remove()` 已清 spec/快照，`retry(id)` 找不到记录是死路；
@@ -1089,14 +1118,26 @@ class IxDownloadManager extends ChangeNotifier {
       return;
     }
     _retrySavePaths.remove(task.id);
-    _specs[task.id] = IxDownloadSpec(
-      id: task.id,
-      url: task.url,
-      fileName: task.fileName,
-      folder: task.category.folder,
-    );
+    _specs[task.id] = _removedSpecs.remove(task.id) ??
+        IxDownloadSpec(
+          id: task.id,
+          url: task.url,
+          fileName: task.fileName,
+          folder: task.category.folder,
+        );
+    final String? sha = _removedSha.remove(task.id);
+    if (sha != null) {
+      _expectedSha256[task.id] = sha;
+    }
+    final List<String>? cands = _removedCandidates.remove(task.id);
+    if (cands != null) {
+      _urlCandidates[task.id] = cands;
+    }
     _snapshots[task.id] = task.copyWith(
-      status: IxDownloadStatus.paused,
+      // ★ 5批B P1-3：不支持暂停的后端（Web）恢复为 failed，可重试。
+      status: _backend.supportsPauseResume
+          ? IxDownloadStatus.paused
+          : IxDownloadStatus.failed,
       received: 0,
       total: 0,
       bytesPerSecond: 0,
@@ -1190,6 +1231,7 @@ class IxDownloadManager extends ChangeNotifier {
       }
     }
     await _backend.cancel(id);
+    _rememberRemoved(id);
     _specs.remove(id);
     _snapshots.remove(id);
     _touchTasksCache();

@@ -180,19 +180,29 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         });
         return;
       }
-      final String encoding = '${content.raw['encoding'] ?? ''}';
-      final String encoded = '${content.raw['content'] ?? ''}';
-      if (encoded.isEmpty) {
-        // Contents API 对 >1 MB 的文件不回内容 —— 如实说明，不假装加载失败。
+      if (content.isDirectory) {
+        setState(() {
+          _loading = false;
+          _bytes = null;
+          _error = _t('previewLoadFailed');
+        });
+        return;
+      }
+      if (content.isTooLarge) {
+        // ★ 5批B P2-1：以模型字段为准（空文件 encoded=='' 不是「过大」）。
         setState(() {
           _loading = false;
           _tooLarge = true;
         });
         return;
       }
-      final Uint8List bytes = encoding == 'base64'
-          ? base64Decode(encoded.replaceAll('\n', ''))
-          : Uint8List.fromList(utf8.encode(encoded));
+      final String encoding = '${content.raw['encoding'] ?? ''}';
+      final String encoded = '${content.raw['content'] ?? ''}';
+      final Uint8List bytes = encoded.isEmpty
+          ? Uint8List(0)
+          : (encoding == 'base64'
+              ? base64Decode(encoded.replaceAll('\n', ''))
+              : Uint8List.fromList(utf8.encode(encoded)));
       setState(() {
         _loading = false;
         _bytes = bytes;
@@ -280,8 +290,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       return _tooLargePane(theme);
     }
     final Uint8List? bytes = _bytes;
-    if (bytes == null || bytes.isEmpty) {
-      return _notice(theme, Icons.info_outline, _t('previewTooLarge'));
+    if (bytes == null) {
+      return _notice(theme, Icons.info_outline, _t('previewLoadFailed'));
     }
     switch (widget.kind) {
       case OgLPreviewKind.image:

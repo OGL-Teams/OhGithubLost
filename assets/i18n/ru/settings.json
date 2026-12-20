@@ -107,7 +107,7 @@
   "language": "Язык",
   "legalLanguages": "Язык юридического текста",
   "legalText": "Юридический текст (все языки)",
-  "legalTextEmpty": "Текст на этом языке отсутствует; преимущественную силу имеет текст на китайском.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (Этот проект)",
   "licenseTextMissing": "Не удалось прочитать полный текст лицензии (актив отсутствует)",
   "licenses": "Лицензии с открытым исходным кодом",

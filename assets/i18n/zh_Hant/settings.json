@@ -107,7 +107,7 @@
   "language": "語言",
   "legalLanguages": "法律文本語言",
   "legalText": "法律文本（所有語言）",
-  "legalTextEmpty": "該語言正文暫缺，以中文文本為準。",
+  "legalTextEmpty": "該語言正文暫缺；以儲存庫根目錄 LICENSE（Apache License 2.0，英文原文）為準。",
   "licenseSelf": "{name}（本項目）",
   "licenseTextMissing": "無法讀取完整的授權文本（資產遺失）",
   "licenses": "開放原始碼授權",

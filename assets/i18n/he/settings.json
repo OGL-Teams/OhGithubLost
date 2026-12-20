@@ -107,7 +107,7 @@
   "language": "שפה",
   "legalLanguages": "שפת הטקסטים המשפטיים",
   "legalText": "טקסטים משפטיים (רב-לשוניים)",
-  "legalTextEmpty": "טקסט מלא לשפה זו עדיין חסר, והנוסח הסיני המקורי הוא הקובע.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (הפרויקט הזה)",
   "licenseTextMissing": "לא ניתן היה לקרוא את נוסח הרישיון המלא (המשאב חסר)",
   "licenses": "רישיונות קוד פתוח",

@@ -137,6 +137,8 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
   }
 
   Future<void> _refresh() async {
+    // ★ 5批C：4 个端点有 30s 只读缓存，下拉刷新必须先失效。
+    await widget.surface.domain.api.invalidateReadCache();
     await Future.wait<void>(<Future<void>>[
       _langC().load(),
       _topicC().load(),
@@ -191,7 +193,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                   final String name = (value?['name'] ?? '').toString();
                   final String spdx = (value?['spdx_id'] ?? '').toString();
                   final String label = spdx.isNotEmpty && spdx != 'NOASSERTION'
-                      ? '$name（$spdx）'
+                      ? '$name ($spdx)'
                       : name;
                   return OgLListRow(
                     leading: const OgLTonalIcon(Icons.gavel_outlined),

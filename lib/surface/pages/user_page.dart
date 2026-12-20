@@ -235,6 +235,8 @@ class _UserPageState extends State<UserPage> {
   }
 
   Future<void> _refresh() async {
+    // ★ 5批C：/users/{u} 有 60s 只读缓存，下拉刷新必须先失效。
+    await widget.surface.domain.api.invalidateReadCache();
     await Future.wait<void>(<Future<void>>[
       _profileC().load(),
       _reposC().load(),

@@ -107,7 +107,7 @@
   "language": "Nyelv",
   "legalLanguages": "Jogi szövegek nyelve",
   "legalText": "Jogi szövegek (több nyelven)",
-  "legalTextEmpty": "Ezen a nyelven a szöveg még hiányzik, a kínai szöveg az irányadó.",
+  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
   "licenseSelf": "{name} (a projekt)",
   "licenseTextMissing": "A licenc teljes szövege nem olvasható (hiányzó erőforrás)",
   "licenses": "Nyílt forráskódú licencek",
