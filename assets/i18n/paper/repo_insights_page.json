@@ -1,0 +1,20 @@
+{
+  "title": "藏馆洞察",
+  "languages": "语言",
+  "topics": "主题",
+  "license": "约定书",
+  "contributors": "同行者",
+  "noLanguages": "还没有语言统计",
+  "noTopics": "还没设置主题印记",
+  "noLicense": "还没声明约定书",
+  "noContributors": "还没有同行者数据",
+  "contributions": "{count} 次存档",
+  "others": "其他",
+  "stars": "点亮",
+  "forks": "分线",
+  "watchers": "关注",
+  "openIssues": "进行中的委托",
+  "lastPush": "最近更新",
+  "latestRelease": "最新篇章",
+  "noRelease": "还没有新篇章"
+}

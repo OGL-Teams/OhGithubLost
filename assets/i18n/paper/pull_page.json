@@ -1,0 +1,9 @@
+{
+  "changedFiles": "变了样的文件",
+  "closed": "已收尾",
+  "draft": "手稿",
+  "merged": "已合流",
+  "noChangedFiles": "没有变动的文件",
+  "open": "进行中",
+  "byAuthor": "作者 {login}"
+}

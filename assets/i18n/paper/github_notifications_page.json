@@ -1,0 +1,12 @@
+{
+  "title": "星讯",
+  "markAllRead": "全部已读",
+  "filterAll": "全部",
+  "filterParticipating": "只参与过的",
+  "empty": "暂时没有星讯",
+  "unread": "未读",
+  "allReadDone": "都标成已读啦",
+  "markReadFailed": "标记失败：{error}",
+  "loadMore": "加载更多",
+  "detailMeta": "类型 {type} · 原因 {reason}"
+}

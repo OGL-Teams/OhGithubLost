@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "正文（选填，支持 Markdown）",
+  "createFailed": "创建失败：{error}",
+  "created": "委托发出啦",
+  "submit": "发出委托",
+  "submitting": "正在发出…",
+  "title": "新的委托",
+  "titleLabel": "标题",
+  "titleRequired": "先写个标题吧",
+  "titleHelper": "用一句话概括你想说的事",
+  "bodyHelper": "支持 Markdown，也可以先空着",
+  "bodyTooLong": "正文太长啦（{length}/{max} 字符），精简一下再试试吧",
+  "retry": "再来一次",
+  "titleTooLong": "标题太长啦（{length}/{max} 字符），精简一下再试试吧"
+}

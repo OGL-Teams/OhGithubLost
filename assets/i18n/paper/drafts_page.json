@@ -1,0 +1,12 @@
+{
+  "copyContent": "抄一份内容",
+  "delete": "消去",
+  "deleteDraft": "消去手稿",
+  "deleted": "手稿消去啦",
+  "draft": "手稿",
+  "empty": "还没有未完成的手稿呢",
+  "title": "手稿箱",
+  "deleteDraftDesc": "会从这台设备上消去这份手稿，消去后就找不回来了哦。",
+  "openInEditor": "在星记编辑器里打开",
+  "draftGone": "这份手稿已经不见了"
+}

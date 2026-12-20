@@ -47,6 +47,7 @@ const Map<String, Map<String, String>> kOgLLanguageNames =
     "shakespeare": "莎翁英语",
     "uwu": "萌语",
     "chuuni": "中二病语",
+    "paper": "纸片语",
   },
   "zh_Hant": <String, String>{
     "zh": "簡體中文",
@@ -125,6 +126,7 @@ const Map<String, Map<String, String>> kOgLLanguageNames =
     "shakespeare": "Shakespearean English",
     "uwu": "UwU Speak",
     "chuuni": "Chuunibyou",
+    "paper": "Papercraft Speak",
   },
   "de": <String, String>{
     "zh": "Vereinfachtes Chinesisch",

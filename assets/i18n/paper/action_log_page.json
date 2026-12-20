@@ -1,0 +1,20 @@
+{
+  "copyAll": "抄下全部",
+  "downloadFailed": "旅途记录下载失败：{error}",
+  "downloadLog": "把旅途记录收进本地",
+  "downloadUnavailable": "现在的存储方案写不了，保存不了旅途记录呢",
+  "downloaded": "旅途记录保存好啦",
+  "downloadedAt": "旅途记录已存到 {path}",
+  "linesCount": "一共 {count} 行",
+  "noLogMatch": "没有找到匹配的旅途记录",
+  "noLogs": "还没有旅途记录（可能还没跑完，或者星印缺少 Actions 权限）",
+  "noMatchingJob": "没有匹配的 job",
+  "nothingToCopy": "现在没有可以抄的旅途记录",
+  "reload": "重新拉取",
+  "searchJobHint": "寻找 job 名",
+  "searchLogHint": "在旅途记录里寻找（不分大小写哦）",
+  "title": "运行旅途记录",
+  "toggleSearch": "寻找旅途记录",
+  "copied": "已抄一份{label}",
+  "nothingToDownload": "没有可以收下的旅途记录"
+}

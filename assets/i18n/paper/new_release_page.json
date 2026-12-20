@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "说明（选填，支持 Markdown）",
+  "createFailed": "创建失败：{error}",
+  "created": "新篇章发布啦",
+  "draft": "手稿",
+  "draftDesc": "先存成手稿，暂不发布",
+  "prerelease": "预告篇",
+  "prereleaseDesc": "标成 pre-release",
+  "publish": "发布新篇章",
+  "publishing": "发布中…",
+  "tagLabel": "标签（tag）",
+  "tagRequired": "先填标签（比如 v1.0.0）",
+  "title": "新建新篇章",
+  "titleLabel": "标题（选填）"
+}

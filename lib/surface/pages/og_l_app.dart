@@ -313,7 +313,10 @@ Locale ogLMaterialLocaleOf(String code) {
     return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
   }
   // 娱乐语言借用最接近的 Material 本地化（中文系用简中，其余用英文）。
-  if (code == 'lzh' || code == 'nyan' || code == 'chuuni') {
+  if (code == 'lzh' ||
+      code == 'nyan' ||
+      code == 'chuuni' ||
+      code == 'paper') {
     return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
   }
   if (code == 'eo' ||

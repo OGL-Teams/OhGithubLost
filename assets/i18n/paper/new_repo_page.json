@@ -1,0 +1,12 @@
+{
+  "create": "建一座藏馆",
+  "createFailed": "建造失败：{error}",
+  "created": "藏馆建好啦",
+  "creating": "建造中…",
+  "description": "介绍（选填）",
+  "nameLabel": "藏馆名",
+  "nameRequired": "先给藏馆起个名字吧",
+  "private": "私人藏馆",
+  "privateDesc": "只有你能看到哦",
+  "title": "新建藏馆"
+}

@@ -1,0 +1,18 @@
+{
+  "downloads": "收下管理",
+  "emptyMine": "还没有藏馆呢。点「新建藏馆」开出第一座吧",
+  "emptyStarred": "还没有点亮的藏馆。在藏馆页点「点亮」就能收藏啦",
+  "home": "首页",
+  "loadMore": "加载更多（已经有 {count} 条啦）",
+  "mine": "我的",
+  "newRepo": "新建藏馆",
+  "notifications": "星讯中心",
+  "private": "私人",
+  "repoCreated": "藏馆建好啦",
+  "repoCreatedName": "建好了 {name}",
+  "retry": "再来一次",
+  "searchHint": "寻找藏馆…",
+  "searchTooltip": "寻找藏馆",
+  "starred": "点亮",
+  "starsCount": "{count} 个点亮"
+}

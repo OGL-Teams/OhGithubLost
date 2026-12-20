@@ -1,0 +1,17 @@
+{
+  "title": "旅人主页",
+  "notFound": "没有找到这位旅人呢",
+  "follow": "加入羁绊",
+  "following": "已是羁绊",
+  "followFailed": "操作失败：{error}",
+  "joined": "{date} 加入",
+  "repos": "藏馆",
+  "followers": "羁绊者",
+  "followingLabel": "羁绊",
+  "contribution": "贡献",
+  "noContribution": "还没有公开贡献",
+  "noRepos": "还没有公开藏馆",
+  "followStateFailed": "羁绊状态读取失败",
+  "issuesLabel": "委托",
+  "prsLabel": "合作券"
+}

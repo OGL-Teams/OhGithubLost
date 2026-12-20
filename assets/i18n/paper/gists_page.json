@@ -1,0 +1,15 @@
+{
+  "created": "便签写好咯",
+  "empty": "还没有便签呢。点「新建」写下第一张吧",
+  "fileCount": "{count} 个文件",
+  "missingId": "这张便签缺少 id，打不开呢",
+  "new": "新建便签",
+  "noDescription": "（没有介绍）",
+  "noOpenLink": "这张便签没有可打开的链接",
+  "openInBrowser": "在浏览器打开",
+  "private": "悄悄话",
+  "public": "公开",
+  "title": "便签",
+  "gistsMore": "可能还有更多便签",
+  "gistsLoadMore": "再看看更多"
+}

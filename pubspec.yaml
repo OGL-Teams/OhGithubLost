@@ -191,6 +191,7 @@ flutter:
     - assets/i18n/shakespeare/
     - assets/i18n/uwu/
     - assets/i18n/chuuni/
+    - assets/i18n/paper/
     # ★ 启动页图标与启动音效：Flutter 侧运行时读取（非平台注入）。
     #   图标只有启动页用（应用图标走 platform_spec 注入，不从这里读）。
     - assets/icon/boot_glyph.png

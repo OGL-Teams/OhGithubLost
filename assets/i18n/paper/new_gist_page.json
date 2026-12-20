@@ -1,0 +1,16 @@
+{
+  "content": "内容",
+  "contentHint": "贴上来或写点什么吧",
+  "contentRequired": "内容不能空着哦",
+  "create": "写下",
+  "createFailed": "写下失败：{error}",
+  "created": "写好咯",
+  "creating": "正在写…",
+  "description": "介绍（选填）",
+  "fileName": "文件名（带上后缀，决定高亮语言）",
+  "fileNameHint": "小提示：文件名的后缀会影响高亮语言（比如 main.dart / app.py）。",
+  "fileNameRequired": "先填个文件名吧",
+  "isPublic": "公开便签",
+  "isPublicDesc": "公开后谁都能通过链接看到哦",
+  "title": "新建便签"
+}

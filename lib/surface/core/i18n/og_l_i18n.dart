@@ -87,7 +87,7 @@ class OgLI18n extends ChangeNotifier {
   /// 基线语言（任何缺失键的最终兜底）。
   static const String baseLocale = 'en';
 
-  /// 全部可选语言（30 种常规 + 7 种娱乐语言 = 37 种）。
+  /// 全部可选语言（30 种常规 + 8 种娱乐语言 = 38 种）。
   ///
   /// 简中／繁中／英／德／法／俄为长期维护语言；其余 24 种在重要版本由
   /// 子代理按 andrew-translate skill 分片级精译补全，全部键为真译文。
@@ -135,6 +135,7 @@ class OgLI18n extends ChangeNotifier {
     OgLLocale('shakespeare', 'Shakespearean English'),
     OgLLocale('uwu', 'UwU Speak'),
     OgLLocale('chuuni', '中二病语'),
+    OgLLocale('paper', '纸片语'),
   ];
 
   /// 需要加载的页面分片（新增页面时在这里补一项即可）。

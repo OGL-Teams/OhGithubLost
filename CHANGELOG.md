@@ -12,8 +12,8 @@
 
 ## 27.1.0（2026-12-20 · 正式版）
 
-> 仓库洞察与用户主页正式接入，新增七种娱乐语言，语言选择列表附上当前界面语言的译名。
-> Repository insights and user profiles wired in, seven fun languages added, and the language picker shows each language's name in the current interface language.
+> 仓库洞察与用户主页正式接入，新增八种娱乐语言，语言选择列表附上当前界面语言的译名。
+> Repository insights and user profiles wired in, eight fun languages added, and the language picker shows each language's name in the current interface language.
 
 ### 新增 / Added
 
@@ -25,8 +25,8 @@
   Search gains a Users tab with avatars, login names and summaries that open the user page.
 - 仓库页所有者头像、议题与 PR 作者头像、提交作者头像均可点击进入用户主页。
   Owner, issue/PR author and commit author avatars on the repository page now open the user page.
-- 新增七种娱乐语言：文言汉字、世界语、猫娘语、海盗语、莎翁英语、萌语、中二病语；各 31 分片 / 1299 键逐条人工译写，可在设置中选用。
-  Added seven fun languages — Classical Chinese, Esperanto, Catgirl, Pirate Speak, Shakespearean English, UwU Speak and Chuunibyou — each with 31 hand-written shards / 1299 keys, selectable in Settings.
+- 新增八种娱乐语言：文言汉字、世界语、猫娘语、海盗语、莎翁英语、萌语、中二病语、纸片语；各 31 分片 / 1299 键逐条人工译写，可在设置中选用。
+  Added eight fun languages — Classical Chinese, Esperanto, Catgirl, Pirate Speak, Shakespearean English, UwU Speak, Chuunibyou and Paper-speak — each with 31 hand-written shards / 1299 keys, selectable in Settings.
 - 语言选择列表每项显示「原生名称 + 括号内当前界面语言的译名」（如「English（英语）」「简体中文 (Simplified Chinese)」）；当前语言自身不加括号。
   Each language-picker entry shows the native name plus its translation in the current interface language; the active language itself has no parentheses.
 
@@ -50,8 +50,8 @@
 
 ### 变更 / Changed
 
-- 37 语种（30 常规 + 7 娱乐）× 31 分片 × 1299 键；语言清单、运行时代码与构建资源三处一致。
-  37 locales (30 standard + 7 fun) × 31 shards × 1299 keys, consistent across locale list, runtime code and build assets.
+- 38 语种（30 常规 + 8 娱乐）× 31 分片 × 1299 键；语言清单、运行时代码与构建资源三处一致。
+  38 locales (30 standard + 8 fun) × 31 shards × 1299 keys, consistent across locale list, runtime code and build assets.
 - 更新多语言维护文档（语种分工、名称本地化表、校验流程）；重写 v15.0.0–v27.0.0 的发布说明、更新日志与 GitHub Release 正文。
   Updated the i18n maintenance guide (locale ownership, language-name table, verification flow); rewrote release notes, changelog entries and GitHub Release bodies for v15.0.0–v27.0.0.
 - 版本号升至 27.1.0（27.1.0+270100）。

@@ -1,0 +1,12 @@
+{
+  "title": "印记",
+  "empty": "还没有印记",
+  "loadFailed": "印记读取失败",
+  "create": "新建印记",
+  "createTitle": "刻下新印记",
+  "tagName": "印记名",
+  "targetSha": "目标存档 SHA",
+  "delete": "消去",
+  "deleteTitle": "消去印记",
+  "deleteBody": "将消去印记「{name}」，存档本身不会受影响。消去后就找不回来了哦。"
+}
