@@ -109,7 +109,15 @@ class _OgLClientShellState extends State<OgLClientShell> {
       // ★ B5-A-02/C-14：接线 refreshState——启动态探测不再用 activeAccount
       //   近似代替「令牌存在」，令牌被系统清空的账号在此被登录门拦下，
       //   而不是先假登录再被 401 拉回（OGL-AUTH-101 告警也由此触发）。
-      await widget.surface.domain.auth.refreshState();
+      // ★ 4C P1-1：只在「首次探测」或非终态时 refreshState——否则 401
+      //   触发的 markExpired 会被立刻按磁盘元数据冲回 signedIn，登录门永不出现。
+      final GhAuthState st = widget.surface.domain.auth.state;
+      if (!_checked ||
+          st == GhAuthState.unknown ||
+          st == GhAuthState.signedOut ||
+          st == GhAuthState.guest) {
+        await widget.surface.domain.auth.refreshState();
+      }
       final account = await widget.surface.domain.auth.activeAccount();
       accountId = account?.id;
     } catch (error) {
@@ -281,7 +289,12 @@ class _OgLClientShellState extends State<OgLClientShell> {
             alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4)),
       );
     }
+    // ★ 4C P1-2：登录过程中暂存的 `pending-<id>` 账号仍算「未登录」——
+    //   不能把 LoginPage 从树里换掉（那样真实的校验失败文案与输入都会丢）。
+    //   该前缀是 login_page.dart 的既有约定（见其 pendingAccountId）。
+    final bool pendingLogin = _accountId?.startsWith('pending-') ?? false;
     if ((_accountId == null ||
+            pendingLogin ||
             widget.surface.domain.auth.state == GhAuthState.expired) &&
         !_guest) {
       return LoginPage(

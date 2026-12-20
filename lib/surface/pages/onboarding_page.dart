@@ -218,7 +218,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
     );
   }
 
+  /// 完成闸门：连点「完成」只执行一次（异步写盘期间第二次点击会二次 pop）。
+  bool _finishing = false;
+
   Future<void> _finish() async {
+    if (_finishing) {
+      return;
+    }
+    _finishing = true;
     if (!widget.review) {
       // ★ 写"已引导"标志失败不能把用户卡在引导页：此前无 try，抛错后
       //   onFinished() 永不调用，用户进不去应用也没提示。
@@ -234,6 +241,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     }
     if (mounted) {
       widget.onFinished();
+    } else {
+      _finishing = false;
     }
   }
 

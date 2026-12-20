@@ -591,6 +591,43 @@ class _RepoPageState extends State<RepoPage> {
   }
 
   @override
+
+  /// 分支改名/新建成功：若改的是当前浏览分支，同步 `_branch` 并清代码路径。
+  void _onBranchRenamed(String oldName, String newName) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (_branch == oldName) {
+        _branch = newName;
+        _codePath = '';
+        _codeInitialPath = null;
+        _file = null;
+      }
+    });
+    if (_branch == newName) {
+      unawaited(_loadRepoMeta());
+    }
+  }
+
+  /// 分支删除成功：当前浏览的正是被删分支时切回默认分支。
+  void _onBranchDeleted(String deletedName) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (_branch == deletedName) {
+        _branch = _repo.defaultBranch;
+        _codePath = '';
+        _codeInitialPath = null;
+        _file = null;
+      }
+    });
+    if (_branch == _repo.defaultBranch) {
+      unawaited(_loadRepoMeta());
+    }
+  }
+
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String branchKey = _branch.isEmpty ? 'default' : _branch;
@@ -611,7 +648,8 @@ class _RepoPageState extends State<RepoPage> {
     //    游客（无 permissions 字段）与详情请求失败（canPush 仍为 null）
     //    一律视为**只读**——写入口不显示，而不是点了到服务端才 401。
     final bool showSettingsTab = _repo.isWritableIncludeUnknown;
-    final bool canWrite = _repo.isWritable;
+    // ★ 4A P2-1：归档仓库一切写入都会 403，写入口按不可写收敛。
+    final bool canWrite = _repo.isWritable && !_repo.isArchived;
     final List<Tab> tabs = <Tab>[
       Tab(text: OgLI18n.instance.t('repo', 'code')),
       Tab(text: OgLI18n.instance.t('repo', 'issues')),
@@ -660,7 +698,8 @@ class _RepoPageState extends State<RepoPage> {
         surface: widget.surface,
         fullName: _full,
         defaultBranch: _repo.defaultBranch,
-        onBranchChanged: () => setState(() {}),
+        onBranchChanged: _onBranchRenamed,
+        onBranchDeleted: _onBranchDeleted,
         canWrite: canWrite,
       ),
       _TagsTab(
@@ -1581,6 +1620,10 @@ class _CodeTabState extends State<_CodeTab> {
   }
 
   Future<void> _goTo(String path) async {
+    // ★ 4A P2-6：换目录时清掉目录筛选词，否则新目录被旧关键词筛成「无匹配」。
+    if (path != widget.path) {
+      _filter.clear();
+    }
     setState(() => _file = null);
     if (path == widget.path) {
       // 同一目录（例如重复点当前目录）：didUpdateWidget 不会触发，这里自己刷。
@@ -1759,17 +1802,33 @@ class _CodeTabState extends State<_CodeTab> {
   }
 
   Future<void> _openEditor(GhContent file) async {
-    final GhContent? latest = await widget.surface.domain.api.content(
-      widget.fullName,
-      file.path,
-      branch: widget.branch,
-      refresh: true,
-    );
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    GhContent? latest;
+    try {
+      latest = await widget.surface.domain.api.content(
+        widget.fullName,
+        file.path,
+        branch: widget.branch,
+        refresh: true,
+      );
+    } catch (error) {
+      _busy = false;
+      if (!mounted) return;
+      // ★ 4A P1-4：编辑前的回源此前没有 try/catch（unawaited 调用点），
+      //   断网/限流时点「编辑」什么都没发生，异常也不留痕。
+      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      return;
+    }
+    _busy = false;
     if (!mounted) return;
+    final String? latestText = latest?.text;
     if (latest == null ||
         latest.isDirectory ||
         latest.isTooLarge ||
-        latest.text == null) {
+        latestText == null) {
       _notifier.warning(_t('readFailedEditor'));
       return;
     }
@@ -1779,8 +1838,8 @@ class _CodeTabState extends State<_CodeTab> {
           surface: widget.surface,
           fullName: widget.fullName,
           path: file.path,
-          initialText: latest.text!,
-          baseSha: latest.sha,
+          initialText: latestText,
+          baseSha: latest!.sha,
           branch: widget.branch,
           repoPrivate: widget.repoPrivate,
         ),
@@ -3346,9 +3405,9 @@ class _PullsTabState extends State<_PullsTab> {
     super.dispose();
   }
 
-  void _openPull(Map<String, dynamic> item) {
+  Future<void> _openPull(Map<String, dynamic> item) async {
     final int number = ghInt(item, 'number');
-    Navigator.of(context).push<void>(
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => PullPage(
           surface: widget.surface,
@@ -3358,6 +3417,10 @@ class _PullsTabState extends State<_PullsTab> {
         ),
       ),
     );
+    // ★ 4A P2-5：详情页可合并/关闭/评论，返回后刷新列表（对齐 _openIssue）。
+    if (mounted) {
+      unawaited(_paged.refresh());
+    }
   }
 
   @override
@@ -3681,12 +3744,18 @@ class _BranchesTab extends StatefulWidget {
     required this.fullName,
     required this.defaultBranch,
     required this.onBranchChanged,
+    required this.onBranchDeleted,
     required this.canWrite,
   });
   final SurfaceBridge surface;
   final String fullName;
   final String defaultBranch;
-  final VoidCallback onBranchChanged;
+
+  /// 分支重命名/创建成功（父页据此更新当前浏览分支，避免继续用旧名 404）。
+  final void Function(String oldName, String newName) onBranchChanged;
+
+  /// 分支被删除成功（父页据此切回默认分支）。
+  final void Function(String deletedName) onBranchDeleted;
 
   /// 是否有写权限（R3：无 push 权限则不给"新建 / 重命名 / 删除分支"入口）。
   final bool canWrite;
@@ -3771,7 +3840,7 @@ class _BranchesTabState extends State<_BranchesTab> {
       if (!mounted) {
         return;
       }
-      widget.onBranchChanged();
+      widget.onBranchChanged('', trimmed);
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
@@ -3781,6 +3850,10 @@ class _BranchesTabState extends State<_BranchesTab> {
   }
 
   Future<void> _rename(GhBranch branch) async {
+    if (!widget.canWrite) {
+      OgLNotifier.of(context).warning(_t('noWritePerm'));
+      return;
+    }
     _renameName.text = branch.name;
     final String? input = await ogLShowDialog<String>(
       context: context,
@@ -3813,6 +3886,11 @@ class _BranchesTabState extends State<_BranchesTab> {
       OgLAppLog.instance.result(
           _t('branches'), _t('branchRenamed'), '${branch.name} → $trimmed');
       await _paged.refresh();
+      if (!mounted) {
+        return;
+      }
+      widget.onBranchChanged(branch.name, trimmed);
+      OgLNotifier.of(context).success(_t('branchRenamed'));
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
@@ -3822,6 +3900,10 @@ class _BranchesTabState extends State<_BranchesTab> {
   }
 
   Future<void> _delete(GhBranch branch) async {
+    if (!widget.canWrite) {
+      OgLNotifier.of(context).warning(_t('noWritePerm'));
+      return;
+    }
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -3851,6 +3933,11 @@ class _BranchesTabState extends State<_BranchesTab> {
       OgLAppLog.instance
           .result(_t('branches'), _t('branchDeleted'), branch.name);
       await _paged.refresh();
+      if (!mounted) {
+        return;
+      }
+      widget.onBranchDeleted(branch.name);
+      OgLNotifier.of(context).success(_t('branchDeleted'));
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context)
@@ -3930,22 +4017,25 @@ class _BranchesTabState extends State<_BranchesTab> {
                       subtitle: '${ghShortSha(branch.sha)}'
                           '${isDefault ? _t('defaultBranchTag') : ''}'
                           '${branch.isProtected ? _t('protectedTag') : ''}',
-                      trailing: _Md3MenuAction(
-                        items: <Md3MenuItem>[
-                          (
-                            label: _t('rename'),
-                            onSelected: isDefault
-                                ? null
-                                : () => unawaited(_rename(branch)),
-                          ),
-                          (
-                            label: _t('delete'),
-                            onSelected: isDefault
-                                ? null
-                                : () => unawaited(_delete(branch)),
-                          ),
-                        ],
-                      ),
+                      // ★ 4A P1-1：R3 只读用户不显示写入口菜单（与 FAB/空态一致）。
+                      trailing: widget.canWrite
+                          ? _Md3MenuAction(
+                              items: <Md3MenuItem>[
+                                (
+                                  label: _t('rename'),
+                                  onSelected: isDefault
+                                      ? null
+                                      : () => unawaited(_rename(branch)),
+                                ),
+                                (
+                                  label: _t('delete'),
+                                  onSelected: isDefault
+                                      ? null
+                                      : () => unawaited(_delete(branch)),
+                                ),
+                              ],
+                            )
+                          : const Icon(Icons.chevron_right),
                     );
                   },
                   emptyIcon: Icons.account_tree_outlined,
@@ -4375,7 +4465,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
   Future<Map<String, dynamic>?> _loadPages([String? fullName]) async {
     try {
       return await widget.surface.domain.api.pagesInfo(fullName ?? _full);
-    } catch (_) {
+    } on GhNotFoundException {
+      // 只有 404 才是「未启用 Pages」；403/限流/断网照常抛出交给错误分支。
       return null;
     }
   }
@@ -4772,10 +4863,21 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
           branch: cnameBranch,
         );
         if (!result.ok) {
+          // ★ 4A P1-5：detail 里是领域层原始异常文本，界面只放人话，
+          //   原始值进日志（此前直接把「写入失败：NetException…」显示给用户）。
+          if (result.detail != null) {
+            OgLAppLog.instance.add(
+              'CNAME',
+              result.detail!,
+              severity: OgLNoticeSeverity.warning,
+            );
+          }
           if (mounted) {
             OgLNotifier.of(context).warning(
               _t('cnameSaveFailed', {
-                'error': result.detail ?? ghWriteConflictText(result.conflict),
+                'error': ogLUserError(
+                  result.detail ?? ghWriteConflictText(result.conflict),
+                ),
               }),
             );
           }
@@ -5119,6 +5221,24 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
                   AsyncSnapshot<Map<String, dynamic>?> snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return Text(_t('reading'));
+                }
+                if (snapshot.hasError) {
+                  // ★ 4A P1-3：失败不能再伪装成「未启用 Pages」。
+                  return Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(_t('readFailed', {
+                          'error': ogLUserError(snapshot.error ?? ''),
+                        })),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() => _pagesFuture = _loadPages()),
+                        child: Text(_t('retry')),
+                      ),
+                    ],
+                  );
                 }
                 final Map<String, dynamic>? info = snapshot.data;
                 if (info == null) {

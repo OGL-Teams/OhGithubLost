@@ -169,6 +169,11 @@ class _LoginPageState extends State<LoginPage> {
 
   /// PAT 与 OAuth 共用的验证链：暂存 → 验证 → 转正 → 清缓存 → 回读自检。
   Future<void> _finishLogin(GhToken token) async {
+    // ★ 4C P2-1：OAuth 返回时页面可能已卸载（用户返回/被替换），首行
+    //   setState 必须有 mounted 守卫，否则验证结果落库前就抛异常。
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -335,6 +340,17 @@ class _LoginPageState extends State<LoginPage> {
                       setState(() => _skipping = true);
                       try {
                         await skip();
+                      } catch (error) {
+                        // ★ 4C P2-4：跳过失败不能成为未处理异步异常。
+                        OgLAppLog.instance.failure(
+                          '登录',
+                          '跳过登录',
+                          error,
+                        );
+                        if (mounted) {
+                          final String msg = ogLUserError(error);
+                          setState(() => _error = msg);
+                        }
                       } finally {
                         if (mounted) {
                           setState(() => _skipping = false);
