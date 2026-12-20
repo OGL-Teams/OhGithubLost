@@ -1,7 +1,7 @@
 {
   "created": "Gist creat",
   "empty": "Nu aveți încă Gist-uri. Apăsați „Nou” pentru a crea primul",
-  "fileCount": "{count} fișiere · ",
+  "fileCount": "{count} fișiere",
   "missingId": "Acest Gist nu are un id și nu poate fi deschis",
   "new": "Gist nou",
   "noDescription": "(Fără descriere)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Public",
   "title": "Gist-uri",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

@@ -1,7 +1,7 @@
 {
   "created": "Gist बन गया",
   "empty": "अभी कोई Gist नहीं है। पहला Gist बनाने के लिए «नया» पर टैप करें",
-  "fileCount": "{count} फ़ाइलें · ",
+  "fileCount": "{count} फ़ाइलें",
   "missingId": "इस Gist में id नहीं है, इसे नहीं खोला जा सकता",
   "new": "नया Gist",
   "noDescription": "(कोई विवरण नहीं)",
@@ -10,6 +10,6 @@
   "private": "निजी",
   "public": "सार्वजनिक",
   "title": "Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

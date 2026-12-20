@@ -1,7 +1,7 @@
 {
   "created": "Gist oprettet",
   "empty": "Ingen Gists endnu. Tryk på »Ny« for at oprette din første",
-  "fileCount": "{count} filer · ",
+  "fileCount": "{count} filer",
   "missingId": "Denne Gist mangler et id og kan ikke åbnes",
   "new": "Nyt Gist",
   "noDescription": "(Ingen beskrivelse)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Offentlig",
   "title": "Gists",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

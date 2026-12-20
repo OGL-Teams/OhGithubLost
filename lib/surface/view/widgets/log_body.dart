@@ -161,8 +161,9 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     if (!mounted) {
       return;
     }
-    final int index =
-        widget.jumpIndex > 0 ? widget.jumpIndex - 1 : widget.jumpToken - 1;
+    // ★ 5批A P1-1：jumpIndex 为 0 表示「不在本 job」——不得回退旧语义，
+    //   否则非目标 job 会被错误滚动。
+    final int index = widget.jumpIndex - 1;
     if (index < 0 || index >= _hits.length || !_scroll.hasClients) {
       return;
     }

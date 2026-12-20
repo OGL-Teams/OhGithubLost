@@ -1,7 +1,7 @@
 {
   "created": "Gist criado",
   "empty": "Nenhum Gist ainda. Toque em «Novo» para criar o primeiro",
-  "fileCount": "{count} arquivos · ",
+  "fileCount": "{count} arquivos",
   "missingId": "Este Gist não tem id e não pode ser aberto",
   "new": "Novo Gist",
   "noDescription": "(Sem descrição)",
@@ -10,6 +10,6 @@
   "private": "Privado",
   "public": "Público",
   "title": "Gists",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

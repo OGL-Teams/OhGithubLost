@@ -1,7 +1,7 @@
 {
   "created": "Gist створено",
   "empty": "Gist-ів ще немає. Торкніться «Новий», щоб створити перший",
-  "fileCount": "Файлів: {count} · ",
+  "fileCount": "Файлів: {count}",
   "missingId": "Цей Gist не має id і не може бути відкритий",
   "new": "Новий Gist",
   "noDescription": "(без опису)",
@@ -10,6 +10,6 @@
   "private": "Приватний",
   "public": "Публічний",
   "title": "Gist-и",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

@@ -1,7 +1,7 @@
 {
   "created": "สร้าง Gist แล้ว",
   "empty": "ยังไม่มี Gist แตะ «สร้างใหม่» เพื่อสร้างรายการแรก",
-  "fileCount": "{count} ไฟล์ · ",
+  "fileCount": "{count} ไฟล์",
   "missingId": "Gist นี้ไม่มี id จึงเปิดไม่ได้",
   "new": "สร้าง Gist ใหม่",
   "noDescription": "(ไม่มีคำอธิบาย)",
@@ -10,6 +10,6 @@
   "private": "ส่วนตัว",
   "public": "สาธารณะ",
   "title": "Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

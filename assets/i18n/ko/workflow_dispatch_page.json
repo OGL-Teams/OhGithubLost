@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "트리거 실패: {error}(이 워크플로에 workflow_dispatch가 선언되지 않았을 수 있습니다)",
   "triggered": "워크플로를 트리거했습니다",
   "triggering": "트리거 중…",
-  "loadingFormHint": "参数表单加载中，请稍候再确认"
+  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
 }

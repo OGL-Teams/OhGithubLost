@@ -1,7 +1,7 @@
 {
   "created": "Gist erstellt",
   "empty": "Noch keine Gists",
-  "fileCount": "{count} Dateien · ",
+  "fileCount": "{count} Dateien",
   "missingId": "Diesem Gist fehlt eine ID, es kann nicht geöffnet werden",
   "new": "Neu",
   "noDescription": "(Keine Beschreibung)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Öffentlich",
   "title": "Gists",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

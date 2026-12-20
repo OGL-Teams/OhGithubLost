@@ -240,7 +240,6 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         // 过期响应：期间用户已切换目标，这份表单不再对应当前所选工作流。
         return;
       }
-      _loadedRef = refUsed;
       if (text == null) {
         setState(() {
           _loadingForm = false;
@@ -248,6 +247,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         });
         return;
       }
+      _loadedRef = refUsed;
       final List<_WfInput> parsed = _parseWorkflowInputs(text);
       setState(() {
         _loadingForm = false;
@@ -284,17 +284,26 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   /// 切换会重新加载 YAML 表单、清掉用户填写的参数，不允许静默丢弃。
   Future<void> _selectWorkflow(Map<String, dynamic> wf) async {
     final String nextPath = ghStr(wf, 'path');
-    if (nextPath != _selectedPath && _dirty) {
+    final String nextId = ghInt(wf, 'id').toString();
+    if (nextPath == _selectedPath && nextId == _selected) {
+      // ★ 5批A P2-4：重复点同一工作流不重载表单（否则清空已填参数）。
+      return;
+    }
+    if (_dirty) {
       final bool? discard = await _confirmDiscard();
       if (discard != true || !mounted) {
         return;
       }
+      // ★ 5批A P2-5：确认放弃后真正清掉改过的 ref 与手写 inputs。
+      _inputs.clear();
+      _ref.text = widget.defaultBranch;
+      _loadedRef = '';
     }
     if (!mounted) {
       return;
     }
     setState(() {
-      _selected = ghInt(wf, 'id').toString();
+      _selected = nextId;
       _selectedPath = nextPath;
     });
     if (nextPath.isNotEmpty) {
@@ -379,12 +388,24 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       _notifier.info(_t('loadingFormHint'));
       return;
     }
+    // ★ 5批A P1-2：YAML 读不到时绝不能按「无参数」提交。
+    if (_formError != null) {
+      _notifier.warning(_formError!);
+      return;
+    }
     if (ref != _loadedRef && (_selectedPath ?? '').isNotEmpty) {
       await _loadForm(_selectedPath!);
-      if (mounted) {
-        _notifier.info(_t('loadingFormHint'));
+      if (!mounted) {
+        return;
       }
-      return;
+      if (_loadingForm) {
+        _notifier.info(_t('loadingFormHint'));
+        return;
+      }
+      if (_formError != null) {
+        _notifier.warning(_formError!);
+        return;
+      }
     }
     Map<String, String> inputs;
     try {

@@ -1,7 +1,7 @@
 {
   "created": "Gist létrehozva",
   "empty": "Még nincs Gist. Az első létrehozásához koppintson az „Új” gombra",
-  "fileCount": "{count} fájl · ",
+  "fileCount": "{count} fájl",
   "missingId": "Ennek a Gistnek nincs azonosítója, így nem nyitható meg",
   "new": "Új Gist",
   "noDescription": "(Nincs leírás)",
@@ -10,6 +10,6 @@
   "private": "Privát",
   "public": "Nyilvános",
   "title": "Gistek",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

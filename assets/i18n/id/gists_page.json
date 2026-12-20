@@ -1,7 +1,7 @@
 {
   "created": "Gist dibuat",
   "empty": "Belum ada Gist. Ketuk «Baru» untuk membuat yang pertama",
-  "fileCount": "{count} berkas · ",
+  "fileCount": "{count} berkas",
   "missingId": "Gist ini tidak memiliki id, tidak dapat dibuka",
   "new": "Buat Gist baru",
   "noDescription": "(Tanpa deskripsi)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Publik",
   "title": "Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

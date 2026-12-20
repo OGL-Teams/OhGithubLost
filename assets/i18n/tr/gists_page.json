@@ -1,7 +1,7 @@
 {
   "created": "Gist oluşturuldu",
   "empty": "Henüz Gist yok. İlk Gist'i oluşturmak için «Yeni» öğesine dokunun",
-  "fileCount": "{count} dosya · ",
+  "fileCount": "{count} dosya",
   "missingId": "Bu Gist'te id yok, açılamıyor",
   "new": "Yeni Gist",
   "noDescription": "(Açıklama yok)",
@@ -10,6 +10,6 @@
   "private": "Özel",
   "public": "Herkese açık",
   "title": "Gist'ler",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

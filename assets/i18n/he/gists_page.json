@@ -1,7 +1,7 @@
 {
   "created": "ה-Gist נוצר",
   "empty": "עדיין אין קטעי Gist. הקישו על „חדש“ כדי ליצור את הראשון",
-  "fileCount": "{count} קבצים · ",
+  "fileCount": "{count} קבצים",
   "missingId": "ל-Gist הזה חסר id, ולכן לא ניתן לפתוח אותו",
   "new": "Gist חדש",
   "noDescription": "(ללא תיאור)",
@@ -10,6 +10,6 @@
   "private": "פרטי",
   "public": "ציבורי",
   "title": "קטעי Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

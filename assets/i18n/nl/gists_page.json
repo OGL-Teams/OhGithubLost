@@ -1,7 +1,7 @@
 {
   "created": "Gist aangemaakt",
   "empty": "Nog geen Gist-fragmenten. Tik op «Nieuw» om de eerste aan te maken",
-  "fileCount": "{count} bestanden · ",
+  "fileCount": "{count} bestanden",
   "missingId": "Deze Gist mist een id en kan niet worden geopend",
   "new": "Nieuwe Gist",
   "noDescription": "(geen beschrijving)",
@@ -10,6 +10,6 @@
   "private": "Privé",
   "public": "Openbaar",
   "title": "Gist-fragmenten",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

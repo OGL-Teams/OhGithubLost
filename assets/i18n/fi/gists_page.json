@@ -1,7 +1,7 @@
 {
   "created": "Gist luotu",
   "empty": "Ei vielä Gist-pätkiä. Napauta ”Uusi” luodaksesi ensimmäisen",
-  "fileCount": "{count} tiedostoa · ",
+  "fileCount": "{count} tiedostoa",
   "missingId": "Tältä Gistiltä puuttuu id, eikä sitä voi avata",
   "new": "Uusi Gist",
   "noDescription": "(ei kuvausta)",
@@ -10,6 +10,6 @@
   "private": "Yksityinen",
   "public": "Julkinen",
   "title": "Gist-pätkät",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

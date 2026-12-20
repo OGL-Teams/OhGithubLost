@@ -1,7 +1,7 @@
 {
   "created": "Gist opprettet",
   "empty": "Du har ingen Gist-snippets ennå. Trykk på «Ny» for å opprette den første",
-  "fileCount": "{count} filer · ",
+  "fileCount": "{count} filer",
   "missingId": "Denne Gisten mangler id og kan ikke åpnes",
   "new": "Ny Gist",
   "noDescription": "(ingen beskrivelse)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Offentlig",
   "title": "Gist-snippets",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

@@ -1,7 +1,7 @@
 {
   "created": "Gist creato",
   "empty": "Non hai ancora frammenti Gist. Tocca «Nuovo» per crearne uno",
-  "fileCount": "{count} file · ",
+  "fileCount": "{count} file",
   "missingId": "Questo Gist non ha un id, impossibile aprirlo",
   "new": "Nuovo Gist",
   "noDescription": "(nessuna descrizione)",
@@ -10,6 +10,6 @@
   "private": "Privato",
   "public": "Pubblico",
   "title": "Frammenti Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

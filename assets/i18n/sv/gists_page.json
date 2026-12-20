@@ -1,7 +1,7 @@
 {
   "created": "Gist har skapats",
   "empty": "Inga Gist-fragment ännu. Tryck på ”Ny” för att skapa ditt första",
-  "fileCount": "{count} filer · ",
+  "fileCount": "{count} filer",
   "missingId": "Den här Gisten saknar ett id och kan inte öppnas",
   "new": "Nytt Gist",
   "noDescription": "(Ingen beskrivning)",
@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Offentlig",
   "title": "Gist-fragment",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

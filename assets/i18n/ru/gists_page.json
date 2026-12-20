@@ -1,7 +1,7 @@
 {
   "created": "Gist создан",
   "empty": "Пока нет Gist'ов",
-  "fileCount": "{count} файлов · ",
+  "fileCount": "{count} файлов",
   "missingId": "У этого Gist'а отсутствует id, и его нельзя открыть",
   "new": "Новый",
   "noDescription": "(Без описания)",
@@ -10,6 +10,6 @@
   "private": "Приватный",
   "public": "Публичный",
   "title": "Gist'ы",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

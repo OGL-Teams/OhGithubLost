@@ -1,7 +1,7 @@
 {
   "created": "Gist を作成しました",
   "empty": "Gist がまだありません。「新規作成」から最初の Gist を作成しましょう",
-  "fileCount": "{count} ファイル · ",
+  "fileCount": "{count} ファイル",
   "missingId": "この Gist には id がなく、開けません",
   "new": "新規 Gist",
   "noDescription": "（説明なし）",
@@ -10,6 +10,6 @@
   "private": "非公開",
   "public": "公開",
   "title": "Gist スニペット",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

@@ -328,6 +328,9 @@ class _ActionLogPageState extends State<ActionLogPage> {
               if (!_searchOpen) {
                 _debounce?.cancel();
                 _search = _SearchState.empty;
+                // ★ 5批A P2-2：关闭查找时清关键词，否则日志刷新会重建命中。
+                _queryText = '';
+                _searchIndex = 0;
               }
             }),
           ),
@@ -498,6 +501,30 @@ class _JobGroupListState extends State<_JobGroupList> {
 
   static bool _isFailed(String conclusion) => ogLIsFailedConclusion(conclusion);
 
+  @override
+  void didUpdateWidget(covariant _JobGroupList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // ★ 5批A P2-1：查找到的命中若在折叠的 job 里，自动展开该 job。
+    if (oldWidget.searchIndex != widget.searchIndex ||
+        oldWidget.jumpToken != widget.jumpToken) {
+      _ensureSorted();
+      final List<String> ordered = _ordered ?? const <String>[];
+      int before = 0;
+      for (final String n in ordered) {
+        final int len = widget.search.matches[n]?.length ?? 0;
+        if (len == 0) {
+          continue;
+        }
+        if (widget.searchIndex >= before + 1 &&
+            widget.searchIndex <= before + len) {
+          _open?.add(n);
+          break;
+        }
+        before += len;
+      }
+    }
+  }
+
   void _ensureSorted() {
     // ★ 5A P2-5：父级每次 build 都新建 List/Map——identical 永远 false。
     if (_byKeys != null &&
@@ -617,7 +644,22 @@ class _JobCard extends StatelessWidget {
           size: 36,
           iconSize: 18,
         ),
-        title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        // ★ 5批A P2-3：命中计数放标题行（trailing 留给框架的展开箭头）。
+        title: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            if (hits != null && hits.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: OgLSpace.sm),
+                child: Text(
+                  '${hits.length}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
         subtitle: Row(
           children: <Widget>[
             OgLStatusPill(
@@ -630,15 +672,7 @@ class _JobCard extends StatelessWidget {
             ),
           ],
         ),
-        trailing: hits != null && hits.isNotEmpty
-            ? Padding(
-                padding: const EdgeInsets.only(right: OgLSpace.sm),
-                child: Text(
-                  '${hits.length}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              )
-            : null,
+        trailing: null,
         childrenPadding:
             const EdgeInsets.fromLTRB(OgLSpace.md, 0, OgLSpace.md, OgLSpace.md),
         children: <Widget>[

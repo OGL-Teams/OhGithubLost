@@ -1,7 +1,7 @@
 {
   "created": "Đã tạo Gist",
   "empty": "Chưa có đoạn Gist nào. Nhấn «Mới» để tạo đoạn đầu tiên",
-  "fileCount": "{count} tệp · ",
+  "fileCount": "{count} tệp",
   "missingId": "Gist này thiếu id, không thể mở",
   "new": "Tạo Gist mới",
   "noDescription": "(Không có mô tả)",
@@ -10,6 +10,6 @@
   "private": "Riêng tư",
   "public": "Công khai",
   "title": "Đoạn Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

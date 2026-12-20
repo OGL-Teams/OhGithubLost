@@ -1,7 +1,7 @@
 {
   "created": "Gist 已建立",
   "empty": "目前沒有 Gist",
-  "fileCount": "{count} 個檔案 · ",
+  "fileCount": "{count} 個檔案",
   "missingId": "此 Gist 缺少 id，無法開啟",
   "new": "新增",
   "noDescription": "(無描述)",

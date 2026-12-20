@@ -1,7 +1,7 @@
 {
   "created": "Δημιουργήθηκε το Gist",
   "empty": "Δεν υπάρχουν ακόμη αποσπάσματα Gist. Πατήστε «Νέο» για να δημιουργήσετε το πρώτο",
-  "fileCount": "{count} αρχεία · ",
+  "fileCount": "{count} αρχεία",
   "missingId": "Αυτό το Gist δεν έχει id και δεν μπορεί να ανοίξει",
   "new": "Νέο Gist",
   "noDescription": "(χωρίς περιγραφή)",
@@ -10,6 +10,6 @@
   "private": "Ιδιωτικό",
   "public": "Δημόσιο",
   "title": "Αποσπάσματα Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }

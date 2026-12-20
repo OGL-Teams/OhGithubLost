@@ -1,7 +1,7 @@
 {
   "created": "Gist byl vytvořen",
   "empty": "Zatím žádné úryvky Gist. Klepnutím na „Nový“ vytvořte první",
-  "fileCount": "Počet souborů: {count} · ",
+  "fileCount": "Počet souborů: {count}",
   "missingId": "Tento Gist nemá id, nelze jej otevřít",
   "new": "Nový Gist",
   "noDescription": "(bez popisu)",
@@ -10,6 +10,6 @@
   "private": "Soukromé",
   "public": "Veřejné",
   "title": "Úryvky Gist",
-  "gistsMore": "可能还有更多 Gist",
-  "gistsLoadMore": "加载更多"
+  "gistsMore": "More Gists may be available",
+  "gistsLoadMore": "Load more"
 }
