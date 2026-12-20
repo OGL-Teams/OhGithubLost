@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "システム通知は利用できません（バックグラウンドのお知らせはファイル保存のみ行われます）：{error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "現在、マージできません（競合あり / 審査が必要 / チェックに失敗）",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "起動時の効果音と音声再生（SoLoud）",
+  "featureDynamicColor": "システムの動的なカラー設定（Material You）",
+  "errorRejected": "サーバーがこの操作を拒否しました（パラメータの検証に失敗したか、競合が発生しました）",
+  "errorServer": "サーバーが一時的に利用できません。後ほど再度お試しください",
+  "errorCancelled": "操作はキャンセルされました",
+  "errorTimeout": "リクエストがタイムアウトしました。後ほど再度お試しください",
+  "errorBrowser": "ブラウザを開けません。システムのデフォルトブラウザ設定を確認してください"
 }

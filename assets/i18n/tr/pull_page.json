@@ -5,5 +5,5 @@
   "merged": "Birleştirildi",
   "noChangedFiles": "Değiştirilen dosya yok",
   "open": "Açık",
-  "byAuthor": "by {login}"
+  "byAuthor": "yazan: {login}"
 }

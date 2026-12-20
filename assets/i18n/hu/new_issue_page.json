@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown támogatott; üresen is hagyható",
   "bodyTooLong": "A törzs túl hosszú ({length}/{max} karakter); rövidítse",
   "retry": "Újra próbálás",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "A cím túl hosszú ({length}/{max} karakter). Kérjük, rövidítse le, majd próbálja meg újra."
 }

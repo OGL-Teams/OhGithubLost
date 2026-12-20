@@ -47,7 +47,7 @@
   "repoUpdated": "עודכן {time}",
   "issueStateOpen": "פתוח",
   "issueStateClosed": "סגור",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "כישלון בהורדת ה-issues של המאגר המסומן בכוכב. משכו למטה כדי לנסות שוב",
   "tabUsers": "משתמשים",
   "userSearch": "חיפוש משתמשים",
   "userKind": "משתמש",

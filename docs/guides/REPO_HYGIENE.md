@@ -13,7 +13,7 @@
 > 当前文档域权威现状见 [`DOCS_CONTENT_AUDIT.md`](../audits/DOCS_CONTENT_AUDIT.md) 与
 > [`CONVERGENCE_STATUS.md`](../plans/CONVERGENCE_STATUS.md)。下方数字与结论保留原样作为历史记录。
 
-> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v14.0.0
 
 ## 一、docs/ 文件总数与分类统计
 

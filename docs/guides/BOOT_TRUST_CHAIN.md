@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`lib/kernel/boot/`、`lib/main.dart`、`lib/kernel/kernel.dart`、`tool/boot_manifest.py`、`.github/workflows/build.yml`
 
-> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v27.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.0.0
 
 ## 1. 组件与符号表 / Components and symbols
 

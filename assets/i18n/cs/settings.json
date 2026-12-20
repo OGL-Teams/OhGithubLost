@@ -89,7 +89,7 @@
   "language": "Jazyk",
   "legalLanguages": "Jazyk právních textů",
   "legalText": "Právní text (více jazyků)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Tento jazykový text zatím chybí; rozhodující je soubor LICENSE v kořenovém adresáři úložiště (Apache License 2.0, původní anglické znění).",
   "licenseSelf": "{name} (tento projekt)",
   "licenseTextMissing": "Úplné znění licence se nepodařilo načíst (chybí zdroj)",
   "licenses": "Licence open source",

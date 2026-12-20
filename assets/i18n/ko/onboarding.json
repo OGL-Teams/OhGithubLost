@@ -10,7 +10,7 @@
   "gotIt": "알겠습니다",
   "licenseAuthoritativeLine": "유일하게 법적 효력을 갖는 것은 저장소 루트에 있는 LICENSE(Apache License 2.0) 전문입니다. 이 페이지의 문구는 설명을 위한 것으로, 라이선스를 구성하지도 않으며 권리나 의무를 추가하거나 줄이지도 않습니다.",
   "licenseFullText": "§ 전체 법률 문구 §",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "번역본은 이해를 돕기 위한 용도일 뿐이며, 유일하게 법적 효력을 갖는 문서는 리포지토리 루트 디렉터리의 LICENSE(Apache License 2.0, 영문 원문)입니다.",
   "licenseSimple": "본 앱은 오픈 소스 소프트웨어로, 코드와 빌드 설정이 모두 공개되어 있고 이용 조건은 저장소 루트의 LICENSE 파일에 적혀 있습니다. 앱은 개인 데이터를 수집하지 않으며, GitHub 토큰은 사용자의 기기에만 보관됩니다. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ 개인정보 및 약관 선언 §",
   "next": "다음",

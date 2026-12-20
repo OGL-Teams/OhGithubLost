@@ -47,7 +47,7 @@
   "repoUpdated": "Diperbarui {time}",
   "issueStateOpen": "Terbuka",
   "issueStateClosed": "Ditutup",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Gagal mengambil issue dari repositori yang dibintangi, tarik ke bawah untuk mencoba lagi",
   "tabUsers": "Pengguna",
   "userSearch": "Pencarian pengguna",
   "userKind": "Pengguna",

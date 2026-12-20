@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown understøttet; kan være tom",
   "bodyTooLong": "Brødteksten er for lang ({length}/{max} tegn); forkort den",
   "retry": "Prøv igen",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Titlen er for lang ({length}/{max} tegn). Forkort den, og prøv igen"
 }

@@ -47,7 +47,7 @@
   "repoUpdated": "{time} に更新",
   "issueStateOpen": "オープン",
   "issueStateClosed": "クローズ",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "スター付きリポジトリのIssueの取得に失敗しました。下にスワイプして再試行してください",
   "tabUsers": "ユーザー",
   "userSearch": "ユーザー検索",
   "userKind": "ユーザー",

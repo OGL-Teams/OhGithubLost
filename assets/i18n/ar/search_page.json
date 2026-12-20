@@ -47,7 +47,7 @@
   "repoUpdated": "تم التحديث {time}",
   "issueStateOpen": "مفتوح",
   "issueStateClosed": "مغلق",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "فشل جلب المشكلات من المستودع المُفضّل، اسحب لأسفل للمحاولة مجددًا",
   "tabUsers": "المستخدمون",
   "userSearch": "البحث عن المستخدمين",
   "userKind": "مستخدم",

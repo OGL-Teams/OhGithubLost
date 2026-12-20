@@ -47,7 +47,7 @@
   "repoUpdated": "Frissítve {time}",
   "issueStateOpen": "Nyitott",
   "issueStateClosed": "Lezárt",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Nem sikerült lekérni a csillagozott tároló hibáit. Húzza le a frissítéshez.",
   "tabUsers": "Felhasználók",
   "userSearch": "Felhasználókeresés",
   "userKind": "Felhasználó",

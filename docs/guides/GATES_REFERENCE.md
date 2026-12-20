@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`tool/*_audit.py`、`changed/check_content.py`、`tool/gate_of_gates.py` 及配套检查脚本
 
-> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v27.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.0.0
 
 本目录逐项给出：名称、扫描对象、判据、退出语义。所有参数取自各脚本 `--help` 与源码；
 未实现 `--help` 的脚本（如 `contrast_audit.py`）按源码记录。

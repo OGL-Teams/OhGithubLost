@@ -10,7 +10,7 @@
   "gotIt": "Jag förstår",
   "licenseAuthoritativeLine": "Det enda som har rättslig verkan är den fullständiga LICENSE-texten (Apache License 2.0) i repositoriets rot. Texten på den här sidan är endast informativ, utgör ingen licens och tillägger eller tar bort inga rättigheter eller skyldigheter.",
   "licenseFullText": "§ Fullständig juridisk text",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "Översättningen är endast avsedd som en förståelsehjälp; den enda juridiskt bindande versionen är LICENSE-filen (Apache License 2.0, originaltext på engelska) i projektets rotkatalog.",
   "licenseSimple": "Appen är mjukvara med öppen källkod; koden och byggkonfigurationen är helt öppna, och licensvillkoren står i filen LICENSE i repositoriets rot. Den samlar inte in några personuppgifter, och din GitHub-token sparas bara på din egen enhet. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ Uttalande om integritet och villkor §",
   "next": "Nästa",

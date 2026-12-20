@@ -89,7 +89,7 @@
   "language": "Dil",
   "legalLanguages": "Yasal metin dili",
   "legalText": "Yasal metin (çok dilli)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Bu dildeki metin geçici olarak eksiktir; deponun kök dizinindeki LICENSE (Apache License 2.0, orijinal İngilizce metin) esas alınacaktır.",
   "licenseSelf": "{name} (bu proje)",
   "licenseTextMissing": "Lisans tam metni okunamadı (kaynak eksik)",
   "licenses": "Açık kaynak lisansları",

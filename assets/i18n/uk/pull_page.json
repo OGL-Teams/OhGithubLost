@@ -5,5 +5,5 @@
   "merged": "Злито",
   "noChangedFiles": "Немає змінених файлів",
   "open": "Відкрито",
-  "byAuthor": "by {login}"
+  "byAuthor": "автор: {login}"
 }

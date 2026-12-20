@@ -5,5 +5,5 @@
   "merged": "マージ済み",
   "noChangedFiles": "変更ファイルはありません",
   "open": "公開中",
-  "byAuthor": "by {login}"
+  "byAuthor": "作成者: {login}"
 }

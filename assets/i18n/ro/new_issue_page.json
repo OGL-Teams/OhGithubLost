@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown acceptat; poate rămâne gol",
   "bodyTooLong": "Corpul este prea lung ({length}/{max} caractere); scurtează-l",
   "retry": "Reîncearcă",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Titlul este prea lung ({length}/{max} caractere). Vă rugăm să-l scurtați și să încercați din nou"
 }

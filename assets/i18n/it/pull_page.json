@@ -5,5 +5,5 @@
   "merged": "Unita",
   "noChangedFiles": "Nessun file modificato",
   "open": "Aperta",
-  "byAuthor": "by {login}"
+  "byAuthor": "di {login}"
 }

@@ -47,7 +47,7 @@
   "repoUpdated": "Actualizado {time}",
   "issueStateOpen": "Abierto",
   "issueStateClosed": "Cerrado",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Error al obtener los issues del repositorio destacado. Inténtelo de nuevo al actualizar",
   "tabUsers": "Usuarios",
   "userSearch": "Búsqueda de usuarios",
   "userKind": "Usuario",

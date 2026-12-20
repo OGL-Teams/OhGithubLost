@@ -89,7 +89,7 @@
   "language": "Γλώσσα",
   "legalLanguages": "Γλώσσα νομικών κειμένων",
   "legalText": "Νομικά κείμενα (πολλές γλώσσες)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Το κύριο κείμενο σε αυτή τη γλώσσα δεν είναι ακόμη διαθέσιμο· ισχύει το LICENSE (Apache License 2.0, πρωτότυπο στα αγγλικά) στον ριζικό κατάλογο του αποθετηρίου.",
   "licenseSelf": "{name} (αυτό το έργο)",
   "licenseTextMissing": "Δεν ήταν δυνατή η ανάγνωση του πλήρους κειμένου της άδειας (λείπει ο πόρος)",
   "licenses": "Άδειες ανοιχτού κώδικα",

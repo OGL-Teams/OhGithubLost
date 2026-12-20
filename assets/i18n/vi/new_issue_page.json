@@ -11,5 +11,5 @@
   "bodyHelper": "Hỗ trợ Markdown; có thể để trống",
   "bodyTooLong": "Nội dung quá dài ({length}/{max} ký tự); hãy rút gọn",
   "retry": "Thử lại",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Tiêu đề quá dài ({length}/{max} ký tự), vui lòng rút ngắn rồi thử lại"
 }

@@ -5,5 +5,5 @@
   "merged": "Scalone",
   "noChangedFiles": "Brak zmienionych plików",
   "open": "Otwarte",
-  "byAuthor": "by {login}"
+  "byAuthor": "autor: {login}"
 }

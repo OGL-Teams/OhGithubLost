@@ -5,5 +5,5 @@
   "merged": "Zusammengeführt",
   "noChangedFiles": "Keine geänderten Dateien",
   "open": "Offen",
-  "byAuthor": "by {login}"
+  "byAuthor": "von {login}"
 }

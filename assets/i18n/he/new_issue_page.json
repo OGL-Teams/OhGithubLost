@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown נתמך; אפשר להשאיר ריק",
   "bodyTooLong": "הגוף ארוך מדי ({length}/{max} תווים); קצר אותו",
   "retry": "נסה שוב",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "הכותרת ארוכה מדי ({length}/{max} תווים). צמצמו אותה ונסו שוב"
 }

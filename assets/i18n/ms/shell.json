@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "Notifikasi sistem tidak tersedia (amaran latar belakang hanya disimpan ke cakera): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Tidak dapat digabungkan buat masa ini (terdapat konflik / memerlukan semakan / pemeriksaan gagal)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "Bunyi permulaan dan mainan audio (SoLoud)",
+  "featureDynamicColor": "Pengambilan warna dinamik sistem (Material You)",
+  "errorRejected": "Pelayan menolak operasi ini (pengesahan parameter gagal atau terdapat konflik)",
+  "errorServer": "Pelayan tidak dapat diakses buat sementara waktu, sila cuba lagi nanti",
+  "errorCancelled": "Operasi telah dibatalkan",
+  "errorTimeout": "Permintaan telah tamat tempoh, sila cuba lagi nanti",
+  "errorBrowser": "Tidak dapat membuka pelayar, sila periksa tetapan pelayar lalai sistem"
 }

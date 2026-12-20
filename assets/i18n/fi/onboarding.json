@@ -10,7 +10,7 @@
   "gotIt": "Selvä",
   "licenseAuthoritativeLine": "Ainoa oikeudellisesti sitova asiakirja on repositorion juuressa oleva LICENSE-tiedosto (Apache License 2.0) kokonaisuudessaan. Tämän sivun teksti on vain selostava: se ei muodosta lisenssiä eikä lisää tai poista mitään oikeuksia tai velvoitteita.",
   "licenseFullText": "§ Koko oikeudellinen teksti",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "Käännös on tarkoitettu ainoastaan ymmärtämisen helpottamiseksi; ainoastaan arkiston juurikansiossa oleva LICENSE-tiedosto (Apache License 2.0, alkuperäinen englanninkielinen teksti) on oikeudellisesti sitova.",
   "licenseSimple": "Tämä sovellus on avoimen lähdekoodin ohjelmisto, jonka koodi ja buildausasetukset ovat täysin julkisia. Lisenssiehdot ovat repositorion juuressa olevassa LICENSE-tiedostossa. Se ei kerro henkilökohtaisia tietoja, ja GitHub-tokenisi tallennetaan vain omalle laitteellesi. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ Tietosuoja- ja lisenssikatsaus §",
   "next": "Seuraava",

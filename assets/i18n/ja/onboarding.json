@@ -10,7 +10,7 @@
   "gotIt": "了解しました",
   "licenseAuthoritativeLine": "唯一法的効力を持つのは、リポジトリのルートにある LICENSE（Apache License 2.0）の全文です。本ページの文章は説明にすぎず、ライセンスを構成するものでも、いかなる権利や義務を増減させるものでもありません。",
   "licenseFullText": "§ 法的文書の全文 §",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "この翻訳は理解を助けるためのものです。唯一法的効力を持つのは、リポジトリのルートディレクトリにあるLICENSE（Apache License 2.0、英語原文）です。",
   "licenseSimple": "本アプリはオープンソースソフトウェアで、コードとビルド設定はすべて公開され、ライセンス条項はリポジトリのルートにある LICENSE ファイルに記載されています。個人データは一切収集せず、あなたの GitHub トークンはあなた自身の端末内にのみ保存されます。 This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ プライバシーと規約の声明 §",
   "next": "次へ",

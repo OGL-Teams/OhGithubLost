@@ -11,5 +11,5 @@
   "bodyHelper": "Admite Markdown; puedes dejarlo vacío",
   "bodyTooLong": "El cuerpo es demasiado largo ({length}/{max} caracteres); acórtalo",
   "retry": "Reintentar",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "El título es demasiado largo ({length}/{max} caracteres). Acórtelo e inténtelo de nuevo"
 }

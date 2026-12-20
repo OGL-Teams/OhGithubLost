@@ -10,7 +10,7 @@
   "gotIt": "Rozumiem",
   "licenseAuthoritativeLine": "Jedynym dokumentem mającym moc wiążącą jest pełny tekst pliku LICENSE (Apache License 2.0) w katalogu głównym repozytorium. Tekst na tej stronie ma charakter wyłącznie informacyjny, nie stanowi licencji i nie dodaje ani nie odejmuje żadnych praw czy obowiązków.",
   "licenseFullText": "§ Pełny tekst prawny §",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "Tłumaczenie służy wyłącznie celom informacyjnym; jedynym tekstem posiadającym moc prawną jest plik LICENSE w głównym katalogu repozytorium (Apache License 2.0, wersja oryginalna w języku angielskim).",
   "licenseSimple": "Ta aplikacja jest oprogramowaniem open source — kod i konfiguracja kompilacji są w pełni otwarte, a warunki licencji zapisano w pliku LICENSE w katalogu głównym repozytorium. Nie zbiera ona żadnych danych osobowych, a Twój token GitHub pozostaje wyłącznie na Twoim urządzeniu. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ Oświadczenie o prywatności i warunkach §",
   "next": "Dalej",

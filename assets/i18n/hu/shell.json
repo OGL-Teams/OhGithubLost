@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "A rendszerértesítések nem érhetők el (a háttérértesítések csak lemezre kerülnek): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Jelenleg nem egyesíthető (ütközés van / értékelésre vár / az ellenőrzés nem sikerült)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "Indítási hangeffektusok és hanglejátszás (SoLoud)",
+  "featureDynamicColor": "Rendszeres dinamikus színkiválasztás (Material You)",
+  "errorRejected": "A szerver elutasította a műveletet (a paraméter-ellenőrzés nem sikerült, vagy ütközés lépett fel)",
+  "errorServer": "A szerver jelenleg nem érhető el. Kérjük, próbálja meg később újra.",
+  "errorCancelled": "A műveletet megszakították",
+  "errorTimeout": "A kérés időtúllépése miatt nem teljesíthető. Kérjük, próbálja meg később újra.",
+  "errorBrowser": "Nem nyitható meg a böngésző. Kérjük, ellenőrizze a rendszer alapértelmezett böngészőjének beállításait."
 }

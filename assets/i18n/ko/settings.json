@@ -89,7 +89,7 @@
   "language": "언어",
   "legalLanguages": "법률 문서 언어",
   "legalText": "법률 문서(다국어)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "해당 언어의 본문이 아직 준비되지 않았습니다. 리포지토리 루트 디렉터리의 LICENSE(Apache License 2.0, 영문 원문)를 기준으로 합니다.",
   "licenseSelf": "{name}(이 프로젝트)",
   "licenseTextMissing": "라이선스 전문을 읽지 못했습니다(리소스 누락)",
   "licenses": "오픈 소스 라이선스",

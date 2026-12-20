@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "Las notificaciones del sistema no están disponibles (los avisos en segundo plano solo se guardarán en disco): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "No se puede fusionar en este momento (hay conflictos / requiere revisión / las comprobaciones no se han superado)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "Efectos de sonido al iniciar y reproducción de audio (SoLoud)",
+  "featureDynamicColor": "Selección dinámica de colores del sistema (Material You)",
+  "errorRejected": "El servidor ha denegado la operación (los parámetros no superaron la validación o hay un conflicto)",
+  "errorServer": "El servidor no está disponible temporalmente. Inténtelo de nuevo más tarde",
+  "errorCancelled": "Operación cancelada",
+  "errorTimeout": "La solicitud ha agotado el tiempo de espera. Inténtelo de nuevo más tarde",
+  "errorBrowser": "No se puede abrir el navegador. Compruebe la configuración del navegador predeterminado del sistema"
 }

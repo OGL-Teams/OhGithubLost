@@ -47,7 +47,7 @@
   "repoUpdated": "Opdateret {time}",
   "issueStateOpen": "Åben",
   "issueStateClosed": "Lukket",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Fejl ved indhentning af issues fra stjernemarkerede repositorier. Træk ned for at prøve igen",
   "tabUsers": "Brugere",
   "userSearch": "Brugersøgning",
   "userKind": "Bruger",

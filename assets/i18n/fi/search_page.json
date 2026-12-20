@@ -47,7 +47,7 @@
   "repoUpdated": "Päivitetty {time}",
   "issueStateOpen": "Avoin",
   "issueStateClosed": "Suljettu",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Tähystetyn arkiston ongelmien nouto epäonnistui. Vedä alas ja yritä uudelleen",
   "tabUsers": "Käyttäjät",
   "userSearch": "Käyttäjähaku",
   "userKind": "Käyttäjä",

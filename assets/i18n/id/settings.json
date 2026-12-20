@@ -89,7 +89,7 @@
   "language": "Bahasa",
   "legalLanguages": "Bahasa naskah hukum",
   "legalText": "Naskah hukum (multi-bahasa)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Teks utama dalam bahasa ini belum tersedia; yang berlaku adalah LICENSE (Apache License 2.0, teks asli dalam bahasa Inggris) di direktori root repositori.",
   "licenseSelf": "{name} (proyek ini)",
   "licenseTextMissing": "Gagal membaca naskah lengkap lisensi (sumber daya tidak ada)",
   "licenses": "Lisensi open source",

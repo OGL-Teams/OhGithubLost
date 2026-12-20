@@ -89,7 +89,7 @@
   "language": "Ngôn ngữ",
   "legalLanguages": "Ngôn ngữ văn bản pháp lý",
   "legalText": "Văn bản pháp lý (đa ngôn ngữ)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Nội dung chính bằng ngôn ngữ này hiện chưa có; vui lòng tham khảo tệp LICENSE (Apache License 2.0, bản gốc tiếng Anh) tại thư mục gốc của kho lưu trữ.",
   "licenseSelf": "{name} (dự án này)",
   "licenseTextMissing": "Không đọc được toàn văn giấy phép (thiếu tài nguyên)",
   "licenses": "Giấy phép mã nguồn mở",

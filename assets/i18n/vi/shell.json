@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "Thông báo hệ thống không khả dụng (nhắc trong nền sẽ chỉ ghi vào đĩa): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Hiện không thể hợp nhất (có xung đột / cần đánh giá / kiểm tra chưa đạt)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "Hiệu ứng âm thanh khởi động và phát âm thanh (SoLoud)",
+  "featureDynamicColor": "Lấy màu động từ hệ thống (Material You)",
+  "errorRejected": "Máy chủ đã từ chối thao tác này (kiểm tra tham số không hợp lệ hoặc có xung đột)",
+  "errorServer": "Máy chủ tạm thời không khả dụng, vui lòng thử lại sau",
+  "errorCancelled": "Thao tác đã bị hủy",
+  "errorTimeout": "Yêu cầu hết hạn, vui lòng thử lại sau",
+  "errorBrowser": "Không thể mở trình duyệt, vui lòng kiểm tra cài đặt trình duyệt mặc định của hệ thống"
 }

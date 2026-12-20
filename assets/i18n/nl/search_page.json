@@ -47,7 +47,7 @@
   "repoUpdated": "Bijgewerkt {time}",
   "issueStateOpen": "Open",
   "issueStateClosed": "Gesloten",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Het ophalen van issues van de aangestarde repository is mislukt. Trek naar beneden om het opnieuw te proberen",
   "tabUsers": "Gebruikers",
   "userSearch": "Gebruikers zoeken",
   "userKind": "Gebruiker",

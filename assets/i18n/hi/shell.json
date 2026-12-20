@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "सिस्टम सूचना उपलब्ध नहीं है (बैकग्राउंड संकेत केवल डिस्क पर लिखे जाएँगे): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "वर्तमान में मर्ज नहीं किया जा सकता (संघर्ष है / समीक्षा की आवश्यकता है / जाँच विफल हो गई है)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "स्टार्टअप ध्वनि और ऑडियो प्लेबैक (SoLoud)",
+  "featureDynamicColor": "सिस्टम का डायनामिक रंग चयन (Material You)",
+  "errorRejected": "सर्वर ने इस कार्रवाई को अस्वीकार कर दिया (पैरामीटर सत्यापन विफल या कोई विरोधाभास मौजूद)",
+  "errorServer": "सर्वर अस्थायी रूप से अनुपलब्ध है, कृपया बाद में पुनः प्रयास करें",
+  "errorCancelled": "कार्रवाई रद्द कर दी गई है",
+  "errorTimeout": "अनुरोध की समय-सीमा समाप्त हो गई, कृपया बाद में पुनः प्रयास करें",
+  "errorBrowser": "ब्राउज़र नहीं खोला जा सका, कृपया सिस्टम के डिफ़ॉल्ट ब्राउज़र सेटिंग्स की जाँच करें"
 }

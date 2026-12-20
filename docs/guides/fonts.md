@@ -3,7 +3,7 @@
 > 状态 / Status：决策记录（现行） · 面向技术人员 / For engineers
 > 范围 / Scope：`assets/fonts/`、`pubspec.yaml`、`lib/surface/theme.dart`
 
-> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v14.0.0
 
 ## 1. 现行结论 / Current decision
 

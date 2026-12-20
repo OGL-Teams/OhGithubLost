@@ -5,5 +5,5 @@
   "merged": "Yhdistetty",
   "noChangedFiles": "Ei muuttuneita tiedostoja",
   "open": "Käynnissä",
-  "byAuthor": "by {login}"
+  "byAuthor": "tekijä: {login}"
 }

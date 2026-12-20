@@ -89,7 +89,7 @@
   "language": "भाषा",
   "legalLanguages": "कानूनी पाठ की भाषा",
   "legalText": "कानूनी पाठ (बहु-भाषा)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "इस भाषा में मुख्य पाठ फिलहाल उपलब्ध नहीं है; रिपॉजिटरी के रूट डायरेक्टरी में मौजूद LICENSE (Apache License 2.0, मूल अंग्रेज़ी संस्करण) को ही मान्य माना जाएगा।",
   "licenseSelf": "{name} (यह प्रोजेक्ट)",
   "licenseTextMissing": "लाइसेंस का पूरा पाठ नहीं पढ़ा जा सका (संसाधन अनुपलब्ध)",
   "licenses": "ओपन सोर्स लाइसेंस",

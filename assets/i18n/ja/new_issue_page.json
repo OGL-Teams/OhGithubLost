@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown に対応。空欄でも可",
   "bodyTooLong": "本文が長すぎます（{length}/{max} 文字）。短くしてください",
   "retry": "再試行",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "タイトルが長すぎます（{length}/{max} 文字）。短縮してもう一度お試しください"
 }

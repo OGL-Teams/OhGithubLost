@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown tuettu; voi jättää tyhjäksi",
   "bodyTooLong": "Leipäteksti on liian pitkä ({length}/{max} merkkiä); lyhennä",
   "retry": "Yritä uudelleen",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Otsikko on liian pitkä ({length}/{max} merkkiä). Lyhennä sitä ja yritä uudelleen"
 }

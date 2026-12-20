@@ -89,7 +89,7 @@
   "language": "ภาษา",
   "legalLanguages": "ภาษาของข้อความทางกฎหมาย",
   "legalText": "ข้อความทางกฎหมาย (หลายภาษา)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "ยังไม่มีเนื้อหาในภาษานี้ ณ ขณะนี้; โปรดอ้างอิงตามไฟล์ LICENSE (Apache License 2.0, ต้นฉบับภาษาอังกฤษ) ที่ไดเรกทอรีรากของคลัง",
   "licenseSelf": "{name} (โครงการนี้)",
   "licenseTextMissing": "อ่านข้อความสัญญาอนุญาตฉบับเต็มไม่ได้ (ทรัพยากรหายไป)",
   "licenses": "สัญญาอนุญาตโอเพนซอร์ส",

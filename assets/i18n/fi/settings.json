@@ -89,7 +89,7 @@
   "language": "Kieli",
   "legalLanguages": "Oikeudellisten tekstien kieli",
   "legalText": "Oikeudellinen teksti (monikielinen)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Tämän kielen varsinaista tekstiä ei ole vielä saatavilla; ratkaisevana pidetään arkiston juurikansiossa olevaa LICENSE-tiedostoa (Apache License 2.0, alkuperäinen englanninkielinen teksti).",
   "licenseSelf": "{name} (tämä projekti)",
   "licenseTextMissing": "Lisenssin koko tekstiä ei voitu lukea (resurssi puuttuu)",
   "licenses": "Avoimen lähdekoodin lisenssit",

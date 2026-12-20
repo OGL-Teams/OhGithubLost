@@ -89,7 +89,7 @@
   "language": "اللغة",
   "legalLanguages": "لغة النص القانوني",
   "legalText": "النص القانوني (متعدد اللغات)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "محتوى هذه اللغة غير متوفر مؤقتًا؛ يُرجى الرجوع إلى ملف LICENSE (رخصة أباتشي 2.0، بالنص الإنجليزي الأصلي) الموجود في الدليل الجذر للمستودع.",
   "licenseSelf": "{name} (هذا المشروع)",
   "licenseTextMissing": "تعذّرت قراءة النص الكامل للرخصة (المورد مفقود)",
   "licenses": "التراخيص مفتوحة المصدر",

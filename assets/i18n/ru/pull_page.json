@@ -5,5 +5,5 @@
   "merged": "Слияние выполнено",
   "noChangedFiles": "Нет изменённых файлов",
   "open": "Открыто",
-  "byAuthor": "by {login}"
+  "byAuthor": "автор: {login}"
 }

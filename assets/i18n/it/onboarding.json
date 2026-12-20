@@ -10,7 +10,7 @@
   "gotIt": "Ho capito",
   "licenseAuthoritativeLine": "L'unico testo con valore giuridico è il LICENSE (Apache License 2.0) integrale nella radice della repository. Il testo di questa pagina è puramente informativo, non costituisce una licenza e non aggiunge né rimuove alcun diritto o obbligo.",
   "licenseFullText": "§ Testo giuridico integrale",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "La traduzione è fornita solo a scopo di comprensione; l'unico testo con valore legale è il file LICENSE (Apache License 2.0, testo originale in inglese) nella directory principale del repository.",
   "licenseSimple": "Questa app è software open source: il codice e la configurazione di build sono completamente pubblici e le condizioni di autorizzazione sono riportate nel file LICENSE nella radice della repository. Non raccoglie alcun dato personale e il tuo GitHub token viene salvato solo sul tuo dispositivo. This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ Dichiarazione sulla privacy e le condizioni §",
   "next": "Avanti",

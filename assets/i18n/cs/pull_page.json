@@ -5,5 +5,5 @@
   "merged": "Sloučeno",
   "noChangedFiles": "Žádné změněné soubory",
   "open": "Otevřeno",
-  "byAuthor": "by {login}"
+  "byAuthor": "autor: {login}"
 }

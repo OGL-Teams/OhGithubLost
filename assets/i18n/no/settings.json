@@ -89,7 +89,7 @@
   "language": "Språk",
   "legalLanguages": "Språk for lovtekster",
   "legalText": "Lovtekster (flere språk)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Teksten på dette språket foreløpig mangler; se LICENSE (Apache License 2.0, originalteksten på engelsk) i rotkatalogen for depotet.",
   "licenseSelf": "{name} (dette prosjektet)",
   "licenseTextMissing": "Kunne ikke lese hele lisensteksten (ressursen mangler)",
   "licenses": "Åpne kildekode-lisenser",

@@ -47,7 +47,7 @@
   "repoUpdated": "Ενημερώθηκε {time}",
   "issueStateOpen": "Ανοιχτό",
   "issueStateClosed": "Κλειστό",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Αποτυχία λήψης των ζητημάτων του αστερόεντος αποθετηρίου. Σύρετε προς τα κάτω για επανάληψη",
   "tabUsers": "Χρήστες",
   "userSearch": "Αναζήτηση χρηστών",
   "userKind": "Χρήστης",

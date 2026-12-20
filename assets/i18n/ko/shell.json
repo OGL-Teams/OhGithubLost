@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "시스템 알림을 사용할 수 없습니다(백그라운드 알림은 파일에만 기록됩니다): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "현재 병합할 수 없습니다(충돌 발생 / 검토 필요 / 검사 미통과)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "시작 효과음 및 오디오 재생(SoLoud)",
+  "featureDynamicColor": "시스템 동적 색상 적용(Material You)",
+  "errorRejected": "서버에서 요청을 거부했습니다(매개변수 검증 실패 또는 충돌 발생)",
+  "errorServer": "서버를 일시적으로 이용할 수 없습니다. 잠시 후 다시 시도해 주세요",
+  "errorCancelled": "요청이 취소되었습니다",
+  "errorTimeout": "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요",
+  "errorBrowser": "브라우저를 열 수 없습니다. 시스템 기본 브라우저 설정을 확인해 주세요"
 }

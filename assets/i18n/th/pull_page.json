@@ -5,5 +5,5 @@
   "merged": "รวมแล้ว",
   "noChangedFiles": "ไม่มีไฟล์ที่เปลี่ยนแปลง",
   "open": "เปิดอยู่",
-  "byAuthor": "by {login}"
+  "byAuthor": "โดย {login}"
 }

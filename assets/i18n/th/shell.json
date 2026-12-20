@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "การแจ้งเตือนระดับระบบใช้ไม่ได้ (การแจ้งเตือนเบื้องหลังจะบันทึกลงดิสก์เท่านั้น): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "ไม่สามารถรวมได้ในขณะนี้ (มีข้อขัดแย้ง / ต้องรอการตรวจสอบ / การตรวจสอบไม่ผ่าน)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "เสียงเริ่มต้นและการเล่นเสียง (SoLoud)",
+  "featureDynamicColor": "การดึงสีแบบไดนามิกของระบบ (Material You)",
+  "errorRejected": "เซิร์ฟเวอร์ปฏิเสธการดำเนินการนี้ (การตรวจสอบพารามิเตอร์ไม่ผ่านหรือมีความขัดแย้ง)",
+  "errorServer": "เซิร์ฟเวอร์ไม่สามารถใช้งานได้ชั่วคราว กรุณาลองอีกครั้งในภายหลัง",
+  "errorCancelled": "การดำเนินการถูกยกเลิกแล้ว",
+  "errorTimeout": "คำขอหมดเวลา กรุณาลองอีกครั้งในภายหลัง",
+  "errorBrowser": "ไม่สามารถเปิดเบราว์เซอร์ได้ กรุณาตรวจสอบการตั้งค่าเบราว์เซอร์เริ่มต้นของระบบ"
 }

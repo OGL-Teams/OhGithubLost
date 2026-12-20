@@ -47,7 +47,7 @@
   "repoUpdated": "Actualizat {time}",
   "issueStateOpen": "Deschis",
   "issueStateClosed": "Închis",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Eșec la preluarea issue-urilor din depozitul marcat cu stea. Trageți în jos pentru a reîncerca",
   "tabUsers": "Utilizatori",
   "userSearch": "Căutare utilizatori",
   "userKind": "Utilizator",

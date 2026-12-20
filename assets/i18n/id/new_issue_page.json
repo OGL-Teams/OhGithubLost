@@ -11,5 +11,5 @@
   "bodyHelper": "Mendukung Markdown; boleh dikosongkan",
   "bodyTooLong": "Isi terlalu panjang ({length}/{max} karakter); persingkat",
   "retry": "Coba lagi",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Judul terlalu panjang ({length}/{max} karakter), silakan dipersingkat lalu coba lagi"
 }

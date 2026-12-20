@@ -47,7 +47,7 @@
   "repoUpdated": "Uppdaterad {time}",
   "issueStateOpen": "Öppen",
   "issueStateClosed": "Stängd",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "issuesStarFailed": "Misslyckades med att hämta issues från stjärnmärkta arkiv. Dra nedåt för att försöka igen",
   "tabUsers": "Användare",
   "userSearch": "Användarsökning",
   "userKind": "Användare",

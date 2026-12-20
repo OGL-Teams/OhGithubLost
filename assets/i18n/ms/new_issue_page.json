@@ -11,5 +11,5 @@
   "bodyHelper": "Menyokong Markdown; boleh kosong",
   "bodyTooLong": "Badan terlalu panjang ({length}/{max} aksara); pendekkan",
   "retry": "Cuba lagi",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Tajuk terlalu panjang ({length}/{max} aksara), sila ringkaskan dan cuba lagi"
 }

@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown ondersteund; mag leeg blijven",
   "bodyTooLong": "Body is te lang ({length}/{max} tekens); verkort het",
   "retry": "Opnieuw proberen",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "De titel is te lang ({length}/{max} tekens). Verkort deze en probeer het opnieuw"
 }

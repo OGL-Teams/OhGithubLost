@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """i18n 暂存/主干语言包逐分片自检：键集合/顺序、占位符、未译值。"""
 import sys, json, os, re, collections
-ROOT='/root/OhGithubLost'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PH=re.compile(r'%\d*\$?[@a-zA-Z]|\{\w+\}|\$\d+|\\n|\\t')
 def phset(s): return collections.Counter(PH.findall(s))
 # 技术词白名单：允许与 zh 同形（原文保留）

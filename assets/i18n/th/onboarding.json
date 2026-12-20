@@ -10,7 +10,7 @@
   "gotIt": "รับทราบ",
   "licenseAuthoritativeLine": "เอกสารเพียงฉบับเดียวที่มีผลทางกฎหมายคือข้อความ LICENSE (Apache License 2.0) ฉบับเต็มที่อยู่ในรากของคลังเก็บ ข้อความในหน้านี้เป็นเพียงคำอธิบาย ไม่ใช่สัญญาอนุญาต และไม่เพิ่มหรือลดสิทธิ์หรือภาระใด ๆ",
   "licenseFullText": "§ ข้อความกฎหมายฉบับเต็ม",
-  "licenseOfficialLine": "Translations are for understanding only; the only legally binding text is the LICENSE (Apache License 2.0, English original) at the repository root.",
+  "licenseOfficialLine": "ฉบับแปลมีไว้เพื่อความเข้าใจเท่านั้น; เอกสารที่มีผลบังคับใช้ตามกฎหมายเพียงฉบับเดียวคือไฟล์ LICENSE (Apache License 2.0, ต้นฉบับภาษาอังกฤษ) ที่ไดเรกทอรีรากของคลัง",
   "licenseSimple": "แอปนี้เป็นซอฟต์แวร์โอเพนซอร์ส โค้ดและการตั้งค่าการบิลด์เปิดเผยทั้งหมด และข้อความสัญญาอนุญาตเขียนไว้ในไฟล์ LICENSE ที่รากของคลังเก็บ แอปนี้ไม่เก็บข้อมูลส่วนบุคคลใด ๆ และ Token ของ GitHub ของคุณถูกเก็บไว้เฉพาะบนอุปกรณ์ของคุณ This summary is explanatory only and grants no rights; the repository LICENSE file is the only legally binding text.",
   "licenseTitle": "§ คำชี้แจงด้านความเป็นส่วนตัวและสัญญา §",
   "next": "ถัดไป",

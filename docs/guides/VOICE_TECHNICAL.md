@@ -1,7 +1,7 @@
 # 技术人员文档写作细则 / Technical Documentation Voice
 
 
-> **更新时间 / Last Updated**：2026-12-21 10:00:00　**对应版本 / Version**：v26.2.1
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v26.2.1
 
 > 体例从属于 [`../DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) §一·五。
 > 适用目录：`docs/` 顶层规范、`docs/guides/` 中的架构/构建/门禁类、

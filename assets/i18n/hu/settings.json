@@ -89,7 +89,7 @@
   "language": "Nyelv",
   "legalLanguages": "Jogi szövegek nyelve",
   "legalText": "Jogi szövegek (több nyelven)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Ez a nyelvű törzsszöveg egyelőre hiányzik; mérvadó a tároló gyökérkönyvtárában található LICENSE (Apache License 2.0, eredeti angol szöveg).",
   "licenseSelf": "{name} (a projekt)",
   "licenseTextMissing": "A licenc teljes szövege nem olvasható (hiányzó erőforrás)",
   "licenses": "Nyílt forráskódú licencek",

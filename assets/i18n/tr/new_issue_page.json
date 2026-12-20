@@ -11,5 +11,5 @@
   "bodyHelper": "Markdown desteklenir; boş bırakılabilir",
   "bodyTooLong": "Gövde çok uzun ({length}/{max} karakter); kısaltın",
   "retry": "Yeniden dene",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Başlık çok uzun ({length}/{max} karakter). Lütfen kısaltıp tekrar deneyin"
 }

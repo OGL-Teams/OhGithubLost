@@ -10,390 +10,1490 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
-## 27.0.0（2026-12-21 · 正式版）
+## 未发布 / Unreleased
 
-> 跨全部代码层的系统性审查与修复：登录与 OAuth、下载与仓库操作、界面适配与发布流程均得到加固。
-> A systematic, all-layer review and fix release covering sign-in and OAuth, downloads and repository operations, UI adaptation and the release pipeline.
+> 仓库洞察与用户主页已接入：仓库页元信息条整条点击进入全屏数据看板；搜索结果新增「用户」分类；仓库页头像可直达用户主页。
+
+### 新增 / Added
+
+- 仓库页「最后提交 / 最新 Release」元信息条整条可点，进入全屏仓库洞察页（概览数字、语言占比、主题、许可证、贡献者）；更多菜单也提供入口。
+  The repository meta bar (last commit / latest release) opens a full-screen insights page with overview stats, language shares, topics, licence and contributors; the overflow menu offers the same entry.
+- 搜索结果新增「用户」分类：头像、登录名、资料摘要，点击进入用户主页。
+  Search gains a Users tab with avatars, login names and profile summaries that open the user page.
+- 用户主页改为沉浸式布局：渐变封面与压边头像、三格数据看板、通栏关注按钮、资料胶囊、贡献看板与懒加载仓库卡片流。
+  The user page adopts an immersive layout: gradient cover with overlapping avatar, three-stat dashboard, full-width follow button, profile chips, contribution stats and a lazily loaded repository card feed.
+- 仓库页所有者头像、议题与 PR 作者头像、提交作者头像均可点击进入用户主页。
+  Owner avatars and issue/PR/commit author avatars on the repository page now open the user page.
+
+## 27.0.0（2026-12-20 · 正式版）
+
+> 主题：跨全部代码层的系统性审查与修复，兼重做授权回调提示页与清理死代码、死键
+
+### 新增 / Added
+
+- 浏览器授权回调提示页重做：深浅色自适应，区分成功与失败状态，使用品牌色并带关闭按钮。
+  The browser callback page is redesigned with light/dark theming, success and failure states, brand colours and a close button.
+- 新增他人主页、仓库洞察、站内通知三个界面与三十种语言文案（尚未接入导航入口）。
+  Three new screens with 30-language copy (user profile, repository insights, site notifications), not yet wired into navigation.
+- 仓库洞察的语言占比保留「其它」段，前六名之外的语言合并显示。
+  Language shares in repository insights keep an "others" segment for languages beyond the top six.
+- 关于页依赖许可清单补入音频输出与动态取色两项，并新增与项目依赖集合的一致性测试。
+  The About dependency list adds audio output and dynamic colour, with a consistency test against project dependencies.
+
+### 改进 / Improved
+
+- 个人页与首页监听登录状态：登录、退出或切换账号后账号列表、游客态与草稿角标立即刷新。
+  Profile and home listen to auth changes; account lists, guest state and draft badges refresh at once.
+- 账号列表显示真实头像：登录时保存头像地址，旧账号补拉一次，加载失败回落图标。
+  Account rows show real avatars, saved at sign-in, back-filled for older accounts and falling back to an icon.
+- 设置中与外观无关的改动不再重建整个应用外壳。
+  Settings changes unrelated to the app shell no longer rebuild it.
+- 共享元素补齐 Pull Request、发布、提交与运行记录四条列表到详情链路；设置子页应用栏补上接力目标；仓库页标签切换动画与全站同口径。
+  Shared elements cover pull requests, releases, commits and runs; settings sub-pages gain a flight target; repository tab motion matches the rest.
+- 界面一致性：空态主操作统一为次强调填充按钮、悬浮按钮统一为扩展样式、圆角与间距对齐设计令牌，列表项模糊只作用于前六项。
+  UI consistency: tonal filled empty-state actions, extended floating buttons, token-aligned radii and spacing, blur limited to the first six rows.
+- 下拉刷新在各详情页补齐；日志查找命中改为富文本高亮，跟随系统字号与主题色。
+  Pull-to-refresh is completed across detail pages; log search hits use rich-text highlighting that follows font size and theme.
+- 打开议题时拉取完整详情，编辑正文立即回显；评论、标签与 PR 文件列表显式翻页不再截断。
+  Issues load full detail on open and edited bodies refresh; comments, labels and PR files page explicitly.
+- Pull Request 页先取详情再判断合并状态，通知中的 PR 入口改走该页；新建议题标题上限 256 字并提示。
+  Pull requests read the detail before judging merge state, notification PR rows open that page, and new issue titles cap at 256 characters.
+- 工作流手动触发表单：切换工作流重新加载，加载中不显示「无参数」，读取失败禁止提交。
+  Manual dispatch reloads on workflow change, hides "no inputs" while loading and blocks submission on load failure.
+- 说明文案精简：引导页许可正文 17 节 1652 字压到 9 节，登录、加速通道与文件过大等 60 余条去除端点与实现细节。
+  Explanatory copy is condensed: the onboarding licence summary drops to 9 sections and 60-plus strings lose endpoints and implementation details.
+- 代码编辑器遵守字号与自动换行设置；跳转行与保存对话框不再在退场动画期间释放控制器。
+  The code editor honours font size and wrap settings; go-to-line and save dialogs no longer dispose controllers during exit animations.
+- 空态视图统一并在空列表刷新失败时可重试；代码片段列表返回后刷新，副标题不再出现重复分隔符。
+  Empty states share one component with retry on failed refresh; gist lists refresh on return and subtitles lose duplicated separators.
 
 ### 修复 / Fixed
 
-- 登录：OAuth 浏览器授权可在等待期间取消（最长不再锁住十分钟）；超时、打不开浏览器、用户取消分别给出准确提示；授权成功后的回读自检未通过时不再提前进入主界面。
-  Sign-in: browser authorization can be cancelled while waiting; timeout, browser launch failure and user cancellation now report accurate messages; the app no longer enters the main shell before the post-authorization token read-back check passes.
-- 登录：「退出登录」在游客模式下不再误删其他已保存账号的凭据；令牌输入框关闭输入法联想与自动填充。
-  Sign-in: sign-out in guest mode no longer deletes credentials of other saved accounts; the token field disables keyboard suggestions and autofill.
-- 仓库：只读用户与归档仓库不再显示无效写入入口；分支切换/改名/删除后页面状态与缓存立即同步；仓库改名后各标签页自动重建。
-  Repository: read-only users and archived repositories no longer see ineffective write entries; branch switch/rename/delete immediately sync page state and caches; tabs rebuild after a repository rename.
-- 仓库：批量操作失败按原因归类提示；搜索直达文件不存在时回到仓库根目录；设置页不再用旧值覆盖服务端 topics/description。
-  Repository: batch failures are grouped by cause; a missing search-target file falls back to the repository root; the settings tab no longer overwrites server-side topics/description with stale values.
-- 下载：首次按分类下载自动创建保存目录（此前必然失败）；坏文件删除失败如实告知；撤销移除保留认证头/校验值/候选地址，恢复后可继续下载。
-  Downloads: the destination folder is created automatically on first use of a category; failed deletion of a corrupt file is reported; undo-remove keeps auth headers, checksum and fallback URLs so the restored task can continue.
-- 预览与编辑：空文件不再被误报为「文件过大」；不存在的路径给出准确原因；私有仓库图片先取凭据再请求；代码编辑器遵守字号/自动换行设置；编辑器保存与跳转对话框避免在退场动画期间释放控制器。
-  Preview & editor: empty files are no longer reported as too large; missing paths report the right cause; private-repo images fetch credentials before requesting; the code editor honours font size / word-wrap settings; save and go-to-line dialogs avoid disposing controllers during the exit animation.
-- Actions：日志查找按任务内命中序号精确定位并自动展开折叠任务；工作流手动触发的参数读取失败时禁止提交；运行取消/产物下载失败给出可见反馈并留痕。
-  Actions: log search jumps by per-job match index and auto-expands collapsed jobs; manual workflow dispatch blocks submission when input parsing fails; run cancellation and artifact download failures are visibly reported and logged.
-- 界面：引导底栏、状态标签、更多操作面板与加速通道对话框在窄屏/横屏/大字距下不再溢出；新建发布、仓库、Gist 提交中禁止返回；状态胶囊单行省略。
-  UI: the onboarding bottom bar, status pills, overflow action sheet and acceleration-channel dialog no longer overflow on narrow/landscape/large-text layouts; new release/repo/gist pages block back navigation while submitting; status pills ellipsize on one line.
-- 通知与设置：首页告警徽标在全部已读后清零；DNS 与存储授权失败如实提示；繁体中文法律正文补全为完整十七章；法律效力声明在三十种语言统一指向仓库 LICENSE。
-  Notifications & settings: the home alert badge clears after mark-all-read; DNS and storage-authorization failures are reported; the Traditional Chinese legal text is restored to all 17 sections; the legal-authority statement points to the repository LICENSE in all 30 locales.
-- 安全：传输层 429 响应正确触发冷却并保留 Retry-After；L1 缓存按凭据摘要隔离且失效代次内的在途响应不写回；重定向目标仅 https 且拒绝回环/私网；日志脱敏覆盖签名参数；应用内验签公钥与发布校验脚本增加一致性测试。
-  Security: transport-level 429 responses trigger cooldown and preserve Retry-After; the L1 cache is isolated by credential digest and stale in-flight responses are dropped after invalidation; redirect targets must be https and reject loopback/private hosts; log redaction covers signature parameters; a sync test binds the embedded trust-root key to the release verification script.
+- 登录：等待浏览器授权可取消（上限 3 分钟），取消、超时与打不开浏览器分别给出准确提示；令牌回读校验未通过不再提前进入主界面。
+  Sign-in: waiting for browser authorisation can be cancelled (three-minute cap); cancel, timeout and launch failures report distinct messages; a failed read-back check no longer enters the main shell.
+- 登录：回调先唤醒等待的授权再写浏览器响应，修复浏览器已成功而应用仍停住；回调优先校验 state，伪造请求不再中止登录。
+  Sign-in: the callback wakes the waiting flow before writing the browser response, and state is verified first so forged callbacks cannot abort sign-in.
+- 登录：游客态点退出不再删除其它已保存账号；游客态不再被启动检查改写；令牌输入框关闭联想与自动填充；临时账号按未登录渲染且保留输入。
+  Sign-in: guest sign-out no longer deletes other saved accounts; guest state survives startup checks; the token field disables suggestions; pending accounts render signed out without losing input.
+- 登录：授权范围默认包含代码片段与通知读取；授权成功后先回读令牌再切换账号。
+  Sign-in: the default scope includes gists and notifications; the token is read back before switching accounts.
+- 安全：外壳定期检查不再覆盖已过期状态，令牌失效后登录入口正常出现；限流状态与缓存失效解耦；游客态不再被登录门覆盖。
+  Security: the shell's periodic check no longer overwrites expired state; rate-limit state is decoupled from cache invalidation; guest state is no longer overwritten.
+- 仓库：只读用户与归档仓库不再显示重命名、删除分支、新建议题、手动触发等无效入口。
+  Repository: read-only users and archived repositories no longer see ineffective entries.
+- 仓库：分支切换、改名或删除后状态与缓存同步，改名后各标签页按新名重建；晚到数据不再覆盖已改字段或清空服务端主题标签。
+  Repository: branch switch, rename and delete sync state and caches; late data no longer overwrites edits or clears server topics.
+- 仓库：批量失败按原因归类并本地化；搜索直达文件不存在时回到根目录；README 按当前分支读取；Pages 仅 404 视为未启用，其它错误可重试。
+  Repository: batch failures are grouped and localised; a missing search target returns to root; README follows the branch; Pages treats only 404 as not enabled.
+- 仓库：分支名与目录树、标签、比对路径按段编码；单文件创建与删除改用原始路径，含中文文件名不再 404。
+  Repository: branch, tree, tag and compare paths encode per segment; single-file create and delete use raw paths so non-ASCII names no longer 404.
+- 下载：首次按分类下载自动创建保存目录；坏文件删除失败如实告知；撤销移除保留认证头、校验值与候选地址；Web 后端恢复为可重试失败。
+  Downloads: category folders are created automatically; failed corrupt-file deletion is reported; undo-remove keeps auth headers, checksums and fallbacks; the web backend restores as a retryable failure.
+- 下载：暂停与取消不再被回写为进行中；同 id 新任务不再被旧轮次误删；探测窗口与回退分支顺序修复。
+  Downloads: paused and cancelled tasks are no longer written back as running; same-id new tasks survive old rounds; probe-window and fallback ordering fixed.
+- 文件预览：空文件不再误报「文件过大」；内容为空如实报告加载失败；目录按加载失败处理；私有仓库图片先取凭据再请求。
+  File preview: empty files are no longer reported as too large; null content and directories report load failure; private-repo images fetch credentials first.
+- 代码编辑器与预览：字号与换行在更多位置生效；缓存命中的文件可直接预览；工作流触发脏检查纳入下拉与布尔参数。
+  Editor and preview: font size and wrap apply in more places; cached files preview directly; dispatch dirty checks include choice and boolean inputs.
+- 运行日志：查找按任务内命中序号精确定位，折叠任务自动展开，关闭查找清空高亮；取消运行与产物下载失败都有提示并留痕。
+  Action logs: match jumps use per-job indices, collapsed jobs expand, closing search clears highlights; run cancellation and artifact download failures are reported.
+- 代码片段：编辑对话框保存中禁止返回，删除在途阻止离开，失败保留输入，成功后列表刷新。
+  Gists: edit dialogs block back while saving, deletes block leaving, failures keep input and success refreshes the list.
+- 通知：首页告警徽标按未读的非提示类通知计数，全部已读后清零；下载失败原因按类型本地化。
+  Notices: the home badge counts unread non-informational notices and clears after mark-all-read; download failure reasons are localised.
+- 设置与网络：DNS、DoH、自定义 DNS 与存储授权失败如实提示；清空自定义 DNS 后回落默认；系统 DNS 模式不再被自建服务器卡住；自定义 DNS 支持 IPv6 字面量并按地址族绑定。
+  Settings and network: DNS, DoH, custom DNS and storage failures are reported; clearing custom DNS falls back; system DNS mode is unblocked; custom DNS supports IPv6 literals.
+- 法律文本：繁体中文法律正文补全为 17 节；法律效力声明在三十种语言统一指向仓库许可证；法律空态文案统一。
+  Legal text: the Traditional Chinese body is restored to 17 sections; the legal-authority statement points to the repository licence in 30 locales.
+- 界面：引导页底栏、状态胶囊、议题更多操作面板与加速通道对话框在 320dp、横屏与 3.2 倍字号下不再溢出；新建发布、仓库与代码片段提交中禁止返回。
+  UI: onboarding bar, status pills, issue overflow sheet and acceleration dialog no longer overflow at 320 dp, landscape or 3.2× text; new-release, repository and gist pages block back while submitting.
+- 界面：提示条与严重提示在异常后不再停摆；搜索卡片读屏语义补回自定义操作；设置分组与列表间距、卡片圆角对齐令牌。
+  UI: banners and critical prompts no longer stall after exceptions; search cards restore custom accessibility actions; spacing and card radii align to tokens.
+- 安全：传输层 429 不再长睡重试，耗尽后携带重试等待时间上抛并在界面层冷却，负值归零；读缓存按凭据摘要隔离并以代次防止在途写回。
+  Security: transport-level 429 no longer retries internally; exhausted responses carry retry-after to a UI cooldown with negatives clamped; read caches are per-credential with epochs that drop stale writes.
+- 安全：日志与草稿路径重定向仅允许 https 并拒绝私网与回环主机；链接打开增加协议白名单，复制失败如实提示；敏感短键按词边界匹配并补 JSON 签名遮蔽。
+  Security: log and draft redirection requires https and rejects private and loopback hosts; link opening uses a protocol allowlist; sensitive keys match on word boundaries with JSON signatures covered.
+- 安全：内核信任告警按真实严重级映射；模块注册失败逆序回滚；日志与存储准备阶段加超时与失败页，内核启动 15 秒超时；开发旁路仅调试构建可用。
+  Security: kernel trust warnings map to real severities; failed registration rolls back in reverse; preparation stages gain timeouts and failure pages; the development bypass is debug-only.
 
 ### 变更 / Changed
 
-- 清理 139 个无人引用的界面文案键（30 种语言同步），移除未接线的日志追踪文件与设置旧组件，类型门面改为显式 `show` 白名单。
-  Removed 139 unused UI string keys (across 30 locales), the unwired trace utility and dead settings widgets; the surface type facade now uses explicit `show` lists.
-- 文档：动效档位统一为七档；依赖/测试/页面/产物数量与现状对齐；更新日志标题去 `v` 前缀；版本戳更新至 v27.0.0。
-  Docs: motion tiers unified to seven levels; dependency/test/page/artifact counts aligned with reality; changelog headings drop the `v` prefix; version stamps updated to v27.0.0.
-- CI 与发布：核验脚本补齐变量与资产命名、恢复 Linux 压缩包核验；移出关键路径的调试符号上传改到构建之后；产物缺失即失败；手动触发版本号与 pubspec 自动对账；i18n 部分失败写 `.part` 并在合并前跑一致性校验。
-  CI & release: verification scripts fix missing variables and asset naming, restoring Linux zip verification; debug-symbol upload moves after the build; missing artifacts fail the release; manual dispatch version inputs are checked against pubspec; partial i18n failures write `.part` and a consistency check runs before committing merge results.
+- 桥接门面拆出下载、网络设置与存储三个子门面，主题编译移入控制器层，并设置桥接公开方法上限。
+  The bridge facade splits into download, network-settings and storage sub-facades; theme compilation moves to controllers; a public-method cap applies.
+- 接口层按域拆为 17 个混入，新增约 53 个端点与用户/组织数据模型，缓存白名单同步并配端点回归测试。
+  The API layer splits into 17 domain mixins and adds about 53 endpoints plus user/org models, with cache allowlists and regression tests.
+- 清理 139 个无人引用的界面文案键（三十种语言同步）、未接线的日志追踪文件、三个旧设置组件与 9 个零引用公共接口，类型导出改为显式白名单。
+  Cleans up 139 unreferenced string keys, the unwired trace module, three legacy settings widgets and nine unreferenced public APIs; type exports become an explicit allowlist.
+- 持续集成：引导清单注入校验改为脚本加签名验证，单腿由 66–109 秒降至约 1.4 秒；工作流、任务与步骤改英文短名；缓存键改用依赖哈希。
+  CI: manifest injection checks become a script with signature verification (66–109 s down to about 1.4 s); workflows use short English names; cache keys derive from dependency hashes.
+- 持续集成：Linux 打包与压缩并行（省约 45 秒）；恢复 Linux 压缩包核验；调试符号上传后移；产物缺失即失败；手动触发版本与项目版本对账；第三方动作固定 40 位提交；权限收敛只读。
+  CI: Linux packaging runs in parallel with compression; Linux archive verification is restored; symbol uploads move after builds; missing artifacts fail; dispatch versions reconcile; actions are pinned; permissions are read-only.
+- 本地化工具：部分失败写临时分片、合并前先扫描校验、按实际差异统计语言数、默认不覆盖限速设置。
+  Localisation tooling: partial failures write temporary shards, scans run before merging, locales are counted from the diff and the default rate setting is respected.
+- 测试：删除空转的设置收起测试，新增许可清单与信任根一致性测试并绑定发布校验脚本；发布核验适配新压缩包命名并跳过无产物平台。
+  Tests: a no-op test is removed, licence-list and trust-root consistency tests bind to the release script, and verification adapts to new archive names.
+- 文档：动效档位统一为七档；依赖、测试、页面与产物数量按现状更新；更新日志标题去掉 `v` 前缀并合并重复条目；版本戳更新至 v27.0.0。
+  Docs: seven motion tiers, current dependency/test/page/artifact counts, changelog headings without the `v` prefix, and stamps at v27.0.0.
+- 版本 27.0.0+270000：版本常量、发布说明、更新日志、发布元数据与文档版本戳同步。
+  Version 27.0.0+270000 with version constant, notes, changelog, release metadata and stamps synced.
 
 ## 26.3.2（2026-12-19 · 正式版）
 
-> GitHub 登录改为 OAuth App 标准 Web Flow，移除 Device Flow。
-> GitHub sign-in moves to the standard OAuth App web flow; device flow is removed.
+> 主题：GitHub 登录改为 OAuth 应用标准网页授权，移除设备码授权
 
-### 变更 / Changed
+### 新增 / Added
 
-- GitHub OAuth 登录由 Device Flow（抄码 + 轮询）改为 OAuth App 标准 Web Flow（Authorization Code + PKCE）：系统浏览器授权 → 本地回环回调 `http://127.0.0.1:<随机端口>/callback` → 带 `client_secret` + PKCE 换取令牌。
-  GitHub OAuth sign-in now uses the standard OAuth App web flow (authorization code + PKCE) instead of device flow.
-- OAuth Client Secret 通过构建时注入（Actions Secret `OGL_GITHUB_CLIENT_SECRET`），不写入仓库与上传产物。
-  The OAuth client secret is injected at build time from the Actions secret `OGL_GITHUB_CLIENT_SECRET`.
+- OAuth 授权失败时解析并展示服务端返回的错误说明。
+  OAuth failures now surface the server's error description.
+- 新增 OAuth 应用配置说明，写明回调地址与客户端密钥的设置步骤，并与网络说明、发布手册互相引用。
+  New OAuth App setup guide covering callback URL and client secret, cross-referenced from the network guide and runbook.
+
+### 改进 / Improved
+
+- GitHub 登录改为标准网页授权：系统浏览器授权、回跳本机回环地址、以客户端密钥加 PKCE 换取令牌；不再抄码，也不再轮询。
+  GitHub sign-in uses the standard web flow (browser authorisation, loopback callback, client secret plus PKCE); no device codes and no polling.
+- 授权请求携带 PKCE 挑战（S256），换取令牌时提交回调地址与校验码。
+  The authorisation request carries a PKCE S256 challenge; the token exchange submits the callback URL and verifier.
+- 回调地址统一登记为 `http://127.0.0.1/callback`；客户端密钥由持续集成机密在构建时注入到安装包构建参数中，不写入仓库也不写入公开的引导清单压缩包；密钥随安装包分发，由 PKCE、回环回调与 state 共同保护。
+  The callback URL is `http://127.0.0.1/callback`; the client secret is injected from CI secrets into installer build parameters and never stored in the repository or the public boot-manifest archive; it ships inside installers and is protected by PKCE, the loopback callback and state.
+- 使用说明、发布手册与网络文档改写为网页授权说明，并如实标注 rpm 仅 x86_64。
+  Usage, runbook and network docs are rewritten for the web flow and note x86_64-only rpm.
+- 更新日志补记 v26.3.0 与 v26.3.1 两条遗漏条目；许可用途说明与日志同步本轮变更。
+  The changelog records the missing v26.3.0 and v26.3.1 entries.
 
 ### 修复 / Fixed
 
-- 修复 OAuth 登录始终不可用：此前 Web Flow 换令牌未带 `client_secret`，GitHub 返回 `incorrect_client_credentials`。
-  Fixed OAuth sign-in being unusable: the token exchange omitted `client_secret` (GitHub answered `incorrect_client_credentials`).
-- 修复截图矩阵测试收尾的 connectivity 插件通道异常（测试注入空下载后端）。
-  Fixed a connectivity plugin channel exception in screenshot test teardown.
+- 修复换取令牌未带客户端密钥、服务端返回凭据错误导致网页授权登录始终不可用的问题。
+  Fixed web-flow sign-in failing because the token exchange omitted the client secret.
+- 修复 Linux AppImage 打包因图标路径指向不存在的旧文件而失败（失败此前被静默跳过），现两种架构均产出 AppImage 且失败计入错误。
+  Fixed AppImage packaging failing on a stale icon path; both architectures now produce AppImage and failures count as errors.
+- 修复仓库设置页默认分支下拉在改默认分支后仍显示旧值。
+  Fixed the default-branch dropdown showing the old value after a change.
+- 修复仓库重命名后分支列表仍读旧仓库名缓存；分支列表读取失败不再显示成「未启用」。
+  Fixed branch lists caching the old repository name; read failures show an error instead of "not enabled".
+- 修复日志跨天写入时从文件名推断前缀导致含连字符前缀被截断、写错文件，改为记住打开目录时的前缀。
+  Fixed cross-midnight log writes truncating hyphenated prefixes; the prefix is now remembered per directory.
+- 修复 Linux 打包脚本缺少 `sys` 导入掩盖真实错误；在 x86_64 宿主上构建 arm64 rpm 现显式跳过并说明。
+  Fixed the packaging script missing a `sys` import; arm64 rpm on an x86_64 host is now skipped explicitly.
+- 修复发布校验脚本对可空错误字段的空值处理。
+  Fixed null handling for an optional error field in the release verification script.
+
+### 变更 / Changed
+
+- 移除设备码授权的全部实现：抄码界面、轮询逻辑、相关类型、导出项与测试，测试改为网页授权契约。
+  Device flow removed entirely, including the code-entry UI, polling, types, exports and tests.
+- 构建注入变量与导出白名单同步更新；客户端密钥只写入各部分构建的安装包参数文件，不写入引导清单等公开产物。
+  Build-injected variables and the export whitelist are updated; the client secret is written only into installer build parameters, not into public artifacts such as the boot manifest.
+- 新增缺陷填补计划：本轮已修 6 项、待填补 20 项，按功能缺口、竞态一致性与长尾分级。
+  A follow-up defect plan lists six fixed and twenty pending items by severity.
+- 发布元数据补入 v26.3.0、v26.3.1 及一条遗漏记录，发布总览覆盖状态同步。
+  Release metadata adds v26.3.0, v26.3.1 and one omitted entry; inventory coverage is updated.
+- 截图矩阵测试注入空下载后端，消除收尾时的插件通道异常；稳定格式化差异并删除未使用的导入。
+  Screenshot matrix test injects a no-op download backend; formatting differences stabilised and an unused import removed.
+- 版本 26.3.2+260320：版本常量、发布说明、更新日志、发布元数据与文档戳同步。
+  Version 26.3.2+260320 with notes, changelog, metadata and stamps synced.
 
 ## 26.3.1（2026-12-19 · 正式版）
 
-> 本版是 v26.3.0 之后一批深度审查与修复的集中发布。
-> A consolidated release of in-depth review fixes after v26.3.0.
+> 主题：关于页语录与检查更新、多轮审查修复、分片下载重定向守卫
 
 ### 新增 / Added
 
-- 新增分片下载的重定向安全守卫：只跟随安全且同源的跳转，跨站、明文或带凭证的跳转一律拒绝；并新增日志脱敏、重定向守卫与引导注入的回归测试。
-  Added a redirect guard for segmented downloads (only safe same-origin hops are followed), plus regression tests for log redaction, redirect guarding and boot-manifest injection.
+- 关于页改为双标签页（关于 / 语录），语录内置中英对照句子，点击或重启刷新，长句可滚。
+  About page gains a Quotes tab with bilingual quotes refreshed on tap or restart.
+- 关于页新增「检查更新」：进页自动检查并支持手动重查，发现新版本可跳发布页。
+  About page adds update checking on open and on demand, linking to the release page.
+- 首次启动空闲队列加入静默检查更新，有新版本才提示；版本比较忽略构建元数据与预发布后缀，带十分钟缓存。
+  The startup idle queue checks for updates silently; comparison ignores build metadata and pre-releases, cached for ten minutes.
+- 仓库设置页补齐草稿脏标记、离开确认弹窗与 Pages、自定义域名提示。
+  Repository settings gain dirty tracking, a leave-confirmation dialog and hints for Pages and custom domains.
+- 发现页条目显示主语言色点与最近推送相对时间，空态可重试。
+  Discover rows show a language colour dot and relative last-push time; empty states retry.
+- 议题页支持评论折叠、相对时间、里程碑与评论计数。
+  Issues support collapsible comments, relative time, milestones and comment counts.
+- 新增分片下载重定向守卫：只跟随安全且同源的跳转，拒绝跨站、明文与带凭证跳转。
+  Ranged downloads gain a redirect guard that follows only safe same-origin hops.
+- 新增重定向守卫与同源判定回归测试，覆盖跨站、明文、凭证与端口场景。
+  Regression tests cover redirect guarding and same-origin checks across those cases.
 
 ### 改进 / Improved
 
-- 关于页的开源许可用途文案改为随界面语言实时刷新；日志无法落盘时回退控制台输出；查找条与代码开关补足触控目标与读屏语义。
-  License descriptions now refresh with the interface language; logs fall back to the console when the file is unwritable; search and code toggles gain proper touch targets and screen-reader semantics.
-- 发版流程加固：Linux 发布包补齐签名引导清单与版本号注入，注入校验覆盖 Linux；Linux 打包失败不再静默跳过，并行压缩门禁真正拦得住退化。
-  Release pipeline hardened: Linux packages now get the signed boot manifest and version stamp (and are covered by the injection check); Linux packaging failures are no longer silently skipped.
+- 设置页开关不再触发整棵子页卸载重挂与入场动画重放。
+  Settings switches no longer remount the section and replay its entrance animation.
+- 首次启动进度条先上屏 0% 再开始编译，进度可见而非一闪而过。
+  The first-start progress bar paints 0% before compilation starts.
+- 日志查找跳转按钮与代码开关补足 48dp 触控区与读屏语义；空态在矮窗中可滚动。
+  Log search buttons and code toggles gain 48 dp targets and semantics; empty states scroll.
+- 界面卸载时通知转入通知中心补发；去重同时参考最近 20 条历史。
+  Notices are re-delivered through the notice centre when the messenger is gone; dedup checks the last 20 entries.
+- 切换语言后关于页的许可用途说明立即刷新，不再中英混排。
+  Licence descriptions refresh immediately after a language switch.
+- 空闲队列单项失败不再记为完成并记录堆栈，单项 120 秒超时并支持中止。
+  Idle-queue failures log stack traces and no longer count as done, with a 120 s timeout and abort support.
 
 ### 修复 / Fixed
 
-- 修复页面交互一批问题：编辑对话框取消后写成功误关整页、正文编辑不回显、评论计数只增不减、下拉刷新撞在途请求导致永久骨架、空查询永久转圈、重复卡片冲突共享动画。
-  Fixed page interaction bugs: cancelling a dialog no longer lets a later save close the page, edited body text refreshes, comment counts stay correct, pull-to-refresh no longer leaves a permanent skeleton, empty queries show a hint instead of spinning, and duplicate cards no longer break shared-element animations.
-- 修复登录与缓存安全：401 失效判定校验账号归属（切号竞态不再误登出）、缓存命中的文件预览不再被误判为「文件过大」、游客态与页面登录判据统一。
-  Fixed sign-in and cache safety: token expiry checks account ownership (no more wrong sign-out on account switch), cached file previews are no longer reported as too large, and guest state is consistent between the shell and pages.
-- 修复日志脱敏缺口（`client_secret`、`id_token`、`private_key`、`session_key` 等复合键凭证），以及 OAuth 授权 state 可预测、召回缺授权码时长等十分钟、强制覆盖绕过二次确认。
-  Fixed a log-redaction gap for compound-key credentials (`client_secret`, `id_token`, `private_key`, `session_key`), predictable OAuth state, a ten-minute wait when the callback lacked a code, and forced overwrites bypassing confirmation.
+- 修复议题对话框用页面上下文关闭、取消后保存成功误关整页；保存中禁用取消并禁止返回。
+  Issue dialogs close through their own context; cancelling is blocked while saving.
+- 修复编辑议题后正文不回显、删除评论后计数不递减、只改标题清空正文。
+  Edited bodies refresh, comment counts decrement and title-only edits keep the body.
+- 修复议题页只读精简数据导致状态错误与正文空白，评论、标签、PR 文件显式翻页不截断。
+  Issues fetch full details on open; comments, labels and PR files page explicitly.
+- 修复仓库设置默认分支下拉不刷新、改名后分支列表读旧缓存、读取失败显示「未启用」、晚到数据覆盖修改或清空主题标签。
+  Repository settings refresh the default branch, follow renames, show read errors and stop late data overwriting edits.
+- 修复仓库页写操作后退出抛异常、详情旧请求覆盖新保存、标签页多余标题栏、分页列表切分支不重建、PR 副标题未本地化。
+  Repository page guards unmounted writes, revision-checks details, drops the extra app bar, rebuilds paged lists and localises PR subtitles.
+- 修复只读用户与归档仓库出现「手动触发」等无效入口；修复星标查询与切换竞态。
+  Read-only users and archived repos no longer see ineffective entries; star toggle races are fixed.
+- 修复搜索清空残留旧结果、空结果按钮无效（改为「重新搜索」）、翻页失败反复请求、分页重复导致共享动画冲突。
+  Search clears old results, the empty-state button re-searches, failed paging shows retry and results are de-duplicated.
+- 修复发现页刷新撞在途分页导致永久骨架、空查询永久转圈；推荐页签错误与空态保留筛选与刷新。
+  Discover no longer leaves a permanent skeleton or endless spinner; recommended-tab states keep filters and refresh.
+- 修复合并请求状态判定、发布与代码片段编辑丢输入、代码片段 404 误报、编辑控制器泄漏。
+  Merge status reads the detail, release/gist edits keep input on failure, gist 404 reports not-found, controllers are disposed.
+- 修复游客跳过登录后登录态未同步、切换账号后草稿角标不刷新、跳过按钮可重复点击。
+  Guest skip syncs account state; profile badges refresh on account switch; the skip button is guarded.
+- 修复缓存命中的文件预览被误判为「文件过大」；工作流触发脏检查纳入下拉与布尔参数。
+  Cached previews are no longer reported as too large; workflow dirty checks include choice and boolean inputs.
+- 修复强制覆盖绕过二次确认、401 切号竞态误登出、OAuth state 可预测、回调缺授权码白等十分钟。
+  Forced overwrites require confirmation; 401 checks account ownership; OAuth state uses secure random bytes; a code-less callback fails fast.
+- 修复复制失败提示硬编码中文，三十种语言补齐。
+  Copy-failure notices are localised in 30 languages.
+- 发版链路：Linux 发布包补注入签名引导清单与版本号；Linux 单格式打包失败不再静默跳过；打包工具安装失败即失败；持续集成权限只读、仓库名读环境变量。
+  Release pipeline: Linux packages get the signed boot manifest and version stamp; failures are no longer skipped; CI permissions are read-only.
+- 移除被误写成元数据的旧存储声明（从未生效），并清理相应护栏与注释。
+  The legacy storage declaration wrongly written as metadata was removed.
 
 ### 变更 / Changed
 
-- 同源判定统一为单一实现并尊重显式端口；读缓存默认可缓存判定覆盖全部敏感请求头。
-  Same-origin checks are unified and respect explicit ports; the default cacheability check now covers all sensitive request headers.
+- 同源判定统一为单一实现并尊重显式端口，不同端口不再视为同源。
+  Same-origin checks are unified and honour explicit ports.
+- 网络读缓存的默认判定由只看授权头扩展为排除全部敏感请求头。
+  Default cacheability now excludes all sensitive request headers.
+- 文档：架构与质量标准版本戳更新，发布总览按最新元数据重生成。
+  Architecture and quality-standard stamps updated and the release inventory regenerated.
+- 版本 26.3.1+260310：版本常量、发布说明、更新日志、发布元数据与文档戳同步。
+  Version 26.3.1+260310 with notes, changelog, metadata and stamps synced.
 
 ## 26.3.0（2026-12-17 · 正式版）
 
-> 本版集中修复启动体验、下载可靠性、外链打开与一批审查发现的问题，并统一启动后的任务调度。
-> Focused on startup experience, download reliability, external-link handling and a batch of review findings.
+> 主题：启动体验重做、下载状态机与本地文件外链修复，叠加一轮跨层审查整改
 
 ### 新增 / Added
 
-- 新增启动后的空闲任务队列：着色器兜底预热、延后完整性校验、运行时门禁、权限自检统一串行调度，按首帧后空闲期执行、逐项记录耗时。
-  Added an idle task queue after startup for shader warm-up, deferred integrity checks, runtime gates and permission self-checks.
+- 应用图标更换为深色圆底加金色狐狸线稿，各位图本地生成入库，构建期只做拷贝。
+  New app icon: golden fox line drawing on a dark disc, rasterised locally and copied at build time.
+- 冷启动播放一段原创合成启动音，默认开启，可在设置中关闭；失败只写日志。
+  Original synthesised startup sound on cold start, on by default, toggleable in settings.
+- 设置页新增启动音开关，三十种语言同步文案。
+  Startup sound switch in settings, localised in 30 languages.
+- 新增启动后空闲任务队列：着色器兜底预热、延后完整性校验、运行时门禁巡检、权限自检串行排队，首帧后延迟约 600 毫秒开始并逐项记耗时。
+  Idle task queue after startup: shader warm-up, deferred integrity checks, runtime gate checks and permission self-checks run serially with per-task timing.
+- 音频输出能力下沉到平台层（契约加选型），展示层不再绑定具体音频引擎。
+  Audio output moved behind a platform-layer contract so views no longer bind to an engine.
 
 ### 改进 / Improved
 
-- 启动页与 Android 原生启动屏统一为同色同图标，消除两级首屏跳变与白闪；首次着色器编译改为带确定性进度条，仅成功才写入完成标记。
-  Unified splash and Android native splash; shader compilation now shows deterministic progress, marking completion only on success.
-- 启动音改用 SoLoud 自带引擎，不再需要 GStreamer 开发库；日志脱敏补齐 JSON 键值与多种密钥形态。
-  Startup sound now uses SoLoud's built-in engine (no GStreamer dev libs); log redaction extended to JSON keys and more secret formats.
+- 系统启动屏与首帧同色同图标，覆盖浅色 / 深色与低版本 / 12 以上四种资源组合。
+  The system launch screen matches the first frame across light/dark and legacy/12+ combinations.
+- 首次启动着色器编译拆为 8 段并显示确定性进度条，仅成功写入完成标记；后续冷启动跳过；静默档位不编译但记标记。
+  First-start shader compilation reports eight stages with a deterministic progress bar, marks success only, and is skipped on later cold starts.
+- 启动音改用自带音频内核的引擎，不再需要 GStreamer 开发库与运行时，Linux 构建去掉相关系统包。
+  The startup sound engine drops the GStreamer development library and runtime dependency.
+- 「减少动效」对共享元素、页面转场、主题切换与列表入场统一生效；有效档位集中计算并夹紧越界值。
+  Reduced motion now applies to shared elements, page transitions, theme changes and list entrances, with one clamped effective tier.
+- 列表项模糊默认关闭；动画落位后卸载隐含控制器并跳过重建，长列表内存与重绘下降。
+  Row blur defaults to off; settled list items release controllers, cutting memory and repaints.
+- 切页横向位移在第 2–6 档恢复逐级增强（此前被封顶成与第 1 档相同）。
+  Tab-switch travel scales again across tiers 2–6 instead of being capped at tier 1.
+- 日志脱敏补齐 OpenAI / Stripe 的 `sk-`、Slack 的 `xox`、Basic 编码段、JSON 引号键值与 `Authorization: token` 形态。
+  Log redaction adds OpenAI/Stripe `sk-`, Slack `xox`, Basic blobs, quoted JSON pairs and `Authorization: token`.
+- 密钥扫描补齐 glpat- / npm_ / pypi- 前缀及 PEM、JWT 规则，同一位置不再被长短前缀重复计数，改按字符判断以消除大文件保存卡顿。
+  Secret scanning adds glpat-, npm_, pypi-, PEM and JWT rules, stops double counting and uses character checks to avoid stalls.
+- 信任链：延后完整性校验加 30 秒超时，校验对象为空时留痕；内核告警与启动器告警合并进同一份报告。
+  Trust chain: 30-second timeout and a log line for empty check sets; kernel and boot-loader warnings share one report.
+- 启动被拒失败页在语言包加载前以中文兜底，随后跟随界面语言。
+  The boot-rejection page falls back to Chinese before locales load.
 
 ### 修复 / Fixed
 
-- 修复「用浏览器打开本地文件」在 Android 7+ 必然失败（改走 FileProvider 的 `content://` URL），以及下载状态机的一批问题（迟到事件改写新任务、恢复任务挂起、状态误报、分片竞态、超时缺失等）。
-  Fixed opening local files in browser on Android 7+ (FileProvider `content://`), and a batch of download state-machine bugs.
-- 修复提交成功但本地善后失败被误判为写入失败、catch 块二次抛异常穿透 UI、切号后限流快照不清理、繁体中文映射到简体 Material 文案、占位符二次替换、密钥重复计数与 Stripe live 前缀笔误、通知中心已读 ID 泄漏等。
-  Fixed false "write failed" reports, double-thrown exceptions leaking to the UI, stale rate-limit snapshots after account switch, Traditional Chinese mapping, placeholder double-substitution, duplicate secret counting, and a read-ID leak in the notice center.
+- 修复「用浏览器打开本地文件」在 Android 7+ 必然失败，改走后端内置的文件提供通道。
+  Opening local files in a browser works again on Android 7+ via the backend's file provider.
+- 修复下载迟到事件改写新任务状态、恢复任务点「继续」永久挂起、401/403/404 误报为网络错误。
+  Fixed late download events overwriting new tasks, resumed tasks hanging and 401/403/404 misreported as network errors.
+- 修复旧回合误删新回合取消令牌、分片下载缺少连接与读空闲超时、重试沿用旧校验结论、后备路径覆盖新回合路径。
+  Fixed old rounds deleting new cancel tokens, missing ranged-download timeouts, stale verification on retry and fallback paths overwriting a new round.
+- 修复异常任务永久停在排队、通知日志每次重灌全部历史；下载通知标题按语言本地化。
+  Fixed tasks stuck in the queue and notification logs replaying full history; download notification titles are localised.
+- 修复完整性校验失败时显示占位符键名，现给出可读说明并注明坏文件是否已删除。
+  Integrity failures now show readable text including whether the bad file was removed.
+- 修复提交成功但本地缓存、草稿或日志失败被误判为写入失败；catch 分支二次抛出不再穿透界面。
+  A successful write is no longer reported as failed when local follow-up steps fail, and errors in catch blocks no longer reach the UI.
+- 修复切换账号后限流计数未清理；内核模块注册期错误漏网（模块标识重复、依赖缺失）。
+  Rate-limit counters clear on account switch; kernel module registration errors are classified instead of escaping.
+- 修复繁体中文被映射成繁体地区导致系统组件回退简体；占位符不再被后续参数二次替换；语言切换以最后一次为准。
+  Traditional Chinese no longer falls back to Simplified in system widgets; placeholders are not substituted twice and rapid language switches keep the last choice.
+- 修复通知中心已读标识只增不减（内嵌日志正文）的内存占用，以及提示横幅计时器未取消导致提前收起。
+  The notice centre's read-ID set no longer grows without bound, and banner timers no longer hide new banners early.
+- 修复日志查找高亮在数万条命中时逐块从头扫描，改为二分定位。
+  Log search highlighting uses binary search over match offsets instead of rescanning every chunk.
+- 修复 10 个二级页面整页入场与路由转场叠加导致首帧整页透明与双重入场。
+  Ten secondary pages no longer stack a full-page entrance on the route transition.
+- 修复首次启动编译无总时限可能永久停在启动屏（55 秒总截止加单段与调用侧超时）；修复启动屏图标被放大裁切、进度出现时图标上跳、状态栏对比度不足。
+  Fixed unbounded first-start compilation (55 s deadline plus per-stage and caller timeouts) and splash icon scaling, jump and status-bar contrast.
+- 修复启动屏注入资源被模板资源覆盖（低版本与夜间主题两处）。
+  Injected splash resources are no longer shadowed by template resources in legacy and night configurations.
 
 ### 变更 / Changed
 
-- 三类文档口风规范与门禁固化；分层门禁补齐多种 import 绕过写法；i18n 键绑定门禁覆盖直接调用；四支门禁加空扫即失败保护。
-  Document voice classes and gates solidified; layer gate now catches more import-bypass styles; i18n key-binding gate covers direct calls; four gates fail on empty scans.
+- 文档按代码事实更正：删除「四层不依赖 Flutter SDK」等不实断言，平台层职责与 Web 现状如实描述。
+  Docs corrected against code, including removing untrue layer claims and describing platform duties and web status truthfully.
+- 分层门禁改为语句级扫描全部字符串字面量（双引号、原始 / 三引号、包自引用、条件导入、`part of`），未登记顶层目录即违规。
+  The layer gate scans all string literals at statement level and flags unregistered top-level directories.
+- 契约门禁补 `Platform.isXxx` 与 `dart:io`；门面门禁补 `show GhApi`、泛型与延迟字段；四支门禁加空扫即失败保护。
+  Contract and facade gates cover platform checks, `show GhApi`, generics and late fields; four gates fail on empty scans.
+- 键绑定门禁覆盖直接的翻译调用（页面由 30 增至 31），并输出扫描文件数。
+  The key-binding gate covers direct translation calls (31 pages) and reports scanned counts.
+- 发布总览生成器改为实测产物数、支持两段版本号排序、预发布版本说明去后缀回退。
+  The release inventory measures artifact counts, sorts two-segment versions and falls back for pre-release note names.
+- 版本 26.3.0+260300：版本常量、发布说明、更新日志与文档戳同步。
+  Version 26.3.0+260300 with version constant, notes, changelog and stamps synced.
 
 ## 26.2.1（2026-12-16 · 正式版）
 
-> 仅文档与工程整理，应用行为与 26.2.0 相同；产物等价，无需重新下载。
-> Documentation and housekeeping only; functionally identical to 26.2.0.
+> 主题：文档体例统一与仓库维护工具整理，应用行为与 26.2.0 相同
+
+### 新增 / Added
+
+- 新增三类文档口风规范（技术人员文档 / 使用文档 / 宣传文档），各配细则与自检清单并登记索引。
+  Three document voice classes, each with a guide and checklist.
+- 新增文档口风门禁并接入持续集成：扫描 100 篇文档零误报，可拦下人称、最高级、感叹号与内部类名四类串味。
+  New voice gate in CI: 100 documents scanned, no false positives, four leak classes caught.
+- 新增发布元数据刷新工具：令牌只从环境变量读取，缺失即停止。
+  New release-metadata refresher that reads its token from the environment and fails closed.
+- 新增发布与文档总览：按版本列出发布说明与用户日志的覆盖矩阵。
+  New release and documentation inventory with a coverage matrix per version.
+- 补写 13 篇缺失的用户更新日志（v15.2.0–v26.2.0），站点文章 77 → 90 篇。
+  Thirteen missing user-facing entries added; site articles 77 → 90.
+- 审计索引登记第 20–26 号共 7 份报告，并注明新增的键绑定审查工具。
+  Seven audit reports registered in the audit index.
+
+### 改进 / Improved
+
+- 21 份发布说明（v12.6.10 起）统一为六个固定小节、逐条中英对照，补译 38 条、补文档戳 21 处。
+  Twenty-one release notes converge on six fixed bilingual sections; 38 translations and 21 stamps added.
+- 三份口风细则去除口号式标题、格言式判断、装饰性加粗与中英混杂词，规则与示例全部保留。
+  The three voice guides drop slogans, verdicts and decorative formatting while keeping every rule and example.
+- 用户更新日志统一为 350–700 字中文书面语，只写可感知变化，不出现内部符号与工具链名称。
+  User entries follow one standard: 350–700 characters, perceivable changes only, no internal names.
+- 发布列表由 83 条刷新至 112 条，最新至 26.2.0。
+  Release list refreshed from 83 to 112 entries, latest 26.2.0.
+- 长期规范文档版本戳统一至 26.2.0。
+  Version stamps on long-lived specification docs aligned to 26.2.0.
+- 发布手册与说明目录补充口风门禁与同步脚本停用策略的说明。
+  Runbook and notes README document the voice gate and the disabled-by-default sync script.
+
+### 修复 / Fixed
+
+- 文档口风门禁剥离代码块时误删换行，导致违规行号前移（第 334 行报成第 330 行），改为等长空行占位。
+  The voice gate no longer shifts line numbers after code blocks (line 334 reported as 330).
+- 发布说明同步脚本的 `v` 前缀重复拼接问题修复。
+  The sync script no longer doubles the `v` prefix in file names.
 
 ### 变更 / Changed
 
-- 新增三类文档口风规范（技术/使用/宣传），各配细则与自检清单，并接入 CI 门禁。
-  Three document voice classes with guides, checklists and a CI gate.
-- 发布说明自 v12.6.10 起收敛为六个固定小节、中英逐条对照并补文档戳。
-  Release notes from v12.6.10 converge on the fixed bilingual six-section format.
-- 补齐十三篇用户更新日志；站点文章 77 → 90 篇。
-  Thirteen user-facing entries added; site articles 77 → 90.
-- 发布列表与产物元数据从线上 Releases 全量刷新，生成发布总览页。
-  Release inventory refreshed from published releases.
+- 发布说明同步脚本默认停用：不带显式确认参数直接退出，不联网、不写文件。
+  The sync script is disabled by default and exits without network or file writes.
+- 发布总览生成器的版本号改为读取项目描述文件，不再硬编码。
+  The inventory generator reads the version from the project descriptor.
+- 版本 26.2.1+260201；应用内版本常量、更新日志、发布说明与文档戳同步。
+  Version 26.2.1+260201 with in-app constant, changelog, notes and stamps synced.
+- 本版无代码与资源行为改动，二进制与 26.2.0 相同，产物 23 件与上一版一致。
+  No behaviour change in code or assets; binaries and the 23-item artifact set match 26.2.0.
+- 更早的历史发布说明按契约保留原样，不追溯改写。
+  Older release notes remain untouched by contract.
 
 ## 26.2.0（2026-12-16 · 正式版）
 
+> 主题：七档动效与跨页共享元素，叠加一轮覆盖启动、缓存、日志与页面的审计修复
+
+### 新增 / Added
+
+- 动效档位由四档扩展为七档（关闭 / low / middle / high / xhigh / max / ultra），每档带说明，时长、位移、错峰、模糊与弹性递增。
+  Motion tiers expand to seven with per-tier descriptions and increasing intensity.
+- max / ultra 档位列表改为左右交错入场：相邻项奇左偶右淡入，叠加横向位移、错峰与模糊；中低档保持单向。
+  At max and ultra, list items enter alternately from both sides with stagger and blur.
+- 跨页共享元素：首页与发现页仓库行（图标 + 标题）接力到仓库详情应用栏，按来源分 scope 避免同屏重复标签。
+  Repository icon and title fly from home and discover rows into the repository app bar, scoped per source.
+- Gist 列表到详情、议题列表到详情应用栏、设置根页 7 个入口行到子页应用栏均接入共享元素。
+  Shared elements added for gist lists, issue lists and seven settings entries.
+- 按压缩放：发现页搜索结果仓库卡按下缩到 0.97、松手回弹；设置分组展开区段尺寸过渡 + 逐项入场。
+  Press scale on search result cards; settings groups animate expansion row by row.
+- 入场动画补齐：引导页三步、发现页动态流与搜索结果、工作流触发、Action 运行页（新增 sliver 整块淡入）、文件预览、法律文本。
+  Entrance animations completed for onboarding, discover, workflow dispatch, action run, file preview and legal text.
+- 日志写盘前统一脱敏；内核结构化诊断日志新增落盘通道。
+  Unified redaction before disk writes and a new file sink for structured diagnostics.
+- 图片缓存上限 1000 项 / 100MB → 2000 项 / 160MB；离开前台时刷新日志缓冲。
+  Image cache limits rise to 2000 entries / 160MB; logs flush when leaving the foreground.
+
+### 改进 / Improved
+
+- 分支选择弹层过滤按筛选词与列表身份缓存，不再每帧遍历上千条分支。
+  Branch picker filtering is cached by query and list identity.
+- 日志正文预计算块起始，滚动渲染降为常数；查找跳转复用扫描行号；行高跟随等宽字体令牌。
+  Log body precomputes chunk offsets, search jumps reuse scanned line numbers and row height follows the token.
+- README 图片缓存未命中时同一时刻只加载一次，不再并发重复请求。
+  README images no longer issue duplicate concurrent loads.
+- 共享元素飞行只做淡入、几何由框架插值；侧滑返回同样接力。
+  Shared element flights use a plain fade with framework-interpolated geometry.
+- 模糊只作用于列表前 6 项；切页移除整屏透明度层。
+  Blur applies to the first six items only; tab switching drops the opacity layer.
+- 转场主题缓存与七档对齐，移除 4–6 档无效缩放参数。
+  Transition theme caching covers all seven tiers; inert scale parameters removed.
+- 预热策略表超出表长时沿用末档，高以上档位重新预热且切档不取消在途项。
+  Preload tables reuse the last tier beyond their length.
+- 浅色警告色单一来源并配白字，对比度 3.24:1 → 4.87:1（达 AA）。
+  The light warning colour reaches AA contrast at 4.87:1.
+- 系统通知按平台分派配置，iOS / macOS / Linux / Windows 可正常送达。
+  System notifications dispatch per platform.
+- 字体回落真判是否已加载，未加载才回落并记一条警告。
+  Font fallback checks the loaded state before warning.
+- 每页标签数先判整型再夹紧；下载连接数用夹紧后的值；令牌出设备告警头部匹配不区分大小写。
+  Tags-per-page validates integers, connections use clamped values, header matching is case-insensitive.
+
 ### 修复 / Fixed
 
-- i18n 键绑定错位（8 页 20 键，30 语言曾显示裸键名）；Action 日志页 jobs 控制器从不加载/释放导致"失败作业置顶"失效；标签页新建/删除后永不刷新；`main.dart` 漏 import 致分析器与 Android/Linux 构建失败；查找计数偏移一格。
-  Misbound i18n keys, a dead jobs controller, a stale tag list, a missing import, and an off-by-one search counter.
+- 动效档位上限写死为 3，选 high 及以上回弹到 high；改为按档位表末档夹紧。
+  The motion tier cap was hard-coded to 3; it now clamps to the last tier.
+- 含 Expanded / Flexible 的列表在入场包装后触发父数据错误，改为原位保留占位、动画下沉到子节点。
+  Expanded/Flexible rows stay in place with animation on the child.
+- Action 日志作业控制器从不加载也不释放，失败作业置顶与默认展开失效；标签写后刷新被自身忙碌闸门挡住；查找首条命中显示「2 / N」。
+  A dead jobs controller, a self-blocking tag refresh and an off-by-one search counter are fixed.
+- 20 个文案键绑定错分片，30 语言显示裸键名，已按分片补齐。
+  Twenty misbound keys rendered raw key names; all translations are filled in.
+- 首页与星标分页器下拉刷新未回落源；仓库页 5 处异步后无挂载守卫；切分支后元信息不重载；发布成功提示语气改为成功。
+  Refresh revalidation, mounted guards, branch-switch metadata and toast tone are fixed.
+- 登录流程：读取上一账号异常时忙碌标记永久为真；成功回调抛错被误判失败并回滚；回读失败的回滚残留转正记录。
+  Login fixes cover a stuck busy flag, a misjudged success callback and incomplete rollback.
+- 关于页打开链接无应用时静默、复制失败仍提示已复制；引导页写入标志失败会卡住；sliver 异步列表刷新失败无提示。
+  About and onboarding report real outcomes; sliver async lists show a soft error bar.
+- 磁盘与日志：强制覆盖标志未透传、索引文件非原子写、冲突重基线缺失时以空内容合并、日志目录候选探测失败后永久固化空列表。
+  Force flags forward correctly, index writes are atomic, empty merges stop and log directories recover.
+- 启动信任链两处 fail-open：延后完整性校验异常仍放行、清单缺项或非法条目被视为合法空清单。
+  Two fail-open holes in the startup trust chain now fail closed.
+- 启动内核异常未统一包装、封存前未校验依赖与能力、依赖注入无循环检测、失败页展示堆栈。
+  Kernel boot errors are wrapped, dependencies verified before sealing, cycles detected and stacks hidden.
+- 跨账号缓存竞态：请求入口捕获身份并在写回前校验，切号瞬间不再写入上一账号的私有响应。
+  Cross-account cache race fixed by capturing identity and rechecking before write-back.
+- 切换账号会清空全部账号草稿；清除缓存三段相互牵连；内容写入的限流/权限/网络异常逃逸到界面。
+  Account switching no longer wipes all drafts, cache purge stages are isolated and write failures fold into results.
+- 通知横幅通道不可用时首条卡住导致后续通知（含紧急）不再展示，改为回队重试。
+  A stuck banner channel blocked later notifications; the queue requeues with bounded retry.
+- 日志控制字符过滤补回制表与换行；Actions 日志拉取加 200MB 响应上限、5000 条目与 256MB 解压上限、读体超时、重定向页面不再当作日志包。
+  Tab and newline filtering restored; action log downloads and extraction are capped.
+- 主程序漏引诊断落盘组件导致分析与 Android / Linux 构建失败；关于页两处异步后使用上下文。
+  Fixed a missing import that broke analysis and Android/Linux builds.
+- 翻译审查：30 语言 × 1334 键修正 1095 处，还原 55 处被误译的 GitHub 站点术语，德语 3 处残留中文修正。
+  Translation review fixes 1095 strings and restores 55 GitHub site terms.
+- 意大利语与土耳其语术语表移出资源目录，不再打进安装包。
+  Two glossaries move out of the asset directory.
 
-### 本地化 / i18n
+### 变更 / Changed
 
-- 全库翻译审查（30 语言 × 1334 键，三步式）：修复 1095 处译文。修复前 55 个键在 27–29 种语言中与英文完全相同（等于未译）。
-  Full three-pass translation review across all locales, fixing 1095 strings.
-- 术语统一、RTL 数字顺序校验；新增 `tool/i18n_key_audit.py` 门禁并接入 CI。
-  Consistent terminology, RTL digit ordering, and a new CI gate for key-to-shard binding.
+- 设置页动效档位短标签与说明改为七档，相关文案补齐 30 语言。
+  Settings motion labels and descriptions follow the seven tiers in 30 languages.
+- 新增 i18n 键绑定门禁：解析每页绑定分片并断言键存在，接入 CI。
+  A new i18n key-binding gate is wired into CI.
+- 本地分析器新增：项目类型上未定义成员、缺依赖文件中本项目符号未定义引用的识别。
+  The local analyzer catches undefined members on project types and unresolved project symbols.
+- 导入排序工具跳过含 part 指令的文件。
+  The import sorter skips files with part directives.
+- 删除未使用的动画列表组件；补充共享元素成对、分页去重与档位往返测试。
+  Unused animated list widget removed; extra tests for shared elements, paging and tier round-trips.
+- 版本 26.2.0+260200，发布说明、变更记录与文档版本戳同步。
+  Version 26.2.0+260200 with release notes, changelog and doc stamps synced.
 
-### 工程 / Engineering
+## 26.1.0（2026-12-14 · 正式版）
 
-- 意大利语 / 土耳其语术语表移出资源目录，不再打进安装包。
-  Glossaries moved out of the asset directory so they no longer ship in the app bundle.
+> 主题：着色器预热、启动并行与热路径缓存，接口层按域拆分
 
-## 26.1.0（2026-12-13 · 正式版）
+### 新增 / Added
 
-### 性能 / Performance
+- 新增着色器预热：首帧后在离屏画布重绘圆角、阴影、渐变、裁剪、透明度层、混合、圆弧与文本并强制光栅化。
+  Shader warm-up replays common effects offscreen and rasterises them after the first frame.
+- 预热仅在动效档位大于 0 时执行，每进程一次，完成后记录耗时，失败只记日志。
+  Warm-up runs once per process above the silent tier and only logs failures.
+- 启动并行：日志目录探测与平台存储解析同时发起，日志初始化仍先完成。
+  Startup runs log directory probing and platform storage resolution in parallel.
 
-- 着色器预热（离屏重绘 + 强制光栅化）；启动两处并行；README 图片按视口降采样（4K 截图 48MB → 3.5MB）。
-  Shader warm-up, parallel startup, downsampled README images.
-- 列表排序按身份缓存；草稿计数去 build 内 FutureBuilder；i18n 与文件名净化正则提升为常量。
-  Cached list sorting; no per-build FutureBuilder; hoisted hot-path regexes.
+### 改进 / Improved
+
+- README 图片按视口宽 ×3 解码并夹到 360–2048 像素，4K 截图内存约 48MB → 3.5MB。
+  README images decode at viewport width ×3, cutting a 4K screenshot from ~48MB to ~3.5MB.
+- 作业列表排序与默认展开集合按输入身份缓存，不再每帧重排两遍。
+  Job list ordering and default expansion are cached by input identity.
+- 个人页草稿计数改为进页与变更时读取一次，去掉重建内的读盘。
+  The profile draft count is cached instead of read on every rebuild.
+- 文案插值控制字符正则与下载文件名净化正则提升为静态常量。
+  Hot-path regular expressions are hoisted to static constants.
+- 行内加载指示统一为 20dp / 2.4dp 规格，替换 7 个页面各自尺寸；整页加载保留大号。
+  Inline spinners unify to a 20dp / 2.4dp spec across seven pages.
+- 下拉刷新逐条失效已读过的内容缓存键（最多 256 个），单键失败不阻断其余。
+  Pull-to-refresh invalidates tracked content cache keys, bounded at 256.
 
 ### 修复 / Fixed
 
-- 设置子页开关不刷新（快照 → 监听 + 构建回调）；字体选择弹窗控制器泄漏；缓存整体失效；日志跨天竞态；下载收尾并发守卫；DNS 错峰竞速；Web 平台识别。
-  Settings sub-page refresh, controller leak, cache invalidation, log rollover race, download finish guard, DNS racing, Web platform detection.
+- 设置子页开关不刷新：由构建快照改为监听控制器加构建回调，入场动画只在首帧播放。
+  Settings sub-pages listen to the controller instead of holding a stale snapshot.
+- 字体选择弹窗输入控制器在取消与空输入两条提前返回路径上泄漏，改为 finally 释放。
+  Fixed a text controller leak on the font picker dialog's early-return paths.
+- 日志跨天切分竞态：并发写入不再同时打开多个日志句柄。
+  Fixed a midnight log rollover race that could open several handles.
+- 下载收尾并发守卫：库事件与分片路径同时收尾时不再重复校验与导出。
+  A finishing guard prevents duplicate verification and export of a completed download.
+- DNS 竞速改错峰：首个立即发，200ms 后并发其余，胜出后不再发起。
+  DNS racing is staggered: first server immediately, the rest 200ms later.
+- Web 平台识别先判浏览器环境，不再把 Chrome on Android 记为 android。
+  Web builds are no longer misreported as the host platform.
+- 搜索页滚动控制器释放前显式移除监听。
+  The search page removes scroll listeners before disposal.
 
-### 重构 / Refactor
+### 变更 / Changed
 
-- `GhApi` 拆分为 9 文件（2354 → 1180 行骨架）。行内进度环统一为 `OgLInlineSpinner`。
-  `GhApi` split into nine files; unified inline spinner.
-
-### 测试 / Tests
-
-- `RepoFileService` 首次补测。
+- 接口层按端点域拆分为 9 个文件（骨架 1180 行 + 认证 / 提交 / 草稿 / 议题 / Pages / 发布 / 仓库 / 搜索），零行为变更。
+  The API layer splits into nine domain files with no behaviour change.
+- 拆分保持缓存接口实现与混入顺序，基类状态判断归位，调用方零改动。
+  Interfaces, mixin order and base-class helpers are preserved; callers are untouched.
+- 文件服务层首次补测：空批次、分批上限、已取消令牌、结果结构。
+  First tests for the file service covering empty batches, limits, cancellation and result shape.
+- 新增「着色器预热完成」文案并补齐 30 种语言。
+  A "shader warm-up finished" string is added in 30 languages.
+- 测试与截图矩阵随设置子页新构造更新，补充错峰解析用例。
+  Tests and the screenshot matrix follow the new sub-page construction.
+- 文档版本戳同步至 v26.1.0。
+  Document version stamps synced to v26.1.0.
 
 ## 26.0.0（2026-12-13 · 正式版）
 
-### 安全 / Security
+> 主题：字体扩展、动效档位说明与预览、关键交互缺陷修复
 
-- 提交前密钥检测（默认开启）：19 类前缀，公开仓库确认、私有仅提示；日志只记位置不记正文。
-  Pre-commit secret scan (default on); only location logged, never the secret.
-- 不能复刻自己的仓库；复刻弹窗支持自定义名称与「仅默认分支」。
-  Cannot fork your own repo; fork dialog supports name and default-branch-only.
-- 发布构建强制关闭 `developmentBypass`；跨主机镜像剥离 Authorization。
-  Release builds force bypass off; Authorization stripped on cross-host mirrors.
+### 新增 / Added
+
+- 字体新增思源黑体、霞鹜文楷与 JetBrains Mono，首次选择时按需下载并缓存。
+  New downloadable fonts: Noto Sans SC, LXGW WenKai and JetBrains Mono.
+- 新增离线可用的「混合」字体：英文数字等宽，中文回落平台字体或已注册的思源宋体。
+  An offline Mixed font with monospace Latin and inherited CJK.
+- 字体下载改为多镜像顺序尝试，全部失败如实提示并可改为本地导入。
+  Font downloads try multiple mirrors and report failure honestly.
+- 所选字体有下载地址且未加载时显示下载入口，此前仅思源宋体。
+  The download row appears for any downloadable font that is not loaded yet.
+- 字号滑块右侧常驻显示当前百分比（等宽数字）。
+  The font size slider shows the current percentage permanently.
+- 动效档位每个选项带一句说明；新增「预览动效」动作行重放当前档位入场。
+  Motion tiers gain descriptions and a Preview motion action.
+- 个人页、标签页（逐项错峰）、Action 日志 Job 卡与 Gist 详情补上入场动画。
+  Entrance animations added to profile, tags, action log jobs and gist details.
+- 复刻弹窗支持填写目标名称与「仅复刻默认分支」。
+  The fork dialog accepts a name and default-branch-only.
+
+### 改进 / Improved
+
+- 账号元数据加内存缓存，保存或删除账号时失效，进入个人页不再逐键读安全存储。
+  Account metadata is cached in memory and invalidated on writes.
+- 混合字体的中文回退优先使用已注册的思源宋体，否则回落平台字体。
+  Mixed font CJK falls back to a loaded Noto Serif SC first.
+- 字体下载逐镜像记录日志，连接在每次请求后关闭，日志级别由错误降为警告。
+  Per-mirror download logging with connections closed per request.
 
 ### 修复 / Fixed
 
-- 设置页 13 处开关行恢复整行可点；修复 `LateInitializationError` 崩溃；
-  个人页账号加载加缓存；首页按 `pushed_at` 降序。
-  Toggle rows tappable again; LateInitializationError fixed; profile accounts cached; home sorted by last push.
+- 设置页 13 处开关行恢复整行可点，此前只有尾部开关响应。
+  Thirteen settings switch rows are tappable across the whole row again.
+- 修复编辑器控制器懒初始化导致的 LateInitializationError 崩溃。
+  Fixed a LateInitializationError crash in the editor.
+- 复刻自己的仓库不再静默无反应，改为明确提示。
+  Forking your own repository now shows a clear notice.
+- 复刻请求补齐名称、组织与仅默认分支参数。
+  Fork requests now carry name, organisation and default-branch-only parameters.
+- 移除复刻流程中的恒真空值判断，修复静态检查失败。
+  Removed an always-true null check in the fork flow.
 
-### 视觉与动效 / Visual & Motion
+### 变更 / Changed
 
-- 动效档位带说明 + 「预览」；补齐 profile/repo_tags/action_log/gist_detail 入场动画。
-  Motion tiers explained with preview; entrance animations completed.
-- 新增思源黑体/霞鹜文楷/JetBrains Mono/混合字体；多镜像下载；字号滑块常显百分比。
-  New fonts incl. Mixed; multi-mirror download; size slider shows percentage.
-
-### 本地化与合规 / i18n & Compliance
-
-- 30 语言翻译补全，历史 release_notes 补英文对照；仅 LICENSE 具法律效力。
-  Translations completed; historical notes bilingual; only LICENSE is legally binding.
+- 版本号跨入 26.x：26.0.0+260000，CHANGELOG、发布说明与文档戳同步。
+  Version numbering moves to 26.x, with changelog, release notes and doc stamps synced.
+- 历史发布说明补齐英文对照：v12.6.0–v12.6.9、v17.2.0、v18.0.0、v18.0.3、v18.0.4。
+  Historical release notes gain English counterparts.
+- 字体与动效预览文案补齐 30 种语言。
+  Font and motion preview copy added in 30 languages.
 
 ## 18.0.5（2026-12-12 · 正式版）
 
-### 安全 / Security
+> 主题：提交前密钥检测、可定位日志、本地化补全与法律声明统一
 
-- **提交前 Token 检测（默认开启）**：编辑器扫描 19 类密钥前缀；公开仓库需确认、私有仓库仅提示；只记行号/列号/前缀，不记正文、不上传；可在设置关闭。
-  Pre-commit secret scan (on by default): 19 prefixes; public repos require confirmation, private ones only a notice; only line/column/prefix logged, never the secret.
-- **信任链**：发布构建强制关闭 `developmentBypass`。Mirror-guard: Authorization stripped on cross-host mirror rewrite; release builds force bypass off.
+### 新增 / Added
+
+- 提交前密钥检测（默认开启），覆盖 19 类常见密钥前缀，前缀后需至少 16 位密钥体才算命中。
+  Pre-commit secret scan (on by default) covering 19 common key prefixes.
+- 命中仅输出「行号:列号 前缀***」，不记录密钥正文；公开仓库需确认，私有仓库仅提示。
+  Hits report line, column and masked prefix only; public repos require confirmation, private ones only show a notice.
+- 设置「代码与文件」新增提交前检测开关，可随时关闭。
+  A settings switch controls the scan, on by default.
+- 关于页新增统计概览卡：依赖数、许可族数、构建模式与许可分布胶囊。
+  About page overview card with dependency count, license families, build mode and license breakdown.
+- 用户协议新增「提交前密钥检测」条款，说明本机检测、不记密钥正文、默认开启且可关闭。
+  The user agreement documents the scan.
+- 首页仓库按最后推送时间排序，星标列表在客户端按推送时间降序，缺失时回落更新时间。
+  Home repositories sort by last push; starred list sorts client-side by push time falling back to update time.
+- 法律声明在 30 语言正文、引导页许可正文与摘要类文案中统一声明仅仓库 LICENSE 具法律效力。
+  Legal statements in 30 locales now state that only the repository LICENSE is binding.
+
+### 改进 / Improved
+
+- 通知中心逐文件记录：批量写回失败时每个失败文件各一条带路径日志，不去重、不截断。
+  Per-file notices: every failed file gets its own path-bearing log line.
+- 批量失败提示按原因聚合并列出受影响文件，超过 3 个时显示「等 N 个文件」。
+  Batch failure prompts group by cause and list affected files.
+- 结构化诊断按类型记录关键字段：认证状态码与摘要、限流重置时间、404 路径、写冲突期望与远端 SHA、网络类别与原因、解析偏移与片段。
+  Structured diagnostics record per-type fields for auth, rate limits, 404s, write conflicts, network and parse errors.
+- 诊断输出统一经 Bearer / ghp_ 等凭证模式脱敏。
+  Diagnostic output masks credentials.
+- 写冲突与批量失败同样写入结构化日志，记录冲突分类与全部失败路径。
+  Write conflicts and batch failures log conflict classification and every failed path.
+- 日志未指定动作时以「页面:行号」代替，减少同名「操作失败」。
+  Unnamed log actions fall back to page and line.
 
 ### 修复 / Fixed
 
-- **可定位日志**：结构化诊断记录认证/限流/404/写冲突/网络/解析的关键字段，凭证脱敏。
-  Actionable logs: structured per-type diagnostics with masked credentials.
-- **通知中心逐文件记录**：批量失败每个文件各一条带路径日志，用户提示按因聚合但列出文件。
-  Per-file notices: each failed file logged with its path; prompt groups by cause and lists files.
-- **错误直出门禁补强**：拦截「异常存状态后直显」与 `.message` 直出。Copy gate strengthened against stored-exception and .message leaks.
-- **首页按最后推送排序**（`pushed_at` 降序），星标同序。Home sorted by last push.
-- 关于页新增统计概览；修复其语法错误与 6 处失效文档链接。About overview added; syntax error and 6 broken doc links fixed.
+- 修复 4 处原始异常文案直出：发现页仓库搜索、工作流触发解析错误、登录页 3 处授权错误（含 HTTP 422 与 CSRF 原文）。
+  Fixed four raw exception messages leaking to users.
+- 修复工作流触发页残留的一处错误消息直出。
+  Fixed the remaining raw error message on workflow dispatch.
+- 修复阿拉伯语提交前检测译文损坏。
+  Fixed corrupted Arabic copy for the secret scan.
+- 补齐「任意位置上传」等 27 语言缺失译文。
+  Filled missing translations in 27 languages.
+- 修复 58 处占位符不一致（如同意时间缺 {at}、退出账号说明多占位符）。
+  Fixed 58 placeholder mismatches.
+- 修复 27 语言「官方许可说明」英文残留。
+  Removed leftover English in the official-license line across 27 locales.
+- 修复关于页编译错误（构建模式字段不存在，改用安全模式字段）。
+  Fixed an about-page compile error.
+- 修复全仓 6 处失效文档链接。
+  Fixed six broken documentation links.
+- 移除恒假空值判断与已废弃的脱敏函数。
+  Removed a dead null check and a redundant redaction helper.
 
-### 本地化 / Localization
+### 变更 / Changed
 
-- 新增文案 30 语言翻译；修复阿语损坏与 27 语言英文残留；i18n 英文占位/缺键归零；修复 58 处占位符不一致。
-  New strings in 30 languages; Arabic corruption and 27-locale English leftovers fixed; zero placeholders missing; 58 placeholder mismatches fixed.
-
-### 合规 / Compliance
-
-- **仅仓库 LICENSE（Apache-2.0）具法律效力**，其余均为说明性声明（30 语言全文与摘要显式声明「不构成许可」）。
-  Only the repository LICENSE (Apache-2.0) is legally binding; all other copy is explanatory and states it grants no rights.
-- 用户协议新增「提交前密钥检测」条款；新增 `legal_audit.py` 门禁。
-  User agreement documents the secret scan; new legal_audit gate.
-
-### 工程 / Engineering
-
-- 新增 `dart_syntax_audit.py`（全仓语法可解析），门禁总数 25 支。
-  New dart_syntax_audit gate; 25 gates total.
+- 发布构建强制关闭开发旁路，误配也不生效。
+  Release builds force the development bypass off.
+- 镜像跨主机改写时剥离 Authorization，令牌不发往第三方域名。
+  Cross-host mirror rewrites strip the Authorization header.
+- 新增 dart_syntax_audit 门禁：全仓 Dart 文件逐个语法解析。
+  New dart_syntax_audit gate parses every Dart file.
+- 新增 legal_audit 门禁：校验全语种许可文案的权威声明并核验 LICENSE 为 Apache-2.0。
+  New legal_audit gate enforces the binding-license statement and Apache-2.0 LICENSE.
+- 文案门禁新增「异常存状态后直显」「错误消息直出」两条规则并接入 CI。
+  Two new copy-gate rules block stored-exception and raw-message leaks.
+- 关于页概览卡不使用通用卡片容器，符合既有界面回归约束。
+  The about overview card avoids the generic card container.
+- 日志区域名与动作名字符串风格统一为单引号。
+  Log area and action strings use single quotes.
+- 门禁清单增至 25 条；文档版本戳同步至 v18.0.5。
+  Gate list grows to 25; document version stamps synced to v18.0.5.
 
 ## 18.0.4（2026-12-12 · 正式版）
 
+> 主题：全组件进出场动效、导航精简与行为修复
+
+### 新增 / Added
+
+- Release 列表新增版本搜索，按版本标签与标题实时过滤。
+  Version search on the release list, filtering by tag and title as you type.
+- 分支列表新增分支名搜索，保留空状态与新建入口。
+  Branch name search with the empty state and create entry kept.
+- 长列表滚动到距底部 300px 自动加载下一页，下拉刷新与手动加载更多保留为兜底。
+  Long lists auto-load the next page within 300px of the bottom.
+- 仓库详情新增最后提交日期与最新 Release 版本、发布日期。
+  Repository details show the last commit date and latest release metadata.
+- 首页顶栏常驻「新建仓库」入口。
+  A create-repository entry is pinned in the home top bar.
+- 全局路由转场：Android / Windows / Linux 使用 Material 3 FadeForwards，iOS / macOS 保留 Cupertino 侧滑。
+  Material 3 FadeForwards route transitions on Android/Windows/Linux; Cupertino swipe on iOS/macOS.
+- 新增动画分隔线，从左展开并淡入；列表、通知、设置分组、Release、PR 与关于页全部换用。
+  Animated dividers expand from the left with a fade across list, settings, release, PR and about pages.
+- 分组标题加入淡入与位移入场，首页列表行改为左右交替侧滑入场。
+  Section headers fade and slide in; home rows enter with alternating side swipes.
+- 顶部警告改为应用栏下方的小横条，4 秒自动收起且可关闭。
+  Top warnings become a compact banner under the app bar, auto-dismissed after four seconds.
+- 底部提示条补 12 圆角与关闭按钮。
+  Bottom snack bars gain 12px corners and a close button.
+- 新建仓库 / 议题 / 发布 / Gist 表单输入框补语义前缀图标。
+  Semantic prefix icons on new repository, issue, release and gist form fields.
+- 提交页文件行改音调图标与等宽文件名，补丁块改扁平卡与 12 圆角。
+  Commit file rows use tonal icons and monospace filenames; diff blocks become flat cards.
+- Action 日志页 Job 卡改扁平卡，状态改为音调图标加状态胶囊，日志正文块改 12 圆角。
+  Job cards are flattened with tonal status icons, status pills and 12px log blocks.
+- Action 运行页步骤行改音调状态图标，耗时移到行尾等宽显示。
+  Action run steps use tonal status icons with monospace durations at the row end.
+- 法律文本页语言选择改为填充式圆角卡并去下划线。
+  Legal page language picker becomes a filled rounded field without underline.
+
+### 改进 / Improved
+
+- 全站加载占位重做为轻量骨架：无描边、低对比填充、默认四行两段文字条、顶部对齐。
+  Loading placeholders become lightweight skeletons with low-contrast fill and top alignment.
+- 骨架行高 60 → 48、行距 12 → 16，仅真实带头像的列表显示头像占位。
+  Skeleton row height 60 → 48, gap 12 → 16; avatar placeholders only where the list has avatars.
+- 全局字阶收紧：标题 w600 并收紧字距，正文行高 1.45，label 轻正字距。
+  Tighter type scale: headings w600 with tighter tracking, body line height 1.45.
+- 分组标题降为 12sp 次级小字（w600、次级色、上 24 下 8）。
+  Section titles drop to 12sp secondary text (w600, 24/8 padding).
+- 输入框标签统一浮动样式，未浮动为次级色正文、浮动后为 w600 主色。
+  Floating input labels unified: secondary body text at rest, primary w600 when floated.
+- 议题、PR 与 Release 正文卡改为无阴影扁平卡，设置子页与根页统一为扁平卡。
+  Issue, PR and release body cards become flat; settings sub-pages and root share the same cards.
+- 设置组内分隔线改用装饰性弱描边色；设置入口标题字重改为 500。
+  In-group dividers use a subtle decorative outline colour; settings entry titles use w500.
+- 议题与 PR 状态筛选按钮撑满行宽；底栏切页加触感反馈，指示器时长跟随动效档位。
+  Status filters stretch to full width; tab switches add haptics and tier-aware indicator timing.
+- 首页文件夹改裸图标，列表分隔线缩进 72 → 56 以对齐文字起点。
+  Home folders use bare icons; divider indent changes from 72 to 56.
+- 静默动效档位下所有进出场动画直接落位。
+  At the silent motion tier every entrance lands in place.
+
+### 修复 / Fixed
+
+- 星标操作后星标页自动刷新：页内立即刷新，否则记脏并在下次进入刷新一次。
+  The starred tab refreshes after a star action, immediately or once on next visit.
+- 动态流中已关闭 PR / Issue 的空标题不再显示为 Release，改为「类型 + 编号」兜底。
+  Closed PRs and issues with empty titles fall back to type plus number.
+- Release 列表严格从新到旧排序，草稿回落创建时间。
+  Releases sort strictly newest first, drafts by creation time.
+- 修复静态检查失败：未用导入与变量、局部名重名、重复提示样式、缺失的 Cupertino 转场导入、未用颜色方法。
+  Fixed analyzer failures from unused imports, a shadowed name, a duplicated hint style and a missing import.
+- 异步视图与多个页面的加载态由垂直居中改为顶部对齐，消除整屏留白。
+  Loading states in the async view and several pages are top-aligned instead of centred.
+
 ### 变更 / Changed
 
-- **全组件进出场动画**：路由（M3 `FadeForwards`）、切页（`OgLShellSlide` + 触感反馈）、列表行（`OgLReveal` 支持左右交替侧滑）、分组标题、分隔线（`OgLDivider` 从左展开淡入）形成完整动画层级；静默档位下全部直接落位。
-  Motion at every level: route transitions (Material 3 `FadeForwards`), tab switches (spring slide + haptics), list rows (bidirectional reveal), section headers and animated dividers — all respecting the reduce-motion tier.
-- **导航调整**：设置不再是底部一级标签，合入「我的」页入口；底栏保留 3 项。
-  Navigation: Settings is no longer a top-level bottom tab; it lives in the Profile page.
-- **加载占位重做**：全站骨架改为低对比无描边、默认 4 行文字条、顶部对齐；只有真实带头像的列表才画头像占位。
-  Loading placeholders: lightweight low-contrast skeletons, top-aligned, no outlines; avatar tiles only where the real list has one.
-- **排版设计感**：全局字阶收紧（标题 w600 / 收紧字距、正文 1.45 行高）、分组标题降为次级小字、输入框标签统一浮动样式。
-  Typography refined: tighter display scale, quieter section captions, consistent floating input labels.
+- 设置不再是底部一级标签，改由「我的」页入口进入，底部导航保留三项。
+  Settings is no longer a bottom tab and moves under the Me page; three tabs remain.
+- 动画层级成形：路由转场、切页弹簧与触感、列表行侧滑、分组标题淡入、分隔线展开，统一受动效档位控制。
+  Motion now forms one hierarchy governed by the motion tier.
+- 新增星标信号，仓库页与设置页的加星、取消星均会触发星标页刷新判断。
+  A star signal drives starred-tab refresh decisions.
+- 移除首页、设置等页面对骨架参数的单独覆盖，统一走默认规格。
+  Per-page skeleton overrides removed in favour of the default specification.
+- 版本 18.0.4+180400，CHANGELOG、发布说明与文档版本戳同步。
+  Version 18.0.4+180400 with changelog, release notes and document stamps synced.
+
+## 18.0.3（2026-12-12 · 正式版）
+
+> 主题：全站视觉强化——音调图标、统一列表行、状态胶囊三件构件落地，约 30 页共用一套视觉语言；发布流程改为增量构建。
+> A site-wide visual pass: tonal icon tiles, a unified list row and status pills let about 30 pages share one visual language; the pipeline becomes incremental.
+
+### 新增 / Added
+
+- 新增 `view/widgets/og_l_list.dart`（215 行）：`OgLTonalIcon`（40dp 圆角方块，中性 / 主色 / 错误三档语义音调，可按文件类型色着色，背景取同色 12% 透明）、`OgLListRow`（左右 16dp、有副标题 72dp / 无副标题 56dp、标题单行省略、副标题默认单行、可切等宽、可传 `subtitleMaxLines`）、`OgLStatusPill`（小圆角底色 + 单行文字）。
+  Added `og_l_list.dart`: `OgLTonalIcon`, `OgLListRow` and `OgLStatusPill`.
+- 新增表单页统一内边距 `ogLFormPadding(context)` 与 `OgLWindowWidths.formMax = 560`：窄屏左右 16dp，宽屏内容限宽 560 居中，底部固定 48dp；新建 Issue / 仓库 / 发行 / Gist 四页统一使用。
+  Added `ogLFormPadding(context)` and `formMax = 560`: 16dp sides on narrow screens, 560 max width centred on wide screens, 48dp bottom, used by four forms.
+- 主题新增 `tabBarTheme`：选中项短下划线、去掉整条分隔线，label / unselected 走 `titleSmall` 与语义色。
+  Added `tabBarTheme`: short underline on the selected tab, full divider removed, label and unselected colours take the semantic layer.
+- 文件预览页新增元信息条：分支 `OgLStatusPill` + 等宽文件大小，页面标题同时改为等宽。
+  The file preview page gained a meta bar with a branch pill and monospace file size; its title is now monospace too.
+- 代码编辑器的文件路径标题改用等宽字体 `kOglMonoFamily`。
+  The code editor's path title now uses `kOglMonoFamily`.
+- 发布流程新增 `plan` 作业：按 `github.event_name` 输出构建矩阵，push / PR 只跑 Android arm64、Windows x64、Linux x64 三条冒烟腿，`workflow_dispatch`（正式发布）仍跑九条腿全矩阵；`build` 作业改用 `fromJSON(needs.plan.outputs.matrix)`。
+  Added a `plan` job emitting the build matrix per event: three smoke legs on push / PR, the full nine-leg matrix on `workflow_dispatch`.
+
+### 改进 / Improved
+
+- 约 30 页统一视觉语言：首页、仓库、文件预览、设置、设置子页、关于、个人、下载、草稿、标签、网络、通知、Gist 列表与详情、登录、发现、引导、Issue、PR、Release 详情、Action 运行与日志、workflow 触发、提交、法律正文各页全部重写。
+  About 30 pages adopt one visual language, with every one of those pages rewritten.
+- 首页重写：移除滚动时只占空间的 36sp 大标题，改紧凑应用栏；信息顺序改为搜索 → 筛选 → 列表；仓库行改音调图标 + 拥有者 / 仓库名两级标题 + 两行描述 + 语义色箭头。
+  Home rebuilt: compact app bar instead of the 36sp collapsing title, search → filter → list order, and repository rows with a tonal icon and two-level titles.
+- 首页错误态 / 空态改用 `SliverFillRemaining(hasScrollBody: false)`，在剩余视口内垂直居中；空错态升级为 64dp 音调图标块 + 标题层级 + tonal 重试按钮。
+  Home error and empty states use `SliverFillRemaining` to centre in the remaining viewport, upgraded to a 64dp tonal icon tile and a tonal retry button.
+- 仓库页工具栏重写：九个标签改可滚动短下划线；分支条改 `surfaceContainer` 底 + `InkWell` + 18dp 图标 + `titleSmall` + 状态胶囊 + 语义色展开箭头；目录筛选框由 64dp 重描边输入框改为 48dp 填充式搜索框。
+  Repository toolbar rebuilt: short-underline tabs, a branch bar on `surfaceContainer` with a status pill, and a 48dp filled filter box replacing a 64dp outlined field.
+- 仓库文件行改文件类型色音调图标 + 等宽路径 + 尺寸副标题。
+  Repository file rows use a file-type tinted icon, monospace path and size subtitle.
+- 设置页重写：七张厚描边卡片合并为一组扁平卡片（六个入口）+ 独立危险区；入口行 40dp 音调图标、72dp 行高；危险区用 `error` 语义色与淡 `errorContainer` 底。
+  Settings rebuilt: seven outlined cards collapse into one flat group plus a danger group; 40dp tonal icons, 72dp rows, error semantics.
+- 个人页重写：账号行音调图标 / 72dp / 语义色；内容与设置入口统一；危险区改 `errorContainer` 淡底卡片 + `error` 描边按钮。
+  Profile rebuilt: tonal icons, 72dp rows, a tinted danger card with an outlined button.
+- 关于页重写：新增身份卡（音调图标 + 名称 + 版本胶囊），行首图标全部音调化，分隔线缩进；随后头部去卡片改为 16dp 内缩的扁平身份行。
+  About page rebuilt with an identity card and tonal icons, then flattened into a 16dp-inset identity row.
+- 网络页去掉与 AppBar 重复的页内标题，摘要改音调信息卡（DNS + 并发）；标签页改音调图标 + 等宽 SHA + 72dp 行高；草稿页统一 `OgLListRow`（等宽路径 + 两段副标题）；下载任务卡去边框阴影、音调状态图标 + 状态胶囊 + 统一 16dp 内边距。
+  Network, tags, drafts and downloads rewritten as described: no duplicated title, tonal info cards, monospace hash and path, borderless cards with status pills.
+- 通知页行首音调图标（错误色保留语义）、未读行淡主色底；Gist 列表与详情统一列表行并加公开 / 私有胶囊；登录页保险库说明改音调平卡；发现页推荐仓库卡扁平化（`surfaceContainerLow` + 16 圆角）；引导页平台信息与权限行改音调平卡 / 胶囊，协议折叠卡扁平化。
+  Notifications, gists, sign-in, discovery and onboarding rewritten: tonal icons, unread tint, public/private pills, flat cards.
+- Issue / PR 头部状态改 `OgLStatusPill`（open / closed / merged 语义色），元信息与状态分离；Release 详情 Draft / Pre-release 改状态胶囊、附件卡去阴影；Action 运行页 Job 卡扁平化 + 状态胶囊；workflow 触发表单限宽居中；提交页摘要卡去阴影、16 圆角、内边距 16。
+  Issue, pull request, release, action run, workflow dispatch and commit pages rewritten with status pills and flat cards.
+- 法律正文页两条满宽警告色块改 16dp 圆角淡底卡片（`errorContainer` / `secondaryContainer` 28% 透明）；日志页 Job 搜索框改填充式轻量搜索并与 16dp 网格对齐；设置子页宽屏内容限宽 560 居中。
+  Legal warning blocks become tinted rounded cards; the action-log job search becomes a filled lightweight field; settings sub-pages centre at 560.
+- 全局输入框改填充式无描边（`surfaceContainerHigh` 填充，聚焦才出现 1.5dp 主色边界）；清理 11 个页面 36 处覆盖式 `OutlineInputBorder()`（issue、login、new_gist、new_issue、new_release、new_repo、release_detail、repo、search、settings、workflow_dispatch）。
+  Inputs become filled and outline-free (a 1.5dp primary border on focus only); 36 per-field overrides across 11 pages removed.
+- 分隔线统一左右 16dp 内缩（`ogLFlatRows`、个人页内容分隔线、关于页 Credits 分组）；`OgLSectionHeader` 支持可选标题色，危险区分组标题改用 `error`。
+  Dividers inset 16dp on both sides; `OgLSectionHeader` accepts an optional colour and the danger heading uses `error`.
+- 新建 Gist 的提交从 AppBar 文字按钮改为页面底部整行宽 `FilledButton`；`OgLMd3Row` 增加 `subtitleMaxLines`，关于页仓库地址与赞助说明、Issue 头部作者行放宽到 2 行。
+  The new-gist submit moves from a top-bar text button to a full-width bottom button; long lines get a second line.
 
 ### 修复 / Fixed
 
-- 星标操作后「星标」页自动刷新（在页内立即刷新，离开则下次进入刷新一次，与缓存不冲突）。
-- 动态流里已关闭 PR/Issue 空标题不再一律显示成 Release，改为「类型 + 编号」兜底。
-- Release 列表严格从新到旧排序，新增版本搜索；分支页新增分支名搜索。
-- 长列表滚动到距底 300px 自动加载下一页。
-- 顶部警告改 `MaterialBanner` 小横条（4s 自动收起/可关闭），底部 SnackBar 加圆角与关闭按钮。
-- 仓库详情新增最后提交日期与最新 Release 元信息。
-- 首页新建仓库入口常驻顶栏；文件夹改裸图标；分隔线对齐文字起点。
-- 修复多处 CI analyze 报错（未用 import/变量、重复 hintStyle、Cupertino builder import）。
-  Fixed starring refresh, empty feed titles, release ordering/search, branch search, auto-load, banner/snackbars, repository meta, home entry, and several CI analyze regressions.
-
-## 18.0.3（2026-12-11 · 正式版）
+- 分段控件标签渲染成实心黑块：`segmentedButtonTheme.textStyle` 此前用裸 `TextStyle` 构造、丢失字体族与字阶，改从 `labelLarge` 派生。
+  Fixed segmented labels rendering as solid blocks: the segmented text style now derives from `labelLarge` instead of a bare `TextStyle`.
+- 首页错误 / 空态此前贴顶、下半屏空白，改用填满剩余视口的居中布局。
+  Fixed home error and empty states sticking to the top with the lower half blank.
+- 矮窗与横屏错误面板按视口高度压缩图标与间距，Retry 按钮同屏可见（`async_view`）。
+  Error panes compress icon and spacing by viewport height so the retry button stays on screen.
+- 关于页头部原以 `Card` 承载，与该页「零卡片气泡」契约冲突，改为 16dp 内缩的扁平身份行。
+  The about-page header was card-based, conflicting with the page's no-card contract; it is now a flat identity row.
+- 六页重写遗漏的引用补齐（download_manager、drafts、network、repo_tags），设置页结构断言随 `_entry` → `_entryRow` / `OgLSettingsInsetGroup` 更新。
+  Missing imports from the six-page rewrite were added and the settings structure assertions updated.
+- `OgLListRow` 的等宽字体常量引用修正：`kOglMonoFamily` 定义在 `view/theme.dart` 而非字体令牌文件（本地分析器跳过 surface 目录，由 CI 真实编译捕获）。
+  Fixed the monospace font constant import in `OgLListRow`, where the constant lives in the theme file.
+- `repo_page.dart` 格式写盘，格式检查恢复一致。
+  Formatting for `repo_page.dart` was written to disk.
 
 ### 变更 / Changed
 
-- **全站视觉强化**：约 30 个页面统一到同一套视觉语言——音调图标容器（`OgLTonalIcon`）、统一列表行（`OgLListRow`）、状态胶囊（`OgLStatusPill`）、扁平 `surfaceContainerLow` 卡片、16dp 网格、宽屏限宽居中；列表/详情/设置/关于/个人/下载/表单等页面全部重写。
-  A site-wide visual pass: roughly 30 pages now share one visual language — tonal icon tiles, a unified list row, status pills, flat tonal cards, a 16dp grid and centred max-width content on wide screens. Lists, details, settings, about, profile, downloads and forms were all rewritten.
-- **首页与仓库页重构**：移除滚动时只占空间的 36sp 大标题，改紧凑应用栏；信息顺序改为搜索 → 筛选 → 列表；仓库页 9 个标签改为可滚动短下划线；分支条与目录筛选框重做。
-  Home and repository rebuilt: the oversized collapsing title is gone in favour of a compact app bar, the order is search → filter → list, the repository's nine tabs scroll with a short underline, and the branch bar and directory filter were redesigned.
-- **输入框全局轻量化**：默认填充式无描边、聚焦才出现主色边界；清理 11 个页面 36 处覆盖式方角描边。
-  Inputs are lighter everywhere: filled with no default outline, showing a primary border only on focus; 36 per-field overrides across 11 pages were removed.
-- **CI 增量构建**：push / PR 只跑 Android arm64、Windows x64、Linux x64 三条冒烟腿，正式发布（workflow_dispatch）仍跑全矩阵。
-  Incremental CI: push / PR builds only three smoke legs (Android arm64, Windows x64, Linux x64); official releases still run the full matrix.
+- 发布流程改为增量构建矩阵：push / PR 跑三条冒烟腿，正式发布跑全矩阵；`build` 作业的矩阵由 `plan` 作业输出。
+  The pipeline uses an incremental matrix: three smoke legs on push / PR, the full matrix on official releases.
+- `size_audit` 基线随页面重写多次同步（仓库页、设置页、搜索页、Issue 页等），棘轮维持只降不升。
+  Size-audit baselines synced with the page rewrites; the ratchet only goes down.
+- 多语言门禁的「分片必须被加载」规则记入 `docs/guides/GATES_REFERENCE.md`。
+  The "every shard must be loaded" rule is documented in the gate reference.
+- 版本号升至 18.0.3（18.0.3+180300）；规范文档版本戳、`CHANGELOG.md` 与 `release_notes/v18.0.3.md` 同步。
+  Version bumped to 18.0.3 (18.0.3+180300); doc stamps, changelog and release notes synced.
+
+## 18.0.2（2026-12-12 · 正式版）
+
+> 主题：仓库标签页键名泄露修复，多语言门禁补「分片必须被加载」。
+> Fixing the raw-key leak on the repository tags page and adding a "every shard must be loaded" localisation rule.
+
+### 新增 / Added
+
+- `i18n_scan` 新增回归规则：读取 `OgLI18n.pages` 加载清单与 `assets/i18n/` 分片目录比对，存在未列入清单的分片即失败并列出分片名（运行时会回退为键名，是本次缺陷的根因）。
+  `i18n_scan` gained a regression rule comparing the load list against the shard folders; unlisted shards fail the gate and are named.
+- 该规则已反向验证：把分片从加载清单移除后门禁必须报错，确认规则确实能拦住同类问题。
+  Reverse-tested: removing a shard from the load list must make the gate fail.
+- `AGENTS.md` 门禁清单与 `docs/guides/GATES_REFERENCE.md` 补入「分片必须被加载」条目，写明判据与失败语义。
+  Added the rule to the gate list in `AGENTS.md` and the gate reference document.
+- 更新日志与发布说明补入 18.0.2 条目（中英逐条对照）。
+  Added the bilingual 18.0.2 changelog and release-note entries.
+
+### 改进 / Improved
+
+- 仓库标签页分片 `repo_tags` 加入 `OgLI18n.pages`，页面文案的加载路径与其他页面统一。
+  Added the `repo_tags` shard to `OgLI18n.pages` so its copy loads like every other page's.
+- 新建发行的提交按钮外包 `SizedBox(width: double.infinity)`，改为整行宽，与新建 Issue / Gist 一致。
+  The new-release submit button is wrapped in a full-width `SizedBox`, matching the new-issue and new-gist pages.
+- 新建仓库的提交按钮同样改为整行宽。
+  The new-repo submit button is now full width as well.
+- 新建发行的说明文本框按视口高度分档：高度 < 500dp 时 `maxLines` 6 → 4，横屏下提交按钮完整可见。
+  The new-release description field adapts to viewport height: `maxLines` 6 → 4 below 500dp.
+- 新建 Gist 的正文文本框同样分档：高度 < 500dp 时 `maxLines` 20 → 8。
+  The new-gist body field does the same: `maxLines` 20 → 8 below 500dp.
 
 ### 修复 / Fixed
 
-- 分段控件文字渲染为实心块（`segmentedButtonTheme` 丢字体族/字阶）。
-- 仓库页窄屏标签被裁切、横屏表单提交按钮与错误面板重试按钮被裁切。
-- 设置页七张厚描边卡片改为单组扁平卡片；关于页身份头部与 Credits 对齐；个人页危险区语义色。
-  Fixed solid-block segmented labels, clipped repository tabs, clipped landscape submit/retry buttons, heavy outlined settings cards, and about/profile alignment and semantic colours.
+- 仓库 Tags 页在所有语言下显示键名 `title` / `loadFailed`：`assets/i18n/*/repo_tags.json` 存在但未被 `OgLI18n.pages` 收录，`t()` 回退为键名。补齐加载清单后，30 种语言全部恢复为正常译文。
+  Fixed the tags page showing raw keys in every language: the shard existed but was not in the load list, so lookups fell back to key names; all 30 locales read normally again.
+- 新建发行 / 新建仓库的提交按钮未占满行宽，与其他表单页的按钮形态不一致。
+  Fixed the new-release and new-repo submit buttons not spanning the row.
+- 长文本表单在横屏与矮窗下正文框过高、主操作按钮易被挤出首屏。
+  Fixed tall text fields crowding the primary action off-screen in landscape and on short windows.
+- 缺陷由发布流程的截图审查在渲染结果上直接发现，按 P0 处理；30 种语言目录下的 `repo_tags.json` 译文齐全，修复未改动任何译文，只补加载清单。
+  The defect was found on a rendered screenshot and handled as P0; all 30 locale folders already had `repo_tags.json`, so only the load list changed.
 
-## 18.0.2（2026-12-11 · 正式版）
+### 变更 / Changed
 
-### 修复 / Fixed
-
-- **仓库 Tags 页在所有语言下显示键名**：`repo_tags` 的翻译分片存在但未被加载清单收录，运行时回退为 `title` / `loadFailed` 等键名。已将 `repo_tags` 加入加载清单，并给 i18n 门禁增加「分片必须被加载」的回归规则（已反向验证）。
-  The repository Tags page showed raw keys in every language: its translation shard existed but was missing from the load list, so `title` / `loadFailed` leaked. The shard is now loaded, and the i18n gate rejects any shard missing from the load list.
-- 新建 Release / 仓库的提交按钮改为全宽，与其他表单页一致；长文本框按视口高度自适应，横屏下主操作按钮可达。
-  Submit buttons on new release / repository forms are now full width, consistent with other forms; tall text fields adapt to viewport height so the primary action stays reachable in landscape.
+- 版本号升至 18.0.2（18.0.2+180200）；`lib/main.dart` 版本常量与 `pubspec.yaml` 的版本号同步。
+  Version bumped to 18.0.2 (18.0.2+180200); the version constant in `lib/main.dart` and `pubspec.yaml` are synced.
+- 规范文档版本戳同步：`ARCHITECTURE.md`、`QUALITY_STANDARD.md`、`AUDIT_INDEX.md`、`docs/README.md`、`GATES_REFERENCE.md` 与 `AGENTS.md` 共六份文件。
+  The version stamps of six specification documents are synced, including `AGENTS.md`.
+- 质量状态：静态分析、测试与 22 支门禁通过（发布流程 run 48822048145 全绿）；上一版的错误语义、分页与视觉件收口、导航栏与横屏修复全部保留。
+  Quality status: analysis, tests and all 22 gates pass (pipeline run 48822048145); the previous release's changes are preserved.
+- 要点范围：`v18.0.1..v18.0.2` 区间为两个提交（`c4fce35a` 修复与 `cadc7f57` 发布收口），故条目数少于常规功能版本。
+  Scope note: the range holds two commits (the fix and the release wrap-up), so it carries fewer items than a regular feature release.
 
 ## 18.0.1（2026-12-11 · 正式版）
 
+> 主题：截图审查三项界面修复的版本收口——标签栏、横屏提交按钮与横屏重试按钮。
+> Closing out the three interface fixes found in the screenshot review: the tab bar, the landscape submit button and the landscape retry button.
+
+### 新增 / Added
+
+- 发布说明新增截图二次确认记录：仓库页九个标签文字完整、横屏表单提交按钮完整可见、横屏错误面板重试按钮可见；三项修复均通过发布流程的分析、测试与全部门禁。
+  Added a screenshot confirmation record: complete tab labels, fully visible landscape submit button and visible landscape retry button, all verified by the pipeline.
+- 更新日志新增 18.0.1 条目（中英逐条对照）并随发布说明同批入库。
+  Added the bilingual 18.0.1 changelog entry.
+- 发布说明记录验证批次：CI run 48789942380 的 `analyze`、`test` 与 22 支门禁全绿，为三项修复提供二次确认记录。
+  The release notes record the verification run: `analyze`, `test` and 22 gates green in CI run 48789942380.
+
+### 改进 / Improved
+
+- 仓库页顶部九个标签在 390dp 窄屏被挤成竖排 / 裁切：改为 MD3 可滚动 `TabBar`（`isScrollable` + `TabAlignment.start`），标签文字完整可读，左右滑动查看全部。
+  The repository page's nine tabs no longer collapse on 390dp screens: the bar is a scrollable MD3 `TabBar` with start alignment.
+- 横屏表单页底部提交按钮贴边被裁切：新建 Issue / 仓库 / 发行 / Gist 四页底部留白 16 → 48dp，按钮完整进入首屏。
+  Landscape form submit buttons no longer clip: bottom padding on the four form pages goes from 16dp to 48dp.
+- 横屏错误面板的「重试」按钮被底边裁到屏幕外：`async_view` 增加底部安全留白。
+  The landscape error pane's retry button is brought back on-screen with bottom safe padding.
+- 新建 Issue 正文框在横屏按视口高度收窄，为底部按钮腾出空间。
+  The new-issue body field narrows with viewport height in landscape to make room for the submit button.
+- `size_audit` 同步 `repo_page.dart` 基线至 4600 行，把标签栏修复的合法增长登记进棘轮表。
+  `size_audit` baseline for `repo_page.dart` synced to 4600 lines to record the legitimate growth.
+
 ### 修复 / Fixed
 
-- 仓库页顶部 9 个标签在 390dp 窄屏被挤成竖排/裁切，改为 MD3 可滚动 `TabBar`（`isScrollable` + `TabAlignment.start`），标签文字完整可读。
-  The repository page's nine tabs were squeezed into vertical slivers on 390dp screens; the tab bar is now scrollable (MD3 `isScrollable` + `TabAlignment.start`) so every label stays readable.
-- 横屏表单页（新建 Issue / 仓库 / Release / Gist）底部提交按钮贴边被裁切，列表底部留白 16→48dp；新建 Issue 正文框按视口高度自适应收窄，按钮完整进入首屏。
-  Landscape form submit buttons were clipped at the viewport edge; bottom padding is increased and the new-issue body field adapts to viewport height so the button is fully visible.
-- 横屏错误面板的「重试」按钮此前被底边裁到屏幕外，增加底部安全留白。
-  The retry button in the landscape error pane was pushed off-screen; bottom safe padding is added.
+- 静态分析收口：删除 `theme.dart` 中的未用变量，发布流程的分析步骤恢复通过。
+  Analysis cleanup: unused variables removed from `theme.dart` so the analysis step passes again.
+- `ui_regression_test.dart` 的过时断点断言随当前主题断点更新（5 处）。
+  Stale breakpoint assertions in `ui_regression_test.dart` updated to the current theme breakpoints.
+- 发布说明与更新日志补入 18.0.0 遗漏的领域数据类型拆分说明（`repo_file_types.dart` / `ix_download_types.dart`），两处文字对齐。
+  Release notes and changelog gained the domain data-type split omitted from 18.0.0; both texts now align.
+
+### 变更 / Changed
+
+- 版本号升至 18.0.1（18.0.1+180100）；`lib/main.dart` 版本常量与 `pubspec.yaml` 的版本号同步。
+  Version bumped to 18.0.1 (18.0.1+180100); the version constant in `lib/main.dart` and `pubspec.yaml` are synced.
+- 五份规范文档的版本戳同步（`ARCHITECTURE.md`、`QUALITY_STANDARD.md`、`AUDIT_INDEX.md`、`docs/README.md`、`GATES_REFERENCE.md`），与发布提交同批入库，文档规整门禁的版本戳与死链判据保持通过。
+  The version stamps of five specification documents are synced, landing with the release commit; the docs-hygiene gate's stamp and link checks stay green.
+- 版本边界说明：`v18.0.0..v18.0.1` 区间只含发布收口提交，上述四项界面修复的代码位于 `v18.0.0` 标签之前，因此 v18.0.0 与 v18.0.1 产物行为一致；本版为首次在发布记录中归集该批修复的版本。
+  Release-boundary note: the range holds only the release wrap-up commit; the four interface fixes predate the v18.0.0 tag, so v18.0.0 and v18.0.1 behave identically.
+- 质量状态：截图二次确认、静态分析、测试与全部门禁通过；上一版的错误语义、分页与视觉件收口、导航栏改动全部保留。
+  Quality status: screenshot confirmation, analysis, tests and all gates pass; the previous release's changes are preserved.
+- 要点范围：区间仅一个提交且无代码改动，故条目数少于常规功能版本。
+  Scope note: the range holds a single commit with no code changes, so it carries fewer items than a regular feature release.
 
 ## 18.0.0（2026-12-11 · 正式版）
 
+> 主题：错误语义回归用户语言，重复实现收口为唯一实现，五道用户可见门禁进场。
+> User-facing error semantics, duplicate implementations collapsed into one, and five user-visible quality gates in CI.
+
+### 新增 / Added
+
+- 新增 `lib/surface/controller/error_presenter.dart`：`ogLUserError(error)` 按异常类型（`GhAuthException` / `GhRateLimitException` / `GhNotFoundException` / `RemoteConflictException` / `NetException` / 下载类异常 / `FormatException` / `TimeoutException`）映射为本地化原因，跨包系统异常（如 `SocketException`）保留关键词兜底；返回给界面的只有一句话，不含类名、状态码与堆栈。
+  Added `error_presenter.dart`: `ogLUserError(error)` maps exception types to one localised sentence, with keyword fallback for cross-package system errors.
+- 新增 `OgLAppLog.failure()`：记录异常类名、原始 message 与首个调用帧，凭证自动脱敏；`area` / `action` / `context` 只进日志；连续相同条目去重。
+  Added `OgLAppLog.failure()` recording class name, raw message and first call frame, with credential redaction and de-duplication of consecutive identical entries.
+- 新增三条错误文案并补齐 30 种语言：`errorRateLimited`（请求过于频繁）/ `errorConflict`（内容已被他人修改）/ `errorFormat`（返回的数据格式异常），每语言 +3 键。
+  Added three error strings across all 30 locales: rate limited, conflict, malformed data (+3 keys per locale).
+- 新增 `test/surface/error_presenter_test.dart`：断言用户文案不含类名、状态码与原始异常内容。
+  Added a regression test asserting user copy carries no class name, status code or raw exception text.
+- 新增五道用户可见质量门禁并接入 CI（`docs/guides/GATES_REFERENCE.md` §1b）：`ux_copy_audit`（`{'error': X}` / `{'detail': X}` 必须是 `ogLUserError(...)`，`'$error'` 插值同样违规）、`log_fidelity_audit`（`catch` 后用户异常须经 `ogLUserError`，原始异常由 `OgLAppLog.failure` 落盘；空 `catch` 仅提示）、`size_audit`（单文件 >1500 行失败、>800 行提醒、存量 `BASELINE` 只许下降且留 +5 容差）、`readme_fact_audit`（语言数与 `assets/i18n` 一致、无「截图待补」、Flutter 版本与 CI 一致）、`docs_audit`（规范文档版本戳一致、相对链接无死链、考古目录数量上限）。
+  Added five user-visible quality gates wired into CI: `ux_copy_audit`, `log_fidelity_audit`, `size_audit`, `readme_fact_audit`, `docs_audit`.
+- `ui_audit` 新增规则：禁用 MD2 形态组件（`BottomNavigationBar` / `ElevatedButton` / `RaisedButton`）与裸 `selectedFontSize` / `unselectedFontSize`。
+  `ui_audit` now bans MD2-form components and bare selected/unselected font sizes.
+- 新增深度审计报告 `docs/audits/DEEP_AUDIT_2026-12-11.md`（276 行）与重构计划 `docs/plans/V18_REFACTOR_PLAN.md`（245 行），并更新 `docs/AUDIT_INDEX.md` 与 `docs/README.md`。
+  Added the deep-audit report and the v18 refactoring plan, with the audit index and doc index updated.
+- 新增 `AGENTS.md` 门禁清单条目与 `docs/guides/GATES_REFERENCE.md` 的 1b 小节说明。
+  Added gate-list entries in `AGENTS.md` and the new section in the gate reference.
+
+### 改进 / Improved
+
+- 80+ 处用户可见错误插值（含 `'$error'` 字符串形态）迁移到 `ogLUserError()`，涉及仓库、标签、发行、Issue、Gist、Action 运行与日志、文件预览、代码编辑器、登录、引导、个人、设置、工作流触发等页面。
+  More than 80 user-visible error interpolations migrated to `ogLUserError()`, spanning repository, tags, release, issue, gist, action, preview, editor, sign-in, onboarding, profile, settings and workflow pages.
+- `AsyncController` 删除关键词启发式 `ogLDescribeError`，错误分类统一走类型映射。
+  `AsyncController` dropped the keyword heuristic `ogLDescribeError`; classification now goes through type mapping.
+- 手机底栏由 MD2 `BottomNavigationBar` 改为 MD3 `NavigationBar`，删除裸字号，颜色与字号由主题给出。
+  The phone bottom bar moves from MD2 `BottomNavigationBar` to MD3 `NavigationBar`; typography and colour come from the theme.
+- 首页搜索入口改为 `InkWell` + `Semantics(button)`，表面用 `surfaceContainerHigh` 表达可交互，点击直达仓库搜索。
+  The dashboard search entry is now an `InkWell` with button semantics on a `surfaceContainerHigh` surface, opening repository search.
+- 首页分页统一：删除私有 `_RepoPaged`，两路仓库列表共用 `PagedController`，刷新排队、请求代次与释放保护只剩一份（`dashboard_page.dart` 减少约 110 行）。
+  Dashboard pagination unified: the private `_RepoPaged` is deleted and both feeds use `PagedController` (about 110 lines removed).
+- 抽取共享 `OgLMd3Row`（`view/widgets/og_l_md3_row.dart`），删除 `repo_page` 与 `about_page` 两份私有实现，两页合计减少约 130 行。
+  Extracted the shared `OgLMd3Row`, removing two private copies and about 130 lines combined.
+- 抽取共享 `OgLFormErrorCard`（`view/widgets/og_l_form_error.dart`），收敛新建仓库、新建 Issue、新建发行与登录页四处复制的错误卡片。
+  Extracted the shared `OgLFormErrorCard`, collapsing four duplicated error cards.
+- 领域类型拆分：`RepoFileOp` / `Phase` / `Progress` / `ItemResult` / `Result` / `BatchOp` 移入 `repo_file_types.dart`（服务 2042 → 1837 行）；下载分类、状态、规格、事件、后端契约与文件名规则移入 `ix_download_types.dart`（服务 1766 → 1478 行）；两处均经静态分析验证，调用方 import 不变。
+  Domain types split into `repo_file_types.dart` (2042 → 1837 lines) and `ix_download_types.dart` (1766 → 1478 lines), re-exported so imports stay unchanged.
+- `size_audit` 基线随拆分下调（`repo_file_service` 1837、`ix_download` 1478、`search_page` 1455），棘轮只降不升。
+  Size-audit baselines lowered to match the split; the ratchet only goes down.
+- 列表分隔线缩进对齐 `ListTile` 文字起点（16 + 40 + 16）。
+  List dividers now indent to the `ListTile` text start.
+
+### 修复 / Fixed
+
+- 仓库页悬浮按钮文字裁切：56×56 粉色圆形底板里塞带长文案的按钮改为 MD3 `FloatingActionButton.extended`，删除裸色值 `0xFFFF4081`。
+  Fixed the repository FAB's clipped label by moving to `FloatingActionButton.extended` and removing the hard-coded colour.
+- 发行附件键值行溢出：键改用 `labelMedium` / `onSurfaceVariant` 建立层级，键列弹性收缩并省略、值列 `Expanded`，固定 72px 长标签不再溢出。
+  Fixed overflowing release-asset key/value rows: the key column shrinks and ellipsizes, the value column expands, and a type hierarchy is established.
+- 动态列表标题统一单行省略：草稿文件名、仓库文件路径、标签名。
+  Dynamic list titles in drafts, repository files and tags truncate to one line.
+- 发现流标题与副标题单行省略，长仓库名不再撑破行。
+  Discovery-feed titles and subtitles truncate to one line.
+- 仓库页九个标签在窄屏被挤成竖排：改为 MD3 可滚动 `TabBar`（`isScrollable` + `TabAlignment.start`）。
+  The repository page's nine tabs no longer collapse on narrow screens; the bar is a scrollable MD3 `TabBar` with start alignment.
+- 横屏表单页底部按钮裁切：新建 Issue / 仓库 / 发行 / Gist 四页底部留白 16 → 48dp。
+  Landscape form submit buttons no longer clip: bottom padding on the four form pages goes from 16dp to 48dp.
+- 横屏错误面板「重试」被底边裁掉：`async_view` 增加底部安全留白。
+  The landscape error pane's retry button is no longer cut off; bottom safe padding added in `async_view`.
+- 新建 Issue 正文框在横屏按视口高度收窄，提交按钮完整可见。
+  The new-issue body field narrows with viewport height in landscape so the submit button stays visible.
+- 静态分析收口：删除 `theme.dart` 中重复定义的 `shapeMd` / `shapeLg` 与未用变量，更新过时的断点断言。
+  Analysis cleanup: duplicate `shapeMd` / `shapeLg` constants and unused variables removed, stale breakpoint assertions updated.
+
 ### 变更 / Changed
 
-- **错误提示回归用户语言**：操作失败时，界面只展示可理解的原因与下一步建议，不再出现异常类名、HTTP 状态码或系统英文报错；原始异常、调用位置与堆栈改为只写入运行日志，并在落盘前自动脱敏令牌。
-  User-facing errors now speak the user's language: failures show a readable reason and next step instead of exception class names, HTTP status codes or raw system errors. The original exception, call site and stack go to the log only, with credentials redacted before writing.
-- **新增五道用户可见质量门禁并接入 CI**：用户文案（禁止原始异常直出）、日志保真（用户看人话、日志留原文）、文件体积（防 God 文件增长）、README 事实（语言数 / 版本 / 占位）、文档规整（版本戳 / 死链 / 考古层）。
-  Five user-facing quality gates are added to CI: copy (no raw exceptions in UI), log fidelity (readable UI, raw detail in logs), file size (no God-file growth), README facts (language count / version / placeholders) and docs hygiene (version stamps / dead links / archive sprawl).
-- **分页状态机收口**：首页仓库列表删除私有的第二套分页实现，统一使用公共 `PagedController`；刷新排队、请求代次与释放保护只剩一份实现。
-  Pagination state unified: the dashboard's private second pager is gone and both repository feeds use the shared `PagedController`, leaving a single implementation of refresh queueing, request generations and disposal guards.
-- **视觉件收口**：仓库页与关于页各自私养的 MD3 列表行合并为共享组件；四个表单页重复的错误卡片合并为统一错误卡片（图标 + 文案），样式只在一处定义。
-  Visual components consolidated: the duplicated MD3 row in the repository and about pages is now one shared widget, and four form pages share a single error card (icon + message) defined once.
-- **领域数据类型拆分**：仓库文件操作与下载管理的数据类型从服务实现中拆到独立文件，服务文件重新导出、调用方 import 不变；两个超长文件合计减少约 500 行。
-  Domain types split out: repository file-operation and download data types now live in dedicated files and are re-exported by the services, so call sites keep their imports; the two oversized files shrink by roughly 500 lines combined.
-- **MD3 导航栏**：手机底栏由旧版 `BottomNavigationBar` 改为 Material 3 `NavigationBar`，字号与配色统一由主题给出，不再裸写字号。
-  MD3 navigation: the phone bottom bar now uses Material 3 `NavigationBar`; typography and colour come from the theme instead of hard-coded sizes.
+- MD3 形状档映射修正：Card 12 / Dialog 28 / Snackbar 4 / IconButton 与 SegmentedButton 取全圆；补齐 FAB、Menu、SearchBar 主题。
+  MD3 shape mapping corrected (card 12, dialog 28, snackbar 4, icon and segmented buttons fully rounded) with FAB, menu and search bar themes.
+- 色板角色边界：`outline` 仅用于交互边界、装饰走 `outline-variant`、状态色走 `onSurfaceVariant`；`ui_audit` 新增非 MD3 形状档规则。
+  Colour-role boundaries documented and enforced: `outline` for interactive edges only, `outline-variant` for decoration, `onSurfaceVariant` for status text.
+- 窗口尺寸类补齐 MD3 五档（`og_l_window_widths.dart`）；设计宪法补入形状与色板边界条款。
+  Window size classes now cover the five MD3 breakpoints; the constitution gained the shape and colour boundary clauses.
+- 说明文档事实校正：语言数 6 → 30，中英文 badge 同步，移除「截图待补」；`ARCHITECTURE.md` / `QUALITY_STANDARD.md` / `GATES_REFERENCE.md` 版本戳同步至 v18.0.0。
+  README facts corrected (language count 6 → 30, badges synced, placeholder removed); doc stamps synced to v18.0.0.
+- 版本号升至 18.0.0（18.0.0+180000），`CHANGELOG.md` 与 `release_notes/v18.0.0.md` 补入本版说明（含领域类型拆分补充）。
+  Version bumped to 18.0.0 (18.0.0+180000); changelog and release notes updated, including the domain-type split.
+- 版本边界说明：仓库页标签滚动、横屏底部留白、横屏错误面板重试与新建 Issue 正文框四项修复提交于本版发布提交之后、v18.0.0 标签之前，故已包含在 v18.0.0 产物中，其发布记录归入 18.0.1 条目。
+  Release-boundary note: four interface fixes landed after this release commit but before the v18.0.0 tag, so they ship in the v18.0.0 artifacts and are recorded under 18.0.1.
+
+## 17.2.0（2026-12-06 · 正式版）
+
+> 主题：纯 Material 3 重写与展示层四子层落地——视觉回到 MD3，行为从视觉里拆出去。
+> A pure-Material-3 rewrite plus the four-way split of the presentation layer: visuals return to MD3, behaviour moves out of them.
+
+### 新增 / Added
+
+- 新增纯 MD3 重写规格 `docs/MD3_PURE_REWRITE_SPEC.md`（126 行）：逐件裁决存量组件（保留 / 重写 / 删除）、删除后的替代路径表、门禁规则与批次划分，作为本次重写的唯一裁决依据。
+  Added the pure-MD3 rewrite specification: per-component disposition, the replacement table after each removal, gate rules and batch plan.
+- 新增展示层分层契约 `docs/SURFACE_LAYERING.md`：`view` / `controller` / `core` / `pages` 四子层的职责、允许依赖、禁止事项，附存量文件的一次性判决表（`app/`、`util/` 各文件的去向）与判断口诀。
+  Added the layering contract for the presentation layer, with the disposition table and heuristic for existing files.
+- 新增 `tool/surface_audit.py`（210 行，R1–R7）：`view/**` 不得 import `controller/`、`app/`、`pages/` 与装配根；`view/**` 不得出现 `SurfaceBridge`、`.domain.`、`widget.surface`；`view/**` 不得直调 `Navigator.of`、`showDialog`、`showModalBottomSheet`、`OgLNotifier`、`ogLShowDialog`；`controller/**` 不得 import `pages/`；`controller/**` 不得实例化 `view/` 的 Widget 类（读常量放行）；`core/**` 不得反向依赖三者；文件头 `/// L3-view|controller|core` 须与目录一致。迁移期例外登记在 `MIGRATION_ALLOW` 并带到期版本。
+  Added `tool/surface_audit.py` with rules R1–R7, plus a migration allow-list whose entries carry an expiry version.
+- 新增两条纯 MD3 规则到 `ui_audit`：R-MD3-1 自绘禁令（`CustomPainter` / `CustomPaint` / `Canvas` / `drawRect` / `drawPath` / `drawCircle` / `Paint(`），语法高亮渲染器经 `PAINT_EXEMPT` 登记豁免并写明理由；R-MD3-2 禁组件名单（`OgLGlassContainer` / `OgLFlatTile` / `OgLFlatSectionLabel` / `OgLFeedRow`）。
+  Added two pure-MD3 rules to `ui_audit`: the hand-drawn ban (with a reasoned exemption for the syntax-highlighting renderer) and the banned-component list.
+- `gate_of_gates` 增加第三条反向验证：写入含 `CustomPainter` 与 `OgLGlassContainer` 的探针文件后 `ui_audit --fatal` 必须失败，否则报「R-MD3 规则失效」。
+  `gate_of_gates` gained a third reverse test: a probe containing `CustomPainter` and `OgLGlassContainer` must make `ui_audit --fatal` fail.
+- 新增 `AsyncSource` 契约（`view/async/async_source.dart`）：异步视图在视觉侧声明所需数据契约，`AsyncController` 实现它，视图不再 import 控制器。
+  Added the `AsyncSource` contract: the async view declares the data contract it needs; `AsyncController` implements it.
+- 新增 `view/shell/shell_slide.dart`（切页滑入动画）与 `view/motion/` 子层（动效件与档位质量表）；`boot_splash.dart`、`refresh_indicator.dart`、`og_l_app_bar.dart` 归 `view/`。
+  Added the tab-switch slide widget and the motion sub-layer; splash, refresh indicator and app bar moved to `view/`.
+- 新增 `view/motion`、`view/async`、`view/shell`、`view/widgets/settings` 等目录划分，`core/i18n` 成为被两子层共同消费的最小内核。
+  Added the `view/motion`, `view/async`, `view/shell` and settings-widget folders; `core/i18n` becomes the minimal shared core.
+
+### 改进 / Improved
+
+- 玻璃磨砂全面废止：删除 `OgLGlassContainer` 与主题中三枚玻璃色令牌（暗色 72% / 亮色 68% / 1px 高光描边），全库唯一的 `BackdropFilter` 实现随之消失；外壳底栏改用 `colorScheme.surfaceContainer`，顶栏改用 MD3 `scrolledUnderElevation` + `surfaceTintColor`。
+  Frosted glass removed entirely, including the glass colour tokens and the only `BackdropFilter` implementation; the shell bar uses `surfaceContainer` and the top bar uses MD3 scrolled-under elevation.
+- `OgLAppBar` 由 153 行级别改为 MD3 `AppBar` 薄封装：删除自绘滚动颜色插值（`_kRange = 120`、`_kStep = 0.01` 的 `ValueNotifier` 重建）、删除自定义阴影层级，滚动抬升继承 `appBarTheme`。
+  `OgLAppBar` reduced to a thin MD3 `AppBar` wrapper: the scroll colour interpolation and custom elevations are gone.
+- `OgLLogSearchBar` 改用 MD3 `SearchBar`；`SearchBar` 不暴露 `inputFormatters`，200 字上限改在 `onChanged` 中就地裁剪并回写光标位置。
+  The log search bar now uses MD3 `SearchBar`; the 200-character cap is clipped in place in `onChanged` with the caret restored.
+- `OgLFlatTile` / `OgLFeedRow` / `OgLFlatSectionLabel` 删除，列表改 `ListTile`；分组标题统一 `OgLSectionHeader`，关于页、个人页、仓库标签页的分组标题由误替换的 `ListTile` 改回。
+  Flat tiles, feed rows and the flat section label are gone; list rows use `ListTile` and section headings use `OgLSectionHeader`, restored on three pages.
+- iOS 连续圆角废止：删除 `OgLRadius.cIos` / `cIosBorder` / `iosSheet` / `verticalTopIos` 与 `shapeIos`，对话框与底部弹层形状改为 MD3 档位（对话框 16 / 弹层上沿 `verticalTopSheet`）。
+  iOS continuous corners removed: the squircle tokens and `shapeIos` are deleted; dialogs and sheets use the MD3 scale.
+- 圆角令牌改为 `BorderRadius` 常量直用（`OgLRadius.cXs` / `cSm` / `cLg` / `cXl`），引导页、设置页、README 渲染组件等处逐处 `BorderRadius.circular(...)` 清除。
+  Radius tokens are used as ready-made `BorderRadius` constants; per-call `BorderRadius.circular` removed in onboarding, settings and the README renderer.
+- 批 1：`i18n` 迁入 `core/i18n`，七个令牌文件（间距 / 圆角 / 图标 / 字体 / 代码色板 / 窗口宽度 / 文件图标）迁入 `view/tokens`，60 个文件引用改写。
+  Batch 1: localisation moved to `core/i18n`, seven token files moved to `view/tokens`, 60 files rewired.
+- 批 2：`motion` / `tokens` / `widgets` / `theme` 组成视觉子层；`readme_view` 与 `settings_group` 依赖倒置（提示、弹窗、选色回调一律由页面注入）；设置选择弹层拆到 `controller/choice_dialog.dart`。
+  Batch 2: the view sub-layer takes shape; the README renderer and settings group are inverted to callback injection and the settings choice sheet moves to the controller layer.
+- 批 2 收尾：`file_preview` / `gh_format` / `path_rules` / `accel` / `download_proxy` / `clipboard_x` / `link_opener` 由 `util/` 归 `controller/`，624 处引用按解析重写。
+  Batch 2 tail: eight logic files moved from `util/` to `controller/`, 624 references resolved.
+- 批 3：`app/` 目录清空，交互件（`back_guard` / `choice_dialog` / `keyboard_guard` / `overlays` / `paged_controller` / `permissions` / `shortcuts` / `token_exit_warning` / `desktop_window` / `font_loader` / `font_pick` / `project_info` 等）全部归 `controller/`；`async.dart` 拆为 `controller/async_controller.dart` 与 `view/async/async_view.dart`；外壳与应用根归 `pages/`。
+  Batch 3: `app/` emptied, interactive parts moved to `controller/`, async split into controller and view halves, shell and app root moved to `pages/`.
+- 设计宪法改写为纯 MD3 定稿：单一权威结构（视觉 MD3 / 交互 MD3 / 能力归领域）、禁止事项表（每行标注对应门禁：`ui_audit` / `perf_audit` / `motion_audit`）、验收口径含反向验证。
+  The design constitution is rewritten as the pure-MD3 authority with a prohibition table naming the responsible gate.
+- 架构文档同步批 3：`ARCHITECTURE.md` §4.4 记录四子层落位与依赖方向，`SURFACE_LAYERING.md` 补依赖倒置范例，`docs/README.md` 增索引。
+  Architecture docs updated for the four sub-layers and a worked inversion example.
+- 42 个文件按新目录重排 import 顺序并写盘，`dart format` 与 `dart analyze` 双绿。
+  Import order re-sorted in 42 files for the new layout; format and analyze are both green.
 
 ### 修复 / Fixed
 
-- **首页搜索入口真正可点**：此前是一条"长得像搜索框却不可点"的静态卡片，现在点击直达仓库搜索，并带按钮语义供读屏使用。
-  The dashboard search entry is now genuinely tappable: previously a static card that looked like a search field, it now opens repository search and exposes button semantics to screen readers.
-- **仓库页悬浮按钮文字不再被裁切**：原先把带长文案的按钮塞进 56×56 的圆形容器，文字必然溢出；改为标准的扩展浮动按钮。
-  The repository FAB no longer clips its label: a text button inside a 56×56 circle is replaced by the standard extended floating action button.
-- **发行附件键值行不再溢出**：键列改为可收缩并省略，值列获得更多宽度；键与值建立字号层级。
-  Release asset key/value rows no longer overflow: the key column shrinks and ellipsizes, the value column gets the remaining width, and a type hierarchy separates keys from values.
-- **动态列表标题统一单行省略**：文件路径、标签名、草稿文件名与发现流标题不再因长文本撑破行。
-  Dynamic list titles now truncate to one line: file paths, tag names, draft file names and discovery-feed titles no longer break the row.
-- **README 事实校正**：界面语言数由误写的 6 种更正为实际的 30 种，中英文 badge 同步；移除「截图待补」占位。
-  README facts corrected: the interface language count is fixed from 6 to the actual 30 in both Chinese and English badges, and the "screenshots pending" placeholder is removed.
-
-### 规范 / Specification
-
-- 新增门禁说明见 [`docs/guides/GATES_REFERENCE.md`](docs/guides/GATES_REFERENCE.md)；审计与重构计划见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 与 `docs/SURFACE_LAYERING.md`。
-  Gate documentation lives in `docs/guides/GATES_REFERENCE.md`; architecture and layering contracts remain in `docs/ARCHITECTURE.md` and `docs/SURFACE_LAYERING.md`.
-
-## 17.2.0（2026-12-05 · 正式版）
+- `OgLSettingsGroup` 在一次正则抽取批处理中被误删，已恢复（`view/widgets/settings/settings_group.dart`）并归位视觉层；全库符号比对零丢失。
+  `OgLSettingsGroup` was dropped by a regex-extraction batch, restored in the view layer; a whole-repo symbol comparison shows zero loss.
+- 关于页 / 个人页 / 仓库标签页的分组标题调用由 `ListTile` 改回 `OgLSectionHeader`。
+  Section header call sites in the about, profile and tags pages restored.
+- 日志查找条的长度限制随组件替换失效，改在输入回调内就地裁剪并同步选区。
+  The length limit broke with the widget swap and is now enforced in the change callback.
+- `readme_view` 的 `onInvalidLink` 构造参数、设置瓦片改为记录类型加 `onPick` 回调，测试断言同步。
+  Fixed the `onInvalidLink` constructor argument and the settings tile's record + `onPick` shape, with test assertions updated.
+- `AsyncSource` 的 `@override` 注解、`OgLShellSlide` 的 `key` 参数、36 个文件的引用路径与 import 排序修正（架构迁移的直接后果）。
+  Fixed the `@override` annotation, the `key` argument of `OgLShellSlide`, and references in 36 files after the migration.
+- 批 3 CI 收口：`async_controller` 补回 `notice_center` 引用，`async_view` 文件头与 `_t` 辅助函数归位，11 个页面删除未用引用；测试的 package URI 与路径引用同步。
+  Batch 3 cleanup: missing import restored, view header and copy helper repositioned, unused imports dropped in 11 pages, test URIs synced.
+- 纯 MD3 批收口：分组标题调用、查找条裁剪、测试改用 `Material`；`glass_semantic_test` 随玻璃组件删除一并移除。
+  Pure-MD3 batch cleanup; the glass semantics test is removed together with the glass widget.
+- 格式收尾：`choice_dialog`、`async_controller`、`async_source` 与界面回归测试真实写盘（此前 `--output=none` 未落盘）。
+  Formatting written to disk for four files that a `--output=none` run had left unwritten.
 
 ### 变更 / Changed
 
-- UI 完成**纯 Material 3 重写**：删除磨砂玻璃容器（唯一 `BackdropFilter` 实现）与 iOS 连续圆角令牌，形状统一回 MD3 档位；扁平行/动态行改用 `ListTile`，应用栏与查找条改用 MD3 原生组件。
-  A pure-Material-3 UI rewrite: the single frosted-glass implementation and the iOS continuous-corner tokens are gone, shapes follow the MD3 scale, and flat/feed rows, the app bar and the search bar all use native MD3 components.
-- L3 展示层内部重组为 `view/`（视觉）/ `controller/`（交互）/ `core/`（共享）/ `pages/`（装配）四子层，`app/` 与 `util/` 目录清空；视图不再引用控制器（提示与弹窗改为回调注入）。
-  The L3 layer is reorganised into view / controller / core / pages, retiring the `app/` and `util/` directories; views no longer reference controllers.
-- 新增 `tool/surface_audit.py` 与两条纯 MD3 规则（自绘禁令、禁组件名单），纳入门禁元验证（13 支 / 3 条反向验证）。
-  Added the L3 sub-layer gate plus two pure-MD3 rules (no hand-drawn widgets, no superseded components), all covered by the gate meta-verification.
+- 门禁路径同步：`ui_audit` / `i18n_scan` / `contract_audit` 认得 `core/i18n` 与 `view/tokens` 新址，`i18n_scan` 的 Dart 侧语言表解析同步到新址，`gate_of_gates` 恢复全绿。
+  Gate paths synced to the new locations; the gate meta-verification is green again.
+- 版本号升至 17.2.0（17.2.0+172000），`CHANGELOG.md` 与 `release_notes/v17.2.0.md` 补入本版说明。
+  Version bumped to 17.2.0 (17.2.0+172000); changelog and release notes updated.
+- 更新日志体例与版本索引收口：`changed/releases.json` 补齐 v17 系列条目；`CHANGELOG.md` 补入体例与追溯边界声明、正式版标注与跳过模板统一、17.0.0 条目双语补齐；新增 `docs/audits/CHANGELOG_AUDIT.md`（断言纪律：先登记证据，后发布）。
+  Changelog conventions and release index consolidated: `releases.json` gains the v17 entries, `CHANGELOG.md` gains its convention statement, stable marking and skip template, the 17.0.0 entry becomes bilingual, and a changelog audit report with claim discipline is added.
+- 保留：语法高亮渲染器、多行编辑器、分块日志、共享标题过渡（MD3 无对应物，外壳仍为 MD3）；`ScrollAwareAction` 靠边 FAB 与动效分档制保留，视觉与转场容器改用 MD3 原生。
+  Kept: the syntax-highlighting renderer, multi-line editor, chunked log body and shared-title transition, plus the scroll-aware FAB and motion tiering on native MD3 visuals.
+- 四层架构、30 种界面语言与全部业务逻辑不变；本版不新增面向用户的业务功能。
+  The four-layer architecture, 30 interface languages and business logic are unchanged; no new user-facing features.
+
+## 17.0.0（2026-12-05 · 正式版）
+
+> **主题**：设计体系第三次裁决——自绘体系退役，回归 MD3 + Apple HIG 融合，设计宪法生效。
+
+### 新增 / Added
+
+- 新增设计宪法（`docs/DESIGN_CONSTITUTION.md`）：双权威结构（HIG 负责骨架、自有风格负责气质），冲突时可用性优先，并列出禁止事项与验收三问。
+  Added the design constitution: a two-authority model (HIG for scaffolding, in-house character for temperament), usability first on conflict, plus prohibitions and a three-question acceptance check.
+- 新增磨砂玻璃容器 `OgLGlassContainer`：全库唯一模糊实现（模糊 20、亮色 68% / 暗色 72% 底色、1px 高光描边），限 AppBar / TabBar / BottomSheet 三处。
+  Added the frosted glass container — the single blur implementation in the codebase (blur 20, white 68% / black 72%, 1px highlight border), limited to app bars, tab bars and bottom sheets.
+- 新增玻璃与终端令牌：玻璃底色、模糊强度、高光边、可访问降级底色，以及终端绿 `#3FB950`、橙 `#D29922`、蓝 `#58A6FF`。
+  Added glass and terminal tokens: glass background, blur sigma, highlight border, accessible fallback tint, plus terminal green, orange and blue.
+- 特色四件套写入宪法：ScrollAware 靠边 FAB、暗色磨砂玻璃、终端点缀色、等宽数据行。
+  The four signatures are written into the constitution: scroll-aware edge FAB, dark frosted glass, terminal accents, monospaced data rows.
+
+### 改进 / Improved
+
+- 首页：顶栏改大标题（展开 34pt / 收缩 17pt w600），标题层与底栏为磨砂玻璃，内容自玻璃下滚过。
+  Home: a large title app bar (34 pt expanded / 17 pt w600 collapsed) with glass on title and bottom bars, content scrolling beneath.
+- 设置页：改为 HIG inset grouped 分组圆角卡，组内分隔线缩进到文字起点，可进入行尾带箭头；顶栏为磨砂玻璃。
+  Settings: HIG inset grouped cards with separators indented to the text, trailing chevrons and a frosted app bar.
+- 仓库页：分支条改标准 56dp 列表行，标签栏改原生可控实现，分页体分割线与进度改标准组件。
+  Repository: the branch bar becomes a standard 56dp list row, the tab bar is natively controller-driven, and the paged body uses standard dividers and progress.
+- 其余页面归位：议题、Gist / Release 详情、代码编辑器、搜索、关于、文件预览、工作流、通知、草稿与新建页全部回到标准组件。
+  Remaining pages return to standard components: issue, gist and release details, code editor, search, about, file preview, workflows, notifications, drafts and create pages.
+- 形状：恢复 4 / 8 / 12 / 16 / 28 与胶囊档，连续圆角 16 用于对话框与弹层，面板圆角 20。
+  Shape: the 4 / 8 / 12 / 16 / 28 plus pill scale returns, with continuous 16 corners for dialogs and sheets and 20 for panels.
+- 文字缩放：系统缩放上限由 2.0 放宽至 3.2，覆盖 HIG Dynamic Type 全档。
+  Text scaling: the clamp widens from 2.0 to 3.2, covering the full HIG Dynamic Type range.
+- 语义色：恢复明暗两套静态语义色，成功 / 警示 / 信息在深浅主题下分别取值。
+  Semantic colours: light and dark static values return for success, warning and info.
+- 跟随系统配色：设置页恢复「跟随系统配色」开关，主题恢复系统动态取色链路。
+  System colour: the settings page restores the follow-system switch and dynamic colour pipeline.
+- 动效档位表升级 MD3 + iOS：0 档静默、1 档临界阻尼（ζ=1.00）、2 档轻微回弹（ζ≈0.80）、3 档回弹最明显（ζ≈0.63）并带背景虚化，错峰 12 / 24 / 36 毫秒。
+  Motion tiers upgraded to MD3 + iOS: tier 0 silent, tier 1 critically damped (ζ=1.00), tier 2 light rebound (ζ≈0.80), tier 3 strongest rebound (ζ≈0.63) with background blur; stagger 12 / 24 / 36 ms.
+- 应用栏新增透明底参数，供玻璃容器包裹顶栏的场景使用。
+  The app bar gains a transparent-background parameter for glass-wrapped bars.
 
 ### 修复 / Fixed
 
-- CI 编译与分析错误清零；格式、分析、测试与全部门禁在 CI 通过。
-  All CI compile and analysis errors resolved; format, analysis, tests and every gate pass.
+- 代码编辑器：初始化换绑控制器时在构建阶段触发刷新，现推迟到帧末执行。
+  Code editor: rebinding controllers during initialisation no longer refreshes during build; the refresh is deferred to the end of the frame.
+- 代码编辑器：补齐重复的类型定义与括号失衡，恢复文件解析。
+  Code editor: duplicated type definitions and unbalanced brackets are fixed, restoring parsing.
+- 仓库页：修正输入框的畸形参数列表（此前是级联解析错误的根源）。
+  Repository: the malformed input parameter list, the root cause of cascading parse errors, is fixed.
+- 编译与静态检查清零：本轮 63 项编译错误全部清零，分析器与格式门禁零告警。
+  Build and checks: all 63 compile errors are resolved and the analyzer and format gates report nothing.
+- 主题形状：恢复连续圆角与胶囊两种形状常量（shapeIos / shapePill）。
+  Theme shape: the continuous-corner and pill shape constants are restored.
+- 设置页：补齐分隔线、图标按钮与进度指示，半成品行恢复可用。
+  Settings: separators, icon buttons and progress indicators are completed.
+- 菜单：菜单项数据类落地，仓库页分支菜单字面量写法收敛。
+  Menus: the menu-item data class lands and the repository branch menu converges on it.
+- 入口回绑：仓库页与首页的新建入口重新绑定本地创建页，未用告警清零。
+  Entries rebound: create entries on the repository and home pages point to the local create pages again, clearing unused warnings.
+- 死变量：清理分支面板与设置页的无效变量、未用参数与告警。
+  Dead variables: unused variables and parameters in the branch sheet and settings page are removed.
+- 图标按钮：资源行图标按钮补包裹与提示文字，关闭按钮统一写法。
+  Icon buttons: asset-row buttons gain wrappers and tooltips; close buttons use one form.
 
-## 17.0.0（2026-12-03 · 正式版）
+### 变更 / Changed
 
-> **主题**：设计体系第三次裁决——MD1 自绘退役，回归 MD3 + Apple HIG 融合，设计宪法生效。
-
-### 方向调整 / Direction change
-
-- UI 设计体系从 MD1 自绘（v16）回归 **MD3 + Apple HIG 融合**：41 个 CustomPainter 自绘控件退役，`lib/surface/md1/` 删除；页面回到 MD3 组件基座。
-  The UI design system reverts from MD1 self-drawing (v16) to MD3 + Apple HIG fusion: the 41 CustomPainter controls and `lib/surface/md1/` are retired; pages return to an MD3 foundation.
-- 新增设计宪法（`docs/DESIGN_CONSTITUTION.md` + `OgLConstitution` 条款类）：令牌唯一来源、复合视觉唯一实现、玻璃大标题（色调分层法，零 BackdropFilter）、禁止清单，门禁落地。
-  Design constitution added (`docs/DESIGN_CONSTITUTION.md` + the `OgLConstitution` article class): single token source, one implementation per composite visual, glass large title (tonal layering, zero BackdropFilter) and a prohibited list — all gate-enforced.
-
-### 修复 / Fixed
-
-- CI 63 项编译错清零；动效档位表升级 MD3+iOS（受控回弹/拉满档 blur）；分析器、格式门禁零告警，586+ 测试全绿。
-  All 63 CI compile errors resolved; the motion quality table upgraded to MD3+iOS (damped spring, full-power blur); analyzer, format gate and 586+ tests all green.
-  63 CI compile errors resolved; motion table upgraded; analyzer/format/tests all green.
+- 设计方向：界面体系由自绘体系回归 MD3 + Apple HIG 融合。
+  Direction: the interface moves from self-drawing back to MD3 + Apple HIG fusion.
+- 自绘层退役：41 个自绘控件整体退役，删除 `lib/surface/md1/`（约 6100 行绘制实现 + 248 行令牌），全库自绘引用清零。
+  Self-drawn layer retired: the 41 controls retire and `lib/surface/md1/` is deleted (about 6100 painting lines + 248 token lines), with no self-drawn references left.
+- 基座恢复：回到与 v15 一致的组件基座，并恢复 `dynamic_color` 依赖与系统取色链路。
+  Foundation restored: the component foundation matches v15 again, and the dynamic colour dependency and pipeline return.
+- 默认主色：默认主色仍为 GitHub 蓝 `#0969DA`，七套备选主题色保留，不引入紫色种子色。
+  Default primary: GitHub blue `#0969DA` stays the default, seven alternates remain, no purple seed.
+- 禁止清单：禁止 Material 波纹、默认 FAB 形态与紫色种子色；禁止无主视觉锚点的页面；禁止装饰性动画；模糊材质限三处。
+  Prohibitions: no Material ripple, default FAB form or purple seed; no page without a visual anchor; no decorative animation; blur limited to three places.
+- 文档归档：docs 按 archive / audits / plans / guides 四类重组，索引同步更新。
+  Docs reorganised: the docs tree is regrouped into archive / audits / plans / guides with the index updated.
+- 审计入档：四视角审计（HIG 差距 16 条 / P0 五项、设计方向方案、MD3 合规 75 分、敌意锐评 12 分）。
+  Audits filed: four perspective reviews (16 HIG gaps with five P0, a design-direction proposal, MD3 compliance 75, hostile critique 12).
+- 补齐 9 篇历史版本的用户更新日志，恢复历史分界。
+  Nine historical user changelog entries are restored to keep the historical boundary.
+- 计划文档：MD1 与 MD2 计划标注退役与超越关系。
+  Plan docs: the MD1 and MD2 plans are marked retired and superseded.
+- 格式与导入：13 页格式对齐、导入排序与多余常量清理。
+  Format and imports: thirteen files reformatted, import order and redundant constants cleaned.
+- 保留：30 种界面语言、四层架构、业务逻辑、账号与数据。
+  Kept: 30 interface languages, the four-layer architecture, business logic, accounts and data.
 
 ## 16.0.0（2026-11-29 · 正式版）
 
-### 重写 / Rewrite
+> **主题**：界面层完全重写——41 个画布自绘控件落地，令牌回到 MD1 经典（2014）规格，主要页面全部迁移。
 
-- UI 层完全重写：41 个 CustomPainter 自绘控件（MD1 经典 2014 规范），令牌层回 MD1 色板/圆角/投影；主要页面全部迁移（943 处自绘引用），可见 Material 控件清零。
-  Complete UI rewrite: 41 CustomPainter-drawn controls (MD1 classic 2014), tokens back to MD1 palette/corners/shadows; all major pages migrated (943 references), visible Material widgets fully removed.
+### 改进 / Improved
 
-## 15.0.0（2026-11-22 · 正式版）
+- 首屏密度（密度 P0）：首页、个人页与网络页首屏改为常驻内容锚点加局部骨架；首页骨架顶部对齐，加载时布局不跳动。
+  First-screen density: home, profile and network show a persistent content anchor with local skeletons; home skeletons are top-aligned so nothing jumps.
+- 议题页排版：标签行压缩、正文区内部滚动，长议题更紧凑。
+  Issue layout: the label row is compacted and the body scrolls in place.
+- 跨页一致性（P1）：十五个页面的原生顶栏统一为同一套应用栏，标题与动作位置一致。
+  Cross-page consistency: fifteen pages share one app bar with consistent title and action placement.
+- 图标收编（P1）：35 处核心动作图标收归同一语义层，同一动作只有一种图标。
+  Icons: 35 core action icons come from one semantic source.
+- 主题色对比：七套种子色（含日落橙等浅色）下主按钮文字对比度均达 4.5:1 以上。
+  Theme-colour contrast: primary button text reaches at least 4.5:1 across seven seed colours, including light ones.
+- 语义色明暗分档：成功、警示、信息按明暗分别取值，暗色下对比明显提升。
+  Semantic colours now have separate light and dark values, lifting dark-mode contrast.
+- 错误容器色显式定义；投影口径统一为卡片 2、面板 6、弹层 8、对话框 16。
+  The error container colour is explicit; elevation is unified at card 2, panel 6, sheet 8, dialog 16.
+
+### 修复 / Fixed
+
+- 主题色选择不生效：所选主题色被忽略、主按钮始终为默认蓝；现按种子色端到端生效并匹配对应前景色。
+  Theme colour ignored: the selected seed colour now takes effect end to end with a matching foreground.
+- 自绘控件复用焦点节点导致运行期崩溃，相关焦点节点字段清理。
+  Reused focus nodes in self-drawn controls no longer crash; redundant focus-node fields are removed.
+- 异常处理块内提前返回导致异常被吞。
+  An early return inside an exception handler no longer swallows errors.
+- 仓库页标签栏取不到上层标签控制器导致构建异常。
+  The repository tab bar could not reach its ancestor tab controller, breaking the build.
+- 仓库页标签栏改由受控实现、分支条 56dp、列表行与分隔线对齐。
+  The repository tab bar is controller-driven, the branch bar is 56 high and rows align with dividers.
+- 十余个页面的应用栏标题类型不一致导致编译错误（统一以文本包装）。
+  Mismatched app-bar title types on more than ten pages are fixed.
+- 颜色常量表常量求值失败（颜色无原始相等）——键改为整数编号。
+  The colour lookup table failed constant evaluation; keys are now integer ids.
+- 语义色字段命名在定义端与消费端不一致（强轮廓字段）导致编译错误。
+  The strong-outline field now matches between definition and consumers.
+- 自绘控件构建问题：拖拽结束细节、整数到浮点、按下细节类型、修饰键判定。
+  Self-drawn control build issues: drag-end details, int-to-double, tap-down details, modifier keys.
+- 未使用导入、参数与常量清零；排除一处测试命名误报。
+  Unused imports, parameters and constants removed; one false-positive naming report excluded.
 
 ### 变更 / Changed
 
-- UX 稳定性大版本：15 席交叉审计 61 条确证问题分四批修复（主题层接地/骨架与空态/外壳与转场/反馈闭环），直指空、漂浮感与不稳定感。
-  UX stability release: 61 confirmed issues from fifteen cross-audits fixed in four batches (theme grounding / skeletons and states / shell and transitions / feedback closure), targeting emptiness, floating feel and instability.
+- 界面层重写：全部可见控件改为画布自绘，不再使用可见的通用组件，形态、间距与层级按 2014 经典规范重排。
+  Interface rewrite: all visible controls are canvas-painted; generic visible components are gone and form, spacing and elevation follow the 2014 classic spec.
+- 色板：主色靛蓝 `#3F51B5`、深一档 `#303F9F`、强调亮粉 `#FF4081`、背景 `#FAFAFA`、卡片 `#FFFFFF`、分割线 `#E0E0E0`；暗色背景 `#303030`、卡片 `#424242`、分割线 `#555555`。
+  Palette: indigo primary `#3F51B5`, darker `#303F9F`, pink accent `#FF4081`, background `#FAFAFA`, card `#FFFFFF`, divider `#E0E0E0`; dark background `#303030`, card `#424242`, divider `#555555`.
+- 字阶：display 34 / headline 24 / title 20 / subhead 16 / body 14 / caption 12 / button 14 / overline 10。
+  Type scale: display 34 / headline 24 / title 20 / subhead 16 / body 14 / caption 12 / button 14 / overline 10.
+- 尺寸与形状：应用栏 56（桌面 64）、悬浮按钮 56、按钮高 36、输入框 48、列表行 56/72、标签 48、对话框 2dp 圆角与 24dp 投影、触控目标不小于 48dp。
+  Sizing and shape: app bar 56 (64 desktop), floating button 56, button 36, input 48, list rows 56/72, tabs 48, dialogs 2dp corners and 24dp elevation, touch targets at least 48dp.
+- 投影六档：1 / 2 / 4 / 6 / 8 / 24。
+  Six elevation tiers: 1 / 2 / 4 / 6 / 8 / 24.
+- 41 个自绘控件全部就位：按钮、卡片、列表行、波纹、应用栏、输入框、开关、复选、单选、滑杆、对话框、提示条、标签、徽标、分割线、底部导航、标签栏、抽屉、侧边导航、工具栏、进度、刷新、底部面板、菜单、下拉、头像、提示气泡、滚动条、图标按钮、展开面板、步骤条、搜索栏、加载指示等。
+  All 41 self-drawn controls are in place, from buttons, cards and list rows to dialogs, navigation, menus, progress and loading indicators.
+- 页面迁移：设置与关于、首页、仓库（90 处）、议题（36 处）、代码编辑器、Gist 与 Release 详情，以及其余页面的按钮与进度圈（28 处）。
+  Page migration: settings and about, home, repository (90), issue (36), code editor, gist and release details, plus buttons and spinners elsewhere (28).
+- 代码编辑器：仅替换顶栏、保存与返回键，编辑区不动。
+  Code editor: only the top bar, save action and back button are replaced.
+- 保留：对话框内确认与输入控件、应用外壳、30 种界面语言、四层架构与全部业务逻辑。
+  Kept: in-dialog controls, the app shell, 30 interface languages, the four-layer architecture and all business logic.
+- 保留：应用容器仅作不可见的路由与通知外壳，不呈现新规范以外的视觉。
+  Kept: the app container remains an invisible routing and notification shell.
+- 新增重写规范（色板、字阶、尺寸、阴影表、41 控件清单、验收标准）与分批进度记录。
+  Added the rewrite specification (palette, type scale, sizing, elevation table, 41-control list, acceptance criteria) and per-batch progress records.
+- 十批全面审计的批 1 计划与三席报告（密度、色彩与投影、跨页一致性）入档。
+  Filed the batch-one plan and three-seat reports of a ten-batch audit (density, colour and elevation, cross-page consistency).
+
+## 15.3.0（2026-11-28 · 正式版）
+
+> **主题**：窄窗与横屏布局收口——加载骨架、错误面板与编辑器三处真实布局缺陷修复，语义字段命名回归。
+
+### 改进 / Improved
+
+- 加载骨架加可滚动承载：横屏 844×390 等矮窗下不再撑破页面，占位内容随面板滚动完整呈现。
+  Loading skeletons gain a scrollable wrapper: short landscape windows (844×390) no longer overflow and the placeholder scrolls.
+- 错误提示面板改为外层可滚动：可用高度不足时说明与操作按钮仍完整可见。
+  The error panel becomes scrollable on its outer layer, keeping the explanation and actions visible when height runs out.
+- 编辑器刷新排到帧末：内容变更通知在构建阶段到达时刷新推迟执行，输入与切换更平顺。
+  Editor refresh is deferred to the end of the frame when a content-change notification arrives during build.
+- 加载骨架与错误面板共用同一种滚动承载，矮窗下的表现一致。
+  Skeletons and the error panel share one scroll wrapper, behaving the same on short windows.
+
+### 修复 / Fixed
+
+- 修正加载骨架在横屏矮窗下溢出的问题，页面不再被裁切或出现无法触达的内容。
+  Fixed skeleton overflow on short landscape windows; content is no longer clipped or unreachable.
+- 修正错误面板在矮窗下约 6 像素的溢出，底部按钮重新可见可点。
+  Fixed the roughly 6-pixel overflow of the error panel on short windows; bottom buttons are visible again.
+- 修正编辑器在内容变更通知与绘制同时发生时的异常刷新。
+  Fixed the editor's abnormal refresh when a content-change notification coincides with painting.
+- 截图审查补齐首页用例，页面清单与用例一一对应。
+  The screenshot review now includes the home page case so every listed page has a matching case.
+- 弃用提示统一为英文表述，界面文案检查不再将其误判为待翻译文字。
+  Deprecation messages are stated in English so the copy checker no longer flags them as untranslated.
+- 只读缓存接口与实现对齐：补齐前缀参数、整数返回类型与覆盖标注。
+  The read-cache interface and implementation are aligned: prefix argument, integer return type and override annotations.
+- 分支探测变量改为局部非空，消除跨调用流分析不传播提升导致的空值告警。
+  The branch-probe variable is locally non-null, removing null warnings from flow analysis not propagating across calls.
+- 适配新版框架移除的配色字段：容器色改用当前容器色名，背景色字段补空安全处理。
+  Adapted to palette fields removed in the newer framework: container colours use the current name and background fields are null-safe.
+
+### 变更 / Changed
+
+- 语义色字段回归统一命名：36 处改用新版容器色命名，语义仍为经典体系。
+  Semantic-colour fields return to unified naming: 36 usages adopt the current container naming, semantics unchanged.
+- 字段改名同步到截图、编辑器与动效相关用例，断言与主题口径一致。
+  The rename is mirrored in screenshot, editor and motion cases so assertions match the theme.
+- 覆盖标注、引号风格与导入顺序在全库统一清理。
+  Override annotations, quote style and import order are normalised across the codebase.
+- 动效回归断言按经典档位表重写：三档不含位移与缩放，虚化全档移除，一档尾部保持静态。
+  Motion assertions follow the classic tier table: tier 3 has no offset or scale, blur removed from all tiers, tier 1 static at the tail.
+- 错峰断言改为按档位表的实际语义判定。
+  Stagger assertions now follow the real semantics of the tier table.
+- 清理未使用的数学库导入与重复导入，格式门禁对齐。
+  Unused math imports and duplicates are removed; formatting gates aligned.
+- 界面截图矩阵在持续集成中启用落盘模式，产出 126 张全量截图作为构建产物。
+  The screenshot matrix runs in persist mode in CI, producing all 126 screenshots as build artifacts.
+- 保留：业务逻辑、30 种界面语言、账号与数据均不变。
+  Kept: business logic, 30 interface languages, accounts and data are unchanged.
+
+## 15.2.0（2026-11-28 · 正式版）
+
+> **主题**：界面体系迁回经典 Material 2——配色、投影、圆角、导航与动效重新对齐；新增网络与存储运行自检。
+
+### 新增 / Added
+
+- 关于页新增「运行时门禁自检」区域，展示网络与存储两层的阈值与当前统计；新增文案同步 30 种界面语言。
+  The about page gains a runtime-gate self-check listing thresholds and counters for the network and storage layers, with new strings in 30 languages.
+- 网络异常提醒：请求失败率升高、重试集中爆发、镜像地址突增与域名解析降级四类情形，经通知中心与日志提醒，同类提醒 60 秒内去重。
+  Network alerts cover a rising failure rate, retry storms, mirror spikes and DNS degradation, delivered via notifications and logs and de-duplicated for 60 seconds.
+- 存储与日志异常提醒：日志写入不可用、单次写入失败与日志积压三类情形同样触达通知与日志。
+  Storage alerts cover unavailable log storage, failed writes and log backlogs through the same channels.
+- 启动巡检：启动后的第一屏执行一次采集，把网络与存储状态写入诊断与日志链。
+  The first screen after launch runs one collection pass, writing network and storage state into diagnostics and logs.
+
+### 改进 / Improved
+
+- 主题层重写为经典配色：主色 GitHub 蓝 `#0969DA`、辅助色灰蓝 `#57606A`、表面白 / 深色 `#121212`、错误色 `#B3261E` / 深色 `#F85149`；明暗两套关系显式给出。
+  The theme was rewritten to the classic palette: primary `#0969DA`, secondary `#57606A`, surface white / `#121212`, error `#B3261E` / `#F85149`.
+- 投影改为真实阴影并分档：卡片 2、菜单 4、弹层 8、对话框 16、顶栏 4，阴影统一黑色 26%，层级不再依赖色调分层。
+  True elevation shadows are tiered — card 2, menu 4, sheet 8, dialog 16, app bar 4 — all at 26% black; hierarchy no longer relies on tonal colour.
+- 圆角档位收敛为 2 / 4 / 8 与胶囊四档，取消 28 大圆角及其派生字段。
+  The radius scale shrinks to 2 / 4 / 8 plus pill, dropping the 28 radius and its derived fields.
+- 不再跟随系统动态取色：设置页移除「跟随系统配色」开关，深浅主题保持同一套经典配色。
+  System dynamic colour is removed: the follow-system switch leaves the settings page and both themes keep one classic palette.
+- 底部导航改为经典平移式标签栏；侧边导航去掉药丸形选中底，投影降为 4；删除多余的导航栏主题定义。
+  The bottom bar becomes the classic shifting tab bar; the side rail drops its pill indicator and uses elevation 4; redundant navigation-bar theme entries are removed.
+- 动效去掉弹性、背景虚化、错峰与缩放等表现性效果，统一采用标准缓动曲线；错误页改为主题令牌。
+  Motion drops spring, blur, stagger and scaling effects for standard easing curves; the error surface uses theme tokens.
+- 次要强调色由青绿收敛为灰蓝与错误色；容器色收敛为主色 12% 叠加。
+  The tertiary teal folds into slate grey and error; container tints collapse into a 12% primary overlay.
+- 分支条去掉多余纵向留白，高度由 80 降为 56，与列表行一致。
+  The branch bar loses surplus vertical padding, dropping from 80 to 56 to match list rows.
+- 无效按钮清零：提交页「网页查看」移除；草稿页「去创建」改为刷新；议题页「写评论」滚动并聚焦评论输入框；搜索页「去发现」改为重新搜索。
+  Dead buttons cleared: remove "view on web" on commit, turn drafts' "go create" into refresh, make "write comment" scroll and focus the field, and turn search's "go discover" into re-running the query.
+- 游客态分流：首页「新建仓库」与空态入口在未登录时跳转登录页，已登录仍进入创建页。
+  Guest routing: the home "new repository" button and empty-state entry open the login page when signed out and the create page otherwise.
+- 加载骨架改为列表行形态（6 行 × 60 高），8 处孤立转圈收编为骨架。
+  Skeletons become list rows (six rows of 60) and eight stray spinners are folded in.
+- 加载防抖由 300 毫秒缩短到 100 毫秒，切换页面的空等明显减少。
+  Loading debounce drops from 300 ms to 100 ms, cutting the wait on page switches.
+- 启动完整性校验延后到首帧之后执行（失败仍替换界面）；启动界面直接取色板，不再由种子派生。
+  Module integrity checks run after the first frame (a failure still replaces the screen); the splash reads the palette directly.
+- 语义色明暗重新校准：成功 `#1A7F37` / `#3FB950`，警示 `#9A6700` / `#D29922`，信息 `#0969DA` / `#58A6FF`。
+  Semantic colours are recalibrated per brightness: success `#1A7F37` / `#3FB950`, warning `#9A6700` / `#D29922`, info `#0969DA` / `#58A6FF`.
+
+### 修复 / Fixed
+
+- 修正设置、仓库、编辑器与发布等页面的半成品状态与参数错误。
+  Half-finished states and malformed parameters on the settings, repository, editor and release pages are fixed.
+- 切换分支后进入子目录遇到 404 时自动回到仓库根目录，不再停留在错误页。
+  A 404 in a subdirectory after a branch switch falls back to the repository root.
+- 消除预览与编辑器之间的重复读取：同一文件先预览再编辑不再重复请求。
+  Duplicate reads between preview and editor are eliminated.
+- 读取缓存下沉网络层：按地址与接受类型分键的内存缓存，认证请求默认不缓存。
+  Read caching moves into the network layer as an in-memory cache keyed by address and accept type, excluding authenticated requests by default.
+- 去掉冗余的导航栏与顶栏滚动态主题定义后，顶栏与底栏显示保持一致。
+  Removing redundant navigation-bar and app-bar scroll-elevation entries keeps both bars consistent.
+- 加载骨架在缺少主题扩展的裸环境下不再因空值崩溃。
+  Skeletons no longer crash on a null theme extension in bare environments.
+- 登录回调的异步签名、重复方法、颜色参数透传等编译与静态检查问题清零。
+  Compile and analyzer issues — async login callback, duplicated method, colour propagation — are cleared.
+
+### 变更 / Changed
+
+- 界面体系完成向经典 Material 2 迁移：删除动态取色、色调分层、药丸导航与弹性动效。
+  The UI migrates to classic Material 2: dynamic colour, tonal layering, pill navigation and spring motion are removed.
+- 界面深度复审 V2 入档：十五席闭环核对（旧 61 条严格闭环 29.5%）、回归 17 组、新发现 P0 两项、P1 二十八项，并给出七批打磨计划。
+  The second-depth UI review is filed: fifteen seats re-checked 61 old findings (29.5% strictly closed), 17 regression groups, two new P0 and 28 new P1 items, plus a seven-batch plan.
+- 全仓功能交叉审计入档：169 条问题、16 项最高优先级、12 组交叉确证。
+  A full-repository functional cross-audit is filed: 169 findings, 16 top-priority items, 12 cross-confirmed groups.
+- 界面截图矩阵扩展到全部主页面 × 明暗 × 竖横两种尺寸；持续集成注入只读令牌，缺失时回落脚本化样例。
+  The screenshot matrix spans all main pages by light/dark and portrait/landscape; CI injects a read-only token and falls back to scripted fixtures.
+- 动效与缓存相关测试断言按新语义重写。
+  Motion and cache test assertions are rewritten to the new semantics.
+- 保留：四层架构、30 种界面语言、全部业务能力与既有账号数据。
+  Kept: the four-layer architecture, 30 interface languages, all business capabilities and existing account data.
+
+## 15.0.0（2026-11-22 · 正式版）
+
+> **主题**：界面稳定性大版本——十五席交叉审计、四批修复，主题、加载、空态、外壳、转场与反馈全面收口。
+
+### 改进 / Improved
+
+- 加载态改为二段式骨架屏：空白屏加孤立转圈一律替换为结构化骨架占位，等待时可预判即将出现的内容结构。
+  Two-stage skeletons replace blank screens with bare spinners across loading states, previewing the shape of the incoming content.
+- 加载防抖与最小显示时长：300 毫秒防抖配合最小显示时长，加载态不再一闪而过，切页不再出现空白闪断。
+  A 300 ms debounce and a minimum display duration stop loading states from flashing or blanking out on page switches.
+- 空态视觉收敛：空态图标升为大号并配副标题，正文列限宽 320，页面留白不再空旷失衡。
+  Empty states use a large icon, a subtitle and a 320-wide text column, so blank pages no longer feel unbalanced.
+- 空态新增下一步入口：十二个页面的空态补上主行动按钮，新增 8 条文案并同步 30 种界面语言。
+  Twelve pages gain a primary action in their empty states, with 8 new strings translated into 30 languages.
+- 错误描述顶层化：错误文案统一在顶层生成，向使用者说明原因与可执行的下一步。
+  Error copy is generated in one top-level layer that states the cause and a workable next step.
+- 滚动融合恢复生效：顶栏随内容滚动呈现抬升状态，滚动联动不再因无效的滚动控制器假定而失效。
+  Scroll-linked app-bar elevation works again instead of depending on a stale scroll-controller assumption.
+- 启动界面统一：启动底色跟随主题；启动失败页改为可滚动，长说明不再被截断。
+  The splash follows the theme and the startup-failure page scrolls so long messages are not cut off.
+- 返回改为条件式的预测性返回，系统返回键与手势返回的连续性一致。
+  Back handling becomes conditional predictive back, keeping the system button and gesture consistent.
+
+### 修复 / Fixed
+
+- 主题层新增强轮廓语义色（对比度不低于 3:1）：分割线、卡片描边、标签、分段控件、弹层把手与输入框空闲态边界统一取用，消除「边界消失」。
+  A strong-outline token (contrast at least 3:1) is shared by dividers, card strokes, chips, segmented controls, sheet handles and idle input borders, ending vanishing edges.
+- 卡片底色提升对比并补投影，弹层按层级逐档加深；暗色模式下提示条动作文字改用正文前景色，确认与撤销可读。
+  Card surfaces gain contrast and shadows, overlays step up by level, and dark-mode notice actions switch to the body foreground.
+- 顶栏滚动抬升、侧边导航主题与禁用态不透明度（60%）三处口径统一，滚动与禁用表现一致。
+  App-bar scroll elevation, navigation-rail theming and the 60% disabled opacity follow a single rule.
+- 法律文本页与引导页的加载失败不再显示为「没有内容」，改为错误说明加原地重试；首页移除半屏占位。
+  Failed loads on the legal and onboarding pages show an error with in-place retry instead of "no content"; the home page drops a half-screen placeholder.
+- 宽屏下 720 的内容限宽只作用于内容层，顶栏改为全宽，漂浮感的直接来源消除。
+  On wide screens the 720 content cap applies to content only and the app bar goes full width, removing the main source of the floating feel.
+- 页面转场取消整页缩放，透明度与位移幅度收紧；返回时按相反方向播放退场。
+  Page transitions drop full-page scaling and use smaller opacity and offset changes, playing the exit in reverse on back.
+- 复制、刷新、删除等核心动作图标收归同一语义层，替换 8 处冲突用法。
+  Copy, refresh and delete icons come from one semantic layer, replacing eight conflicting usages.
+- 危险操作确认统一错误色语义，六处确认框收编，「放弃修改」确认同色。
+  Destructive confirmations share one error-colour treatment across six dialogs, including discard-changes.
+- 提示条按成功、说明、失败三种语气区分底色、图标与前景色；下载页原有四色提示收编到统一出口。
+  Notices now differ by background, icon and foreground across success, informational and failure tones; the download page's four-colour notices fold into the same channel.
+- 议题页四类对话框改为保存后原地显示进度、成功才关闭；仓库页六处写操作防重入，空回调改为禁用态。
+  Four issue dialogs show progress in place and close only on success; six repository write actions block re-entry and empty callbacks become disabled controls.
+- 搜索页三处可点击行补读屏语义；编辑器工具栏七个图标按钮的命中区达到 48dp。
+  Three tappable search rows gain screen-reader semantics; seven editor toolbar icon buttons reach a 48dp hit target.
+- 仓库页分支条拉伸满宽；字体调节滑杆行去掉右侧百分比小字，读数并入滑杆标签与读屏语义。
+  The repository branch bar stretches full width; the font slider row drops its trailing percentage, moving the value into the label and semantics.
+
+### 变更 / Changed
+
+- 新增十五席界面交叉审计报告（约 320 条问题）与稳定性修复计划（61 条确证、四批执行）。
+  Added the fifteen-seat cross-audit report (about 320 findings) and the stability plan (61 confirmed issues, four batches).
+- 全部 81 篇技术文档统一补上「更新时间（精确到秒）+ 版本」戳。
+  All 81 technical documents carry a last-updated timestamp (to the second) and a version.
+- 新增引导信任链、门禁参考、发布手册与内容审核报告；国际化与字体两篇按现状改写。
+  Added pages for the boot trust chain, gate reference, release runbook and a content audit; rewrote the i18n and fonts pages.
+- 对外文案统一整理，去除非面向使用者的内部命名。
+  Cleaned user-facing copy of internal naming.
+- 骨架屏、防抖、取消缩放与外壳限宽相关的回归断言随行为同步重写。
+  Regression assertions for skeletons, debounce, removed scaling and the shell width rule were rewritten to match behaviour.
+- 本轮收尾的编译错误、静态检查告警与导入顺序问题清零。
+  Compile errors, analyzer warnings and import-order issues raised during the cycle are cleared.
+- 界面修复规则补充：明确区分等待时长与动画时长。
+  UI-fix rules now distinguish wait durations from animation durations.
+- 四层架构、30 种界面语言与全部业务能力保持不变。
+  The four-layer architecture, 30 interface languages and all business capabilities are unchanged.
 
 ## 14.0.0（2026-11-20 · 正式版）
 

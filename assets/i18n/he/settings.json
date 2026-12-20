@@ -89,7 +89,7 @@
   "language": "שפה",
   "legalLanguages": "שפת הטקסטים המשפטיים",
   "legalText": "טקסטים משפטיים (רב-לשוניים)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "הטקסט הרשמי בשפה זו עדיין אינו זמין; יש להסתמך על קובץ ה-LICENSE (Apache License 2.0, במקור באנגלית) שבספריית השורש של המאגר.",
   "licenseSelf": "{name} (הפרויקט הזה)",
   "licenseTextMissing": "לא ניתן היה לקרוא את נוסח הרישיון המלא (המשאב חסר)",
   "licenses": "רישיונות קוד פתוח",

@@ -11,5 +11,5 @@
   "bodyHelper": "Obsługuje Markdown; można zostawić puste",
   "bodyTooLong": "Treść jest zbyt długa ({length}/{max} znaków); skróć ją",
   "retry": "Spróbuj ponownie",
-  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+  "titleTooLong": "Tytuł jest zbyt długi ({length}/{max} znaków). Proszę go skrócić i spróbować ponownie"
 }

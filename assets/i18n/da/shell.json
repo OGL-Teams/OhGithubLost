@@ -76,11 +76,11 @@
   "systemNotifUnavailable": "Systemnotifikationer er ikke tilgængelige. Beskeder i baggrunden logges kun: {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Kan ikke slås sammen i øjeblikket (der er konflikter / kræver gennemgang / kontrol er ikke bestået)",
-  "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）",
-  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试",
-  "errorCancelled": "已取消操作",
-  "errorTimeout": "请求超时，请稍后重试",
-  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
+  "featureAudio": "Startlyde og audioafspilning (SoLoud)",
+  "featureDynamicColor": "Dynamisk farvevalg fra systemet (Material You)",
+  "errorRejected": "Serveren afviste handlingen (parametrene bestod ikke valideringen, eller der var en konflikt)",
+  "errorServer": "Serveren er midlertidigt utilgængelig. Prøv igen senere",
+  "errorCancelled": "Handlingen er annulleret",
+  "errorTimeout": "Forespørgslen er udløbet. Prøv igen senere",
+  "errorBrowser": "Browseren kan ikke åbnes. Kontrollér systemets standardbrowserindstillinger"
 }

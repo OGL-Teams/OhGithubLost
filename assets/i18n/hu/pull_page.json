@@ -5,5 +5,5 @@
   "merged": "Összeolvasztva",
   "noChangedFiles": "Nincs módosított fájl",
   "open": "Nyitva",
-  "byAuthor": "by {login}"
+  "byAuthor": "szerző: {login}"
 }

@@ -89,7 +89,7 @@
   "language": "Språk",
   "legalLanguages": "Språk för juridiska texter",
   "legalText": "Juridiska texter (flera språk)",
-  "legalTextEmpty": "The text for this language is not available; the LICENSE (Apache License 2.0, English original) at the repository root prevails.",
+  "legalTextEmpty": "Texten på detta språk saknas för närvarande; se LICENSE-filen (Apache License 2.0, originaltext på engelska) i projektets rotkatalog som gällande.",
   "licenseSelf": "{name} (det här projektet)",
   "licenseTextMissing": "Det gick inte att läsa hela licenstexten (resurs saknas)",
   "licenses": "Licenser för öppen källkod",
