@@ -3,13 +3,13 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`lib/kernel/boot/`、`lib/main.dart`、`lib/kernel/kernel.dart`、`tool/boot_manifest.py`、`.github/workflows/build.yml`
 
-> **更新时间 / Last Updated**：2026-11-21 16:14:39　**对应版本 / Version**：v14.0.0
+> **更新时间 / Last Updated**：2026-11-21 16:14:39　**对应版本 / Version**：v26.3.2
 
 ## 1. 组件与符号表 / Components and symbols
 
 | 文件 / File | 类 / 符号 | 职责 / Role |
 | --- | --- | --- |
-| `lib/kernel/boot/boot_loader.dart` | `BootLoader`、`BootStage`、`BootResult` | 五阶段引导序列；`run()`、`_refuse()`、`evaluateExtension()` |
+| `lib/kernel/boot/boot_loader.dart` | `BootLoader`、`BootStage`、`BootResult` | 六段引导结果引导序列；`run()`、`_refuse()`、`evaluateExtension()` |
 | `lib/kernel/boot/boot_manifest.dart` | `BootManifest`、`BootModuleEntry`、`canonicalJsonEncode()`、`kSupportedManifestSchema` | 清单模型、容错解析、规范化序列化；`canonicalPayloadBytes()`、`fromJson()`、`isSchemaSupported`、`malformedModuleCount` |
 | `lib/kernel/boot/integrity_verifier.dart` | `BootIntegrityVerifier`、`IntegrityReport`、`ModuleIntegrityResult` | `verifySignature()`、`verifyModules()`、`verifyModule()`、`directoryFingerprint()`、`hashBytes()`；`ed25519PublicKeyLength = 32` |
 | `lib/kernel/boot/release_trust_root.dart` | `kOgLReleasePublicKey`、`kOgLReleasePublicKeyBase64` | 内嵌 Ed25519 公钥（v2） |
@@ -112,7 +112,7 @@ developmentBypass: !hasSignedManifest && !kReleaseMode)`。
 
 | 条件 / Condition | 结果 / Result | 用户可见表现 / User-visible effect |
 | --- | --- | --- |
-| 清单缺失且非旁路 / 解析失败 / schema 不支持 / 条目损坏 | `BootResult(succeeded: false, manifest: null, integrity: null, failureReason: ...)`；`OgLKernel.boot()` 抛 `KernelBootException` | `lib/main.dart` 第 331 行 `runApp(OgLBootFailureApp(message: error.toString()))` |
+| 清单缺失且非旁路 / 解析失败 / schema 不支持 / 条目损坏 | `BootResult(succeeded: false, manifest: null, integrity: null, failureReason: ...)`；`OgLKernel.boot()` 抛 `KernelBootException` | `lib/main.dart` 第 331 行 `runApp(OgLBootFailureApp(message: error.message))` |
 | 签名无效且非旁路 | 同上，码 `OGL-BOOT-103` | 同上；原因文本「引导清单签名校验失败（应用可能被篡改）」 |
 | 官方模块指纹不匹配 | `succeeded: true, safeMode: true`，`excludedModules` 列出失败 ID | 不拒绝启动；告警 `OGL-BOOT-102` + 诊断 `data` 含 `path` / `expected` / `actual` / `reason` |
 | 未预期装配异常 | `lib/main.dart` 兜底 `catch` | `OgLBootFailureApp(message: '启动流程出现未预期异常：$error\n\n$stackTrace')` |

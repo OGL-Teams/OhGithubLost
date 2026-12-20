@@ -189,10 +189,26 @@ class OgLKernel {
   /// 抛 [KernelBootException]：
   /// - 引导被拒绝（清单缺失/签名失败/schema 不支持）；
   /// - 模块注册或启动失败（已完成模块会先回滚）。
+
+  /// 注册期失败回滚：逆序停止已注册模块（★ 2批B P1-2）。
+  Future<void> _rollbackRegistered(List<OgLModule> registered) async {
+    for (final OgLModule module in registered.reversed) {
+      try {
+        await module.onStop();
+      } catch (error) {
+        diagnostics.error(
+          'KERNEL',
+          '注册失败回滚时停止模块异常（${module.descriptor.id}）：$error',
+          code: 'OGL-KERNEL-204',
+        );
+      }
+    }
+  }
+
   Future<KernelReport> boot(List<OgLModule> modules,
       {Set<String> expectedBridges = const <String>{}}) async {
-    if (_report != null) {
-      throw KernelBootException('内核已启动，禁止重复 boot()');
+    if (_report != null || _bootResult != null) {
+      throw KernelBootException('内核已启动/终止，禁止重复 boot()');
     }
 
     final bootResult = await bootLoader.run();
@@ -227,6 +243,7 @@ class OgLKernel {
         }
       }
     }
+    final List<OgLModule> registered = <OgLModule>[];
     for (final module in modules) {
       final id = module.descriptor.id;
       if (excluded.contains(id)) {
@@ -240,9 +257,11 @@ class OgLKernel {
       }
       try {
         bus.register(module);
+        registered.add(module);
       } on KernelModuleBusError catch (error) {
         // ★ 注册期失败（ID 重复 / 描述符非法）也是 Error 系：不经
         //   KernelBootException 就会漏网到通用兜底，模块 ID 语义丢失。
+        await _rollbackRegistered(registered);
         throw KernelBootException('模块注册失败（$id）：${error.message}', cause: error);
       }
     }

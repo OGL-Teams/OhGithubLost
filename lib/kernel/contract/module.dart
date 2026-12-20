@@ -138,7 +138,7 @@ class KernelContext {
   /// 桥注册表（每层注册且仅注册一座桥）。
   final KernelBridgeRegistry bridges;
 
-  /// 信任告警收集器（装载第三方扩展时必须上报，见 `docs/COLD_START.md`）。
+  /// 信任告警收集器（装载第三方扩展时必须上报，见 `docs/guides/COLD_START.md`）。
   final TrustWarningCollector warnings;
 
   /// 环境自检注册表（可空：内核未传入时为 `null`，模块需容错）。

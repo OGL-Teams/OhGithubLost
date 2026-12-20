@@ -17,7 +17,7 @@ final RegExp _ghToken = RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+');
 //   等复合键此前两面都漏（_kvSecret 与 _jsonSecret 均精确匹配）。
 //   宁可多替也不让凭证原样落盘（正文误伤限于恰好含这些词的键名）。
 final RegExp _kvSecret = RegExp(
-  r'''((?:[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie|signature|sig)[\w-]*)\s*[:=]\s*)("?)([^\s,;&"']+)''',
+  r'''((?:[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*)\s*[:=]\s*)("?)([^\s,;&"']+)''',
   caseSensitive: false,
 );
 final RegExp _awsKey = RegExp(r'\bAKIA[0-9A-Z]{16}\b');
@@ -27,7 +27,17 @@ final RegExp _skKey = RegExp(r'\bsk-[A-Za-z0-9_-]{16,}');
 // ★ 第 7 批审查补：JSON 引号键值形态（`{"access_token":"…"}`）与
 //   `Authorization: token <secret>` —— 此前都会原样落盘。
 final RegExp _jsonSecret = RegExp(
-  r'''("[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie|signature|x-amz-sig)[\w-]*"\s*:\s*)"[^"]*"''',
+  r'''("[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*"\s*:\s*)"[^"]*"''',
+  caseSensitive: false,
+);
+// ★ 2批B P2-1：签名类短键单独用**词边界精确匹配**（此前 `sig` 作为子串吃掉了
+//   `signatureValid`、`design`、`sig` 之外的词；而 JSON 形态 `{"sig":"…"}` 又漏脱）。
+final RegExp _sigSecret = RegExp(
+  r'''((?<![\w-])(?:x-amz-signature|x-amz-sig|signature|sig)\s*[:=]\s*)("?)([^\s,;&"']+)''',
+  caseSensitive: false,
+);
+final RegExp _jsonSigSecret = RegExp(
+  r'''("(?:x-amz-signature|x-amz-sig|signature|sig)"\s*:\s*)"[^"]*"''',
   caseSensitive: false,
 );
 final RegExp _authToken = RegExp(
@@ -51,6 +61,9 @@ String ogLRedactSecrets(String text) {
         //   会被 kv 规则先吃掉 "Basic"，base64 段留下（实测过）。
         .replaceAll(_basic, 'Basic ***')
         .replaceAllMapped(_jsonSecret, (Match m) => '${m.group(1)}"***"')
+        .replaceAllMapped(_jsonSigSecret, (Match m) => '${m.group(1)}"***"')
+        .replaceAllMapped(
+            _sigSecret, (Match m) => '${m.group(1)}${m.group(2)}***')
         .replaceAllMapped(_authToken, (Match m) => '${m.group(1)}: ***')
         .replaceAllMapped(
             _kvSecret, (Match m) => '${m.group(1)}${m.group(2)}***');

@@ -104,8 +104,11 @@ void main() async {
   final Future<({List<OgLModule> modules, Object? storageError})>
       storageFuture = baseLayerModulesOnPlatform();
 
+  // ★ 2批B P0-1：准备阶段也必须有超时与失败页（否则异常/挂起=永久占位屏）。
+  final List<String> logDirCandidates = await logDirsFuture
+      .timeout(const Duration(seconds: 5), onTimeout: () => const <String>[]);
   await OgLLogFile.init(
-    candidates: await logDirsFuture,
+    candidates: logDirCandidates,
     appVersion: kOgLAppVersion,
     buildMode: kReleaseMode ? 'release' : (kProfileMode ? 'profile' : 'debug'),
     platform: _ogLPlatformName(),
@@ -222,7 +225,7 @@ void main() async {
       policy: const BootTrustPolicy(),
       manifestPath: 'boot/manifest.json',
       // 开发旁路**仅对调试构建**开放：发布构建缺清单 / 签名无效 = 拒绝启动。
-      developmentBypass: !hasSignedManifest && !kReleaseMode,
+      developmentBypass: !hasSignedManifest && kDebugMode,
       // ★ B2：官方模块完整性校验延后到首帧之后（冷启动关键路径上最重的
       //   文件 I/O）。信任语义见 [BootLoader.verifyDeferredModules]：
       //   延后 ≠ 跳过——校验失败时下面的 `OgLBootFailureApp` 会**替换**
@@ -236,7 +239,22 @@ void main() async {
 
   // ★ 组合根：装配 L1 —— 解析平台存储（登录 / 设置 / 缓存真正落盘）；
   // 失败退回内存并把错误原样带上来（下面大声上报，绝不静默）。
-  final bootstrap = await storageFuture;
+  final ({List<OgLModule> modules, Object? storageError}) bootstrap;
+  try {
+    bootstrap = await storageFuture.timeout(
+      const Duration(seconds: 8),
+      onTimeout: () => (
+        modules: const <OgLModule>[],
+        storageError: TimeoutException('平台存储初始化超时'),
+      ),
+    );
+  } catch (error) {
+    runApp(OgLBootFailureApp(
+      message: '平台存储初始化失败，已停止加载。\n'
+          '${ogLUserError(error, log: false)}',
+    ));
+    return;
+  }
   lap('平台存储');
 
   final List<OgLModule> modules = <OgLModule>[
@@ -257,7 +275,7 @@ void main() async {
         ModuleLayer.domain.key,
         ModuleLayer.surface.key,
       },
-    );
+    ).timeout(const Duration(seconds: 15));
     lap('内核引导');
     OgLAppLog.instance.result(
       '启动',
@@ -265,11 +283,16 @@ void main() async {
       '模块 ${report.moduleStates.length} 项 / 告警 ${report.trustWarnings.length} 条 / '
           '阶段 ${report.stages.length} 个 / 安全模式=${report.safeMode}',
     );
-    for (final Object warning in report.trustWarnings) {
+    for (final BootTrustWarning warning in report.trustWarnings) {
+      // ★ 2批B P2-7：按真实严重级映射（info/danger 不再被抹平成 warning）。
       OgLAppLog.instance.add(
         '启动',
-        '信任告警：$warning',
-        severity: OgLNoticeSeverity.warning,
+        '信任告警 ${warning.code}：${warning.message}（${warning.subject}）',
+        severity: switch (warning.severity) {
+          TrustSeverity.danger => OgLNoticeSeverity.critical,
+          TrustSeverity.warn => OgLNoticeSeverity.warning,
+          TrustSeverity.info => OgLNoticeSeverity.info,
+        },
       );
     }
     final storageError = bootstrap.storageError;

@@ -84,7 +84,7 @@ class BootResult {
   /// 阶段结果（按执行顺序）。
   final List<BootStage> stages;
 
-  /// 本次引导产生的信任告警（**必须**被 UI 触达，见 docs/COLD_START.md）。
+  /// 本次引导产生的信任告警（**必须**被 UI 触达，见 docs/guides/COLD_START.md）。
   final List<BootTrustWarning> trustWarnings;
 
   /// 引导清单（拒绝启动时为 `null`）。
@@ -139,14 +139,15 @@ class BootLoader {
     required this.diagnostics,
     required this.warnings,
     this.policy = const BootTrustPolicy(),
-    this.manifestPath = 'assets/boot/manifest.json',
+    this.manifestPath = 'boot/manifest.json',
     bool developmentBypass = false,
     this.deferModuleIntegrity = false,
   }) : developmentBypass = _guardBypass(developmentBypass);
 
   /// 发布构建绝不信任调用方传来的 bypass：即使误配也强制关闭（§48 信任链不容旁路）。
   static bool _guardBypass(bool requested) {
-    if (kReleaseMode && requested) {
+    // ★ 2批B P2-3：仅 debug 构建允许旁路（profile 也是可分发产物）。
+    if (!kDebugMode && requested) {
       // 不在 release 抛异常（那会让应用启动失败）；强制关闭 + 告警。
       // 告警由 load() 中的 developmentBypass 分支产生，这里只降级为 false。
       return false;
@@ -440,19 +441,13 @@ class BootLoader {
       manifest: manifest,
       // 延后模式下首帧前的结论是"尚未校验"（null）——组合根必须随后调用
       // [verifyDeferredModules] 补上，绝不允许把 null 当"通过"展示。
-      integrity: deferredIntegrity,
+      // ★ 2批B P1-1：即时模式必须带回真实结论（此前恒 null 丢弃报告）。
+      integrity: deferModuleIntegrity ? null : integrity,
       stages: List<BootStage>.unmodifiable(stages),
       trustWarnings: warnings.warnings,
       excludedModules: List<String>.unmodifiable(excluded),
     );
   }
-
-  /// 延后模式下首帧前的完整性结论（恒 `null`；非延后模式无意义）。
-  ///
-  /// 组合根用它区分"还没校验"与"校验通过"：`BootResult.integrity == null`
-  /// 且 [deferModuleIntegrity] 为真时，**必须**在展示正常功能前完成
-  /// [verifyDeferredModules]。
-  static IntegrityReport? get deferredIntegrity => null;
 
   /// 最近一次 [run] 的引导清单（延后校验用）。
   BootManifest? _deferredManifest;
