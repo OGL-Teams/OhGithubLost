@@ -529,7 +529,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     } catch (error) {
                       OgLAppLog.instance.add('Download', ogLUserError(error),
                           severity: OgLNoticeSeverity.critical);
-                      if (mounted) {
+                      if (context.mounted) {
                         OgLNotifier.of(context).warning(ogLUserError(error));
                       }
                       return;

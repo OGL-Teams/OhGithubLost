@@ -118,7 +118,7 @@ class _DraftsPageState extends State<DraftsPage> {
     } catch (error) {
       // ★ 5B P2-11：磁盘失败必留痕 + 如实可见（此前未捕获异常）。
       OgLAppLog.instance.add(
-          'Drafts', _t('deleted') + ' · ' + ogLUserError(error),
+          'Drafts', '${_t('deleted')} · ${ogLUserError(error)}',
           severity: OgLNoticeSeverity.critical);
       if (mounted) {
         OgLNotifier.of(context).warning(ogLUserError(error));
