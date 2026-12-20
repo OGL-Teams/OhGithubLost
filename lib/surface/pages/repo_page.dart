@@ -590,8 +590,6 @@ class _RepoPageState extends State<RepoPage> {
     unawaited(_onBranchPicked(next));
   }
 
-  @override
-
   /// 分支改名/新建成功：若改的是当前浏览分支，同步 `_branch` 并清代码路径。
   void _onBranchRenamed(String oldName, String newName) {
     if (!mounted) {
@@ -602,7 +600,6 @@ class _RepoPageState extends State<RepoPage> {
         _branch = newName;
         _codePath = '';
         _codeInitialPath = null;
-        _file = null;
       }
     });
     if (_branch == newName) {
@@ -620,7 +617,6 @@ class _RepoPageState extends State<RepoPage> {
         _branch = _repo.defaultBranch;
         _codePath = '';
         _codeInitialPath = null;
-        _file = null;
       }
     });
     if (_branch == _repo.defaultBranch) {
@@ -628,6 +624,7 @@ class _RepoPageState extends State<RepoPage> {
     }
   }
 
+  @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String branchKey = _branch.isEmpty ? 'default' : _branch;
