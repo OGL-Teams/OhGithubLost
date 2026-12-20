@@ -3246,6 +3246,10 @@ class _IssuesTabState extends State<_IssuesTab> {
   }
 
   Future<void> _create() async {
+    if (!widget.canWrite) {
+      OgLNotifier.of(context).warning(_t('noWritePerm'));
+      return;
+    }
     final bool? created = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (BuildContext context) => NewIssuePage(
@@ -3331,14 +3335,17 @@ class _IssuesTabState extends State<_IssuesTab> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
-      floatingActionButton: ScrollAwareAction(
-        controller: _scroll,
-        child: FloatingActionButton.extended(
-          onPressed: _create,
-          icon: const Icon(Icons.add),
-          label: Text(_t('newIssue')),
-        ),
-      ),
+      // ★ 4批A P1-3：无写权限不给「新建议题」入口。
+      floatingActionButton: widget.canWrite
+          ? ScrollAwareAction(
+              controller: _scroll,
+              child: FloatingActionButton.extended(
+                onPressed: _create,
+                icon: const Icon(Icons.add),
+                label: Text(_t('newIssue')),
+              ),
+            )
+          : null,
       body: Column(
         children: <Widget>[
           Padding(

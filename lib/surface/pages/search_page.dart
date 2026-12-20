@@ -701,7 +701,9 @@ class _DiscoverPageState extends State<DiscoverPage>
                   'is:issue is:open $starredQuery',
                   sort: 'created',
                 );
-          _issuesStarFailed = false;
+          if (starredQuery != null) {
+            _issuesStarFailed = false;
+          }
         } on Object catch (error) {
           // ★ B6-A-05：starred 请求失败时**保留 mine 的筛选集**——此前
           //   `_mineUrls` 已被覆盖成空，筛选行与数据版本不一致。

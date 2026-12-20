@@ -120,6 +120,9 @@ class _PullPageState extends State<PullPage> {
     final List<Map<String, dynamic>> all = <Map<String, dynamic>>[];
     const int perPage = 100;
     for (int page = 1; page <= 10; page++) {
+      if (!mounted) {
+        break;
+      }
       final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
           .pullFiles(widget.fullName, widget.number,
               perPage: perPage, page: page);

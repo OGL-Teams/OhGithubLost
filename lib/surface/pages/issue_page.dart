@@ -287,6 +287,9 @@ class _IssuePageState extends State<IssuePage> {
     final List<Map<String, dynamic>> all = <Map<String, dynamic>>[];
     const int perPage = 100;
     for (int page = 1; page <= 20; page++) {
+      if (!mounted) {
+        break;
+      }
       final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
           .issueComments(widget.fullName, _number,
               perPage: perPage, page: page);
@@ -389,8 +392,9 @@ class _IssuePageState extends State<IssuePage> {
       }
       return false;
     } finally {
-      dialogBusy?.value = false;
+      // ★ 4批A P2-1：dispose 后 dialogBusy 已释放，不得再写值。
       if (mounted) {
+        dialogBusy?.value = false;
         setState(() => _busy = false);
       }
     }
@@ -470,6 +474,9 @@ class _IssuePageState extends State<IssuePage> {
       allLabels = <Map<String, dynamic>>[];
       const int perPage = 100;
       for (int page = 1; page <= 10; page++) {
+        if (!mounted) {
+          break;
+        }
         final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
             .labels(widget.fullName, perPage: perPage, page: page);
         allLabels.addAll(chunk);
@@ -585,6 +592,9 @@ class _IssuePageState extends State<IssuePage> {
   // ───────────────────────── 锁定 / 解锁 ─────────────────────────
 
   Future<void> _toggleLock() async {
+    if (_busy) {
+      return;
+    }
     final bool locking = !_locked;
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
@@ -1025,7 +1035,8 @@ class _IssuePageState extends State<IssuePage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final String body = ghStrOrNull(_issue, 'body') ?? '';
+    // ★ 4批A P1-1：正文读本地镜像 _body（编辑成功后立即回显）。
+    final String body = _body;
     final bool open = _state == 'open';
     final bool canWrite = _canWrite == true;
     return Scaffold(
@@ -1185,7 +1196,9 @@ class _IssuePageState extends State<IssuePage> {
                     comment: comment,
                     isMine: ghLogin(comment) == _viewerLogin &&
                         _viewerLogin.isNotEmpty,
-                    canManage: canWrite || ghLogin(comment) == _viewerLogin,
+                    canManage: canWrite ||
+                        (_viewerLogin.isNotEmpty &&
+                            ghLogin(comment) == _viewerLogin),
                     onMenu: () => unawaited(_showCommentActions(comment)),
                   ),
                 );

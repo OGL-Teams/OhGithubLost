@@ -159,46 +159,50 @@ class OgLIssueLabelsDialog extends StatefulWidget {
 class OgLIssueLabelsDialogState extends State<OgLIssueLabelsDialog> {
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_t('labels')),
-      content: SizedBox(
-        width: 320,
-        child: widget.allNames.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.all(OgLSpace.md),
-                child: Text(_t('noLabels')),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    for (final String name in widget.allNames)
-                      CheckboxListTile(
-                        key: ValueKey<String>('label-$name'),
-                        value: widget.selected.contains(name),
-                        onChanged: (bool? checked) {
-                          setState(() {
-                            if (checked == true) {
-                              widget.selected.add(name);
-                            } else {
-                              widget.selected.remove(name);
-                            }
-                          });
-                        },
-                        title: Text(
-                          name,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-      ),
-      actions: <Widget>[
-        _dialogCancelButton(widget.busy),
-        _dialogSaveButton(widget.busy, onSaved: () => widget.onSave(context)),
-      ],
-    );
+    // ★ 4批A P2-2：保存中禁止系统返回关闭（与其它对话框一致）。
+    return _busyPopScope(
+        widget.busy,
+        AlertDialog(
+          title: Text(_t('labels')),
+          content: SizedBox(
+            width: 320,
+            child: widget.allNames.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(OgLSpace.md),
+                    child: Text(_t('noLabels')),
+                  )
+                : SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        for (final String name in widget.allNames)
+                          CheckboxListTile(
+                            key: ValueKey<String>('label-$name'),
+                            value: widget.selected.contains(name),
+                            onChanged: (bool? checked) {
+                              setState(() {
+                                if (checked == true) {
+                                  widget.selected.add(name);
+                                } else {
+                                  widget.selected.remove(name);
+                                }
+                              });
+                            },
+                            title: Text(
+                              name,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
+          actions: <Widget>[
+            _dialogCancelButton(widget.busy),
+            _dialogSaveButton(widget.busy,
+                onSaved: () => widget.onSave(context)),
+          ],
+        ));
   }
 }
 
