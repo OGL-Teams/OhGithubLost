@@ -1,0 +1,15 @@
+{
+  "created": "The Gist is created",
+  "empty": "No Gists as yet — tap New to make one",
+  "fileCount": "{count} files there are",
+  "missingId": "This Gist hath no id, and so cannot be opened",
+  "new": "New Gist",
+  "noDescription": "(No description given)",
+  "noOpenLink": "This Gist hath no link that may be opened",
+  "openInBrowser": "Open in the browser",
+  "private": "Private",
+  "public": "Public",
+  "title": "Gists",
+  "gistsMore": "More Gists there may be",
+  "gistsLoadMore": "Load more"
+}

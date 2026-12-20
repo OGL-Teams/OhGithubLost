@@ -1,0 +1,20 @@
+{
+  "copyAll": "尽数誊录",
+  "downloadFailed": "日志下载不成：{error}",
+  "downloadLog": "下载日志至此机",
+  "downloadUnavailable": "今之存储不可书，无从存日志",
+  "downloaded": "日志已存",
+  "downloadedAt": "日志已存于 {path}",
+  "linesCount": "共 {count} 行",
+  "noLogMatch": "无相符之日志",
+  "noLogs": "无日志（或未毕其事，或令牌缺 Actions 之权）",
+  "noMatchingJob": "无相合之 job",
+  "nothingToCopy": "暂无可誊录之日志",
+  "reload": "再取",
+  "searchJobHint": "检索 job 之名",
+  "searchLogHint": "于日志中寻之（不辨大小写）",
+  "title": "运行之日志",
+  "toggleSearch": "寻日志之文",
+  "copied": "已誊录{label}",
+  "nothingToDownload": "无日志可下载"
+}

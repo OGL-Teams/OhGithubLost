@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "述文（可略，兼通 Markdown）",
+  "createFailed": "立之不成：{error}",
+  "created": "已立",
+  "draft": "草稿",
+  "draftDesc": "存为草稿，暂不发",
+  "prerelease": "预发布",
+  "prereleaseDesc": "标为 pre-release",
+  "publish": "立发布",
+  "publishing": "方发…",
+  "tagLabel": "签（tag）",
+  "tagRequired": "请先书签（如 v1.0.0）",
+  "title": "新立发布",
+  "titleLabel": "题名（可略）"
+}

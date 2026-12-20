@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Description (if thou wilt, Markdown is supported)",
+  "createFailed": "Creation hath failed: {error}",
+  "created": "Created",
+  "draft": "Draft",
+  "draftDesc": "Keep it as a draft, and publish it not yet",
+  "prerelease": "Pre-release",
+  "prereleaseDesc": "Mark it as a pre-release",
+  "publish": "Create Release",
+  "publishing": "Publishing it…",
+  "tagLabel": "Tag",
+  "tagRequired": "Prithee, fill in a tag first (as v1.0.0)",
+  "title": "New Release",
+  "titleLabel": "Title (if thou wilt)"
+}

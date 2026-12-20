@@ -1,0 +1,17 @@
+{
+  "title": "用户主页喵",
+  "notFound": "找不到这个人喵…",
+  "follow": "关注喵",
+  "following": "已关注喵",
+  "followFailed": "操作失败了喵：{error}",
+  "joined": "在 {date} 加入喵",
+  "repos": "仓库喵",
+  "followers": "关注者喵",
+  "followingLabel": "关注喵",
+  "contribution": "贡献喵",
+  "noContribution": "还没有公开的贡献喵",
+  "noRepos": "还没有公开的仓库喵",
+  "followStateFailed": "关注状态加载失败了喵",
+  "issuesLabel": "议题喵",
+  "prsLabel": "PR 喵"
+}

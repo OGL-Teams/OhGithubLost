@@ -1,0 +1,18 @@
+{
+  "downloads": "下载之管",
+  "emptyMine": "尚无仓库。点「新立仓库」以创其一",
+  "emptyStarred": "尚无星标仓库。于仓库页点「加星」即可收藏",
+  "home": "首页",
+  "loadMore": "再取更多（已 {count} 条）",
+  "mine": "吾有",
+  "newRepo": "新立仓库",
+  "notifications": "通知之枢",
+  "private": "私有",
+  "repoCreated": "已立仓库",
+  "repoCreatedName": "已立 {name}",
+  "retry": "复试",
+  "searchHint": "检索仓库…",
+  "searchTooltip": "检索仓库",
+  "starred": "星标",
+  "starsCount": "{count} 星标"
+}

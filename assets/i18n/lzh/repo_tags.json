@@ -1,0 +1,12 @@
+{
+  "title": "签",
+  "empty": "尚无签",
+  "loadFailed": "取签不成",
+  "create": "新立签",
+  "createTitle": "立签",
+  "tagName": "签之名",
+  "targetSha": "所向提交 SHA",
+  "delete": "删",
+  "deleteTitle": "删签",
+  "deleteBody": "将删去签「{name}」，提交自身无损。此事不可复。"
+}

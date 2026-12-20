@@ -1,0 +1,12 @@
+{
+  "copyContent": "Copy the Content",
+  "delete": "Cast Away",
+  "deleteDraft": "Cast Away this Draft",
+  "deleted": "The Draft is cast away",
+  "draft": "Draft",
+  "empty": "No uncommitted drafts as yet",
+  "title": "Drafts",
+  "deleteDraftDesc": "This draft shall be cast from this device, and the deed may never be undone.",
+  "openInEditor": "Open in the editor",
+  "draftGone": "This draft is no more"
+}

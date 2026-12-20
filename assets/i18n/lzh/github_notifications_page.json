@@ -1,0 +1,12 @@
+{
+  "title": "站内通知",
+  "markAllRead": "尽标为已阅",
+  "filterAll": "全部",
+  "filterParticipating": "仅与己相关者",
+  "empty": "暂无通知",
+  "unread": "未阅",
+  "allReadDone": "已尽标为已读",
+  "markReadFailed": "标记不成：{error}",
+  "loadMore": "再取更多",
+  "detailMeta": "类 {type} · 因 {reason}"
+}

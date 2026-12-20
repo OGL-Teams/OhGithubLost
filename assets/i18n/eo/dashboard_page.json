@@ -1,0 +1,18 @@
+{
+  "downloads": "Elŝutoj",
+  "emptyMine": "Ankoraŭ neniuj deponejoj — kreu unu por komenci",
+  "emptyStarred": "Ankoraŭ neniuj stelumitaj deponejoj — frapetu \u201cStelo\u201d ĉe deponejo por aldoni unu",
+  "home": "Hejmo",
+  "loadMore": "Ŝargi pli ({count} ĝis nun)",
+  "mine": "Miaj",
+  "newRepo": "Nova deponejo",
+  "notifications": "Sciigoj",
+  "private": "Privata",
+  "repoCreated": "Deponejo kreita",
+  "repoCreatedName": "{name} kreita",
+  "retry": "Reprovi",
+  "searchHint": "Serĉi deponejojn…",
+  "searchTooltip": "Serĉi deponejojn",
+  "starred": "Stelumitaj",
+  "starsCount": "{count} steloj"
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Repository Insights",
+  "languages": "Tongues spoken",
+  "topics": "Topics",
+  "license": "License",
+  "contributors": "Crew",
+  "noLanguages": "Nary a tongue counted yet",
+  "noTopics": "Nary a topic hoisted",
+  "noLicense": "Nary a License declared",
+  "noContributors": "Nary a word on the crew",
+  "contributions": "{count} Commits",
+  "others": "The rest",
+  "stars": "Stars",
+  "forks": "Forks",
+  "watchers": "Watchers",
+  "openIssues": "Open Issues",
+  "lastPush": "Last push",
+  "latestRelease": "Latest Release",
+  "noRelease": "Nary a Release yet"
+}

@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Body (optional, Markdown suppowted)",
+  "createFailed": "Cweation failed: {error}",
+  "created": "Cweated uwu",
+  "submit": "Cweate Issue :3",
+  "submitting": "Submitting… uwu",
+  "title": "New Issue uwu",
+  "titleLabel": "Titwe",
+  "titleRequired": "Pwease fill in da titwe fiwst, owo",
+  "titleHelper": "Summawize da issue in a showt titwe :3",
+  "bodyHelper": "Markdown suppowted; weave bwank if not needed uwu",
+  "bodyTooLong": "Body is too wong ({length}/{max} chawactews); pwease showten it :(",
+  "retry": "Wetwy",
+  "titleTooLong": "Titwe is too wong ({length}/{max} chawactews). Pwease showten it and twy again, uwu."
+}

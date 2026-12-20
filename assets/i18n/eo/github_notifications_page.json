@@ -1,0 +1,12 @@
+{
+  "title": "Sciigoj",
+  "markAllRead": "Marki ĉiujn kiel legitaj",
+  "filterAll": "Ĉiuj",
+  "filterParticipating": "Partoprenantaj",
+  "empty": "Neniuj sciigoj",
+  "unread": "Nelegitaj",
+  "allReadDone": "Ĉiuj markitaj kiel legitaj",
+  "markReadFailed": "Malsukcesis marki kiel legita: {error}",
+  "loadMore": "Ŝargi pli",
+  "detailMeta": "Tipo {type} · Kaŭzo {reason}"
+}

@@ -1,0 +1,18 @@
+{
+  "cancel": "Cancel",
+  "copiedEvent": "Event copied",
+  "copy": "Copy",
+  "empty": "No events do match",
+  "filterAll": "All",
+  "filterError": "Errors",
+  "filterWarning": "Warnings",
+  "markAllRead": "Mark All as Read",
+  "markRead": "Mark as Read",
+  "reset": "Reset",
+  "resetDesc": "Cleareth all events held in memory (the logs upon disk are spared).",
+  "resetTitle": "Reset the Notification Center",
+  "title": "Notifications",
+  "unread": "Unread",
+  "filterUnread": "Unread",
+  "emptyUnread": "No unread notifications"
+}

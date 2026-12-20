@@ -1,0 +1,16 @@
+{
+  "content": "Content uwu",
+  "contentHint": "Paste or type code / text :3",
+  "contentRequired": "Content can't be empty, owo",
+  "create": "Cweate",
+  "createFailed": "Cweation failed: {error}",
+  "created": "Cweated uwu",
+  "creating": "Cweating…",
+  "description": "Descwiption (optional)",
+  "fileName": "Filename (incwude extension to decide highwight wanguage)",
+  "fileNameHint": "Note: filename extension affects syntax highwighting (e.g. main.dart / app.py).",
+  "fileNameRequired": "Pwease give a filename uwu",
+  "isPublic": "Pubwic Gist",
+  "isPublicDesc": "Anyone can access via wink when pubwic :3",
+  "title": "New Gist uwu"
+}

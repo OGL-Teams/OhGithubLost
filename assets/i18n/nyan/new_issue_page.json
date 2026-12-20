@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "正文（可以留空，支持 Markdown）喵",
+  "createFailed": "创建失败喵：{error}",
+  "created": "创建好啦喵",
+  "submit": "创建议题喵",
+  "submitting": "正在提交喵…",
+  "title": "新建议题喵",
+  "titleLabel": "标题喵",
+  "titleRequired": "要先填好标题喵！",
+  "titleHelper": "用一个短短的标题把问题说清楚喵",
+  "bodyHelper": "支持 Markdown 喵，也可以留空",
+  "bodyTooLong": "正文太长啦喵（{length}/{max} 个字符），精简一下再试试吧～",
+  "retry": "再试一次喵",
+  "titleTooLong": "标题太长啦喵（{length}/{max} 个字符），精简一下再试试吧～"
+}

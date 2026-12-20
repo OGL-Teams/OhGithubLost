@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "正文（可选，支持 Markdown）",
+  "createFailed": "创建失败：{error}",
+  "created": "已创建",
+  "submit": "创建议题",
+  "submitting": "提交中…",
+  "title": "新建议题",
+  "titleLabel": "标题",
+  "titleRequired": "请先填写标题",
+  "titleHelper": "以简短标题概括问题",
+  "bodyHelper": "支持 Markdown，可留空",
+  "bodyTooLong": "正文过长（{length}/{max} 字符），请精简后重试",
+  "retry": "重试",
+  "titleTooLong": "标题过长（{length}/{max} 字符），请精简后重试"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Uzanta profilo",
+  "notFound": "Neniu tia uzanto",
+  "follow": "Sekvi",
+  "following": "Sekvata",
+  "followFailed": "Ago malsukcesis: {error}",
+  "joined": "Aliĝis la {date}",
+  "repos": "Deponejoj",
+  "followers": "Sekvantoj",
+  "followingLabel": "Sekvataj",
+  "contribution": "Kontribuoj",
+  "noContribution": "Neniuj publikaj kontribuoj",
+  "noRepos": "Neniuj publikaj deponejoj",
+  "followStateFailed": "Malsukcesis ŝargi la sekvadstaton",
+  "issuesLabel": "Issues",
+  "prsLabel": "PR-oj"
+}

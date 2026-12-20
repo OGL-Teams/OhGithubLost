@@ -1,0 +1,16 @@
+{
+  "content": "内容",
+  "contentHint": "粘贴或书代码 / 文字",
+  "contentRequired": "内容不可空",
+  "create": "立",
+  "createFailed": "立之不成：{error}",
+  "created": "已立",
+  "creating": "方立…",
+  "description": "描述（可略）",
+  "fileName": "文卷之名（含后缀，定高亮之语）",
+  "fileNameHint": "提示：文卷后缀关乎高亮之语（如 main.dart / app.py）。",
+  "fileNameRequired": "请书文卷之名",
+  "isPublic": "公开 Gist",
+  "isPublicDesc": "公开之后，人人可假链接而览",
+  "title": "新立 Gist"
+}

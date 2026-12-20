@@ -1,0 +1,16 @@
+{
+  "content": "Content",
+  "contentHint": "Paste or write thy code / text",
+  "contentRequired": "The content may not be empty",
+  "create": "Create",
+  "createFailed": "Creation hath failed: {error}",
+  "created": "Created",
+  "creating": "Making it…",
+  "description": "Description (if thou wilt)",
+  "fileName": "Filename (add its extension, that the tongue of highlighting be known)",
+  "fileNameHint": "Note: the filename's extension doth govern the syntax highlighting (as main.dart / app.py).",
+  "fileNameRequired": "Prithee, give a filename",
+  "isPublic": "Public Gist",
+  "isPublicDesc": "When it is public, any may reach it by the link",
+  "title": "New Gist"
+}

@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Body (optional, Markdown be welcome)",
+  "createFailed": "Couldn't make her: {error}",
+  "created": "She be made",
+  "submit": "Raise the Issue",
+  "submitting": "Sendin' her off…",
+  "title": "New Issue",
+  "titleLabel": "Title",
+  "titleRequired": "Write down a title first, aye",
+  "titleHelper": "Sum her up in one short title",
+  "bodyHelper": "Markdown be welcome; leave it blank if ye've naught to say",
+  "bodyTooLong": "Body be too long ({length}/{max} characters) — trim her down and try again",
+  "retry": "Try again",
+  "titleTooLong": "Title be too long ({length}/{max} characters). Trim her down and try again."
+}

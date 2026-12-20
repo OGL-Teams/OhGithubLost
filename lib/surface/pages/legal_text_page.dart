@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_language_names.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
@@ -179,7 +180,13 @@ class _LegalTextPageState extends State<LegalTextPage> {
                         for (final OgLLocale item in OgLI18n.locales)
                           DropdownMenuItem<String>(
                             value: item.code,
-                            child: Text('${item.label} (${item.code})'),
+                            child: Text(
+                              ogLLanguageOptionLabel(
+                                code: item.code,
+                                nativeLabel: item.label,
+                                uiLocale: OgLI18n.instance.locale,
+                              ),
+                            ),
                           ),
                       ],
                     ),

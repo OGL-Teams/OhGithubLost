@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Descwiption (optional, Markdown suppowted)",
+  "createFailed": "Cweation failed: {error}",
+  "created": "Cweated uwu",
+  "draft": "Dwaft",
+  "draftDesc": "Save as dwaft, don't pubwish yet :3",
+  "prerelease": "Pwe-wewease",
+  "prereleaseDesc": "Mawk as pwe-wewease uwu",
+  "publish": "Cweate Wewease",
+  "publishing": "Pubwishing…",
+  "tagLabel": "Tag uwu",
+  "tagRequired": "Pwease fill in a tag fiwst (e.g. v1.0.0), owo",
+  "title": "New Wewease :3",
+  "titleLabel": "Titwe (optional)"
+}

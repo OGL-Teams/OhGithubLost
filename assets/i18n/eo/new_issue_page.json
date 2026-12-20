@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Teksto (nedeviga, Markdown subtenata)",
+  "createFailed": "Kreado malsukcesis: {error}",
+  "created": "Kreita",
+  "submit": "Krei issue",
+  "submitting": "Sendata…",
+  "title": "Nova issue",
+  "titleLabel": "Titolo",
+  "titleRequired": "Bonvolu unue enigi la titolon",
+  "titleHelper": "Resumu la issue per mallonga titolo",
+  "bodyHelper": "Markdown estas subtenata; lasu malplena se ne necesas",
+  "bodyTooLong": "La teksto estas tro longa ({length}/{max} signoj); bonvolu mallongigi ĝin",
+  "retry": "Reprovi",
+  "titleTooLong": "La titolo estas tro longa ({length}/{max} signoj). Bonvolu mallongigi ĝin kaj reprovi."
+}

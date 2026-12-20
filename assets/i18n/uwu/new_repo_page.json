@@ -1,0 +1,12 @@
+{
+  "create": "Cweate Wepository :3",
+  "createFailed": "Cweation failed: {error}",
+  "created": "Cweated uwu",
+  "creating": "Cweating…",
+  "description": "Descwiption (optional)",
+  "nameLabel": "Wepository Name",
+  "nameRequired": "Pwease fill in da wepository name fiwst, uwu",
+  "private": "Pwivate Wepository",
+  "privateDesc": "Visibwe onwy to u :3",
+  "title": "New Wepository"
+}

@@ -1,0 +1,18 @@
+{
+  "cancel": "Nuligi",
+  "copiedEvent": "Evento kopiita",
+  "copy": "Kopii",
+  "empty": "Neniuj kongruaj eventoj",
+  "filterAll": "Ĉiuj",
+  "filterError": "Eraroj",
+  "filterWarning": "Avertoj",
+  "markAllRead": "Marki ĉiujn kiel legitaj",
+  "markRead": "Marki kiel legita",
+  "reset": "Restarigi",
+  "resetDesc": "Forigas ĉiujn eventojn el la memoro (diskaj protokoloj restas).",
+  "resetTitle": "Restarigi la sciigocentron",
+  "title": "Sciigoj",
+  "unread": "Nelegitaj",
+  "filterUnread": "Nelegitaj",
+  "emptyUnread": "Neniuj nelegitaj sciigoj"
+}

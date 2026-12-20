@@ -1,0 +1,15 @@
+{
+  "created": "Gist 创建好啦喵～",
+  "empty": "还没有 Gist 片段喵，点「新建」来做第一个吧～",
+  "fileCount": "{count} 个文件喵",
+  "missingId": "这条 Gist 缺了 id，人家打不开喵",
+  "new": "新建 Gist 喵",
+  "noDescription": "（没有描述喵）",
+  "noOpenLink": "这条 Gist 没有能打开的链接喵",
+  "openInBrowser": "在浏览器里打开喵",
+  "private": "私密喵",
+  "public": "公开喵",
+  "title": "Gist 片段喵",
+  "gistsMore": "可能还有更多 Gist 喵",
+  "gistsLoadMore": "再加载一些喵"
+}

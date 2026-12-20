@@ -1,0 +1,20 @@
+{
+  "title": "仓库之剖视",
+  "languages": "语言",
+  "topics": "题旨",
+  "license": "许可证",
+  "contributors": "献力者",
+  "noLanguages": "暂无语言之数",
+  "noTopics": "未设题旨之签",
+  "noLicense": "未声明许可证",
+  "noContributors": "暂无献力者之数",
+  "contributions": "{count} 次提交",
+  "others": "其它",
+  "stars": "星标",
+  "forks": "复刻",
+  "watchers": "关注",
+  "openIssues": "未闭议题",
+  "lastPush": "最近推送",
+  "latestRelease": "最新发布",
+  "noRelease": "暂无发布"
+}

@@ -1,0 +1,18 @@
+{
+  "downloads": "Downloads",
+  "emptyMine": "No repositories as yet — make one to begin",
+  "emptyStarred": "No starred repos as yet — tap Star upon a repo to add one",
+  "home": "Home",
+  "loadMore": "Load more ({count} thus far)",
+  "mine": "Mine",
+  "newRepo": "New Repository",
+  "notifications": "Notifications",
+  "private": "Private",
+  "repoCreated": "The repository is created",
+  "repoCreatedName": "Made {name}",
+  "retry": "Try again",
+  "searchHint": "Seek among repositories…",
+  "searchTooltip": "Seek among repositories",
+  "starred": "Starred",
+  "starsCount": "{count} stars bestowed"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Tagz uwu",
+  "empty": "No tagz yet, owo",
+  "loadFailed": "Couwdn't woad tagz :(",
+  "create": "New tag uwu",
+  "createTitle": "Cweate tag :3",
+  "tagName": "Tag name uwu",
+  "targetSha": "Tawget commit SHA",
+  "delete": "Dewete",
+  "deleteTitle": "Dewete tag uwu",
+  "deleteBody": "Dewete tag \"{name}\"? Commits awe not affected. Dis can't be undone, owo."
+}

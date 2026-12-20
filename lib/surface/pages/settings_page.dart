@@ -43,6 +43,7 @@ import '../controller/permissions.dart';
 import '../controller/project_info.dart';
 import '../controller/star_signal.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../core/i18n/og_l_language_names.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
@@ -814,7 +815,14 @@ class _SettingsPageState extends State<SettingsPage> {
           current: _settings.settings.languageCode,
           options: <OgLSettingsChoice<String>>[
             for (final OgLLocale item in OgLI18n.locales)
-              OgLSettingsChoice<String>(value: item.code, label: item.label),
+              OgLSettingsChoice<String>(
+                value: item.code,
+                label: ogLLanguageOptionLabel(
+                  code: item.code,
+                  nativeLabel: item.label,
+                  uiLocale: OgLI18n.instance.locale,
+                ),
+              ),
           ],
           onSelected: (String code) => unawaited(_setLanguage(code)),
         ),

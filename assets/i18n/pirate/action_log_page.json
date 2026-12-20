@@ -1,0 +1,20 @@
+{
+  "copyAll": "Copy the whole lot",
+  "downloadFailed": "Couldn't haul down the logs: {error}",
+  "downloadLog": "Haul the logs ashore",
+  "downloadUnavailable": "The hold won't take writin' — can't stow the logs",
+  "downloaded": "Logs be stowed",
+  "downloadedAt": "Logs be stowed at {path}",
+  "linesCount": "{count} lines in all",
+  "noLogMatch": "Nary a log line matched yer hunt",
+  "noLogs": "Nary a log (the job may not be done yet, or the Token lacks Actions permissions)",
+  "noMatchingJob": "Nary a matchin' job aboard",
+  "nothingToCopy": "Nary a log to copy",
+  "reload": "Haul 'em in afresh",
+  "searchJobHint": "Hunt by job name",
+  "searchLogHint": "Hunt in the logs (case don't matter)",
+  "title": "Run Logs",
+  "toggleSearch": "Hunt through the log lines",
+  "copied": "Copied yer {label}",
+  "nothingToDownload": "Nary a log to haul down"
+}

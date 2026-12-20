@@ -10,20 +10,52 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
-## 未发布 / Unreleased
+## 27.1.0（2026-12-20 · 正式版）
 
-> 仓库洞察与用户主页已接入：仓库页元信息条整条点击进入全屏数据看板；搜索结果新增「用户」分类；仓库页头像可直达用户主页。
+> 仓库洞察与用户主页正式接入，新增七种娱乐语言，语言选择列表附上当前界面语言的译名。
+> Repository insights and user profiles wired in, seven fun languages added, and the language picker shows each language's name in the current interface language.
 
 ### 新增 / Added
 
-- 仓库页「最后提交 / 最新 Release」元信息条整条可点，进入全屏仓库洞察页（概览数字、语言占比、主题、许可证、贡献者）；更多菜单也提供入口。
-  The repository meta bar (last commit / latest release) opens a full-screen insights page with overview stats, language shares, topics, licence and contributors; the overflow menu offers the same entry.
-- 搜索结果新增「用户」分类：头像、登录名、资料摘要，点击进入用户主页。
-  Search gains a Users tab with avatars, login names and profile summaries that open the user page.
-- 用户主页改为沉浸式布局：渐变封面与压边头像、三格数据看板、通栏关注按钮、资料胶囊、贡献看板与懒加载仓库卡片流。
-  The user page adopts an immersive layout: gradient cover with overlapping avatar, three-stat dashboard, full-width follow button, profile chips, contribution stats and a lazily loaded repository card feed.
+- 仓库页「最后提交 / 最新发布」元信息条整条可点，进入全屏仓库洞察页（概览大数字、最近推送与最新发布、语言占比、主题、许可证、贡献者）；右上角菜单同样提供入口。
+  The repository meta bar (last commit / latest release) opens a full-screen insights page with overview figures, last push and latest release, language shares, topics, licence and contributors; the overflow menu offers the same entry.
+- 新增沉浸式用户主页：渐变封面与压边大头像、三格数据看板、通栏关注按钮、资料胶囊、议题与 PR 贡献看板、懒加载仓库卡片流。
+  Added an immersive user profile: gradient cover with overlapping avatar, three-stat dashboard, full-width follow button, profile chips, issue/PR contribution stats and a lazy repository card feed.
+- 搜索结果新增「用户」分类，带头像、登录名与简介，点击进入用户主页。
+  Search gains a Users tab with avatars, login names and summaries that open the user page.
 - 仓库页所有者头像、议题与 PR 作者头像、提交作者头像均可点击进入用户主页。
-  Owner avatars and issue/PR/commit author avatars on the repository page now open the user page.
+  Owner, issue/PR author and commit author avatars on the repository page now open the user page.
+- 新增七种娱乐语言：文言汉字、世界语、猫娘语、海盗语、莎翁英语、萌语、中二病语；各 31 分片 / 1299 键逐条人工译写，可在设置中选用。
+  Added seven fun languages — Classical Chinese, Esperanto, Catgirl, Pirate Speak, Shakespearean English, UwU Speak and Chuunibyou — each with 31 hand-written shards / 1299 keys, selectable in Settings.
+- 语言选择列表每项显示「原生名称 + 括号内当前界面语言的译名」（如「English（英语）」「简体中文 (Simplified Chinese)」）；当前语言自身不加括号。
+  Each language-picker entry shows the native name plus its translation in the current interface language; the active language itself has no parentheses.
+
+### 改进 / Improved
+
+- 补齐 24 语种中残留的 10 个中文键、法律空态与法律效力声明的德/法/俄及 24 语种译文，并修正 30 语种中语言名称的同形未译问题。
+  Filled ten untranslated Chinese keys in 24 locales, legal empty-state and authority statements for German/French/Russian and 24 locales, and identical-to-English language names in 30 locales.
+- 语言名称本地化表覆盖全部常驻语种；娱乐语言名称只在中文与英文界面分别显示中文名与英文名，其余界面回落英文名。
+  Language-name localization covers all regular locales; fun-language names appear in Chinese or English respectively, falling back to English elsewhere.
+- 用户主页关注状态读取与切换延续代次守卫与防重入；仓库洞察四路数据并行加载，可分别重试。
+  Follow state on the user page keeps generation guards and re-entry protection; the four insights sources load in parallel with independent retry.
+- 仓库页头像补充按钮语义与登录名读屏标签，点击区域达到标准尺寸。
+  Repository avatars gain button semantics, login-name screen-reader labels and a standard tap target.
+
+### 修复 / Fixed
+
+- 修复德语、法语、俄语在法律文本缺失提示与法律效力声明上误用英文的问题。
+  Fixed German, French and Russian using English for the legal empty-state notice and authority statement.
+- 修复语言列表中当前语言重复显示括号名称的问题；修复部分语种作者标签与贡献计数与英文同形的问题。
+  Fixed the active language duplicating its parenthetical name, and author labels / contribution counts identical to English in several locales.
+
+### 变更 / Changed
+
+- 37 语种（30 常规 + 7 娱乐）× 31 分片 × 1299 键；语言清单、运行时代码与构建资源三处一致。
+  37 locales (30 standard + 7 fun) × 31 shards × 1299 keys, consistent across locale list, runtime code and build assets.
+- 更新多语言维护文档（语种分工、名称本地化表、校验流程）；重写 v15.0.0–v27.0.0 的发布说明、更新日志与 GitHub Release 正文。
+  Updated the i18n maintenance guide (locale ownership, language-name table, verification flow); rewrote release notes, changelog entries and GitHub Release bodies for v15.0.0–v27.0.0.
+- 版本号升至 27.1.0（27.1.0+270100）。
+  Version bumped to 27.1.0 (27.1.0+270100).
 
 ## 27.0.0（2026-12-20 · 正式版）
 

@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Priskribo (nedeviga, Markdown subtenata)",
+  "createFailed": "Kreado malsukcesis: {error}",
+  "created": "Kreita",
+  "draft": "Malneto",
+  "draftDesc": "Konservi kiel malneton, ne ankoraŭ publikigi",
+  "prerelease": "Antaŭeldono",
+  "prereleaseDesc": "Marki kiel antaŭeldonon",
+  "publish": "Krei eldonon",
+  "publishing": "Publikigata…",
+  "tagLabel": "Etikedo",
+  "tagRequired": "Bonvolu unue enigi etikedon (ekz. v1.0.0)",
+  "title": "Nova eldono",
+  "titleLabel": "Titolo (nedeviga)"
+}

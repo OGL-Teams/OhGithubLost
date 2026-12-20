@@ -1,0 +1,20 @@
+{
+  "title": "Deponeja superrigardo",
+  "languages": "Lingvoj",
+  "topics": "Temoj",
+  "license": "Permesilo",
+  "contributors": "Kontribuantoj",
+  "noLanguages": "Neniu lingva statistiko",
+  "noTopics": "Neniuj temoj agorditaj",
+  "noLicense": "Neniu permesilo deklarita",
+  "noContributors": "Neniuj datumoj pri kontribuantoj",
+  "contributions": "{count} komitoj",
+  "others": "Aliaj",
+  "stars": "Steloj",
+  "forks": "Forkoj",
+  "watchers": "Observantoj",
+  "openIssues": "Malfermitaj issues",
+  "lastPush": "Lasta puŝo",
+  "latestRelease": "Plej nova eldono",
+  "noRelease": "Ankoraŭ neniuj eldonoj"
+}

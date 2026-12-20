@@ -1,0 +1,15 @@
+{
+  "created": "Gist kreita",
+  "empty": "Ankoraŭ neniuj Gist-oj — frapetu \u201cNova\u201d por krei unu",
+  "fileCount": "{count} dosieroj",
+  "missingId": "Ĉi tiu Gist ne havas identigilon, do ĝi ne povas esti malfermita",
+  "new": "Nova Gist",
+  "noDescription": "(Neniu priskribo)",
+  "noOpenLink": "Ĉi tiu Gist ne havas malfermeblan ligilon",
+  "openInBrowser": "Malfermi en retumilo",
+  "private": "Privata",
+  "public": "Publika",
+  "title": "Gist-oj",
+  "gistsMore": "Pli da Gist-oj eble disponeblas",
+  "gistsLoadMore": "Ŝargi pli"
+}

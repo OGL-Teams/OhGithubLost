@@ -1,0 +1,12 @@
+{
+  "create": "Make the Repository",
+  "createFailed": "Couldn't make her: {error}",
+  "created": "She be made",
+  "creating": "Makin' her…",
+  "description": "Description (optional, matey)",
+  "nameLabel": "Repository Name",
+  "nameRequired": "Write down a repository name first, aye",
+  "private": "Private Repository",
+  "privateDesc": "Only yer own eyes may see her",
+  "title": "New Repository"
+}

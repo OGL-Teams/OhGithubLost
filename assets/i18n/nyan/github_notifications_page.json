@@ -1,0 +1,12 @@
+{
+  "title": "站内通知喵",
+  "markAllRead": "全部标为已读喵",
+  "filterAll": "全部喵",
+  "filterParticipating": "只看人家参与的喵",
+  "empty": "还没有通知喵～",
+  "unread": "未读喵",
+  "allReadDone": "全都标成已读啦喵～",
+  "markReadFailed": "标记失败喵：{error}",
+  "loadMore": "再加载一些喵",
+  "detailMeta": "类型 {type} · 原因 {reason} 喵"
+}

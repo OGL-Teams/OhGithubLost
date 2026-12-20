@@ -4,7 +4,7 @@
 > 基线：main 分支 `dfd867f`（v11.2.0，CI/Build 全绿）；质量依据
 > `docs/QUALITY_STANDARD.md`（59 条原则）+ `AGENTS.md`（分层与门禁数字）。
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.1.0
 
 ## 机制
 

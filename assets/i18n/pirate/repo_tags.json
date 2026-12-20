@@ -1,0 +1,12 @@
+{
+  "title": "Tags",
+  "empty": "Nary a tag yet",
+  "loadFailed": "Couldn't haul in the tags",
+  "create": "New tag",
+  "createTitle": "Forge a tag",
+  "tagName": "Tag name",
+  "targetSha": "Target Commit SHA",
+  "delete": "Sink it",
+  "deleteTitle": "Sink the tag",
+  "deleteBody": "This'll sink the tag \"{name}\"; the Commit itself be untouched. No takin' it back."
+}

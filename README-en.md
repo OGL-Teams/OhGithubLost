@@ -13,7 +13,7 @@ Browse and commit repositories, handle Issues / PRs / Releases / Actions, and ma
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#platform-support)
-[![i18n](https://img.shields.io/badge/i18n-30%20languages-informational)](docs/guides/I18N.md)
+[![i18n](https://img.shields.io/badge/i18n-37%20languages-informational)](docs/guides/I18N.md)
 
 <br>
 
@@ -49,7 +49,7 @@ Users install from release artifacts; developers can read [`docs/ARCHITECTURE.md
 - **Multi-account and token safety**: switch accounts freely; tokens live only in the system keystore on-device, are masked in UI and logs, and are deleted on sign-out.
 - **Downloads and drafts**: multi-connection chunked downloads with resume; the editor persists uncommitted drafts and restores them when you reopen the file.
 - **Network resilience**: built-in DoH, automatic retry and rate-limit backoff; failures are reported as they are, never silently swallowed. Release-asset downloads may use a **user-supplied acceleration proxy** (off by default; the app ships no proxy of its own).
-- **Internationalization and motion**: 30 interface languages (including Simplified Chinese / Traditional Chinese / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español); zero hardcoded strings, enforced by CI. Motion has seven levels (0–6: off / low / middle / high / xhigh / max / ultra) — lowering the level cuts cost, not effects.
+- **Internationalization and motion**: 37 interface languages (30 standard + 7 fun languages, including Simplified Chinese / Traditional Chinese / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español); zero hardcoded strings, enforced by CI. Motion has seven levels (0–6: off / low / middle / high / xhigh / max / ultra) — lowering the level cuts cost, not effects.
 
 ## Platform support
 

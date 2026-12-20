@@ -1,0 +1,12 @@
+{
+  "create": "Krei deponejon",
+  "createFailed": "Kreado malsukcesis: {error}",
+  "created": "Kreita",
+  "creating": "Kreata…",
+  "description": "Priskribo (nedeviga)",
+  "nameLabel": "Nomo de la deponejo",
+  "nameRequired": "Bonvolu unue enigi la nomon de la deponejo",
+  "private": "Privata deponejo",
+  "privateDesc": "Videbla nur por vi",
+  "title": "Nova deponejo"
+}

@@ -1,0 +1,20 @@
+{
+  "copyAll": "Kopii ĉion",
+  "downloadFailed": "Elŝuto de protokolo malsukcesis: {error}",
+  "downloadLog": "Elŝuti protokolojn",
+  "downloadUnavailable": "La konservejo ne estas skribebla; ne eblas konservi protokolojn",
+  "downloaded": "Protokoloj konservitaj",
+  "downloadedAt": "Protokoloj konservitaj al {path}",
+  "linesCount": "{count} linioj",
+  "noLogMatch": "Neniu kongrua protokola enhavo",
+  "noLogs": "Neniuj protokoloj (la tasko eble ne finiĝis, aŭ la Token mankas al permesoj por Actions)",
+  "noMatchingJob": "Neniu kongrua tasko trovita",
+  "nothingToCopy": "Neniu protokolo por kopii",
+  "reload": "Refreŝigi",
+  "searchJobHint": "Serĉi nomon de tasko",
+  "searchLogHint": "Serĉi en protokoloj (usklecdistinge)",
+  "title": "Protokoloj de la rulo",
+  "toggleSearch": "Serĉi en protokoloj",
+  "copied": "Kopiita: {label}",
+  "nothingToDownload": "Neniu protokolo disponebla por elŝuti"
+}

@@ -1,0 +1,16 @@
+{
+  "content": "Enhavo",
+  "contentHint": "Algluu aŭ tajpu kodon / tekston",
+  "contentRequired": "Enhavo ne povas esti malplena",
+  "create": "Krei",
+  "createFailed": "Kreado malsukcesis: {error}",
+  "created": "Kreita",
+  "creating": "Kreata…",
+  "description": "Priskribo (nedeviga)",
+  "fileName": "Dosiernomo (inklude etendon por difini la kolorigan lingvon)",
+  "fileNameHint": "Noto: la dosiera etendo influas la sintaksan kolorigadon (ekz. main.dart / app.py).",
+  "fileNameRequired": "Bonvolu doni dosiernomon",
+  "isPublic": "Publika Gist",
+  "isPublicDesc": "Iu ajn povas aliri ĝin per ligilo, kiam ĝi estas publika",
+  "title": "Nova Gist"
+}

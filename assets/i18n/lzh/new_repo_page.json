@@ -1,0 +1,12 @@
+{
+  "create": "立仓库",
+  "createFailed": "立之不成：{error}",
+  "created": "已立",
+  "creating": "方立…",
+  "description": "描述（可略）",
+  "nameLabel": "仓库之名",
+  "nameRequired": "请先书仓库之名",
+  "private": "私有仓库",
+  "privateDesc": "唯己可见",
+  "title": "新立仓库"
+}

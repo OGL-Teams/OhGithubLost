@@ -1,0 +1,15 @@
+{
+  "created": "已立 Gist",
+  "empty": "尚无 Gist 片段。点「新立」以创其一",
+  "fileCount": "{count} 卷",
+  "missingId": "此 Gist 缺 id，无从开启",
+  "new": "新立 Gist",
+  "noDescription": "（无述）",
+  "noOpenLink": "此 Gist 无链接可启",
+  "openInBrowser": "于浏览器开之",
+  "private": "私密",
+  "public": "公开",
+  "title": "Gist 片段",
+  "gistsMore": "或尚有更多 Gist",
+  "gistsLoadMore": "再取更多"
+}

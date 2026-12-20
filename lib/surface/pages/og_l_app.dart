@@ -312,6 +312,16 @@ Locale ogLMaterialLocaleOf(String code) {
   if (code == 'zh') {
     return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
   }
+  // 娱乐语言借用最接近的 Material 本地化（中文系用简中，其余用英文）。
+  if (code == 'lzh' || code == 'nyan' || code == 'chuuni') {
+    return const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+  }
+  if (code == 'eo' ||
+      code == 'pirate' ||
+      code == 'shakespeare' ||
+      code == 'uwu') {
+    return const Locale('en');
+  }
   final int sep = code.indexOf('_');
   if (sep > 0 && sep < code.length - 1) {
     return Locale(code.substring(0, sep), code.substring(sep + 1));

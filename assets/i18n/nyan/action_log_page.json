@@ -1,0 +1,20 @@
+{
+  "copyAll": "全部复制喵",
+  "downloadFailed": "日志下载失败了喵：{error}",
+  "downloadLog": "把日志下载到本地喵",
+  "downloadUnavailable": "现在的存储方案不能写入喵，日志存不下来",
+  "downloaded": "日志保存好啦喵",
+  "downloadedAt": "日志已经保存到 {path} 喵",
+  "linesCount": "一共 {count} 行喵",
+  "noLogMatch": "没有找到匹配的日志内容喵",
+  "noLogs": "还没有日志喵（可能还没跑完，或者令牌缺少 Actions 权限）",
+  "noMatchingJob": "没有匹配的 job 喵",
+  "nothingToCopy": "现在没有可以复制的日志喵",
+  "reload": "重新拉取喵",
+  "searchJobHint": "搜 job 的名字喵",
+  "searchLogHint": "在日志里查找喵（不分大小写）",
+  "title": "运行日志喵",
+  "toggleSearch": "查找日志内容喵",
+  "copied": "{label}已经复制好啦喵",
+  "nothingToDownload": "没有可以下载的日志喵"
+}

@@ -1,0 +1,20 @@
+{
+  "copyAll": "Copy aww :3",
+  "downloadFailed": "Wog downwoad failed: {error}",
+  "downloadLog": "Downwoad wogs uwu",
+  "downloadUnavailable": "Stowage is not wwitabwe; can't save wogs :(",
+  "downloaded": "Wogs saved owo",
+  "downloadedAt": "Wogs saved to {path}",
+  "linesCount": "{count} wines",
+  "noLogMatch": "No matching wog content",
+  "noLogs": "No wogs (job may be unfinished, or Token wacks Actions pewmissions)",
+  "noMatchingJob": "No matching job found, owo",
+  "nothingToCopy": "No wogs to copy uwu",
+  "reload": "Wefwesh",
+  "searchJobHint": "Seawch job name",
+  "searchLogHint": "Seawch in wogs (case-insensitive)",
+  "title": "Wun Wogs :3",
+  "toggleSearch": "Seawch in wogs uwu",
+  "copied": "Copied {label} :3",
+  "nothingToDownload": "No wogs avaiwabwe to downwoad, owo"
+}

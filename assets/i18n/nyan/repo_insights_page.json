@@ -1,0 +1,20 @@
+{
+  "title": "仓库洞察喵",
+  "languages": "语言喵",
+  "topics": "主题喵",
+  "license": "许可证喵",
+  "contributors": "贡献者喵",
+  "noLanguages": "还没有语言统计喵",
+  "noTopics": "还没设置主题标签喵",
+  "noLicense": "还没有声明许可证喵",
+  "noContributors": "还没有贡献者数据喵",
+  "contributions": "{count} 次提交喵",
+  "others": "其它喵",
+  "stars": "星标喵",
+  "forks": "复刻喵",
+  "watchers": "关注喵",
+  "openIssues": "开放议题喵",
+  "lastPush": "最近推送喵",
+  "latestRelease": "最新发布喵",
+  "noRelease": "还没有发布喵"
+}

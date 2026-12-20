@@ -1,0 +1,12 @@
+{
+  "title": "Tags",
+  "empty": "No tags",
+  "loadFailed": "The tags could not be loaded",
+  "create": "New tag",
+  "createTitle": "Create a tag",
+  "tagName": "Tag name",
+  "targetSha": "Target SHA of the Commit",
+  "delete": "Delete",
+  "deleteTitle": "Delete the tag",
+  "deleteBody": "Shall tag \"{name}\" be deleted? The Commits shall not be harmed thereby. This cannot be undone."
+}

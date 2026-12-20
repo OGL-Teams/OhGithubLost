@@ -1,0 +1,18 @@
+{
+  "cancel": "罢",
+  "copiedEvent": "已誊录此事",
+  "copy": "誊录",
+  "empty": "无合此条件之事",
+  "filterAll": "全部",
+  "filterError": "错",
+  "filterWarning": "警",
+  "markAllRead": "尽标已阅",
+  "markRead": "标为已阅",
+  "reset": "重置",
+  "resetDesc": "将清空此刻内存中之诸事（磁盘日志仍存）。",
+  "resetTitle": "重置通知之枢",
+  "title": "通知之枢",
+  "unread": "未阅",
+  "filterUnread": "未阅",
+  "emptyUnread": "无未阅之讯"
+}

@@ -1,0 +1,15 @@
+{
+  "created": "Gist be charted",
+  "empty": "Nary a Gist aboard yet — tap New to haul in yer first",
+  "fileCount": "{count} files aboard",
+  "missingId": "This Gist be missin' an id, so she can't be opened",
+  "new": "New Gist",
+  "noDescription": "(Nary a description)",
+  "noOpenLink": "This Gist got no link to open",
+  "openInBrowser": "Open her in the browser",
+  "private": "Private",
+  "public": "Public",
+  "title": "Gists",
+  "gistsMore": "More Gists may be lurkin' out there",
+  "gistsLoadMore": "Haul in more"
+}

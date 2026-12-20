@@ -1,0 +1,16 @@
+{
+  "content": "内容喵",
+  "contentHint": "把代码或文本粘进来，或者直接打字喵～",
+  "contentRequired": "内容不能空着喵",
+  "create": "创建喵",
+  "createFailed": "创建失败喵：{error}",
+  "created": "创建好啦喵",
+  "creating": "正在创建喵…",
+  "description": "描述（可以留空）喵",
+  "fileName": "文件名喵（要带扩展名，它决定高亮的语言哦）",
+  "fileNameHint": "小提示喵：文件名后面的扩展名会决定高亮的语言（比如 main.dart / app.py）。",
+  "fileNameRequired": "要填好文件名喵",
+  "isPublic": "公开 Gist 喵",
+  "isPublicDesc": "公开之后谁都能用链接访问喵",
+  "title": "新建 Gist 喵"
+}

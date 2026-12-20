@@ -95,7 +95,7 @@ BootLoader 六阶段：清单读取 → 清单自检 → Ed25519 验签（公钥
 - **动效七档**（0 静默 → 6 拉满：关闭/low/middle/high/xhigh/max/ultra）：降档=降质量不是丢功能，全部参数进 `OgLOAnimQuality` 数据表，页面禁止硬编码（档位定义见 `lib/surface/view/motion/motion.dart`）。
 - **平台存储失败退回内存但大声上报**（不允许静默丢失登录态）。
 
-## 6. i18n 规范（zh 为源、en 为基线、30 语种同步）
+## 6. i18n 规范（zh 为源、en 为基线、37 语种同步（30 常规 + 7 娱乐））
 
 - 分片 `assets/i18n/<locale>/<page>.json`（一语言一目录一页面一分片），2 空格缩进 + 键排序 + 末尾换行。
 - 取文案 `_t(page, key)` / `t(page, key, {args})`；兜底：当前语言 → 英文基线 → 键名，绝不返回空串。

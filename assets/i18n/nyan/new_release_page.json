@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "说明（可以留空，支持 Markdown）喵",
+  "createFailed": "创建失败喵：{error}",
+  "created": "创建好啦喵",
+  "draft": "草稿喵",
+  "draftDesc": "先存成草稿喵，暂时不发布",
+  "prerelease": "预发布喵",
+  "prereleaseDesc": "标记成 pre-release 喵",
+  "publish": "创建发布喵",
+  "publishing": "正在发布喵…",
+  "tagLabel": "标签（tag）喵",
+  "tagRequired": "要先填好标签喵（比如 v1.0.0）",
+  "title": "新建发布喵",
+  "titleLabel": "标题（可以留空）喵"
+}

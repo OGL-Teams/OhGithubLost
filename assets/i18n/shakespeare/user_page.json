@@ -1,0 +1,17 @@
+{
+  "title": "User profile",
+  "notFound": "No such user is known",
+  "follow": "Follow",
+  "following": "Following",
+  "followFailed": "The deed hath failed: {error}",
+  "joined": "Joined upon {date}",
+  "repos": "Repositories",
+  "followers": "Followers",
+  "followingLabel": "Following",
+  "contribution": "Contributions",
+  "noContribution": "No public contributions",
+  "noRepos": "No public repositories",
+  "followStateFailed": "The state of following could not be loaded",
+  "issuesLabel": "Issues",
+  "prsLabel": "PRs"
+}

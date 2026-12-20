@@ -1,0 +1,16 @@
+{
+  "content": "Content",
+  "contentHint": "Paste or scribble yer code / text here",
+  "contentRequired": "Content can't be empty, matey",
+  "create": "Forge it",
+  "createFailed": "Couldn't make her: {error}",
+  "created": "She be made",
+  "creating": "Makin' her…",
+  "description": "Description (if ye've a mind to)",
+  "fileName": "Filename (with extension — it decides the highlightin' tongue)",
+  "fileNameHint": "Tip: the extension shapes the highlightin' tongue (like main.dart / app.py).",
+  "fileNameRequired": "Give her a filename, aye",
+  "isPublic": "Public Gist",
+  "isPublicDesc": "Once public, any soul can reach her by link",
+  "title": "New Gist"
+}

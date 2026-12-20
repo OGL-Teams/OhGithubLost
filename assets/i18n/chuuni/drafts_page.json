@@ -1,0 +1,12 @@
+{
+  "copyContent": "抄录内容",
+  "delete": "删除",
+  "deleteDraft": "抹除草稿",
+  "deleted": "草稿已抹除",
+  "draft": "草稿",
+  "empty": "尚无未提交的草稿",
+  "title": "草稿箱",
+  "deleteDraftDesc": "将自本机抹除这份草稿，此操作不可撤销。",
+  "openInEditor": "在编辑器中打开",
+  "draftGone": "草稿已不复存在"
+}

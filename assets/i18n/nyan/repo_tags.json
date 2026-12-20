@@ -1,0 +1,12 @@
+{
+  "title": "标签喵",
+  "empty": "还没有标签喵～",
+  "loadFailed": "标签加载失败了喵",
+  "create": "新建标签喵",
+  "createTitle": "创建标签喵",
+  "tagName": "标签名喵",
+  "targetSha": "目标提交 SHA 喵",
+  "delete": "删除喵",
+  "deleteTitle": "删除标签喵",
+  "deleteBody": "要删掉标签「{name}」喵，提交本身不会受影响的，但这个操作删了就回不来了哦。"
+}

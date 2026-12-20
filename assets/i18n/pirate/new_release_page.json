@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Notes (optional, Markdown be welcome)",
+  "createFailed": "Couldn't make her: {error}",
+  "created": "She be made",
+  "draft": "Draft",
+  "draftDesc": "Stow her as a draft, don't publish yet",
+  "prerelease": "Pre-release",
+  "prereleaseDesc": "Mark her as a pre-release",
+  "publish": "Cast off the Release",
+  "publishing": "Castin' off…",
+  "tagLabel": "Tag",
+  "tagRequired": "Write down a tag first (like v1.0.0)",
+  "title": "New Release",
+  "titleLabel": "Title (if ye please)"
+}

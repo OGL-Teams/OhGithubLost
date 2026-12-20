@@ -1,0 +1,20 @@
+{
+  "copyAll": "Copy all",
+  "downloadFailed": "The log's download hath failed: {error}",
+  "downloadLog": "Download the logs",
+  "downloadUnavailable": "The storage will not be written to; the logs cannot be saved",
+  "downloaded": "The logs are saved",
+  "downloadedAt": "The logs are saved to {path}",
+  "linesCount": "{count} lines in all",
+  "noLogMatch": "No log content doth match",
+  "noLogs": "No logs (the job may be unfinished, or the Token wanteth Actions permissions)",
+  "noMatchingJob": "No matching job was found",
+  "nothingToCopy": "No logs to copy",
+  "reload": "Refresh",
+  "searchJobHint": "Seek a job by name",
+  "searchLogHint": "Seek within the logs (case goeth unregarded)",
+  "title": "Run Logs",
+  "toggleSearch": "Seek within the logs",
+  "copied": "Copied — {label}",
+  "nothingToDownload": "No logs are at hand to download"
+}

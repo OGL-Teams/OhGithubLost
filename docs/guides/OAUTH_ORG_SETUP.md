@@ -1,6 +1,6 @@
 # 组织名下 GitHub OAuth App（标准 Web Flow）配置指引
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.0.0
+> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.1.0
 
 本应用使用 GitHub OAuth App 的**标准 Web Flow**（Authorization Code + PKCE）：
 浏览器打开 `https://github.com/login/oauth/authorize` → 用户点 Authorize →

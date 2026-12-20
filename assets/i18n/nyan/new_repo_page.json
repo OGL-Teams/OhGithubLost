@@ -1,0 +1,12 @@
+{
+  "create": "创建仓库喵",
+  "createFailed": "创建失败喵：{error}",
+  "created": "创建好啦喵",
+  "creating": "正在创建喵…",
+  "description": "描述（可以留空）喵",
+  "nameLabel": "仓库名喵",
+  "nameRequired": "要先填好仓库名喵！",
+  "private": "私有仓库喵",
+  "privateDesc": "只有主人自己能看到喵",
+  "title": "新建仓库喵"
+}

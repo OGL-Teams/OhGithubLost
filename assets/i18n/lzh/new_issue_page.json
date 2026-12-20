@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "正文（可略，兼通 Markdown）",
+  "createFailed": "立之不成：{error}",
+  "created": "已立",
+  "submit": "立议题",
+  "submitting": "方呈…",
+  "title": "新建议题",
+  "titleLabel": "题名",
+  "titleRequired": "请先书题名",
+  "titleHelper": "以一短题概其大要",
+  "bodyHelper": "通 Markdown，可留白",
+  "bodyTooLong": "正文过长（{length}/{max} 字），请删繁而后复",
+  "retry": "复试",
+  "titleTooLong": "题名过长（{length}/{max} 字），请删繁而后复"
+}

@@ -1,0 +1,12 @@
+{
+  "copyContent": "誊录其文",
+  "delete": "删",
+  "deleteDraft": "删此草稿",
+  "deleted": "草稿已删",
+  "draft": "草稿",
+  "empty": "尚无未存之草稿",
+  "title": "草稿之匣",
+  "deleteDraftDesc": "将自此机删去此稿，事不可复。",
+  "openInEditor": "于编器中开之",
+  "draftGone": "草稿已不复存"
+}

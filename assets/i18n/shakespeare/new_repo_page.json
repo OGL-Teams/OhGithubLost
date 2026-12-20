@@ -1,0 +1,12 @@
+{
+  "create": "Create Repository",
+  "createFailed": "Creation hath failed: {error}",
+  "created": "Created",
+  "creating": "Making it…",
+  "description": "Description (if thou wilt)",
+  "nameLabel": "Repository Name",
+  "nameRequired": "Prithee, fill in the repository name first",
+  "private": "Private Repository",
+  "privateDesc": "For thine own eyes alone",
+  "title": "New Repository"
+}

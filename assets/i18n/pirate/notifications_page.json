@@ -1,0 +1,18 @@
+{
+  "cancel": "Belay that",
+  "copiedEvent": "Copied that event aboard",
+  "copy": "Copy her",
+  "empty": "Nary an event fittin' yer terms",
+  "filterAll": "All hands",
+  "filterError": "Bilge errors",
+  "filterWarning": "Warnings",
+  "markAllRead": "Mark all as read",
+  "markRead": "Mark her read",
+  "reset": "Wipe the slate",
+  "resetDesc": "This'll wipe every event from memory (the disk logs stay put, aye).",
+  "resetTitle": "Reset the Notification Hub",
+  "title": "Notification Hub",
+  "unread": "Unread",
+  "filterUnread": "Unread",
+  "emptyUnread": "Nary an unread message aboard"
+}

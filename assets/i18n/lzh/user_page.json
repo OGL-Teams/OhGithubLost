@@ -1,0 +1,17 @@
+{
+  "title": "用户之居",
+  "notFound": "查无此人",
+  "follow": "关注",
+  "following": "已关注",
+  "followFailed": "事不成：{error}",
+  "joined": "入于 {date}",
+  "repos": "仓库",
+  "followers": "关注者",
+  "followingLabel": "所关注",
+  "contribution": "贡献",
+  "noContribution": "暂无公开贡献",
+  "noRepos": "暂无公开仓库",
+  "followStateFailed": "取关注之状不成",
+  "issuesLabel": "议题",
+  "prsLabel": "PR"
+}

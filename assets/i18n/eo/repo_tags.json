@@ -1,0 +1,12 @@
+{
+  "title": "Etikedoj",
+  "empty": "Neniuj etikedoj",
+  "loadFailed": "Malsukcesis ŝargi la etikedojn",
+  "create": "Nova etikedo",
+  "createTitle": "Krei etikedon",
+  "tagName": "Nomo de la etikedo",
+  "targetSha": "SHA de la cela komito",
+  "delete": "Forigi",
+  "deleteTitle": "Forigi etikedon",
+  "deleteBody": "Ĉu forigi etikedon \"{name}\"? La komitoj ne estas tuŝataj. Ĉi tio ne povas esti malfarita."
+}

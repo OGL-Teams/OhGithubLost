@@ -1,0 +1,20 @@
+{
+  "copyAll": "抄录全部",
+  "downloadFailed": "日志下载失败：{error}",
+  "downloadLog": "将日志下载至此界",
+  "downloadUnavailable": "当前存储方案不可写，无法保存日志",
+  "downloaded": "日志已封存",
+  "downloadedAt": "日志已封存于 {path}",
+  "linesCount": "共 {count} 行",
+  "noLogMatch": "未寻得命中的日志内容",
+  "noLogs": "没有任何日志（或许尚未完成，或令牌缺少 Actions 权限）",
+  "noMatchingJob": "没有匹配的 job",
+  "nothingToCopy": "暂无可抄录的日志",
+  "reload": "再度拉取",
+  "searchJobHint": "搜索 job 名",
+  "searchLogHint": "在日志中查找（大小写不敏感）",
+  "title": "运行日志",
+  "toggleSearch": "查找日志内容",
+  "copied": "已抄录{label}",
+  "nothingToDownload": "没有可下载的日志"
+}

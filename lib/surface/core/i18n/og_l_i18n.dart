@@ -87,10 +87,12 @@ class OgLI18n extends ChangeNotifier {
   /// 基线语言（任何缺失键的最终兜底）。
   static const String baseLocale = 'en';
 
-  /// 全部可选语言（30 种）。
+  /// 全部可选语言（30 种常规 + 7 种娱乐语言 = 37 种）。
   ///
   /// 简中／繁中／英／德／法／俄为长期维护语言；其余 24 种在重要版本由
   /// 子代理按 andrew-translate skill 分片级精译补全，全部键为真译文。
+  /// 末尾 7 种为娱乐语言（文言汉字 / 世界语 / 猫娘语 / 海盗语 / 莎翁英语 /
+  /// 萌语 / 中二病语），其中中文系/英文系风格由对应基线生成，世界语为机翻。
   /// 加回语种的前提始终是**全部键都是真译文**，而不是复制英文占位：
   /// 键集合由 `tool/i18n_scan.py --check` 强制与 `zh` 一致，
   /// 逐分片译文由 `tool/i18n_shard_check.py` 校验占位符与顺序。
@@ -125,6 +127,14 @@ class OgLI18n extends ChangeNotifier {
     OgLLocale('ro', 'Română'),
     OgLLocale('he', 'עברית'),
     OgLLocale('el', 'Ελληνικά'),
+    // ── 娱乐语言（7 种；只做风格化/机翻，不替代正式译文）──────────────
+    OgLLocale('lzh', '文言汉字'),
+    OgLLocale('eo', 'Esperanto'),
+    OgLLocale('nyan', '猫娘语'),
+    OgLLocale('pirate', 'Pirate Speak'),
+    OgLLocale('shakespeare', 'Shakespearean English'),
+    OgLLocale('uwu', 'UwU Speak'),
+    OgLLocale('chuuni', '中二病语'),
   ];
 
   /// 需要加载的页面分片（新增页面时在这里补一项即可）。

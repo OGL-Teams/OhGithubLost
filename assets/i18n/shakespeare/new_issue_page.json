@@ -1,0 +1,15 @@
+{
+  "bodyLabel": "Body (if thou wilt, Markdown is supported)",
+  "createFailed": "Creation hath failed: {error}",
+  "created": "Created",
+  "submit": "Create Issue",
+  "submitting": "Sending it…",
+  "title": "New Issue",
+  "titleLabel": "Title",
+  "titleRequired": "Prithee, fill in the title first",
+  "titleHelper": "Sum up the matter in a brief title",
+  "bodyHelper": "Markdown is supported; leave it blank if thou hast no need",
+  "bodyTooLong": "The body is too long ({length}/{max} characters); prithee shorten it",
+  "retry": "Try again",
+  "titleTooLong": "The title is too long ({length}/{max} characters). Prithee shorten it and try again."
+}

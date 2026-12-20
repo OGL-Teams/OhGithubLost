@@ -1,0 +1,12 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark thou them all as read",
+  "filterAll": "All",
+  "filterParticipating": "Participating",
+  "empty": "No notifications",
+  "unread": "Unread",
+  "allReadDone": "All are marked as read",
+  "markReadFailed": "Could not mark as read: {error}",
+  "loadMore": "Load more",
+  "detailMeta": "Kind {type} · Cause {reason}"
+}

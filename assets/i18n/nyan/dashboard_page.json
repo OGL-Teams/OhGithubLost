@@ -1,0 +1,18 @@
+{
+  "downloads": "下载管理喵",
+  "emptyMine": "还没有仓库喵，点「新建仓库」来做第一个吧～",
+  "emptyStarred": "还没有星标仓库喵，在仓库页点「加星」就能收藏啦",
+  "home": "首页喵",
+  "loadMore": "再加载一些喵（已经有 {count} 条啦）",
+  "mine": "人家的喵",
+  "newRepo": "新建仓库喵",
+  "notifications": "通知中心喵",
+  "private": "私有喵",
+  "repoCreated": "仓库创建好啦喵",
+  "repoCreatedName": "{name} 创建好啦喵",
+  "retry": "再试一次喵",
+  "searchHint": "搜搜仓库喵…",
+  "searchTooltip": "搜索仓库喵",
+  "starred": "星标喵",
+  "starsCount": "{count} 个星标喵"
+}

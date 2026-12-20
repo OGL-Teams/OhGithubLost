@@ -1,0 +1,20 @@
+{
+  "title": "仓库洞察",
+  "languages": "语言",
+  "topics": "主题",
+  "license": "许可证",
+  "contributors": "贡献者",
+  "noLanguages": "暂无语言统计",
+  "noTopics": "未设置主题标签",
+  "noLicense": "未声明许可证",
+  "noContributors": "暂无贡献者数据",
+  "contributions": "{count} 次提交",
+  "others": "其它",
+  "stars": "星标",
+  "forks": "复刻",
+  "watchers": "关注",
+  "openIssues": "开启中的议题",
+  "lastPush": "最近推送",
+  "latestRelease": "最近的发布",
+  "noRelease": "暂无发布"
+}

@@ -1,0 +1,18 @@
+{
+  "downloads": "The Booty Hold (Downloads)",
+  "emptyMine": "Nary a repository yet — tap New Repository to haul in yer first",
+  "emptyStarred": "Nary a starred repo yet — tap Star on a repo page to claim one",
+  "home": "Home Port",
+  "loadMore": "Haul in more ({count} so far)",
+  "mine": "Mine",
+  "newRepo": "New Repository",
+  "notifications": "Notification Hub",
+  "private": "Private",
+  "repoCreated": "Repository be made",
+  "repoCreatedName": "{name} be made",
+  "retry": "Try again",
+  "searchHint": "Hunt for repositories…",
+  "searchTooltip": "Hunt for repositories",
+  "starred": "Starred",
+  "starsCount": "{count} stars on her"
+}

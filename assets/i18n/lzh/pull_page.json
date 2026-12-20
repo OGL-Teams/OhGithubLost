@@ -1,0 +1,9 @@
+{
+  "changedFiles": "变更文卷",
+  "closed": "已闭",
+  "draft": "草稿",
+  "merged": "已合",
+  "noChangedFiles": "无变更文卷",
+  "open": "开卷中",
+  "byAuthor": "作者 {login}"
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Ship's Notifications",
+  "markAllRead": "Mark all as read",
+  "filterAll": "All",
+  "filterParticipating": "Only them I'm in on",
+  "empty": "No notifications aboard",
+  "unread": "Unread",
+  "allReadDone": "All be marked as read now",
+  "markReadFailed": "Couldn't mark 'em read: {error}",
+  "loadMore": "Haul in more",
+  "detailMeta": "Kind {type} · Cause {reason}"
+}

@@ -1,0 +1,12 @@
+{
+  "copyContent": "Copy the Loot",
+  "delete": "Sink it",
+  "deleteDraft": "Sink the Draft",
+  "deleted": "Draft be sunk",
+  "draft": "Draft",
+  "empty": "No uncommitted drafts aboard yet",
+  "title": "Drafts Hold",
+  "deleteDraftDesc": "This draft'll be sunk from this device, matey. No takin' it back.",
+  "openInEditor": "Open her in the editor",
+  "draftGone": "That draft's gone to Davy Jones"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Sailor's Page",
+  "notFound": "Nary such sailor in these waters",
+  "follow": "Follow her wake",
+  "following": "Followin'",
+  "followFailed": "That didn't take: {error}",
+  "joined": "Signed on {date}",
+  "repos": "Repositories",
+  "followers": "Followers",
+  "followingLabel": "Followin'",
+  "contribution": "Contributions",
+  "noContribution": "Nary a public contribution",
+  "noRepos": "Nary a public repository",
+  "followStateFailed": "Couldn't tell if ye follow her",
+  "issuesLabel": "Issues",
+  "prsLabel": "PRs"
+}
