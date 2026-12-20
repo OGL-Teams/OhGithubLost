@@ -236,13 +236,71 @@ String _randomToken(int byteCount) {
 }
 
 /// 回调页 HTML（用户在浏览器里看到的临时页）。
-String _page(String message, String kind) =>
-    '<!doctype html><html><head><meta charset="utf-8">'
-    '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    '<title>OhGithubLost</title><style>'
-    'body{font-family:system-ui,sans-serif;display:flex;align-items:center;'
-    'justify-content:center;height:100vh;margin:0;background:#0d1117;color:#e6edf3}'
-    'div{text-align:center}h1{font-size:20px;font-weight:600}'
-    'p{color:#8b949e}</style></head><body><div>'
-    '<h1>${kind == 'ok' ? '✓' : '✕'} $message</h1>'
-    '<p>OhGithubLost · OAuth</p></div></body></html>';
+///
+/// 自包含（无外链资源 / 无脚本依赖）：深浅色跟随系统，成功用墨黑+余烬橙
+/// 品牌色，失败用暖红；整页只做一件事——明确告诉用户「好了，回应用」。
+String _page(String message, String kind) {
+  final bool ok = kind == 'ok';
+  final String headline = ok ? '授权成功' : '授权未完成';
+  final String hint =
+      ok ? '可以关闭此页面，回到 OhGithubLost 继续。' : '请回到 OhGithubLost 重新发起授权。';
+  final String en = ok
+      ? 'Authorization complete · You can close this tab now'
+      : 'Authorization not completed · Please try again in the app';
+  final String accent = ok ? '#e85d2a' : '#c2410c';
+  final String accentSoft = ok ? 'rgba(232,93,42,.14)' : 'rgba(194,65,12,.14)';
+  final String mark = ok
+      ? '<path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="currentColor" '
+          'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" '
+          'stroke-width="2.6" stroke-linecap="round"/>';
+  final String closeBtn =
+      ok ? '<button type="button" onclick="window.close()">关闭页面</button>' : '';
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+      '<meta name="viewport" content="width=device-width,initial-scale=1">'
+      '<title>$headline · OhGithubLost</title><style>'
+      ':root{color-scheme:light dark;'
+      '--bg:#f6f4f0;--bg2:#efece6;--card:#fffdfa;--ink:#141416;--muted:#6b6b70;'
+      '--line:rgba(20,20,22,.08);--shadow:0 24px 60px -28px rgba(20,20,22,.28);'
+      '--accent:$accent;--accent-soft:$accentSoft;--btn:#141416;--btn-ink:#fff}'
+      '@media(prefers-color-scheme:dark){:root{'
+      '--bg:#0b0c0e;--bg2:#101114;--card:#141518;--ink:#f2f0ec;--muted:#9a9aa2;'
+      '--line:rgba(255,255,255,.08);--shadow:0 24px 60px -28px rgba(0,0,0,.8);'
+      '--btn:#f2f0ec;--btn-ink:#111}}'
+      '*{box-sizing:border-box}html,body{height:100%}'
+      'body{margin:0;display:grid;place-items:center;padding:24px;'
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",'
+      '"Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;'
+      'background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg) 60%);'
+      'color:var(--ink);-webkit-font-smoothing:antialiased}'
+      'main{width:100%;max-width:420px;background:var(--card);'
+      'border:1px solid var(--line);border-radius:24px;padding:44px 36px 34px;'
+      'text-align:center;box-shadow:var(--shadow)}'
+      '.badge{width:72px;height:72px;margin:0 auto 22px;border-radius:50%;'
+      'display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);'
+      'box-shadow:0 0 0 8px var(--accent-soft)}'
+      '.badge svg{width:34px;height:34px}'
+      'h1{margin:0 0 10px;font-size:24px;line-height:1.25;font-weight:650;'
+      'letter-spacing:.01em}'
+      '.desc{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}'
+      '.hint{margin:14px 0 0;font-size:14px;line-height:1.6}'
+      'button{margin-top:26px;appearance:none;border:0;border-radius:999px;'
+      'padding:11px 22px;font:inherit;font-size:14px;font-weight:600;'
+      'background:var(--btn);color:var(--btn-ink);cursor:pointer;'
+      'transition:transform .15s ease,opacity .15s ease}'
+      'button:hover{opacity:.86}button:active{transform:scale(.97)}'
+      'footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);'
+      'display:flex;align-items:center;justify-content:center;gap:8px;'
+      'font-size:12px;color:var(--muted);letter-spacing:.02em}'
+      '.dot{width:8px;height:8px;border-radius:50%;background:#e85d2a}'
+      '.en{margin:10px 0 0;font-size:12px;color:var(--muted);opacity:.8}'
+      '</style></head><body><main>'
+      '<div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24">$mark</svg></div>'
+      '<h1>$headline</h1>'
+      '<p class="desc">$message</p>'
+      '<p class="hint">$hint</p>'
+      '$closeBtn'
+      '<p class="en">$en</p>'
+      '<footer><span class="dot"></span><span>OhGithubLost · GitHub OAuth</span></footer>'
+      '</main></body></html>';
+}
