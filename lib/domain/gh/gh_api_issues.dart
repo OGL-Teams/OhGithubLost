@@ -261,10 +261,13 @@ mixin GhApiIssuesMixin on GhApiBase {
   /// 直接走 GitHub 的 `GET /repos/{o}/{r}/readme`：一次请求就能拿到仓库
   /// 实际的 README（含 `README.rst` 等），**不需要先探测 `README.md`**——
   /// 后者会让"没有 README 的仓库"每次白打一次 404。
-  Future<String?> readme(String fullName) async {
+  Future<String?> readme(String fullName, {String? branch}) async {
     try {
       final object = await client.getObject(
         '/repos/$fullName/readme',
+        query: <String, String>{
+          if (branch != null && branch.isNotEmpty) 'ref': branch,
+        },
         label: 'GET readme',
       );
       final encoded =

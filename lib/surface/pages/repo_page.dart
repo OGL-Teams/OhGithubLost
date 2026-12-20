@@ -224,6 +224,9 @@ class _RepoPageState extends State<RepoPage> {
   /// 用户刚在设置页保存的改名/改描述（界面与服务端不一致）。
   int _repoRevision = 0;
 
+  /// 仓库全名变更（改名）代号：作废并重建所有标签页 State（★ 3批C P1-4）。
+  int _repoEpoch = 0;
+
   /// 「最后提交 / 最新 Release」的世代：切分支会让旧请求作废，避免旧分支的
   /// 提交时间覆盖新分支的元信息条。
   int _metaGeneration = 0;
@@ -665,7 +668,7 @@ class _RepoPageState extends State<RepoPage> {
         //   带路径时，「搜索直达子目录文件」流（_openPath 设 _file 后回写父目录）
         //   会让 key 变化 → State 被销毁重建 → 刚设的文件丢了、落到父目录列表。
         //   路径变化改由 `didUpdateWidget` 统一处理（刷新目录）。
-        key: ValueKey<String>('code-$_branch'),
+        key: ValueKey<String>('code-$_repoEpoch-$_branch'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
@@ -679,19 +682,25 @@ class _RepoPageState extends State<RepoPage> {
         onInitialPathConsumed: () => setState(() => _codeInitialPath = null),
       ),
       _IssuesTab(
+        key: ValueKey<String>('issues-$_repoEpoch'),
         surface: widget.surface,
         fullName: _full,
         canWrite: canWrite,
       ),
-      _PullsTab(surface: widget.surface, fullName: _full),
+      _PullsTab(
+        key: ValueKey<String>('pulls-$_repoEpoch'),
+        surface: widget.surface,
+        fullName: _full,
+      ),
       _ReleasesTab(
-        key: ValueKey<String>('rel-$branchKey'),
+        key: ValueKey<String>('rel-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
         canWrite: canWrite,
       ),
       _BranchesTab(
+        key: ValueKey<String>('branches-$_repoEpoch'),
         surface: widget.surface,
         fullName: _full,
         defaultBranch: _repo.defaultBranch,
@@ -700,19 +709,19 @@ class _RepoPageState extends State<RepoPage> {
         canWrite: canWrite,
       ),
       _TagsTab(
-        key: ValueKey<String>('tags-$branchKey'),
+        key: ValueKey<String>('tags-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         canWrite: canWrite,
       ),
       _CommitsTab(
-        key: ValueKey<String>('cmt-$branchKey'),
+        key: ValueKey<String>('cmt-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
       ),
       _ActionsTab(
-        key: ValueKey<String>('act-$branchKey'),
+        key: ValueKey<String>('act-$repoEpoch-$_branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
@@ -725,6 +734,13 @@ class _RepoPageState extends State<RepoPage> {
           onRepoChanged: (GhRepo fresh) {
             // 本地编辑是更晚的事实：自增修订号作废在途的旧详情请求。
             _repoRevision++;
+            if (fresh.fullName != _repo.fullName) {
+              // ★ 3批C P1-4：改名后清分页快照并重建标签页（缓存键含旧全名）。
+              PagedController.clearCaches();
+              _codePath = '';
+              _codeInitialPath = null;
+              _repoEpoch++;
+            }
             setState(() => _repo = fresh);
           },
         ),
@@ -1349,11 +1365,19 @@ class _CodeTabState extends State<_CodeTab> {
   }
 
   Future<void> _bootstrap() async {
+    if (!mounted) {
+      return;
+    }
     final String? initial = widget.initialPath;
     if (initial != null && initial.isNotEmpty) {
       // 直达路径只消费一次（否则每次标签页重建都会跳回初始文件）。
       widget.onInitialPathConsumed();
-      await _openPath(initial);
+      final bool ok = await _openPath(initial);
+      // ★ 3批C P1-3：直达路径未命中时不能停在「目录为空」死胡同。
+      if (!ok && mounted && _entries.items.isEmpty && !_entries.loading) {
+        _entries.cacheKey = _keyFor('');
+        await _entries.refresh();
+      }
       return;
     }
     if (widget.path.isNotEmpty) {
@@ -1420,6 +1444,28 @@ class _CodeTabState extends State<_CodeTab> {
   /// 里，这里是把它们摊开显示的唯一位置；整体成败只看 `result.ok`（由调用方
   /// 判断成功路径）。目录级失败会展开成成百条同因条目（如批次冲突后统一标
   /// `aborted`），同一条文案只报一次，避免重复 SnackBar 淹没界面。
+
+  /// 仓库文件逐项失败码 → 本地化人话（★ 3批C P1-2）。
+  String _repoFileErrorLabel(String code) {
+    String shell(String key) => OgLI18n.instance.t('shell', key);
+    switch (code) {
+      case 'exists':
+        return _t('alreadyExists');
+      case 'notFound':
+        return shell('errorNotFound');
+      case 'conflict':
+      case 'staleSha':
+        return shell('errorConflict');
+      case 'rateLimit':
+        return shell('errorRateLimited');
+      case 'auth':
+      case 'forbidden':
+        return shell('errorAuth');
+      default:
+        return shell('errorUnknown');
+    }
+  }
+
   void _reportRepoFailures(
     RepoFileResult result,
     String Function(String error) wrap,
@@ -1454,15 +1500,19 @@ class _CodeTabState extends State<_CodeTab> {
     final Map<String, List<String>> byError = <String, List<String>>{};
     for (final RepoFileItemResult item in result.items) {
       if (item.ok) continue;
-      final String code = item.error ?? 'failed';
+      // ★ 3批C P1-2：RepoFileItemResult.error 形如 "code: 逐文件中文说明"，
+      //   按 code 分组才能聚合；界面文案由 _repoFileErrorLabel 映射人话。
+      final String raw = item.error ?? 'failed';
+      final int sep = raw.indexOf(':');
+      final String code = sep > 0 ? raw.substring(0, sep) : raw;
       byError.putIfAbsent(code, () => <String>[]).add(item.path);
     }
     for (final MapEntry<String, List<String>> entry in byError.entries) {
       final String files = entry.value.length <= 3
           ? entry.value.join(' / ')
           : '${entry.value.take(3).join(' / ')} '
-              '${_t('andNMoreFiles', {'count': '${entry.value.length}'})}';
-      final String message = '${wrap(entry.key)}（$files）';
+              '${_t('andNMoreFiles', {'count': '${entry.value.length - 3}'})}';
+      final String message = '${wrap(_repoFileErrorLabel(entry.key))}（$files）';
       _notifier.warning(message);
     }
   }
@@ -1480,8 +1530,8 @@ class _CodeTabState extends State<_CodeTab> {
     }
     _readmeTried = true;
     try {
-      final String? text =
-          await widget.surface.domain.api.readme(widget.fullName);
+      final String? text = await widget.surface.domain.api
+          .readme(widget.fullName, branch: widget.branch);
       if (mounted) {
         setState(() => _readme = text);
       }
@@ -1632,8 +1682,12 @@ class _CodeTabState extends State<_CodeTab> {
     widget.onPathChanged(path);
   }
 
-  Future<void> _openPath(String path) async {
+  Future<bool> _openPath(String path) async {
+    if (!mounted || _busy) {
+      return false;
+    }
     setState(() => _busy = true);
+    var ok = false;
     try {
       // 走缓存（30 秒 TTL）：同一文件短时间内重复打开不再回源。
       final GhContent? content = await widget.surface.domain.api.content(
@@ -1642,12 +1696,13 @@ class _CodeTabState extends State<_CodeTab> {
         branch: widget.branch,
       );
       if (!mounted) {
-        return;
+        return false;
       }
       if (content == null) {
         _notifier.warning(_t('pathNotFound', {'path': path}));
-        return;
+        return false;
       }
+      ok = true;
       if (content.isDirectory) {
         await _goTo(content.path);
       } else {
@@ -1675,6 +1730,7 @@ class _CodeTabState extends State<_CodeTab> {
         setState(() => _busy = false);
       }
     }
+    return ok;
   }
 
   /// 点击文件的**默认行为**。
@@ -2005,8 +2061,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) =>
-              _t('branchCreateFailed', {'error': ogLUserError(error)}),
+          (String error) => _t('branchCreateFailed', {'error': error}),
         );
         return;
       }
@@ -2090,8 +2145,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) =>
-              _t('branchDeleteFailed', {'error': ogLUserError(error)}),
+          (String error) => _t('branchDeleteFailed', {'error': error}),
         );
         return;
       }
@@ -2206,8 +2260,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) =>
-              _t('deleteDirFailed', {'error': ogLUserError(error)}),
+          (String error) => _t('deleteDirFailed', {'error': error}),
         );
         return;
       }
@@ -2313,8 +2366,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) =>
-              _t('branchRenameFailed', {'error': ogLUserError(error)}),
+          (String error) => _t('branchRenameFailed', {'error': error}),
         );
         return;
       }
@@ -3811,6 +3863,10 @@ class _BranchesTabState extends State<_BranchesTab> {
   }
 
   Future<void> _create() async {
+    if (!widget.canWrite) {
+      OgLNotifier.of(context).warning(_t('noWritePerm'));
+      return;
+    }
     _createName.clear();
     final String? input = await ogLShowDialog<String>(
       context: context,
@@ -4052,8 +4108,10 @@ class _BranchesTabState extends State<_BranchesTab> {
                   emptyIcon: Icons.account_tree_outlined,
                   emptyText: _t('noBranches'),
                   controller: _scroll,
-                  emptyAction: FilledButton.tonal(
-                      onPressed: _create, child: Text(_t('newBranch'))),
+                  emptyAction: widget.canWrite
+                      ? FilledButton.tonal(
+                          onPressed: _create, child: Text(_t('newBranch')))
+                      : null,
                   items: filtered,
                 );
               },
@@ -4416,6 +4474,9 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
   /// Topics 的临时值（已归一化的小写列表）。
   List<String> _topicsValue = const <String>[];
 
+  /// 仓库对象是否真的带 topics 字段（列表/搜索入口可能没有）。
+  bool _topicsKnown = false;
+
   bool _busy = false;
   Future<Map<String, dynamic>?>? _pagesFuture;
 
@@ -4450,6 +4511,22 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
     if (oldWidget.repo.fullName != widget.repo.fullName) {
       _branchesFuture = null;
     }
+    // ★ 3批C P1-1：fresh 仓库对象晚到/更新时，同步「用户尚未改动」的字段，
+    //   避免把旧/空 topics、description 回写覆盖服务端。
+    if (oldWidget.repo != widget.repo) {
+      if (_descriptionValue == (oldWidget.repo.description ?? '')) {
+        _descriptionValue = widget.repo.description ?? '';
+      }
+      if (_homepageValue == (oldWidget.repo.homepage ?? '')) {
+        _homepageValue = widget.repo.homepage ?? '';
+      }
+      if (_topicsValue.join(',') == _topicsOf(oldWidget.repo).join(',')) {
+        _topicsValue = _topicsOf(widget.repo);
+      }
+      if (widget.repo.raw.containsKey('topics')) {
+        _topicsKnown = true;
+      }
+    }
   }
 
   @override
@@ -4460,6 +4537,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
     _descriptionValue = widget.repo.description ?? '';
     _homepageValue = widget.repo.homepage ?? '';
     _topicsValue = _topicsOf(widget.repo);
+    _topicsKnown = widget.repo.raw.containsKey('topics');
     _pagesFuture = _loadPages();
     unawaited(_loadCname());
   }
@@ -4510,7 +4588,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
         name: _name.text.trim().isEmpty ? null : _name.text.trim(),
         description: _descriptionValue?.trim() ?? '',
         homepage: _homepageValue?.trim() ?? '',
-        topics: _topicsValue,
+        topics: _topicsKnown ? _topicsValue : null,
       );
       OgLAppLog.instance.result('仓库', _t('basicInfoUpdated'), _full);
       if (mounted) {
@@ -4522,6 +4600,9 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
           _descriptionValue = updated.description ?? '';
           _homepageValue = updated.homepage ?? '';
           _topicsValue = _topicsOf(updated);
+          if (updated.raw.containsKey('topics')) {
+            _topicsKnown = true;
+          }
           // 改名后 Pages 地址随仓库路径变化，按新路径重新拉取。
           _pagesFuture = _loadPages(updated.fullName);
         });
