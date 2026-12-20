@@ -103,8 +103,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _loginWithOAuth() async {
     const String clientId = kOgLGitHubClientId;
     const String clientSecret = kOgLGitHubClientSecret;
-    const String exchangeUrl = kOgLGitHubExchangeUrl;
-    if (clientId.isEmpty || (clientSecret.isEmpty && exchangeUrl.isEmpty)) {
+    if (clientId.isEmpty || clientSecret.isEmpty) {
       setState(() {
         _oauthError = OgLI18n.instance.t('login', 'oauthClientMissing');
       });
@@ -120,7 +119,6 @@ class _LoginPageState extends State<LoginPage> {
       final GhOAuthWebFlow webFlow = GhOAuthWebFlow(
         clientId: clientId,
         clientSecret: clientSecret,
-        exchangeUrl: exchangeUrl,
       );
       final String raw = await webFlow.authorize(
         openUrl: (String url) async {
@@ -464,8 +462,7 @@ class _LoginPageState extends State<LoginPage> {
               ],
               // ── OAuth App 标准 Web Flow（Client ID/Secret 未注入时整块隐藏）──
               if (kOgLGitHubClientId.isNotEmpty &&
-                  (kOgLGitHubClientSecret.isNotEmpty ||
-                      kOgLGitHubExchangeUrl.isNotEmpty)) ...<Widget>[
+                  kOgLGitHubClientSecret.isNotEmpty) ...<Widget>[
                 const SizedBox(height: OgLSpace.lg),
                 Row(
                   children: <Widget>[

@@ -217,17 +217,23 @@ jobs:
         with:
           name: boot-manifest
 
-      - name: Inject OAuth relay URL
-        # ★ 客户端只拿公开的 exchange URL；client_secret 留在 Netlify Function
-        #   的环境变量里，绝不进入安装包（7 批 P1-3 修复）。
+      - name: Inject OAuth client secret
+        # ★ 不能写进上传的 dart_define.json —— 它会打进公开的 boot-manifest 产物。
+        #   每个构建腿本地追加到 dart_define.json 后再 --dart-define-from-file。
         shell: bash
+        env:
+          OGL_GITHUB_CLIENT_SECRET: ${{ secrets.OGL_GITHUB_CLIENT_SECRET }}
         run: |
           python3 - <<'PY'
-          import json
+          import json, os
           p = 'dart_define.json'
           with open(p, encoding='utf-8') as fh:
               data = json.load(fh)
-          data['OGL_OAUTH_EXCHANGE_URL'] = 'https://oghapp.344977.xyz/.netlify/functions/oauth-exchange'
+          sec = os.environ.get('OGL_GITHUB_CLIENT_SECRET', '').strip()
+          if sec:
+              data['OGL_GITHUB_CLIENT_SECRET'] = sec
+          else:
+              print('::warning::未配置 OGL_GITHUB_CLIENT_SECRET，OAuth 登录不可用')
           with open(p, 'w', encoding='utf-8') as fh:
               json.dump(data, fh, ensure_ascii=False, sort_keys=True)
           PY
