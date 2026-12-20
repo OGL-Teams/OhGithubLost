@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Сейчас нельзя объединить (конфликты, нужно ревью или проверки не пройдены)",
   "featureAudio": "Звук запуска и воспроизведение аудио (SoLoud)",
-  "featureDynamicColor": "Системная динамическая цветовая схема (Material You)"
+  "featureDynamicColor": "Системная динамическая цветовая схема (Material You)",
+  "errorRejected": "GitHub отклонил запрос (проверка не пройдена или конфликт)",
+  "errorServer": "GitHub временно недоступен, повторите попытку позже"
 }

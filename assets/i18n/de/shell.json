@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Derzeit nicht zusammenführbar (Konflikte, erforderliche Prüfung oder fehlgeschlagene Checks)",
   "featureAudio": "Startton und Audiowiedergabe (SoLoud)",
-  "featureDynamicColor": "Systemdynamische Farben (Material You)"
+  "featureDynamicColor": "Systemdynamische Farben (Material You)",
+  "errorRejected": "GitHub hat diese Anfrage abgelehnt (Validierung fehlgeschlagen oder Konflikt)",
+  "errorServer": "GitHub ist vorübergehend nicht erreichbar, bitte später erneut versuchen"
 }

@@ -277,6 +277,8 @@ class SurfaceBridge {
       // 只读端点缓存（releases / branches / issues …）同样按账号隔离，
       // 切号必须一并清空，否则会出现"用 B 账号看到 A 账号缓存"的串台。
       await domain.api.invalidateReadCache();
+      // ★ 1批A P2-1：限流表只在切号/清缓存时清（不再随写/刷新被误清）。
+      domain.client.resetRateLimitStateForAccountSwitch();
     } catch (error) {
       OgLAppLog.instance.add(
         '缓存',

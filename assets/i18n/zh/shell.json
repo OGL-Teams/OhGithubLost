@@ -78,5 +78,7 @@
   "navNotReadyFallback": "根导航尚未就绪，严重通知降级为横幅：{title}",
   "errorNotMergeable": "当前无法合并（有冲突 / 需要评审 / 检查未通过）",
   "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）"
+  "featureDynamicColor": "系统动态取色（Material You）",
+  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
+  "errorServer": "服务端暂时不可用，请稍后重试"
 }

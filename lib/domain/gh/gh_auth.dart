@@ -279,13 +279,15 @@ class GhAuthService extends ChangeNotifier {
   /// 两个存储是分开写的：即使 KV 写失败，令牌也不会丢；
   /// 反之令牌写失败则**不落元数据**——避免出现"账号在、令牌不在"的假象。
   Future<void> saveAccount(GhAccount account, GhToken token) async {
-    _guestMode = false; // 登录成功：退出会话级游客态
     _accountsCache = null; // 写操作：失效缓存
     await _vault.writeSecret('$secretPrefix${account.id}', token.value);
     await _store.write(
       '$accountPrefix${account.id}',
       jsonEncode(account.toJson()),
     );
+    // ★ 1批B P2-4：持久化成功后才退出游客态（此前提前改字段，写失败会
+    //   出现 isGuest=false 而 state=guest 的分叉）。
+    _guestMode = false;
     _diagnostics?.info(
       'AUTH',
       '账号已保存',
@@ -343,10 +345,12 @@ class GhAuthService extends ChangeNotifier {
       _setState(GhAuthState.signedOut);
       return;
     }
-    final hasToken = await _store.read('$accountPrefix$id') != null &&
-        await _vault.readSecret('$secretPrefix$id') != null;
-    _setState(hasToken ? GhAuthState.signedIn : GhAuthState.expired,
-        reason: hasToken ? null : '令牌缺失');
+    final bool hasMeta = await _store.read('$accountPrefix$id') != null;
+    final bool hasToken = await _vault.readSecret('$secretPrefix$id') != null;
+    _setState(
+      hasMeta && hasToken ? GhAuthState.signedIn : GhAuthState.expired,
+      reason: hasMeta && hasToken ? null : (!hasMeta ? '账号元数据缺失' : '令牌缺失'),
+    );
   }
 
   /// 标记为令牌失效（由 401 统一出口调用）。
@@ -382,7 +386,6 @@ class GhAuthService extends ChangeNotifier {
   /// **切换前校验令牌存在**：切到一个没有令牌的账号，
   /// 只会让用户以为"登录了"却处处 401。
   Future<bool> switchTo(String id) async {
-    _guestMode = false; // 切号：退出游客态
     if (!await hasToken(id)) {
       _diagnostics?.warn(
         'AUTH',
@@ -393,6 +396,7 @@ class GhAuthService extends ChangeNotifier {
       return false;
     }
     await _store.write(activeKey, id);
+    _guestMode = false; // 持久化成功后才退出游客态
     _diagnostics?.info(
       'AUTH',
       '账号已切换',
@@ -435,7 +439,9 @@ class GhAuthService extends ChangeNotifier {
     _accountsCache = null; // 写操作：失效缓存
     await _vault.deleteSecret('$secretPrefix$id');
     await _store.remove('$accountPrefix$id');
-    final wasActive = await activeAccountId() == id;
+    // ★ 1批B P3-13：游客态下 activeAccountId() 恒 null，须比对原始 activeKey。
+    final String? rawActive = await _store.read(activeKey);
+    final bool wasActive = rawActive == id || await activeAccountId() == id;
     if (wasActive) {
       await _store.remove(activeKey);
     }

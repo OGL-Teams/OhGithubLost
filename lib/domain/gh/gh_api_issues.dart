@@ -6,27 +6,34 @@
 part of 'gh_api.dart';
 
 mixin GhApiIssuesMixin on GhApiBase {
+  /// Issue 列表。默认返回**原始页**（含 GitHub 同时返回的 PR），以保住
+  /// 分页语义：过滤会让返回数 < perPage，`PagedController` 会误判「已到底」
+  /// 而截断后续页（1批A P1-1）。需要排除 PR 时传 [excludePulls] 或由界面
+  /// 用 `_pagedBody(items: ...)` 过滤显示。
   Future<List<Map<String, dynamic>>> issues(
     String fullName, {
     String state = 'open',
     int perPage = 30,
     int page = 1,
-  }) =>
-      client
-          .getList(
-            '/repos/$fullName/issues',
-            query: <String, String>{
-              'state': state,
-              'per_page': '$perPage',
-              'page': '$page',
-              'filter': 'all',
-            },
-            label: 'GET issues',
-          )
-          .then((List<Map<String, dynamic>> items) => items
-              .where((Map<String, dynamic> item) =>
-                  !item.containsKey('pull_request'))
-              .toList());
+    bool excludePulls = false,
+  }) async {
+    final List<Map<String, dynamic>> items = await client.getList(
+      '/repos/$fullName/issues',
+      query: <String, String>{
+        'state': state,
+        'per_page': '$perPage',
+        'page': '$page',
+        'filter': 'all',
+      },
+      label: 'GET issues',
+    );
+    if (!excludePulls) {
+      return items;
+    }
+    return items
+        .where((Map<String, dynamic> item) => !item.containsKey('pull_request'))
+        .toList();
+  }
 
   /// 单条 Issue 详情（`GET /repos/{o}/{r}/issues/{n}`）。
   ///

@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; critical notice shown as banner: {title}",
   "errorNotMergeable": "Cannot merge right now (conflicts, review required, or checks failing)",
   "featureAudio": "Startup sound and audio playback (SoLoud)",
-  "featureDynamicColor": "System dynamic color (Material You)"
+  "featureDynamicColor": "System dynamic color (Material You)",
+  "errorRejected": "GitHub rejected this request (validation failed or conflict)",
+  "errorServer": "GitHub is temporarily unavailable, please try again later"
 }

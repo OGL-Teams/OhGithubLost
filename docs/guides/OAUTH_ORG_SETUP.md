@@ -58,7 +58,7 @@ GitHub 回跳本地回环 `http://127.0.0.1:<随机端口>/callback?code=…` �
 ## 四、组织侧放行（若有限制）
 
 - 组织若启用「OAuth App access restrictions」或 SAML SSO，管理员可批准该应用；
-- 本应用请求的范围为 `repo read:user`（仓库读写、账号资料读取），由代码
+- 本应用请求的范围为 `repo read:user gist notifications`（仓库读写、账号资料、Gist、通知），由代码
   `lib/domain/gh/gh_oauth_webflow_io.dart` 写死，应用所有者无法单方面扩大。
 
 ## 五、验证

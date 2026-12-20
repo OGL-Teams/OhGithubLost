@@ -210,7 +210,7 @@ abstract class GhApiBase implements CacheRemote {
       );
     }
     final response = await client.send(GhRequest(
-      path: '/repos/$fullName/git/trees/$ref',
+      path: '/repos/$fullName/git/trees/${Uri.encodeComponent(ref)}',
       query: recursive
           ? <String, String>{'recursive': '1'}
           : const <String, String>{},
@@ -254,6 +254,15 @@ abstract class GhApiBase implements CacheRemote {
         //   entry.content 是已 UTF-8 解码的文本，能被缓存说明本身可无损往返；
         //   二进制内容在缓存层会解码失败并落网络兜底，不进这条分支。
         final List<int> rawBytes = utf8.encode(entry.content);
+        // ★ 1批A P2-2：>1MB 与网络分支同口径（不回内容，交给 UI 显示「过大」）。
+        if (rawBytes.length > _contentSizeLimit) {
+          return GhContent(
+            path: path,
+            sha: entry.sha,
+            size: rawBytes.length,
+            isTooLarge: true,
+          );
+        }
         return GhContent(
           path: path,
           sha: entry.sha,
@@ -299,8 +308,12 @@ abstract class GhApiBase implements CacheRemote {
     } on GhNotFoundException {
       return null;
     } on GhAuthException catch (error) {
-      // 目录 / 空仓库 / 不存在 ⇒ 都当作"读不到"，不是失败。
-      if (_isAbsentStatus(error.statusCode)) {
+      // ★ 1批A P2-4：只把 404 与「空仓库 409」当不存在；422（分支不存在等）
+      //   必须上抛，与 listDirectory / commits 的口径一致。
+      if (error.statusCode == 404) {
+        return null;
+      }
+      if (error.statusCode == 409 && _isEmptyRepositoryMessage(error.message)) {
         return null;
       }
       rethrow;
@@ -551,6 +564,21 @@ abstract class GhApiBase implements CacheRemote {
       //   2) 409/422 异常折成结构化 staleSha，UI 照常弹冲突对话框。
       String? expected =
           (baseSha.isEmpty) ? null : baseSha; // SD-01：空串 = 新建，不带 sha
+      // ★ 1批A P1-3：空基线（新建语义）在裸写路径必须自己兜底 D1——
+      //   不带 sha 的 PUT 对已存在路径是「覆盖更新」，服务端不会拦。
+      if (expected == null && !force) {
+        final GhContent? remote =
+            await _contentNetwork(fullName, path, branch: branch);
+        if (remote != null) {
+          return GhWriteResult(
+            ok: false,
+            conflict: GhWriteConflict.requiresRead,
+            detail: '缺少基线 SHA，但远端已存在该文件（D1 兜底）：请先读取后再保存',
+            baseSha: baseSha,
+            localContent: content,
+          );
+        }
+      }
       if (force) {
         final GhContent? latest =
             await _contentNetwork(fullName, path, branch: branch);

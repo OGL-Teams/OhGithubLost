@@ -494,10 +494,16 @@ class GhClient {
   Future<void> invalidateHttpReadCache() async {
     _httpCache?.invalidate();
     await _readCache?.clear();
-    // ★ 限流快照是按账号/令牌独立计数的：切号时不清理，游客打满 60/h 后
-    //   登录（5000/h）仍会被本地闸门拦到重置。切号路径会调本方法。
+  }
+
+  /// 仅在**切换/移除账号、登录态变化**时调用：限流快照按身份独立计数。
+  ///
+  /// ★ 1批A P2-1：此前混在 invalidateHttpReadCache 里，导致每次写成功/
+  ///   下拉刷新都会清掉限流闸门与次限流冷却。
+  void resetRateLimitStateForAccountSwitch() {
     _rateLimits.clear();
     _cooldownUntil.clear();
+    _lastRateLimit = null;
   }
 
   /// 绑定只读端点缓存。

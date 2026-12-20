@@ -3314,47 +3314,61 @@ class _IssuesTabState extends State<_IssuesTab> {
           Expanded(
             child: ListenableBuilder(
               listenable: _paged,
-              builder: (BuildContext context, Widget? _) =>
-                  _pagedBody<Map<String, dynamic>>(
-                context,
-                _paged,
-                (BuildContext context, Map<String, dynamic> item, int index) {
-                  final int number = ghInt(item, 'number');
-                  return OgLMd3Row(
-                    leading: const Icon(Icons.bug_report_outlined),
-                    title: '#$number ${ghStr(item, 'title')}',
-                    // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
-                    titleWidget: OgLSharedTitle(
-                      tag: ogLSharedTagIssueTitle(widget.fullName, number),
-                      child: Text(
-                        '#$number ${ghStr(item, 'title')}',
-                        style: Theme.of(context).textTheme.bodyLarge,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              builder: (BuildContext context, Widget? _) {
+                // ★ 1批A P1-1：GitHub issues 端点同时返回 PR；在**显示层**
+                //   过滤（而不是 API 内过滤），否则返回数 < perPage 会让
+                //   PagedController 误判已到底、截断后续页。
+                final List<Map<String, dynamic>> visible = _paged.items
+                    .where((Map<String, dynamic> m) =>
+                        !m.containsKey('pull_request'))
+                    .toList();
+                if (visible.isEmpty && !_paged.done && !_paged.loading) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => unawaited(_paged.loadMore()));
+                }
+                return _pagedBody<Map<String, dynamic>>(
+                  context,
+                  _paged,
+                  (BuildContext context, Map<String, dynamic> item, int index) {
+                    final int number = ghInt(item, 'number');
+                    return OgLMd3Row(
+                      leading: const Icon(Icons.bug_report_outlined),
+                      title: '#$number ${ghStr(item, 'title')}',
+                      // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
+                      titleWidget: OgLSharedTitle(
+                        tag: ogLSharedTagIssueTitle(widget.fullName, number),
+                        child: Text(
+                          '#$number ${ghStr(item, 'title')}',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    subtitle: _t('issueMeta', <String, Object?>{
-                      'author': ghLogin(item),
-                      'comments': ghInt(item, 'comments'),
-                      'date': ghDate(item, 'created_at')
-                    }),
-                    trailing: ghStr(item, 'state') == 'open' && widget.canWrite
-                        ? IconButton(
-                            icon: const Icon(Icons.task_alt),
-                            tooltip: _t('close'),
-                            onPressed: () => _close(number),
-                          )
-                        : const Icon(Icons.chevron_right),
-                    onTap: () => unawaited(_openIssue(item)),
-                  );
-                },
-                emptyIcon: Icons.task_alt,
-                emptyText:
-                    _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
-                controller: _scroll,
-                emptyAction: FilledButton.tonal(
-                    onPressed: _create, child: Text(_t('newIssue'))),
-              ),
+                      subtitle: _t('issueMeta', <String, Object?>{
+                        'author': ghLogin(item),
+                        'comments': ghInt(item, 'comments'),
+                        'date': ghDate(item, 'created_at')
+                      }),
+                      trailing:
+                          ghStr(item, 'state') == 'open' && widget.canWrite
+                              ? IconButton(
+                                  icon: const Icon(Icons.task_alt),
+                                  tooltip: _t('close'),
+                                  onPressed: () => _close(number),
+                                )
+                              : const Icon(Icons.chevron_right),
+                      onTap: () => unawaited(_openIssue(item)),
+                    );
+                  },
+                  emptyIcon: Icons.task_alt,
+                  emptyText:
+                      _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
+                  controller: _scroll,
+                  emptyAction: FilledButton.tonal(
+                      onPressed: _create, child: Text(_t('newIssue'))),
+                  items: visible,
+                );
+              },
             ),
           ),
         ],

@@ -678,6 +678,21 @@ class IxDownloadManager extends ChangeNotifier {
       return;
     }
 
+    // A-1：探测（15s 超时窗口）期间用户可能点了取消 / 暂停——
+    //   快照状态已变，这里必须中止，绝不能把"已取消"覆盖回 running
+    //   （回退单连接同样要受此闸门约束）。
+    final IxDownloadTask beforeRun = _snapshots[id] ?? snap;
+    if (beforeRun.status != IxDownloadStatus.queued &&
+        beforeRun.status != IxDownloadStatus.running) {
+      _diagnostics?.debug(
+        'DL',
+        '分片启动中止（探测期间状态已变更）：${beforeRun.status.name}',
+        code: 'OGL-DL-206-D',
+        data: <String, Object?>{'taskId': id},
+      );
+      return;
+    }
+
     if (uri == null) {
       // 没有一个地址可并发分片：回退单连接（优先用最后一个可达地址）。
       await _fallbackToSingle(
@@ -691,19 +706,6 @@ class IxDownloadManager extends ChangeNotifier {
       return;
     }
 
-    // A-1：探测（15s 超时窗口）期间用户可能点了取消 / 暂停——
-    //   快照状态已变，这里必须中止，绝不能把"已取消"覆盖回 running。
-    final IxDownloadTask beforeRun = _snapshots[id] ?? snap;
-    if (beforeRun.status != IxDownloadStatus.queued &&
-        beforeRun.status != IxDownloadStatus.running) {
-      _diagnostics?.debug(
-        'DL',
-        '分片启动中止（探测期间状态已变更）：${beforeRun.status.name}',
-        code: 'OGL-DL-206-D',
-        data: <String, Object?>{'taskId': id},
-      );
-      return;
-    }
     _snapshots[id] = beforeRun.copyWith(
       status: IxDownloadStatus.running,
       // ★ 分片引擎**每次都是从 0 重新拉**（暂停 / 失败后临时分片已被清掉），
@@ -860,6 +862,11 @@ class IxDownloadManager extends ChangeNotifier {
         // 任务已被移除：绝不写回（否则会把移除过的任务"复活"）。
         return;
       }
+      if (current.status != IxDownloadStatus.queued &&
+          current.status != IxDownloadStatus.running) {
+        // 等待 pathFor 期间被暂停/取消：不再重新入队。
+        return;
+      }
       _diagnostics?.info(
         'DL',
         '${spec.fileName}：$reason，已回退单连接下载',
@@ -936,8 +943,12 @@ class IxDownloadManager extends ChangeNotifier {
     } else {
       _lastSample[id] = (at: now, received: received);
     }
+    // ★ 1批C P1-3：进度事件不得把 paused/canceled 写回 running。
     _snapshots[id] = snap.copyWith(
-      status: IxDownloadStatus.running,
+      status: snap.status == IxDownloadStatus.queued ||
+              snap.status == IxDownloadStatus.running
+          ? IxDownloadStatus.running
+          : snap.status,
       received: received,
       total: total,
       bytesPerSecond: speed,
@@ -1293,7 +1304,14 @@ class IxDownloadManager extends ChangeNotifier {
   }
 
   Future<void> _finishTaskBody(String id) async {
+    // ★ 1批C P1-2：记录本轮目标文件；校验期间若任务被移除并重新入队
+    //   （同 id 新 savePath），旧轮不得改写新任务状态/删新文件。
+    final String? pathAtStart = _snapshots[id]?.savePath;
     final _IntegrityOutcome outcome = await _verifyIntegrity(id);
+    final IxDownloadTask? nowSnap = _snapshots[id];
+    if (nowSnap == null || nowSnap.savePath != pathAtStart) {
+      return;
+    }
     if (outcome == _IntegrityOutcome.unreadable) {
       // ★ 读不到成品（瞬时 IO / 权限延迟）：不删文件、不谎称「坏文件已删除」，
       //   如实告知「无法读取成品，未能校验」，保留 savePath 供手动重试。

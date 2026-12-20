@@ -32,6 +32,7 @@ import 'package:crypto/crypto.dart' show sha256;
 
 import '../../kernel/log/og_l_log_file.dart';
 import 'gh_client.dart';
+import 'gh_oauth_cancel.dart';
 
 const String _authorizeUrl = 'https://github.com/login/oauth/authorize';
 const String _tokenUrl = 'https://github.com/login/oauth/access_token';
@@ -44,8 +45,9 @@ Future<String> startWebFlow({
   required String clientId,
   required String clientSecret,
   required Future<void> Function(String url) openUrl,
-  String scope = 'repo read:user',
-  Duration timeout = const Duration(minutes: 10),
+  String scope = 'repo read:user gist notifications',
+  GhOAuthCancelToken? cancelToken,
+  Duration timeout = const Duration(minutes: 3),
 }) async {
   // 随机回环端口 + state（CSRF 防护：回调必须携带同一 state）。
   final HttpServer server = await HttpServer.bind(
@@ -73,15 +75,38 @@ Future<String> startWebFlow({
   OgLLogFile.line('登录', 'OAuth Web Flow：监听 $redirectUri');
 
   final Completer<String> codeCompleter = Completer<String>();
+  // 最近一次回调响应的完成 Future：关闭 server 前等它 flush（失败分支立即
+  // 抛错时尤其需要，否则用户看到的是「连接已重置」而不是提示页）。
+  Future<void>? pendingRespond;
+  void respond(HttpResponse response, int status, String html) {
+    pendingRespond = _respond(response, status, html);
+  }
+
+  void fail(String message, int statusCode) {
+    if (!codeCompleter.isCompleted) {
+      codeCompleter.completeError(
+        GhAuthException(message, statusCode: statusCode),
+      );
+    }
+  }
+
+  void Function()? onCancel;
   StreamSubscription<HttpRequest>? sub;
   try {
+    if (cancelToken != null && cancelToken.isCancelled) {
+      throw const GhAuthException('用户已取消授权', statusCode: 401);
+    }
+    onCancel = () => fail('用户已取消授权', 401);
+    cancelToken?.addListener(onCancel!);
+
     sub = server.listen((HttpRequest request) async {
       final Uri uri = request.uri;
       final HttpResponse response = request.response;
       // ★ 回调不锁死路径：只要 query 里带 code / error 就当作回调处理
       //   （GitHub 会按我们传的 redirect_uri 原样回跳；万一将来加了尾斜杠
       //   之类差异也不会被判成 404 而一直等到超时）。
-      final bool looksCallback = uri.queryParameters.containsKey('code') ||
+      final bool looksCallback = uri.path == '/callback' ||
+          uri.queryParameters.containsKey('code') ||
           uri.queryParameters.containsKey('error');
       if (!looksCallback) {
         // 浏览器的 /favicon.ico 等杂请求：静默 404。
@@ -98,45 +123,31 @@ Future<String> startWebFlow({
         'OAuth 回调到达：${uri.path} code=${code?.length ?? 0}位 '
             'error=${err ?? '-'} stateMatch=${gotState == state}',
       );
-      if (err != null) {
-        // ★ 先唤醒等待方、再写响应：写响应依赖浏览器连接状态，
-        //   绝不能让它卡住主流程（见下方 success 分支的注释）。
-        if (!codeCompleter.isCompleted) {
-          codeCompleter.completeError(
-            GhAuthException('用户取消了授权（$err）', statusCode: 401),
-          );
-        }
-        _respond(response, 200, _page('授权已取消', 'err'));
+      // ★ state 优先：乱入的请求（state 缺失/不符）只回 400 提示页，
+      //   **不**结束等待——否则本机任意进程都能打断正在进行的登录。
+      if (gotState != state) {
+        respond(
+          response,
+          400,
+          _page('state 校验失败（可能是伪造回调），请回到应用重试', 'err'),
+        );
         return;
       }
-      if (gotState != state) {
-        if (!codeCompleter.isCompleted) {
-          codeCompleter.completeError(
-            const GhAuthException('回调 state 不匹配（可能的 CSRF）', statusCode: 400),
-          );
-        }
-        _respond(response, 400, _page('state 校验失败，请重试', 'err'));
+      if (err != null) {
+        fail('用户取消了授权（$err）', 401);
+        respond(response, 200, _page('授权已取消', 'err'));
         return;
       }
       if (code == null || code.isEmpty) {
-        if (!codeCompleter.isCompleted) {
-          codeCompleter.completeError(
-            const GhAuthException('回调缺少 code 参数', statusCode: 400),
-          );
-        }
-        _respond(response, 400, _page('回调缺少 code 参数', 'err'));
+        fail('回调缺少 code 参数', 400);
+        respond(response, 400, _page('回调缺少 code 参数', 'err'));
         return;
       }
-      // ★★ 关键顺序：**先 complete，再写响应**。
-      //   此前是先 `await response.close()` 再 complete —— 浏览器侧页面
-      //   已显示「授权成功」，但若 close() 的 future 迟迟不完成（Chrome
-      //   的 keep-alive 连接 / 连接被代理截断等），主流程就永远卡在
-      //   `await codeCompleter.future` 上，表现为「浏览器说成功，App 没反应」。
-      //   现在拿到 code 就立刻唤醒等待方，响应写完与否都不影响登录。
+      // ★★ 关键顺序：**先 complete，再写响应**（响应写完与否不影响登录）。
       if (!codeCompleter.isCompleted) {
         codeCompleter.complete(code);
       }
-      _respond(response, 200, _page('授权成功，请回到应用', 'ok'));
+      respond(response, 200, _page('授权成功，请回到应用', 'ok'));
     });
 
     await openUrl(authorize.toString());
@@ -157,19 +168,35 @@ Future<String> startWebFlow({
       codeVerifier: codeVerifier,
     );
   } finally {
+    if (onCancel != null) {
+      cancelToken?.removeListener(onCancel);
+    }
+    final Future<void>? pending = pendingRespond;
+    if (pending != null) {
+      // 给浏览器一点时间把提示页读走（最多 400ms）。
+      // ui-allow: debounce — 等待浏览器读走响应不是动画
+      try {
+        await pending.timeout(const Duration(milliseconds: 400));
+      } catch (_) {}
+    }
     await sub?.cancel();
     await server.close(force: true);
   }
 }
 
-/// 写回浏览器回调页（**不 await close**：响应只给用户看，绝不能让
-/// 它的完成与否影响登录主流程）。
-void _respond(HttpResponse response, int status, String html) {
+/// 写回浏览器回调页：返回 close 的 Future（由调用方决定是否短暂等待）。
+Future<void> _respond(HttpResponse response, int status, String html) {
   response.statusCode = status;
   response.headers.contentType = ContentType.html;
+  response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set(
+    'Content-Security-Policy',
+    "default-src 'none'; style-src 'unsafe-inline'; "
+        "script-src 'unsafe-inline'; img-src data:",
+  );
   response.write(html);
-  // ignore: discarded_futures
-  response.close().catchError((Object _) {});
+  return response.close().catchError((Object _) {});
 }
 
 /// 用 code 换 access token（OAuth App 标准 Web Flow）。
@@ -201,9 +228,31 @@ Future<String> _exchangeToken({
     );
     final HttpClientResponse response =
         await request.close().timeout(const Duration(seconds: 15));
-    final String body = await response.transform(utf8.decoder).join();
-    final Map<String, dynamic> decoded =
-        jsonDecode(body) as Map<String, dynamic>;
+    final String body = await response
+        .transform(utf8.decoder)
+        .join()
+        .timeout(const Duration(seconds: 15));
+    // ★ 1批B P2-3：响应体无超时 + `as Map` 裸强转会击穿 GhAuthException 契约。
+    Map<String, dynamic>? decoded;
+    try {
+      final Object? parsed = jsonDecode(body);
+      if (parsed is Map<String, dynamic>) {
+        decoded = parsed;
+      }
+    } catch (_) {
+      decoded = null;
+    }
+    if (decoded == null) {
+      OgLLogFile.line(
+        '登录',
+        'OAuth 换取令牌响应非 JSON 对象（HTTP ${response.statusCode}）',
+        level: 'WARN',
+      );
+      throw GhAuthException(
+        '换取令牌失败：服务端响应异常（HTTP ${response.statusCode}）',
+        statusCode: response.statusCode,
+      );
+    }
     final String? token = decoded['access_token'] as String?;
     if (token == null || token.isEmpty) {
       OgLLogFile.line(
@@ -219,7 +268,7 @@ Future<String> _exchangeToken({
         statusCode: response.statusCode,
       );
     }
-    OgLLogFile.line('登录', 'OAuth Web Flow：令牌获取成功（${token.substring(0, 4)}…）');
+    OgLLogFile.line('登录', 'OAuth Web Flow：令牌获取成功（${GhToken(token).masked}）');
     return token;
   } finally {
     client.close(force: true);
@@ -228,10 +277,9 @@ Future<String> _exchangeToken({
 
 /// 密码学随机的 base64url 令牌（无填充）。
 String _randomToken(int byteCount) {
-  final List<int> bytes = List<int>.generate(
-    byteCount,
-    (_) => math.Random.secure().nextInt(256),
-  );
+  final math.Random rng = math.Random.secure();
+  final List<int> bytes =
+      List<int>.generate(byteCount, (_) => rng.nextInt(256));
   return base64Url.encode(bytes).replaceAll('=', '');
 }
 
@@ -240,6 +288,8 @@ String _randomToken(int byteCount) {
 /// 自包含（无外链资源 / 无脚本依赖）：深浅色跟随系统，成功用墨黑+余烬橙
 /// 品牌色，失败用暖红；整页只做一件事——明确告诉用户「好了，回应用」。
 String _page(String message, String kind) {
+  // ★ 1批B P3-3：插入 HTML 前统一转义（当前 message 均为常量，纵深防御）。
+  final String safeMessage = const HtmlEscape().convert(message);
   final bool ok = kind == 'ok';
   final String headline = ok ? '授权成功' : '授权未完成';
   final String hint =
@@ -297,7 +347,7 @@ String _page(String message, String kind) {
       '</style></head><body><main>'
       '<div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24">$mark</svg></div>'
       '<h1>$headline</h1>'
-      '<p class="desc">$message</p>'
+      '<p class="desc">$safeMessage</p>'
       '<p class="hint">$hint</p>'
       '$closeBtn'
       '<p class="en">$en</p>'

@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Şu anda birleştirilemiyor (çakışma var / inceleme gerekiyor / denetimden geçmedi)",
   "featureAudio": "启动音效与音频播放（SoLoud）",
-  "featureDynamicColor": "系统动态取色（Material You）"
+  "featureDynamicColor": "系统动态取色（Material You）",
+  "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
+  "errorServer": "服务端暂时不可用，请稍后重试"
 }

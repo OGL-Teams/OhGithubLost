@@ -64,6 +64,9 @@ class _LoginPageState extends State<LoginPage> {
 
   final TextEditingController _input = TextEditingController();
   bool _busy = false;
+
+  /// 正在进行的 OAuth 流程（用于「取消授权」按钮）。
+  GhOAuthWebFlow? _activeOAuthFlow;
   bool _obscure = true;
   String? _error;
   String _phase = '';
@@ -73,6 +76,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    _activeOAuthFlow?.cancel();
     _input.dispose();
     super.dispose();
   }
@@ -109,17 +113,18 @@ class _LoginPageState extends State<LoginPage> {
       });
       return;
     }
+    final GhOAuthWebFlow webFlow = GhOAuthWebFlow(
+      clientId: clientId,
+      clientSecret: clientSecret,
+    );
     setState(() {
       _busy = true;
       _oauthError = null;
       _error = null;
+      _activeOAuthFlow = webFlow;
       _phase = OgLI18n.instance.t('login', 'oauthWaiting');
     });
     try {
-      final GhOAuthWebFlow webFlow = GhOAuthWebFlow(
-        clientId: clientId,
-        clientSecret: clientSecret,
-      );
       final String raw = await webFlow.authorize(
         openUrl: (String url) async {
           final bool ok = await openExternalLink(
@@ -143,6 +148,9 @@ class _LoginPageState extends State<LoginPage> {
           _phase = OgLI18n.instance.t('login', 'verifying');
         });
       }
+      if (mounted) {
+        _activeOAuthFlow = null;
+      }
       await _finishLogin(GhToken(raw));
     } on GhAuthException catch (error) {
       if (!mounted) {
@@ -155,6 +163,8 @@ class _LoginPageState extends State<LoginPage> {
           action: 'OAuth 授权', // i18n-allow: 日志动作名
         );
         _busy = false;
+        _phase = '';
+        _activeOAuthFlow = null;
       });
     } catch (error) {
       if (!mounted) {
@@ -163,6 +173,8 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         _oauthError = ogLUserError(error);
         _busy = false;
+        _phase = '';
+        _activeOAuthFlow = null;
       });
     }
   }
@@ -448,6 +460,15 @@ class _LoginPageState extends State<LoginPage> {
               if (_phase.isNotEmpty) ...<Widget>[
                 const SizedBox(height: OgLSpace.sm),
                 Text(_phase, style: Theme.of(context).textTheme.bodySmall),
+              ],
+              // ★ 1批B P1-1：浏览器授权等待期间允许取消（否则关掉标签页会
+              //   把登录页锁到超时）。
+              if (_activeOAuthFlow != null) ...<Widget>[
+                const SizedBox(height: OgLSpace.xs),
+                TextButton(
+                  onPressed: () => _activeOAuthFlow?.cancel(),
+                  child: Text(OgLI18n.instance.t('common', 'cancel')),
+                ),
               ],
               if (_error != null) ...<Widget>[
                 const SizedBox(height: OgLSpace.md),

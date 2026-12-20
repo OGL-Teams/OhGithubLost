@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "Fusion impossible pour l'instant (conflits, revue requise ou vérifications en échec)",
   "featureAudio": "Son de démarrage et lecture audio (SoLoud)",
-  "featureDynamicColor": "Couleurs dynamiques du système (Material You)"
+  "featureDynamicColor": "Couleurs dynamiques du système (Material You)",
+  "errorRejected": "GitHub a refusé cette requête (validation échouée ou conflit)",
+  "errorServer": "GitHub est temporairement indisponible, réessayez plus tard"
 }

@@ -527,6 +527,14 @@ class RepoFileService {
           const _RepoFileFailure('invalidPath', '路径不能为空'),
         );
       }
+      // ★ 1批B P3-5：源路径也做协议级校验（拒绝 `..` / 空格 / 非法字符）。
+      final String? pathProblem = RepoFilePaths.validateDerivedPath(source);
+      if (pathProblem != null) {
+        return _singleFailure(
+          source,
+          _RepoFileFailure('invalidPath', pathProblem),
+        );
+      }
       final String ref = await _resolveRef(fullName, branch);
       token._check();
       final _Probe probe = await _probePath(fullName, ref, source);
@@ -547,12 +555,20 @@ class RepoFileService {
         await _assertHead(fullName, ref, expectedHeadSha);
       }
       token._check();
+      final String baseSha = expectedFileSha ?? probe.content!.sha;
+      if (baseSha.isEmpty) {
+        // ★ 1批B P3-7：空 sha 会被服务端按 422 拒绝，提前如实报错。
+        return _singleFailure(
+          source,
+          const _RepoFileFailure('failed', '缺少文件基线 sha，请刷新后重试'),
+        );
+      }
       _emit(onProgress, RepoFilePhase.uploading, 0, 1, source);
       await api.deleteContent(
         fullName,
         source, // ★ 原始路径（deleteContent 内部 _ghPath 编码；此前二次编码 → 404）
         message: message ?? 'delete: $source',
-        baseSha: expectedFileSha ?? probe.content!.sha,
+        baseSha: baseSha,
         branch: ref,
       );
       _emit(onProgress, RepoFilePhase.committing, 1, 1, source);
@@ -1198,11 +1214,9 @@ class RepoFileService {
     if (name.isEmpty) {
       return '仓库全名不能为空';
     }
-    if (!name.contains('/')) {
+    // ★ 1批B P3-6：恰好两段（`o/r/extra` 此前会通过然后 404）。
+    if (!RegExp(r'^[^/\s]+/[^/\s]+$').hasMatch(name)) {
       return '仓库全名应形如 owner/name：$name';
-    }
-    if (RegExp(r'\s').hasMatch(name)) {
-      return '仓库全名不能包含空白字符：$name';
     }
     return null;
   }
@@ -1255,11 +1269,20 @@ class RepoFileService {
         query: <String, String>{'ref': ref},
         label: 'GET contents/$path',
       ));
+      // ★ 1批B P2-5：jsonObject 对非 Map（数组/非法 JSON/空体/206 半包）都
+      //   返回 null；不能一律当目录。目录响应是 JSON 数组（以 `[` 开头）。
+      if (response.statusCode == 206) {
+        throw const _RepoFileFailure('failed', '响应被中介截断（206），请重试');
+      }
       final Map<String, dynamic>? object = response.jsonObject;
       if (object != null) {
         return _Probe.file(GhContent.fromJson(object));
       }
-      return _Probe.directory();
+      if (response.body.trimLeft().startsWith('[')) {
+        return _Probe.directory();
+      }
+      throw _RepoFileFailure(
+          'failed', 'contents 响应无法解析（HTTP ${response.statusCode}）');
     } on GhNotFoundException {
       return _Probe.missing();
     } on GhAuthException catch (error) {

@@ -57,8 +57,16 @@ String ogLUserError(
     return _reason('errorNotMergeable');
   }
   if (error is GhAuthException) {
-    if (error.statusCode == 405) {
+    final int? code = error.statusCode;
+    if (code == 405) {
       return _reason('errorNotMergeable');
+    }
+    // ★ 1批A P2-3：409/422（校验失败/冲突）与 5xx 不再误报为「权限/令牌」。
+    if (code == 422 || code == 409) {
+      return _reason('errorRejected');
+    }
+    if (code != null && code >= 500) {
+      return _reason('errorServer');
     }
     return _reason('errorAuth');
   }

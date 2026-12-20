@@ -78,5 +78,7 @@
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
   "errorNotMergeable": "目前無法合併（有衝突／需要審核／檢查未通過）",
   "featureAudio": "啟動音效與音訊播放（SoLoud）",
-  "featureDynamicColor": "系統動態取色（Material You）"
+  "featureDynamicColor": "系統動態取色（Material You）",
+  "errorRejected": "服務端拒絕了這次操作（參數驗證未通過或存在衝突）",
+  "errorServer": "服務端暫時無法使用，請稍後重試"
 }

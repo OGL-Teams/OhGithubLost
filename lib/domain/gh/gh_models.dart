@@ -464,7 +464,7 @@ class GhBranch extends GhRecord {
 
   @override
   String toString() =>
-      'GhBranch($name@${sha.isEmpty ? '?' : sha.substring(0, 7)})';
+      'GhBranch($name@${sha.isEmpty ? '?' : (sha.length <= 7 ? sha : sha.substring(0, 7))})';
 }
 
 /// 树节点类型。
@@ -945,7 +945,7 @@ class GhCommit extends GhRecord {
 
   @override
   String toString() =>
-      'GhCommit(${sha.isEmpty ? '?' : sha.substring(0, 7)} $subject)';
+      'GhCommit(${sha.isEmpty ? '?' : (sha.length <= 7 ? sha : sha.substring(0, 7))} $subject)';
 }
 
 /// 分页信息（从 `Link` 头解析）。

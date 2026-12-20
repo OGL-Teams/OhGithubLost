@@ -18,7 +18,13 @@ library;
 
 import 'dart:async';
 
+import 'gh_oauth_cancel.dart';
 import 'gh_oauth_stub.dart' if (dart.library.io) 'gh_oauth_io.dart' as impl;
+
+export 'gh_oauth_cancel.dart';
+
+/// 默认申请权限：仓库读写 + 账号资料 + Gist + 通知。
+const String kOgLGitHubOAuthScope = 'repo read:user gist notifications';
 
 /// OAuth App 的 Client ID（构建注入；空串 = 未启用 OAuth 登录）。
 const String kOgLGitHubClientId = String.fromEnvironment(
@@ -38,7 +44,13 @@ const String kOgLGitHubClientSecret = String.fromEnvironment(
 /// `127.0.0.1:<随机端口>/callback` → 用 code + client_secret + PKCE 换 token。
 class GhOAuthWebFlow {
   /// 创建流程。`clientId` / `clientSecret` 为空抛 [ArgumentError]。
-  GhOAuthWebFlow({required this.clientId, required this.clientSecret}) {
+  ///
+  /// [scope] 默认包含 `gist` 与 `notifications`（Gist / 通知中心接口需要）。
+  GhOAuthWebFlow({
+    required this.clientId,
+    required this.clientSecret,
+    this.scope = kOgLGitHubOAuthScope,
+  }) {
     if (clientId.isEmpty) {
       throw ArgumentError('缺少 OGL_GITHUB_CLIENT_ID（--dart-define 注入）');
     }
@@ -53,6 +65,15 @@ class GhOAuthWebFlow {
   /// OAuth App 的 Client Secret。
   final String clientSecret;
 
+  /// 申请的权限范围（空格分隔）。
+  final String scope;
+
+  /// 授权取消令牌：`cancel()` 可立即结束等待（浏览器标签被关/用户放弃）。
+  final GhOAuthCancelToken cancelToken = GhOAuthCancelToken();
+
+  /// 取消正在进行的授权等待。
+  void cancel() => cancelToken.cancel();
+
   /// 发起：打开浏览器等待授权，返回 `gho_…` 原始令牌。
   ///
   /// [openUrl] 由展示层注入（系统浏览器打开能力）。
@@ -62,6 +83,8 @@ class GhOAuthWebFlow {
       impl.startWebFlow(
         clientId: clientId,
         clientSecret: clientSecret,
+        scope: scope,
+        cancelToken: cancelToken,
         openUrl: openUrl,
       );
 }

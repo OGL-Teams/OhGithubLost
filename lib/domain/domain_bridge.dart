@@ -466,7 +466,17 @@ class IxModule extends OgLModule {
   @override
   Future<void> onStart() async {
     // 恢复上次会话（上下文 + 偏好），失败不影响启动。
-    await session.restore();
+    // ★ 1批C P1-4：异常必须在此收口（onStart 抛出会被内核判模块失败、
+    //   触发整机启动回滚）。
+    try {
+      await session.restore();
+    } catch (error) {
+      context.diagnostics.warn(
+        'IX',
+        '会话恢复失败，使用默认上下文：$error',
+        code: 'OGL-IX-003',
+      );
+    }
   }
 }
 

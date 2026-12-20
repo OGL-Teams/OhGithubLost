@@ -98,7 +98,7 @@ mixin GhApiGitRefsMixin on GhApiBase {
   /// 破坏性操作；UI 层必须二次确认后才调用。
   Future<void> deleteTag(String fullName, String name) => client
       .send(GhRequest(
-        path: '/repos/$fullName/git/refs/tags/$name',
+        path: '/repos/$fullName/git/refs/tags/${Uri.encodeComponent(name)}',
         method: NetMethod.delete,
         label: 'DELETE tag($name)',
       ))
@@ -188,7 +188,7 @@ mixin GhApiGitRefsMixin on GhApiBase {
   /// 删除分支。
   Future<void> deleteBranch(String fullName, String name) => client
       .send(GhRequest(
-        path: '/repos/$fullName/git/refs/heads/$name',
+        path: '/repos/$fullName/git/refs/heads/${Uri.encodeComponent(name)}',
         method: NetMethod.delete,
         label: 'DELETE refs/heads/$name',
       ))

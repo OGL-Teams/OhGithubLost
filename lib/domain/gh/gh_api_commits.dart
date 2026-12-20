@@ -51,7 +51,7 @@ mixin GhApiCommitsMixin on GhApiBase {
     String head,
   ) async {
     final object = await client.getObject(
-      '/repos/$fullName/compare/$base...$head',
+      '/repos/$fullName/compare/${Uri.encodeComponent(base)}...${Uri.encodeComponent(head)}',
       label: 'GET compare',
     );
     final files = object?['files'];

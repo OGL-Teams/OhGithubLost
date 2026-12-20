@@ -34,6 +34,9 @@ const int _maxZipEntries = 5000;
 /// 日志 zip 解压后的总字节上限（防 zip bomb OOM）。
 const int _maxUnzippedBytes = 256 * 1024 * 1024;
 
+/// 单条目解压上限（防单文件 zip bomb）。
+const int _perEntryBytes = 64 * 1024 * 1024;
+
 class IxActionLogsException implements Exception {
   /// 创建异常。
   const IxActionLogsException(this.message, {this.statusCode});
@@ -157,16 +160,15 @@ class IxActionLogs {
       if (!file.isFile || !file.name.toLowerCase().endsWith('.txt')) {
         continue;
       }
-      total += file.size;
-      if (total > _maxUnzippedBytes) {
+      // ★ 1批C P1-5：解压后按**实际**字节复核（zip 头声明大小可伪造）。
+      final List<int> raw = file.content as List<int>;
+      total += raw.length;
+      if (raw.length > _perEntryBytes || total > _maxUnzippedBytes) {
         throw IxActionLogsException(
           '日志压缩包解压后过大（超过 ${_maxUnzippedBytes ~/ (1024 * 1024)} MB）',
         );
       }
-      out[_labelOf(file.name)] = utf8.decode(
-        file.content as List<int>,
-        allowMalformed: true,
-      );
+      out[_labelOf(file.name)] = utf8.decode(raw, allowMalformed: true);
     }
     return out;
   }

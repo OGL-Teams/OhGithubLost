@@ -140,6 +140,8 @@ class IoDownloadBackend implements IxDownloadBackend {
     }
 
     final File candidate = File(base);
+    // ★ 1批C P0-1：下载分类目录此前无人创建 → 首次下载 claim 必抛。
+    await candidate.parent.create(recursive: true);
     if (await claim(base)) {
       return base;
     }
@@ -166,8 +168,8 @@ class IoDownloadBackend implements IxDownloadBackend {
     try {
       return await (await _build(spec)).filePath();
     } catch (_) {
-      // 拿不到真实路径时退回文件名（界面至少能显示一个可读的名字）。
-      return spec.fileName;
+      // ★ 1批C P2-5：绝不退回裸文件名（相对路径会写进进程 CWD）。
+      rethrow;
     }
   }
 
@@ -283,14 +285,11 @@ class IoDownloadBackend implements IxDownloadBackend {
   @override
   Future<void> deleteFile(String id, {String? path}) async {
     final File? file = await _fileOf(id, path);
-    if (file == null) {
-      return;
+    if (file == null || !await file.exists()) {
+      return; // 不存在视为已删除
     }
-    try {
-      await file.delete();
-    } catch (_) {
-      // 清理失败不改变结论（下载已判定失败，上层会如实报错）。
-    }
+    // ★ 1批C P1-6：删除失败必须外抛，上层据此如实显示「坏文件未能删除」。
+    await file.delete();
   }
 
   @override
