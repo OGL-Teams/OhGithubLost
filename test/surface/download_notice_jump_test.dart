@@ -6,7 +6,7 @@
 ///
 /// 测试分层：源码断言把**三级跳转优先级**、降级路径与重名裁决钉进源码。
 /// 真实推入 DownloadManagerPage 需要完整 SurfaceBridge 装配 + 真机验收
-/// （见 docs/LTS_1260_CHECKLIST.md），不在 widget 测试里模拟。
+/// （见 docs/plans/LTS_1260_CHECKLIST.md），不在 widget 测试里模拟。
 library;
 
 import 'dart:io';

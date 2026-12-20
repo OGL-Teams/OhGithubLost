@@ -23,7 +23,8 @@ const IxDownloadSpec _spec = IxDownloadSpec(
 
 void main() {
   setUpAll(() {
-    backend = IoDownloadBackend();
+    // ★ 6批C P1-1：单测不订阅下载库更新流（避免 connectivity 平台通道依赖）。
+    backend = IoDownloadBackend(subscribeEvents: false);
     tmp = Directory.systemTemp.createTempSync('ogl_dedup_test');
   });
 
@@ -67,10 +68,10 @@ void main() {
     });
 
     test('探测异常 → 失败闭合（绝不返回可覆盖路径）', () async {
-      // 指向不存在的目录：writeExclusive 必失败且文件不存在。
-      // 旧实现 catch → return base（fail-open 覆盖）。
-      final String bad = '${tmp.path}${Platform.pathSeparator}no_such_dir'
-          '${Platform.pathSeparator}d.zip';
+      // ★ 6批C P0-2：父路径是普通文件 → 建目录必然失败（目录已可自动创建）。
+      final String blocker = '${tmp.path}${Platform.pathSeparator}blocker';
+      File(blocker).writeAsStringSync('x');
+      final String bad = '$blocker${Platform.pathSeparator}d.zip';
       expect(
         () => backend.resolveUniqueSavePath(_spec, intendedPath: bad),
         throwsA(isA<FileSystemException>()),

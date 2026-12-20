@@ -81,7 +81,8 @@ void main() {
       await store.write(GhAuthService.activeKey, '1');
       await auth.refreshState();
       expect(auth.state, GhAuthState.expired);
-      expect(auth.stateReason, '令牌缺失');
+      // ★ 6批C P0-1：此处 hasMeta=false，原因应为「账号元数据缺失」。
+      expect(auth.stateReason, '账号元数据缺失');
     });
   });
 

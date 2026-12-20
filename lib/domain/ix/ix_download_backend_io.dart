@@ -19,9 +19,12 @@ IxDownloadBackend createDownloadBackend() => IoDownloadBackend();
 /// 原生下载后端（`background_downloader`）。
 class IoDownloadBackend implements IxDownloadBackend {
   /// 创建后端（含订阅库的更新流）。
-  IoDownloadBackend({FileDownloader? downloader})
+  IoDownloadBackend({FileDownloader? downloader, bool subscribeEvents = true})
       : _downloader = downloader ?? FileDownloader() {
-    _subscription = _downloader.updates.listen(_onUpdate);
+    // ★ 6批C P1-1：单测可关闭事件订阅（避免 connectivity 平台通道依赖）。
+    if (subscribeEvents) {
+      _subscription = _downloader.updates.listen(_onUpdate);
+    }
   }
 
   final FileDownloader _downloader;

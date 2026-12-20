@@ -1,6 +1,6 @@
 /// 内核级测试套件。
 ///
-/// 覆盖（对照 `docs/BOOT.md` §7 与 `docs/CONSISTENCY.md` 的测试要求）：
+/// 覆盖（对照 `docs/guides/BOOT_TRUST_CHAIN.md` 与 `docs/CONSISTENCY.md` 的测试要求）：
 /// 1. 规范化 JSON 的确定性；
 /// 2. Ed25519 清单签名：有效 / 篡改 / 伪造；
 /// 3. 模块目录指纹：一致 / 内容被替换 / 目录缺失；

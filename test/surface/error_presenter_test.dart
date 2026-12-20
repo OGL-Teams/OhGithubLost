@@ -29,6 +29,24 @@ void main() {
       expect(msg.contains('Unexpected character'), isFalse);
     });
 
+    // ★ 6批C P1-2：OAuth 取消/超时/打不开浏览器 的错误码映射。
+    test('OAuth 499/408/490 分别映射为已取消/超时/浏览器错误', () {
+      final String cancelled =
+          ogLUserError(const GhAuthException('c', statusCode: 499), log: false);
+      final String timeout =
+          ogLUserError(const GhAuthException('t', statusCode: 408), log: false);
+      final String browser =
+          ogLUserError(const GhAuthException('b', statusCode: 490), log: false);
+      expect(cancelled, isNotEmpty);
+      expect(timeout, isNotEmpty);
+      expect(browser, isNotEmpty);
+      // 三者互不相同，且都不泄露异常类名 / 原始消息。
+      expect(<String>{cancelled, timeout, browser}.length, 3);
+      for (final String msg in <String>[cancelled, timeout, browser]) {
+        expect(msg.contains('GhAuthException'), isFalse);
+      }
+    });
+
     test('未知异常 → 有可读兜底，不渲染类名', () {
       final String msg = ogLUserError(StateError('boom'), log: false);
       expect(msg, isNotEmpty);
