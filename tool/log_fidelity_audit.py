@@ -32,6 +32,9 @@ def scan():
                 val = m.group(1)
                 if val == 'ogLUserError' or val.startswith('_') or '.' in val:
                     continue
+                # 已人话化的局部变量（surface 侧命名约定）
+                if val in ('shownMsg', 'shownErr', 'errorMsg'):
+                    continue
                 r1.append((rel, i + 1, val))
             if re.search(r'catch\s*\(\s*_\s*\)\s*\{\s*\}', line):
                 lo, hi = max(0, i - 6), min(len(lines), i + 7)

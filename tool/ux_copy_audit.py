@@ -29,7 +29,7 @@ RAW_DETAIL = re.compile(r"\{\s*'detail'\s*:\s*([^}]+?)\s*\}")
 EXEMPT = {'lib/surface/controller/error_presenter.dart'}
 # 值若以此类形态开头，视为已人话化
 SAFE = re.compile(
-    r"^(ogLUserError\s*\(|'|\"|_t\s*\(|errorText|detailText|errorMsg|"
+    r"^(ogLUserError\s*\(|'|\"|_t\s*\(|errorText|detailText|errorMsg|shownMsg|shownErr|"
     r"OgLI18n\.instance\.t\s*\(|_[A-Za-z]|result\.|conflict)")
 # 字符串字面量里插值原始异常同样会泄露（`'$error'` / `'${e}'`）
 INTERP = re.compile(r"\$\{?\s*(error|e)\s*\}?")

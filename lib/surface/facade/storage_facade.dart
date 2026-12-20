@@ -43,7 +43,7 @@ class StorageFacade {
   final Future<bool> Function() pickSafOf;
 
   /// 取消 SAF 授权。
-  final Future<void> Function() clearSafOf;
+  final Future<bool> Function() clearSafOf;
 
   /// 探测存储是否可用（无探针时按可用处理）。
   Future<bool> ensure() async {
