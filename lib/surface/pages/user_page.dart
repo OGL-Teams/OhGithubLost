@@ -24,12 +24,10 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
-import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/og_l_list.dart';
 import './repo_page.dart';
 
 /// 取 `user_page` 分片文案。
@@ -429,7 +427,7 @@ class _UserPageState extends State<UserPage> {
                 overflow: TextOverflow.ellipsis,
               ),
               if (joined != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.xs),
+                const SizedBox(height: OgLSpace.sm),
                 Row(
                   children: <Widget>[
                     Icon(
@@ -684,7 +682,7 @@ class _UserPageState extends State<UserPage> {
             size: OgLIconSize.sm,
             color: onTap == null ? scheme.onSurfaceVariant : scheme.primary,
           ),
-          const SizedBox(width: OgLSpace.xs),
+          const SizedBox(width: OgLSpace.sm),
           Flexible(
             child: Text(
               text,
@@ -806,8 +804,8 @@ class _UserPageState extends State<UserPage> {
           ),
           const SizedBox(width: OgLSpace.sm),
           Container(
-            width: OgLSpace.xs,
-            height: OgLSpace.xs,
+            width: OgLSpace.sm,
+            height: OgLSpace.sm,
             decoration: BoxDecoration(
               color: scheme.primary,
               shape: BoxShape.circle,
@@ -932,7 +930,7 @@ class _UserPageState extends State<UserPage> {
                 ],
               ),
               if (desc != null && desc.isNotEmpty) ...<Widget>[
-                const SizedBox(height: OgLSpace.xs),
+                const SizedBox(height: OgLSpace.sm),
                 Text(
                   desc,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -956,8 +954,8 @@ class _UserPageState extends State<UserPage> {
                   ],
                   if (language != null && language.isNotEmpty) ...<Widget>[
                     Container(
-                      width: OgLSpace.xs,
-                      height: OgLSpace.xs,
+                      width: OgLSpace.sm,
+                      height: OgLSpace.sm,
                       decoration: BoxDecoration(
                         color: scheme.primary,
                         shape: BoxShape.circle,
