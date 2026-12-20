@@ -22,5 +22,6 @@
   "triggerFailed": "Nie udało się wyzwolić: {error}",
   "triggerFailedNoDispatch": "Nie udało się wyzwolić: {error} (ten workflow mógł nie zadeklarować workflow_dispatch)",
   "triggered": "Wyzwolono workflow",
-  "triggering": "Wyzwalanie…"
+  "triggering": "Wyzwalanie…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

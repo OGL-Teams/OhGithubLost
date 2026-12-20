@@ -22,5 +22,6 @@
   "triggerFailed": "Trigger failed: {error}",
   "triggerFailedNoDispatch": "Trigger failed: {error} (workflow may not declare workflow_dispatch)",
   "triggered": "Workflow triggered",
-  "triggering": "Triggering…"
+  "triggering": "Triggering…",
+  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
 }

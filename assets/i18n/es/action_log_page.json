@@ -15,5 +15,6 @@
   "searchLogHint": "Buscar en los registros (sin distinguir mayúsculas y minúsculas)",
   "title": "Registro de ejecución",
   "toggleSearch": "Buscar en los registros",
-  "copied": "Se ha copiado {label}"
+  "copied": "Se ha copiado {label}",
+  "nothingToDownload": "没有可下载的日志"
 }

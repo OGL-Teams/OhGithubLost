@@ -15,5 +15,6 @@
   "searchLogHint": "Search in logs (case-insensitive)",
   "title": "Run Logs",
   "toggleSearch": "Search in logs",
-  "copied": "Copied {label}"
+  "copied": "Copied {label}",
+  "nothingToDownload": "No logs available to download"
 }

@@ -15,5 +15,6 @@
   "searchLogHint": "ابحث داخل السجل (غير حساس لحالة الأحرف)",
   "title": "سجل التشغيل",
   "toggleSearch": "البحث في محتوى السجل",
-  "copied": "تم نسخ {label}"
+  "copied": "تم نسخ {label}",
+  "nothingToDownload": "没有可下载的日志"
 }

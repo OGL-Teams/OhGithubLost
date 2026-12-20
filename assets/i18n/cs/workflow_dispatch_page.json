@@ -22,5 +22,6 @@
   "triggerFailed": "Spuštění selhalo: {error}",
   "triggerFailedNoDispatch": "Spuštění selhalo: {error} (workflow patrně nedeklaruje workflow_dispatch)",
   "triggered": "Workflow byl spuštěn",
-  "triggering": "Spouští se…"
+  "triggering": "Spouští se…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

@@ -17,6 +17,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
@@ -106,10 +107,15 @@ class _ActionLogPageState extends State<ActionLogPage> {
   /// 跳转令牌（值变化触发 `OgLLogBody` 内滚动；每次跳转 +1 或 -1）。
   int _jumpToken = 0;
 
+  /// 最近一次查找关键词（日志数据到达/刷新后据此重算命中）。
+  String _queryText = '';
+
   @override
   void initState() {
     super.initState();
-    _logsC().loadIfNeeded();
+    final AsyncController<Map<String, String>> logs = _logsC();
+    logs.addListener(_onLogsChanged);
+    logs.loadIfNeeded();
     // jobs 结论表必须加载，否则失败 job 置顶/默认展开永不触发（B7-B P1-4）。
     _jobsC().loadIfNeeded();
   }
@@ -117,6 +123,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _logs?.removeListener(_onLogsChanged);
     _logs?.dispose();
     _jobs?.dispose(); // 此前遗漏：在途 jobs 请求返回后仍 notifyListeners
     _query.dispose();
@@ -175,7 +182,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
   Future<void> _download() async {
     final Map<String, String>? data = _logs?.data;
     if (data == null || data.isEmpty) {
-      OgLNotifier.of(context).info(_t('nothingToCopy'));
+      OgLNotifier.of(context).info(_t('nothingToDownload'));
       return;
     }
     final Future<String?> Function()? probe = widget.surface.storageRoot;
@@ -217,8 +224,22 @@ class _ActionLogPageState extends State<ActionLogPage> {
     }
   }
 
+  /// 日志数据变化（首次到达 / 刷新）：按已输入的关键词重算命中，
+  /// 否则日志晚到或刷新后命中数永久为 0 / 陈旧（5A P2-4）。
+  void _onLogsChanged() {
+    if (!mounted || _queryText.isEmpty) {
+      return;
+    }
+    setState(() {
+      _search = _scan(_queryText);
+      _searchIndex = _search.total > 0 ? 1 : 0;
+      _jumpToken++;
+    });
+  }
+
   /// 关键词变化：防抖后全量扫描计数（纯内存字符串扫描，成本可接受）。
   void _onSearchChanged(String value) {
+    _queryText = value;
     _debounce?.cancel();
     _debounce = Timer(_debounceWindow, () {
       if (!mounted) {
@@ -475,13 +496,14 @@ class _JobGroupListState extends State<_JobGroupList> {
   List<String>? _byKeys;
   Map<String, String>? _byConclusions;
 
-  static bool _isFailed(String conclusion) =>
-      conclusion == 'failure' || conclusion == 'timed_out';
+  static bool _isFailed(String conclusion) => ogLIsFailedConclusion(conclusion);
 
   void _ensureSorted() {
-    if (identical(_byKeys, widget.keys) &&
-        identical(_byConclusions, widget.conclusions) &&
-        _ordered != null) {
+    // ★ 5A P2-5：父级每次 build 都新建 List/Map——identical 永远 false。
+    if (_byKeys != null &&
+        _ordered != null &&
+        listEquals(_byKeys, widget.keys) &&
+        mapEquals(_byConclusions, widget.conclusions)) {
       return;
     }
     final Map<String, String> c = widget.conclusions;
@@ -504,6 +526,21 @@ class _JobGroupListState extends State<_JobGroupList> {
     final Set<String> open = _open!;
     final int searchIndex = widget.searchIndex;
     final int jumpToken = widget.jumpToken;
+    // ★ 5A P1-1：全局命中序号按**显示顺序**折算为 (job, 局部序号)。
+    //   此前把全局序号原样塞给每个 job，越界不滚动 / 跳错 job。
+    int before = 0;
+    final Map<String, int> localIndexOf = <String, int>{};
+    for (final String name in ordered) {
+      final int n = widget.search.matches[name]?.length ?? 0;
+      if (n == 0) {
+        continue;
+      }
+      final int local = searchIndex - before;
+      if (local >= 1 && local <= n) {
+        localIndexOf[name] = local;
+      }
+      before += n;
+    }
     return ListView(
       padding: const EdgeInsets.all(OgLSpace.lg),
       children: <Widget>[
@@ -517,7 +554,7 @@ class _JobGroupListState extends State<_JobGroupList> {
               conclusion: conclusions[ordered[i]] ?? '',
               initiallyExpanded: open.contains(ordered[i]),
               search: widget.search,
-              searchIndex: searchIndex,
+              jumpIndex: localIndexOf[ordered[i]] ?? 0,
               jumpToken: jumpToken,
             ),
           ),
@@ -534,7 +571,7 @@ class _JobCard extends StatelessWidget {
     required this.conclusion,
     required this.initiallyExpanded,
     required this.search,
-    required this.searchIndex,
+    required this.jumpIndex,
     required this.jumpToken,
   });
 
@@ -544,10 +581,10 @@ class _JobCard extends StatelessWidget {
   final bool initiallyExpanded;
   final _SearchState search;
 
-  /// 当前第几处命中。
-  final int searchIndex;
+  /// 本 job 内的目标命中序号（1 起；0 = 不在本 job）。
+  final int jumpIndex;
 
-  /// 跳转令牌。
+  /// 跳转令牌（nonce）。
   final int jumpToken;
 
   @override
@@ -555,7 +592,7 @@ class _JobCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final List<int>? hits =
         search.query.isEmpty ? null : (search.matches[name] ?? const <int>[]);
-    final bool failed = conclusion == 'failure' || conclusion == 'timed_out';
+    final bool failed = ogLIsFailedConclusion(conclusion);
     final bool ok = conclusion == 'success';
     return Card(
       elevation: 0,
@@ -619,6 +656,7 @@ class _JobCard extends StatelessWidget {
               text: text,
               query: hits != null && hits.isNotEmpty ? search.query : '',
               jumpToken: hits != null && hits.isNotEmpty ? jumpToken : 0,
+              jumpIndex: hits != null && hits.isNotEmpty ? jumpIndex : 0,
             ),
           ),
           const SizedBox(height: OgLSpace.sm),

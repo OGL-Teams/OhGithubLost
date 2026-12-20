@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../controller/clipboard_x.dart';
+import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
@@ -394,7 +395,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
             const SizedBox(height: OgLSpace.sm),
             Row(
               children: <Widget>[
-                if (widget.surface.domain.downloads.isRanged(task.id))
+                if (widget.surface.isRangedDownload(task.id))
                   Padding(
                     padding: const EdgeInsets.only(right: OgLSpace.sm),
                     child: Tooltip(
@@ -493,8 +494,21 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                   tooltip: _t('remove'),
                   icon: const Icon(OgLIcons.delete),
                   onPressed: () async {
+                    // ★ 5B P2-13：成功后才弹撤销条；失败留痕并可见。
+                    try {
+                      await widget.surface.removeDownload(task.id);
+                    } catch (error) {
+                      OgLAppLog.instance.add('Download', ogLUserError(error),
+                          severity: OgLNoticeSeverity.critical);
+                      if (mounted) {
+                        OgLNotifier.of(context).warning(ogLUserError(error));
+                      }
+                      return;
+                    }
+                    if (!mounted) {
+                      return;
+                    }
                     _noteRemoved(task);
-                    await widget.surface.removeDownload(task.id);
                   },
                 ),
               ],

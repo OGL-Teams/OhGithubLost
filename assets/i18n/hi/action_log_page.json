@@ -15,5 +15,6 @@
   "searchLogHint": "लॉग में खोजें (केस संवेदनशील नहीं)",
   "title": "रन लॉग",
   "toggleSearch": "लॉग सामग्री खोजें",
-  "copied": "{label} कॉपी हो गया"
+  "copied": "{label} कॉपी हो गया",
+  "nothingToDownload": "没有可下载的日志"
 }

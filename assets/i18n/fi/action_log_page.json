@@ -15,5 +15,6 @@
   "searchLogHint": "Hae lokkeista (ei erota kirjainkokoja)",
   "title": "Ajolokit",
   "toggleSearch": "Hae lokin sisällöstä",
-  "copied": "Kopioitu{label}"
+  "copied": "Kopioitu{label}",
+  "nothingToDownload": "没有可下载的日志"
 }

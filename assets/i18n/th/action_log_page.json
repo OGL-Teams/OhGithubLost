@@ -15,5 +15,6 @@
   "searchLogHint": "ค้นหาในล็อก (ไม่สนตัวพิมพ์ใหญ่เล็ก)",
   "title": "ล็อกการทำงาน",
   "toggleSearch": "ค้นหาในเนื้อหาล็อก",
-  "copied": "คัดลอก{label}แล้ว"
+  "copied": "คัดลอก{label}แล้ว",
+  "nothingToDownload": "没有可下载的日志"
 }

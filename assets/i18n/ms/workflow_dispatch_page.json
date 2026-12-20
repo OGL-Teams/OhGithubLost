@@ -22,5 +22,6 @@
   "triggerFailed": "Gagal dicetuskan: {error}",
   "triggerFailedNoDispatch": "Gagal dicetuskan: {error} (aliran kerja ini mungkin tidak mengisytiharkan workflow_dispatch)",
   "triggered": "Aliran kerja telah dicetuskan",
-  "triggering": "Mencetuskan…"
+  "triggering": "Mencetuskan…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

@@ -22,5 +22,6 @@
   "triggerFailed": "Attivazione non riuscita: {error}",
   "triggerFailedNoDispatch": "Attivazione non riuscita: {error} (questo workflow potrebbe non dichiarare workflow_dispatch)",
   "triggered": "Workflow attivato",
-  "triggering": "Attivazione in corso…"
+  "triggering": "Attivazione in corso…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

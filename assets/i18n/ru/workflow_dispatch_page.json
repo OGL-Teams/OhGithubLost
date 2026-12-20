@@ -22,5 +22,6 @@
   "triggerFailed": "Ошибка запуска: {error}",
   "triggerFailedNoDispatch": "Ошибка запуска: {error} (возможно, рабочий процесс не объявляет workflow_dispatch)",
   "triggered": "Рабочий процесс запущен",
-  "triggering": "Запуск…"
+  "triggering": "Запуск…",
+  "loadingFormHint": "Параметры рабочего процесса загружаются. Подождите и подтвердите снова."
 }

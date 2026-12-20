@@ -22,5 +22,6 @@
   "triggerFailed": "Falha ao disparar: {error}",
   "triggerFailedNoDispatch": "Falha ao disparar: {error} (este fluxo talvez não declare workflow_dispatch)",
   "triggered": "Fluxo de trabalho disparado",
-  "triggering": "Disparando…"
+  "triggering": "Disparando…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

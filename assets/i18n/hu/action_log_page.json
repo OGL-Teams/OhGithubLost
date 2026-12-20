@@ -15,5 +15,6 @@
   "searchLogHint": "Keresés a naplóban (kis- és nagybetűk nem számítanak)",
   "title": "Futtatási napló",
   "toggleSearch": "Keresés a napló tartalmában",
-  "copied": "{label} másolva"
+  "copied": "{label} másolva",
+  "nothingToDownload": "没有可下载的日志"
 }

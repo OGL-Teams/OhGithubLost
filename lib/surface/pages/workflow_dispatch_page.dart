@@ -100,6 +100,12 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   /// 避免"表单参数与所选工作流不符"。
   int _formRequestId = 0;
 
+  /// 最近一次 `_loadForm` 实际使用的 ref（用于检测「改了 ref 但表单未重载」）。
+  String _loadedRef = '';
+
+  /// ref 变化防抖（P1-3：inputs 声明属于目标 ref 上的 YAML）。
+  Timer? _refDebounce;
+
   @override
   void initState() {
     super.initState();
@@ -113,13 +119,28 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
 
   /// 任一字段变化 → 重建（脏检查随输入即时生效）。
   void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+    setState(() {});
+    // ★ 5A P1-3：ref 文本变化 → 防抖后按新 ref 重新加载参数表单。
+    // ui-allow: debounce — 输入防抖不是动画
+    _refDebounce?.cancel();
+    _refDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) {
+        return;
+      }
+      final String path = _selectedPath ?? '';
+      if (path.isEmpty || _ref.text.trim() == _loadedRef) {
+        return;
+      }
+      unawaited(_loadForm(path));
+    });
   }
 
   @override
   void dispose() {
+    _refDebounce?.cancel();
     _workflows?.dispose();
     _ref.removeListener(_onFieldChanged);
     _inputs.removeListener(_onFieldChanged);
@@ -208,16 +229,18 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       _formChoice.clear();
       _formBool.clear();
     });
+    final String refUsed = _ref.text.trim();
     try {
       final String? text = await widget.surface.domain.api.rawFileText(
         widget.fullName,
         path,
-        branch: _ref.text.trim().isEmpty ? null : _ref.text.trim(),
+        branch: refUsed.isEmpty ? null : refUsed,
       );
       if (!mounted || requestId != _formRequestId) {
         // 过期响应：期间用户已切换目标，这份表单不再对应当前所选工作流。
         return;
       }
+      _loadedRef = refUsed;
       if (text == null) {
         setState(() {
           _loadingForm = false;
@@ -337,6 +360,18 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     final String ref = _ref.text.trim();
     if (ref.isEmpty) {
       _notifier.warning(_t('refRequired'));
+      return;
+    }
+    if (_loadingForm) {
+      // 表单还在解析（inputs 声明未就绪）：不能按空表单提交。
+      _notifier.info(_t('loadingFormHint'));
+      return;
+    }
+    if (ref != _loadedRef && (_selectedPath ?? '').isNotEmpty) {
+      await _loadForm(_selectedPath!);
+      if (mounted) {
+        _notifier.info(_t('loadingFormHint'));
+      }
       return;
     }
     Map<String, String> inputs;
@@ -584,6 +619,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         ),
       ];
     }
+    if (_loadingForm) {
+      // 解析中不能同时显示「此工作流没有参数」。
+      return const <Widget>[];
+    }
     if (_form.isEmpty) {
       return <Widget>[Text(_t('noInputs'), style: theme.textTheme.bodySmall)];
     }
@@ -603,6 +642,11 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     if (input.type == 'choice') {
       final String value = _formChoice[input.name] ?? '';
       return DropdownButtonFormField<String>(
+        // ★ 5A P1-2：FormField.initialValue 只读一次——动态表单必须按
+        //   「工作流 + 表单代次 + 输入名」给字段身份，否则切工作流串态。
+        key: ValueKey<String>(
+          '${_selectedPath ?? ''}|${_loadingForm ? -1 : _formRequestId}|${input.name}',
+        ),
         initialValue: input.options.contains(value) ? value : null,
         decoration: InputDecoration(
           labelText: label,

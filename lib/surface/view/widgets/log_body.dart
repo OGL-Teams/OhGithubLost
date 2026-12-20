@@ -29,6 +29,7 @@ class OgLLogBody extends StatefulWidget {
     this.chunkLines = 120,
     this.query = '',
     this.jumpToken = 0,
+    this.jumpIndex = 0,
     this.highlightColor,
     super.key,
   });
@@ -42,8 +43,12 @@ class OgLLogBody extends StatefulWidget {
   /// 查找关键词（空 = 不查找不高亮；大小写不敏感）。
   final String query;
 
-  /// 跳转令牌：值变化时把"第 `jumpToken` 处命中"滚到可视区。
+  /// 跳转令牌（nonce）：值变化时触发一次滚动（与命中序号解耦）。
   final int jumpToken;
+
+  /// 本次要滚到的命中序号（1 起，**本 body 局部**）。>0 时优先用它；
+  /// 0 时沿用旧语义 `jumpToken - 1`（兼容旧调用）。
+  final int jumpIndex;
 
   /// 命中高亮背景（缺省取 `secondaryContainer`）。
   final Color? highlightColor;
@@ -151,12 +156,13 @@ class _OgLLogBodyState extends State<OgLLogBody> {
     _hitLines = hitLines;
   }
 
-  /// 把第 `jumpToken - 1` 处命中滚进可视区（粗定位：按命中所在块的估计高度）。
+  /// 把本次目标命中滚进可视区（粗定位：按命中所在块的估计高度）。
   void _jump() {
     if (!mounted) {
       return;
     }
-    final int index = widget.jumpToken - 1;
+    final int index =
+        widget.jumpIndex > 0 ? widget.jumpIndex - 1 : widget.jumpToken - 1;
     if (index < 0 || index >= _hits.length || !_scroll.hasClients) {
       return;
     }

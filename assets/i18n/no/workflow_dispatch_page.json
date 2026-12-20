@@ -22,5 +22,6 @@
   "triggerFailed": "Kunne ikke utløse: {error}",
   "triggerFailedNoDispatch": "Kunne ikke utløse: {error} (arbeidsflyten erklærer kanskje ikke workflow_dispatch)",
   "triggered": "Arbeidsflyten er utløst",
-  "triggering": "Utløser…"
+  "triggering": "Utløser…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

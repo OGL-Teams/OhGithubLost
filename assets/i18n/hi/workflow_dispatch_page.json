@@ -22,5 +22,6 @@
   "triggerFailed": "ट्रिगर विफल: {error}",
   "triggerFailedNoDispatch": "ट्रिगर विफल: {error} (इस वर्कफ़्लो में workflow_dispatch घोषित नहीं किया गया हो सकता है)",
   "triggered": "वर्कफ़्लो ट्रिगर हो गया",
-  "triggering": "ट्रिगर किया जा रहा है…"
+  "triggering": "ट्रिगर किया जा रहा है…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

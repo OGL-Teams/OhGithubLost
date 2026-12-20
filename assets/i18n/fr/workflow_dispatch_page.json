@@ -22,5 +22,6 @@
   "triggerFailed": "Échec du déclenchement : {error}",
   "triggerFailedNoDispatch": "Échec du déclenchement : {error} (le workflow ne déclare peut-être pas workflow_dispatch)",
   "triggered": "Workflow déclenché",
-  "triggering": "Déclenchement en cours…"
+  "triggering": "Déclenchement en cours…",
+  "loadingFormHint": "Chargement des paramètres du workflow. Veuillez patienter avant de confirmer."
 }

@@ -15,5 +15,6 @@
   "searchLogHint": "로그에서 찾기(대소문자 구분 없음)",
   "title": "실행 로그",
   "toggleSearch": "로그 내용 찾기",
-  "copied": "{label} 복사됨"
+  "copied": "{label} 복사됨",
+  "nothingToDownload": "没有可下载的日志"
 }

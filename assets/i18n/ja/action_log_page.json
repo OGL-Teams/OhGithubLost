@@ -15,5 +15,6 @@
   "searchLogHint": "ログ内を検索（大文字・小文字を区別しません）",
   "title": "実行ログ",
   "toggleSearch": "ログ内容を検索",
-  "copied": "{label} をコピーしました"
+  "copied": "{label} をコピーしました",
+  "nothingToDownload": "没有可下载的日志"
 }

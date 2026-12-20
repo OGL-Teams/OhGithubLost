@@ -15,5 +15,6 @@
   "searchLogHint": "Cari dalam log (tidak peka huruf besar/kecil)",
   "title": "Log running",
   "toggleSearch": "Cari isi log",
-  "copied": "{label} disalin"
+  "copied": "{label} disalin",
+  "nothingToDownload": "没有可下载的日志"
 }

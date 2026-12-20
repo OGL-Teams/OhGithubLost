@@ -15,5 +15,6 @@
   "searchLogHint": "Sök i loggen (utan avseende på skiftläge)",
   "title": "Körningslogg",
   "toggleSearch": "Sök i logginnehållet",
-  "copied": "{label} kopierad"
+  "copied": "{label} kopierad",
+  "nothingToDownload": "没有可下载的日志"
 }

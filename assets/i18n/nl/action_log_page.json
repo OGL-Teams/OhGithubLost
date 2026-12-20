@@ -15,5 +15,6 @@
   "searchLogHint": "Zoeken in het log (hoofdletterongevoelig)",
   "title": "Uitvoeringslog",
   "toggleSearch": "Zoeken in log",
-  "copied": "{label} gekopieerd"
+  "copied": "{label} gekopieerd",
+  "nothingToDownload": "没有可下载的日志"
 }

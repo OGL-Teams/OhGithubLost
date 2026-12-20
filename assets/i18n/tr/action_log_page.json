@@ -15,5 +15,6 @@
   "searchLogHint": "Günlükte ara (büyük/küçük harfe duyarsız)",
   "title": "Çalıştırma günlüğü",
   "toggleSearch": "Günlük içeriğinde ara",
-  "copied": "{label} kopyalandı"
+  "copied": "{label} kopyalandı",
+  "nothingToDownload": "没有可下载的日志"
 }

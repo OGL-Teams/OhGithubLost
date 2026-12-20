@@ -15,5 +15,6 @@
   "searchLogHint": "Cerca nel log (senza distinguere maiuscole/minuscole)",
   "title": "Log di esecuzione",
   "toggleSearch": "Cerca nel contenuto del log",
-  "copied": "Copiato{label}"
+  "copied": "Copiato{label}",
+  "nothingToDownload": "没有可下载的日志"
 }

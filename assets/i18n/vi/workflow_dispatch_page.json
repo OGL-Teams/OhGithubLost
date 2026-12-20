@@ -22,5 +22,6 @@
   "triggerFailed": "Kích hoạt thất bại: {error}",
   "triggerFailedNoDispatch": "Kích hoạt thất bại: {error} (workflow này có thể chưa khai báo workflow_dispatch)",
   "triggered": "Đã kích hoạt workflow",
-  "triggering": "Đang kích hoạt…"
+  "triggering": "Đang kích hoạt…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

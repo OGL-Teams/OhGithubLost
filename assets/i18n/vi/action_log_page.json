@@ -15,5 +15,6 @@
   "searchLogHint": "Tìm trong nhật ký (không phân biệt chữ hoa/thường)",
   "title": "Nhật ký chạy",
   "toggleSearch": "Tìm nội dung nhật ký",
-  "copied": "Đã sao chép {label}"
+  "copied": "Đã sao chép {label}",
+  "nothingToDownload": "没有可下载的日志"
 }

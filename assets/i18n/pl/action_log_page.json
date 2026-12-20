@@ -15,5 +15,6 @@
   "searchLogHint": "Szukaj w logu (bez rozróżniania wielkości liter)",
   "title": "Log uruchomienia",
   "toggleSearch": "Szukaj w treści logu",
-  "copied": "Skopiowano {label}"
+  "copied": "Skopiowano {label}",
+  "nothingToDownload": "没有可下载的日志"
 }

@@ -106,6 +106,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
       label: _t('title'),
       isEmpty: (_RunDetail value) => false,
       loader: () async {
+        // ★ 5A P2-7：runId 无效（缺 id / 脏数据）时不发 `/runs/0`。
+        if (widget.runId <= 0) {
+          throw const FormatException('run id missing');
+        }
         final Map<String, dynamic>? run = await widget.surface.domain.api
             .workflowRun(widget.fullName, widget.runId);
         final List<Map<String, dynamic>> jobs = await widget.surface.domain.api
@@ -198,6 +202,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
         _t('cancelRequested'),
         '#${widget.runId}',
       );
+      // ★ 5A P2-8：取消是异步的，成功要有可见反馈（对齐 rerun）。
+      if (mounted) {
+        OgLNotifier.of(context).info(_t('cancelRequested'));
+      }
       await _detailC().load();
     } catch (error) {
       OgLAppLog.instance.add(
@@ -448,6 +456,13 @@ class _ActionRunPageState extends State<ActionRunPage> {
         );
       }
     } catch (error) {
+      // ★ 5A P2-9：失败必留痕（此前只弹警告不写日志）。
+      OgLAppLog.instance.add(
+        'Actions',
+        _t('artifactAddFailed',
+            <String, Object?>{'error': ogLUserError(error)}),
+        severity: OgLNoticeSeverity.critical,
+      );
       if (mounted) {
         _notifier.warning(
           _t('artifactAddFailed',
@@ -457,18 +472,16 @@ class _ActionRunPageState extends State<ActionRunPage> {
     }
   }
 
-  /// 是否存在失败的 job（`failure` / `timed_out`）。
+  /// 是否存在失败的 job（`failure` / `timed_out` / `startup_failure`）。
   static bool _hasFailedJobs(_RunDetail detail) => detail.jobs.any(
         (Map<String, dynamic> job) =>
-            ghStr(job, 'conclusion') == 'failure' ||
-            ghStr(job, 'conclusion') == 'timed_out',
+            ogLIsFailedConclusion(ghStr(job, 'conclusion')),
       );
 
   /// 作业排序：失败的排最前（失败的现场最需要被看见），其余保持接口顺序。
   List<Map<String, dynamic>> _orderedJobs(List<Map<String, dynamic>> jobs) {
     bool failed(Map<String, dynamic> job) =>
-        ghStr(job, 'conclusion') == 'failure' ||
-        ghStr(job, 'conclusion') == 'timed_out';
+        ogLIsFailedConclusion(ghStr(job, 'conclusion'));
     return <Map<String, dynamic>>[
       ...jobs.where(failed),
       ...jobs.where((Map<String, dynamic> j) => !failed(j)),
@@ -484,6 +497,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
         return Icons.check_circle;
       case 'failure':
       case 'timed_out':
+      case 'startup_failure':
         return Icons.error;
       case 'cancelled':
       case 'skipped':
@@ -503,6 +517,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
             theme.colorScheme.primary;
       case 'failure':
       case 'timed_out':
+      case 'startup_failure':
         return theme.colorScheme.error;
       default:
         return theme.colorScheme.onSurfaceVariant;
@@ -712,7 +727,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
                             final String conclusion = ghStr(job, 'conclusion');
                             final OgLTone tone = conclusion == 'success'
                                 ? OgLTone.primary
-                                : conclusion == 'failure'
+                                : ogLIsFailedConclusion(conclusion)
                                     ? OgLTone.error
                                     : OgLTone.neutral;
                             return Card(
@@ -722,6 +737,9 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                 borderRadius: OgLRadius.cLg,
                               ),
                               child: ExpansionTile(
+                                key: ValueKey<String>(
+                                  'run-job-${ghInt(job, 'id')}-${ghStr(job, 'name')}',
+                                ),
                                 leading: OgLTonalIcon(
                                   _statusIcon(
                                     ghStr(job, 'status'),

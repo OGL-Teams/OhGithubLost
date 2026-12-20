@@ -22,5 +22,6 @@
   "triggerFailed": "觸發失敗：{error}",
   "triggerFailedNoDispatch": "觸發失敗：{error}（該工作流程可能未宣告 workflow_dispatch）",
   "triggered": "已觸發工作流程",
-  "triggering": "正在觸發…"
+  "triggering": "正在觸發…",
+  "loadingFormHint": "參數表單載入中，請稍候再確認"
 }

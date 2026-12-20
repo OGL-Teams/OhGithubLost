@@ -15,5 +15,6 @@
   "searchLogHint": "Rechercher dans les logs (insensible à la casse)",
   "title": "Journaux d’exécution",
   "toggleSearch": "Rechercher dans les logs",
-  "copied": "{label} copié"
+  "copied": "{label} copié",
+  "nothingToDownload": "Aucun journal à télécharger"
 }

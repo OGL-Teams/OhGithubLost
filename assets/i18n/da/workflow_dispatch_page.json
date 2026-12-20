@@ -22,5 +22,6 @@
   "triggerFailed": "Udløsning mislykkedes: {error}",
   "triggerFailedNoDispatch": "Udløsning mislykkedes: {error} (workflowet deklarerer muligvis ikke workflow_dispatch)",
   "triggered": "Workflow udløst",
-  "triggering": "Udløser…"
+  "triggering": "Udløser…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

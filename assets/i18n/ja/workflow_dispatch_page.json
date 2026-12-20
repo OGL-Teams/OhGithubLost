@@ -22,5 +22,6 @@
   "triggerFailed": "トリガーに失敗しました：{error}",
   "triggerFailedNoDispatch": "トリガーに失敗しました：{error}（このワークフローでは workflow_dispatch が宣言されていない可能性があります）",
   "triggered": "ワークフローをトリガーしました",
-  "triggering": "トリガー中…"
+  "triggering": "トリガー中…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

@@ -15,5 +15,6 @@
   "searchLogHint": "Caută în jurnal (fără diferență de majuscule)",
   "title": "Jurnal de rulare",
   "toggleSearch": "Caută în conținutul jurnalului",
-  "copied": "Copiat {label}"
+  "copied": "Copiat {label}",
+  "nothingToDownload": "没有可下载的日志"
 }

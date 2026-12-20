@@ -209,6 +209,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
     _editFileController?.dispose(); // 多次编辑：先释放上一轮控制器
     _editFileController = controller;
     bool saving = false;
+    bool savedOk = false;
     String? err;
 
     final bool? updated = await ogLShowDialog<bool>(
@@ -216,81 +217,89 @@ class _GistDetailPageState extends State<GistDetailPage> {
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
         return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setLocal) => AlertDialog(
-            title: Text(_t('editFileName', {'name': file.name})),
-            content: SizedBox(
-              width: 480,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  TextField(
-                    controller: controller,
-                    enabled: !saving,
-                    minLines: 10,
-                    maxLines: 20,
-                    style: const TextStyle(
-                      fontFamily: kOglMonoFamily,
-                      fontSize: OgLFont.monoMd,
+          // ★ 5A P2-2：保存中拦系统返回，避免对话框关闭后 setLocal 倒台。
+          builder: (BuildContext ctx, StateSetter setLocal) => PopScope(
+            canPop: !saving,
+            child: AlertDialog(
+              title: Text(_t('editFileName', {'name': file.name})),
+              content: SizedBox(
+                width: 480,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    TextField(
+                      controller: controller,
+                      enabled: !saving,
+                      minLines: 10,
+                      maxLines: 20,
+                      style: const TextStyle(
+                        fontFamily: kOglMonoFamily,
+                        fontSize: OgLFont.monoMd,
+                      ),
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                      ),
                     ),
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  if (err != null) ...<Widget>[
-                    const SizedBox(height: OgLSpace.sm),
-                    OgLFormErrorCard(err!),
+                    if (err != null) ...<Widget>[
+                      const SizedBox(height: OgLSpace.sm),
+                      OgLFormErrorCard(err!),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            actions: <Widget>[
-              TextButton(
-                onPressed:
-                    saving ? null : () => Navigator.of(dialogContext).pop(),
-                child: Text(_t('cancel')),
-              ),
-              FilledButton(
-                onPressed: saving
-                    ? null
-                    : () async {
-                        setLocal(() {
-                          saving = true;
-                          err = null;
-                        });
-                        try {
-                          await widget.surface.domain.api.updateGist(
-                            widget.gistId,
-                            files: <String, String?>{
-                              file.name: controller.text
-                            },
-                          );
-                          if (dialogContext.mounted) {
-                            Navigator.of(dialogContext).pop(true);
-                          }
-                        } catch (error) {
-                          OgLAppLog.instance.add(
-                            'Gist',
-                            _t('updateFailed', {
-                              'error': ogLUserError(error),
-                            }),
-                            severity: OgLNoticeSeverity.critical,
-                          );
+              actions: <Widget>[
+                TextButton(
+                  onPressed:
+                      saving ? null : () => Navigator.of(dialogContext).pop(),
+                  child: Text(_t('cancel')),
+                ),
+                FilledButton(
+                  onPressed: saving
+                      ? null
+                      : () async {
                           setLocal(() {
-                            saving = false;
-                            err = _t('saveFailed', {
-                              'error': ogLUserError(error),
-                            });
+                            saving = true;
+                            err = null;
                           });
-                        }
-                      },
-                child: Text(_t('save')),
-              ),
-            ],
+                          try {
+                            await widget.surface.domain.api.updateGist(
+                              widget.gistId,
+                              files: <String, String?>{
+                                file.name: controller.text
+                              },
+                            );
+                            savedOk = true;
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop(true);
+                            }
+                          } catch (error) {
+                            OgLAppLog.instance.add(
+                              'Gist',
+                              _t('updateFailed', {
+                                'error': ogLUserError(error),
+                              }),
+                              severity: OgLNoticeSeverity.critical,
+                            );
+                            if (ctx.mounted) {
+                              setLocal(() {
+                                saving = false;
+                                err = _t('saveFailed', {
+                                  'error': ogLUserError(error),
+                                });
+                              });
+                            }
+                          }
+                        },
+                  child: Text(_t('save')),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
-    if (updated != true || !mounted) {
+    // savedOk：保存已成功但对话框被系统返回关掉时仍要刷新与提示。
+    if ((updated != true && !savedOk) || !mounted) {
       return;
     }
     OgLAppLog.instance.result('Gist', _t('updated'), file.name);
@@ -395,6 +404,10 @@ class _GistDetailPageState extends State<GistDetailPage> {
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
+        // ★ 5A P2-3：删除在途时不返回——否则成功后列表仍是旧数据。
+        if (_busy) {
+          return;
+        }
         if (!didPop && mounted) {
           Navigator.of(context).pop(_changed);
         }

@@ -22,5 +22,6 @@
   "triggerFailed": "Käynnistys epäonnistui: {error}",
   "triggerFailedNoDispatch": "Käynnistys epäonnistui: {error} (työnkulussa ei ehkä ole workflow_dispatch)",
   "triggered": "Työnkulku käynnistetty",
-  "triggering": "Käynnistetään…"
+  "triggering": "Käynnistetään…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

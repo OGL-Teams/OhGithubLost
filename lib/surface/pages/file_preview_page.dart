@@ -167,9 +167,12 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         return;
       }
       if (content == null) {
+        // ★ 5B P1-2：`content()` 对「404 / 路径是目录 / 不存在」返回 null；
+        //   此前一律报「文件过大」——不实。这里如实报加载失败。
         setState(() {
           _loading = false;
-          _error = _t('previewTooLarge');
+          _bytes = null;
+          _error = _t('previewLoadFailed');
         });
         return;
       }
@@ -312,7 +315,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                   _notice(
             Theme.of(context),
             Icons.broken_image_outlined,
-            _t('previewTooLarge'),
+            _t('previewLoadFailed'),
           ),
         ),
       ),

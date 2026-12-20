@@ -22,5 +22,6 @@
   "triggerFailed": "Det gick inte att utlösa: {error}",
   "triggerFailedNoDispatch": "Det gick inte att utlösa: {error} (den här workflowen kanske inte deklarerar workflow_dispatch)",
   "triggered": "Workflow har utlösts",
-  "triggering": "Utlöser…"
+  "triggering": "Utlöser…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

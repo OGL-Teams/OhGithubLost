@@ -139,6 +139,11 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     _controller = CodeLineEditingController.fromText(widget.initialText);
     _find = CodeFindController(_controller);
     _controller.addListener(_onEdit);
+    // ★ 5B P1-1：字号/自动换行从设置取初值（此前恒 13/不换行，忽略了
+    //   外观设置里的代码字号与自动换行）。
+    final initial = widget.surface.settings.settings;
+    _fontSize = initial.codeFontSize;
+    _wrap = initial.codeWrap;
     unawaited(_restoreDraft());
   }
 
@@ -272,6 +277,11 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     if (_saving) {
       return;
     }
+    // ★ 5B P3-5：令牌确认框弹出前就置 _saving，连点不会弹两个确认框。
+    _saving = true;
+    if (mounted) {
+      setState(() {});
+    }
     // 提交前 Token 检测（设置默认开启；私有仓库只提示、公开仓库需确认）。
     if (widget.surface.settings.settings.tokenScanEnabled) {
       final List<OgLTokenHit> hits = ogLScanTokens(_controller.text);
@@ -290,12 +300,16 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
           final bool proceed =
               await _confirmTokenUpload(hits.length, where) ?? false;
           if (!proceed) {
-            return; // 用户取消：不提交、不落草稿之外的任何东西。
+            // 用户取消：不提交、不落草稿之外的任何东西；复位防重入。
+            _saving = false;
+            if (mounted) {
+              setState(() {});
+            }
+            return;
           }
         }
       }
     }
-    _saving = true;
     final String text = _controller.text;
     final String baseSha = _draftBaseSha ?? widget.baseSha;
     // 先落草稿（幂等）：后台写期间离开页面，内容也不会丢。
@@ -436,7 +450,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
           child: OgLCodeViewer(
             code: _controller.text,
             path: widget.path,
-            fontSize: settings.fontSize,
+            fontSize: _fontSize,
             wrap: _wrap,
             highlight: settings.highlight,
             codeTheme: settings.theme(sheetContext),
@@ -486,11 +500,12 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
 
   /// ★ MT 式「跳转到行」：输入行号（1..lineCount），光标直达并滚动到可见区。
   Future<void> _showGoToLineDialog() async {
+    // ★ 5B P3-4：controller 提升到对话框外，关闭后 dispose（此前每次泄漏）。
+    final TextEditingController controller =
+        TextEditingController(text: '${_controller.selection.extentIndex + 1}');
     final String? input = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
-        final TextEditingController controller = TextEditingController(
-            text: '${_controller.selection.extentIndex + 1}');
         return AlertDialog(
           title: Text(_t('goToLine')),
           content: TextField(
@@ -520,6 +535,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
         );
       },
     );
+    controller.dispose();
     if (input == null || !mounted) return;
     final int? target = int.tryParse(input);
     if (target == null) return;

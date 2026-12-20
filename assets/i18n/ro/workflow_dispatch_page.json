@@ -22,5 +22,6 @@
   "triggerFailed": "Declanșarea a eșuat: {error}",
   "triggerFailedNoDispatch": "Declanșarea a eșuat: {error} (e posibil ca workflow-ul să nu declare workflow_dispatch)",
   "triggered": "Workflow declanșat",
-  "triggering": "Se declanșează…"
+  "triggering": "Se declanșează…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

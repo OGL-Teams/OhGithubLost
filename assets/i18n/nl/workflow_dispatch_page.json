@@ -22,5 +22,6 @@
   "triggerFailed": "Triggeren mislukt: {error}",
   "triggerFailedNoDispatch": "Triggeren mislukt: {error} (deze workflow declareert mogelijk geen workflow_dispatch)",
   "triggered": "Workflow getriggerd",
-  "triggering": "Triggeren bezig…"
+  "triggering": "Triggeren bezig…",
+  "loadingFormHint": "参数表单加载中，请稍候再确认"
 }

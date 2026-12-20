@@ -15,5 +15,6 @@
   "searchLogHint": "在日誌中搜尋（不分大小寫）",
   "title": "執行日誌",
   "toggleSearch": "搜尋日誌內容",
-  "copied": "已複製 {label}"
+  "copied": "已複製 {label}",
+  "nothingToDownload": "沒有可下載的日誌"
 }

@@ -123,3 +123,11 @@ String ghWriteConflictText(GhWriteConflict conflict) => switch (conflict) {
       GhWriteConflict.verificationFailed =>
         _t('writeConflictVerificationFailed'),
     };
+
+/// Actions 结论是否为「失败」（置顶 / 红色 / 重跑失败入口的共用判据）。
+///
+/// `startup_failure`（工作流配置错误导致启动失败）此前被两页漏判成「未知」。
+bool ogLIsFailedConclusion(String conclusion) =>
+    conclusion == 'failure' ||
+    conclusion == 'timed_out' ||
+    conclusion == 'startup_failure';

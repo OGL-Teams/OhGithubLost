@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 
 import '../controller/async_controller.dart';
 import '../controller/clipboard_x.dart';
+import '../controller/notice_center.dart';
+import '../controller/error_presenter.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
@@ -107,11 +109,22 @@ class _DraftsPageState extends State<DraftsPage> {
   }
 
   Future<void> _delete(GhDraft draft) async {
-    await widget.surface.domain.api.discardDraft(
-      draft.repo,
-      draft.path,
-      branch: draft.branch.isEmpty ? null : draft.branch,
-    );
+    try {
+      await widget.surface.domain.api.discardDraft(
+        draft.repo,
+        draft.path,
+        branch: draft.branch.isEmpty ? null : draft.branch,
+      );
+    } catch (error) {
+      // ★ 5B P2-11：磁盘失败必留痕 + 如实可见（此前未捕获异常）。
+      OgLAppLog.instance.add(
+          'Drafts', _t('deleted') + ' · ' + ogLUserError(error),
+          severity: OgLNoticeSeverity.critical);
+      if (mounted) {
+        OgLNotifier.of(context).warning(ogLUserError(error));
+      }
+      return;
+    }
     if (mounted) {
       OgLNotifier.of(context).info(_t('deleted'));
       await _controller().load();
@@ -123,12 +136,22 @@ class _DraftsPageState extends State<DraftsPage> {
   /// 基线必须取草稿记录里的 baseSha——用当前远端 sha 会绕过冲突检查，
   /// 覆盖别人在起草之后的修改。
   Future<void> _openInEditor(GhDraft draft) async {
-    final GhDraftRecord? record =
-        await widget.surface.domain.api.loadDraftRecord(
-      draft.repo,
-      draft.path,
-      branch: draft.branch.isEmpty ? null : draft.branch,
-    );
+    final GhDraftRecord? record;
+    try {
+      record = await widget.surface.domain.api.loadDraftRecord(
+        draft.repo,
+        draft.path,
+        branch: draft.branch.isEmpty ? null : draft.branch,
+      );
+    } catch (error) {
+      // ★ 5B P2-11：读草稿失败必留痕 + 如实可见。
+      OgLAppLog.instance.add('Drafts', ogLUserError(error),
+          severity: OgLNoticeSeverity.critical);
+      if (mounted) {
+        OgLNotifier.of(context).warning(ogLUserError(error));
+      }
+      return;
+    }
     if (!mounted) {
       return;
     }

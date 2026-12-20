@@ -219,13 +219,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ? Icons.mark_email_read_outlined
                         : Icons.notifications_none,
                     text: _filter == 1 ? _t('emptyUnread') : _t('empty'),
-                    action: TextButton(
-                      // 复用本页已有的筛选状态：非空筛选才给「清除筛选」。
-                      onPressed: () => setState(() => _filter = 0),
-                      child: Text(
-                        OgLI18n.instance.t('common', 'emptyActionClearFilter'),
-                      ),
-                    ),
+                    action: _filter == 0
+                        ? null
+                        : TextButton(
+                            // ★ 5B P2-9：筛选为「全部」时不给（点了没用的）清除按钮。
+                            onPressed: () => setState(() => _filter = 0),
+                            child: Text(
+                              OgLI18n.instance
+                                  .t('common', 'emptyActionClearFilter'),
+                            ),
+                          ),
                   );
                 }
                 return ListView.separated(
@@ -246,7 +249,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         expanded: expanded,
                         timeText: _fmt(entry.at),
                         icon: _iconOf(entry.severity),
-                        color: _colorOf(theme, entry.severity),
+                        color: _colorOf(context, entry.severity),
                         onToggle: () => setState(() {
                           if (expanded) {
                             _expanded.remove(id);
@@ -274,11 +277,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
         OgLNoticeSeverity.info => Icons.check_circle_outline,
       };
 
-  static Color _colorOf(ThemeData theme, OgLNoticeSeverity severity) =>
+  static Color _colorOf(BuildContext context, OgLNoticeSeverity severity) =>
       switch (severity) {
         OgLNoticeSeverity.critical => theme.colorScheme.error,
+        // ★ 5B P2-10：warning 与 critical 不再同色（对齐 notifier/语义色体系）。
         OgLNoticeSeverity.warning =>
-          theme.colorScheme.error, // MD2 无 tertiary：警示走 error 系
+          Theme.of(context).extension<OgLSemanticColors>()?.warning ??
+              theme.colorScheme.tertiary,
         OgLNoticeSeverity.info => theme.colorScheme.primary,
       };
 }

@@ -15,5 +15,6 @@
   "searchLogHint": "Hledat v logu (bez rozlišování velikosti písmen)",
   "title": "Log běhu",
   "toggleSearch": "Hledat v logu",
-  "copied": "Zkopírováno{label}"
+  "copied": "Zkopírováno{label}",
+  "nothingToDownload": "没有可下载的日志"
 }

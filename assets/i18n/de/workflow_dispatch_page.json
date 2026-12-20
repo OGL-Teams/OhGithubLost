@@ -22,5 +22,6 @@
   "triggerFailed": "Auslösung fehlgeschlagen: {error}",
   "triggerFailedNoDispatch": "Auslösung fehlgeschlagen: {error} (der Workflow deklariert möglicherweise kein workflow_dispatch)",
   "triggered": "Workflow ausgelöst",
-  "triggering": "Wird ausgelöst…"
+  "triggering": "Wird ausgelöst…",
+  "loadingFormHint": "Workflow-Eingaben werden geladen. Bitte kurz warten und erneut bestätigen."
 }

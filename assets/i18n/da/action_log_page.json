@@ -15,5 +15,6 @@
   "searchLogHint": "Søg i logs (ikke casesensitivt)",
   "title": "Kørelseslogs",
   "toggleSearch": "Søg i logindhold",
-  "copied": "Kopierede {label}"
+  "copied": "Kopierede {label}",
+  "nothingToDownload": "没有可下载的日志"
 }
