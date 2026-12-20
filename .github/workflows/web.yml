@@ -101,7 +101,7 @@ jobs:
       - name: Generate dart_define.json
         run: |
           python3 tool/boot_manifest.py \
-            --version "${{ github.ref_name }}" \
+            --version "$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)" \
             --build-id "$GITHUB_SHA" \
             --key "$RUNNER_TEMP/ogl-boot-ed25519.key" \
             --out dart_define.json

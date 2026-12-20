@@ -48,7 +48,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 - **多账号与令牌安全**：自由切换账号；令牌只存本机系统密钥库，界面与日志中脱敏，退出登录即删除。
 - **下载与草稿**：内置多连接分片下载，支持断点续传；编辑器自动保存未提交草稿，再次打开同一文件自动恢复。
 - **网络韧性**：内置 DoH、自动重试与限流避让；失败如实报错，不静默降级。Release 附件下载可走**用户自备的加速通道**（默认关闭，应用不预置任何代理）。
-- **国际化与动效**：30 种界面语言（含简体中文 / 繁體中文 / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español 等），文案零硬编码，由 CI 强制校验；动效分四档（静默 / 保守 / 标准 / 拉满），降档降低开销、不删效果。
+- **国际化与动效**：30 种界面语言（含简体中文 / 繁體中文 / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español 等），文案零硬编码，由 CI 强制校验；动效分七档（0–6：关闭 / low / middle / high / xhigh / max / ultra），降档降低开销、不删效果。
 
 ## 平台支持
 
@@ -98,6 +98,7 @@ lib/
   base/      硬件层  网络（DoH / 重试 / 限流）、磁盘（原子写 / 缓存）
   domain/    逻辑层  GitHub API、本地深层信息
   surface/   交互层  UI、设置、i18n
+  platform/  平台层  窗口 / 音频能力（仅依赖 kernel）
 ```
 
 ## 用法
@@ -108,7 +109,7 @@ lib/
 
 - [`docs/guides/USAGE.md`](docs/guides/USAGE.md) —— 使用说明（任务驱动，含故障排除）
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) —— 分层架构与依赖门禁
-- [`docs/NETWORK.md`](docs/guides/NETWORK.md) —— 网络连接总览（出口主机 / 资源取法 / Web 端限制）
+- [`docs/guides/NETWORK.md`](docs/guides/NETWORK.md) —— 网络连接总览（出口主机 / 资源取法 / Web 端限制）
 - [`docs/guides/I18N.md`](docs/guides/I18N.md) —— 多语言维护手册
 - [`CHANGELOG.md`](CHANGELOG.md) —— 完整版本历史
 - <https://oglb.344977.xyz/> —— 更新日志站点（逐版本中英对照）
@@ -124,7 +125,7 @@ lib/
 
 ## 许可证与致谢
 
-本项目使用 [Apache License 2.0](LICENSE)。第三方运行时依赖共 18 项，按协议分组：BSD-3-Clause 8 项、MIT 9 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
+本项目使用 [Apache License 2.0](LICENSE)。第三方运行时依赖共 20 项，按协议分组：BSD-3-Clause 9 项、MIT 10 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
 
 <br>
 

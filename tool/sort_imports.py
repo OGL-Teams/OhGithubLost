@@ -89,9 +89,11 @@ def sort_file(path, apply_changes):
     # 块内原本可能夹着空行 / 注释（注释保留在块后），整体替换
     new_lines = lines[:start] + out + lines[end + 1:]
     new_text = '\n'.join(new_lines)
-    if apply_changes and new_text != text:
-        with open(path, 'w', encoding='utf-8') as handle:
-            handle.write(new_text)
+    if new_text != text:
+        if apply_changes:
+            with open(path, 'w', encoding='utf-8') as handle:
+                handle.write(new_text)
+        # ★ 7A P1-1：dry-run 也必须报告「需要排序」（此前恒返回 0，CI 门禁形同虚设）。
         return 1
     return 0
 

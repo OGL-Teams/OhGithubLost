@@ -112,16 +112,25 @@ def job(lang,name,shard):
             # ★ 质量优先的降级：35B 超时/504 → 改用 9B 再试一次（仍保质量档）
             out,err=request_shard(part,name,force_model='Index-Translate-9B')
         if out is None:
+            # ★ 7A P2-1：已译好的块先落盘（可续跑），不再整片丢弃。
+            if result:
+                with open(dst,'w',encoding='utf-8') as f:
+                    json.dump(result,f,ensure_ascii=False,indent=2); f.write('\n')
             with LOCK: FAIL.append('%s/%s: %s'%(lang,shard,err)); DONE[0]+=1; bar(TOTAL)
             return
         result.update(out)
+        # 每块成功即原子落盘一次（续跑时已译块直接复用）。
+        tmp=dst+'.part'
+        with open(tmp,'w',encoding='utf-8') as f:
+            json.dump(result,f,ensure_ascii=False,indent=2); f.write('\n')
+        os.replace(tmp,dst)
     with open(dst,'w',encoding='utf-8') as f:
         json.dump(result,f,ensure_ascii=False,indent=2); f.write('\n')
     with LOCK: DONE[0]+=1; bar(TOTAL)
 
 def wire(langs):
     import io
-    p=ROOT+'/lib/surface/i18n/og_l_i18n.dart'; s=io.open(p,encoding='utf-8').read()
+    p=ROOT+'/lib/surface/core/i18n/og_l_i18n.dart'; s=io.open(p,encoding='utf-8').read()
     # 追加 locales（保持已有 6 项不动）
     add=''.join("    OgLLocale('%s', '%s'),\n"%(code,name) for code,name in langs if code not in EXISTING)
     s=s.replace("    OgLLocale('ru', 'Русский'),\n","    OgLLocale('ru', 'Русский'),\n"+add,1)
@@ -166,7 +175,7 @@ def main():
     ap.add_argument('--wire',action='store_true',help='register all 30 languages in code/pubspec (run once)')
     ap.add_argument('--concurrency',type=int,default=3)
     ap.add_argument('--chunk',type=int,default=0,help='chars per chunk; 0 = one key per chunk (safest)')
-    ap.add_argument('--interval',type=float,default=0.0,help='min seconds between requests (default 2.5)')
+    ap.add_argument('--interval',type=float,default=None,help='min seconds between requests (default 1.0)')
     a=ap.parse_args()
     if a.list:
         for i,(c,n) in enumerate(LANGS,1): print('%2d %-8s %s%s'%(i,c,n,' (existing)' if c in EXISTING else ''))

@@ -38,9 +38,9 @@ def main() -> int:
 
     dart = find_dart()
     if dart is None:
-        # 无 Dart SDK 时跳过（不阻塞，但给出明确提示）。
-        print('Dart 语法门禁：未找到 dart，跳过（CI 由 flutter analyze 覆盖）')
-        return 0
+        # ★ 7A P2-10：--fatal 下找不到 dart 视为失败（不再静默绿）。
+        print('Dart 语法门禁：未找到 dart' + ('（--fatal 下判定失败）' if args.fatal else '，跳过'))
+        return 1 if args.fatal else 0
 
     files = []
     for d in SRC_DIRS:

@@ -78,7 +78,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "${{ steps.rel.outputs.tag }}" --repo "$GITHUB_REPOSITORY" \
+          TAG="${{ steps.rel.outputs.tag }}"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
             --json assets -q '.assets[].name' | sort | tee /tmp/assets.txt
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "产物共 $(wc -l < /tmp/assets.txt) 个。" >> "$GITHUB_STEP_SUMMARY"
@@ -99,14 +100,15 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist && cd dist
+          # 5.6.0 起只发布压缩包（OGL-<tag>-Android.<abi>.zip / Android.AAB.zip）
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern 'OGL-*.apk' --pattern 'OGL-*.aab' --pattern 'Android.*.zip'
+            --pattern 'OGL-*-Android.*.zip'
           ls -la
       - name: Verify
         shell: bash
         run: |
           python3 - <<'PY'
-          import glob, os, re, subprocess, sys, zipfile
+          import glob, os, re, subprocess, zipfile
 
           EXPECT_CERT = '3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b'
           tag = os.environ['TAG']
@@ -120,15 +122,18 @@ jobs:
           aapt = os.path.join(bt, 'aapt')
           print('build-tools:', bt)
 
-          # ① zip 完整性（raw 产物包）
-          for zf in sorted(glob.glob('dist/Android.*.zip')):
-              bad = zipfile.ZipFile(zf).testzip()
+          zips = sorted(glob.glob('dist/OGL-*-Android.*.zip'))
+          assert zips, '未下载到 Android 压缩包'
+          for zf in zips:
+              z = zipfile.ZipFile(zf)
+              bad = z.testzip()
               assert bad is None, 'zip 损坏: %s (%s)' % (zf, bad)
+              z.extractall('ex')
               print('zip OK:', zf)
 
-          # ② APK：签名 + 证书指纹 + 版本 + INTERNET 权限
-          apks = sorted(glob.glob('dist/OGL-*.apk'))
-          assert len(apks) >= 4, 'APK 数量不足: %s' % apks
+          apks = sorted(glob.glob('ex/**/*.apk', recursive=True))
+          aabs = sorted(glob.glob('ex/**/*.aab', recursive=True))
+          assert len(apks) == 4, 'APK 应为 4 个（3 ABI + 通用），实际 %d: %s' % (len(apks), apks)
           for apk in apks:
               out = subprocess.run([apksigner, 'verify', '--print-certs', apk],
                                    capture_output=True, text=True)
@@ -139,11 +144,7 @@ jobs:
               assert "versionName='%s'" % expect_version in badging, '版本名不符: %s' % apk
               assert 'android.permission.INTERNET' in badging, '缺 INTERNET 权限: %s' % apk
               print('APK OK:', apk)
-          # 期望：arm64-v8a / armeabi-v7a / x86_64 / 通用包，共 4 个
-          assert len(apks) == 4, 'APK 应为 4 个（3 ABI + 通用）: %s' % apks
 
-          # ③ AAB 结构
-          aabs = sorted(glob.glob('dist/OGL-*.aab'))
           assert aabs, '缺少 AAB'
           for aab in aabs:
               z = zipfile.ZipFile(aab)
@@ -174,7 +175,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist && cd dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Linux.*.zip'
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'OGL-*-Linux.*.zip'
           ls -la
       - name: Verify
         shell: bash
@@ -206,12 +207,12 @@ jobs:
               assert head[:4] == b'\x7fELF', '非 ELF: %s' % path
               return head[18] | (head[19] << 8)
 
-          want = {'Linux.x64.zip': 62, 'Linux.arm64-best-effort.zip': 183}
+          want = {'OGL-%s-Linux.x64.zip' % tag: 62, 'OGL-%s-Linux.arm64.zip' % tag: 183}
           checked = 0
           for zf, machine in want.items():
-              files = glob.glob('dist/%s' % zf)
+              files = glob.glob(os.path.join('dist', zf))
               if not files:
-                  print('!! 缺少（best-effort 可缺）:', zf)
+                  print('!! 缺少:', zf)
                   continue
               out = 'linux_%s' % zf.replace('.', '_')
               unzip(files[0], out)
@@ -243,7 +244,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist && cd dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Windows.*.zip'
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'OGL-*-Windows.*.zip'
           ls -la
       - name: Verify
         shell: bash
@@ -273,12 +274,12 @@ jobs:
               assert data[off:off+4] == b'PE\x00\x00', 'PE 头异常: %s' % path
               return struct.unpack_from('<H', data, off + 4)[0]
 
-          want = {'Windows.x64.zip': 0x8664, 'Windows.arm64-best-effort.zip': 0xAA64}
+          want = {'OGL-%s-Windows.x64.zip' % tag: 0x8664, 'OGL-%s-Windows.arm64.zip' % tag: 0xAA64}
           checked = 0
           for zf, machine in want.items():
-              files = glob.glob('dist/%s' % zf)
+              files = glob.glob(os.path.join('dist', zf))
               if not files:
-                  print('!! 缺少（best-effort 可缺）:', zf)
+                  print('!! 缺少:', zf)
                   continue
               out = 'win_%s' % zf.replace('.', '_')
               unzip(files[0], out)
@@ -310,12 +311,21 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist && cd dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'macOS.*.zip'
+          # 5.6.0 起不再发布 Apple 产物：无匹配资产时如实跳过。
+          if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'macOS.*.zip'; then
+            echo "::notice::该 Release 未发布 macOS 产物（5.6.0 起已弃用），跳过核验"
+            echo "SKIP_APPLE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           ls -la
       - name: Verify
         shell: bash
         run: |
           set -euo pipefail
+          if [ "${SKIP_APPLE:-0}" = "1" ]; then
+            echo "### macOS 核验：跳过（无产物）⏭️" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           expect_version="${TAG#v}"
           check_one() {
             local zf="$1" want_arch="$2"
@@ -348,8 +358,8 @@ jobs:
             fi
             echo "OK: $zf"
           }
-          check_one 'macOS.x64.zip'  'x86_64'
-          check_one 'macOS.arm64.zip' 'arm64'
+          check_one "OGL-${TAG}-macOS.x64.zip"  'x86_64'
+          check_one "OGL-${TAG}-macOS.arm64.zip" 'arm64'
           echo "### macOS 核验：通过 ✅" >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------

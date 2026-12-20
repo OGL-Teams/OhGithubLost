@@ -12,10 +12,6 @@ name: i18n-translate
 on:
   workflow_dispatch:
     inputs:
-      batch:
-        description: 'Batch number 1-24 (one language per batch)'
-        required: false
-        default: '1'
       concurrency:
         description: 'Concurrent requests per job (keep 1; the API is rate limited)'
         required: false

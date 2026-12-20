@@ -75,6 +75,12 @@ def bridge_public_method_count() -> int:
 
 def audit() -> list[str]:
     issues: list[str] = []
+    # ★ 7A P2-4：bridge 公开方法数上限此前只定义未接线。
+    bridge_count = bridge_public_method_count()
+    if bridge_count > BRIDGE_METHOD_BASELINE:
+        issues.append(
+            f'surface_bridge.dart: SurfaceBridge 公开方法 {bridge_count} > 基线 '
+            f'{BRIDGE_METHOD_BASELINE}（改走子门面，不得再涨）')
     types_text = TYPES.read_text(encoding='utf-8')
     for m in EXPORT_RE.finditer(types_text):
         uri, tail = m.group(1), m.group(2).strip()

@@ -3,8 +3,8 @@
 """OGL · 文件体积门禁：防止 God 文件继续膨胀。
 
 硬阈值
-  FATAL  单文件 > 1500 行 / 单类 > 60 个公有方法
-  WARN   单文件 > 800 行
+  FATAL  单文件 > 1500 行
+  WARN   单文件 > 800 行 / 存量基线文件单类 > 60 个公有方法（gh_api.dart 历史例外；仅提醒，不拦截）
 
 存量基线（BASELINE）按当前 HEAD 登记，只允许**变小**；新文件超过阈值即失败。
 清理目标见 docs/plans 的重构计划（P3）。
@@ -77,6 +77,7 @@ def scan():
             # 单类公有方法数也查（此前 docstring 写了没实现）。
             for cls, cnt in _public_methods_per_class(text):
                 if cnt > MAX_PUBLIC_METHODS and not rel.endswith('gh_api.dart'):
+                    # 存量类超 60 公有方法：按 WARN 提醒（见 docstring 口径）。
                     warn.append((rel, cnt, '类 %s 公有方法 %d > %d' % (cls, cnt, MAX_PUBLIC_METHODS)))
             continue
         if n > FATAL_LINES:

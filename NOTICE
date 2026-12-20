@@ -20,26 +20,28 @@ This product includes software developed by third parties. Each component
 remains under its own licence; the full list with per-package purposes is
 available in-app under Settings -> Open-source licences and dependencies.
 
-The authoritative list is kOgLDependencyLicenses in
-lib/surface/app/project_info.dart. It is kept in sync with pubspec.yaml and
+The authoritative list is ogLDependencyLicenses() in
+lib/surface/controller/project_info.dart. It is kept in sync with pubspec.yaml and
 contains only packages actually imported at runtime (development-only tools
 such as flutter_lints are not shipped).
 
-By licence (18 runtime dependencies):
+By licence (20 runtime dependencies):
 
-  BSD-3-Clause (8)
+  BSD-3-Clause (9)
     flutter_localizations, path_provider, crypto, flutter_markdown,
-    url_launcher, saf_util, saf_stream, flutter_local_notifications
+    url_launcher, saf_util, saf_stream, flutter_local_notifications,
+    dynamic_color
 
-  MIT (9)
+  MIT (10)
     flutter_secure_storage, flutter_svg, re_editor, re_highlight,
-    permission_handler, window_manager, background_downloader, archive, yaml
+    permission_handler, window_manager, background_downloader, archive, yaml,
+    flutter_soloud
 
   Apache-2.0 (1)
     cryptography
 
   Flutter and the Dart SDK (Google LLC) - BSD-3-Clause (SDK, shipped with
-  the application but not counted among the 18 pubspec dependencies above).
+  the application but not counted among the 20 pubspec dependencies above).
 
 Why this matters:
   * Apache-2.0 grants an express patent licence and requires that a copy of

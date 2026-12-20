@@ -88,6 +88,9 @@ jobs:
   # ---------------------------------------------------------------------------
   manifest:
     name: manifest
+    # ★ 7A P2-6：外部 fork PR 拿不到 repo secrets（签名密钥/keystore），
+    #   跳过构建而非必红；同仓库 PR / push / dispatch 照常。
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       # ★ 发布参数护栏：手动触发时版本号必须**显式给出**。
@@ -195,6 +198,7 @@ jobs:
     name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
     needs: [manifest, plan]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # ★ 6.0.1 起加超时兜底：Linux 腿曾因容器源超时挂死 5h50m，
     #   托管 runner 默认上限 6h，等于白烧配额。45 分钟足够跑完全平台。
     timeout-minutes: 45

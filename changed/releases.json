@@ -1,4 +1,138 @@
 {
+  "v26.3.2": {
+    "tag": "v26.3.2",
+    "name": "v26.3.2",
+    "html_url": "https://github.com/OGL-Teams/OhGithubLost/releases/tag/v26.3.2",
+    "published_at": "2026-12-19T02:58:03Z",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "OGL-v26.3.2-Android.AAB.7z",
+        "size": 70353592,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.AAB.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.AAB.zip",
+        "size": 73514398,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.AAB.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.arm64-v8a.7z",
+        "size": 10998641,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.arm64-v8a.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.arm64-v8a.zip",
+        "size": 14174906,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.arm64-v8a.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.armeabi-v7a.7z",
+        "size": 10924303,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.armeabi-v7a.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.armeabi-v7a.zip",
+        "size": 13739039,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.armeabi-v7a.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.universal-APK.7z",
+        "size": 24991311,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.universal-APK.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.universal-APK.zip",
+        "size": 36260649,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.universal-APK.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.x86_64.7z",
+        "size": 11693886,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.x86_64.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Android.x86_64.zip",
+        "size": 14481350,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Android.x86_64.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-boot-manifest.7z",
+        "size": 606,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-boot-manifest.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-boot-manifest.zip",
+        "size": 949,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-boot-manifest.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Linux.arm64.7z",
+        "size": 10060008,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Linux.arm64.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Linux.arm64.zip",
+        "size": 15785011,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Linux.arm64.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Linux.x64.7z",
+        "size": 11005996,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Linux.x64.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Linux.x64.zip",
+        "size": 16371607,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Linux.x64.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Windows.arm64.7z",
+        "size": 10264480,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Windows.arm64.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Windows.arm64.zip",
+        "size": 16700689,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Windows.arm64.zip"
+      },
+      {
+        "name": "OGL-v26.3.2-Windows.x64.7z",
+        "size": 11701701,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Windows.x64.7z"
+      },
+      {
+        "name": "OGL-v26.3.2-Windows.x64.zip",
+        "size": 17915729,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/OGL-v26.3.2-Windows.x64.zip"
+      },
+      {
+        "name": "ohgithublost-26.3.2-1.x86_64.rpm",
+        "size": 12350133,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/ohgithublost-26.3.2-1.x86_64.rpm"
+      },
+      {
+        "name": "ohgithublost-26.3.2-amd64.AppImage",
+        "size": 16692416,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/ohgithublost-26.3.2-amd64.AppImage"
+      },
+      {
+        "name": "ohgithublost-26.3.2-arm64.AppImage",
+        "size": 16102592,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/ohgithublost-26.3.2-arm64.AppImage"
+      },
+      {
+        "name": "ohgithublost_26.3.2_amd64.deb",
+        "size": 12262660,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/ohgithublost_26.3.2_amd64.deb"
+      },
+      {
+        "name": "ohgithublost_26.3.2_arm64.deb",
+        "size": 11240312,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v26.3.2/ohgithublost_26.3.2_arm64.deb"
+      }
+    ]
+  },
   "v26.3.1": {
     "tag": "v26.3.1",
     "name": "v26.3.1",

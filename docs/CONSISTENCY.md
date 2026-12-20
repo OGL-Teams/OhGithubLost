@@ -5,7 +5,7 @@
 > 纪律：改实现必须同步改本文；本文与源码冲突时，以**源码**为准并立即修正本文。
 > 原则依据：`docs/QUALITY_STANDARD.md`（数据无价、防线没有开关、失败必留痕）。
 
-> **更新时间 / Last Updated**：2026-12-17 10:00:00　**对应版本 / Version**：v26.3.0
+> **更新时间 / Last Updated**：2026-12-20　**对应版本 / Version**：v26.3.2
 
 ## 防线总表（当前实现）
 
@@ -14,12 +14,12 @@
 | **D1 写前必读** | 远端**已存在**且无基线 → 拒绝；远端**不存在**且无基线 → 合法新建 | `requiresRead` / 放行 | `OGL-CONS-201` |
 | **D2 SHA 乐观锁** | 本地基线必须与远端一致 | `staleSha` + 三方差异 | `OGL-CONS-202` |
 | **D2′ 远端消失** | 基线存在但远端已无该文件 → 拒绝（防"删除又重建"写歪） | `staleSha` | `OGL-CONS-209` |
-| **D3 冲突重试** | 409/422 按 rebase 有界重试 | 超限返回冲突，不外抛 | `OGL-CONS-2xx` |
-| **D4 逐键互斥** | 同一 key 的读写串行（写与读都进锁） | 排队执行 | — |
+| **D3 冲突重试** | 409/422 按 rebase 有界重试 | 超限返回冲突，不外抛；冲突未解决 `OGL-CONS-203`，重定基重试 `OGL-CONS-204` | `OGL-CONS-203/204` |
+| **D4 逐键互斥** | 同一 key 的读写串行（写与读都进锁） | 排队执行（前序失败仅留痕 `OGL-CONS-MUTEX-PREV`） | — |
 | **D5 写后失效 + 回读校验** | 写成功后失效本地条目并回读远端 | **回读不一致仍按"已提交待确认"收尾**（不误报失败、不重复提交） | — |
-| **D6 失败可感知** | 任何非预期异常变成 `WriteOutcome` 失败结果 + 可读 reason + 诊断 | 永不外抛（除非法键编程错误） | `OGL-CONS-206` |
-| **D7 二次确认** | `dangerous` 或 `force` 必须 `confirmed=true` | `needsConfirmation` | `OGL-CONS-207` |
-| **D8 提交日志** | 真正要发出的写先落 pending；重放**完整重走 D1–D7** | 成功 complete / 语义冲突 abandon | — |
+| **D6 失败可感知** | 任何非预期异常变成 `WriteOutcome` 失败结果 + 可读 reason + 诊断 | 永不外抛（除非法键编程错误）；写入/删除异常终止 `OGL-CONS-206`；语义不存在 `OGL-CONS-210`；本地完整性校验失败 `OGL-CONS-211` | `OGL-CONS-206/210/211` |
+| **D7 二次确认** | `dangerous` 或 `force` 必须 `confirmed=true` | `needsConfirmation`（写入 `OGL-CONS-207`，删除 `OGL-CONS-208`） | `OGL-CONS-207/208` |
+| **D8 提交日志** | 真正要发出的写先落 pending；重放**完整重走 D1–D7** | 成功 complete / 语义冲突 abandon / 记录结构损坏 `OGL-JOURNAL-005`；周期淘汰失败 `OGL-CONS-006`、失败终止 `OGL-CONS-004-ERR` | — |
 | **D9 草稿** | 先落盘再展示，带 baseSha 基线，提交成功即清 | 可观察（ChangeNotifier） | — |
 
 > 编号说明：源码个别注释用「D10」指代三方差异展示，那是 D2 的子步骤，**不是独立防线**。

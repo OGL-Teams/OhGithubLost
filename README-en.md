@@ -49,7 +49,7 @@ Users install from release artifacts; developers can read [`docs/ARCHITECTURE.md
 - **Multi-account and token safety**: switch accounts freely; tokens live only in the system keystore on-device, are masked in UI and logs, and are deleted on sign-out.
 - **Downloads and drafts**: multi-connection chunked downloads with resume; the editor persists uncommitted drafts and restores them when you reopen the file.
 - **Network resilience**: built-in DoH, automatic retry and rate-limit backoff; failures are reported as they are, never silently swallowed. Release-asset downloads may use a **user-supplied acceleration proxy** (off by default; the app ships no proxy of its own).
-- **Internationalization and motion**: 30 interface languages (including Simplified Chinese / Traditional Chinese / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español); zero hardcoded strings, enforced by CI. Motion has four levels (silent / restrained / standard / full) — lowering the level cuts cost, not effects.
+- **Internationalization and motion**: 30 interface languages (including Simplified Chinese / Traditional Chinese / English / Deutsch / Français / Русский / 日本語 / 한국어 / Español); zero hardcoded strings, enforced by CI. Motion has seven levels (0–6: off / low / middle / high / xhigh / max / ultra) — lowering the level cuts cost, not effects.
 
 ## Platform support
 
@@ -109,7 +109,7 @@ First-time users: [`docs/guides/USAGE.md`](docs/guides/USAGE.md) covers sign-in,
 
 - [`docs/guides/USAGE.md`](docs/guides/USAGE.md) — task-driven usage guide with troubleshooting
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — layered architecture and dependency gates
-- [`docs/NETWORK.md`](docs/guides/NETWORK.md) — network overview (egress hosts / resource fetching / Web limitations)
+- [`docs/guides/NETWORK.md`](docs/guides/NETWORK.md) — network overview (egress hosts / resource fetching / Web limitations)
 - [`docs/guides/I18N.md`](docs/guides/I18N.md) — localization maintenance manual
 - [`CHANGELOG.md`](CHANGELOG.md) — full version history
 - <https://oglb.344977.xyz/> — changelog site (per-version, bilingual)
@@ -125,7 +125,7 @@ First-time users: [`docs/guides/USAGE.md`](docs/guides/USAGE.md) covers sign-in,
 
 ## License and acknowledgements
 
-Licensed under the [Apache License 2.0](LICENSE). There are 18 third-party runtime dependencies, grouped by licence: 8 BSD-3-Clause, 9 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
+Licensed under the [Apache License 2.0](LICENSE). There are 20 third-party runtime dependencies, grouped by licence: 9 BSD-3-Clause, 10 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
 
 <br>
 

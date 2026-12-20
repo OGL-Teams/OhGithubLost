@@ -31,12 +31,12 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
 1. **layer_audit.py --fatal**：分层 import 检查（见上）。
 1a. **contract_audit.py --fatal**：结构契约检查（export/import 真实指向、L0–L3 文件头层级前缀、平台判定必须经 `lib/platform` 门面、docs 引用的契约文档必须存在；组合根与平台适配分派文件已登记白名单）。
 2. **perf_audit.py --fatal**（扫 lib/surface/）：fatal 硬规则 —— `shrinkWrap: true`、宽依赖 `MediaQuery.of(context)`（须用 `sizeOf`/`paddingOf`/`textScalerOf`）、四类 saveLayer 着色器源：`BackdropFilter(`、`ImageFilter.blur|BlurStyle`、`ColorFiltered(`、`ShaderMask(`（着色器不受整文件 ALLOW 豁免，SHADER_ALLOW 必须保持为空）。只报告不拦截：ListView(children:[...for]) 急加载长列表、非动画 `Opacity(`。白名单：ALLOW 6 文件 + REVIEWED_BOUNDED 7 文件（以 `tool/perf_audit.py` 内登记为准，文档不另维护计数）。
-3. **motion_audit.py --fatal**（扫 lib/surface/**）：禁止硬编码动画/等待时长 `Duration(milliseconds:/seconds:/minutes:/hours:/days: n)`、`ScaleTransition(`/`AnimatedScale(`/`AnimatedXxx(` 隐式动效、`BackdropFilter(`/`ImageFilter.blur(`、`Curves.linear`（一律走 ease-out 阶梯）。行内豁免仅限逐行精确匹配等待语义（`Timer(`、`throttle`、`ttl`、`debounce`、`exitWindow`、`cache` 等提示词所在行），不再整行子串放行全部规则。白名单仅 `app/motion.dart`、`app/animations.dart`。
+3. **motion_audit.py --fatal**（扫 lib/surface/**）：禁止硬编码动画/等待时长 `Duration(milliseconds:/seconds:/minutes:/hours:/days: n)`、`ScaleTransition(`/`AnimatedScale(`/`AnimatedXxx(` 隐式动效、`BackdropFilter(`/`ImageFilter.blur(`、`Curves.linear`（一律走 ease-out 阶梯）。行内豁免仅限逐行精确匹配等待语义（`Timer(`、`throttle`、`ttl`、`debounce`、`exitWindow`、`cache` 等提示词所在行），不再整行子串放行全部规则。白名单仅 `lib/surface/view/motion/motion.dart`、`lib/surface/view/motion/animations.dart`。
 4. **i18n_scan.py --check**：① lib/ 中文界面文案 0 处未本地化（log 豁免、`// i18n-allow:` 豁免）；② 所有语言分片 key 集合与 zh 完全一致；③ 三处语言清单一致（`OgLI18n.locales` × assets/i18n 目录 × pubspec assets）；④ **每个分片必须列入 `OgLI18n.pages`**（漏列会在运行时回退成键名，repo_tags 曾实测）。
 5. **ui_audit.py --fatal**：设计令牌一致性 —— 间距刻度仅 {4,8,12,16,24,32,48,64}（`OgLSpace.*`）；圆角刻度仅 {4,8,12,16,24,999}（`OgLRadius.*`）；`fontSize` 必须走 `textTheme.*`（等宽上下文放行）；字面色禁止（仅放行 `Colors.transparent`、`Colors.entries`），须用 `colorScheme.*` / `OgLSemanticColors`；曲线白名单 = `tool/ui_audit.py` 的 `CURVES_ALLOWED`（ease-out 阶梯 + 特例，与 `app/motion.dart` 档位表一致，以脚本内登记为准）。
 6. **sort_imports.py**：`dart:` → `package:` → 相对路径，组间空行、组内字母序；处理 lib/ 与 test/。
 7. **version_sync.py**：main.dart `kOgLAppVersion` 必须等于 pubspec `version`，`--fix` 可自动改写。
-8. **boot_manifest.py**：四层目录逐文件 sha256 聚合 → coreDigest，Ed25519 签名（私钥仅 CI）；canonical JSON 与 `boot_manifest.dart` 的 `canonicalJsonEncode` 逐字节一致，改动须跑 `test/kernel/boot_release_chain_test.dart`。
+8. **boot_manifest.py**：引导目录（kernel/base/domain/surface/platform + lib/main.dart）逐文件 sha256 聚合 → coreDigest，Ed25519 签名（私钥仅 CI）；canonical JSON 与 `boot_manifest.dart` 的 `canonicalJsonEncode` 逐字节一致，改动须跑 `test/kernel/boot_release_chain_test.dart`。
 9. **inject_platform_spec.py + platform_spec.yaml**：平台私有文件注入（每条必须写 why；**spec 没写的能力必须在 lib/platform/ 用 Dart 实现，注入不是逃生舱**）。
 10. **local_analyze.py**（**仅本地**，不进 CI）：环境缺 Flutter SDK 时跑
     `python3 tool/local_analyze.py`。它过滤掉"缺 dart:ui 导致的全文件无法
@@ -45,13 +45,13 @@ CI 由 `tool/layer_audit.py --fatal` + `tool/contract_audit.py --fatal` 强制�
     这是"缺 import 一路混到 CI"的本地兜底：`dart format` 只解析语法、
     不做名称解析，`dart analyze` 又会因缺依赖整文件跳过，两者都抓不到。
 11. **verify_apk_cert.py**：发布后 APK 证书校验。
-11. **ux_copy_audit.py --fatal**：用户可见文案不得直接插值原始异常（`{'error': error}` / `'$error'` 均违规），必须是 `ogLUserError(...)` 产物——技术黑话只进日志。
-12. **log_fidelity_audit.py --fatal**：用户异常必须经 `ogLUserError`（原始异常 + 堆栈由 `OgLAppLog.failure` 落盘并脱敏）。
-13. **size_audit.py --fatal**：防 God 文件增长——新文件 >1500 行失败，存量按 `BASELINE`（+5 容差）只许下降。
-14. **readme_fact_audit.py --fatal**：README 语言数 = `assets/i18n` 目录数、无「截图待补」占位、Flutter 版本与 CI 一致。
-15. **docs_audit.py --fatal**：规范文档版本戳 = pubspec、本地相对链接无死链；`docs/{archive,audits,plans}` 超限仅提醒（§56 考古层）。
-16. **legal_audit.py --fatal**：全语种许可文案必须声明「仅仓库根目录 LICENSE 具法律效力，其余均为说明性声明，不构成许可」；仓库 LICENSE 必须为 Apache-2.0。
-17. **dart_syntax_audit.py --fatal**：全仓 .dart 语法可解析（`dart format --output=none` 兜底；本地 analyze 跳过缺依赖文件，语法错误只有 CI 才报，此门禁补上本地防线）。
+12. **ux_copy_audit.py --fatal**：用户可见文案不得直接插值原始异常（`{'error': error}` / `'$error'` 均违规），必须是 `ogLUserError(...)` 产物——技术黑话只进日志。
+13. **log_fidelity_audit.py --fatal**：用户异常必须经 `ogLUserError`（原始异常 + 堆栈由 `OgLAppLog.failure` 落盘并脱敏）。
+14. **size_audit.py --fatal**：防 God 文件增长——新文件 >1500 行失败，存量按 `BASELINE`（+5 容差）只许下降。
+15. **readme_fact_audit.py --fatal**：README 语言数 = `assets/i18n` 目录数、无「截图待补」占位、Flutter 版本与 CI 一致。
+16. **docs_audit.py --fatal**：规范文档版本戳 = pubspec、本地相对链接无死链；`docs/{archive,audits,plans}` 超限仅提醒（§56 考古层）。
+17. **legal_audit.py --fatal**：全语种许可文案必须声明「仅仓库根目录 LICENSE 具法律效力，其余均为说明性声明，不构成许可」；仓库 LICENSE 必须为 Apache-2.0。
+18. **dart_syntax_audit.py --fatal**：全仓 .dart 语法可解析（`dart format --output=none` 兜底；本地 analyze 跳过缺依赖文件，语法错误只有 CI 才报，此门禁补上本地防线）。
 
 CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：**gate_of_gates.py --fatal**（门禁之门禁：切到临时空 CWD 验证每支门禁确实扫到了对象、并能拦下注入缺陷）、**facade_audit.py --fatal**（门面类型面审计）、**motion_coverage_audit.py --fatal**（动效档位覆盖守卫）、**action_pin_audit.py --fatal**（GitHub Actions 版本钉死）、**ci_config_audit.py --fatal**（workflow 配置契约）、**stats_chart.py --selftest**、**inject_platform_spec_selftest.py**、**sort_imports.py --dry-run --fatal**、**flutter analyze --fatal-infos --fatal-warnings**。各门禁以脚本内登记为准，本文不复制计数。
 
@@ -63,7 +63,7 @@ CI 严格模式（`.github/workflows/ci.yml`）在上述门禁之外还强制：
 （组合根诊断展示平台名）。新增跨层装配代码应写进 main.dart 或各层桥，
 不应再出现第 5 个跨层点。
 
-## 3. Lint / 代码风格
+## 3b. Lint / 代码风格
 
 - 基线 `flutter_lints ^6.0.0`；**strict-casts / strict-inference / strict-raw-types 三项全开**（jsonDecode 结果一律显式 `as`）。
 - 5 条升级为 error：`unused_import`、`unused_local_variable`、`dead_code`、`missing_required_param`、`missing_return`。
@@ -86,11 +86,11 @@ BootLoader 五阶段：清单自检 → Ed25519 验签（公钥内嵌，私钥�
 
 ## 5. 关键设计（改动前必读）
 
-- **缓存一致性七道防线（disk_cache.dart，约 1030 行；权威描述见 `docs/CONSISTENCY.md`）**：D1 写前必读（**远端已存在且无基线才拒绝；远端不存在且无基线为合法新建**；空串基线归一化为「无基线」）、D2 SHA 乐观锁、D3 409/422 冲突重试、D4 逐键串行互斥、D5 写后回读校验（回读不一致按「已提交待确认」收尾）、D6 失败返回结果不外抛、D7 危险操作二次确认。合法例外（重放不重复入队、force 需用户确认、裸写旁路仍带服务端乐观锁、官方新建）已在 CONSISTENCY.md 界定，不算「防线开关」。D8 = Write Journal（可恢复事务，持久化 force/hadRebase）；D9 = 草稿先落盘（带 baseSha）。
+- **缓存一致性七道防线（disk_cache.dart；权威描述见 `docs/CONSISTENCY.md`）**：D1 写前必读（**远端已存在且无基线才拒绝；远端不存在且无基线为合法新建**；空串基线归一化为「无基线」）、D2 SHA 乐观锁、D3 409/422 冲突重试、D4 逐键串行互斥、D5 写后回读校验（回读不一致按「已提交待确认」收尾）、D6 失败返回结果不外抛、D7 危险操作二次确认。合法例外（重放不重复入队、force 需用户确认、裸写旁路仍带服务端乐观锁、官方新建）已在 CONSISTENCY.md 界定，不算「防线开关」。D8 = Write Journal（可恢复事务，持久化 force/hadRebase）；D9 = 草稿先落盘（带 baseSha）。
 - **提交链路回归守卫**：`test/domain/gh_submit_e2e_test.dart` 锁死「编辑已有文件必须提交成功且 PUT 带 body」「远端 409 不得被当作不存在而发无基线 PUT」。改动 `gh_api.dart` / `io_net_transport.dart` / `disk_cache.dart` 写路径后必跑。历史 P0：守卫首跳丢 body、302/303 错降级 GET、缓存锁内自锁死锁、D1 误判静默覆盖、草稿箱打开即删草稿。
 - **网络**：`NetBridge → ResilientTransport → IoNetTransport`；**只重试幂等方法**（默认仅 GET/HEAD，PUT/DELETE 刻意移除）；Retry-After 优先 + jitter（支持 HTTP-date）；换通道不吃重试预算但尊重退避；**所有请求统一走手动重定向守卫**（跨主机一律不跟随、拒绝 http 降级/私网/云元数据，敏感头集合 6 种）；DoH 客户端拒绝 https→http 降级；分片下载每片 ≥1MB。
 - **结构契约门禁**：`tool/contract_audit.py --fatal` 解析 export/import 指向、文件头层级前缀、平台门面、文档契约引用；与 layer/ui/motion/perf/i18n 一起在 ci.yml 严格模式汇总，任一失败统一 fail。
-- **令牌安全**：令牌只进系统密钥库，toString 脱敏；OAuth Device Flow；预签名第一跳本地完成、**令牌不出设备**；SSRF 防护（拒绝回环/私网/169.254.169.254）。
+- **令牌安全**：令牌只进系统密钥库，toString 脱敏；OAuth App 标准 Web Flow（回调走 127.0.0.1，令牌仅进密钥库）；预签名第一跳本地完成、**令牌不出设备**；SSRF 防护（拒绝回环/私网/169.254.169.254）。
 - **批量操作**：>200 分批且 expectedHeadSha 链式推进；`IxTaskRunner` 在类型上强制 `IxBatchDecision`（用户确认）否则抛 `IxConfirmationRequired`。
 - **动效四档**（0 静默 → 3 拉满）：降档=降质量不是丢功能，全部参数进 `OgLOAnimQuality` 数据表，页面禁止硬编码。
 - **平台存储失败退回内存但大声上报**（不允许静默丢失登录态）。
@@ -100,7 +100,7 @@ BootLoader 五阶段：清单自检 → Ed25519 验签（公钥内嵌，私钥�
 - 分片 `assets/i18n/<locale>/<page>.json`（一语言一目录一页面一分片），2 空格缩进 + 键排序 + 末尾换行。
 - 取文案 `_t(page, key)` / `t(page, key, {args})`；兜底：当前语言 → 英文基线 → 键名，绝不返回空串。
 - 新增文案：zh 分片加键 → 代码 `_t('键')`（去掉所在行 const）→ 翻译 en（GitHub/Release/Actions/PR/Token/Commit 等术语**不译**）→ `i18n_scan.py --check` 0 失败。
-- 新增页面：文案全走 `_t` → `og_l_i18n.dart` pages 列表注册 → 为 `assets/i18n/` 下**全部已接入语言**建分片（当前 31 个语言目录；以 `ls assets/i18n/` 与 `i18n_scan.py --check` 的三处清单一致为准，不在此维护语言清单）→ pubspec 加目录 → `i18n_scan.py --check` 0 失败 → 跑 i18n_test.dart。
+- 新增页面：文案全走 `_t` → `og_l_i18n.dart` pages 列表注册 → 为 `assets/i18n/` 下**全部已接入语言**建分片（数量以 `ls assets/i18n/` 与 `i18n_scan.py --check` 的三处清单一致为准，不在此维护语言清单）→ pubspec 加目录 → `i18n_scan.py --check` 0 失败 → 跑 i18n_test.dart。
 
 ## 7. 测试规范
 

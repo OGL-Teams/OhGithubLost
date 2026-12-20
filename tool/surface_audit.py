@@ -149,18 +149,38 @@ def sublayer_of(rel: str) -> str | None:
 
 
 def resolve(rel: str, imp: str) -> str | None:
-    """把 import 目标解析为相对 surface 的路径（存在才返回）。"""
+    """把 import 目标解析为相对 surface 的路径；越出 surface 根返回 None。"""
     base = rel.rsplit('/', 1)[0] if '/' in rel else ''
     parts = [p for p in base.split('/') if p]
     for part in imp.split('/'):
         if part == '..':
-            if parts:
-                parts.pop()
+            if not parts:
+                # ★ 7A P2-3：越界相对路径明确判为 None（此前被拼成怪路径漏判）。
+                return None
+            parts.pop()
         elif part in ('.', ''):
             continue
         else:
             parts.append(part)
     return '/'.join(parts)
+
+
+def _version_expired(until: str) -> bool:
+    """until 形如 v1.2.3；与 pubspec 当前版本比较，已到期返回 True。"""
+    import re as _re
+    try:
+        cur = ''
+        for line in (ROOT / 'pubspec.yaml').read_text(encoding='utf-8').splitlines():
+            if line.startswith('version:'):
+                cur = line.split(':', 1)[1].strip().split('+')[0]
+                break
+        def num(v):
+            m = _re.match(r'v?(\d+)\.(\d+)(?:\.(\d+))?', v.strip())
+            return tuple(int(x or 0) for x in m.groups()) if m else None
+        a, b = num(until), num(cur)
+        return bool(a and b and b >= a)
+    except Exception:
+        return False
 
 
 def main() -> int:
@@ -193,6 +213,11 @@ def main() -> int:
                          if not l.strip().startswith('//'))
         layer = sublayer_of(rel)
         allow_rules, until = MIGRATION_ALLOW.get(rel, (set(), ''))
+        if allow_rules:
+            exempt_used.append('%s(%s)' % (rel, until or '无到期版本'))
+            if until and _version_expired(until):
+                violations.append((rel, 'EXEMPT-EXPIRED',
+                                   '迁移豁免已到到期版本 %s，必须清理' % until))
 
         def exempt(rule: str) -> bool:
             return rule in allow_rules
