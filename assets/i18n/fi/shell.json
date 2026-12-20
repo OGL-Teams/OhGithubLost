@@ -76,5 +76,7 @@
   "systemChannel": "[Järjestelmäkanava] {text}",
   "systemNotifUnavailable": "Järjestelmäilmoitukset eivät ole käytettävissä (taustaviestit tallentuvat vain levylle): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Yhdistäminen ei ole tällä hetkellä mahdollista (ristiriitoja / tarvitaan tarkastus / tarkastus ei läpäisty)"
+  "errorNotMergeable": "Yhdistäminen ei ole tällä hetkellä mahdollista (ristiriitoja / tarvitaan tarkastus / tarkastus ei läpäisty)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

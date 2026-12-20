@@ -8,5 +8,6 @@
   "noTopics": "Keine Themen gesetzt",
   "noLicense": "Keine Lizenz angegeben",
   "noContributors": "Keine Mitwirkendendaten",
-  "contributions": "{count} Commits"
+  "contributions": "{count} Commits",
+  "others": "Sonstige"
 }

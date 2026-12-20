@@ -76,5 +76,7 @@
   "systemChannel": "[Kênh hệ thống] {text}",
   "systemNotifUnavailable": "Thông báo hệ thống không khả dụng (nhắc trong nền sẽ chỉ ghi vào đĩa): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Hiện không thể hợp nhất (có xung đột / cần đánh giá / kiểm tra chưa đạt)"
+  "errorNotMergeable": "Hiện không thể hợp nhất (có xung đột / cần đánh giá / kiểm tra chưa đạt)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

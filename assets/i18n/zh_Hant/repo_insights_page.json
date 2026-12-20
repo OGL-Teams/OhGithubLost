@@ -8,5 +8,6 @@
   "noTopics": "未設定主題標籤",
   "noLicense": "未宣告許可證",
   "noContributors": "暫無貢獻者資料",
-  "contributions": "{count} 次提交"
+  "contributions": "{count} 次提交",
+  "others": "其他"
 }

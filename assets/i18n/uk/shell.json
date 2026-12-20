@@ -76,5 +76,7 @@
   "systemChannel": "[Системний канал] {text}",
   "systemNotifUnavailable": "Системні сповіщення недоступні — фонові повідомлення лише записуватимуться в журнал: {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Наразі об’єднати неможливо (є конфлікти / потрібен перегляд / перевірку не пройдено)"
+  "errorNotMergeable": "Наразі об’єднати неможливо (є конфлікти / потрібен перегляд / перевірку не пройдено)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

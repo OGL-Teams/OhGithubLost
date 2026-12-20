@@ -76,5 +76,7 @@
   "systemChannel": "[Системный канал] {text}",
   "systemNotifUnavailable": "Системные уведомления недоступны. Фоновые оповещения будут только регистрироваться: {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Сейчас нельзя объединить (конфликты, нужно ревью или проверки не пройдены)"
+  "errorNotMergeable": "Сейчас нельзя объединить (конфликты, нужно ревью или проверки не пройдены)",
+  "featureAudio": "Звук запуска и воспроизведение аудио (SoLoud)",
+  "featureDynamicColor": "Системная динамическая цветовая схема (Material You)"
 }

@@ -8,5 +8,6 @@
   "noTopics": "Aucun thème défini",
   "noLicense": "Aucune licence déclarée",
   "noContributors": "Aucune donnée de contributeur",
-  "contributions": "{count} commits"
+  "contributions": "{count} commits",
+  "others": "Autres"
 }

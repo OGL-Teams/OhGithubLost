@@ -253,6 +253,18 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       ..sort((MapEntry<String, int> a, MapEntry<String, int> b) =>
           b.value.compareTo(a.value));
     final List<MapEntry<String, int>> top = sorted.take(6).toList();
+    // ★ 5C P1-2：Top 6 之外必须并入「其它」段——否则 Expanded 会把 Top 6
+    //   内部比例归一化到整行 100%，与图例百分比自相矛盾（其它语言被吞掉）。
+    final int topSum =
+        top.fold<int>(0, (int a, MapEntry<String, int> e) => a + e.value);
+    final int rest = total - topSum;
+    final List<MapEntry<String, int>> parts = <MapEntry<String, int>>[
+      ...top,
+      if (rest > 0) MapEntry<String, int>(_t('others'), rest),
+    ];
+    Color colorOf(int i) => i < top.length
+        ? _langColor(theme, i)
+        : theme.colorScheme.surfaceContainerHighest;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -260,12 +272,12 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           borderRadius: OgLRadius.cSm,
           child: Row(
             children: <Widget>[
-              for (int i = 0; i < top.length; i++)
+              for (int i = 0; i < parts.length; i++)
                 Expanded(
-                  flex: (top[i].value * 1000 / total).round().clamp(1, 1000),
+                  flex: (parts[i].value * 1000 / total).round().clamp(1, 1000),
                   child: Container(
                     height: OgLSpace.sm,
-                    color: _langColor(theme, i),
+                    color: colorOf(i),
                   ),
                 ),
             ],
@@ -276,7 +288,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           spacing: OgLSpace.md,
           runSpacing: OgLSpace.xxs,
           children: <Widget>[
-            for (int i = 0; i < top.length; i++)
+            for (int i = 0; i < parts.length; i++)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -284,13 +296,13 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                     width: OgLSpace.sm,
                     height: OgLSpace.sm,
                     decoration: BoxDecoration(
-                      color: _langColor(theme, i),
+                      color: colorOf(i),
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: OgLSpace.xxs),
                   Text(
-                    '${top[i].key} ${(top[i].value * 100 / total).toStringAsFixed(1)}%',
+                    '${parts[i].key} ${(parts[i].value * 100 / total).toStringAsFixed(1)}%',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

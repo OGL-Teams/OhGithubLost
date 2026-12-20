@@ -8,5 +8,6 @@
   "noTopics": "未设置主题标签",
   "noLicense": "未声明许可证",
   "noContributors": "暂无贡献者数据",
-  "contributions": "{count} 次提交"
+  "contributions": "{count} 次提交",
+  "others": "其它"
 }

@@ -76,5 +76,7 @@
   "systemChannel": "[Systemkanal] {text}",
   "systemNotifUnavailable": "Systemnotiser är inte tillgängliga (bakgrundspåminnelser sparas bara på disk): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Kan för närvarande inte slås samman (konflikter / granskning krävs / kontroller misslyckades)"
+  "errorNotMergeable": "Kan för närvarande inte slås samman (konflikter / granskning krävs / kontroller misslyckades)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

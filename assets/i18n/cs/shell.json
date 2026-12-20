@@ -76,5 +76,7 @@
   "systemChannel": "[Systémový kanál] {text}",
   "systemNotifUnavailable": "Systémová oznámení nejsou k dispozici (upozornění na pozadí se ukládají pouze na disk): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "V současné době nelze provést sloučení (existují konflikty / je nutné schválení / kontrola nebyla úspěšná)"
+  "errorNotMergeable": "V současné době nelze provést sloučení (existují konflikty / je nutné schválení / kontrola nebyla úspěšná)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

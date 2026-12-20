@@ -76,5 +76,7 @@
   "systemChannel": "[सिस्टम चैनल] {text}",
   "systemNotifUnavailable": "सिस्टम सूचना उपलब्ध नहीं है (बैकग्राउंड संकेत केवल डिस्क पर लिखे जाएँगे): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "वर्तमान में मर्ज नहीं किया जा सकता (संघर्ष है / समीक्षा की आवश्यकता है / जाँच विफल हो गई है)"
+  "errorNotMergeable": "वर्तमान में मर्ज नहीं किया जा सकता (संघर्ष है / समीक्षा की आवश्यकता है / जाँच विफल हो गई है)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

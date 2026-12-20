@@ -76,5 +76,7 @@
   "systemChannel": "[Canal système] {text}",
   "systemNotifUnavailable": "Les notifications système ne sont pas disponibles. Les alertes en arrière-plan ne seront que journalisées : {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Fusion impossible pour l'instant (conflits, revue requise ou vérifications en échec)"
+  "errorNotMergeable": "Fusion impossible pour l'instant (conflits, revue requise ou vérifications en échec)",
+  "featureAudio": "Son de démarrage et lecture audio (SoLoud)",
+  "featureDynamicColor": "Couleurs dynamiques du système (Material You)"
 }

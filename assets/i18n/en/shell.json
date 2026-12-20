@@ -76,5 +76,7 @@
   "systemChannel": "[System channel] {text}",
   "systemNotifUnavailable": "System notifications are unavailable. Background alerts will only be logged: {error}",
   "navNotReadyFallback": "Root navigator is not ready; critical notice shown as banner: {title}",
-  "errorNotMergeable": "Cannot merge right now (conflicts, review required, or checks failing)"
+  "errorNotMergeable": "Cannot merge right now (conflicts, review required, or checks failing)",
+  "featureAudio": "Startup sound and audio playback (SoLoud)",
+  "featureDynamicColor": "System dynamic color (Material You)"
 }

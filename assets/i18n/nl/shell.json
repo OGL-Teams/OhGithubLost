@@ -76,5 +76,7 @@
   "systemChannel": "[Systeemkanaal] {text}",
   "systemNotifUnavailable": "Systeemmeldingen niet beschikbaar (meldingen op de achtergrond worden alleen naar schijf geschreven): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Momenteel niet samenvoegen (conflicten / beoordeling vereist / controles niet doorstaan)"
+  "errorNotMergeable": "Momenteel niet samenvoegen (conflicten / beoordeling vereist / controles niet doorstaan)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

@@ -78,7 +78,8 @@ class OgLDependencyLicense {
   final String purpose;
 }
 
-/// 第三方依赖清单：**顺序与 `pubspec.yaml` 的 `dependencies` 逐项一致**。
+/// 第三方依赖清单：与 `pubspec.yaml` 的 `dependencies` **集合一致**
+/// （`test/surface/dependency_licenses_test.dart` 有集合断言，不绑顺序）。
 ///
 /// `flutter_localizations` 虽是 SDK 自带、不带外部版本号，但在 pubspec 中
 /// 紧跟 `flutter` 排在所有外部包之前，这里同样列在首位（BSD-3-Clause，
@@ -111,4 +112,7 @@ List<OgLDependencyLicense> ogLDependencyLicenses() => <OgLDependencyLicense>[
       OgLDependencyLicense('flutter_local_notifications', 'BSD-3-Clause',
           _t('featureSystemNotice')),
       OgLDependencyLicense('yaml', 'MIT', _t('featureWorkflowInputs')),
+      OgLDependencyLicense('flutter_soloud', 'MIT', _t('featureAudio')),
+      OgLDependencyLicense(
+          'dynamic_color', 'BSD-3-Clause', _t('featureDynamicColor')),
     ];

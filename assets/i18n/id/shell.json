@@ -76,5 +76,7 @@
   "systemChannel": "[Kanal sistem] {text}",
   "systemNotifUnavailable": "Notifikasi sistem tidak tersedia (pemberitahuan latar belakang hanya tersimpan di disk): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Saat ini tidak dapat digabungkan (ada konflik / perlu ditinjau / pemeriksaan gagal)"
+  "errorNotMergeable": "Saat ini tidak dapat digabungkan (ada konflik / perlu ditinjau / pemeriksaan gagal)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

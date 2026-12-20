@@ -76,5 +76,7 @@
   "systemChannel": "[システムチャネル] {text}",
   "systemNotifUnavailable": "システム通知は利用できません（バックグラウンドのお知らせはファイル保存のみ行われます）：{error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "現在、マージできません（競合あり / 審査が必要 / チェックに失敗）"
+  "errorNotMergeable": "現在、マージできません（競合あり / 審査が必要 / チェックに失敗）",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

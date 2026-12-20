@@ -8,5 +8,6 @@
   "noTopics": "Темы не заданы",
   "noLicense": "Лицензия не указана",
   "noContributors": "Нет данных об участниках",
-  "contributions": "{count} коммитов"
+  "contributions": "{count} коммитов",
+  "others": "Другое"
 }

@@ -76,5 +76,7 @@
   "systemChannel": "[Sistem kanalı] {text}",
   "systemNotifUnavailable": "Sistem bildirimi kullanılamıyor (arka plan uyarıları yalnızca diske yazılır): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Şu anda birleştirilemiyor (çakışma var / inceleme gerekiyor / denetimden geçmedi)"
+  "errorNotMergeable": "Şu anda birleştirilemiyor (çakışma var / inceleme gerekiyor / denetimden geçmedi)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

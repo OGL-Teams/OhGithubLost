@@ -76,5 +76,7 @@
   "systemChannel": "[Kanał systemowy] {text}",
   "systemNotifUnavailable": "Powiadomienia systemowe niedostępne (komunikaty w tle będą tylko zapisywane na dysk): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Obecnie nie można połączyć (istnieją konflikty / wymagana jest recenzja / testy nie powiodły się)"
+  "errorNotMergeable": "Obecnie nie można połączyć (istnieją konflikty / wymagana jest recenzja / testy nie powiodły się)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

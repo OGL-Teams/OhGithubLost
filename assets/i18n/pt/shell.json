@@ -76,5 +76,7 @@
   "systemChannel": "[Canal do sistema] {text}",
   "systemNotifUnavailable": "Notificações do sistema indisponíveis (avisos em segundo plano serão apenas gravados em disco): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "Não é possível mesclar no momento (existem conflitos / aguarda revisão / verificações não aprovadas)"
+  "errorNotMergeable": "Não é possível mesclar no momento (existem conflitos / aguarda revisão / verificações não aprovadas)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }

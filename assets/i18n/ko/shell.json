@@ -76,5 +76,7 @@
   "systemChannel": "[시스템 채널] {text}",
   "systemNotifUnavailable": "시스템 알림을 사용할 수 없습니다(백그라운드 알림은 파일에만 기록됩니다): {error}",
   "navNotReadyFallback": "Root navigator is not ready; severe notice shown as banner: {title}",
-  "errorNotMergeable": "현재 병합할 수 없습니다(충돌 발생 / 검토 필요 / 검사 미통과)"
+  "errorNotMergeable": "현재 병합할 수 없습니다(충돌 발생 / 검토 필요 / 검사 미통과)",
+  "featureAudio": "启动音效与音频播放（SoLoud）",
+  "featureDynamicColor": "系统动态取色（Material You）"
 }
