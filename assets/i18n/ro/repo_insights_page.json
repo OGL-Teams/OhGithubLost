@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Stele",
+  "forks": "Fork-uri",
+  "watchers": "Urmăritori",
+  "openIssues": "Probleme deschise",
+  "lastPush": "Ultima trimitere",
+  "latestRelease": "Ultima lansare",
+  "noRelease": "Nicio lansare disponibilă"
 }

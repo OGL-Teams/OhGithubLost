@@ -11,5 +11,7 @@
   "contribution": "การมีส่วนร่วม",
   "noContribution": "ยังไม่มีการมีส่วนร่วมที่เปิดเผย",
   "noRepos": "ยังไม่มีคลังที่เปิดเผย",
-  "followStateFailed": "โหลดสถานะการติดตามไม่สำเร็จ"
+  "followStateFailed": "โหลดสถานะการติดตามไม่สำเร็จ",
+  "issuesLabel": "ประเด็น",
+  "prsLabel": "PR"
 }

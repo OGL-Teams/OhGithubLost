@@ -65,8 +65,10 @@ import './new_issue_page.dart';
 import './new_release_page.dart';
 import './pull_page.dart';
 import './release_detail_page.dart';
+import './repo_insights_page.dart';
 import './repo_tags_page.dart';
 import './search_page.dart';
+import './user_page.dart';
 import './workflow_dispatch_page.dart';
 
 /// 取 `repo` 分片文案。
@@ -810,6 +812,8 @@ class _RepoPageState extends State<RepoPage> {
                     _copyCloneUrl();
                   case 'browser':
                     _openInBrowser();
+                  case 'insights':
+                    unawaited(_openInsights());
                 }
               },
               itemBuilder: (BuildContext menuContext) =>
@@ -825,6 +829,10 @@ class _RepoPageState extends State<RepoPage> {
                 PopupMenuItem<String>(
                   value: 'clone',
                   child: Text(_t('copyCloneUrl')),
+                ),
+                PopupMenuItem<String>(
+                  value: 'insights',
+                  child: Text(_t('detailInfo')),
                 ),
                 PopupMenuItem<String>(
                   value: 'browser',
@@ -878,6 +886,8 @@ class _RepoPageState extends State<RepoPage> {
   }
 
   /// 分支条下的仓库元信息：最后提交时间 + 最新 Release。
+  ///
+  /// 整条可点 → 全屏仓库洞察页；左侧所有者头像单独点 → 用户主页。
   Widget _repoMetaBar(ThemeData theme) {
     if (_lastCommitAt == null && _latestReleaseTag.isEmpty) {
       return const SizedBox.shrink();
@@ -886,31 +896,94 @@ class _RepoPageState extends State<RepoPage> {
         value == null ? '—' : value.toIso8601String().split('T').first;
     final TextStyle? style = theme.textTheme.bodySmall
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Container(
+    final String releaseText = _latestReleaseTag.isEmpty
+        ? '—'
+        : '$_latestReleaseTag · ${date(_latestReleaseAt)}';
+    return Material(
       color: theme.colorScheme.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(
-        horizontal: OgLSpace.lg,
-        vertical: OgLSpace.xxs,
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.commit, size: OgLIconSize.xs, color: style?.color),
-          const SizedBox(width: OgLSpace.xxs),
-          Text('${_t('commits')} ${date(_lastCommitAt)}', style: style),
-          const SizedBox(width: OgLSpace.lg),
-          Icon(Icons.local_offer_outlined,
-              size: OgLIconSize.xs, color: style?.color),
-          const SizedBox(width: OgLSpace.xxs),
-          Expanded(
-            child: Text(
-              '${_t('releases')} '
-              '${_latestReleaseTag.isEmpty ? '—' : '$_latestReleaseTag · ${date(_latestReleaseAt)}'}',
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+      child: InkWell(
+        onTap: () => unawaited(_openInsights()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: OgLSpace.lg,
+            vertical: OgLSpace.xxs,
           ),
-        ],
+          child: Row(
+            children: <Widget>[
+              _GitUserAvatar(
+                login: _repo.owner.login,
+                avatarUrl: _repo.owner.avatarUrl,
+                size: OgLIconSize.xl,
+                onTap: () => unawaited(_openUser(_repo.owner.login)),
+              ),
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.commit,
+                        size: OgLIconSize.xs, color: style?.color),
+                    const SizedBox(width: OgLSpace.xxs),
+                    Flexible(
+                      child: Text(
+                        '${_t('commits')} ${date(_lastCommitAt)}',
+                        style: style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.local_offer_outlined,
+                        size: OgLIconSize.xs, color: style?.color),
+                    const SizedBox(width: OgLSpace.xxs),
+                    Flexible(
+                      child: Text(
+                        '${_t('releases')} $releaseText',
+                        style: style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: OgLSpace.xxs),
+              Icon(Icons.chevron_right,
+                  size: OgLIconSize.sm, color: style?.color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 打开用户主页（仓库所有者头像 / 列表作者头像共用）。
+  Future<void> _openUser(String login) =>
+      _pushUserPage(context, widget.surface, login);
+
+  /// 全屏仓库洞察（数据看板 + 语言占比 + 主题 / 许可证 / 贡献者）。
+  Future<void> _openInsights() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => RepoInsightsPage(
+          surface: widget.surface,
+          fullName: _full,
+          description: _repo.description,
+          stars: _repo.stars,
+          forks: _repo.forks,
+          watchers: _repo.watchers,
+          openIssues: _repo.openIssues,
+          lastCommitAt: _lastCommitAt,
+          latestReleaseTag: _latestReleaseTag,
+          latestReleaseAt: _latestReleaseAt,
+          ownerLogin: _repo.owner.login,
+          ownerAvatarUrl: _repo.owner.avatarUrl,
+        ),
       ),
     );
   }
@@ -3391,8 +3464,19 @@ class _IssuesTabState extends State<_IssuesTab> {
                   _paged,
                   (BuildContext context, Map<String, dynamic> item, int index) {
                     final int number = ghInt(item, 'number');
+                    final String login = ghLogin(item);
                     return OgLMd3Row(
-                      leading: const Icon(Icons.bug_report_outlined),
+                      leading: _GitUserAvatar(
+                        login: login,
+                        avatarUrl: _avatarUrlOfUserField(item),
+                        onTap: login.trim().isEmpty
+                            ? null
+                            : () => unawaited(_pushUserPage(
+                                  context,
+                                  widget.surface,
+                                  login,
+                                )),
+                      ),
                       title: '#$number ${ghStr(item, 'title')}',
                       // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
                       titleWidget: OgLSharedTitle(
@@ -3527,27 +3611,37 @@ class _PullsTabState extends State<_PullsTab> {
                 _pagedBody<Map<String, dynamic>>(
               context,
               _paged,
-              (BuildContext context, Map<String, dynamic> item, int index) =>
-                  OgLMd3Row(
-                leading: const Icon(Icons.call_merge),
-                title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                titleWidget: OgLSharedTitle(
-                  tag: ogLSharedTagPullTitle(
-                      widget.fullName, ghInt(item, 'number')),
-                  child: Text(
-                    '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              (BuildContext context, Map<String, dynamic> item, int index) {
+                final String login = ghLogin(item);
+                return OgLMd3Row(
+                  leading: _GitUserAvatar(
+                    login: login,
+                    avatarUrl: _avatarUrlOfUserField(item),
+                    onTap: login.trim().isEmpty
+                        ? null
+                        : () => unawaited(
+                              _pushUserPage(context, widget.surface, login),
+                            ),
                   ),
-                ),
-                subtitle: _t('prMeta', {
-                  'author': ghLogin(item),
-                  'date': ghDate(item, 'created_at')
-                }),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _openPull(item),
-              ),
+                  title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                  titleWidget: OgLSharedTitle(
+                    tag: ogLSharedTagPullTitle(
+                        widget.fullName, ghInt(item, 'number')),
+                    child: Text(
+                      '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  subtitle: _t('prMeta', {
+                    'author': ghLogin(item),
+                    'date': ghDate(item, 'created_at')
+                  }),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openPull(item),
+                );
+              },
               emptyIcon: Icons.call_merge,
               emptyText:
                   _state == 'all' ? _t('noPulls') : _t('noPullsFiltered'),
@@ -4185,32 +4279,43 @@ class _CommitsTabState extends State<_CommitsTab> {
       builder: (BuildContext context, Widget? _) => _pagedBody<GhCommit>(
         context,
         _paged,
-        (BuildContext context, GhCommit commit, int index) => OgLMd3Row(
-          leading: const Icon(Icons.history),
-          title: commit.subject,
-          titleWidget: OgLSharedTitle(
-            tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
-            child: Text(
-              commit.subject,
-              style: Theme.of(context).textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+        (BuildContext context, GhCommit commit, int index) {
+          final String login = (commit.authorLogin ?? '').trim();
+          return OgLMd3Row(
+            leading: _GitUserAvatar(
+              login: login,
+              avatarUrl: _avatarUrlOfCommit(commit),
+              onTap: login.isEmpty
+                  ? null
+                  : () => unawaited(
+                        _pushUserPage(context, widget.surface, login),
+                      ),
             ),
-          ),
-          subtitle: '${ghCommitAuthor(commit)} · '
-              '${commit.date?.toIso8601String().split('T').first ?? ''} · '
-              '${ghShortSha(commit.sha)}',
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) => CommitPage(
-                surface: widget.surface,
-                fullName: widget.fullName,
-                commit: commit,
+            title: commit.subject,
+            titleWidget: OgLSharedTitle(
+              tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
+              child: Text(
+                commit.subject,
+                style: Theme.of(context).textTheme.bodyLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-        ),
+            subtitle: '${ghCommitAuthor(commit)} · '
+                '${commit.date?.toIso8601String().split('T').first ?? ''} · '
+                '${ghShortSha(commit.sha)}',
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => CommitPage(
+                  surface: widget.surface,
+                  fullName: widget.fullName,
+                  commit: commit,
+                ),
+              ),
+            ),
+          );
+        },
         emptyIcon: Icons.history,
         emptyText: _t('noCommits'),
       ),
@@ -5459,3 +5564,90 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
 // [OgLAsyncEmptyPane]、失败用 [OgLAsyncErrorPane]（自带重试），与 AsyncView /
 // OgLAsyncSliver 同一套视觉与文案；原私有 `_MessagePane` 与
 // [OgLAsyncEmptyPane] 的实现逐字相同，属重复代码，已删除。
+
+/// 议题 / PR 条目里的作者头像地址（`item.user.avatar_url`，缺省为空串）。
+String _avatarUrlOfUserField(Map<String, dynamic> item) {
+  final Object? user = item['user'];
+  if (user is Map<Object?, Object?>) {
+    return ghStr(Map<String, dynamic>.from(user), 'avatar_url');
+  }
+  return '';
+}
+
+/// 提交作者头像地址（`commit.author.avatar_url`，无关联账号时为空串）。
+String _avatarUrlOfCommit(GhCommit commit) {
+  final Object? author = commit.raw['author'];
+  if (author is Map<Object?, Object?>) {
+    return ghStr(Map<String, dynamic>.from(author), 'avatar_url');
+  }
+  return '';
+}
+
+/// 打开用户主页（登录名为空时不动作）。
+Future<void> _pushUserPage(
+  BuildContext context,
+  SurfaceBridge surface,
+  String login,
+) async {
+  final String name = login.trim();
+  if (name.isEmpty) {
+    return;
+  }
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) =>
+          UserPage(surface: surface, username: name),
+    ),
+  );
+}
+
+/// 仓库列表行里的圆形用户头像：加载失败 / 没有头像时回落为轮廓图标。
+class _GitUserAvatar extends StatelessWidget {
+  const _GitUserAvatar({
+    required this.login,
+    this.avatarUrl,
+    this.size = OgLIconSize.avatar,
+    this.onTap,
+  });
+
+  final String login;
+  final String? avatarUrl;
+  final double size;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final String url = avatarUrl ?? '';
+    final Widget avatar = ClipOval(
+      child: url.isNotEmpty
+          ? Image.network(
+              url,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              semanticLabel: login,
+              errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
+                  Icon(
+                Icons.person_outline,
+                size: size,
+                color: scheme.onSurfaceVariant,
+              ),
+            )
+          : Icon(
+              Icons.person_outline,
+              size: size,
+              color: scheme.onSurfaceVariant,
+            ),
+    );
+    if (onTap == null) {
+      return avatar;
+    }
+    return InkResponse(
+      onTap: onTap,
+      radius: size,
+      child: avatar,
+    );
+  }
+}

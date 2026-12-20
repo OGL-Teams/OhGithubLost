@@ -47,5 +47,9 @@
   "repoUpdated": "Updated {time}",
   "issueStateOpen": "Open",
   "issueStateClosed": "Closed",
-  "issuesStarFailed": "Failed to load issues from starred repos. Pull to retry."
+  "issuesStarFailed": "Failed to load issues from starred repos. Pull to retry.",
+  "tabUsers": "Users",
+  "userSearch": "User search",
+  "userKind": "User",
+  "orgKind": "Organization"
 }

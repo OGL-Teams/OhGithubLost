@@ -9,5 +9,12 @@
   "noLicense": "未声明许可证",
   "noContributors": "暂无贡献者数据",
   "contributions": "{count} 次提交",
-  "others": "其它"
+  "others": "其它",
+  "stars": "星标",
+  "forks": "复刻",
+  "watchers": "关注",
+  "openIssues": "开放议题",
+  "lastPush": "最近推送",
+  "latestRelease": "最新发布",
+  "noRelease": "暂无发布"
 }

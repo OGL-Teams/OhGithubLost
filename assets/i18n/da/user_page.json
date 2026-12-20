@@ -11,5 +11,7 @@
   "contribution": "Bidrag",
   "noContribution": "Ingen offentlige bidrag endnu",
   "noRepos": "Ingen offentlige depoter endnu",
-  "followStateFailed": "Kunne ikke indlæse følg-status"
+  "followStateFailed": "Kunne ikke indlæse følg-status",
+  "issuesLabel": "Emner",
+  "prsLabel": "PR"
 }

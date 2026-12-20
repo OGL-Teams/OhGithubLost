@@ -47,5 +47,9 @@
   "repoUpdated": "Aktualisiert {time}",
   "issueStateOpen": "Offen",
   "issueStateClosed": "Geschlossen",
-  "issuesStarFailed": "Issues aus markierten Repos konnten nicht geladen werden. Zum erneuten Versuch nach unten ziehen."
+  "issuesStarFailed": "Issues aus markierten Repos konnten nicht geladen werden. Zum erneuten Versuch nach unten ziehen.",
+  "tabUsers": "Benutzer",
+  "userSearch": "Benutzersuche",
+  "userKind": "Benutzer",
+  "orgKind": "Organisation"
 }

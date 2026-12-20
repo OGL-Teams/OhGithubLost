@@ -47,5 +47,9 @@
   "repoUpdated": "Päivitetty {time}",
   "issueStateOpen": "Avoin",
   "issueStateClosed": "Suljettu",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "Käyttäjät",
+  "userSearch": "Käyttäjähaku",
+  "userKind": "Käyttäjä",
+  "orgKind": "Organisaatio"
 }

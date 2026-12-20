@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Hvězdičky",
+  "forks": "Forky",
+  "watchers": "Sledující",
+  "openIssues": "Otevřené problémy",
+  "lastPush": "Nejnovější odeslání",
+  "latestRelease": "Nejnovější vydání",
+  "noRelease": "Zatím žádné vydání"
 }

@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "نجمة",
+  "forks": "نسخ",
+  "watchers": "متابعة",
+  "openIssues": "المسائل المفتوحة",
+  "lastPush": "آخر إرسال",
+  "latestRelease": "آخر إصدار",
+  "noRelease": "لا يوجد إصدار حالياً"
 }

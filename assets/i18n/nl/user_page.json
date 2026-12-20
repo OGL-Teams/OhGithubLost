@@ -11,5 +11,7 @@
   "contribution": "Bijdragen",
   "noContribution": "Momenteel geen openbare bijdragen",
   "noRepos": "Momenteel geen openbare repositories",
-  "followStateFailed": "Fout bij het laden van de volgstatus"
+  "followStateFailed": "Fout bij het laden van de volgstatus",
+  "issuesLabel": "Issues",
+  "prsLabel": "PR"
 }

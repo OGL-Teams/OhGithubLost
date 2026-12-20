@@ -11,5 +11,7 @@
   "contribution": "Bidrag",
   "noContribution": "Ingen offentlige bidrag ennå",
   "noRepos": "Ingen offentlige depoter ennå",
-  "followStateFailed": "Klarte ikke å laste inn følgestatusen"
+  "followStateFailed": "Klarte ikke å laste inn følgestatusen",
+  "issuesLabel": "Saker",
+  "prsLabel": "PR"
 }

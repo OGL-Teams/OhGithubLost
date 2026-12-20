@@ -11,5 +11,7 @@
   "contribution": "Вклад",
   "noContribution": "Публичного вклада нет",
   "noRepos": "Публичных репозиториев нет",
-  "followStateFailed": "Не удалось загрузить статус подписки"
+  "followStateFailed": "Не удалось загрузить статус подписки",
+  "issuesLabel": "Issues",
+  "prsLabel": "PR"
 }

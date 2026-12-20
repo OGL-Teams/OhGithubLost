@@ -9,5 +9,12 @@
   "noLicense": "Aucune licence déclarée",
   "noContributors": "Aucune donnée de contributeur",
   "contributions": "{count} commits",
-  "others": "Autres"
+  "others": "Autres",
+  "stars": "Étoiles",
+  "forks": "Forks",
+  "watchers": "Abonnés",
+  "openIssues": "Tickets ouverts",
+  "lastPush": "Dernière push",
+  "latestRelease": "Dernière version",
+  "noRelease": "Aucune version"
 }

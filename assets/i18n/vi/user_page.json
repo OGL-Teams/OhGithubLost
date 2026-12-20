@@ -11,5 +11,7 @@
   "contribution": "Đóng góp",
   "noContribution": "Chưa có đóng góp công khai nào",
   "noRepos": "Chưa có kho lưu trữ công khai nào",
-  "followStateFailed": "Tải trạng thái theo dõi thất bại"
+  "followStateFailed": "Tải trạng thái theo dõi thất bại",
+  "issuesLabel": "Vấn đề",
+  "prsLabel": "PR"
 }

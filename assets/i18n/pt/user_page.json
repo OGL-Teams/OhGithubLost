@@ -11,5 +11,7 @@
   "contribution": "Contribuições",
   "noContribution": "Nenhuma contribuição pública no momento",
   "noRepos": "Nenhum repositório público no momento",
-  "followStateFailed": "Falha ao carregar o estado de seguir"
+  "followStateFailed": "Falha ao carregar o estado de seguir",
+  "issuesLabel": "Problemas",
+  "prsLabel": "PR"
 }

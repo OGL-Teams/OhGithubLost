@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Estrellas",
+  "forks": "Forks",
+  "watchers": "Seguidores",
+  "openIssues": "Problemas abiertos",
+  "lastPush": "Último envío",
+  "latestRelease": "Último lanzamiento",
+  "noRelease": "Sin lanzamientos"
 }

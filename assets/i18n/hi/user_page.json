@@ -11,5 +11,7 @@
   "contribution": "योगदान",
   "noContribution": "कोई सार्वजनिक योगदान नहीं",
   "noRepos": "कोई सार्वजनिक रिपॉज़िटरी नहीं",
-  "followStateFailed": "फ़ॉलो की स्थिति लोड करना विफल"
+  "followStateFailed": "फ़ॉलो की स्थिति लोड करना विफल",
+  "issuesLabel": "मुद्दे",
+  "prsLabel": "PR"
 }

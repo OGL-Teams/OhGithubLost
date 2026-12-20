@@ -11,5 +11,7 @@
   "contribution": "Beiträge",
   "noContribution": "Keine öffentlichen Beiträge",
   "noRepos": "Keine öffentlichen Repositories",
-  "followStateFailed": "Folgestatus konnte nicht geladen werden"
+  "followStateFailed": "Folgestatus konnte nicht geladen werden",
+  "issuesLabel": "Issues",
+  "prsLabel": "PRs"
 }

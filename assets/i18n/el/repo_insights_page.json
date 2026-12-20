@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Αστέρια",
+  "forks": "Αντιγραφές",
+  "watchers": "Παρακολουθήσεις",
+  "openIssues": "Ανοικτά ζητήματα",
+  "lastPush": "Τελευταία αποστολή",
+  "latestRelease": "Τελευταία έκδοση",
+  "noRelease": "Δεν υπάρχει ακόμη έκδοση"
 }

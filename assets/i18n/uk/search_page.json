@@ -47,5 +47,9 @@
   "repoUpdated": "Оновлено {time}",
   "issueStateOpen": "Відкрито",
   "issueStateClosed": "Закрито",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "Користувачі",
+  "userSearch": "Пошук користувачів",
+  "userKind": "Користувач",
+  "orgKind": "Організація"
 }

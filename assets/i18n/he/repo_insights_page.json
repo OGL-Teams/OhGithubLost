@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "כוכבים",
+  "forks": "מזרקים",
+  "watchers": "עוקבים",
+  "openIssues": "בעיות פתוחות",
+  "lastPush": "הדחפה האחרונה",
+  "latestRelease": "ההפצה האחרונה",
+  "noRelease": "אין הפצה כרגע"
 }

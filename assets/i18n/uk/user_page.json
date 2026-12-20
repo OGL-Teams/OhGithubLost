@@ -11,5 +11,7 @@
   "contribution": "Внесок",
   "noContribution": "Публічних внесків поки що немає",
   "noRepos": "Публічних репозиторіїв поки що немає",
-  "followStateFailed": "Не вдалося завантажити стан підписки"
+  "followStateFailed": "Не вдалося завантажити стан підписки",
+  "issuesLabel": "Питання",
+  "prsLabel": "PR"
 }

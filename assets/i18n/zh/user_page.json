@@ -11,5 +11,7 @@
   "contribution": "贡献",
   "noContribution": "暂无公开贡献",
   "noRepos": "暂无公开仓库",
-  "followStateFailed": "关注状态加载失败"
+  "followStateFailed": "关注状态加载失败",
+  "issuesLabel": "议题",
+  "prsLabel": "PR"
 }

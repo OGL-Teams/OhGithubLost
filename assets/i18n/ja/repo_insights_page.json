@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "スター",
+  "forks": "フォーク",
+  "watchers": "ウォッチ",
+  "openIssues": "オープンな課題",
+  "lastPush": "最近のプッシュ",
+  "latestRelease": "最新リリース",
+  "noRelease": "リリースなし"
 }

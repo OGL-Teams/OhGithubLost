@@ -47,5 +47,9 @@
   "repoUpdated": "{time} अपडेट किया गया",
   "issueStateOpen": "खुला",
   "issueStateClosed": "बंद",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "उपयोगकर्ता",
+  "userSearch": "उपयोगकर्ता खोज",
+  "userKind": "उपयोगकर्ता",
+  "orgKind": "संगठन"
 }

@@ -39,6 +39,7 @@ import '../view/widgets/og_l_list.dart';
 import './issue_page.dart';
 import './pull_page.dart';
 import './repo_page.dart';
+import './user_page.dart';
 
 /// 取 `search_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -160,12 +161,20 @@ class _SearchHit {
     required this.subtitle,
     this.repo,
     this.initialPath,
+    this.user,
+    this.avatarUrl,
   });
 
   final String title;
   final String subtitle;
   final GhRepo? repo;
   final String? initialPath;
+
+  /// 用户搜索命中：登录名（非空时点击进入用户主页）。
+  final String? user;
+
+  /// 用户搜索命中的头像地址。
+  final String? avatarUrl;
 }
 
 /// 推荐仓库卡（网格单元）：仓库名 + 两行描述 + 折叠的 README 切片 +
@@ -1583,7 +1592,13 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     _query = q;
     final AsyncController<List<_SearchHit>> controller =
         AsyncController<List<_SearchHit>>(
-      label: _t(_mode == 0 ? 'repoSearch' : 'codeSearch'),
+      label: _t(
+        _mode == 0
+            ? 'repoSearch'
+            : _mode == 1
+                ? 'codeSearch'
+                : 'userSearch',
+      ),
       isEmpty: (List<_SearchHit> value) => value.isEmpty,
       loader: () async {
         if (_mode == 0) {
@@ -1598,6 +1613,22 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                 ),
               )
               .toList();
+        }
+        if (_mode == 2) {
+          final List<Map<String, dynamic>> items =
+              await widget.surface.domain.api.searchUsers(q, perPage: 30);
+          return items.map((Map<String, dynamic> item) {
+            final String login = ghStr(item, 'login');
+            final String kind = ghStr(item, 'type') == 'Organization'
+                ? _t('orgKind')
+                : _t('userKind');
+            return _SearchHit(
+              title: login,
+              subtitle: kind,
+              user: login,
+              avatarUrl: ghStr(item, 'avatar_url'),
+            );
+          }).toList();
         }
         final List<Map<String, dynamic>> items =
             await widget.surface.domain.api.searchCode(q, perPage: 30);
@@ -1654,6 +1685,16 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   }
 
   Future<void> _open(_SearchHit hit) async {
+    final String? user = hit.user;
+    if (user != null && user.isNotEmpty) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) =>
+              UserPage(surface: widget.surface, username: user),
+        ),
+      );
+      return;
+    }
     final GhRepo? repo = hit.repo;
     if (repo == null) {
       return;
@@ -1691,6 +1732,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                   segments: <ButtonSegment<int>>[
                     ButtonSegment<int>(value: 0, label: Text(_t('tabRepos'))),
                     ButtonSegment<int>(value: 1, label: Text(_t('tabCode'))),
+                    ButtonSegment<int>(value: 2, label: Text(_t('tabUsers'))),
                   ],
                   selected: <int>{_mode},
                   showSelectedIcon: false,
@@ -1750,11 +1792,31 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                           // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
                           allowBlur: index < 6,
                           child: ListTile(
-                            leading: Icon(
-                              hit.initialPath == null
-                                  ? Icons.folder_outlined
-                                  : Icons.description_outlined,
-                            ),
+                            leading: hit.user != null &&
+                                    hit.avatarUrl != null &&
+                                    hit.avatarUrl!.isNotEmpty
+                                ? ClipOval(
+                                    child: Image.network(
+                                      hit.avatarUrl!,
+                                      width: OgLIconSize.avatar,
+                                      height: OgLIconSize.avatar,
+                                      fit: BoxFit.cover,
+                                      semanticLabel: hit.title,
+                                      errorBuilder: (BuildContext _, Object __,
+                                              StackTrace? ___) =>
+                                          const Icon(
+                                        Icons.person_outline,
+                                        size: OgLIconSize.avatar,
+                                      ),
+                                    ),
+                                  )
+                                : Icon(
+                                    hit.user != null
+                                        ? Icons.person_outline
+                                        : hit.initialPath == null
+                                            ? Icons.folder_outlined
+                                            : Icons.description_outlined,
+                                  ),
                             title: Text(
                               hit.title,
                               maxLines: 1,

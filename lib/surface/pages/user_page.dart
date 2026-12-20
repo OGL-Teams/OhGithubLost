@@ -1,9 +1,9 @@
-/// L3 展示级 · 用户主页（他人主页：资料卡 + 统计 + 贡献 + 仓库列表）。
+/// L3 展示级 · 用户主页（抖音 / 快手式沉浸封面 + 数据看板 + 仓库流）。
 ///
-/// ## 未接线
-/// 本页**没有任何导航/路由入口引用**——预留给后续版本接入
-/// （`Navigator.push(UserPage(surface: ..., username: login))`）。
-/// 所以它不会影响现在的正常逻辑，只是先把页面与端点接好、等你的排期。
+/// 入口：
+/// - 搜索结果「用户」分类（[SearchResultsPage]）；
+/// - 仓库页所有者头像 / 议题与 PR 作者头像 / 提交作者头像（[RepoPage]）；
+/// - 仓库洞察页贡献者行与所有者头像（[RepoInsightsPage]）。
 ///
 /// ## 数据来源（全部走已打桩的 GhApi 端点）
 /// - `userProfile(username)` → `GET /users/{u}`（类型化 DTO：头像/简介/公司/统计）
@@ -30,6 +30,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
+import './repo_page.dart';
 
 /// 取 `user_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -38,6 +39,37 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
       args:
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
+
+/// 封面高度（不含状态栏；滚动时与顶部齐平）。
+const double _kCoverHeight = 176;
+
+/// 头像直径。
+const double _kAvatarSize = 96;
+
+/// 头像描边宽度（压住封面与正文交界）。
+const double _kAvatarBorder = 3;
+
+/// 封面装饰字形尺寸（巨大淡色图标）。
+const double _kCoverGlyph = 144;
+
+/// 紧凑数字：星标 / 粉丝数在窄屏大字下不撑破统计格。
+String _compactCount(int n) {
+  if (n < 0) {
+    return '0';
+  }
+  if (n < 1000) {
+    return '$n';
+  }
+  if (n < 1000000) {
+    return '${(n / 1000).toStringAsFixed(n < 10000 ? 1 : 0)}k';
+  }
+  return '${(n / 1000000).toStringAsFixed(1)}M';
+}
+
+String _dateOf(DateTime? value) => value == null
+    ? '—'
+    : '${value.year}-${value.month.toString().padLeft(2, '0')}-'
+        '${value.day.toString().padLeft(2, '0')}';
 
 /// 用户主页（别人的主页）。
 class UserPage extends StatefulWidget {
@@ -235,7 +267,7 @@ class _UserPageState extends State<UserPage> {
   }
 
   Future<void> _refresh() async {
-    // ★ 5批C：/users/{u} 有 60s 只读缓存，下拉刷新必须先失效。
+    // /users/{u} 有 60s 只读缓存，下拉刷新必须先失效。
     await widget.surface.domain.api.invalidateReadCache();
     await Future.wait<void>(<Future<void>>[
       _profileC().load(),
@@ -243,6 +275,20 @@ class _UserPageState extends State<UserPage> {
       _contributionC().load(),
       _loadFollowState(),
     ]);
+  }
+
+  Future<void> _openRepo(GhRepo repo) async {
+    final bool? changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext context) => RepoPage(
+          surface: widget.surface,
+          repo: repo,
+        ),
+      ),
+    );
+    if (changed == true && mounted) {
+      await _reposC().load();
+    }
   }
 
   @override
@@ -259,17 +305,19 @@ class _UserPageState extends State<UserPage> {
           }
           return OgLRefreshIndicator(
             onRefresh: _refresh,
-            child: ListView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(OgLSpace.lg),
-              children: <Widget>[
-                ...OgLRevealList.of(context, <Widget>[
-                  _header(context, profile),
-                  ..._metaRows(context, profile),
-                  _statsRow(context, profile),
-                  _contributionCard(context),
-                  _reposSection(context),
-                ]),
+              slivers: <Widget>[
+                SliverToBoxAdapter(child: _hero(context, profile)),
+                SliverToBoxAdapter(child: _statsPanel(context, profile)),
+                SliverToBoxAdapter(child: _followArea(context)),
+                SliverToBoxAdapter(child: _metaChips(context, profile)),
+                SliverToBoxAdapter(child: _contributionCard(context)),
+                SliverToBoxAdapter(child: _reposHeader(context)),
+                _reposSliver(context),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: OgLSpace.xxl),
+                ),
               ],
             ),
           );
@@ -278,83 +326,140 @@ class _UserPageState extends State<UserPage> {
     );
   }
 
-  Widget _header(BuildContext context, GhUserProfile profile) {
+  /// 沉浸封面 + 半压边头像 + 昵称 / 账号 / 加入时间 / 简介。
+  Widget _hero(BuildContext context, GhUserProfile profile) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
     final String? avatar = profile.avatarUrl;
-    return Row(
+    final String? rawName = profile.name?.trim();
+    final String displayName =
+        (rawName != null && rawName.isNotEmpty) ? rawName : profile.login;
+    final String? bio = profile.bio?.trim();
+    final DateTime? joined = profile.createdAt;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        ClipOval(
-          child: avatar != null && avatar.isNotEmpty
-              ? Image.network(
-                  avatar,
-                  width: 64,
-                  height: 64,
-                  fit: BoxFit.cover,
-                  errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
-                      const Icon(Icons.person_outline,
-                          size: OgLIconSize.avatar),
-                )
-              : const Icon(Icons.person_outline, size: OgLIconSize.avatar),
+        Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            Container(
+              height: _kCoverHeight,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    scheme.primaryContainer,
+                    scheme.secondaryContainer,
+                  ],
+                ),
+              ),
+              child: ExcludeSemantics(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: OgLSpace.lg),
+                    child: Icon(
+                      Icons.person,
+                      size: _kCoverGlyph,
+                      color: scheme.onPrimaryContainer.withAlpha(18),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: OgLSpace.lg,
+              bottom: -_kAvatarSize / 2,
+              child: Container(
+                width: _kAvatarSize,
+                height: _kAvatarSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.surfaceContainerHighest,
+                  border: Border.all(
+                    color: scheme.surface,
+                    width: _kAvatarBorder,
+                  ),
+                ),
+                child: ClipOval(
+                  child: avatar != null && avatar.isNotEmpty
+                      ? Image.network(
+                          avatar,
+                          fit: BoxFit.cover,
+                          semanticLabel: profile.login,
+                          errorBuilder:
+                              (BuildContext _, Object __, StackTrace? ___) =>
+                                  Icon(
+                            Icons.person_outline,
+                            size: OgLIconSize.empty,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        )
+                      : Icon(
+                          Icons.person_outline,
+                          size: OgLIconSize.empty,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: OgLSpace.lg),
-        Expanded(
+        const SizedBox(height: _kAvatarSize / 2 + OgLSpace.md),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                profile.name?.isNotEmpty == true
-                    ? profile.name!
-                    : profile.login,
-                style: theme.textTheme.titleLarge,
-                maxLines: 1,
+                displayName,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: OgLSpace.xxs),
               Text(
                 '@${profile.login}',
                 style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ?.copyWith(color: scheme.onSurfaceVariant),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (profile.bio != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.sm),
-                Text(profile.bio!, style: theme.textTheme.bodyMedium),
-              ],
-              const SizedBox(height: OgLSpace.sm),
-              if (_followKnown)
-                FilledButton.tonal(
-                  onPressed:
-                      _followBusy ? null : () => unawaited(_toggleFollow()),
-                  child: _followBusy
-                      ? const SizedBox(
-                          width: OgLSpace.md,
-                          height: OgLSpace.md,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_following ? _t('following') : _t('follow')),
-                )
-              else if (_followError)
+              if (joined != null) ...<Widget>[
+                const SizedBox(height: OgLSpace.xs),
                 Row(
                   children: <Widget>[
+                    Icon(
+                      Icons.event_outlined,
+                      size: OgLIconSize.sm,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: OgLSpace.xxs),
                     Flexible(
                       child: Text(
-                        _t('followStateFailed'),
+                        _t('joined',
+                            <String, Object?>{'date': _dateOf(joined)}),
                         style: theme.textTheme.bodySmall
-                            ?.copyWith(color: theme.colorScheme.error),
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(width: OgLSpace.sm),
-                    TextButton(
-                      onPressed: () {
-                        setState(() => _followError = false);
-                        unawaited(_loadFollowState());
-                      },
-                      child: Text(OgLI18n.instance.t('common', 'retry')),
                     ),
                   ],
                 ),
+              ],
+              if (bio != null && bio.isNotEmpty) ...<Widget>[
+                const SizedBox(height: OgLSpace.sm),
+                Text(
+                  bio,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  maxLines: 6,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
         ),
@@ -362,158 +467,523 @@ class _UserPageState extends State<UserPage> {
     );
   }
 
-  List<Widget> _metaRows(BuildContext context, GhUserProfile profile) {
+  /// 数据看板：三格大数字（仓库 / 关注者 / 关注）。
+  Widget _statsPanel(BuildContext context, GhUserProfile profile) {
     final ThemeData theme = Theme.of(context);
-    final List<Widget> rows = <Widget>[];
-    void add(IconData icon, String text) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(top: OgLSpace.sm),
+    final ColorScheme scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.lg,
+        OgLSpace.lg,
+        0,
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: OgLRadius.cXl,
+        ),
         child: Row(
           children: <Widget>[
-            Icon(icon,
-                size: OgLIconSize.sm,
-                color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(width: OgLSpace.sm),
-            Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+            _statCell(context, _t('repos'), profile.publicRepos),
+            _statCell(context, _t('followers'), profile.followers),
+            _statCell(context, _t('followingLabel'), profile.following),
           ],
         ),
-      ));
-    }
+      ),
+    );
+  }
 
-    /// 可点开的外链行（博客地址）。
-    void addLink(IconData icon, String text, VoidCallback onTap) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(top: OgLSpace.sm),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: OgLRadius.cSm,
-          child: Row(
-            children: <Widget>[
-              Icon(icon,
-                  size: OgLIconSize.sm,
-                  color: theme.colorScheme.onSurfaceVariant),
-              const SizedBox(width: OgLSpace.sm),
-              Expanded(
-                child: Text(
-                  text,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    decoration: TextDecoration.underline,
+  Widget _statCell(BuildContext context, String label, int value) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Expanded(
+      child: Column(
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _compactCount(value),
+              style: theme.textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
+              maxLines: 1,
+            ),
+          ),
+          const SizedBox(height: OgLSpace.xxs),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 关注按钮区：主操作通栏胶囊；加载中禁用并转圈；失败给重试入口。
+  Widget _followArea(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    if (_followKnown) {
+      final Widget content = _followBusy
+          ? SizedBox(
+              width: OgLSpace.xl,
+              height: OgLSpace.xl,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: _t('follow'),
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  _following ? Icons.check : Icons.person_add_alt,
+                  size: OgLIconSize.md,
+                ),
+                const SizedBox(width: OgLSpace.sm),
+                Flexible(
+                  child: Text(
+                    _following ? _t('following') : _t('follow'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+              ],
+            );
+      final Widget button = _following
+          ? OutlinedButton(
+              onPressed: _followBusy ? null : () => unawaited(_toggleFollow()),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, OgLSpace.huge),
+                shape: const StadiumBorder(),
               ),
-            ],
-          ),
+              child: content,
+            )
+          : FilledButton(
+              onPressed: _followBusy ? null : () => unawaited(_toggleFollow()),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, OgLSpace.huge),
+                shape: const StadiumBorder(),
+              ),
+              child: content,
+            );
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OgLSpace.lg,
+          OgLSpace.md,
+          OgLSpace.lg,
+          0,
         ),
-      ));
+        child: SizedBox(width: double.infinity, child: button),
+      );
     }
+    if (_followError) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OgLSpace.lg,
+          OgLSpace.md,
+          OgLSpace.lg,
+          0,
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                _t('followStateFailed'),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.error),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: OgLSpace.sm),
+            TextButton(
+              onPressed: () {
+                setState(() => _followError = false);
+                unawaited(_loadFollowState());
+              },
+              child: Text(OgLI18n.instance.t('common', 'retry')),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
 
-    // 空串 / 纯空白不渲染（GitHub 对未填字段常回空串，此前会多出空行）。
+  /// 资料胶囊：公司 / 位置 / 博客（可点）/ 无内容整段不占位。
+  Widget _metaChips(BuildContext context, GhUserProfile profile) {
+    final List<Widget> chips = <Widget>[];
     final String? company = profile.company?.trim();
     if (company != null && company.isNotEmpty) {
-      add(Icons.business_outlined, company);
+      chips.add(_metaPill(context, Icons.business_outlined, company));
     }
     final String? location = profile.location?.trim();
     if (location != null && location.isNotEmpty) {
-      add(Icons.location_on_outlined, location);
+      chips.add(_metaPill(context, Icons.location_on_outlined, location));
     }
     final String? blog = profile.blog?.trim();
     if (blog != null && blog.isNotEmpty) {
-      addLink(Icons.link_outlined, blog, () => unawaited(_openBlog(blog)));
-    }
-    final DateTime? joined = profile.createdAt;
-    if (joined != null) {
-      add(
-        Icons.event_outlined,
-        _t('joined', <String, Object?>{
-          'date':
-              '${joined.year}-${joined.month.toString().padLeft(2, '0')}-${joined.day.toString().padLeft(2, '0')}',
-        }),
+      chips.add(
+        _metaPill(
+          context,
+          Icons.link_outlined,
+          blog,
+          onTap: () => unawaited(_openBlog(blog)),
+        ),
       );
     }
-    return rows;
-  }
-
-  Widget _statsRow(BuildContext context, GhUserProfile profile) {
-    Widget cell(String label, int value) => Expanded(
-          child: Column(
-            children: <Widget>[
-              Text('$value', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: OgLSpace.xxs),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            ],
-          ),
-        );
+    if (chips.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final double maxWidth = MediaQuery.sizeOf(context).width - OgLSpace.lg * 2;
     return Padding(
-      padding: const EdgeInsets.only(top: OgLSpace.lg),
-      child: Card(
-        elevation: 0,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
-          child: Row(
-            children: <Widget>[
-              cell(_t('repos'), profile.publicRepos),
-              cell(_t('followers'), profile.followers),
-              cell(_t('followingLabel'), profile.following),
-            ],
-          ),
-        ),
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.md,
+        OgLSpace.lg,
+        0,
+      ),
+      child: Wrap(
+        spacing: OgLSpace.sm,
+        runSpacing: OgLSpace.sm,
+        children: <Widget>[
+          for (final Widget chip in chips)
+            ConstrainedBox(
+              constraints:
+                  BoxConstraints(maxWidth: maxWidth < 0 ? 0 : maxWidth),
+              child: chip,
+            ),
+        ],
       ),
     );
   }
 
+  Widget _metaPill(
+    BuildContext context,
+    IconData icon,
+    String text, {
+    VoidCallback? onTap,
+  }) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final Widget content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: OgLSpace.md,
+        vertical: OgLSpace.sm,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            icon,
+            size: OgLIconSize.sm,
+            color: onTap == null ? scheme.onSurfaceVariant : scheme.primary,
+          ),
+          const SizedBox(width: OgLSpace.xs),
+          Flexible(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: onTap == null ? scheme.onSurface : scheme.primary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: StadiumBorder(
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              customBorder: const StadiumBorder(),
+              child: content,
+            ),
+    );
+  }
+
+  /// 贡献看板：Issue / PR 两个大数字并排。
   Widget _contributionCard(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: OgLSpace.md),
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.lg,
+        OgLSpace.lg,
+        0,
+      ),
       child: AsyncView<({int issues, int prs})>(
         controller: _contributionC(),
         fill: false,
+        emptyIcon: Icons.insights,
         emptyText: _t('noContribution'),
-        builder: (BuildContext context, ({int issues, int prs}) value) => Card(
-          elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.all(OgLSpace.md),
+        builder: (BuildContext context, ({int issues, int prs}) value) {
+          final ThemeData theme = Theme.of(context);
+          final ColorScheme scheme = theme.colorScheme;
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: OgLSpace.lg),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: OgLRadius.cXl,
+            ),
             child: Row(
               children: <Widget>[
-                Text(_t('contribution'),
-                    style: Theme.of(context).textTheme.labelLarge),
-                const Spacer(),
-                Text('${value.issues} Issue · ${value.prs} PR',
-                    style: Theme.of(context).textTheme.bodyMedium),
+                _contributionCell(
+                  context,
+                  _compactCount(value.issues),
+                  _t('issuesLabel'),
+                ),
+                _contributionCell(
+                  context,
+                  _compactCount(value.prs),
+                  _t('prsLabel'),
+                ),
               ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _reposSection(BuildContext context) {
+  Widget _contributionCell(BuildContext context, String value, String label) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Expanded(
+      child: Column(
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: scheme.primary,
+              ),
+              maxLines: 1,
+            ),
+          ),
+          const SizedBox(height: OgLSpace.xxs),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _reposHeader(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: OgLSpace.lg),
-      child: AsyncView<List<GhRepo>>(
-        controller: _reposC(),
-        fill: false,
-        emptyIcon: Icons.folder_open_outlined,
-        emptyText: _t('noRepos'),
-        builder: (BuildContext context, List<GhRepo> repos) => Column(
-          children: <Widget>[
-            for (final GhRepo repo in repos)
-              OgLListRow(
-                title: repo.name,
-                subtitle: repo.description,
-                leading: const OgLTonalIcon(Icons.folder_outlined),
-                trailing: Text(
-                  '★ ${repo.stars}',
-                  style: Theme.of(context).textTheme.bodySmall,
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.xl,
+        OgLSpace.lg,
+        OgLSpace.sm,
+      ),
+      child: Row(
+        children: <Widget>[
+          Text(
+            _t('repos'),
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: OgLSpace.sm),
+          Container(
+            width: OgLSpace.xs,
+            height: OgLSpace.xs,
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 仓库流（懒加载 SliverList）：每项一张冷暖对比的大卡，点击进入仓库页。
+  Widget _reposSliver(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _reposC(),
+      builder: (BuildContext context, Widget? _) {
+        final AsyncController<List<GhRepo>> controller = _reposC();
+        if (!controller.hasLoaded) {
+          if (controller.error != null && !controller.isLoading) {
+            return SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+                child: OgLAsyncErrorPane(
+                  message: controller.error ?? '',
+                  onRetry: controller.load,
                 ),
               ),
+            );
+          }
+          return const SliverToBoxAdapter(
+            child: OgLAsyncSkeleton(rows: 3, showLeading: true),
+          );
+        }
+        if (controller.isEmptyResult) {
+          return SliverToBoxAdapter(
+            child: OgLAsyncEmptyPane(
+              icon: Icons.folder_open_outlined,
+              text: _t('noRepos'),
+            ),
+          );
+        }
+        final List<GhRepo> list = controller.data ?? const <GhRepo>[];
+        if (list.isEmpty) {
+          return SliverToBoxAdapter(
+            child: OgLAsyncEmptyPane(
+              icon: Icons.folder_open_outlined,
+              text: _t('noRepos'),
+            ),
+          );
+        }
+        final String? soft = controller.softError;
+        return SliverMainAxisGroup(
+          slivers: <Widget>[
+            if (soft != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+                  child: OgLAsyncSoftErrorBar(
+                    message: soft,
+                    onDismiss: controller.dismissError,
+                  ),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+              sliver: SliverList.builder(
+                itemCount: list.length,
+                itemBuilder: (BuildContext context, int index) => Padding(
+                  padding: const EdgeInsets.only(bottom: OgLSpace.sm),
+                  child: _repoCard(context, list[index]),
+                ),
+              ),
+            ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _repoCard(BuildContext context, GhRepo repo) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final String? desc = repo.description?.trim();
+    final String? language = repo.language?.trim();
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: OgLRadius.cXl,
+      child: InkWell(
+        borderRadius: OgLRadius.cXl,
+        onTap: () => unawaited(_openRepo(repo)),
+        child: Padding(
+          padding: const EdgeInsets.all(OgLSpace.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      repo.name,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: OgLSpace.sm),
+                  Icon(
+                    Icons.star,
+                    size: OgLIconSize.sm,
+                    color: scheme.tertiary,
+                  ),
+                  const SizedBox(width: OgLSpace.xxs),
+                  Text(
+                    _compactCount(repo.stars),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.tertiary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                  ),
+                ],
+              ),
+              if (desc != null && desc.isNotEmpty) ...<Widget>[
+                const SizedBox(height: OgLSpace.xs),
+                Text(
+                  desc,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: OgLSpace.sm),
+              Row(
+                children: <Widget>[
+                  if (repo.isPrivate) ...<Widget>[
+                    Icon(
+                      Icons.lock_outline,
+                      size: OgLIconSize.xs,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: OgLSpace.xxs),
+                  ],
+                  if (language != null && language.isNotEmpty) ...<Widget>[
+                    Container(
+                      width: OgLSpace.xs,
+                      height: OgLSpace.xs,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: OgLSpace.xxs),
+                    Flexible(
+                      child: Text(
+                        language,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right,
+                    size: OgLIconSize.md,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -11,5 +11,7 @@
   "contribution": "תרומות",
   "noContribution": "אין כרגע תרומות פומביות",
   "noRepos": "אין כרגע מאגרי קוד פומביים",
-  "followStateFailed": "טעינת מצב המעקב נכשלה"
+  "followStateFailed": "טעינת מצב המעקב נכשלה",
+  "issuesLabel": "בעיות",
+  "prsLabel": "PR"
 }

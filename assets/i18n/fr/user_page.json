@@ -11,5 +11,7 @@
   "contribution": "Contributions",
   "noContribution": "Aucune contribution publique",
   "noRepos": "Aucun dépôt public",
-  "followStateFailed": "Échec du chargement du statut d'abonnement"
+  "followStateFailed": "Échec du chargement du statut d'abonnement",
+  "issuesLabel": "Tickets",
+  "prsLabel": "PR"
 }

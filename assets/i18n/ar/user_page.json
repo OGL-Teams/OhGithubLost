@@ -11,5 +11,7 @@
   "contribution": "مساهمات",
   "noContribution": "لا توجد مساهمات عامة حاليًا",
   "noRepos": "لا توجد مستودعات عامة حاليًا",
-  "followStateFailed": "فشل تحميل حالة المتابعة"
+  "followStateFailed": "فشل تحميل حالة المتابعة",
+  "issuesLabel": "مسائل",
+  "prsLabel": "طلب سحب"
 }

@@ -47,5 +47,9 @@
   "repoUpdated": "Opdateret {time}",
   "issueStateOpen": "Åben",
   "issueStateClosed": "Lukket",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "Brugere",
+  "userSearch": "Brugersøgning",
+  "userKind": "Bruger",
+  "orgKind": "Organisation"
 }

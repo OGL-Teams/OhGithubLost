@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "ดาวบันทึก",
+  "forks": "ทำสำเนา",
+  "watchers": "ติดตาม",
+  "openIssues": "ประเด็นที่ยังไม่ปิด",
+  "lastPush": "การส่งล่าสุด",
+  "latestRelease": "เวอร์ชันล่าสุด",
+  "noRelease": "ยังไม่มีเวอร์ชันที่เผยแพร่"
 }

@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "स्टार",
+  "forks": "फ़ोर्क",
+  "watchers": "फ़ॉलोअर्स",
+  "openIssues": "खुले मुद्दे",
+  "lastPush": "हालिया पुश",
+  "latestRelease": "नवीनतम रिलीज़",
+  "noRelease": "कोई रिलीज़ नहीं"
 }

@@ -9,5 +9,12 @@
   "noLicense": "Лицензия не указана",
   "noContributors": "Нет данных об участниках",
   "contributions": "{count} коммитов",
-  "others": "Другое"
+  "others": "Другое",
+  "stars": "Звёзды",
+  "forks": "Форки",
+  "watchers": "Наблюдатели",
+  "openIssues": "Открытые issues",
+  "lastPush": "Последний push",
+  "latestRelease": "Последний релиз",
+  "noRelease": "Пока нет релизов"
 }

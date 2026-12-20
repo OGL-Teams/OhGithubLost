@@ -11,5 +11,7 @@
   "contribution": "Katkı",
   "noContribution": "Henüz herkese açık katkı bulunmuyor",
   "noRepos": "Henüz herkese açık depo bulunmuyor",
-  "followStateFailed": "Takip durumu yüklenemedi"
+  "followStateFailed": "Takip durumu yüklenemedi",
+  "issuesLabel": "Sorunlar",
+  "prsLabel": "PR"
 }

@@ -11,5 +11,7 @@
   "contribution": "Příspěvky",
   "noContribution": "Zatím žádné veřejné příspěvky",
   "noRepos": "Zatím žádná veřejná úložiště",
-  "followStateFailed": "Nepodařilo se načíst stav sledování"
+  "followStateFailed": "Nepodařilo se načíst stav sledování",
+  "issuesLabel": "Problémy",
+  "prsLabel": "PR"
 }

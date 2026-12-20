@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Bintang",
+  "forks": "Fork",
+  "watchers": "Pengamat",
+  "openIssues": "Isu terbuka",
+  "lastPush": "Dorongan terakhir",
+  "latestRelease": "Rilis terbaru",
+  "noRelease": "Belum ada rilis"
 }

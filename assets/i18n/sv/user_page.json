@@ -11,5 +11,7 @@
   "contribution": "Bidrag",
   "noContribution": "Inga offentliga bidrag än",
   "noRepos": "Inga offentliga arkiv än",
-  "followStateFailed": "Kunde inte ladda följestatusen"
+  "followStateFailed": "Kunde inte ladda följestatusen",
+  "issuesLabel": "Ärenden",
+  "prsLabel": "PR"
 }

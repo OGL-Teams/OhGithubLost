@@ -11,5 +11,7 @@
   "contribution": "Osuudet",
   "noContribution": "Ei julkaistuja osuuksia",
   "noRepos": "Ei julkaistuja arkistoja",
-  "followStateFailed": "Seurantatilan lataus epäonnistui"
+  "followStateFailed": "Seurantatilan lataus epäonnistui",
+  "issuesLabel": "Asiat",
+  "prsLabel": "PR"
 }

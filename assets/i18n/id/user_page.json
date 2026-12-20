@@ -11,5 +11,7 @@
   "contribution": "Kontribusi",
   "noContribution": "Belum ada kontribusi publik",
   "noRepos": "Belum ada repositori publik",
-  "followStateFailed": "Gagal memuat status mengikuti"
+  "followStateFailed": "Gagal memuat status mengikuti",
+  "issuesLabel": "Isu",
+  "prsLabel": "PR"
 }

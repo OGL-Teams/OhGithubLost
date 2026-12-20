@@ -47,5 +47,9 @@
   "repoUpdated": "Mis à jour {time}",
   "issueStateOpen": "Ouvert",
   "issueStateClosed": "Fermé",
-  "issuesStarFailed": "Échec du chargement des issues des dépôts étoilés. Tirez pour réessayer."
+  "issuesStarFailed": "Échec du chargement des issues des dépôts étoilés. Tirez pour réessayer.",
+  "tabUsers": "Utilisateurs",
+  "userSearch": "Recherche d'utilisateurs",
+  "userKind": "Utilisateur",
+  "orgKind": "Organisation"
 }

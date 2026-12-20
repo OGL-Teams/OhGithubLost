@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Yıldız",
+  "forks": "Fork",
+  "watchers": "İzleyenler",
+  "openIssues": "Açık Sorunlar",
+  "lastPush": "Son Gönderim",
+  "latestRelease": "Son Sürüm",
+  "noRelease": "Henüz Sürüm Yok"
 }

@@ -11,5 +11,7 @@
   "contribution": "貢献",
   "noContribution": "公開されている貢献はありません",
   "noRepos": "公開されているリポジトリはありません",
-  "followStateFailed": "フォロー状態の読み込みに失敗しました"
+  "followStateFailed": "フォロー状態の読み込みに失敗しました",
+  "issuesLabel": "課題",
+  "prsLabel": "PR"
 }

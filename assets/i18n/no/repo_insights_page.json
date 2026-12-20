@@ -9,5 +9,12 @@
   "noLicense": "No license declared",
   "noContributors": "No contributor data",
   "contributions": "{count} commits",
-  "others": "其它"
+  "others": "其它",
+  "stars": "Stjerner",
+  "forks": "Forker",
+  "watchers": "Følgere",
+  "openIssues": "Åpne saker",
+  "lastPush": "Siste push",
+  "latestRelease": "Siste utgivelse",
+  "noRelease": "Ingen utgivelser ennå"
 }

@@ -11,5 +11,7 @@
   "contribution": "貢獻",
   "noContribution": "暫無公開貢獻",
   "noRepos": "暫無公開儲存庫",
-  "followStateFailed": "追蹤狀態載入失敗"
+  "followStateFailed": "追蹤狀態載入失敗",
+  "issuesLabel": "議題",
+  "prsLabel": "PR"
 }

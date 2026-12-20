@@ -11,5 +11,7 @@
   "contribution": "Wkład",
   "noContribution": "Brak publicznego wkładu",
   "noRepos": "Brak publicznych repozytoriów",
-  "followStateFailed": "Nie udało się załadować statusu obserwowania"
+  "followStateFailed": "Nie udało się załadować statusu obserwowania",
+  "issuesLabel": "Zgłoszenia",
+  "prsLabel": "PR"
 }

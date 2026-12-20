@@ -47,5 +47,9 @@
   "repoUpdated": "更新于 {time}",
   "issueStateOpen": "开放",
   "issueStateClosed": "已关闭",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "用户",
+  "userSearch": "用户搜索",
+  "userKind": "用户",
+  "orgKind": "组织"
 }

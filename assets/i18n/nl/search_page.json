@@ -47,5 +47,9 @@
   "repoUpdated": "Bijgewerkt {time}",
   "issueStateOpen": "Open",
   "issueStateClosed": "Gesloten",
-  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试"
+  "issuesStarFailed": "星标仓库的 issue 拉取失败，下拉重试",
+  "tabUsers": "Gebruikers",
+  "userSearch": "Gebruikers zoeken",
+  "userKind": "Gebruiker",
+  "orgKind": "Organisatie"
 }

@@ -9,5 +9,12 @@
   "noLicense": "未宣告許可證",
   "noContributors": "暫無貢獻者資料",
   "contributions": "{count} 次提交",
-  "others": "其他"
+  "others": "其他",
+  "stars": "星標",
+  "forks": "分叉",
+  "watchers": "關注",
+  "openIssues": "開放議題",
+  "lastPush": "最近推送",
+  "latestRelease": "最新發布",
+  "noRelease": "暫無發布"
 }
