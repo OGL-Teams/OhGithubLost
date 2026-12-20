@@ -142,21 +142,6 @@ OgLPermissionGateway ogLPermissionGateway({
   }
 }
 
-/// 尝试跳转到本应用的系统设置页（由 `permission_handler` 提供正确入口）。
-Future<bool> _openAppSettings() async {
-  try {
-    return await openAppSettings();
-  } catch (error) {
-    // 该平台不支持时如实返回 false，由 UI 告知用户手动前往，绝不假装成功。
-    OgLAppLog.instance.add(
-      '权限',
-      '打开系统设置失败：$error',
-      severity: OgLNoticeSeverity.warning,
-    );
-    return false;
-  }
-}
-
 /// `permission_handler` 状态 → 本项目状态。
 OgLPermissionStatus _mapStatus(PermissionStatus status) {
   if (status.isGranted || status.isLimited || status.isProvisional) {

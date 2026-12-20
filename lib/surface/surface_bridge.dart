@@ -123,7 +123,7 @@ class SurfaceBridge {
       return OgLStorage.setSafTreeUri(uri);
     },
     // ★ 2批A P2-3：透传写盘结果（失败时调用方要能提示「重启后授权会复活」）。
-    clearSafOf: () => OgLStorage.setSafTreeUri(null),
+    clearSafOf: () async => OgLStorage.setSafTreeUri(null),
   );
 
   /// 从内核桥表解析（展示层的标准取用方式）。

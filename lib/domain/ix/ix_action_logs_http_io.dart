@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'ix_action_logs.dart';
+import 'ix_presign.dart';
 
 /// 日志字节获取。
 abstract final class IxActionLogsHttp {

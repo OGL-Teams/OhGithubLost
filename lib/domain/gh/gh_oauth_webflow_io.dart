@@ -97,7 +97,7 @@ Future<String> startWebFlow({
       throw const GhAuthException('用户已取消授权', statusCode: 401);
     }
     onCancel = () => fail('用户已取消授权', 499);
-    cancelToken?.addListener(onCancel!);
+    cancelToken?.addListener(onCancel);
 
     sub = server.listen((HttpRequest request) async {
       final Uri uri = request.uri;
@@ -268,7 +268,7 @@ Future<String> _exchangeToken({
         statusCode: response.statusCode,
       );
     }
-    OgLLogFile.line('登录', 'OAuth Web Flow：令牌获取成功（${GhToken(token).masked}）');
+    OgLLogFile.line('登录', 'OAuth Web Flow：令牌获取成功（长度 ${token.length}）');
     return token;
   } finally {
     client.close(force: true);

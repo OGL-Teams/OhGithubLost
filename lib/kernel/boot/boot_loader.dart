@@ -17,7 +17,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 
 import '../diagnostics.dart';
 import 'boot_fs.dart';

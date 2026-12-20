@@ -23,6 +23,7 @@ import '../kernel/contract/disk_types.dart';
 import '../kernel/contract/module.dart';
 import '../kernel/contract/net_types.dart';
 import '../kernel/contract/storage_export.dart';
+import '../kernel/diagnostics.dart';
 import '../kernel/environment.dart';
 import 'gh/gh_api.dart';
 import 'gh/gh_auth.dart';
@@ -386,6 +387,8 @@ class SysModule extends OgLModule {
 /// 依赖：`domain.gh` / `domain.sys`。
 /// 提供：`ix.session` / `ix.task` / `ix.notify`。
 class IxModule extends OgLModule {
+  KernelDiagnostics? _diagnostics;
+
   @override
   ModuleDescriptor get descriptor => const ModuleDescriptor(
         id: 'domain.ix',
@@ -406,6 +409,7 @@ class IxModule extends OgLModule {
 
   @override
   Future<void> onRegister(KernelContext context) async {
+    _diagnostics = context.diagnostics;
     final base = BaseBridge.of(context.bridges);
     final auth = context.di.resolve<GhAuthService>();
 
@@ -475,7 +479,8 @@ class IxModule extends OgLModule {
     try {
       await session.restore();
     } catch (error) {
-      context.diagnostics.warn(
+      // onStart 不在 context 作用域内：用模块持有的诊断字段（无则静默降级）。
+      _diagnostics?.warn(
         'IX',
         '会话恢复失败，使用默认上下文：$error',
         code: 'OGL-IX-003',

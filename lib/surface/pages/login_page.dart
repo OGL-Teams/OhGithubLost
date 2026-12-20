@@ -293,11 +293,11 @@ class _LoginPageState extends State<LoginPage> {
         );
       }
       // ★ 4批B P1-1：异常必须无条件落日志（即使页面已卸载）。
-      final String _errorMsg = ogLUserError(error);
+      final String shownMsg = ogLUserError(error);
       if (mounted) {
         setState(() {
           _error = OgLI18n.instance.t('login', 'verifyFailed',
-              args: <String, String>{'error': _errorMsg});
+              args: <String, String>{'error': shownMsg});
           _phase = '';
         });
       }
@@ -477,7 +477,7 @@ class _LoginPageState extends State<LoginPage> {
               // ★ 1批B P1-1：浏览器授权等待期间允许取消（否则关掉标签页会
               //   把登录页锁到超时）。
               if (_activeOAuthFlow != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.xs),
+                const SizedBox(height: OgLSpace.sm),
                 TextButton(
                   onPressed: () => _activeOAuthFlow?.cancel(),
                   child: Text(OgLI18n.instance.t('common', 'cancel')),

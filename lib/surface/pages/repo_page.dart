@@ -721,7 +721,7 @@ class _RepoPageState extends State<RepoPage> {
         branch: _branch,
       ),
       _ActionsTab(
-        key: ValueKey<String>('act-$repoEpoch-$_branchKey'),
+        key: ValueKey<String>('act-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
@@ -2061,7 +2061,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String _e) => _t('branchCreateFailed', {'error': _e}),
+          (String shownErr) => _t('branchCreateFailed', {'error': shownErr}),
         );
         return;
       }
@@ -2145,7 +2145,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String _e) => _t('branchDeleteFailed', {'error': _e}),
+          (String shownErr) => _t('branchDeleteFailed', {'error': shownErr}),
         );
         return;
       }
@@ -2260,7 +2260,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String _e) => _t('deleteDirFailed', {'error': _e}),
+          (String shownErr) => _t('deleteDirFailed', {'error': shownErr}),
         );
         return;
       }
@@ -2366,7 +2366,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String _e) => _t('branchRenameFailed', {'error': _e}),
+          (String shownErr) => _t('branchRenameFailed', {'error': shownErr}),
         );
         return;
       }
@@ -3191,6 +3191,7 @@ class _CodeTabState extends State<_CodeTab> {
 
 class _IssuesTab extends StatefulWidget {
   const _IssuesTab({
+    super.key,
     required this.surface,
     required this.fullName,
     required this.canWrite,
@@ -3437,7 +3438,7 @@ class _IssuesTabState extends State<_IssuesTab> {
 }
 
 class _PullsTab extends StatefulWidget {
-  const _PullsTab({required this.surface, required this.fullName});
+  const _PullsTab({super.key, required this.surface, required this.fullName});
 
   final SurfaceBridge surface;
   final String fullName;
@@ -3810,6 +3811,7 @@ class _ReleasesTabState extends State<_ReleasesTab> {
 
 class _BranchesTab extends StatefulWidget {
   const _BranchesTab({
+    super.key,
     required this.surface,
     required this.fullName,
     required this.defaultBranch,

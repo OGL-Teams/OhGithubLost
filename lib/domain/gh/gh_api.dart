@@ -68,8 +68,6 @@ abstract class GhApiBase implements CacheRemote {
   ///   `CacheRemote.read` 独立保证（B2-A-05 P0），不经此函数。
   // 实例方法（非 static）：各端点域 mixin 里可直接调用 `_isAbsentStatus`，
   // 不必写 `GhApiBase.` 前缀。它不依赖实例状态，但可访问性优先。
-  bool _isAbsentStatus(int? statusCode) =>
-      statusCode == 404 || statusCode == 409 || statusCode == 422;
 
   static const int _contentSizeLimit = 1024 * 1024; // Contents API 的 1 MB 红线
 
