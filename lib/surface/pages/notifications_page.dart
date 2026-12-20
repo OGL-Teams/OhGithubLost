@@ -277,15 +277,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
         OgLNoticeSeverity.info => Icons.check_circle_outline,
       };
 
-  static Color _colorOf(BuildContext context, OgLNoticeSeverity severity) =>
-      switch (severity) {
-        OgLNoticeSeverity.critical => theme.colorScheme.error,
-        // ★ 5B P2-10：warning 与 critical 不再同色（对齐 notifier/语义色体系）。
-        OgLNoticeSeverity.warning =>
-          Theme.of(context).extension<OgLSemanticColors>()?.warning ??
-              theme.colorScheme.tertiary,
-        OgLNoticeSeverity.info => theme.colorScheme.primary,
-      };
+  static Color _colorOf(BuildContext context, OgLNoticeSeverity severity) {
+    final ThemeData theme = Theme.of(context);
+    return switch (severity) {
+      OgLNoticeSeverity.critical => theme.colorScheme.error,
+      // ★ 5B P2-10：warning 与 critical 不再同色（对齐 notifier/语义色体系）。
+      OgLNoticeSeverity.warning =>
+        theme.extension<OgLSemanticColors>()?.warning ??
+            theme.colorScheme.tertiary,
+      OgLNoticeSeverity.info => theme.colorScheme.primary,
+    };
+  }
 }
 
 /// 单条通知（可展开详情）。

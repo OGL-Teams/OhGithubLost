@@ -199,21 +199,20 @@ class WriteJournal {
   /// 按 id 串行化（★ 6 P3-10：`fail` 读-改-写并发会丢 attempts 计数）。
   final Map<String, Future<void>> _chains = <String, Future<void>>{};
 
-  Future<T> _serial<T>(String id, Future<T> Function() action) {
+  Future<T> _serial<T>(String id, Future<T> Function() action) async {
     final Future<void> previous = _chains[id] ?? Future<void>.value();
     final Completer<void> done = Completer<void>();
     final Future<void> current = done.future;
     _chains[id] = current;
-    return previous.whenComplete(() async {
-      try {
-        return await action();
-      } finally {
-        done.complete();
-        if (identical(_chains[id], current)) {
-          _chains.remove(id);
-        }
+    await previous;
+    try {
+      return await action();
+    } finally {
+      done.complete();
+      if (identical(_chains[id], current)) {
+        _chains.remove(id);
       }
-    });
+    }
   }
 
   /// 绑定诊断中枢（装配阶段调用）。

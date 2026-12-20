@@ -159,6 +159,7 @@ class _DraftsPageState extends State<DraftsPage> {
       OgLNotifier.of(context).warning(_t('draftGone'));
       return;
     }
+    final GhDraftRecord rec = record;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => CodeEditorPage(
@@ -166,11 +167,11 @@ class _DraftsPageState extends State<DraftsPage> {
           fullName: draft.repo,
           path: draft.path,
           branch: draft.branch.isEmpty ? null : draft.branch,
-          initialText: record.content,
+          initialText: rec.content,
           // B2-B-01：这份 initialText 是草稿正文而非远端内容，
           // 禁止编辑器按「与 initialText 相等」清掉草稿。
           initialTextIsRemote: false,
-          baseSha: record.baseSha ?? '',
+          baseSha: rec.baseSha ?? '',
         ),
       ),
     );
