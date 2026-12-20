@@ -119,7 +119,7 @@ jobs:
         # ★ 自检依赖 PyYAML：runner 通常预装，但不作假设 —— 缺则显式补装，
         #   避免「新加的门禁自己因为环境缺包而误红」。
         run: >-
-          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet pyyaml;
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --break-system-packages pyyaml;
           python3 tool/ci_config_audit.py --fatal || echo "FAIL: ci_config_audit" >> /tmp/strict_failures.txt
         if: always()
 

@@ -132,6 +132,12 @@ ROOT_HEADERS = """\
 /versions.json
   Cache-Control: public, max-age=0, must-revalidate
 
+# 版本桶入口 index.html 必须每次回源（同名版本重发时不能吃 immutable）
+/js/*/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/wasm/*/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 # 版本化产物桶：目录名含版本号 → 内容不可变 → 强缓存一年
 /wasm/*
   Cache-Control: public, max-age=31536000, immutable

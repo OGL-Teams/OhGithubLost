@@ -181,7 +181,9 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import glob, os, zipfile
+          import glob, os, re, zipfile
+          tag = os.environ['TAG']
+          asset_ver = re.sub(r'-(beta|alpha).*$', '', tag)
 
           def unzip(zf, out):
               z = zipfile.ZipFile(zf)
@@ -207,7 +209,7 @@ jobs:
               assert head[:4] == b'\x7fELF', '非 ELF: %s' % path
               return head[18] | (head[19] << 8)
 
-          want = {'OGL-%s-Linux.x64.zip' % tag: 62, 'OGL-%s-Linux.arm64.zip' % tag: 183}
+          want = {'OGL-%s-Linux.x64.zip' % asset_ver: 62, 'OGL-%s-Linux.arm64.zip' % asset_ver: 183}
           checked = 0
           for zf, machine in want.items():
               files = glob.glob(os.path.join('dist', zf))
@@ -223,7 +225,7 @@ jobs:
               assert got == machine, 'ELF 架构不符: %s（got=%s want=%s）' % (binary, got, machine)
               print('OK: %s → %s (machine=%s)' % (zf, binary, got))
               checked += 1
-          assert checked >= 1, '至少应核验到 x64 产物'
+          assert checked == 2, 'Linux 应有 x64 + arm64 两份产物，实际核验到 %d' % checked
           print('Linux 核验通过（%d 个产物）' % checked)
           PY
           echo "### Linux 核验：通过 ✅" >> "$GITHUB_STEP_SUMMARY"
@@ -252,7 +254,9 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           python - <<'PY'
-          import glob, os, struct, zipfile
+          import glob, os, re, struct, zipfile
+          tag = os.environ['TAG']
+          asset_ver = re.sub(r'-(beta|alpha).*$', '', tag)
 
           def unzip(zf, out):
               z = zipfile.ZipFile(zf)
@@ -274,7 +278,7 @@ jobs:
               assert data[off:off+4] == b'PE\x00\x00', 'PE 头异常: %s' % path
               return struct.unpack_from('<H', data, off + 4)[0]
 
-          want = {'OGL-%s-Windows.x64.zip' % tag: 0x8664, 'OGL-%s-Windows.arm64.zip' % tag: 0xAA64}
+          want = {'OGL-%s-Windows.x64.zip' % asset_ver: 0x8664, 'OGL-%s-Windows.arm64.zip' % asset_ver: 0xAA64}
           checked = 0
           for zf, machine in want.items():
               files = glob.glob(os.path.join('dist', zf))
@@ -289,7 +293,7 @@ jobs:
               assert got == machine, 'PE 架构不符: %s（got=0x%X want=0x%X）' % (exe, got, machine)
               print('OK: %s -> %s (machine=0x%X)' % (zf, exe, got))
               checked += 1
-          assert checked >= 1, '至少应核验到 x64 产物'
+          assert checked == 2, 'Windows 应有 x64 + arm64 两份产物，实际核验到 %d' % checked
           print('Windows 核验通过（%d 个产物）' % checked)
           PY
           echo "### Windows 核验：通过 ✅" >> "$GITHUB_STEP_SUMMARY"
@@ -312,7 +316,7 @@ jobs:
         run: |
           mkdir -p dist && cd dist
           # 5.6.0 起不再发布 Apple 产物：无匹配资产时如实跳过。
-          if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'macOS.*.zip'; then
+          if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'OGL-*-macOS.*.zip'; then
             echo "::notice::该 Release 未发布 macOS 产物（5.6.0 起已弃用），跳过核验"
             echo "SKIP_APPLE=1" >> "$GITHUB_ENV"
             exit 0
@@ -380,14 +384,18 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist && cd dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'iOS.*.zip'
+          if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'OGL-*-iOS.*.zip'; then
+            echo "::notice::该 Release 未发布 iOS 产物（5.6.0 起已弃用），跳过核验"
+            echo "SKIP_APPLE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           ls -la
       - name: Verify (unsigned expected)
         shell: bash
         run: |
           set -euo pipefail
           expect_version="${TAG#v}"
-          for zf in iOS.*.zip; do
+          for zf in OGL-*-iOS.*.zip; do
             out="ios_$(echo "$zf" | tr ' .' '__')"
             unzip -q "$zf" -d "$out"
             app="$(find "$out" -maxdepth 3 -name '*.app' -type d | head -1)"

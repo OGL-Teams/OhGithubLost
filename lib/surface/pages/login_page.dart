@@ -293,11 +293,11 @@ class _LoginPageState extends State<LoginPage> {
         );
       }
       // ★ 4批B P1-1：异常必须无条件落日志（即使页面已卸载）。
-      final String errorMsg = ogLUserError(error);
+      final String _errorMsg = ogLUserError(error);
       if (mounted) {
         setState(() {
           _error = OgLI18n.instance.t('login', 'verifyFailed',
-              args: <String, String>{'error': errorMsg});
+              args: <String, String>{'error': _errorMsg});
           _phase = '';
         });
       }

@@ -2061,7 +2061,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchCreateFailed', {'error': error}),
+          (String _e) => _t('branchCreateFailed', {'error': _e}),
         );
         return;
       }
@@ -2145,7 +2145,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchDeleteFailed', {'error': error}),
+          (String _e) => _t('branchDeleteFailed', {'error': _e}),
         );
         return;
       }
@@ -2260,7 +2260,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('deleteDirFailed', {'error': error}),
+          (String _e) => _t('deleteDirFailed', {'error': _e}),
         );
         return;
       }
@@ -2366,7 +2366,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String error) => _t('branchRenameFailed', {'error': error}),
+          (String _e) => _t('branchRenameFailed', {'error': _e}),
         );
         return;
       }

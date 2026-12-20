@@ -3,7 +3,7 @@
 """生成 docs/RELEASE_INVENTORY.md：发布列表 + 文档清单总览（由数据自动生成）。"""
 import json, os, re, datetime
 
-ROOT = '/root/OhGithubLost'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RN = os.path.join(ROOT, 'release_notes')
 CONTENT = os.path.join(ROOT, 'changed/_content')
 REL = json.load(open(os.path.join(ROOT, 'changed/releases.json'), encoding='utf-8'))

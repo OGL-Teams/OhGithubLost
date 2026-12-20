@@ -85,7 +85,7 @@ def main() -> int:
     #   （防旧版本签名清单被复用到新版本注入）。
     import re as _re
     app_version = payload.get('appVersion')
-    if not isinstance(app_version, str) or not _re.match(r'^\d+\.\d+(\.\d+)?', app_version):
+    if not isinstance(app_version, str) or not _re.fullmatch(r'\d+\.\d+(\.\d+)?', app_version):
         return _fail('清单 appVersion 缺失或格式非法（%r）' % (app_version,))
     build_id = payload.get('buildId')
     if not isinstance(build_id, (int, str)) or str(build_id).strip() in ('', '0'):

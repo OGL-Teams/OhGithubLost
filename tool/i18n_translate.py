@@ -114,7 +114,8 @@ def job(lang,name,shard):
         if out is None:
             # ★ 7A P2-1：已译好的块先落盘（可续跑），不再整片丢弃。
             if result:
-                with open(dst,'w',encoding='utf-8') as f:
+                # ★ 6批A P2-2：只写 .part（绝不覆盖完整分片）。
+                with open(dst+'.part','w',encoding='utf-8') as f:
                     json.dump(result,f,ensure_ascii=False,indent=2); f.write('\n')
             with LOCK: FAIL.append('%s/%s: %s'%(lang,shard,err)); DONE[0]+=1; bar(TOTAL)
             return

@@ -30,7 +30,10 @@ BODY_KEYS = ('licenseBody', 'onboardingLicenseBody')
 
 def scan():
     problems = []
-    for path in sorted(I18N.glob('*/onboarding.json')):
+    paths = sorted(I18N.glob('*/onboarding.json'))
+    if not paths:
+        return [('-', 'i18n', '未找到任何 onboarding.json（空扫）')]
+    for path in paths:
         loc = path.parent.name
         data = json.loads(path.read_text(encoding='utf-8'))
         for key in SUMMARY_KEYS:
@@ -41,6 +44,13 @@ def scan():
             if 'LICENSE' not in text and 'legally binding' not in text \
                     and '法律效力' not in text:
                 problems.append((loc, key, '未指向 LICENSE 权威'))
+            # ★ 6批B P0-2：极性反转/自称为权威的文案直接失败。
+            lowered = text.lower()
+            for bad in ('not the license', 'is not legally binding',
+                        '不是 license', '并非 license', '不具有法律效力'):
+                if bad in lowered or bad in text:
+                    problems.append((loc, key, '出现否定权威指向的表述：' + bad))
+                    break
         for key in BODY_KEYS:
             text = data.get(key)
             if not isinstance(text, str) or not text.strip():
@@ -57,7 +67,16 @@ def scan():
                 problems.append((loc, key, '正文开头缺指向 LICENSE 的权威声明'))
             # 防御：不得把说明文案写成"授权协议本身"
             lowered = text.lower()
-            for danger in ('this agreement grants', '本声明授予', '本协议授予'):
+            for danger in (
+                'this agreement grants',
+                'this statement grants',
+                'this page is the license',
+                '本声明授予',
+                '本协议授予',
+                '本声明即授权协议',
+                '本声明即协议',
+                '本页具有法律效力',
+            ):
                 if danger in lowered or danger in text:
                     problems.append((loc, key, '出现自我授权表述：' + danger))
     # R4（★ 4批C P0-1）：onboardingLicenseBody 不得被截断——

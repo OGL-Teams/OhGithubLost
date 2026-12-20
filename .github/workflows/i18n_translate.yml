@@ -100,12 +100,13 @@ jobs:
             echo 'no changes'
             exit 0
           fi
+          python3 tool/i18n_scan.py --check || { echo '::error::合并后分片不一致，拒绝提交'; exit 1; }
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add assets/i18n
           # ★ commit message 按实际合并的语言数生成，不谎称「24 语言」：
           #   translate 是 fail-fast:false，部分语言超时是常态，collect 用
           #   always() 提交已成功的是有意的容错（比整批丢弃更好）。
-          LANG_COUNT=$(find assets/i18n -mindepth 1 -maxdepth 1 -type d | wc -l)
+          LANG_COUNT=$(git diff --cached --name-only | cut -d/ -f3 | sort -u | wc -l)
           git commit -m "i18n: translate via Index-Translate (${LANG_COUNT} languages)"
           git push origin HEAD:${{ github.ref_name }}

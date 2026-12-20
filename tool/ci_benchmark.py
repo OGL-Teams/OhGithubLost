@@ -102,9 +102,9 @@ def main() -> int:
         return 0
 
     runs = get(f'{API}/actions/runs?per_page=20', args.token)['workflow_runs']
-    for label in ('CI', 'Build'):
+    for label in ('ci', 'build'):
         found = [r for r in runs
-                 if r['name'] == label and r['status'] == 'completed']
+                 if r['name'].lower() == label.lower() and r['status'] == 'completed']
         if not found:
             print('\n%s: 暂无已完成 run' % label)
             continue

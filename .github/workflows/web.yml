@@ -62,7 +62,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install signing deps
-        run: python3 -m pip install --quiet --disable-pip-version-check cryptography
+        run: python3 -m pip install --quiet --disable-pip-version-check --break-system-packages cryptography
 
       # ★ 私钥不随仓库保管：从 Secret `OGL_BOOT_KEY` 还原到 runner 临时目录。
       - name: Restore signing key
@@ -242,6 +242,9 @@ jobs:
               sys.exit(0)
           nodes = []
           for rel in changed:
+              if not os.path.exists(rel):
+                  nodes.append({'path': rel, 'mode': '100644', 'type': 'blob', 'sha': None})
+                  continue
               content = open(rel, 'rb').read()
               b = api('POST', '/repos/%s/git/blobs' % REPO,
                       {'content': base64.b64encode(content).decode(), 'encoding': 'base64'})

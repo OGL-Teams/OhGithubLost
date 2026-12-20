@@ -109,12 +109,15 @@ jobs:
           [ -n "${VN:-}" ] || { echo '::error::version_name 必填（不再有 0.1.0 默认值）'; exit 1; }
           echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "::error::version_name 需形如 2.0 或 2.0.0，当前：$VN"; exit 1; }
           echo "$VNUM" | grep -Eq '^[1-9][0-9]*$' || { echo "::error::version_number 需为正整数，当前：$VNUM"; exit 1; }
+          PUB=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          [ "${PUB%%+*}" = "$VN" ] || { echo "::error::version_name=$VN 与 pubspec（${PUB%%+*}）不一致"; exit 1; }
+          [ "${PUB##*+}" = "$VNUM" ] || { echo "::error::version_number=$VNUM 与 pubspec（${PUB##*+}）不一致"; exit 1; }
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install signing deps
-        run: python3 -m pip install --quiet --disable-pip-version-check cryptography
+        run: python3 -m pip install --quiet --disable-pip-version-check --break-system-packages cryptography
 
       # ★ 私钥不随仓库保管：从 Secret `OGL_BOOT_KEY` 还原到 runner 临时目录。
       # 首次配置 / 轮换方式见 `.github/signing/README.md`。
@@ -435,7 +438,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             EXTRA_ARGS+=(--build-name="${{ inputs.version_name }}" --build-number="${{ inputs.version_number }}")
           fi
-          flutter build linux ${{ matrix.args }} \
+          flutter build linux ${{ matrix.args }} ${{ env.SKSL_FLAG }} \
             --dart-define-from-file=dart_define.json "${EXTRA_ARGS[@]}"
 
           # 如实打印产物真实 glibc 需求上限（验收用）
@@ -490,15 +493,6 @@ jobs:
       #   不需要也不需要 SkSL bundle（传了会被忽略）。
       # 调试符号：`--split-debug-info` 把它从产物剥离（体积更小、加载更快），
       # 崩溃栈需要它来符号化 —— 单独存 artifact，不进安装包。
-      - name: Upload debug symbols
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: symbols-${{ matrix.label }}
-          path: build/symbols
-          if-no-files-found: ignore
-          retention-days: 14
-
       - name: Warm up SkSL shaders
         id: sksl
         shell: bash
@@ -632,12 +626,21 @@ jobs:
         if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
         run: python3 tool/verify_boot_define.py dart_define.json
 
+      - name: Upload debug symbols
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: symbols-${{ matrix.label }}
+          path: build/symbols
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.label }}
           path: ${{ matrix.artifact }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       # ★ 独占保存：只有 AAB 腿写缓存，其余 4 条腿 restore-only 零上传。
@@ -742,9 +745,6 @@ jobs:
           pids=""
           for d in */; do
             n="${d%/}"
-            case "$n" in
-              Linux.*) echo "跳过压缩（已裸放）：$n"; continue ;;
-            esac
             nv="OGL-v${VN}-${n}"
             (
               cd "$n" || exit 1
@@ -851,4 +851,4 @@ jobs:
           prerelease: ${{ inputs.channel != 'stable' }}
           draft: false
           files: out/*
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
