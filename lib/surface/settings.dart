@@ -875,7 +875,16 @@ class OgLSettingsController extends ChangeNotifier {
     //   快照（旧数据）不得覆盖内存里更新的设置（否则改动被静默回退、
     //   下一次 apply 再把旧值写盘，永久丢失）。
     _loadGen++;
-    _settings = next;
+    // ★ 2批A P2-5：公开通道也归一化（非法值不得进内存/磁盘）。
+    final OgLSettings normalized;
+    try {
+      normalized = OgLSettings.fromJson(next.toJson());
+    } catch (_) {
+      _settings = next;
+      notifyListeners();
+      return;
+    }
+    _settings = normalized;
     notifyListeners();
     // ★ 写序串行：每次 apply 排在上一次写完之后，且**写的是入队时捕获的
     //   快照**（调用顺序即落盘顺序，先写更慢也不会倒挂）。
@@ -883,7 +892,7 @@ class OgLSettingsController extends ChangeNotifier {
     late final Future<void> current;
     current = prev.then((_) async {
       try {
-        await _persistence.write(next.encode());
+        await _persistence.write(normalized.encode());
         // 保存结果改变 UI 可见状态（错误横幅），必须通知——否则横幅双向
         // 滞留：失败时横幅不出现，恢复成功后旧横幅不消失。
         if (_lastError != null) {
@@ -919,12 +928,8 @@ class OgLSettingsController extends ChangeNotifier {
 
   /// 删除确认可显式置 false（copyWith 的 `??` 写不了 false）——
   /// 用完整 JSON 重建，保持 fromJson 的容错语义。
-  Future<void> setTagDeleteConfirm(bool enabled) => apply(
-        OgLSettings.fromJson(<String, Object?>{
-          ..._settings.toJson(),
-          'tagDeleteConfirm': enabled,
-        }),
-      );
+  Future<void> setTagDeleteConfirm(bool enabled) =>
+      apply(_settings.copyWith(tagDeleteConfirm: enabled));
 
   Future<void> setDnsMode(String mode) => apply(
       _settings.copyWith(dnsMode: mode == 'custom' ? 'custom' : 'system'));
@@ -1179,15 +1184,21 @@ class OgLSettingsController extends ChangeNotifier {
   /// 重置为默认（并清空持久化）。
   Future<void> reset() async {
     await apply(OgLSettings.defaults);
-    // 等写链收尾后再 clear：否则排队中的旧快照写在 clear 之后又把旧值写回。
-    await _writeChain;
-    try {
-      await _persistence.clear();
-    } catch (error) {
-      _lastError = OgLI18n.instance.t('settings', 'errorReset',
-          args: <String, String>{'error': ogLUserError(error)});
-      notifyListeners(); // ★ 失败要通知：否则错误横幅直到下一次无关重建才出现
-    }
+    // ★ 2批A P2-4：clear 也排进写链——否则 clear 与并发 apply 交错时
+    //   会把后者的磁盘快照抹掉。
+    final Future<void> prev = _writeChain;
+    late final Future<void> current;
+    current = prev.then((_) async {
+      try {
+        await _persistence.clear();
+      } catch (error) {
+        _lastError = OgLI18n.instance.t('settings', 'errorReset',
+            args: <String, String>{'error': ogLUserError(error)});
+        notifyListeners();
+      }
+    });
+    _writeChain = current;
+    await current;
   }
 }
 

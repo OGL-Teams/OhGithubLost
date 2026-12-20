@@ -122,9 +122,8 @@ class SurfaceBridge {
       // ★ 6 P2-6：写盘失败如实返回 false（当前会话仍可写，但重启会丢授权）。
       return OgLStorage.setSafTreeUri(uri);
     },
-    clearSafOf: () async {
-      await OgLStorage.setSafTreeUri(null);
-    },
+    // ★ 2批A P2-3：透传写盘结果（失败时调用方要能提示「重启后授权会复活」）。
+    clearSafOf: () => OgLStorage.setSafTreeUri(null),
   );
 
   /// 从内核桥表解析（展示层的标准取用方式）。
@@ -217,7 +216,7 @@ class SurfaceBridge {
   Future<bool> pickSafDirectory() => storage.pickSafDirectory();
 
   /// 取消 SAF 授权（回到"内部存储"档）。
-  Future<void> clearSafDirectory() => storage.clearSafDirectory();
+  Future<bool> clearSafDirectory() => storage.clearSafDirectory();
 
   /// 清空本机仓库缓存。
   ///
@@ -304,8 +303,8 @@ class SurfaceBridge {
   /// 当前 DNS 策略摘要（UI 必须向用户展示，不得让用户猜）。
   String get dnsSummary => netSettings.dnsSummary;
 
-  /// 把当前设置里的 DNS 选择应用到网络底座（策略对象可变 → 即时生效）。
-  /// 把 DNS 选择应用到网络底座；返回是否生效（false = 被底座拒绝）。
+  /// 把 DNS 选择应用到网络底座；返回是否**已应用**（false = 被底座拒绝，
+  /// 见 OGL-DNS-409）。「未变化」同样返回 true。
   bool applyDns() => netSettings.applyDns();
 
   /// 便捷：改 DNS 模式并即刻应用。
@@ -649,6 +648,10 @@ class SurfaceLayerModule extends OgLModule {
       },
     );
     context.bridges.register(ModuleLayer.surface.key, bridge);
+    // ★ 2批A P1-2：启动时把持久化的下载并发推给管理器（否则重启后
+    //   重试/继续会按 1 连接跑）。
+    bridge.domain.downloads.preferredConnections =
+        settings.settings.downloadConnections;
 
     context.diagnostics.info(
       'SURFACE',

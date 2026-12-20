@@ -326,7 +326,11 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     await _settings.reset();
+    // ★ 2批A P2-1：重置后语言/并发要随重置值即刻生效。
+    await widget.surface.setLanguage(_settings.settings.languageCode);
     widget.surface.applyDns();
+    await widget.surface
+        .setDownloadConnections(_settings.settings.downloadConnections);
     if (mounted) {
       _notifier.success(_t('resetDone'));
     }

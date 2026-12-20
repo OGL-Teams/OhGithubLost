@@ -164,7 +164,11 @@ class GhModule extends OgLModule {
       cacheable: (NetRequest request) =>
           request.method == NetMethod.get &&
           !request.url.contains('/user') &&
-          !request.url.contains('oauth'),
+          !request.url.contains('oauth') &&
+          // ★ 2批C P1-2/P2-7：带凭据的 GET 不进 L1（键含凭据摘要也仍需
+          //   防跨账号；认证读缓存交给 L2 GhReadCache，按账号隔离）。
+          !request.headers.keys
+              .any((String k) => k.toLowerCase() == 'authorization'),
     );
     client = GhClient(
       net: net,

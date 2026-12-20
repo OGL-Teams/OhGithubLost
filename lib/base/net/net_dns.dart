@@ -906,7 +906,9 @@ class DnsService {
         data: <String, Object?>{'servers': policy.servers.length},
       );
     }
-    return changed;
+    // ★ 2批A P1-1：返回值语义 = 「是否已应用」（false 只表示被拒绝/OGL-DNS-409），
+    //   「有无变化」只决定是否作废缓存，不向调用方暴露。
+    return true;
   }
 
   static bool _sameServers(List<DnsServer> a, List<DnsServer> b) {

@@ -52,8 +52,14 @@ abstract final class IxActionLogsHttp {
         if (location == null || location.isEmpty) {
           break;
         }
-        final Uri? next = Uri.tryParse(location);
-        if (next == null || (next.scheme != 'http' && next.scheme != 'https')) {
+        Uri? next = Uri.tryParse(location);
+        if (next != null && !next.hasScheme) {
+          next = uri.resolveUri(next); // 相对 Location
+        }
+        // ★ 2批C P2-5：只允许 https 且拒绝回环/私网/元数据主机（防 SSRF 与降级）。
+        if (next == null ||
+            next.scheme != 'https' ||
+            IxPresign.isForbiddenHost(next.host)) {
           throw IxActionLogsException(
             '日志重定向目标不安全（$location）',
             statusCode: response.statusCode,

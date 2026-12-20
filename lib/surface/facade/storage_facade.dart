@@ -92,12 +92,30 @@ class StorageFacade {
     }
   }
 
-  /// 已授权的 SAF 文件夹 URI（未授权 = `null`）。
-  Future<String?> safTreeUri() => safTreeUriOf();
+  /// 已授权的 SAF 文件夹 URI（未授权 = `null`；失败同样返回 null）。
+  Future<String?> safTreeUri() async {
+    try {
+      return await safTreeUriOf();
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// 让用户选一个文件夹（SAF）并持久化授权；返回是否成功。
-  Future<bool> pickSafDirectory() => pickSafOf();
+  Future<bool> pickSafDirectory() async {
+    try {
+      return await pickSafOf();
+    } catch (_) {
+      return false;
+    }
+  }
 
-  /// 取消 SAF 授权（回到「内部存储」档）。
-  Future<void> clearSafDirectory() => clearSafOf();
+  /// 取消 SAF 授权（回到「内部存储」档）；返回是否成功写盘。
+  Future<bool> clearSafDirectory() async {
+    try {
+      return await clearSafOf();
+    } catch (_) {
+      return false;
+    }
+  }
 }

@@ -93,15 +93,25 @@ class CacheTransport implements NetTransport, HttpReadCache {
   static String _keyOf(NetRequest request) {
     final String accept =
         request.headers['accept'] ?? request.headers['Accept'] ?? '';
-    final String raw = '${request.method.verb}\n${request.url}\n$accept';
+    // ★ 2批C P1-2：凭据摘要进键（只存摘要不存明文），不同账号不互命中。
+    final String auth = request.headers.entries
+        .where((MapEntry<String, String> e) =>
+            e.key.toLowerCase() == 'authorization')
+        .map((MapEntry<String, String> e) => e.value)
+        .join();
+    final String raw = '${request.method.verb}\n${request.url}\n$accept\n$auth';
     return sha256.convert(utf8.encode(raw)).toString();
   }
+
+  /// 缓存代次：invalidate 时递增，在途响应回来发现代次变了就不再写回。
+  int _generation = 0;
 
   /// 主动失效：按 URL 前缀清（写操作后由上层调用）。
   ///
   /// `null` 表示全清。返回清除条数（诊断用）。
   @override
   int invalidate({String? urlPrefix}) {
+    _generation++;
     if (urlPrefix == null) {
       final int n = _entries.length;
       _entries.clear();
@@ -136,7 +146,11 @@ class CacheTransport implements NetTransport, HttpReadCache {
       }
       _entries.remove(key); // 过期条目移除。
     }
+    final int gen = _generation;
     final NetResponse response = await _inner.send(request);
+    if (gen != _generation) {
+      return response; // 期间被 invalidate：不得把旧账号响应写回新代次缓存
+    }
     if (response.isSuccess && response.statusCode != 206) {
       _entries[key] = _CacheEntry(response, request.url, DateTime.now());
       while (_entries.length > maxEntries) {

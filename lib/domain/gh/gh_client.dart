@@ -769,14 +769,33 @@ class GhClient {
         '→ ${request.method.verb} ${request.path}'
             '${request.query.isEmpty ? '' : '?${request.query.entries.map((e) => '${e.key}=${e.value}').join('&')}'}',
       );
-      final netResponse = await _net.send(NetRequest(
-        method: request.method,
-        url: requestUrl,
-        headers: headers,
-        body: request.body == null ? null : jsonEncode(request.body),
-        timeout: const Duration(seconds: 30),
-        label: request.label ?? '${request.method.verb} ${request.path}',
-      ));
+      final NetResponse netResponse;
+      try {
+        netResponse = await _net.send(NetRequest(
+          method: request.method,
+          url: requestUrl,
+          headers: headers,
+          body: request.body == null ? null : jsonEncode(request.body),
+          timeout: const Duration(seconds: 30),
+          label: request.label ?? '${request.method.verb} ${request.path}',
+        ));
+      } on NetException catch (error) {
+        // ★ 2批C P1-1：传输层对 429 直接抛 NetException（rateLimited），
+        //   这里转为限流异常并写入冷却闸门，避免下方 case 429 成死代码。
+        if (error.kind == NetErrorKind.rateLimited || error.statusCode == 429) {
+          final Duration wait = error.retryAfter ?? const Duration(seconds: 60);
+          final Duration capped = wait > const Duration(minutes: 15)
+              ? const Duration(minutes: 15)
+              : wait;
+          _cooldownUntil[resource] = DateTime.now().add(capped);
+          throw GhRateLimitException(
+            message: '触发次要限流，建议退避后重试',
+            retryAfter: capped,
+            secondary: true,
+          );
+        }
+        rethrow;
+      }
 
       final rateLimit = GhRateLimit.fromHeaders(netResponse.headers);
       if (rateLimit != null) {

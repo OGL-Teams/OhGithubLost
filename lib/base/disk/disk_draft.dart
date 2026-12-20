@@ -219,11 +219,15 @@ class DraftStore extends ChangeNotifier {
         final record =
             DraftRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
         if (record == null) {
+          _diagnostics.error('DRAFT', '草稿记录结构损坏，已丢弃',
+              code: 'OGL-DRAFT-004', data: <String, Object?>{'key': key});
           await _store.remove(key);
           continue;
         }
         result.add(record);
       } catch (_) {
+        _diagnostics.error('DRAFT', '草稿记录解析失败，已丢弃',
+            code: 'OGL-DRAFT-004', data: <String, Object?>{'key': key});
         await _store.remove(key);
       }
     }
