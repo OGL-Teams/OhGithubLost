@@ -431,7 +431,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: OgLSpace.md),
                     OutlinedButton.icon(
-                      onPressed: accounts.isEmpty
+                      onPressed: _activeId == null || accounts.isEmpty
                           ? null
                           : () async {
                               final GhAccount? current = _currentOf(accounts);
@@ -528,6 +528,8 @@ class _ProfilePageState extends State<ProfilePage> {
         return account;
       }
     }
-    return accounts.isEmpty ? null : accounts.first;
+    // ★ 4批B P2-1：找不到当前激活账号时返回 null（此前回落第一个账号，
+    //   游客态「退出登录」会误删无关账号的令牌）。
+    return null;
   }
 }

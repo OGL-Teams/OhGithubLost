@@ -80,5 +80,8 @@
   "featureAudio": "啟動音效與音訊播放（SoLoud）",
   "featureDynamicColor": "系統動態取色（Material You）",
   "errorRejected": "服務端拒絕了這次操作（參數驗證未通過或存在衝突）",
-  "errorServer": "服務端暫時無法使用，請稍後重試"
+  "errorServer": "服務端暫時無法使用，請稍後重試",
+  "errorCancelled": "已取消操作",
+  "errorTimeout": "請求逾時，請稍後重試",
+  "errorBrowser": "無法開啟瀏覽器，請檢查系統預設瀏覽器設定"
 }

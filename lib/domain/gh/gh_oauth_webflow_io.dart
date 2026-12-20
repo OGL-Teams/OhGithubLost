@@ -96,7 +96,7 @@ Future<String> startWebFlow({
     if (cancelToken != null && cancelToken.isCancelled) {
       throw const GhAuthException('用户已取消授权', statusCode: 401);
     }
-    onCancel = () => fail('用户已取消授权', 401);
+    onCancel = () => fail('用户已取消授权', 499);
     cancelToken?.addListener(onCancel!);
 
     sub = server.listen((HttpRequest request) async {

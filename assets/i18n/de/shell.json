@@ -80,5 +80,8 @@
   "featureAudio": "Startton und Audiowiedergabe (SoLoud)",
   "featureDynamicColor": "Systemdynamische Farben (Material You)",
   "errorRejected": "GitHub hat diese Anfrage abgelehnt (Validierung fehlgeschlagen oder Konflikt)",
-  "errorServer": "GitHub ist vorübergehend nicht erreichbar, bitte später erneut versuchen"
+  "errorServer": "GitHub ist vorübergehend nicht erreichbar, bitte später erneut versuchen",
+  "errorCancelled": "Vorgang abgebrochen",
+  "errorTimeout": "Zeitüberschreitung, bitte erneut versuchen",
+  "errorBrowser": "Browser konnte nicht geöffnet werden"
 }

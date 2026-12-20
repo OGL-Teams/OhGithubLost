@@ -135,7 +135,7 @@ class _LoginPageState extends State<LoginPage> {
             // 抛出认证异常；UI 侧经 ogLUserError 转成原因文案（不直出 message）。
             throw const GhAuthException(
               'browser-open-failed',
-              statusCode: 400,
+              statusCode: 490,
             );
           }
         },
@@ -153,15 +153,17 @@ class _LoginPageState extends State<LoginPage> {
       }
       await _finishLogin(GhToken(raw));
     } on GhAuthException catch (error) {
+      // ★ 4批B P1-2：用户取消（499）静默回待机，不弹"权限/令牌"错误。
+      final String msg = ogLUserError(
+        error,
+        area: '登录', // i18n-allow: 日志区域名
+        action: 'OAuth 授权', // i18n-allow: 日志动作名
+      );
       if (!mounted) {
         return;
       }
       setState(() {
-        _oauthError = ogLUserError(
-          error,
-          area: '登录', // i18n-allow: 日志区域名
-          action: 'OAuth 授权', // i18n-allow: 日志动作名
-        );
+        _oauthError = error.statusCode == 499 ? null : msg;
         _busy = false;
         _phase = '';
         _activeOAuthFlow = null;
@@ -183,14 +185,13 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _finishLogin(GhToken token) async {
     // ★ 4C P2-1：OAuth 返回时页面可能已卸载（用户返回/被替换），首行
     //   setState 必须有 mounted 守卫，否则验证结果落库前就抛异常。
-    if (!mounted) {
-      return;
+    if (mounted) {
+      setState(() {
+        _busy = true;
+        _error = null;
+        _phase = OgLI18n.instance.t('login', 'verifying');
+      });
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-      _phase = OgLI18n.instance.t('login', 'verifying');
-    });
 
     final auth = widget.surface.domain.auth;
     final api = widget.surface.domain.api;
@@ -243,6 +244,12 @@ class _LoginPageState extends State<LoginPage> {
         ),
         token,
       );
+      // ★ 4批B P1-1：先证明令牌能读回，再 switchTo 放行登录门；
+      //   否则门在自检前就切到主壳，失败时用户看不到任何原因。
+      final GhToken? probe = await auth.tokenFor(promotedId);
+      if (probe == null) {
+        throw StateError(OgLI18n.instance.t('login', 'vaultReadBackFailed'));
+      }
       await auth.switchTo(promotedId);
       await auth.removeAccount(pendingId);
       await widget.surface.clearAllCaches();
@@ -285,10 +292,12 @@ class _LoginPageState extends State<LoginPage> {
           severity: OgLNoticeSeverity.warning,
         );
       }
+      // ★ 4批B P1-1：异常必须无条件落日志（即使页面已卸载）。
+      final String errorMsg = ogLUserError(error);
       if (mounted) {
         setState(() {
           _error = OgLI18n.instance.t('login', 'verifyFailed',
-              args: <String, String>{'error': ogLUserError(error)});
+              args: <String, String>{'error': errorMsg});
           _phase = '';
         });
       }
@@ -412,6 +421,10 @@ class _LoginPageState extends State<LoginPage> {
                 obscureText: _obscure,
                 enabled: !_busy,
                 autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const <String>[],
+                textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: OgLI18n.instance.t('login', 'tokenLabel'),
                   hintText: 'ghp_… / github_pat_…',

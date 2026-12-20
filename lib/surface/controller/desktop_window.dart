@@ -19,6 +19,8 @@
 /// 那个标题，注入是重复劳动 —— 现已删除，标题由 Dart 唯一负责。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -143,7 +145,7 @@ class _OgLTitleBarState extends State<OgLTitleBar> with WindowListener {
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onPanStart: (_) => ogLWindow.startDragging(),
+                onPanStart: (_) => unawaited(_guard(ogLWindow.startDragging)),
                 onDoubleTap: () => _toggleMaximize(),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: OgLSpace.md),
@@ -164,7 +166,7 @@ class _OgLTitleBarState extends State<OgLTitleBar> with WindowListener {
               context,
               icon: Icons.remove,
               label: _t('minimizeWindow'),
-              onTap: ogLWindow.minimize,
+              onTap: () => unawaited(_guard(ogLWindow.minimize)),
             ),
             _button(
               context,
@@ -176,7 +178,7 @@ class _OgLTitleBarState extends State<OgLTitleBar> with WindowListener {
               context,
               icon: Icons.close,
               label: _t('closeWindow'),
-              onTap: ogLWindow.close,
+              onTap: () => unawaited(_guard(ogLWindow.close)),
               danger: true,
             ),
           ],

@@ -233,8 +233,11 @@ class OgLAppLog extends ChangeNotifier {
   final ValueNotifier<int> alertCount = ValueNotifier<int>(0);
 
   void _recountAlerts() {
+    // ★ 4批B P2-2：徽标 = 未读且非 info（读完/全部已读后应消失）。
     alertCount.value = _entries
-        .where((OgLAppLogEntry e) => e.severity != OgLNoticeSeverity.info)
+        .where((OgLAppLogEntry e) =>
+            e.severity != OgLNoticeSeverity.info &&
+            !_readIds.contains(_idOf(e)))
         .length;
   }
 
@@ -399,6 +402,7 @@ class OgLAppLog extends ChangeNotifier {
   /// 标记单条已读。
   void markRead(OgLAppLogEntry entry) {
     if (_readIds.add(_idOf(entry))) {
+      _recountAlerts();
       notifyListeners();
     }
   }
@@ -410,6 +414,7 @@ class OgLAppLog extends ChangeNotifier {
       changed = _readIds.add(_idOf(entry)) || changed;
     }
     if (changed) {
+      _recountAlerts();
       notifyListeners();
     }
   }

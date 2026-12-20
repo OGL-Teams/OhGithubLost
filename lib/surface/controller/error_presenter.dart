@@ -61,6 +61,16 @@ String ogLUserError(
     if (code == 405) {
       return _reason('errorNotMergeable');
     }
+    // ★ 4批B P1-2：OAuth 取消/超时/打不开浏览器不再误报「权限/令牌」。
+    if (code == 499) {
+      return _reason('errorCancelled');
+    }
+    if (code == 408) {
+      return _reason('errorTimeout');
+    }
+    if (code == 490) {
+      return _reason('errorBrowser');
+    }
     // ★ 1批A P2-3：409/422（校验失败/冲突）与 5xx 不再误报为「权限/令牌」。
     if (code == 422 || code == 409) {
       return _reason('errorRejected');

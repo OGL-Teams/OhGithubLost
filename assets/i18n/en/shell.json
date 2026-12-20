@@ -80,5 +80,8 @@
   "featureAudio": "Startup sound and audio playback (SoLoud)",
   "featureDynamicColor": "System dynamic color (Material You)",
   "errorRejected": "GitHub rejected this request (validation failed or conflict)",
-  "errorServer": "GitHub is temporarily unavailable, please try again later"
+  "errorServer": "GitHub is temporarily unavailable, please try again later",
+  "errorCancelled": "Operation cancelled",
+  "errorTimeout": "Request timed out, please try again",
+  "errorBrowser": "Could not open the browser; please check your system default browser"
 }

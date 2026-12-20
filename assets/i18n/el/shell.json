@@ -80,5 +80,8 @@
   "featureAudio": "启动音效与音频播放（SoLoud）",
   "featureDynamicColor": "系统动态取色（Material You）",
   "errorRejected": "服务端拒绝了这次操作（参数校验未通过或存在冲突）",
-  "errorServer": "服务端暂时不可用，请稍后重试"
+  "errorServer": "服务端暂时不可用，请稍后重试",
+  "errorCancelled": "已取消操作",
+  "errorTimeout": "请求超时，请稍后重试",
+  "errorBrowser": "无法打开浏览器，请检查系统默认浏览器设置"
 }
