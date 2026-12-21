@@ -14,5 +14,9 @@
   "title": "Notificări",
   "unread": "Necitite",
   "filterUnread": "Necitite",
-  "emptyUnread": "Nicio notificare necitită"
+  "emptyUnread": "Nicio notificare necitită",
+  "searchHint": "Caută evenimente",
+  "markUnread": "Marchează ca necitit",
+  "copyAllVisible": "Copiază lista curentă",
+  "copiedAll": "Lista curentă a fost copiată"
 }

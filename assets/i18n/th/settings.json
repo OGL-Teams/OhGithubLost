@@ -191,5 +191,19 @@
   "close": "ปิด",
   "ok": "ตกลง",
   "startupSound": "เสียงเริ่มต้น",
-  "dnsCustomInvalid": "IP ของตัววิเคราะห์หรือเอนด์พอยต์ DoH ไม่ถูกต้อง (DoH รองรับเฉพาะ https:// เท่านั้น)"
+  "dnsCustomInvalid": "IP ของตัววิเคราะห์หรือเอนด์พอยต์ DoH ไม่ถูกต้อง (DoH รองรับเฉพาะ https:// เท่านั้น)",
+  "netDiagTitle": "ตรวจสอบสภาพเครือข่าย",
+  "netDiagVia": "ช่องทางการส่งคำขอล่าสุด",
+  "netDiagCache": "แคช DNS",
+  "netDiagCount": "{count} รายการ",
+  "netDiagRequests": "สถิติการส่งข้อมูล",
+  "netDiagStatsLine": "คำขอ {req} · ล้มเหลว {fail} · ลองใหม่ {retry} · เฉลี่ย {ms} มิลลิวินาที",
+  "netDiagClearCache": "ล้างแคช DNS",
+  "netDiagRun": "เริ่มการตรวจสอบเครือข่าย",
+  "netDiagReport": "ผลการตรวจสอบ",
+  "netDiagCacheCleared": "ล้างแคช DNS เรียบร้อยแล้ว",
+  "netDiagDegraded": "การควบคุมเครือข่าย: ลดระดับ",
+  "netDiagNormal": "การควบคุมเครือข่าย: ปกติ",
+  "netDiagNone": "ยังไม่มีข้อมูล",
+  "netDiagFailed": "การตรวจสอบล้มเหลว: {error}"
 }

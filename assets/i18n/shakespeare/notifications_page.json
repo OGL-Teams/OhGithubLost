@@ -14,5 +14,9 @@
   "title": "Notifications",
   "unread": "Unread",
   "filterUnread": "Unread",
-  "emptyUnread": "No unread notifications"
+  "emptyUnread": "No unread notifications",
+  "searchHint": "Search the chronicles",
+  "markUnread": "Mark as unread",
+  "copyAllVisible": "Copy the list thou seest",
+  "copiedAll": "The visible list is copied"
 }

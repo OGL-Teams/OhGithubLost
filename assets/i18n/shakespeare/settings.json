@@ -191,5 +191,19 @@
   "close": "Close",
   "ok": "OK",
   "startupSound": "The sound of the startup",
-  "dnsCustomInvalid": "The resolver's IP, or the DoH endpoint, is ill-fashioned (DoH requireth https://)"
+  "dnsCustomInvalid": "The resolver's IP, or the DoH endpoint, is ill-fashioned (DoH requireth https://)",
+  "netDiagTitle": "Network inquiry",
+  "netDiagVia": "The last DNS route",
+  "netDiagCache": "DNS cache",
+  "netDiagCount": "{count} records",
+  "netDiagRequests": "Transport tally",
+  "netDiagStatsLine": "Petitions {req} · Failed {fail} · Retried {retry} · Avg {ms} ms",
+  "netDiagClearCache": "Empty the DNS cache",
+  "netDiagRun": "Run the network self-test",
+  "netDiagReport": "Self-test report",
+  "netDiagCacheCleared": "The DNS cache is emptied",
+  "netDiagDegraded": "Network gate: fallen into disrepair",
+  "netDiagNormal": "Network gate: sound",
+  "netDiagNone": "Naught",
+  "netDiagFailed": "Self-test hath failed: {error}"
 }

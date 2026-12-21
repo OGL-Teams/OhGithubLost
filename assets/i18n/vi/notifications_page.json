@@ -14,5 +14,9 @@
   "title": "Trung tâm thông báo",
   "unread": "Chưa đọc",
   "filterUnread": "Chưa đọc",
-  "emptyUnread": "Không có thông báo chưa đọc"
+  "emptyUnread": "Không có thông báo chưa đọc",
+  "searchHint": "Tìm kiếm sự kiện",
+  "markUnread": "Đánh dấu chưa đọc",
+  "copyAllVisible": "Sao chép danh sách hiện tại",
+  "copiedAll": "Đã sao chép danh sách hiện tại"
 }

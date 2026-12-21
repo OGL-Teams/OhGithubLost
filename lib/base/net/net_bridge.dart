@@ -10,6 +10,7 @@ import 'net_dns.dart';
 import 'net_guard.dart';
 import 'net_mirror.dart';
 import 'net_retry.dart';
+import 'net_self_test.dart';
 import 'net_transport.dart';
 import 'net_types.dart';
 
@@ -149,6 +150,39 @@ class NetBridge implements NetTransport {
 
   /// 当前网络统计。
   NetStats get stats => observer.snapshot();
+
+  /// 结构化网络诊断快照（设置页「网络体检」卡片用）。
+  ///
+  /// 只读、无副作用：DNS 策略 + 最近解析通道 + 缓存条目数 + 传输统计。
+  /// 返回的键保持稳定（英文蛇形），由展示层做本地化与排版。
+  Map<String, Object?> networkDiagnostics() {
+    final DnsService? service = dns;
+    final DnsPolicy? policy = service?.policy;
+    final NetStats s = observer.snapshot();
+    return <String, Object?>{
+      'dnsAttached': service != null,
+      'dnsMode': policy?.mode.name ?? NetDnsMode.system.name,
+      'dnsServers': policy?.servers.length ?? 0,
+      'preferDoh': policy?.preferDoh ?? false,
+      'race': policy?.raceServers ?? false,
+      'lastVia': service?.lastResolvedVia,
+      'cacheEntries': service?.cache.size ?? 0,
+      'requests': s.requests,
+      'failures': s.failures,
+      'retries': s.retries,
+      'mirrorSwitches': s.mirrorSwitches,
+      'guardDegraded': (_guard?.snapshot()['degraded'] as bool?) ?? false,
+      'avgLatencyMs':
+          s.requests == 0 ? 0 : s.averageLatency.inMicroseconds / 1000.0,
+    };
+  }
+
+  /// 清空 DNS 解析缓存（并作废在途解析）。
+  void clearDnsCache() => dns?.clearCache();
+
+  /// 运行一次网络自检（DNS → TCP → TLS → HTTPS 全链路），返回可读报告。
+  Future<String> runSelfTest({String host = 'api.github.com'}) =>
+      NetSelfTest.run(host);
 
   @override
   String toString() => 'NetBridge(${observer.snapshot()})';

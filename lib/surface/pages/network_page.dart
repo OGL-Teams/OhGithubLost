@@ -4,20 +4,25 @@
 /// **不再是一个"可折叠分组"**，而是一整页 —— 层级清楚、不再需要展开。
 ///
 /// 分节内容由设置页以闭包传入（复用同一套逻辑与文案），本页只负责"壳"：
-/// `AppBar` + 常驻状态摘要 + 滚动 + 档位化入场动画。
+/// `AppBar` + 常驻状态摘要 + 网络体检（DNS 缓存 / 最近解析通道 / 传输统计 /
+/// 一键自检）+ 滚动 + 档位化入场动画。
 ///
 /// ## 首屏摘要（批 1 · A 席 P0-2）
 /// 网络状态摘要 + 两个关键开关（DNS / 下载并发）在首帧即可见，
 /// 不等待 builder 产出；设置未加载时只局部显示骨架，不再整屏白。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
@@ -31,7 +36,7 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     );
 
 /// 网络设置页。
-class NetworkSettingsPage extends StatelessWidget {
+class NetworkSettingsPage extends StatefulWidget {
   /// 创建页面。
   const NetworkSettingsPage({
     required this.surface,
@@ -46,11 +51,89 @@ class NetworkSettingsPage extends StatelessWidget {
   final Widget Function(BuildContext context, OgLSettings value) builder;
 
   @override
+  State<NetworkSettingsPage> createState() => _NetworkSettingsPageState();
+}
+
+class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
+  /// 自检进行中。
+  bool _testing = false;
+
+  /// 最近一次自检报告（`null` = 尚未运行；失败时存失败文案）。
+  String? _report;
+
+  /// 清空 DNS 缓存并刷新诊断快照。
+  void _clearDnsCache() {
+    widget.surface.netSettings.clearDnsCache();
+    if (mounted) {
+      setState(() {});
+      OgLNotifier.of(context).info(_t('netDiagCacheCleared'));
+    }
+  }
+
+  /// 运行网络自检（DNS → TCP → TLS → HTTPS 全链路）。
+  Future<void> _runSelfTest() async {
+    if (_testing) {
+      return;
+    }
+    setState(() {
+      _testing = true;
+      _report = null;
+    });
+    try {
+      final String report =
+          await widget.surface.netSettings.runNetworkSelfTest();
+      if (mounted) {
+        setState(() => _report = report);
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _report = _t('netDiagFailed', {'error': '$error'}));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _testing = false);
+      }
+    }
+  }
+
+  /// 解析方式的人类可读文案（与摘要同一口径）。
+  String _dnsModeText(OgLSettings value) {
+    if (value.dnsMode != 'custom') {
+      return OgLI18n.instance.t('common', 'systemResolve');
+    }
+    final bool isCustomServer =
+        value.dnsServerId == 'custom' || value.dnsServerId.isEmpty;
+    if (isCustomServer) {
+      return value.dnsCustomIp.isEmpty ? _t('dnsCustom') : value.dnsCustomIp;
+    }
+    return widget.surface.dnsServerChoices[value.dnsServerId] ??
+        value.dnsServerId;
+  }
+
+  /// 最近解析通道 → 可读文案。
+  String _viaText(Object? via) {
+    if (via == null || '$via'.isEmpty) {
+      return _t('netDiagNone');
+    }
+    final String s = '$via';
+    if (s.startsWith('doh')) {
+      return 'DoH';
+    }
+    if (s.startsWith('udp')) {
+      return 'UDP';
+    }
+    if (s.startsWith('system')) {
+      return OgLI18n.instance.t('common', 'systemResolve');
+    }
+    return s;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('network'))),
       body: ListenableBuilder(
-        listenable: surface.settings,
+        listenable: widget.surface.settings,
         builder: (BuildContext context, Widget? _) => ListView(
           padding: OgLSpace.pageHorizontal,
           children: <Widget>[
@@ -58,13 +141,15 @@ class NetworkSettingsPage extends StatelessWidget {
             // 常驻摘要：首帧即给出当前网络状态（不再重复 AppBar 标题）。
             _summaryTile(context),
             const SizedBox(height: OgLSpace.md),
-            if (!surface.settings.isLoaded)
+            _diagnosticsCard(context),
+            const SizedBox(height: OgLSpace.md),
+            if (!widget.surface.settings.isLoaded)
               Padding(
                 padding: const EdgeInsets.only(top: OgLSpace.lg),
                 child: OgLAsyncSkeleton(rows: 3),
               )
             else
-              builder(context, surface.settings.settings),
+              widget.builder(context, widget.surface.settings.settings),
             const SizedBox(height: OgLSpace.xl),
           ],
         ),
@@ -74,20 +159,9 @@ class NetworkSettingsPage extends StatelessWidget {
 
   /// 网络状态摘要：解析方式 + 下载并发（只读，值来自 settings 默认值或已加载值）。
   Widget _summaryTile(BuildContext context) {
-    final OgLSettings value = surface.settings.settings;
+    final OgLSettings value = widget.surface.settings.settings;
     // ★ 5批B P1-1：摘要必须本地化（dnsSummary 是 base 层硬编码中文）。
-    final String dns;
-    if (value.dnsMode == 'custom') {
-      final bool isCustomServer =
-          value.dnsServerId == 'custom' || value.dnsServerId.isEmpty;
-      if (isCustomServer) {
-        dns = value.dnsCustomIp.isEmpty ? _t('dnsCustom') : value.dnsCustomIp;
-      } else {
-        dns = surface.dnsServerChoices[value.dnsServerId] ?? value.dnsServerId;
-      }
-    } else {
-      dns = OgLI18n.instance.t('common', 'systemResolve');
-    }
+    final String dns = _dnsModeText(value);
     final ThemeData theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(OgLSpace.lg),
@@ -120,6 +194,154 @@ class NetworkSettingsPage extends StatelessWidget {
             _t('connectionsCount', {'count': value.downloadConnections}),
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 网络体检：DNS 策略 / 最近解析通道 / 缓存 / 传输统计 / 一键自检。
+  Widget _diagnosticsCard(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Map<String, Object?> diag =
+        widget.surface.netSettings.networkDiagnostics;
+    final bool attached = diag['dnsAttached'] == true;
+    final int cacheEntries = (diag['cacheEntries'] as int?) ?? 0;
+    final int requests = (diag['requests'] as int?) ?? 0;
+    final int failures = (diag['failures'] as int?) ?? 0;
+    final int retries = (diag['retries'] as int?) ?? 0;
+    final num avgMs = (diag['avgLatencyMs'] as num?) ?? 0;
+    final bool degraded = diag['guardDegraded'] == true;
+    final String viaText = _viaText(diag['lastVia']);
+    final String statsLine = _t('netDiagStatsLine', {
+      'req': requests,
+      'fail': failures,
+      'retry': retries,
+      'ms': avgMs.toStringAsFixed(avgMs >= 100 ? 0 : 1),
+    });
+    final String modeText = attached
+        ? (diag['dnsMode'] == 'custom'
+            ? _t('dnsCustom')
+            : OgLI18n.instance.t('common', 'systemResolve'))
+        : OgLI18n.instance.t('common', 'systemResolve');
+
+    return Container(
+      padding: const EdgeInsets.all(OgLSpace.lg),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const OgLTonalIcon(Icons.speed, tone: OgLTone.primary),
+              const SizedBox(width: OgLSpace.md),
+              Expanded(
+                child: Text(
+                  _t('netDiagTitle'),
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.sm,
+                  vertical: OgLSpace.xxs,
+                ),
+                decoration: BoxDecoration(
+                  color: degraded
+                      ? theme.colorScheme.errorContainer
+                      : theme.colorScheme.secondaryContainer,
+                  borderRadius: OgLRadius.cXs,
+                ),
+                child: Text(
+                  degraded ? _t('netDiagDegraded') : _t('netDiagNormal'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: degraded
+                        ? theme.colorScheme.onErrorContainer
+                        : theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: OgLSpace.md),
+          _diagRow(theme, _t('dnsMode'), modeText),
+          _diagRow(theme, _t('netDiagVia'), viaText),
+          _diagRow(
+            theme,
+            _t('netDiagCache'),
+            _t('netDiagCount', {'count': cacheEntries}),
+          ),
+          _diagRow(theme, _t('netDiagRequests'), statsLine),
+          const SizedBox(height: OgLSpace.sm),
+          Wrap(
+            spacing: OgLSpace.sm,
+            runSpacing: OgLSpace.sm,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: _clearDnsCache,
+                icon: const Icon(Icons.cleaning_services, size: OgLIconSize.sm),
+                label: Text(_t('netDiagClearCache')),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _testing ? null : () => unawaited(_runSelfTest()),
+                icon: _testing
+                    ? const SizedBox(
+                        width: OgLIconSize.sm,
+                        height: OgLIconSize.sm,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(OgLIcons.refresh, size: OgLIconSize.sm),
+                label: Text(_t('netDiagRun')),
+              ),
+            ],
+          ),
+          if (_report != null) ...<Widget>[
+            const SizedBox(height: OgLSpace.md),
+            Text(_t('netDiagReport'), style: theme.textTheme.labelLarge),
+            const SizedBox(height: OgLSpace.xxs),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(OgLSpace.md),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: OgLRadius.cSm,
+              ),
+              child: SelectableText(
+                _report!,
+                style: const TextStyle(
+                  fontFamily: kOglMonoFamily,
+                  fontSize: OgLFont.monoSm,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _diagRow(ThemeData theme, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 96,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: theme.textTheme.bodySmall,
+            ),
           ),
         ],
       ),

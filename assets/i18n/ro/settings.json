@@ -191,5 +191,19 @@
   "close": "Închide",
   "ok": "OK",
   "startupSound": "Sunet de pornire",
-  "dnsCustomInvalid": "Adresa IP a resolverului sau endpointul DoH este invalid (DoH acceptă doar https://)"
+  "dnsCustomInvalid": "Adresa IP a resolverului sau endpointul DoH este invalid (DoH acceptă doar https://)",
+  "netDiagTitle": "Verificare rețea",
+  "netDiagVia": "Canal de rezolvare recent",
+  "netDiagCache": "Memorie cache DNS",
+  "netDiagCount": "{count} elemente",
+  "netDiagRequests": "Statistici transfer",
+  "netDiagStatsLine": "Cereri {req} · Eșecuri {fail} · Retentative {retry} · Medie {ms} ms",
+  "netDiagClearCache": "Șterge memoria cache DNS",
+  "netDiagRun": "Execută autoverificarea rețelei",
+  "netDiagReport": "Rezultate autoverificare",
+  "netDiagCacheCleared": "Memoria cache DNS a fost ștersă",
+  "netDiagDegraded": "Control rețea: degradat",
+  "netDiagNormal": "Control rețea: normal",
+  "netDiagNone": "Niciunul momentan",
+  "netDiagFailed": "Autoverificare eșuată: {error}"
 }

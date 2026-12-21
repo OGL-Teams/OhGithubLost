@@ -51,5 +51,8 @@
   "tabUsers": "Uživatelé",
   "userSearch": "Vyhledávání uživatelů",
   "userKind": "Uživatel",
-  "orgKind": "Organizace"
+  "orgKind": "Organizace",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

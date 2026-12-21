@@ -191,5 +191,19 @@
   "close": "關閉",
   "ok": "確定",
   "startupSound": "啟動音效",
-  "dnsCustomInvalid": "解析器 IP 或 DoH 端點無效（DoH 僅支援 https://）"
+  "dnsCustomInvalid": "解析器 IP 或 DoH 端點無效（DoH 僅支援 https://）",
+  "netDiagTitle": "網路體檢",
+  "netDiagVia": "最近解析通道",
+  "netDiagCache": "DNS 快取",
+  "netDiagCount": "{count} 條",
+  "netDiagRequests": "傳輸統計",
+  "netDiagStatsLine": "請求 {req} · 失敗 {fail} · 重試 {retry} · 平均 {ms} ms",
+  "netDiagClearCache": "清除 DNS 快取",
+  "netDiagRun": "執行網路自我檢測",
+  "netDiagReport": "自我檢測結果",
+  "netDiagCacheCleared": "已清除 DNS 快取",
+  "netDiagDegraded": "網路門禁：降級",
+  "netDiagNormal": "網路門禁：正常",
+  "netDiagNone": "暫無",
+  "netDiagFailed": "自我檢測失敗：{error}"
 }

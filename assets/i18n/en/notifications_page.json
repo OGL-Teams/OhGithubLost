@@ -14,5 +14,9 @@
   "title": "Notifications",
   "unread": "Unread",
   "filterUnread": "Unread",
-  "emptyUnread": "No unread notifications"
+  "emptyUnread": "No unread notifications",
+  "searchHint": "Search events",
+  "markUnread": "Mark unread",
+  "copyAllVisible": "Copy visible list",
+  "copiedAll": "Copied visible list"
 }

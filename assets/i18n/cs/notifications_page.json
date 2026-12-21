@@ -14,5 +14,9 @@
   "title": "Centrum oznámení",
   "unread": "Nepřečtené",
   "filterUnread": "Nepřečtené",
-  "emptyUnread": "Žádné nepřečtené zprávy"
+  "emptyUnread": "Žádné nepřečtené zprávy",
+  "searchHint": "Vyhledat událost",
+  "markUnread": "Označit jako nepřečtené",
+  "copyAllVisible": "Zkopírovat aktuální seznam",
+  "copiedAll": "Aktuální seznam byl zkopírován"
 }

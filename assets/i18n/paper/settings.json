@@ -191,5 +191,19 @@
   "close": "关闭",
   "ok": "好的",
   "startupSound": "启动音效",
-  "dnsCustomInvalid": "解析器 IP 或密语星图端点不太对（DoH 只支持 https://）"
+  "dnsCustomInvalid": "解析器 IP 或密语星图端点不太对（DoH 只支持 https://）",
+  "netDiagTitle": "网络体检",
+  "netDiagVia": "最近一次的寻路",
+  "netDiagCache": "星图缓存",
+  "netDiagCount": "{count} 条",
+  "netDiagRequests": "传输记录",
+  "netDiagStatsLine": "请求 {req} · 失败 {fail} · 再来 {retry} · 平均 {ms} ms",
+  "netDiagClearCache": "清掉星图缓存",
+  "netDiagRun": "运行星路自检",
+  "netDiagReport": "自检结果",
+  "netDiagCacheCleared": "星图缓存清掉啦",
+  "netDiagDegraded": "星路状态：有点不妙",
+  "netDiagNormal": "星路状态：一切正常",
+  "netDiagNone": "还没有",
+  "netDiagFailed": "自检没成功：{error}"
 }

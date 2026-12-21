@@ -22,7 +22,28 @@ class NetSettingsFacade {
     required this.dnsSummaryOf,
     required this.normalizeDnsIpOf,
     required this.isUsableDohOf,
+    required this.networkDiagnosticsOf,
+    required this.clearDnsCacheOf,
+    required this.networkSelfTestOf,
   });
+
+  /// 结构化网络诊断快照（装配根注入 base 门面读数）。
+  final Map<String, Object?> Function() networkDiagnosticsOf;
+
+  /// 清空 DNS 缓存（装配根注入 base 门面操作）。
+  final void Function() clearDnsCacheOf;
+
+  /// 运行网络自检（装配根注入 base 门面实现）。
+  final Future<String> Function() networkSelfTestOf;
+
+  /// 结构化网络诊断快照。
+  Map<String, Object?> get networkDiagnostics => networkDiagnosticsOf();
+
+  /// 清空 DNS 缓存。
+  void clearDnsCache() => clearDnsCacheOf();
+
+  /// 运行网络自检，返回可读报告。
+  Future<String> runNetworkSelfTest() => networkSelfTestOf();
 
   /// 校验并归一化自定义 DNS IP（非法返回 null；装配根注入 base 实现）。
   final String? Function(String raw) normalizeDnsIpOf;

@@ -10,6 +10,40 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 27.2.0（2026-12-21 · 正式版）
+
+> 网络与 DNS、通知中心、发现页面专项增强：网络体检卡片与全链路自检，事件搜索与区域筛选，发现页搜索入口、未读筛选与更多分类。
+> Focused enhancements for network/DNS, the notification center and the Discover page: a network check card with full-chain self-test, event search and area filters, a Discover search entry, unread filter and extra categories.
+
+### 新增 / Added
+
+- 网络设置页新增「网络体检」卡片：解析模式、最近解析通道、DNS 缓存条目、请求 / 失败 / 重试 / 平均耗时与网络门禁状态。
+  The network settings page gains a Network check card: resolution mode, last DNS route, cache entries, requests / failures / retries / average latency and network gate state.
+- 网络体检提供「清除 DNS 缓存」与「运行网络自检」；自检覆盖 DNS、TCP、TLS、HTTPS 各层，报告可在卡片内查看与复制。
+  Network check offers Clear DNS cache and Run network self-test; the self-test covers DNS, TCP, TLS and HTTPS and its report can be viewed and copied in the card.
+- 通知中心新增事件搜索、按区域筛选、顶栏复制当前列表，以及展开后的「标记未读」。
+  Notification center adds event search, area filtering, copy visible list in the app bar, and Mark unread on expanded entries.
+- 发现页顶栏新增搜索入口；动态标签新增「全部 / 未读」筛选与「全部已读」，打开未读动态自动标为已读。
+  Discover gains a search action in the app bar; the feed tab adds an All / Unread filter and Mark all read, and opening an unread item marks it read.
+- 推荐标签新增 Python、Go、JavaScript 三个语言分类。
+  The Recommended tab adds Python, Go and JavaScript categories.
+
+### 改进 / Improved
+
+- 通知中心跨天条目显示月日，当天条目只显示时间。
+  Older notifications show month and day; today's show only the time.
+- 网络诊断读数在清缓存、切换解析与自检后立即刷新，状态文案全部本地化。
+  Network diagnostics refresh right after cache clearing, DNS changes and self-tests, fully localized.
+- 全部已读操作显示进行中状态并防止重复触发。
+  Mark all read shows progress and guards against repeated triggers.
+
+### 变更 / Changed
+
+- 新增与修改的 21 个界面文案键同步至全部 38 种语言。
+  Twenty-one new and changed UI keys are synced to all 38 languages.
+- 版本升至 27.2.0。
+  Version bumped to 27.2.0.
+
 ## 27.1.0（2026-12-20 · 正式版）
 
 > 仓库洞察与用户主页正式接入，新增八种娱乐语言，语言选择列表附上当前界面语言的译名。

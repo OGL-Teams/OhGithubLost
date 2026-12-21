@@ -51,5 +51,8 @@
   "tabUsers": "Usews",
   "userSearch": "Usew seawch",
   "userKind": "Usew",
-  "orgKind": "Owganization"
+  "orgKind": "Owganization",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

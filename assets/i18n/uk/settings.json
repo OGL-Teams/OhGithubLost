@@ -191,5 +191,19 @@
   "close": "Закрити",
   "ok": "Гаразд",
   "startupSound": "Звук запуску",
-  "dnsCustomInvalid": "Неправильна IP-адреса розв’язувача або DoH-кінцева точка (DoH підтримує лише https://)"
+  "dnsCustomInvalid": "Неправильна IP-адреса розв’язувача або DoH-кінцева точка (DoH підтримує лише https://)",
+  "netDiagTitle": "Перевірка мережі",
+  "netDiagVia": "Останній канал розв’язування",
+  "netDiagCache": "Кеш DNS",
+  "netDiagCount": "{count} записів",
+  "netDiagRequests": "Статистика передавання",
+  "netDiagStatsLine": "Запитів {req} · Неудачних {fail} · Повторних спроб {retry} · Середній час {ms} мс",
+  "netDiagClearCache": "Очистити кеш DNS",
+  "netDiagRun": "Запустити самодіагностику мережі",
+  "netDiagReport": "Результати самодіагностики",
+  "netDiagCacheCleared": "Кеш DNS очищено",
+  "netDiagDegraded": "Мережевий контроль: погіршено",
+  "netDiagNormal": "Мережевий контроль: нормально",
+  "netDiagNone": "Наразі немає даних",
+  "netDiagFailed": "Самодіагностика не вдалася: {error}"
 }

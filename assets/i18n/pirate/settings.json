@@ -191,5 +191,19 @@
   "close": "Shut her",
   "ok": "Aye",
   "startupSound": "Startup sound",
-  "dnsCustomInvalid": "That resolver IP or DoH endpoint be foul (DoH only takes https://)"
+  "dnsCustomInvalid": "That resolver IP or DoH endpoint be foul (DoH only takes https://)",
+  "netDiagTitle": "Network reckonin'",
+  "netDiagVia": "Last DNS route",
+  "netDiagCache": "DNS cache",
+  "netDiagCount": "{count} marks on the chart",
+  "netDiagRequests": "Voyage stats",
+  "netDiagStatsLine": "Calls {req} · Wrecked {fail} · Again {retry} · Avg {ms} ms",
+  "netDiagClearCache": "Swab the DNS cache",
+  "netDiagRun": "Run the network trial",
+  "netDiagReport": "Trial report",
+  "netDiagCacheCleared": "DNS cache swabbed clean",
+  "netDiagDegraded": "Network gate: takin' on water",
+  "netDiagNormal": "Network gate: shipshape",
+  "netDiagNone": "Nary a one",
+  "netDiagFailed": "Trial failed: {error}"
 }

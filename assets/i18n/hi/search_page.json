@@ -51,5 +51,8 @@
   "tabUsers": "उपयोगकर्ता",
   "userSearch": "उपयोगकर्ता खोज",
   "userKind": "उपयोगकर्ता",
-  "orgKind": "संगठन"
+  "orgKind": "संगठन",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

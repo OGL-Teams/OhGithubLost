@@ -191,5 +191,19 @@
   "close": "Kapat",
   "ok": "Tamam",
   "startupSound": "Açılış sesi",
-  "dnsCustomInvalid": "Çözümleyici IP'si veya DoH uç noktası geçersiz (DoH yalnızca https:// formatını destekler)"
+  "dnsCustomInvalid": "Çözümleyici IP'si veya DoH uç noktası geçersiz (DoH yalnızca https:// formatını destekler)",
+  "netDiagTitle": "Ağ Kontrolü",
+  "netDiagVia": "Son Çözümleme Kanalı",
+  "netDiagCache": "DNS Önbelleği",
+  "netDiagCount": "{count} öğe",
+  "netDiagRequests": "Aktarım İstatistikleri",
+  "netDiagStatsLine": "İstek {req} · Başarısız {fail} · Yeniden Deneme {retry} · Ortalama {ms} ms",
+  "netDiagClearCache": "DNS Önbelleğini Temizle",
+  "netDiagRun": "Ağ Kendi Kendine Kontrolünü Çalıştır",
+  "netDiagReport": "Kontrol Sonuçları",
+  "netDiagCacheCleared": "DNS önbelleği temizlendi",
+  "netDiagDegraded": "Ağ Erişim Kontrolü: Düşürüldü",
+  "netDiagNormal": "Ağ Erişim Kontrolü: Normal",
+  "netDiagNone": "Henüz mevcut değil",
+  "netDiagFailed": "Kontrol başarısız: {error}"
 }

@@ -191,5 +191,19 @@
   "close": "Sulje",
   "ok": "OK",
   "startupSound": "Käynnistysääni",
-  "dnsCustomInvalid": "Tulkinta-IP-osoite tai DoH-päätepiste on virheellinen (DoH tukee vain https://-osoitteita)"
+  "dnsCustomInvalid": "Tulkinta-IP-osoite tai DoH-päätepiste on virheellinen (DoH tukee vain https://-osoitteita)",
+  "netDiagTitle": "Verkkotarkastus",
+  "netDiagVia": "Viimeisin ratkaisukanava",
+  "netDiagCache": "DNS-välimuisti",
+  "netDiagCount": "{count} kohtaa",
+  "netDiagRequests": "Siirtotilastot",
+  "netDiagStatsLine": "Pyyntöjä {req} · epäonnistuneita {fail} · uudelleenkäyntejä {retry} · keskiarvo {ms} ms",
+  "netDiagClearCache": "Tyhjennä DNS-välimuisti",
+  "netDiagRun": "Suorita verkkotarkastus",
+  "netDiagReport": "Tarkastustulokset",
+  "netDiagCacheCleared": "DNS-välimuisti on tyhjennetty",
+  "netDiagDegraded": "Verkkosuoja: suorituskykyä heikennetty",
+  "netDiagNormal": "Verkkosuoja: normaali",
+  "netDiagNone": "Ei saatavilla",
+  "netDiagFailed": "Tarkastus epäonnistui: {error}"
 }

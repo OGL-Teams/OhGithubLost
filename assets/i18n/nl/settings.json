@@ -191,5 +191,19 @@
   "close": "Sluiten",
   "ok": "OK",
   "startupSound": "Opstartgeluid",
-  "dnsCustomInvalid": "De IP-adres of DoH-endpoint van de resolver is ongeldig (DoH ondersteunt alleen https://)"
+  "dnsCustomInvalid": "De IP-adres of DoH-endpoint van de resolver is ongeldig (DoH ondersteunt alleen https://)",
+  "netDiagTitle": "Netwerkdiagnose",
+  "netDiagVia": "Recente resolutiekanalen",
+  "netDiagCache": "DNS-cache",
+  "netDiagCount": "{count} items",
+  "netDiagRequests": "Overdrachtstatistieken",
+  "netDiagStatsLine": "Verzoeken {req} · Mislukt {fail} · Opnieuw geprobeerd {retry} · Gemiddeld {ms} ms",
+  "netDiagClearCache": "DNS-cache wissen",
+  "netDiagRun": "Netwerkdiagnose uitvoeren",
+  "netDiagReport": "Resultaten van de diagnose",
+  "netDiagCacheCleared": "DNS-cache gewist",
+  "netDiagDegraded": "Netwerktoegang: gedegradeerd",
+  "netDiagNormal": "Netwerktoegang: normaal",
+  "netDiagNone": "Nog geen gegevens",
+  "netDiagFailed": "Diagnose mislukt: {error}"
 }

@@ -14,5 +14,9 @@
   "title": "通知之枢",
   "unread": "未阅",
   "filterUnread": "未阅",
-  "emptyUnread": "无未阅之讯"
+  "emptyUnread": "无未阅之讯",
+  "searchHint": "尋事",
+  "markUnread": "復為未讀",
+  "copyAllVisible": "謄錄目下之列",
+  "copiedAll": "目下之列已謄"
 }

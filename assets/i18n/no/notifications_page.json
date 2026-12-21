@@ -14,5 +14,9 @@
   "title": "Varslingssenter",
   "unread": "Ulest",
   "filterUnread": "Ulest",
-  "emptyUnread": "Ingen uleste meldinger"
+  "emptyUnread": "Ingen uleste meldinger",
+  "searchHint": "Søk etter hendelser",
+  "markUnread": "Marker som ulest",
+  "copyAllVisible": "Kopier hele listen",
+  "copiedAll": "Listen er kopiert"
 }

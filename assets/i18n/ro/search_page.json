@@ -51,5 +51,8 @@
   "tabUsers": "Utilizatori",
   "userSearch": "Căutare utilizatori",
   "userKind": "Utilizator",
-  "orgKind": "Organizație"
+  "orgKind": "Organizație",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

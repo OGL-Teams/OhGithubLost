@@ -531,7 +531,16 @@ class _DiscoverPageState extends State<DiscoverPage>
     'language:Dart stars:>2000',
     'topic:flutter stars:>2000',
     'language:Rust stars:>3000',
+    'language:Python stars:>5000',
+    'language:Go stars:>3000',
+    'language:JavaScript stars:>5000',
   ];
+
+  /// 动态 tab：只看未读。
+  bool _feedUnreadOnly = false;
+
+  /// 动态 tab：标记全部已读进行中。
+  bool _markingAllFeed = false;
 
   /// Issues 聚合（保留原有语义）。
   AsyncController<List<Map<String, dynamic>>>? _issues;
@@ -806,6 +815,21 @@ class _DiscoverPageState extends State<DiscoverPage>
   /// 点击通知行：issue/PR → IssuePage；release → 仓库页；
   /// 都解析不出 → 降级用浏览器打开（openLinkOrCopy 内含复制兜底）。
   Future<void> _openFeedItem(Map<String, dynamic> item) async {
+    // 未读动态点开即标为已读（GitHub 官方接口）；失败不影响跳转。
+    if (_feedUnreadOf(item)) {
+      final String threadId = ghStr(item, 'id');
+      if (threadId.isNotEmpty) {
+        try {
+          await widget.surface.domain.api.markNotificationThreadRead(threadId);
+          item['unread'] = false;
+          if (mounted) {
+            setState(() {});
+          }
+        } on Object {
+          // 标记失败：保留未读状态，下次刷新会如实反映远端。
+        }
+      }
+    }
     final String repoName = _feedRepoOf(item);
     final String subjectUrl = _feedSubjectUrlOf(item);
     final String subjectType = _feedSubjectTypeOf(item);
@@ -944,6 +968,13 @@ class _DiscoverPageState extends State<DiscoverPage>
     return Scaffold(
       appBar: OgLAppBar(
         title: Text(_t('discover')),
+        actions: <Widget>[
+          IconButton(
+            tooltip: _t('search'),
+            icon: const Icon(Icons.search),
+            onPressed: () => unawaited(_openSearch()),
+          ),
+        ],
         bottom: TabBar(
           controller: _tab,
           isScrollable: true,
@@ -972,6 +1003,51 @@ class _DiscoverPageState extends State<DiscoverPage>
         ],
       ),
     );
+  }
+
+  /// 打开全局搜索（发现页顶栏入口）。
+  Future<void> _openSearch() async {
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => SearchResultsPage(
+          surface: widget.surface,
+          query: '',
+          mode: 0,
+        ),
+      ),
+    );
+  }
+
+  /// 把整条动态流标记为已读（GitHub 官方接口），成功后重新拉取。
+  Future<void> _markAllFeedRead() async {
+    if (_markingAllFeed) {
+      return;
+    }
+    setState(() => _markingAllFeed = true);
+    try {
+      await widget.surface.domain.api.markAllNotificationsRead();
+      if (!mounted) {
+        return;
+      }
+      await _feed?.load();
+    } on Object catch (error) {
+      if (mounted) {
+        OgLNotifier.of(context).warning(
+          ogLUserError(
+            error,
+            area: '发现', // i18n-allow: 日志区域名
+            action: '标记动态已读', // i18n-allow: 日志动作名
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _markingAllFeed = false);
+      }
+    }
   }
 
   // ── tab 1：动态（官方通知流，紧凑行式信息流）────────────────────────
@@ -1035,38 +1111,92 @@ class _DiscoverPageState extends State<DiscoverPage>
     );
   }
 
-  Widget _buildFeedTab() => _feed == null
-      ? _SkeletonList(key: const ValueKey<String>('feed-skeleton'))
-      : OgLRefreshIndicator(
-          onRefresh: () => _feed!.load(),
-          child: AsyncView<List<Map<String, dynamic>>>(
-            controller: _feed!,
-            emptyIcon: Icons.notifications_none,
-            emptyText: _t('feedEmpty'),
-            // 空态也给明确动作：重新探测登录 / 重新拉取通知流，
-            // 而不是让用户对着空页无从下手。错误态由 AsyncView 自带的
-            // OgLAsyncErrorPane(onRetry) 提供重试按钮，无需重复。
-            emptyAction: FilledButton.tonalIcon(
-              onPressed: () => unawaited(_feed!.load()),
-              icon: const Icon(OgLIcons.refresh),
-              label: Text(_t('feedReload')),
-            ),
-            builder: (BuildContext context, List<Map<String, dynamic>> items) =>
-                ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-              itemCount: items.length,
-              separatorBuilder: (BuildContext context, int index) =>
-                  const Divider(height: 1),
-              itemBuilder: (BuildContext context, int index) => OgLReveal(
-                delay: OgLAnim.staggerOf(context, index),
-                // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
-                allowBlur: index < 6,
-                child: _buildFeedRow(context, items[index]),
+  Widget _buildFeedTab() {
+    if (_feed == null) {
+      return _SkeletonList(key: const ValueKey<String>('feed-skeleton'));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: OgLIssuesFilterChips(
+                selected: _feedUnreadOnly ? 1 : 0,
+                labels: <String>[
+                  _t('issuesAll'),
+                  OgLI18n.instance.t('notifications_page', 'filterUnread'),
+                ],
+                onSelect: (int index) {
+                  setState(() => _feedUnreadOnly = index == 1);
+                },
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.only(right: OgLSpace.lg),
+              child: TextButton(
+                onPressed: _markingAllFeed
+                    ? null
+                    : () => unawaited(_markAllFeedRead()),
+                child: _markingAllFeed
+                    ? const SizedBox(
+                        width: OgLIconSize.sm,
+                        height: OgLIconSize.sm,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        OgLI18n.instance.t('notifications_page', 'markAllRead'),
+                      ),
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          child: OgLRefreshIndicator(
+            onRefresh: () => _feed!.load(),
+            child: AsyncView<List<Map<String, dynamic>>>(
+              controller: _feed!,
+              emptyIcon: Icons.notifications_none,
+              emptyText: _t('feedEmpty'),
+              // 空态也给明确动作：重新探测登录 / 重新拉取通知流，
+              // 而不是让用户对着空页无从下手。错误态由 AsyncView 自带的
+              // OgLAsyncErrorPane(onRetry) 提供重试按钮，无需重复。
+              emptyAction: FilledButton.tonalIcon(
+                onPressed: () => unawaited(_feed!.load()),
+                icon: const Icon(OgLIcons.refresh),
+                label: Text(_t('feedReload')),
+              ),
+              builder:
+                  (BuildContext context, List<Map<String, dynamic>> items) {
+                final List<Map<String, dynamic>> shown = _feedUnreadOnly
+                    ? items.where(_feedUnreadOf).toList(growable: false)
+                    : items;
+                if (shown.isEmpty) {
+                  return OgLAsyncEmptyPane(
+                    icon: Icons.notifications_none,
+                    text: _t('feedEmpty'),
+                  );
+                }
+                return ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
+                  itemCount: shown.length,
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const Divider(height: 1),
+                  itemBuilder: (BuildContext context, int index) => OgLReveal(
+                    delay: OgLAnim.staggerOf(context, index),
+                    // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
+                    allowBlur: index < 6,
+                    child: _buildFeedRow(context, shown[index]),
+                  ),
+                );
+              },
+            ),
           ),
-        );
+        ),
+      ],
+    );
+  }
 
   // ── tab 2：推荐（双列网格 + 无限下拉）────────────────────────────────
 
@@ -1088,6 +1218,9 @@ class _DiscoverPageState extends State<DiscoverPage>
               _t('catDart'),
               _t('catFlutter'),
               _t('catRust'),
+              _t('catPython'),
+              _t('catGo'),
+              _t('catJs'),
             ],
             onSelect: (int category) {
               if (category != _repoCategory) {

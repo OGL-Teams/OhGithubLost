@@ -191,5 +191,19 @@
   "close": "Κλείσιμο",
   "ok": "Εντάξει",
   "startupSound": "Ήχος εκκίνησης",
-  "dnsCustomInvalid": "Ο IP του αναλυτή ή το σημείο τερματισμού DoH δεν είναι έγκυρο (το DoH υποστηρίζει μόνο https://)"
+  "dnsCustomInvalid": "Ο IP του αναλυτή ή το σημείο τερματισμού DoH δεν είναι έγκυρο (το DoH υποστηρίζει μόνο https://)",
+  "netDiagTitle": "Διαγνωστικός έλεγχος δικτύου",
+  "netDiagVia": "Τελευταίο κανάλι ανάλυσης",
+  "netDiagCache": "Αποθήκευση DNS",
+  "netDiagCount": "{count} εγγραφές",
+  "netDiagRequests": "Στατιστικά μεταφοράς",
+  "netDiagStatsLine": "Αιτήματα {req} · Αποτυχημένα {fail} · Επαναλήψεις {retry} · Μέσος όρος {ms} ms",
+  "netDiagClearCache": "Καθαρισμός της αποθήκευσης DNS",
+  "netDiagRun": "Εκτέλεση αυτοελέγχου δικτύου",
+  "netDiagReport": "Αποτελέσματα αυτοελέγχου",
+  "netDiagCacheCleared": "Η αποθήκευση DNS καθαρίστηκε",
+  "netDiagDegraded": "Πολιτική δικτύου: υποβάθμιση",
+  "netDiagNormal": "Πολιτική δικτύου: φυσιολογική",
+  "netDiagNone": "Καμία διαθέσιμη πληροφορία",
+  "netDiagFailed": "Αποτυχία αυτοελέγχου: {error}"
 }

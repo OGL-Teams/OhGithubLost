@@ -98,6 +98,11 @@ class SurfaceBridge {
     // 校验规则由 base 唯一实现，经装配根注入（surface 不 import base）。
     normalizeDnsIpOf: ogLNormalizeDnsAddress,
     isUsableDohOf: ogLIsUsableDohEndpoint,
+    networkDiagnosticsOf: () =>
+        net?.networkDiagnostics() ?? const <String, Object?>{},
+    clearDnsCacheOf: () => net?.clearDnsCache(),
+    networkSelfTestOf: () async =>
+        await (net?.runSelfTest() ?? Future<String>.value('')),
   );
 
   /// 存储子门面（落盘位置 / SAF / 可用性）。

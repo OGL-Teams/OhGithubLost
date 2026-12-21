@@ -14,5 +14,9 @@
   "title": "Notifikasi",
   "unread": "Belum dibaca",
   "filterUnread": "Belum dibaca",
-  "emptyUnread": "Tidak ada pesan yang belum dibaca"
+  "emptyUnread": "Tidak ada pesan yang belum dibaca",
+  "searchHint": "Cari peristiwa",
+  "markUnread": "Tandai sebagai belum dibaca",
+  "copyAllVisible": "Salin daftar saat ini",
+  "copiedAll": "Daftar saat ini telah disalin"
 }

@@ -14,5 +14,9 @@
   "title": "Centro de notificaciones",
   "unread": "No leído",
   "filterUnread": "No leídos",
-  "emptyUnread": "No hay mensajes sin leer"
+  "emptyUnread": "No hay mensajes sin leer",
+  "searchHint": "Buscar evento",
+  "markUnread": "Marcar como no leído",
+  "copyAllVisible": "Copiar la lista actual",
+  "copiedAll": "Lista actual copiada"
 }

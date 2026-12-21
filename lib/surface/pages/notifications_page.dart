@@ -27,6 +27,7 @@ import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
+import '../view/widgets/discover_rows.dart';
 import '../view/widgets/og_l_list.dart';
 
 /// 取 `notifications_page` 分片文案。
@@ -100,9 +101,29 @@ class _NotificationsPageState extends State<NotificationsPage> {
   /// 已展开详情的条目（按标识去重）。
   final Set<String> _expanded = <String>{};
 
+  /// 事件搜索词（匹配正文 / 区域）。
+  final TextEditingController _search = TextEditingController();
+
+  /// 区域筛选（`null` = 全部）。
+  String? _areaFilter;
+
+  void _onSearchChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.removeListener(_onSearchChanged);
+    _search.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    _search.addListener(_onSearchChanged);
     // 分级预加载：本页登记的唯一一项是 `currentPage`（档位 ≥1 准入）。
     // 档位 0 / 系统"减少动效"时策略表直接拒收 —— 这里不需要判断档位。
     if (OgLAnimPreload.register(
@@ -123,11 +144,25 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   static String _fmt(DateTime time) {
     final DateTime t = time.toLocal();
+    final DateTime now = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+    final String hms = '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+    if (t.year == now.year && t.month == now.month && t.day == now.day) {
+      return hms;
+    }
+    return '${two(t.month)}-${two(t.day)} $hms';
   }
 
   bool _match(OgLAppLogEntry entry) {
+    final String q = _search.text.trim().toLowerCase();
+    if (q.isNotEmpty &&
+        !entry.message.toLowerCase().contains(q) &&
+        !entry.area.toLowerCase().contains(q)) {
+      return false;
+    }
+    if (_areaFilter != null && entry.area != _areaFilter) {
+      return false;
+    }
     switch (_filter) {
       case 1: // 仅未读
         return !OgLAppLog.instance.isRead(entry);
@@ -138,6 +173,31 @@ class _NotificationsPageState extends State<NotificationsPage> {
         return entry.severity == OgLNoticeSeverity.critical;
       default:
         return true;
+    }
+  }
+
+  /// 当前筛选条件下的可见条目（与 build 的过滤口径一致）。
+  List<OgLAppLogEntry> _visibleEntries() {
+    final List<OgLAppLogEntry> all = OgLAppLog.instance.entries;
+    if (_areaFilter != null &&
+        !all.any((OgLAppLogEntry e) => e.area == _areaFilter)) {
+      // 区域在刷新后被清掉（重置 / 淘汰）：自动解除该筛选。
+      _areaFilter = null;
+    }
+    return all.where(_match).toList();
+  }
+
+  /// 复制当前列表的全部可见条目。
+  Future<void> _copyVisible() async {
+    final List<OgLAppLogEntry> visible = _visibleEntries();
+    if (visible.isEmpty) {
+      return;
+    }
+    final String text =
+        visible.map((OgLAppLogEntry e) => e.toDisplay()).join('\n\n');
+    final bool ok = await ogLCopyText(text, tag: _t('copyAllVisible'));
+    if (mounted && ok) {
+      OgLNotifier.of(context).info(_t('copiedAll'));
     }
   }
 
@@ -168,6 +228,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
           },
         ),
         actions: <Widget>[
+          IconButton(
+            tooltip: _t('copyAllVisible'),
+            icon: const Icon(OgLIcons.copyAll),
+            onPressed: () => unawaited(_copyVisible()),
+          ),
           IconButton(
             tooltip: _t('markAllRead'),
             icon: const Icon(Icons.done_all),
@@ -206,12 +271,57 @@ class _NotificationsPageState extends State<NotificationsPage> {
               },
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              0,
+              OgLSpace.lg,
+              OgLSpace.sm,
+            ),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: _t('searchHint'),
+                prefixIcon: const Icon(Icons.search, size: OgLIconSize.md),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: OgLI18n.instance.t('common', 'close'),
+                        icon: const Icon(Icons.close, size: OgLIconSize.md),
+                        onPressed: _search.clear,
+                      ),
+              ),
+            ),
+          ),
+          ListenableBuilder(
+            listenable: OgLAppLog.instance,
+            builder: (BuildContext context, Widget? _) {
+              final List<String> areas = <String>[];
+              for (final OgLAppLogEntry e in OgLAppLog.instance.entries) {
+                if (e.area.isNotEmpty && !areas.contains(e.area)) {
+                  areas.add(e.area);
+                }
+              }
+              if (areas.length <= 1) {
+                return const SizedBox.shrink();
+              }
+              final int selectedIndex =
+                  _areaFilter == null ? 0 : areas.indexOf(_areaFilter!) + 1;
+              return OgLIssuesFilterChips(
+                selected: selectedIndex < 0 ? 0 : selectedIndex,
+                labels: <String>[_t('filterAll'), ...areas],
+                onSelect: (int index) => setState(() {
+                  _areaFilter = index == 0 ? null : areas[index - 1];
+                }),
+              );
+            },
+          ),
           Expanded(
             child: ListenableBuilder(
               listenable: OgLAppLog.instance,
               builder: (BuildContext context, Widget? _) {
-                final List<OgLAppLogEntry> entries =
-                    OgLAppLog.instance.entries.where(_match).toList();
+                final List<OgLAppLogEntry> entries = _visibleEntries();
                 if (entries.isEmpty) {
                   return OgLAsyncEmptyPane(
                     icon: _filter == 1
@@ -258,6 +368,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           }
                         }),
                         onMarkRead: () => OgLAppLog.instance.markRead(entry),
+                        onMarkUnread: read
+                            ? () => OgLAppLog.instance.markUnread(entry)
+                            : null,
                       ),
                     );
                   },
@@ -300,6 +413,7 @@ class _NotificationTile extends StatelessWidget {
     required this.color,
     required this.onToggle,
     required this.onMarkRead,
+    this.onMarkUnread,
   });
 
   final OgLAppLogEntry entry;
@@ -310,6 +424,7 @@ class _NotificationTile extends StatelessWidget {
   final Color color;
   final VoidCallback onToggle;
   final VoidCallback onMarkRead;
+  final VoidCallback? onMarkUnread;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +513,8 @@ class _NotificationTile extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: OgLSpace.sm),
-                                  Row(
+                                  Wrap(
+                                    spacing: OgLSpace.sm,
                                     children: <Widget>[
                                       TextButton(
                                         onPressed: () {
@@ -415,6 +531,11 @@ class _NotificationTile extends StatelessWidget {
                                         },
                                         child: Text(_t('copy')),
                                       ),
+                                      if (onMarkUnread != null)
+                                        TextButton(
+                                          onPressed: onMarkUnread,
+                                          child: Text(_t('markUnread')),
+                                        ),
                                     ],
                                   ),
                                 ],

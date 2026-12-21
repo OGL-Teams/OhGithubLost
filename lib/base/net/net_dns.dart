@@ -823,6 +823,15 @@ class DnsService {
   String? get lastResolvedVia => _lastVia;
   String? _lastVia;
 
+  /// 清空解析缓存并作废在途解析（设置页「清除 DNS 缓存」用）。
+  ///
+  /// 同时清掉 `lastResolvedVia`，避免界面继续展示已经作废的解析通道。
+  void clearCache() {
+    cache.clear();
+    _inFlight.clear();
+    _lastVia = null;
+  }
+
   /// 本平台是否支持自定义 DNS（明文 UDP / DoH）。
   ///
   /// 原生平台恒为 `true`；**Web 恒为 `false`**——浏览器不提供裸 socket，

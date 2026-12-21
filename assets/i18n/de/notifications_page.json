@@ -14,5 +14,9 @@
   "title": "Benachrichtigungen",
   "unread": "Ungelesen",
   "filterUnread": "Ungelesen",
-  "emptyUnread": "Keine ungelesenen Benachrichtigungen"
+  "emptyUnread": "Keine ungelesenen Benachrichtigungen",
+  "searchHint": "Ereignisse suchen",
+  "markUnread": "Als ungelesen markieren",
+  "copyAllVisible": "Sichtbare Liste kopieren",
+  "copiedAll": "Sichtbare Liste kopiert"
 }

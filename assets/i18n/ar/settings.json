@@ -191,5 +191,19 @@
   "close": "إغلاق",
   "ok": "موافق",
   "startupSound": "صوت بدء التشغيل",
-  "dnsCustomInvalid": "عنوان IP الخاص بأداة التحليل أو نقطة نهاية DoH غير صالح (تدعم DoH بروتوكول https:// فقط)"
+  "dnsCustomInvalid": "عنوان IP الخاص بأداة التحليل أو نقطة نهاية DoH غير صالح (تدعم DoH بروتوكول https:// فقط)",
+  "netDiagTitle": "فحص الشبكة",
+  "netDiagVia": "قناة الاستعلام الأخيرة",
+  "netDiagCache": "ذاكرة DNS المؤقتة",
+  "netDiagCount": "{count} عنصرًا",
+  "netDiagRequests": "إحصائيات النقل",
+  "netDiagStatsLine": "{req} طلبًا · {fail} فاشلًا · {retry} إعادة محاولة · المتوسط {ms} مللي ثانية",
+  "netDiagClearCache": "مسح ذاكرة DNS المؤقتة",
+  "netDiagRun": "تشغيل الفحص الذاتي للشبكة",
+  "netDiagReport": "نتائج الفحص الذاتي",
+  "netDiagCacheCleared": "تمت مسح ذاكرة DNS المؤقتة",
+  "netDiagDegraded": "بوابة الشبكة: الوضع المتدهور",
+  "netDiagNormal": "بوابة الشبكة: الوضع الطبيعي",
+  "netDiagNone": "لا يوجد حاليًا",
+  "netDiagFailed": "فشل الفحص الذاتي: {error}"
 }

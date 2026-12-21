@@ -14,5 +14,9 @@
   "title": "通知中心",
   "unread": "未读",
   "filterUnread": "未读",
-  "emptyUnread": "没有未读消息"
+  "emptyUnread": "没有未读消息",
+  "searchHint": "查找事件",
+  "markUnread": "标记未读",
+  "copyAllVisible": "复制当前列表",
+  "copiedAll": "已复制当前列表"
 }

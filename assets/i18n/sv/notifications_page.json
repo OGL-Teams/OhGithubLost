@@ -14,5 +14,9 @@
   "title": "Notiser",
   "unread": "Oläst",
   "filterUnread": "Olästa",
-  "emptyUnread": "Inga olästa meddelanden"
+  "emptyUnread": "Inga olästa meddelanden",
+  "searchHint": "Sök efter händelser",
+  "markUnread": "Markera som oläst",
+  "copyAllVisible": "Kopiera aktuell lista",
+  "copiedAll": "Aktuell lista har kopierats"
 }

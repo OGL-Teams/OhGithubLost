@@ -14,5 +14,9 @@
   "title": "Bildirim merkezi",
   "unread": "Okunmadı",
   "filterUnread": "Okunmamış",
-  "emptyUnread": "Okunmamış bildirim yok"
+  "emptyUnread": "Okunmamış bildirim yok",
+  "searchHint": "Olayları ara",
+  "markUnread": "Okunmamış olarak işaretle",
+  "copyAllVisible": "Mevcut listeyi kopyala",
+  "copiedAll": "Mevcut liste kopyalandı"
 }

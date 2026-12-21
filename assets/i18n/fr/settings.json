@@ -191,5 +191,19 @@
   "close": "Fermer",
   "ok": "OK",
   "startupSound": "Son de démarrage",
-  "dnsCustomInvalid": "IP de résolveur ou point de terminaison DoH invalide (DoH exige https://)"
+  "dnsCustomInvalid": "IP de résolveur ou point de terminaison DoH invalide (DoH exige https://)",
+  "netDiagTitle": "Diagnostic réseau",
+  "netDiagVia": "Dernière route DNS",
+  "netDiagCache": "Cache DNS",
+  "netDiagCount": "{count} entrées",
+  "netDiagRequests": "Statistiques de transport",
+  "netDiagStatsLine": "Requêtes {req} · Échecs {fail} · Relances {retry} · Moy. {ms} ms",
+  "netDiagClearCache": "Vider le cache DNS",
+  "netDiagRun": "Lancer l'autotest réseau",
+  "netDiagReport": "Résultat de l'autotest",
+  "netDiagCacheCleared": "Cache DNS vidé",
+  "netDiagDegraded": "Passerelle réseau : dégradée",
+  "netDiagNormal": "Passerelle réseau : normale",
+  "netDiagNone": "Aucun",
+  "netDiagFailed": "Échec de l'autotest : {error}"
 }

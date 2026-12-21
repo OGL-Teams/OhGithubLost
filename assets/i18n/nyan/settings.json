@@ -191,5 +191,19 @@
   "close": "关闭喵",
   "ok": "确定喵",
   "startupSound": "启动音效喵",
-  "dnsCustomInvalid": "解析器 IP 或者 DoH 端点无效喵（DoH 只支持 https://）"
+  "dnsCustomInvalid": "解析器 IP 或者 DoH 端点无效喵（DoH 只支持 https://）",
+  "netDiagTitle": "网络体检喵",
+  "netDiagVia": "最近的解析通道喵",
+  "netDiagCache": "DNS 缓存喵",
+  "netDiagCount": "{count} 条喵",
+  "netDiagRequests": "传输统计喵",
+  "netDiagStatsLine": "请求 {req} · 失败 {fail} · 重试 {retry} · 平均 {ms} ms 喵",
+  "netDiagClearCache": "清掉 DNS 缓存喵",
+  "netDiagRun": "跑一下网络自检喵",
+  "netDiagReport": "自检结果喵",
+  "netDiagCacheCleared": "DNS 缓存清掉啦喵",
+  "netDiagDegraded": "网络门禁降级了喵",
+  "netDiagNormal": "网络门禁正常喵",
+  "netDiagNone": "暂无喵",
+  "netDiagFailed": "自检失败了喵：{error}"
 }

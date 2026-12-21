@@ -21,7 +21,7 @@
   "issuesFeed": "Issue-fluo",
   "issuesMine": "Miaj",
   "issuesStar": "Stelumitaj deponejoj",
-  "noResults": "Neniu rezulto por \u201c{query}\u201d",
+  "noResults": "Neniu rezulto por “{query}”",
   "openFileHint": "Frapetu por malfermi la dosieron rekte",
   "private": "Privata",
   "queryHint": "Ŝlosilvorto (subtenas kvalifikilojn repo:… language:…)",
@@ -51,5 +51,8 @@
   "tabUsers": "Uzantoj",
   "userSearch": "Serĉo de uzantoj",
   "userKind": "Uzanto",
-  "orgKind": "Organizo"
+  "orgKind": "Organizo",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

@@ -14,5 +14,9 @@
   "title": "Ilmoituskeskus",
   "unread": "Lukemattomat",
   "filterUnread": "Lukemattomat",
-  "emptyUnread": "Ei lukemattomia viestejä"
+  "emptyUnread": "Ei lukemattomia viestejä",
+  "searchHint": "Hae tapahtumia",
+  "markUnread": "Merkitse lukemattomaksi",
+  "copyAllVisible": "Kopioi nykyinen luettelo",
+  "copiedAll": "Nykyinen luettelo on kopioitu"
 }

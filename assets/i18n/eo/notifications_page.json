@@ -14,5 +14,9 @@
   "title": "Sciigoj",
   "unread": "Nelegitaj",
   "filterUnread": "Nelegitaj",
-  "emptyUnread": "Neniuj nelegitaj sciigoj"
+  "emptyUnread": "Neniuj nelegitaj sciigoj",
+  "searchHint": "Serĉi eventojn",
+  "markUnread": "Marki kiel nelegita",
+  "copyAllVisible": "Kopii videblan liston",
+  "copiedAll": "Videbla listo kopiita"
 }

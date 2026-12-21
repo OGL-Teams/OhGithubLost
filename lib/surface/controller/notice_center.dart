@@ -392,6 +392,17 @@ class OgLAppLog extends ChangeNotifier {
   static String _idOf(OgLAppLogEntry entry) =>
       '${entry.at.microsecondsSinceEpoch}|${entry.area}|${entry.message}';
 
+  /// 对外暴露的条目标识（通知中心页按标识去重展开状态）。
+  static String idOf(OgLAppLogEntry entry) => _idOf(entry);
+
+  /// 标记单条为未读（撤销误点「标记已读」）。
+  void markUnread(OgLAppLogEntry entry) {
+    if (_readIds.remove(_idOf(entry))) {
+      _recountAlerts();
+      notifyListeners();
+    }
+  }
+
   /// 是否已读。
   bool isRead(OgLAppLogEntry entry) => _readIds.contains(_idOf(entry));
 

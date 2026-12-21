@@ -191,5 +191,19 @@
   "close": "Bezárás",
   "ok": "OK",
   "startupSound": "Indítási hang",
-  "dnsCustomInvalid": "Érvénytelen a feloldó IP-címe vagy DoH-végpontja (a DoH csak az https:// protokollt támogatja)"
+  "dnsCustomInvalid": "Érvénytelen a feloldó IP-címe vagy DoH-végpontja (a DoH csak az https:// protokollt támogatja)",
+  "netDiagTitle": "Hálózati állapotellenőrzés",
+  "netDiagVia": "Legutóbbi feloldási csatorna",
+  "netDiagCache": "DNS-puffer",
+  "netDiagCount": "{count} bejegyzés",
+  "netDiagRequests": "Átviteli statisztikák",
+  "netDiagStatsLine": "Kérelem: {req} · Sikertelen: {fail} · Újraindítás: {retry} · Átlag: {ms} ms",
+  "netDiagClearCache": "DNS-puffer törlése",
+  "netDiagRun": "Hálózati öndiagnózis futtatása",
+  "netDiagReport": "Öndiagnózis eredménye",
+  "netDiagCacheCleared": "A DNS-puffer megtörölve",
+  "netDiagDegraded": "Hálózati hozzáférés: lecsökkentett",
+  "netDiagNormal": "Hálózati hozzáférés: normál",
+  "netDiagNone": "Egyelőre nincs",
+  "netDiagFailed": "Az öndiagnózis sikertelen: {error}"
 }

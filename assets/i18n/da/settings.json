@@ -191,5 +191,19 @@
   "close": "Luk",
   "ok": "OK",
   "startupSound": "Opstartslyd",
-  "dnsCustomInvalid": "Ugyldig resolver-IP eller DoH-slutpunkt (DoH understøtter kun https://)"
+  "dnsCustomInvalid": "Ugyldig resolver-IP eller DoH-slutpunkt (DoH understøtter kun https://)",
+  "netDiagTitle": "Netværkskontrol",
+  "netDiagVia": "Seneste resolveringskanal",
+  "netDiagCache": "DNS-cache",
+  "netDiagCount": "{count} poster",
+  "netDiagRequests": "Overførselsstatistik",
+  "netDiagStatsLine": "Anmodninger {req} · Fejlede {fail} · Gentagelser {retry} · Gennemsnit {ms} ms",
+  "netDiagClearCache": "Ryd DNS-cache",
+  "netDiagRun": "Kør netværkskontrol",
+  "netDiagReport": "Resultat af netværkskontrol",
+  "netDiagCacheCleared": "DNS-cache er ryddet",
+  "netDiagDegraded": "Netværksadgang: Nedsat",
+  "netDiagNormal": "Netværksadgang: Normal",
+  "netDiagNone": "Ingen data",
+  "netDiagFailed": "Kontrol mislykkedes: {error}"
 }

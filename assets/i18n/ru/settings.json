@@ -191,5 +191,19 @@
   "close": "Закрыть",
   "ok": "ОК",
   "startupSound": "Звук запуска",
-  "dnsCustomInvalid": "Неверный IP-адрес резолвера или адрес DoH (DoH поддерживает только https://)"
+  "dnsCustomInvalid": "Неверный IP-адрес резолвера или адрес DoH (DoH поддерживает только https://)",
+  "netDiagTitle": "Проверка сети",
+  "netDiagVia": "Последний маршрут DNS",
+  "netDiagCache": "Кэш DNS",
+  "netDiagCount": "записей: {count}",
+  "netDiagRequests": "Статистика передачи",
+  "netDiagStatsLine": "Запросы {req} · Ошибки {fail} · Повторы {retry} · Сред. {ms} мс",
+  "netDiagClearCache": "Очистить кэш DNS",
+  "netDiagRun": "Запустить самопроверку сети",
+  "netDiagReport": "Результат самопроверки",
+  "netDiagCacheCleared": "Кэш DNS очищен",
+  "netDiagDegraded": "Сетевой шлюз: снижена",
+  "netDiagNormal": "Сетевой шлюз: норма",
+  "netDiagNone": "Нет",
+  "netDiagFailed": "Ошибка самопроверки: {error}"
 }

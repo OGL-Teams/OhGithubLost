@@ -51,5 +51,8 @@
   "tabUsers": "用户喵",
   "userSearch": "用户搜索喵",
   "userKind": "用户喵",
-  "orgKind": "组织喵"
+  "orgKind": "组织喵",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

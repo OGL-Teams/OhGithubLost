@@ -51,5 +51,8 @@
   "tabUsers": "Pengguna",
   "userSearch": "Carian pengguna",
   "userKind": "Pengguna",
-  "orgKind": "Organisasi"
+  "orgKind": "Organisasi",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

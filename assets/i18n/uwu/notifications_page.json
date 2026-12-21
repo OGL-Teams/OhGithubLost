@@ -14,5 +14,9 @@
   "title": "Notificationz",
   "unread": "Unwead",
   "filterUnread": "Unwead",
-  "emptyUnread": "No unwead notificationz, uwu"
+  "emptyUnread": "No unwead notificationz, uwu",
+  "searchHint": "Seawch events",
+  "markUnread": "Mawk as unwead",
+  "copyAllVisible": "Copy visibwe wist",
+  "copiedAll": "Visibwe wist copied uwu"
 }

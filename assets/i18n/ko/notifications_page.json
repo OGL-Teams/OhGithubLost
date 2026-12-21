@@ -14,5 +14,9 @@
   "title": "알림 센터",
   "unread": "읽지 않음",
   "filterUnread": "읽지 않음",
-  "emptyUnread": "읽지 않은 알림이 없습니다"
+  "emptyUnread": "읽지 않은 알림이 없습니다",
+  "searchHint": "이벤트 검색",
+  "markUnread": "읽지 않음으로 표시",
+  "copyAllVisible": "현재 목록 전체 복사",
+  "copiedAll": "현재 목록을 복사했습니다"
 }

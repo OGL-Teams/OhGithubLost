@@ -14,5 +14,9 @@
   "title": "通知センター",
   "unread": "未読",
   "filterUnread": "未読",
-  "emptyUnread": "未読のメッセージはありません"
+  "emptyUnread": "未読のメッセージはありません",
+  "searchHint": "イベントを検索",
+  "markUnread": "未読としてマーク",
+  "copyAllVisible": "現在のリストをすべてコピー",
+  "copiedAll": "現在のリストをコピーしました"
 }

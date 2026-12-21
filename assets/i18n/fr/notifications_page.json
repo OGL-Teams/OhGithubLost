@@ -14,5 +14,9 @@
   "title": "Notifications",
   "unread": "Non lu",
   "filterUnread": "Non lu",
-  "emptyUnread": "Aucune notification non lue"
+  "emptyUnread": "Aucune notification non lue",
+  "searchHint": "Rechercher des événements",
+  "markUnread": "Marquer comme non lu",
+  "copyAllVisible": "Copier la liste visible",
+  "copiedAll": "Liste visible copiée"
 }

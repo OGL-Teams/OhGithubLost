@@ -191,5 +191,19 @@
   "close": "Stäng",
   "ok": "OK",
   "startupSound": "Startljud",
-  "dnsCustomInvalid": "Ogiltig IP-adress för DNS-uppslag eller DoH-slutpunkt (DoH stöder endast https://)"
+  "dnsCustomInvalid": "Ogiltig IP-adress för DNS-uppslag eller DoH-slutpunkt (DoH stöder endast https://)",
+  "netDiagTitle": "Nätverkskontroll",
+  "netDiagVia": "Senaste resolveringskanal",
+  "netDiagCache": "DNS-cache",
+  "netDiagCount": "{count} poster",
+  "netDiagRequests": "Överföringsstatistik",
+  "netDiagStatsLine": "Förfrågningar {req} · Misslyckade {fail} · Försök {retry} · Genomsnitt {ms} ms",
+  "netDiagClearCache": "Rensa DNS-cache",
+  "netDiagRun": "Kör nätverkskontroll",
+  "netDiagReport": "Kontrollresultat",
+  "netDiagCacheCleared": "DNS-cachen har rensats",
+  "netDiagDegraded": "Nätverksgräns: nedgraderad",
+  "netDiagNormal": "Nätverksgräns: normal",
+  "netDiagNone": "Inga för närvarande",
+  "netDiagFailed": "Kontroll misslyckades: {error}"
 }

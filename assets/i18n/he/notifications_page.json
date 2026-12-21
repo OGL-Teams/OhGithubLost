@@ -14,5 +14,9 @@
   "title": "מרכז התראות",
   "unread": "לא נקרא",
   "filterUnread": "לא נקרא",
-  "emptyUnread": "אין הודעות שלא נקראו"
+  "emptyUnread": "אין הודעות שלא נקראו",
+  "searchHint": "חיפוש אחר אירועים",
+  "markUnread": "סימון כלא נקרא",
+  "copyAllVisible": "העתקת הרשימה הנוכחית",
+  "copiedAll": "הרשימה הנוכחית הועתקה"
 }

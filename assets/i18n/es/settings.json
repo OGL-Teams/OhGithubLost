@@ -191,5 +191,19 @@
   "close": "Cerrar",
   "ok": "Aceptar",
   "startupSound": "Sonido de inicio",
-  "dnsCustomInvalid": "La IP del analizador o el punto final de DoH no son válidos (DoH solo es compatible con https://)"
+  "dnsCustomInvalid": "La IP del analizador o el punto final de DoH no son válidos (DoH solo es compatible con https://)",
+  "netDiagTitle": "Diagnóstico de red",
+  "netDiagVia": "Canal de resolución reciente",
+  "netDiagCache": "Caché DNS",
+  "netDiagCount": "{count} elementos",
+  "netDiagRequests": "Estadísticas de transferencia",
+  "netDiagStatsLine": "{req} solicitudes · {fail} fallidas · {retry} reintentos · Promedio: {ms} ms",
+  "netDiagClearCache": "Borrar caché DNS",
+  "netDiagRun": "Ejecutar autodiagnóstico de red",
+  "netDiagReport": "Resultados del autodiagnóstico",
+  "netDiagCacheCleared": "Caché DNS borrada",
+  "netDiagDegraded": "Control de red: degradado",
+  "netDiagNormal": "Control de red: normal",
+  "netDiagNone": "Ninguno por el momento",
+  "netDiagFailed": "Error en el autodiagnóstico: {error}"
 }

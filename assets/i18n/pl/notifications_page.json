@@ -14,5 +14,9 @@
   "title": "Centrum powiadomień",
   "unread": "Nieprzeczytane",
   "filterUnread": "Nieprzeczytane",
-  "emptyUnread": "Brak nieprzeczytanych wiadomości"
+  "emptyUnread": "Brak nieprzeczytanych wiadomości",
+  "searchHint": "Wyszukaj zdarzenia",
+  "markUnread": "Oznacz jako nieprzeczytane",
+  "copyAllVisible": "Skopiuj bieżącą listę",
+  "copiedAll": "Bieżąca lista została skopiowana"
 }

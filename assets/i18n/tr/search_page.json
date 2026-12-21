@@ -51,5 +51,8 @@
   "tabUsers": "Kullanıcılar",
   "userSearch": "Kullanıcı Arama",
   "userKind": "Kullanıcı",
-  "orgKind": "Kuruluş"
+  "orgKind": "Kuruluş",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

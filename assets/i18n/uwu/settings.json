@@ -191,5 +191,19 @@
   "close": "Cwose",
   "ok": "OK owo",
   "startupSound": "Stawtup sound",
-  "dnsCustomInvalid": "Invawid wesowvew IP ow DoH endpoint (DoH wequiwes https://)"
+  "dnsCustomInvalid": "Invawid wesowvew IP ow DoH endpoint (DoH wequiwes https://)",
+  "netDiagTitle": "Network check uwu",
+  "netDiagVia": "Wast DNS woute",
+  "netDiagCache": "DNS cache uwu",
+  "netDiagCount": "{count} entwiez",
+  "netDiagRequests": "Twanspowt statz",
+  "netDiagStatsLine": "Wequestz {req} · Failz {fail} · Wetwied {retry} · Avg {ms} ms",
+  "netDiagClearCache": "Cweaw DNS cache",
+  "netDiagRun": "Wun network sewf-test",
+  "netDiagReport": "Sewf-test wesuwt",
+  "netDiagCacheCleared": "DNS cache cweawed uwu",
+  "netDiagDegraded": "Network gate: degwaded",
+  "netDiagNormal": "Network gate: okay",
+  "netDiagNone": "None uwu",
+  "netDiagFailed": "Sewf-test failed: {error}"
 }

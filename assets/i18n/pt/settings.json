@@ -191,5 +191,19 @@
   "close": "Fechar",
   "ok": "OK",
   "startupSound": "Som de inicialização",
-  "dnsCustomInvalid": "O IP do resolvedor ou o endpoint DoH é inválido (DoH suporta apenas https://)"
+  "dnsCustomInvalid": "O IP do resolvedor ou o endpoint DoH é inválido (DoH suporta apenas https://)",
+  "netDiagTitle": "Diagnóstico de rede",
+  "netDiagVia": "Canal de resolução mais recente",
+  "netDiagCache": "Cache DNS",
+  "netDiagCount": "{count} itens",
+  "netDiagRequests": "Estatísticas de transmissão",
+  "netDiagStatsLine": "{req} solicitações · {fail} falhas · {retry} retries · Média de {ms} ms",
+  "netDiagClearCache": "Limpar cache DNS",
+  "netDiagRun": "Executar autodiagnóstico de rede",
+  "netDiagReport": "Resultados do autodiagnóstico",
+  "netDiagCacheCleared": "Cache DNS limpa",
+  "netDiagDegraded": "Controle de rede: Degradado",
+  "netDiagNormal": "Controle de rede: Normal",
+  "netDiagNone": "Nenhum no momento",
+  "netDiagFailed": "Autodiagnóstico falhou: {error}"
 }

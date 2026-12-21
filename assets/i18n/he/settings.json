@@ -191,5 +191,19 @@
   "close": "סגירה",
   "ok": "אישור",
   "startupSound": "צליל אתחול",
-  "dnsCustomInvalid": "כתובת ה-IP של מנתח השמות או נקודת הקצה של DoH אינן תקינות (DoH תומך רק ב-https://)"
+  "dnsCustomInvalid": "כתובת ה-IP של מנתח השמות או נקודת הקצה של DoH אינן תקינות (DoH תומך רק ב-https://)",
+  "netDiagTitle": "בדיקת רשת",
+  "netDiagVia": "ערוץ פירוש האחרון",
+  "netDiagCache": "מטמון DNS",
+  "netDiagCount": "{count} פריטים",
+  "netDiagRequests": "סטטיסטיקות העברה",
+  "netDiagStatsLine": "בקשות {req} · כשלים {fail} · ניסיונות חוזרים {retry} · ממוצע {ms} ms",
+  "netDiagClearCache": "ניקוי מטמון DNS",
+  "netDiagRun": "הפעלת בדיקת רשת עצמית",
+  "netDiagReport": "תוצאות הבדיקה העצמית",
+  "netDiagCacheCleared": "מטמון DNS נוקה",
+  "netDiagDegraded": "גישה לרשת: מצב מופחת",
+  "netDiagNormal": "גישה לרשת: תקין",
+  "netDiagNone": "עדיין אין",
+  "netDiagFailed": "בדיקה עצמית נכשלה: {error}"
 }

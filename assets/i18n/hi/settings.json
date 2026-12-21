@@ -191,5 +191,19 @@
   "close": "बंद करें",
   "ok": "ठीक है",
   "startupSound": "स्टार्टअप ध्वनि",
-  "dnsCustomInvalid": "पार्सर IP या DoH एंडपॉइंट अमान्य है (DoH केवल https:// को समर्थन देता है)"
+  "dnsCustomInvalid": "पार्सर IP या DoH एंडपॉइंट अमान्य है (DoH केवल https:// को समर्थन देता है)",
+  "netDiagTitle": "नेटवर्क स्वास्थ्य जाँच",
+  "netDiagVia": "हाल ही में विश्लेषित चैनल",
+  "netDiagCache": "DNS कैश",
+  "netDiagCount": "{count} आइटम",
+  "netDiagRequests": "ट्रांसमिशन आँकड़े",
+  "netDiagStatsLine": "अनुरोध {req} · विफलताएँ {fail} · पुनः प्रयास {retry} · औसत {ms} ms",
+  "netDiagClearCache": "DNS कैश साफ़ करें",
+  "netDiagRun": "नेटवर्क स्व-जाँच चलाएँ",
+  "netDiagReport": "स्व-जाँच परिणाम",
+  "netDiagCacheCleared": "DNS कैश साफ़ कर दिया गया है",
+  "netDiagDegraded": "नेटवर्क पहुँच: निम्न स्तर पर",
+  "netDiagNormal": "नेटवर्क पहुँच: सामान्य",
+  "netDiagNone": "अभी उपलब्ध नहीं",
+  "netDiagFailed": "स्व-जाँच विफल: {error}"
 }

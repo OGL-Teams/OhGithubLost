@@ -14,5 +14,9 @@
   "title": "Pusat notifikasi",
   "unread": "Belum dibaca",
   "filterUnread": "Belum dibaca",
-  "emptyUnread": "Tiada mesej yang belum dibaca"
+  "emptyUnread": "Tiada mesej yang belum dibaca",
+  "searchHint": "Cari peristiwa",
+  "markUnread": "Tandakan sebagai belum dibaca",
+  "copyAllVisible": "Salin senarai semasa",
+  "copiedAll": "Senarai semasa telah disalin"
 }

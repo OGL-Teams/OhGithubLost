@@ -14,5 +14,9 @@
   "title": "通知中心喵",
   "unread": "未读喵",
   "filterUnread": "未读喵",
-  "emptyUnread": "没有未读消息喵～"
+  "emptyUnread": "没有未读消息喵～",
+  "searchHint": "找找事件喵",
+  "markUnread": "标成未读喵",
+  "copyAllVisible": "抄下当前列表喵",
+  "copiedAll": "当前列表抄好啦喵"
 }

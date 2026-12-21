@@ -51,5 +51,8 @@
   "tabUsers": "旅人",
   "userSearch": "寻找旅人",
   "userKind": "旅人",
-  "orgKind": "组织"
+  "orgKind": "组织",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

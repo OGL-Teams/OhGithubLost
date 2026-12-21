@@ -14,5 +14,9 @@
   "title": "Meldingen",
   "unread": "Ongelezen",
   "filterUnread": "Ongelezen",
-  "emptyUnread": "Geen ongelezen meldingen"
+  "emptyUnread": "Geen ongelezen meldingen",
+  "searchHint": "Zoek naar gebeurtenissen",
+  "markUnread": "Markeren als ongelezen",
+  "copyAllVisible": "Huidige lijst kopiëren",
+  "copiedAll": "Huidige lijst gekopieerd"
 }

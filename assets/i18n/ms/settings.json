@@ -191,5 +191,19 @@
   "close": "Tutup",
   "ok": "OK",
   "startupSound": "Bunyi permulaan",
-  "dnsCustomInvalid": "IP penghurai atau titik akhir DoH tidak sah (DoH hanya menyokong https://)"
+  "dnsCustomInvalid": "IP penghurai atau titik akhir DoH tidak sah (DoH hanya menyokong https://)",
+  "netDiagTitle": "Pemeriksaan Rangkaian",
+  "netDiagVia": "Saluran Resolusi Terkini",
+  "netDiagCache": "Cache DNS",
+  "netDiagCount": "{count} entri",
+  "netDiagRequests": "Statistik Pemindahan",
+  "netDiagStatsLine": "Permintaan {req} · Gagal {fail} · Cuba Semula {retry} · Purata {ms} ms",
+  "netDiagClearCache": "Padam Cache DNS",
+  "netDiagRun": "Jalankan Pemeriksaan Kendiri Rangkaian",
+  "netDiagReport": "Keputusan Pemeriksaan Kendiri",
+  "netDiagCacheCleared": "Cache DNS telah dipadam",
+  "netDiagDegraded": "Kawalan Rangkaian: Diturunkan",
+  "netDiagNormal": "Kawalan Rangkaian: Normal",
+  "netDiagNone": "Tiada buat masa ini",
+  "netDiagFailed": "Pemeriksaan Kendiri Gagal: {error}"
 }

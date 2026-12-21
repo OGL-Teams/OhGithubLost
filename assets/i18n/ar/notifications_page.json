@@ -14,5 +14,9 @@
   "title": "مركز الإشعارات",
   "unread": "غير مقروء",
   "filterUnread": "غير مقروء",
-  "emptyUnread": "لا توجد رسائل غير مقروءة"
+  "emptyUnread": "لا توجد رسائل غير مقروءة",
+  "searchHint": "البحث عن حدث",
+  "markUnread": "تحديد كغير مقروء",
+  "copyAllVisible": "نسخ القائمة الحالية",
+  "copiedAll": "تم نسخ القائمة الحالية"
 }

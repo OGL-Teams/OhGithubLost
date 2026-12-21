@@ -191,5 +191,19 @@
   "close": "Đóng",
   "ok": "Đồng ý",
   "startupSound": "Âm thanh khởi động",
-  "dnsCustomInvalid": "IP của trình phân giải hoặc điểm cuối DoH không hợp lệ (DoH chỉ hỗ trợ https://)"
+  "dnsCustomInvalid": "IP của trình phân giải hoặc điểm cuối DoH không hợp lệ (DoH chỉ hỗ trợ https://)",
+  "netDiagTitle": "Kiểm tra mạng",
+  "netDiagVia": "Kênh phân giải gần đây",
+  "netDiagCache": "Bộ nhớ đệm DNS",
+  "netDiagCount": "{count} mục",
+  "netDiagRequests": "Thống kê truyền tải",
+  "netDiagStatsLine": "Yêu cầu {req} · Thất bại {fail} · Thử lại {retry} · Trung bình {ms} ms",
+  "netDiagClearCache": "Xóa bộ nhớ đệm DNS",
+  "netDiagRun": "Chạy tự kiểm tra mạng",
+  "netDiagReport": "Kết quả tự kiểm tra",
+  "netDiagCacheCleared": "Đã xóa bộ nhớ đệm DNS",
+  "netDiagDegraded": "Kiểm soát mạng: Hạ cấp",
+  "netDiagNormal": "Kiểm soát mạng: Bình thường",
+  "netDiagNone": "Chưa có",
+  "netDiagFailed": "Tự kiểm tra thất bại: {error}"
 }

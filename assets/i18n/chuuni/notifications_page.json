@@ -14,5 +14,9 @@
   "title": "通知中心",
   "unread": "未读",
   "filterUnread": "未读",
-  "emptyUnread": "没有未读消息"
+  "emptyUnread": "没有未读消息",
+  "searchHint": "搜寻命运的事件",
+  "markUnread": "刻为未读之印",
+  "copyAllVisible": "抄录此刻的列表",
+  "copiedAll": "此刻的列表已抄录"
 }

@@ -191,5 +191,19 @@
   "close": "Lukk",
   "ok": "OK",
   "startupSound": "Oppstartslyd",
-  "dnsCustomInvalid": "Ugyldig IP-adresse for oppslag eller DoH-sluttpunkt (DoH støtter bare https://)"
+  "dnsCustomInvalid": "Ugyldig IP-adresse for oppslag eller DoH-sluttpunkt (DoH støtter bare https://)",
+  "netDiagTitle": "Nettverkskontroll",
+  "netDiagVia": "Siste oppslagskanal",
+  "netDiagCache": "DNS-cache",
+  "netDiagCount": "{count} oppføringer",
+  "netDiagRequests": "Overføringsstatistikk",
+  "netDiagStatsLine": "Forespørsler {req} · Feil {fail} · Gjentakelser {retry} · Gjennomsnitt {ms} ms",
+  "netDiagClearCache": "Tøm DNS-cache",
+  "netDiagRun": "Kjør nettverkskontroll",
+  "netDiagReport": "Resultat av kontrollen",
+  "netDiagCacheCleared": "DNS-cachen er tømt",
+  "netDiagDegraded": "Nettverkskontroll: Nedgradert",
+  "netDiagNormal": "Nettverkskontroll: Normal",
+  "netDiagNone": "Ingen foreløpig",
+  "netDiagFailed": "Kontrollen mislyktes: {error}"
 }

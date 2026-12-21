@@ -191,5 +191,19 @@
   "close": "Tutup",
   "ok": "Oke",
   "startupSound": "Suara mulai",
-  "dnsCustomInvalid": "IP resolver atau titik akhir DoH tidak valid (DoH hanya mendukung https://)"
+  "dnsCustomInvalid": "IP resolver atau titik akhir DoH tidak valid (DoH hanya mendukung https://)",
+  "netDiagTitle": "Pemeriksaan Jaringan",
+  "netDiagVia": "Saluran Resolusi Terbaru",
+  "netDiagCache": "Cache DNS",
+  "netDiagCount": "{count} entri",
+  "netDiagRequests": "Statistik Transfer",
+  "netDiagStatsLine": "Permintaan {req} · Gagal {fail} · Coba Ulang {retry} · Rata-rata {ms} ms",
+  "netDiagClearCache": "Hapus Cache DNS",
+  "netDiagRun": "Jalankan Pemeriksaan Mandiri Jaringan",
+  "netDiagReport": "Hasil Pemeriksaan Mandiri",
+  "netDiagCacheCleared": "Cache DNS telah dihapus",
+  "netDiagDegraded": "Akses Jaringan: Diturunkan",
+  "netDiagNormal": "Akses Jaringan: Normal",
+  "netDiagNone": "Tidak ada",
+  "netDiagFailed": "Pemeriksaan Mandiri Gagal: {error}"
 }

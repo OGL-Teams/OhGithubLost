@@ -51,5 +51,8 @@
   "tabUsers": "Sailors",
   "userSearch": "Sailor Search",
   "userKind": "Sailor",
-  "orgKind": "Company"
+  "orgKind": "Company",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

@@ -14,5 +14,9 @@
   "title": "通知",
   "unread": "未讀",
   "filterUnread": "未讀",
-  "emptyUnread": "沒有未讀通知"
+  "emptyUnread": "沒有未讀通知",
+  "searchHint": "搜尋事件",
+  "markUnread": "標記未讀",
+  "copyAllVisible": "複製目前列表",
+  "copiedAll": "已複製目前列表"
 }

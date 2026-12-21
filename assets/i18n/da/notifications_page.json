@@ -14,5 +14,9 @@
   "title": "Notifikationer",
   "unread": "Ulæste",
   "filterUnread": "Ulæste",
-  "emptyUnread": "Ingen ulæste notifikationer"
+  "emptyUnread": "Ingen ulæste notifikationer",
+  "searchHint": "Søg efter hændelser",
+  "markUnread": "Marker som ulæst",
+  "copyAllVisible": "Kopier den aktuelle liste",
+  "copiedAll": "Den aktuelle liste er kopieret"
 }

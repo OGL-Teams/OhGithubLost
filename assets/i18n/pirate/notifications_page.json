@@ -14,5 +14,9 @@
   "title": "Notification Hub",
   "unread": "Unread",
   "filterUnread": "Unread",
-  "emptyUnread": "Nary an unread message aboard"
+  "emptyUnread": "Nary an unread message aboard",
+  "searchHint": "Search the logbook",
+  "markUnread": "Mark as unread",
+  "copyAllVisible": "Copy the visible list",
+  "copiedAll": "Visible list copied"
 }

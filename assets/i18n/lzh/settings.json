@@ -191,5 +191,19 @@
   "close": "闭之",
   "ok": "定",
   "startupSound": "启动之音",
-  "dnsCustomInvalid": "解析器 IP 或 DoH 之端无效（DoH 唯支 https://）"
+  "dnsCustomInvalid": "解析器 IP 或 DoH 之端无效（DoH 唯支 https://）",
+  "netDiagTitle": "網脈診候",
+  "netDiagVia": "邇來所由之解析",
+  "netDiagCache": "域名暫記",
+  "netDiagCount": "{count} 項",
+  "netDiagRequests": "傳輸之數",
+  "netDiagStatsLine": "求 {req} · 敗 {fail} · 復試 {retry} · 均 {ms} 毫秒",
+  "netDiagClearCache": "清域名暫記",
+  "netDiagRun": "行網絡自診",
+  "netDiagReport": "自診之報",
+  "netDiagCacheCleared": "域名暫記已清",
+  "netDiagDegraded": "網絡之禁：已降",
+  "netDiagNormal": "網絡之禁：如常",
+  "netDiagNone": "無",
+  "netDiagFailed": "自診不成：{error}"
 }

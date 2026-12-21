@@ -191,5 +191,19 @@
   "close": "Zavřít",
   "ok": "OK",
   "startupSound": "Zvuk spuštění",
-  "dnsCustomInvalid": "Neplatná IP adresa resolveru nebo koncový bod DoH (DoH podporuje pouze https://)"
+  "dnsCustomInvalid": "Neplatná IP adresa resolveru nebo koncový bod DoH (DoH podporuje pouze https://)",
+  "netDiagTitle": "Síťová diagnostika",
+  "netDiagVia": "Naposledy použitý kanál",
+  "netDiagCache": "Mezipaměť DNS",
+  "netDiagCount": "{count} položek",
+  "netDiagRequests": "Statistika přenosu",
+  "netDiagStatsLine": "Požadavky {req} · Neúspěšné {fail} · Opakování {retry} · Průměr {ms} ms",
+  "netDiagClearCache": "Vymazat mezipaměť DNS",
+  "netDiagRun": "Spustit síťovou kontrolu",
+  "netDiagReport": "Výsledek kontroly",
+  "netDiagCacheCleared": "Mezipaměť DNS byla vymazána",
+  "netDiagDegraded": "Síťový přístup: snížená úroveň",
+  "netDiagNormal": "Síťový přístup: normální",
+  "netDiagNone": "Není k dispozici",
+  "netDiagFailed": "Kontrola selhala: {error}"
 }

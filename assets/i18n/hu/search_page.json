@@ -51,5 +51,8 @@
   "tabUsers": "Felhasználók",
   "userSearch": "Felhasználókeresés",
   "userKind": "Felhasználó",
-  "orgKind": "Szervezet"
+  "orgKind": "Szervezet",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

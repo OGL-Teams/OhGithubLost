@@ -191,5 +191,19 @@
   "close": "닫기",
   "ok": "확인",
   "startupSound": "시작 소리",
-  "dnsCustomInvalid": "해석기 IP 또는 DoH 엔드포인트가 유효하지 않습니다(DoH는 https://만 지원합니다)"
+  "dnsCustomInvalid": "해석기 IP 또는 DoH 엔드포인트가 유효하지 않습니다(DoH는 https://만 지원합니다)",
+  "netDiagTitle": "네트워크 진단",
+  "netDiagVia": "최근 조회 경로",
+  "netDiagCache": "DNS 캐시",
+  "netDiagCount": "{count}개",
+  "netDiagRequests": "전송 통계",
+  "netDiagStatsLine": "요청 {req} · 실패 {fail} · 재시도 {retry} · 평균 {ms} ms",
+  "netDiagClearCache": "DNS 캐시 지우기",
+  "netDiagRun": "네트워크 자가 진단 실행",
+  "netDiagReport": "자가 진단 결과",
+  "netDiagCacheCleared": "DNS 캐시를 지웠습니다",
+  "netDiagDegraded": "네트워크 게이트웨이: 상태 저하",
+  "netDiagNormal": "네트워크 게이트웨이: 정상",
+  "netDiagNone": "없음",
+  "netDiagFailed": "자가 진단 실패: {error}"
 }

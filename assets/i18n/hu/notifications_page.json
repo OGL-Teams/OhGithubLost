@@ -14,5 +14,9 @@
   "title": "Értesítések",
   "unread": "Olvasatlan",
   "filterUnread": "Olvasatlan",
-  "emptyUnread": "Nincs olvasatlan üzenet"
+  "emptyUnread": "Nincs olvasatlan üzenet",
+  "searchHint": "Esemény keresése",
+  "markUnread": "Megjelölés olvasatlanként",
+  "copyAllVisible": "A jelenlegi lista másolása",
+  "copiedAll": "A jelenlegi lista másolva"
 }

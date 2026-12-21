@@ -14,5 +14,9 @@
   "title": "星讯中心",
   "unread": "未读",
   "filterUnread": "未读",
-  "emptyUnread": "没有未读的星讯"
+  "emptyUnread": "没有未读的星讯",
+  "searchHint": "找找记录",
+  "markUnread": "标回未读",
+  "copyAllVisible": "抄下当前列表",
+  "copiedAll": "当前列表抄下来啦"
 }

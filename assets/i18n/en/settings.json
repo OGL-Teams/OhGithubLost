@@ -191,5 +191,19 @@
   "close": "Close",
   "ok": "OK",
   "startupSound": "Startup sound",
-  "dnsCustomInvalid": "Invalid resolver IP or DoH endpoint (DoH requires https://)"
+  "dnsCustomInvalid": "Invalid resolver IP or DoH endpoint (DoH requires https://)",
+  "netDiagTitle": "Network check",
+  "netDiagVia": "Last DNS route",
+  "netDiagCache": "DNS cache",
+  "netDiagCount": "{count} entries",
+  "netDiagRequests": "Transport stats",
+  "netDiagStatsLine": "Requests {req} · Failed {fail} · Retried {retry} · Avg {ms} ms",
+  "netDiagClearCache": "Clear DNS cache",
+  "netDiagRun": "Run network self-test",
+  "netDiagReport": "Self-test report",
+  "netDiagCacheCleared": "DNS cache cleared",
+  "netDiagDegraded": "Network gate: degraded",
+  "netDiagNormal": "Network gate: normal",
+  "netDiagNone": "None",
+  "netDiagFailed": "Self-test failed: {error}"
 }

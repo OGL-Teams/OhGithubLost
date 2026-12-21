@@ -51,5 +51,8 @@
   "tabUsers": "Brugere",
   "userSearch": "Brugersøgning",
   "userKind": "Bruger",
-  "orgKind": "Organisation"
+  "orgKind": "Organisation",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }

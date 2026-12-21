@@ -191,5 +191,19 @@
   "close": "Schließen",
   "ok": "OK",
   "startupSound": "Startton",
-  "dnsCustomInvalid": "Ungültige Resolver-IP oder DoH-Adresse (DoH erfordert https://)"
+  "dnsCustomInvalid": "Ungültige Resolver-IP oder DoH-Adresse (DoH erfordert https://)",
+  "netDiagTitle": "Netzprüfung",
+  "netDiagVia": "Letzte DNS-Route",
+  "netDiagCache": "DNS-Cache",
+  "netDiagCount": "{count} Einträge",
+  "netDiagRequests": "Übertragungsstatistik",
+  "netDiagStatsLine": "Anfragen {req} · Fehlgeschlagen {fail} · Wiederholt {retry} · Ø {ms} ms",
+  "netDiagClearCache": "DNS-Cache leeren",
+  "netDiagRun": "Netz-Selbsttest starten",
+  "netDiagReport": "Selbsttest-Ergebnis",
+  "netDiagCacheCleared": "DNS-Cache geleert",
+  "netDiagDegraded": "Netz-Gate: beeinträchtigt",
+  "netDiagNormal": "Netz-Gate: normal",
+  "netDiagNone": "Keine",
+  "netDiagFailed": "Selbsttest fehlgeschlagen: {error}"
 }

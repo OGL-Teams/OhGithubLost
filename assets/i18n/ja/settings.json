@@ -191,5 +191,19 @@
   "close": "閉じる",
   "ok": "OK",
   "startupSound": "起動サウンド",
-  "dnsCustomInvalid": "解析器のIPまたはDoHエンドポイントが無効です（DoHはhttps://のみサポートしています）"
+  "dnsCustomInvalid": "解析器のIPまたはDoHエンドポイントが無効です（DoHはhttps://のみサポートしています）",
+  "netDiagTitle": "ネットワーク診断",
+  "netDiagVia": "最近の解析チャネル",
+  "netDiagCache": "DNSキャッシュ",
+  "netDiagCount": "{count} 件",
+  "netDiagRequests": "転送統計",
+  "netDiagStatsLine": "リクエスト {req} · 失敗 {fail} · 再試行 {retry} · 平均 {ms} ms",
+  "netDiagClearCache": "DNSキャッシュをクリア",
+  "netDiagRun": "ネットワーク自己診断を実行",
+  "netDiagReport": "自己診断結果",
+  "netDiagCacheCleared": "DNSキャッシュをクリアしました",
+  "netDiagDegraded": "ネットワークゲートウェイ：ダウングレード",
+  "netDiagNormal": "ネットワークゲートウェイ：正常",
+  "netDiagNone": "なし",
+  "netDiagFailed": "自己診断に失敗しました：{error}"
 }

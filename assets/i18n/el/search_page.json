@@ -51,5 +51,8 @@
   "tabUsers": "Χρήστες",
   "userSearch": "Αναζήτηση χρηστών",
   "userKind": "Χρήστης",
-  "orgKind": "Οργάνωση"
+  "orgKind": "Οργάνωση",
+  "catPython": "Python",
+  "catGo": "Go",
+  "catJs": "JavaScript"
 }
