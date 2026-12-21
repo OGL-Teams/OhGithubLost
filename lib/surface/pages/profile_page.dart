@@ -322,7 +322,7 @@ class _ProfilePageState extends State<ProfilePage> {
           padding: const EdgeInsets.only(bottom: OgLSpace.xl),
           children: OgLRevealList.of(context, <Widget>[
             // ── 顶部：当前账号主卡（头像 / 昵称 / 登录名 / 快捷切换）──────
-            _heroCard(theme, controller, accounts, active),
+            _heroBanner(theme, controller, accounts, active),
             // ── 快捷入口：草稿 / Gist / 设置（三列卡片）────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -334,7 +334,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Row(
                 children: <Widget>[
                   Expanded(
-                    child: _quickCard(
+                    child: _quickTile(
                       theme,
                       icon: Icons.edit_note,
                       label: _t('drafts'),
@@ -344,7 +344,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Expanded(
-                    child: _quickCard(
+                    child: _quickTile(
                       theme,
                       icon: Icons.article_outlined,
                       label: _t('gists'),
@@ -353,7 +353,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Expanded(
-                    child: _quickCard(
+                    child: _quickTile(
                       theme,
                       icon: Icons.settings_outlined,
                       label: _t('settings'),
@@ -489,7 +489,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   /// 顶部主卡：当前账号（或未登录提示）。
-  Widget _heroCard(
+  Widget _heroBanner(
     ThemeData theme,
     AsyncController<List<GhAccount>> controller,
     List<GhAccount> accounts,
@@ -576,7 +576,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   /// 快捷入口小卡（图标 + 名称 + 可选角标）。
-  Widget _quickCard(
+  Widget _quickTile(
     ThemeData theme, {
     required IconData icon,
     required String label,
