@@ -16,13 +16,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controller/error_presenter.dart';
 import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
-import '../view/tokens/og_l_font.dart';
+import '../view/theme.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
@@ -87,7 +89,13 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
       }
     } on Object catch (error) {
       if (mounted) {
-        setState(() => _report = _t('netDiagFailed', {'error': '$error'}));
+        setState(() => _report = _t('netDiagFailed', {
+              'error': ogLUserError(
+                error,
+                area: '网络', // i18n-allow: 日志区域名
+                action: '网络自检', // i18n-allow: 日志动作名
+              ),
+            }));
       }
     } finally {
       if (mounted) {
