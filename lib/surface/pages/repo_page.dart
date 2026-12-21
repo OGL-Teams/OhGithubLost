@@ -440,8 +440,9 @@ class _RepoPageState extends State<RepoPage> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) => SearchResultsPage(
           surface: widget.surface,
-          query: 'repo:$_full ',
+          query: '',
           mode: 1,
+          repoScope: _full,
         ),
       ),
     );

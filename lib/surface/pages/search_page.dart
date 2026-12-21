@@ -1654,6 +1654,7 @@ class SearchResultsPage extends StatefulWidget {
     required this.surface,
     required this.query,
     required this.mode,
+    this.repoScope,
     super.key,
   });
 
@@ -1663,8 +1664,11 @@ class SearchResultsPage extends StatefulWidget {
   /// 初始查询词。
   final String query;
 
-  /// 初始模式（0 仓库 / 1 代码）。
+  /// 初始模式（0 仓库 / 1 代码 / 2 用户）。
   final int mode;
+
+  /// 仓库内搜索作用域（`owner/name`）：代码搜索自动附加 `repo:` 限定。
+  final String? repoScope;
 
   @override
   State<SearchResultsPage> createState() => _SearchResultsPageState();
@@ -1706,7 +1710,13 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   }
 
   Future<void> _run() async {
-    final String q = _input.text.trim();
+    final String rawQuery = _input.text.trim();
+    final String q = widget.repoScope != null &&
+            widget.repoScope!.isNotEmpty &&
+            _mode == 1 &&
+            !rawQuery.contains('repo:')
+        ? 'repo:${widget.repoScope} $rawQuery'
+        : rawQuery;
     if (q.isEmpty) {
       // ★ 清空搜索词：必须清掉上一次结果，否则输入框空了却还显示旧命中。
       _debounce?.cancel();
