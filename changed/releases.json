@@ -1,4 +1,208 @@
 {
+  "v27.2.0": {
+    "tag": "v27.2.0",
+    "name": "v27.2.0",
+    "html_url": "https://github.com/OGL-Teams/OhGithubLost/releases/tag/v27.2.0",
+    "published_at": "2026-12-21T14:14:01Z",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "OGL-v27.2.0-Android.AAB.7z",
+        "size": 72047534,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.AAB.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.AAB.zip",
+        "size": 74644037,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.AAB.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.arm64-v8a.7z",
+        "size": 11320211,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.arm64-v8a.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.arm64-v8a.zip",
+        "size": 14552643,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.arm64-v8a.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.armeabi-v7a.7z",
+        "size": 11253380,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.armeabi-v7a.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.armeabi-v7a.zip",
+        "size": 14121420,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.armeabi-v7a.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.universal-APK.7z",
+        "size": 25487927,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.universal-APK.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.universal-APK.zip",
+        "size": 36933228,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.universal-APK.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.x86_64.7z",
+        "size": 12029237,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.x86_64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Android.x86_64.zip",
+        "size": 14863176,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Android.x86_64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-boot-manifest.7z",
+        "size": 600,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-boot-manifest.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-boot-manifest.zip",
+        "size": 954,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-boot-manifest.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Linux.arm64.7z",
+        "size": 10220635,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Linux.arm64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Linux.arm64.zip",
+        "size": 16252255,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Linux.arm64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Linux.x64.7z",
+        "size": 11183516,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Linux.x64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Linux.x64.zip",
+        "size": 16847686,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Linux.x64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.AAB.7z",
+        "size": 3091226,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.AAB.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.AAB.zip",
+        "size": 5124735,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.AAB.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.arm64-v8a.7z",
+        "size": 1294373,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.arm64-v8a.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.arm64-v8a.zip",
+        "size": 1695235,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.arm64-v8a.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.armeabi-v7a.7z",
+        "size": 1278809,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.armeabi-v7a.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.armeabi-v7a.zip",
+        "size": 1671995,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.armeabi-v7a.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.universal-APK.7z",
+        "size": 3091225,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.universal-APK.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.universal-APK.zip",
+        "size": 5124735,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.universal-APK.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.x86_64.7z",
+        "size": 1347017,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.x86_64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Android.x86_64.zip",
+        "size": 1757549,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Android.x86_64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Windows.arm64.7z",
+        "size": 1288010,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Windows.arm64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Windows.arm64.zip",
+        "size": 1691780,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Windows.arm64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Windows.x64.7z",
+        "size": 1343306,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Windows.x64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-symbols-Windows.x64.zip",
+        "size": 1757194,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-symbols-Windows.x64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Windows.arm64.7z",
+        "size": 10417555,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Windows.arm64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Windows.arm64.zip",
+        "size": 17118791,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Windows.arm64.zip"
+      },
+      {
+        "name": "OGL-v27.2.0-Windows.x64.7z",
+        "size": 11842772,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Windows.x64.7z"
+      },
+      {
+        "name": "OGL-v27.2.0-Windows.x64.zip",
+        "size": 18338276,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/OGL-v27.2.0-Windows.x64.zip"
+      },
+      {
+        "name": "ohgithublost-27.2.0-1.x86_64.rpm",
+        "size": 12585417,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/ohgithublost-27.2.0-1.x86_64.rpm"
+      },
+      {
+        "name": "ohgithublost-27.2.0-amd64.AppImage",
+        "size": 17007808,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/ohgithublost-27.2.0-amd64.AppImage"
+      },
+      {
+        "name": "ohgithublost-27.2.0-arm64.AppImage",
+        "size": 16405696,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/ohgithublost-27.2.0-arm64.AppImage"
+      },
+      {
+        "name": "ohgithublost_27.2.0_amd64.deb",
+        "size": 12453396,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/ohgithublost_27.2.0_amd64.deb"
+      },
+      {
+        "name": "ohgithublost_27.2.0_arm64.deb",
+        "size": 11399400,
+        "url": "https://github.com/OGL-Teams/OhGithubLost/releases/download/v27.2.0/ohgithublost_27.2.0_arm64.deb"
+      }
+    ]
+  },
   "v27.1.0": {
     "tag": "v27.1.0",
     "name": "v27.1.0",
