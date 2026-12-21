@@ -1261,7 +1261,7 @@ class _BranchSheetState extends State<_BranchSheet> {
                         Text(_t('selectBranch'),
                             style: theme.textTheme.titleMedium),
                         Text(
-                          _t('branches') + ' · ${widget.branches.length}',
+                          '${_t('branches')} · ${widget.branches.length}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -5465,7 +5465,7 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
               ),
               metric(
                 Icons.account_tree_outlined,
-                _t('defaultBranchLabel') + ': ${widget.repo.defaultBranch}',
+                '${_t('defaultBranchLabel')}: ${widget.repo.defaultBranch}',
               ),
             ],
           ),

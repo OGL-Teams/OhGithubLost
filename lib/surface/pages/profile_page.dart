@@ -553,7 +553,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ? '@${active.login} · ${_t('currentAccount')}'
                         : (accounts.isEmpty
                             ? _t('addAccount')
-                            : _t('accounts') + ' · ${accounts.length}'),
+                            : '${_t('accounts')} · ${accounts.length}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
