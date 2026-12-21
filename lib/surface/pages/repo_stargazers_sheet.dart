@@ -207,7 +207,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
     if (_users.isEmpty && _failed) {
       return OgLAsyncErrorPane(
         message: _t('common', 'empty'),
-        onRetry: () => unawaited(_load(reset: true)),
+        onRetry: () => _load(reset: true),
       );
     }
     if (_users.isEmpty) {

@@ -535,7 +535,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: <Widget>[
                   Text(
                     active != null
-                        ? (active.name.isNotEmpty ? active.name : active.login)
+                        ? ((active.name ?? '').isNotEmpty
+                            ? active.name!
+                            : active.login)
                         : (accounts.isEmpty
                             ? _t('notLoggedIn')
                             : _t('accounts')),
