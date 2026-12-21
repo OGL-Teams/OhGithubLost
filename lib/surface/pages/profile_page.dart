@@ -302,6 +302,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final AsyncController<List<GhAccount>> controller = _accountsC();
     final List<GhAccount> accounts = controller.data ?? const <GhAccount>[];
+    final GhAccount? active = _activeOf(accounts);
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(
@@ -318,10 +319,51 @@ class _ProfilePageState extends State<ProfilePage> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: OgLSpace.xl),
           children: OgLRevealList.of(context, <Widget>[
-            // ★ 批 1 · A 席 P0-1：账号摘要 + 快捷入口是**稳定锚点**，
-            //   不受 accounts 异步态影响；只有账号列表那一小段随加载切换。
-            //   此前整个 body 交给 AsyncView，首帧只剩居中骨架 → 整屏全白。
+            // ── 顶部：当前账号主卡（头像 / 昵称 / 登录名 / 快捷切换）──────
+            _heroCard(theme, controller, accounts, active),
+            // ── 快捷入口：草稿 / Gist / 设置（三列卡片）────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.lg,
+                OgLSpace.lg,
+                OgLSpace.xs,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _quickCard(
+                      theme,
+                      icon: Icons.edit_note,
+                      label: _t('drafts'),
+                      badge: _draftCount == 0 ? null : '$_draftCount',
+                      onTap: _openDrafts,
+                    ),
+                  ),
+                  const SizedBox(width: OgLSpace.sm),
+                  Expanded(
+                    child: _quickCard(
+                      theme,
+                      icon: Icons.article_outlined,
+                      label: _t('gists'),
+                      onTap: _openGists,
+                    ),
+                  ),
+                  const SizedBox(width: OgLSpace.sm),
+                  Expanded(
+                    child: _quickCard(
+                      theme,
+                      icon: Icons.settings_outlined,
+                      label: _t('settings'),
+                      onTap: _openSettings,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // ── 账户列表 ────────────────────────────────────────────
             OgLSectionHeader(_t('accounts')),
             if (controller.isFirstLoading)
               Padding(
@@ -357,60 +399,21 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               )
             else
-              Column(
-                children: <Widget>[
-                  for (final GhAccount account in accounts)
-                    _accountTile(theme, account),
-                ],
-              ),
-            const Divider(
-                height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
-            OgLSectionHeader(_t('content')),
-            ...ogLFlatRows(<Widget>[
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.lg,
-                  vertical: OgLSpace.xxs,
+              Padding(
+                padding: OgLSpace.pageHorizontal,
+                child: Column(
+                  children: <Widget>[
+                    for (final GhAccount account in accounts)
+                      _accountCard(theme, account),
+                  ],
                 ),
-                leading: const OgLTonalIcon(Icons.edit_note),
-                title: Text(_t('drafts')),
-                subtitle: Text(
-                  _draftCount == 0
-                      ? _t('noDrafts')
-                      : _t('draftCount', {'count': '$_draftCount'}),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _openDrafts,
               ),
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.lg,
-                  vertical: OgLSpace.xxs,
-                ),
-                leading: const OgLTonalIcon(Icons.article_outlined),
-                title: Text(_t('gists')),
-                subtitle: Text(_t('gistsDesc')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _openGists,
-              ),
-            ]),
-            OgLSectionHeader(_t('settings')),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: OgLSpace.lg,
-                vertical: OgLSpace.xxs,
-              ),
-              leading: const OgLTonalIcon(Icons.settings_outlined),
-              title: Text(_t('settings')),
-              subtitle: Text(_t('settingsDesc')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _openSettings,
-            ),
+            // ── 危险区 ──────────────────────────────────────────────
             OgLSectionHeader(_t('dangerZone'), color: theme.colorScheme.error),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 OgLSpace.lg,
-                OgLSpace.sm,
+                OgLSpace.xs,
                 OgLSpace.lg,
                 OgLSpace.lg,
               ),
@@ -419,13 +422,33 @@ class _ProfilePageState extends State<ProfilePage> {
                 decoration: BoxDecoration(
                   color: theme.colorScheme.errorContainer.withAlpha(28),
                   borderRadius: OgLRadius.cLg,
+                  border: Border.all(
+                    color: theme.colorScheme.error.withAlpha(60),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.logout,
+                          size: OgLIconSize.md,
+                          color: theme.colorScheme.error,
+                        ),
+                        const SizedBox(width: OgLSpace.sm),
+                        Text(
+                          _t('logout'),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: OgLSpace.sm),
                     Text(
                       _t('logoutDesc'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -450,8 +473,213 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
-            const SizedBox(height: OgLSpace.xl),
           ]),
+        ),
+      ),
+    );
+  }
+
+  GhAccount? _activeOf(List<GhAccount> accounts) {
+    for (final GhAccount account in accounts) {
+      if (account.id == _activeId) {
+        return account;
+      }
+    }
+    return null;
+  }
+
+  /// 顶部主卡：当前账号（或未登录提示）。
+  Widget _heroCard(
+    ThemeData theme,
+    AsyncController<List<GhAccount>> controller,
+    List<GhAccount> accounts,
+    GhAccount? active,
+  ) {
+    final ColorScheme scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.lg,
+        OgLSpace.lg,
+        0,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(OgLSpace.lg),
+        decoration: BoxDecoration(
+          borderRadius: OgLRadius.cXl,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[
+              scheme.primaryContainer,
+              scheme.surfaceContainerHigh,
+            ],
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            if (active != null)
+              _accountAvatar(active, true)
+            else
+              OgLTonalIcon(
+                controller.isFirstLoading
+                    ? Icons.hourglass_empty
+                    : Icons.person_outline,
+                size: 52,
+                iconSize: 26,
+              ),
+            const SizedBox(width: OgLSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    active != null
+                        ? (active.name.isNotEmpty ? active.name : active.login)
+                        : (accounts.isEmpty
+                            ? _t('notLoggedIn')
+                            : _t('accounts')),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: OgLSpace.xxs),
+                  Text(
+                    active != null
+                        ? '@${active.login} · ${_t('currentAccount')}'
+                        : (accounts.isEmpty
+                            ? _t('addAccount')
+                            : _t('accounts') + ' · ${accounts.length}'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: OgLSpace.sm),
+            FilledButton.tonalIcon(
+              onPressed: _addAccount,
+              icon: const Icon(Icons.add, size: OgLIconSize.sm),
+              label: Text(_t('addAccount')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 快捷入口小卡（图标 + 名称 + 可选角标）。
+  Widget _quickCard(
+    ThemeData theme, {
+    required IconData icon,
+    required String label,
+    String? badge,
+    required VoidCallback onTap,
+  }) {
+    final ColorScheme scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: OgLRadius.cLg,
+      child: InkWell(
+        borderRadius: OgLRadius.cLg,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: OgLSpace.sm,
+            vertical: OgLSpace.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Badge(
+                isLabelVisible: badge != null,
+                label: Text(badge ?? ''),
+                child: OgLTonalIcon(icon),
+              ),
+              const SizedBox(height: OgLSpace.sm),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 账户卡片：当前账号高亮描边；非当前账号提供切换 / 移除。
+  Widget _accountCard(ThemeData theme, GhAccount account) {
+    final ColorScheme scheme = theme.colorScheme;
+    final bool active = account.id == _activeId;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: OgLSpace.sm),
+      child: Container(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: OgLRadius.cLg,
+          border: Border.all(
+            color: active ? scheme.primary : scheme.outlineVariant,
+            width: active ? 1.5 : 1,
+          ),
+        ),
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: OgLSpace.md,
+            vertical: OgLSpace.xs,
+          ),
+          leading: _accountAvatar(account, active),
+          title: Row(
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  account.name.isNotEmpty ? account.name : account.login,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ),
+              if (active) ...<Widget>[
+                const SizedBox(width: OgLSpace.sm),
+                OgLStatusPill(_t('currentAccount')),
+              ],
+            ],
+          ),
+          subtitle: Text(
+            '@${account.login}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: active
+              ? IconButton(
+                  tooltip: _t('remove'),
+                  icon: Icon(OgLIcons.delete, color: scheme.onSurfaceVariant),
+                  onPressed: () => _remove(account),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    FilledButton.tonal(
+                      onPressed: () => _switchTo(account),
+                      child: Text(_t('switch')),
+                    ),
+                    IconButton(
+                      tooltip: _t('remove'),
+                      icon: const Icon(OgLIcons.delete),
+                      onPressed: () => _remove(account),
+                    ),
+                  ],
+                ),
+          onTap: active ? null : () => _switchTo(account),
         ),
       ),
     );
@@ -480,44 +708,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 progress == null ? child : fallback,
         errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
             fallback,
-      ),
-    );
-  }
-
-  /// 单行账号：切换 / 移除。行高由 MD2 双行列表决定（72dp）。
-  Widget _accountTile(ThemeData theme, GhAccount account) {
-    final bool active = account.id == _activeId;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: OgLSpace.lg,
-        vertical: OgLSpace.xxs,
-      ),
-      minTileHeight: 72,
-      leading: _accountAvatar(account, active),
-      title: Text(
-        '@${account.login}',
-        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        active ? _t('currentAccount') : _t('switchable'),
-        style: theme.textTheme.bodySmall
-            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
-      onTap: active ? null : () => _switchTo(account),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (!active)
-            TextButton(
-              onPressed: () => _switchTo(account),
-              child: Text(_t('switch')),
-            ),
-          IconButton(
-            icon: const Icon(OgLIcons.delete),
-            tooltip: _t('remove'),
-            onPressed: () => _remove(account),
-          ),
-        ],
       ),
     );
   }

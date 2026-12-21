@@ -878,14 +878,24 @@ class DnsService {
       );
       return false;
     }
-    final List<DnsServer> picked = customServer != null
-        ? <DnsServer>[customServer]
+    // ★ 2026-12-21 线上反馈「DNS 解析 bug」根因：
+    //   此前只要 `customServer != null`（设置里残留着自定义 IP）就把它当选中项，
+    //   用 **内置服务商**（alidns / dnsqq / google …）时 `customServer` 仍然非空 →
+    //   `picked` 永远是旧的 customServer，选内置服务器完全不生效（仍走旧 IP）。
+    //   现在只有 `serverId == 'custom'` 时才采用自定义服务器，其余按 id 查内置。
+    final DnsServer? chosenCustom = serverId == 'custom' ? customServer : null;
+    final List<DnsServer> picked = chosenCustom != null
+        ? <DnsServer>[chosenCustom]
         : builtinDnsServers
             .where((DnsServer server) => server.id == serverId)
             .toList();
     // ★ 6 P1-1：系统模式不依赖 serverId 合法性——关闭「自定义 DNS」时
     //   `dnsServerId` 可能仍是 `'custom'`（settings 只改 dnsMode），此前
     //   这里 selected 为空 → 提前 return false，策略永远停在 custom。
+    if (picked.isEmpty && custom && serverId == 'custom') {
+      // 自定义模式但没给合法地址（customServer 为 null）—— 已在上面拦截；
+      // 走到这里仅当 serverId 非法。
+    }
     if (picked.isEmpty && custom) {
       _diagnostics?.warn(
         'DNS',
@@ -896,12 +906,17 @@ class DnsService {
     }
     final bool changed = policy.mode != mode ||
         policy.preferDoh != preferDoh ||
-        !_sameServers(policy.servers, picked);
+        (picked.isNotEmpty && !_sameServers(policy.servers, picked));
     policy.mode = mode;
     policy.preferDoh = preferDoh;
-    policy.servers
-      ..clear()
-      ..addAll(picked);
+    // ★ 系统模式且没选出有效服务商（例如 serverId 仍是 'custom' 但自定义 IP 已清空）：
+    //   保留原服务器列表，不要清成空表——否则界面再切回自定义模式时会变成
+    //   「未配置任何 DNS 服务器」，所有自定义解析直接失败。
+    if (picked.isNotEmpty) {
+      policy.servers
+        ..clear()
+        ..addAll(picked);
+    }
     if (changed) {
       cache.clear();
       _inFlight.clear(); // 策略变了，在途的旧策略解析结果不再可信

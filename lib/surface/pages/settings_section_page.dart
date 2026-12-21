@@ -57,6 +57,20 @@ class SettingsSectionPage extends StatefulWidget {
 }
 
 class _SettingsSectionPageState extends State<SettingsSectionPage> {
+  /// 入场动画只在**首帧**播放；之后因拨开关/切值触发的重建不再重播
+  /// （此前每次重建都传 animate=true，整页条目重新淡入 → 「一卡一顿」）。
+  bool _animateIn = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _animateIn) {
+        setState(() => _animateIn = false);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         // ★ 入口行 ↔ 子页应用栏共享元素（根页的 Hero 源在此闭合）：图标 +
@@ -110,7 +124,8 @@ class _SettingsSectionPageState extends State<SettingsSectionPage> {
             //   首次挂载播一次、拨开关重建时同位置同类型的 State 被复用，
             //   不会重播 —— 不需要也不应该用 `_revealed` 标志去翻 animate
             //   （此前在首帧 postFrame 翻标志，反而把动画掐掉了）。
-            final List<Widget> children = OgLRevealList.of(context, wrapped);
+            final List<Widget> children =
+                OgLRevealList.of(context, wrapped, animate: _animateIn);
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 side,

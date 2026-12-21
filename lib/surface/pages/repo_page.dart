@@ -66,6 +66,7 @@ import './new_release_page.dart';
 import './pull_page.dart';
 import './release_detail_page.dart';
 import './repo_insights_page.dart';
+import './repo_stargazers_sheet.dart';
 import './repo_tags_page.dart';
 import './search_page.dart';
 import './user_page.dart';
@@ -896,17 +897,24 @@ class _RepoPageState extends State<RepoPage> {
         value == null ? '—' : value.toIso8601String().split('T').first;
     final TextStyle? style = theme.textTheme.bodySmall
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final Color accent = theme.colorScheme.onSurfaceVariant;
     final String releaseText = _latestReleaseTag.isEmpty
         ? '—'
         : '$_latestReleaseTag · ${date(_latestReleaseAt)}';
+    final String starsText =
+        OgLI18n.instance.t('search_page', 'starsCount', args: <String, String>{
+      'count': '${_repo.stars}',
+    });
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
       child: InkWell(
         onTap: () => unawaited(_openInsights()),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: OgLSpace.lg,
-            vertical: OgLSpace.xxs,
+          padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg,
+            OgLSpace.xs,
+            OgLSpace.md,
+            OgLSpace.xs,
           ),
           child: Row(
             children: <Widget>[
@@ -916,45 +924,86 @@ class _RepoPageState extends State<RepoPage> {
                 size: OgLIconSize.xl,
                 onTap: () => unawaited(_openUser(_repo.owner.login)),
               ),
-              const SizedBox(width: OgLSpace.sm),
+              const SizedBox(width: OgLSpace.md),
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(Icons.commit,
-                        size: OgLIconSize.xs, color: style?.color),
-                    const SizedBox(width: OgLSpace.xxs),
-                    Flexible(
-                      child: Text(
-                        '${_t('commits')} ${date(_lastCommitAt)}',
-                        style: style,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Row(
+                      children: <Widget>[
+                        Icon(Icons.commit, size: OgLIconSize.xs, color: accent),
+                        const SizedBox(width: OgLSpace.xxs),
+                        Flexible(
+                          child: Text(
+                            '${_t('commits')} ${date(_lastCommitAt)}',
+                            style: style,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: OgLSpace.md),
+                        Icon(Icons.local_offer_outlined,
+                            size: OgLIconSize.xs, color: accent),
+                        const SizedBox(width: OgLSpace.xxs),
+                        Flexible(
+                          child: Text(
+                            '${_t('releases')} $releaseText',
+                            style: style,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: OgLSpace.xxs),
+                    Row(
+                      children: <Widget>[
+                        // 星标统计：点开「谁 star 了这个仓库」详情弹层。
+                        Semantics(
+                          button: true,
+                          label: starsText,
+                          child: InkWell(
+                            borderRadius: OgLRadius.cPill,
+                            onTap: () => unawaited(_showStargazers()),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: OgLSpace.xs,
+                                vertical: 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    _starred ? Icons.star : Icons.star_border,
+                                    size: OgLIconSize.xs,
+                                    color: _starred
+                                        ? theme.colorScheme.primary
+                                        : accent,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(starsText, style: style),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: OgLSpace.sm),
+                        Icon(Icons.call_split,
+                            size: OgLIconSize.xs, color: accent),
+                        const SizedBox(width: 3),
+                        Text('${_repo.forks}', style: style),
+                        const SizedBox(width: OgLSpace.sm),
+                        Icon(Icons.visibility_outlined,
+                            size: OgLIconSize.xs, color: accent),
+                        const SizedBox(width: 3),
+                        Text('${_repo.watchers}', style: style),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: OgLSpace.sm),
-              Expanded(
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.local_offer_outlined,
-                        size: OgLIconSize.xs, color: style?.color),
-                    const SizedBox(width: OgLSpace.xxs),
-                    Flexible(
-                      child: Text(
-                        '${_t('releases')} $releaseText',
-                        style: style,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: OgLSpace.xxs),
-              Icon(Icons.chevron_right,
-                  size: OgLIconSize.sm, color: style?.color),
+              Icon(Icons.chevron_right, size: OgLIconSize.sm, color: accent),
             ],
           ),
         ),
@@ -962,36 +1011,21 @@ class _RepoPageState extends State<RepoPage> {
     );
   }
 
-  /// 打开用户主页（仓库所有者头像 / 列表作者头像共用）。
-  Future<void> _openUser(String login) =>
-      _pushUserPage(context, widget.surface, login);
-
-  /// 全屏仓库洞察（数据看板 + 语言占比 + 主题 / 许可证 / 贡献者）。
-  Future<void> _openInsights() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => RepoInsightsPage(
-          surface: widget.surface,
-          fullName: _full,
-          description: _repo.description,
-          stars: _repo.stars,
-          forks: _repo.forks,
-          watchers: _repo.watchers,
-          openIssues: _repo.openIssues,
-          lastCommitAt: _lastCommitAt,
-          latestReleaseTag: _latestReleaseTag,
-          latestReleaseAt: _latestReleaseAt,
-          ownerLogin: _repo.owner.login,
-          ownerAvatarUrl: _repo.owner.avatarUrl,
-        ),
-      ),
+  /// 星标详情：谁点过星（分页 + 下拉刷新 + 点进用户主页）。
+  Future<void> _showStargazers() async {
+    await showRepoStargazersSheet(
+      context,
+      surface: widget.surface,
+      fullName: _full,
+      totalStars: _repo.stars,
+      onOpenUser: (String login) => unawaited(_openUser(login)),
     );
   }
 
   Widget _branchBar(ThemeData theme) {
+    final bool isDefault = _branch.isEmpty || _branch == _repo.defaultBranch;
+    final String shown = _branch.isEmpty ? _repo.defaultBranch : _branch;
     return Semantics(
-      // 分支选择条是「打开选择器」的按钮：屏幕阅读器需要可读标签，
-      // 否则用户只看到一行分支名，不知道可以点。
       button: true,
       label: _t('selectBranch'),
       child: Material(
@@ -1005,26 +1039,42 @@ class _RepoPageState extends State<RepoPage> {
             ),
             child: Row(
               children: <Widget>[
-                Icon(
-                  Icons.account_tree_outlined,
-                  size: OgLIconSize.md,
-                  color: theme.colorScheme.onSurfaceVariant,
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: OgLRadius.cSm,
+                  ),
+                  child: Icon(
+                    Icons.account_tree_outlined,
+                    size: OgLIconSize.sm,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 ),
                 const SizedBox(width: OgLSpace.sm),
                 Expanded(
-                  child: Text(
-                    _branch.isEmpty ? _t('defaultBranch') : _branch,
-                    style: theme.textTheme.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          shown.isEmpty ? _t('defaultBranch') : shown,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (isDefault) ...<Widget>[
+                        const SizedBox(width: OgLSpace.sm),
+                        OgLStatusPill(_t('defaultLabel')),
+                      ],
+                    ],
                   ),
                 ),
-                if (_branch == _repo.defaultBranch) ...<Widget>[
-                  OgLStatusPill(_t('defaultLabel')),
-                  const SizedBox(width: OgLSpace.sm),
-                ],
                 Icon(
-                  Icons.expand_more,
+                  Icons.unfold_more,
                   size: OgLIconSize.md,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1146,50 +1196,144 @@ class _BranchSheetState extends State<_BranchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     final List<GhBranch> shown = _shown();
-    // 底部让位：弹层一直延伸到屏幕底边（useSafeArea 只管顶部 / 左右），
-    // 内容不让开下沿时，最后一条分支会被手势条 / 浏览器下沿盖住。
+    final String current =
+        widget.current.isEmpty ? widget.defaultBranch : widget.current;
     return SafeArea(
       top: false,
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.6,
+        height: MediaQuery.sizeOf(context).height * 0.72,
         child: Column(
           children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(top: OgLSpace.sm),
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: OgLRadius.cPill,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.md,
+                OgLSpace.sm,
+                OgLSpace.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  const OgLTonalIcon(Icons.account_tree_outlined),
+                  const SizedBox(width: OgLSpace.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(_t('selectBranch'),
+                            style: theme.textTheme.titleMedium),
+                        Text(
+                          _t('branches') + ' · ${widget.branches.length}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _t('close'),
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
               child: TextFormField(
                 controller: _branchFilter,
                 onChanged: (String value) => setState(() => _filter = value),
-                decoration: InputDecoration(labelText: _t('searchBranch')),
+                decoration: InputDecoration(
+                  labelText: _t('searchBranch'),
+                  prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                  suffixIcon: _filter.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: _t('close'),
+                          icon: const Icon(Icons.close, size: OgLIconSize.sm),
+                          onPressed: () {
+                            _branchFilter.clear();
+                            setState(() => _filter = '');
+                          },
+                        ),
+                ),
               ),
             ),
+            const Divider(height: 1),
             Expanded(
               child: shown.isEmpty
                   ? OgLAsyncEmptyPane(
                       icon: Icons.account_tree_outlined,
                       text: _t('noMatchingBranch'),
                     )
-                  : ListView.builder(
+                  : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: shown.length,
+                      separatorBuilder: (BuildContext context, int index) =>
+                          const Divider(
+                        height: 1,
+                        indent: OgLSpace.lg + 40,
+                        endIndent: OgLSpace.lg,
+                      ),
                       itemBuilder: (BuildContext context, int index) {
                         final GhBranch branch = shown[index];
-                        final bool isCurrent = branch.name == widget.current;
+                        final bool isCurrent = branch.name == current;
                         final bool isDefault =
                             branch.name == widget.defaultBranch;
-                        return OgLMd3Row(
-                          leading: Icon(
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: OgLSpace.lg,
+                          ),
+                          leading: OgLTonalIcon(
                             branch.isProtected
                                 ? Icons.lock_outline
                                 : Icons.account_tree_outlined,
+                            tone: isCurrent ? OgLTone.primary : OgLTone.neutral,
                           ),
-                          title: branch.name,
-                          subtitle: '${ghShortSha(branch.sha)}'
-                              '${isDefault ? _t('defaultBranchTag') : ''}'
-                              '${branch.isProtected ? _t('protectedTag') : ''}',
+                          title: Row(
+                            children: <Widget>[
+                              Flexible(
+                                child: Text(
+                                  branch.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: isCurrent
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              if (isDefault) ...<Widget>[
+                                const SizedBox(width: OgLSpace.sm),
+                                OgLStatusPill(_t('defaultLabel')),
+                              ],
+                            ],
+                          ),
+                          subtitle: Text(
+                            ghShortSha(branch.sha),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontFamily: kOglMonoFamily,
+                            ),
+                          ),
                           trailing: isCurrent
                               ? Icon(Icons.check,
-                                  color: Theme.of(context).colorScheme.primary)
+                                  color: theme.colorScheme.primary)
                               : null,
                           onTap: () => Navigator.of(context).pop(branch.name),
                         );
@@ -5230,6 +5374,80 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
   @override
   bool get wantKeepAlive => true;
 
+  /// 设置页顶部的仓库概览卡：一眼确认正在修改哪个仓库（名称 / 可见性 /
+  /// 默认分支 / 体量），避免在长表单里"改错仓库"。
+  Widget _settingsOverview(ThemeData theme) {
+    final ColorScheme scheme = theme.colorScheme;
+    Widget metric(IconData icon, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: OgLIconSize.xs, color: scheme.onSurfaceVariant),
+            const SizedBox(width: OgLSpace.xxs),
+            Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        );
+    return Container(
+      padding: const EdgeInsets.all(OgLSpace.md),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cLg,
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                widget.repo.isPrivate
+                    ? Icons.lock_outline
+                    : Icons.folder_outlined,
+                size: OgLIconSize.md,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: Text(
+                  widget.repo.fullName,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              OgLStatusPill(
+                widget.repo.isPrivate
+                    ? _t('privateRepo')
+                    : OgLI18n.instance.t('gists_page', 'public'),
+              ),
+            ],
+          ),
+          const SizedBox(height: OgLSpace.sm),
+          Wrap(
+            spacing: OgLSpace.md,
+            runSpacing: OgLSpace.xxs,
+            children: <Widget>[
+              metric(Icons.star_border, '${widget.repo.stars}'),
+              metric(
+                Icons.call_split,
+                '${widget.repo.forks}',
+              ),
+              metric(
+                Icons.account_tree_outlined,
+                _t('defaultBranchLabel') + ': ${widget.repo.defaultBranch}',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -5259,6 +5477,8 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
               text: _t('settingsNeedAdmin'),
             )
           else ...<Widget>[
+            _settingsOverview(theme),
+            const SizedBox(height: OgLSpace.lg),
             Text(_t('basicInfo'), style: theme.textTheme.titleMedium),
             const SizedBox(height: OgLSpace.sm),
             TextField(

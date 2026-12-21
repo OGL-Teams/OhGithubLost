@@ -188,21 +188,17 @@ jobs:
         run: |
           python3 - "${{ github.event_name }}" <<'PY' >> "$GITHUB_OUTPUT"
           import json, sys
+          # ★ 仅构建 Android（用户决定停止其它平台构建）：保留 5 条 Android 腿。
           full = [
             {"label":"Android · arm64-v8a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm64","artifact":"build/app/outputs/flutter-apk/*arm64-v8a*.apk"},
             {"label":"Android · armeabi-v7a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm","artifact":"build/app/outputs/flutter-apk/*armeabi-v7a*.apk"},
             {"label":"Android · x86_64","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-x64","artifact":"build/app/outputs/flutter-apk/*x86_64*.apk"},
             {"label":"Android · universal-APK","os":"ubuntu-latest","build":"apk","args":"--release","artifact":"build/app/outputs/flutter-apk/app-release.apk"},
-            {"label":"Android · AAB","os":"ubuntu-latest","build":"appbundle","args":"--release","artifact":"build/app/outputs/bundle/release/*.aab"},
-            {"label":"Windows · x64","os":"windows-latest","build":"windows","args":"--release","artifact":"build/windows/x64/runner/Release/**"},
-            {"label":"Windows · arm64","os":"windows-11-arm","build":"windows","args":"--release","artifact":"build/windows/arm64/runner/Release/**"},
-            {"label":"Linux · x64","os":"ubuntu-22.04","build":"linux","args":"--release","artifact":"build/linux/x64/release/bundle/**"},
-            {"label":"Linux · arm64","os":"ubuntu-24.04-arm","build":"linux","args":"--release","artifact":"build/linux/arm64/release/bundle/**"}
+            {"label":"Android · AAB","os":"ubuntu-latest","build":"appbundle","args":"--release","artifact":"build/app/outputs/bundle/release/*.aab"}
           ]
           mode = "full" if sys.argv[1] == "workflow_dispatch" else "smoke"
-          # 增量：push / PR 只验 3 条代表腿（Android arm64 + Windows x64 + Linux x64），
-          # 全矩阵只在正式发布（workflow_dispatch）执行。
-          smoke = [full[0], full[5], full[7]]
+          # 增量：push / PR 只验 Android arm64-v8a 一条腿。
+          smoke = [full[0]]
           m = full if mode == "full" else smoke
           print("mode=" + mode)
           print("matrix=" + json.dumps({"include": m}, separators=(",", ":")))
@@ -703,36 +699,9 @@ jobs:
           path: dist
 
       - name: Install packaging tools
-        # 合并为一次 apt-get update：p7zip 供 zip 后端的 7z 压缩；rpm/file 供
-        # Linux 打包（★ 安装失败不吞错——否则 rpm/file 缺失会让格式静默缺席）。
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y p7zip-full rpm file >/dev/null
-      - name: Build Linux packages
-        # 三种格式**自身已深度压缩**，不再套外层压缩包。
-        # AppImage 用 `--appimage-extract-and-run` 绕过 CI 无 FUSE 的限制。
-        #
-        # 容错边界要分清：
-        #  · **脚本不存在 → 直接失败**（这是配置错误，不是"某个格式不可用"）；
-        #    此前这里写成 `|| true`，把"没签出仓库导致脚本根本不在"这种错误
-        #    也一并吞掉，deb/rpm/AppImage 静默消失了若干个版本。
-        #  · 单个格式打包失败 → **整步失败**（第7批A P1-1）：此前"只告警"
-        #    会让 deb 成功、rpm/AppImage 失败时静默缺格式照样发版。脚本
-        #    汇总任一格式失败即 exit 1，这里 `|| exit 1` 兜住。
-        shell: bash
-        run: |
-          set -u
-          if [ ! -f tool/linux_packages.py ]; then
-            echo '::error::tool/linux_packages.py 不存在 —— 发布作业缺少 actions/checkout，或仓库里该文件被删了'
-            exit 1
-          fi
-          # ★ 与「Package artifacts」并行：压缩步骤会跳过 Linux.* 目录，两步互不依赖。
-          #   后台启动（日志/退出码落 /tmp），由后面的「Wait for Linux packages」汇总；
-          #   失败仍整体失败（不静默）。
-          ( python3 tool/linux_packages.py --dist dist --out out --version "${VN}" \
-              > /tmp/linux_packages.log 2>&1 ; echo $? > /tmp/linux_packages.rc ) &
-          echo "Linux 打包已在后台启动（pid $!）"
-
+          sudo apt-get install -y p7zip-full >/dev/null
       - name: Package artifacts (zip + 7z)
         shell: bash
         run: |
@@ -773,26 +742,6 @@ jobs:
 
           echo '=== 最终产物（仅压缩包） ==='
           ls -la out/
-
-      - name: Wait for Linux packages
-        # 等后台的 Linux 打包结束并汇总结果（失败即失败，不静默）。
-        shell: bash
-        run: |
-          set -u
-          for _ in $(seq 1 600); do
-            [ -f /tmp/linux_packages.rc ] && break
-            sleep 2
-          done
-          cat /tmp/linux_packages.log || true
-          if [ ! -f /tmp/linux_packages.rc ]; then
-            echo '::error::Linux 安装包生成超时（20 分钟未完成）'
-            exit 1
-          fi
-          RC=$(cat /tmp/linux_packages.rc)
-          if [ "$RC" -ne 0 ]; then
-            echo '::error::Linux 安装包生成失败'
-            exit 1
-          fi
 
       - name: Compute tag
         id: tag
@@ -847,7 +796,7 @@ jobs:
             echo "- 通道：**$CH**"
             echo "- 版本：**${VN}**（build ${VNUM}）"
             echo "- 产物（**仅压缩包**，zip 与 7z 双份、极限压缩）："
-            echo "  Android（arm64-v8a / armeabi-v7a / x86_64 / universal APK / AAB）、Windows（x64 / arm64）、Linux（x64 / arm64）"
+            echo "  Android（arm64-v8a / armeabi-v7a / x86_64 / universal APK / AAB）"
             echo ""
             echo "> macOS / iOS 自 5.6.0 起**不再提供**；最后支持的版本是 **v5.3.0**。"
           } > notes.md

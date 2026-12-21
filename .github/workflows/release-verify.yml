@@ -164,6 +164,8 @@ jobs:
   # ---------------------------------------------------------------------------
   linux:
     name: verify linux
+    # 已停止非 Android 平台构建：核验作业一并停用。
+    if: ${{ false }}
     needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -235,6 +237,8 @@ jobs:
   # ---------------------------------------------------------------------------
   windows:
     name: verify windows
+    # 已停止非 Android 平台构建：核验作业一并停用。
+    if: ${{ false }}
     needs: resolve
     runs-on: windows-latest
     timeout-minutes: 20
@@ -303,6 +307,8 @@ jobs:
   # ---------------------------------------------------------------------------
   macos:
     name: verify macos
+    # 已停止非 Android 平台构建：核验作业一并停用。
+    if: ${{ false }}
     needs: resolve
     runs-on: macos-latest
     timeout-minutes: 30
@@ -371,6 +377,8 @@ jobs:
   # ---------------------------------------------------------------------------
   ios:
     name: verify ios
+    # 已停止非 Android 平台构建：核验作业一并停用。
+    if: ${{ false }}
     needs: resolve
     if: ${{ inputs.include_ios }}
     runs-on: macos-latest

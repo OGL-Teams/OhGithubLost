@@ -355,6 +355,48 @@ void main() {
       expect(system.calls, 1, reason: '带端口的主机名必须真正走解析');
     });
 
+    test('applySelection：选内置服务商时不得被残留的自定义 IP 抢占', () {
+      final service = DnsService(policy: DnsPolicy());
+      final staleCustom = DnsServer(
+        id: 'custom',
+        label: '自定义',
+        ip: '223.5.5.5',
+      );
+      // 用户之前填过自定义 IP（settings.customIp 仍在），现在改选内置 alidns。
+      final ok = service.applySelection(
+        custom: true,
+        serverId: 'alidns',
+        preferDoh: true,
+        customServer: staleCustom,
+      );
+      expect(ok, isTrue);
+      expect(service.policy.mode, NetDnsMode.custom);
+      expect(service.policy.servers.map((DnsServer x) => x.id),
+          <String>['alidns']);
+    });
+
+    test('applySelection：系统模式下 serverId 仍为 custom 不清空服务器列表', () {
+      final service = DnsService(
+        policy: DnsPolicy(
+          mode: NetDnsMode.custom,
+          servers: <DnsServer>[
+            DnsServer(id: 'custom', label: '自定义', ip: '223.5.5.5'),
+          ],
+        ),
+      );
+      expect(
+        service.applySelection(
+          custom: false,
+          serverId: 'custom',
+          preferDoh: true,
+        ),
+        isTrue,
+      );
+      expect(service.policy.mode, NetDnsMode.system);
+      expect(service.policy.servers, isNotEmpty,
+          reason: '系统模式不得清空服务器列表，否则切回自定义会「未配置任何服务器」');
+    });
+
     test('custom 模式：命中缓存不重复解析', () async {
       final resolver = _FakeResolver(id: 'alidns');
       final service = DnsService(

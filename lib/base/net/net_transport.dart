@@ -48,9 +48,12 @@ bool ogLIsBlockedLiteralIp(String host) {
   if (lower.isEmpty) {
     return false;
   }
+  // 纯数字（inet_aton 可解析为 32 位整数）与十六进制整/分段写法按危险拒绝；
+  // 注意只匹配「整串都像 IP 字符串」的形态——域名里出现 `0x`（如 `0x0.st`）
+  // 不能误判。
   if (RegExp(r'^[0-9]+$').hasMatch(lower) ||
       RegExp(r'^0x[0-9a-f]+$').hasMatch(lower) ||
-      lower.contains('0x')) {
+      RegExp(r'^(0x[0-9a-f]+\.){1,3}0x[0-9a-f]+$').hasMatch(lower)) {
     return true;
   }
   final RegExpMatch? ipv4 =

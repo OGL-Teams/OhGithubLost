@@ -86,6 +86,9 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  /// 根页入场动画只在首帧播放；设置变化触发的重建不再重播（防卡顿）。
+  bool _animateIn = true;
+
   OgLSettingsController get _settings => widget.surface.settings;
 
   /// 日志栏目最多展示的行数（复制仍带走全部）。
@@ -116,6 +119,11 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _animateIn) {
+        setState(() => _animateIn = false);
+      }
+    });
     _accountFuture = widget.surface.domain.auth.activeAccount();
     // 账号增删（登录页 / 用户页）会通知：重建 Future，账户行跟上变化。
     widget.surface.domain.auth.addListener(_refreshAccount);
@@ -502,90 +510,94 @@ class _SettingsPageState extends State<SettingsPage> {
                     OgLSpace.lg,
                     OgLSpace.xl,
                   ),
-                  children: OgLRevealList.of(context, <Widget>[
-                    OgLSettingsInsetGroup(
-                      children: <Widget>[
-                        _entryRow(
-                          context,
-                          icon: Icons.person_outline,
-                          title: _t('account'),
-                          sharedTag: 'sect:account',
-                          subtitle: _accountSummary(),
-                          buildSections: (BuildContext c) =>
-                              <Widget>[_accountCard(Theme.of(c))],
-                        ),
-                        _entryRow(
-                          context,
-                          icon: Icons.tune,
-                          title: _t('groupInterface'),
-                          sharedTag: 'sect:interface',
-                          subtitle: _interfaceSummary(value),
-                          buildSections: (BuildContext c) => <Widget>[
-                            _interfaceGroup(Theme.of(c), _settings.settings),
+                  children: OgLRevealList.of(
+                      context,
+                      <Widget>[
+                        OgLSettingsInsetGroup(
+                          children: <Widget>[
+                            _entryRow(
+                              context,
+                              icon: Icons.person_outline,
+                              title: _t('account'),
+                              sharedTag: 'sect:account',
+                              subtitle: _accountSummary(),
+                              buildSections: (BuildContext c) =>
+                                  <Widget>[_accountCard(Theme.of(c))],
+                            ),
+                            _entryRow(
+                              context,
+                              icon: Icons.tune,
+                              title: _t('groupInterface'),
+                              sharedTag: 'sect:interface',
+                              subtitle: _interfaceSummary(value),
+                              buildSections: (BuildContext c) => <Widget>[
+                                _interfaceGroup(
+                                    Theme.of(c), _settings.settings),
+                              ],
+                            ),
+                            _entryRow(
+                              context,
+                              icon: Icons.code,
+                              title: _t('codeAndFiles'),
+                              sharedTag: 'sect:code',
+                              subtitle: _codeSummary(value),
+                              buildSections: (BuildContext c) => <Widget>[
+                                _codeGroup(c, Theme.of(c), _settings.settings),
+                              ],
+                            ),
+                            _entryRow(
+                              context,
+                              icon: Icons.storage,
+                              title: _t('groupStorageNetwork'),
+                              sharedTag: 'sect:storage',
+                              subtitle: _storageSummary(value),
+                              buildSections: (BuildContext c) =>
+                                  <Widget>[_storageGroup(_settings.settings)],
+                            ),
+                            _entryRow(
+                              context,
+                              icon: Icons.help_outline,
+                              title: _t('groupAboutHelp'),
+                              sharedTag: 'sect:about',
+                              subtitle: _aboutSummary(),
+                              buildSections: (BuildContext c) =>
+                                  <Widget>[_aboutGroup()],
+                            ),
+                            _entryRow(
+                              context,
+                              icon: Icons.description_outlined,
+                              title: _t('logs'),
+                              sharedTag: 'sect:logs',
+                              subtitle: _logsSummary(),
+                              buildSections: (BuildContext c) =>
+                                  <Widget>[_logsGroup(Theme.of(c))],
+                            ),
                           ],
                         ),
-                        _entryRow(
-                          context,
-                          icon: Icons.code,
-                          title: _t('codeAndFiles'),
-                          sharedTag: 'sect:code',
-                          subtitle: _codeSummary(value),
-                          buildSections: (BuildContext c) => <Widget>[
-                            _codeGroup(c, Theme.of(c), _settings.settings),
-                          ],
-                        ),
-                        _entryRow(
-                          context,
-                          icon: Icons.storage,
-                          title: _t('groupStorageNetwork'),
-                          sharedTag: 'sect:storage',
-                          subtitle: _storageSummary(value),
-                          buildSections: (BuildContext c) =>
-                              <Widget>[_storageGroup(_settings.settings)],
-                        ),
-                        _entryRow(
-                          context,
-                          icon: Icons.help_outline,
-                          title: _t('groupAboutHelp'),
-                          sharedTag: 'sect:about',
-                          subtitle: _aboutSummary(),
-                          buildSections: (BuildContext c) =>
-                              <Widget>[_aboutGroup()],
-                        ),
-                        _entryRow(
-                          context,
-                          icon: Icons.description_outlined,
-                          title: _t('logs'),
-                          sharedTag: 'sect:logs',
-                          subtitle: _logsSummary(),
-                          buildSections: (BuildContext c) =>
-                              <Widget>[_logsGroup(Theme.of(c))],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: OgLSpace.lg),
-                    OgLSettingsInsetGroup(
-                      danger: true,
-                      children: <Widget>[
-                        _entryRow(
-                          context,
-                          icon: Icons.warning_amber_outlined,
-                          title: _t('dangerZone'),
-                          sharedTag: 'sect:danger',
-                          subtitle: _t('resetSettings'),
+                        const SizedBox(height: OgLSpace.lg),
+                        OgLSettingsInsetGroup(
                           danger: true,
-                          buildSections: (BuildContext c) => <Widget>[
-                            _SettingsDangerCard(
+                          children: <Widget>[
+                            _entryRow(
+                              context,
+                              icon: Icons.warning_amber_outlined,
                               title: _t('dangerZone'),
-                              actionTitle: _t('resetSettings'),
-                              actionSubtitle: _t('restoreDefaults'),
-                              onTap: _reset,
+                              sharedTag: 'sect:danger',
+                              subtitle: _t('resetSettings'),
+                              danger: true,
+                              buildSections: (BuildContext c) => <Widget>[
+                                _SettingsDangerCard(
+                                  title: _t('dangerZone'),
+                                  actionTitle: _t('resetSettings'),
+                                  actionSubtitle: _t('restoreDefaults'),
+                                  onTap: _reset,
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ],
-                    ),
-                  ]),
+                      animate: _animateIn),
                 ),
               ),
             ],
