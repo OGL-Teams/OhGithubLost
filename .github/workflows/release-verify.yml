@@ -378,9 +378,7 @@ jobs:
   ios:
     name: verify ios
     # 已停止非 Android 平台构建：核验作业一并停用。
-    if: ${{ false }}
-    needs: resolve
-    if: ${{ inputs.include_ios }}
+    if: ${{ false && inputs.include_ios }}
     runs-on: macos-latest
     timeout-minutes: 30
     env:

@@ -329,7 +329,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 OgLSpace.lg,
                 OgLSpace.lg,
                 OgLSpace.lg,
-                OgLSpace.xs,
+                OgLSpace.sm,
               ),
               child: Row(
                 children: <Widget>[
@@ -413,7 +413,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 OgLSpace.lg,
-                OgLSpace.xs,
+                OgLSpace.sm,
                 OgLSpace.lg,
                 OgLSpace.lg,
               ),
@@ -633,14 +633,16 @@ class _ProfilePageState extends State<ProfilePage> {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(
             horizontal: OgLSpace.md,
-            vertical: OgLSpace.xs,
+            vertical: OgLSpace.sm,
           ),
           leading: _accountAvatar(account, active),
           title: Row(
             children: <Widget>[
               Flexible(
                 child: Text(
-                  account.name.isNotEmpty ? account.name : account.login,
+                  (account.name ?? '').isNotEmpty
+                      ? account.name!
+                      : account.login,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyLarge?.copyWith(

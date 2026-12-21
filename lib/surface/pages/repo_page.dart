@@ -912,9 +912,9 @@ class _RepoPageState extends State<RepoPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             OgLSpace.lg,
-            OgLSpace.xs,
+            OgLSpace.sm,
             OgLSpace.md,
-            OgLSpace.xs,
+            OgLSpace.sm,
           ),
           child: Row(
             children: <Widget>[
@@ -968,7 +968,7 @@ class _RepoPageState extends State<RepoPage> {
                             onTap: () => unawaited(_showStargazers()),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: OgLSpace.xs,
+                                horizontal: OgLSpace.sm,
                                 vertical: 2,
                               ),
                               child: Row(
@@ -1006,6 +1006,32 @@ class _RepoPageState extends State<RepoPage> {
               Icon(Icons.chevron_right, size: OgLIconSize.sm, color: accent),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// 打开用户主页（仓库所有者头像 / 列表作者头像共用）。
+  Future<void> _openUser(String login) =>
+      _pushUserPage(context, widget.surface, login);
+
+  /// 全屏仓库洞察（数据看板 + 语言占比 + 主题 / 许可证 / 贡献者）。
+  Future<void> _openInsights() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => RepoInsightsPage(
+          surface: widget.surface,
+          fullName: _full,
+          description: _repo.description,
+          stars: _repo.stars,
+          forks: _repo.forks,
+          watchers: _repo.watchers,
+          openIssues: _repo.openIssues,
+          lastCommitAt: _lastCommitAt,
+          latestReleaseTag: _latestReleaseTag,
+          latestReleaseAt: _latestReleaseAt,
+          ownerLogin: _repo.owner.login,
+          ownerAvatarUrl: _repo.owner.avatarUrl,
         ),
       ),
     );
