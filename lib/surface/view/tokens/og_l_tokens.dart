@@ -14,7 +14,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../motion/animations.dart';
+import '../motion/motion.dart';
 import '../theme.dart';
 import 'og_l_font.dart';
 import 'og_l_icons.dart';
@@ -103,13 +103,13 @@ abstract final class OgLSizeTokens {
 /// 6 · 动效令牌（时长 / 曲线 / 档位；原值见 `motion.dart` 的 `OgLAnim`）。
 abstract final class OgLMotionTokens {
   /// 档位归一化（0–3）。
-  static int clampLevel(int level) => OgLAnim.clampLevel(level);
+  static int clampLevel(int level) => OgLMotion.clampLevel(level);
 
   /// 按档位取质量表。
-  static OgLOAnimQuality qualityOf(int level) => OgLAnim.of(level);
+  static OgLOAnimQuality qualityOf(int level) => OgLMotion.of(level);
 
   /// 按 context 取档位（0–3）。
-  static int levelOf(BuildContext context) => OgLAnim.levelOf(context);
+  static int levelOf(BuildContext context) => OgLMotion.levelOf(context);
 }
 
 /// 7 · 海拔令牌（M3 elevation levels 0–5；单位 dp）。

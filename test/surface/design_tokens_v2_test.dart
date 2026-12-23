@@ -32,7 +32,7 @@ void main() {
     expect(OgLSizeTokens.iconLg, OgLIconSize.lg);
     expect(OgLSizeTokens.contentMax, OgLWindowWidths.contentMax);
     expect(OgLSizeTokens.formMax, OgLWindowWidths.formMax);
-    expect(OgLMotionTokens.clampLevel(9), OgLAnim.clampLevel(9));
+    expect(OgLMotionTokens.clampLevel(9), OgLMotion.clampLevel(9));
   });
 
   test('海拔令牌（M3 elevation levels 0–5）与越界夹紧', () {

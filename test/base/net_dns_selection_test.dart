@@ -162,15 +162,22 @@ void main() {
 
     test('切换模式会作废旧解析缓存，并以新策略重新解析', () async {
       final _CountingResolver resolver = _CountingResolver('system');
+      final List<_CountingResolver> made = <_CountingResolver>[];
       final DnsService service = DnsService(
         policy: DnsPolicy(mode: NetDnsMode.custom, raceServers: false),
-        resolverFactory: (DnsServer server) => _CountingResolver(server.id),
+        resolverFactory: (DnsServer server) {
+          final _CountingResolver r = _CountingResolver(server.id);
+          made.add(r);
+          return r;
+        },
         systemResolver: resolver,
       );
 
       await service.resolve('a.com');
       await service.resolve('a.com');
-      expect(resolver.calls, 1, reason: '同策略下第二次应命中缓存');
+      // 自定义模式：命中缓存 → 工厂解析器只被调用一次（默认竞速关闭，单服务器）。
+      expect(made.fold<int>(0, (int a, _CountingResolver r) => a + r.calls), 1,
+          reason: '同策略下第二次应命中缓存');
 
       expect(
         service.applySelection(
@@ -183,7 +190,7 @@ void main() {
       expect(service.policy.mode, NetDnsMode.system);
 
       await service.resolve('a.com');
-      expect(resolver.calls, 2, reason: '策略变化必须作废旧缓存，强制回源');
+      expect(resolver.calls, 1, reason: '切换到系统解析：作废旧缓存后走系统解析器');
     });
   });
 }

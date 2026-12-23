@@ -643,58 +643,70 @@ class _ProfilePageState extends State<ProfilePage> {
             width: active ? 1.5 : 1,
           ),
         ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: OgLSpace.md,
-            vertical: OgLSpace.sm,
-          ),
-          leading: _accountAvatar(account, active),
-          title: Row(
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  (account.name ?? '').isNotEmpty
-                      ? account.name!
-                      : account.login,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+        // ★ ListTile 的墨水层画在最近 Material 上；外层 DecoratedBox 带底色会盖住它
+        //   → 包一层透明 Material（320dp 窄屏 / 大字号回归暴露的断言）。
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: OgLSpace.md,
+              vertical: OgLSpace.sm,
+            ),
+            leading: _accountAvatar(account, active),
+            title: Row(
+              children: <Widget>[
+                Flexible(
+                  child: Text(
+                    (account.name ?? '').isNotEmpty
+                        ? account.name!
+                        : account.login,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
-              ),
-              if (active) ...<Widget>[
-                const SizedBox(width: OgLSpace.sm),
-                OgLStatusPill(_t('currentAccount')),
+                if (active) ...<Widget>[
+                  const SizedBox(width: OgLSpace.sm),
+                  // ★ 窄屏 / 3.2× 大字号：当前账号徽标可缩放，不把整行撑爆。
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: OgLStatusPill(_t('currentAccount')),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
+            subtitle: Text(
+              '@${account.login}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: active
+                ? IconButton(
+                    tooltip: _t('remove'),
+                    icon: Icon(OgLIcons.delete, color: scheme.onSurfaceVariant),
+                    onPressed: () => _remove(account),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      FilledButton.tonal(
+                        onPressed: () => _switchTo(account),
+                        child: Text(_t('switch')),
+                      ),
+                      IconButton(
+                        tooltip: _t('remove'),
+                        icon: const Icon(OgLIcons.delete),
+                        onPressed: () => _remove(account),
+                      ),
+                    ],
+                  ),
+            onTap: active ? null : () => _switchTo(account),
           ),
-          subtitle: Text(
-            '@${account.login}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: active
-              ? IconButton(
-                  tooltip: _t('remove'),
-                  icon: Icon(OgLIcons.delete, color: scheme.onSurfaceVariant),
-                  onPressed: () => _remove(account),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    FilledButton.tonal(
-                      onPressed: () => _switchTo(account),
-                      child: Text(_t('switch')),
-                    ),
-                    IconButton(
-                      tooltip: _t('remove'),
-                      icon: const Icon(OgLIcons.delete),
-                      onPressed: () => _remove(account),
-                    ),
-                  ],
-                ),
-          onTap: active ? null : () => _switchTo(account),
         ),
       ),
     );

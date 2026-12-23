@@ -55,7 +55,9 @@ void main() {
     });
 
     test('议题标题 tag：仓库议题行与议题详情页都必须使用', () {
-      final String repo = _src('repo_page.dart');
+      // ★ repo 页已按 Feature Slice 拆分：议题行在 repo/repo_issues_tab.dart。
+      final String repo =
+          _src('repo_page.dart') + _src('repo/repo_issues_tab.dart');
       final String issue = _src('issue_page.dart');
       expect(repo.contains('ogLSharedTagIssueTitle'), isTrue,
           reason: '仓库议题列表行应把标题包成共享元素（来源侧）');

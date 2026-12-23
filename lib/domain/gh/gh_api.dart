@@ -19,8 +19,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../kernel/contract/consistency_cache.dart';
-import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/disk_types.dart';
+import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/net_types.dart';
 import '../../kernel/log/og_l_log_file.dart';
 import 'gh_client.dart';

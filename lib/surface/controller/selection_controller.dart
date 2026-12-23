@@ -40,17 +40,15 @@ class SelectionController<T> extends ChangeNotifier {
   /// [id] 是否被选中。
   bool isSelected(T id) => _selected.contains(id);
 
-  /// 进入选择态并选中 [id]（选择态下等同 [toggle]）。
+  /// 切换 [id] 的选中态；未指定 [selectionMode] 时「选中即进入选择态」。
   void toggle(T id, {bool? selectionMode}) {
-    final bool mode = selectionMode ?? _selectionMode;
-    if (mode != _selectionMode) {
-      _selectionMode = mode;
-    }
-    if (!_selected.remove(id)) {
+    if (_selected.remove(id)) {
+      if (selectionMode != null) {
+        _selectionMode = selectionMode;
+      }
+    } else {
       _selected.add(id);
-    }
-    if (!_selectionMode && _selected.isEmpty) {
-      _selectionMode = false;
+      _selectionMode = selectionMode ?? true;
     }
     _notify();
   }
