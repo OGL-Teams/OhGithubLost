@@ -21,7 +21,7 @@ GhRelease _release(String tag) => GhRelease(
 
 GhRepo _repo(String name) => GhRepo(
       fullName: 'owner/$name',
-      owner: 'owner',
+      owner: const GhUser(login: 'owner', id: 1),
       name: name,
     );
 

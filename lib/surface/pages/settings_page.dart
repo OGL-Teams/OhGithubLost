@@ -566,8 +566,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               subtitle: _aboutSummary(),
                               buildSections: (BuildContext c) => <Widget>[
                                 _aboutGroup(),
-                                OgLModSlotSection(
-                                    surface: widget.surface),
+                                OgLModSlotSection(surface: widget.surface),
                               ],
                             ),
                             _entryRow(
