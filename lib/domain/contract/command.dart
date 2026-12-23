@@ -94,7 +94,7 @@ String _stable(Object? value) {
     return '{${parts.join(',')}}';
   }
   if (value is Enum) {
-    return '${value.name}';
+    return value.name;
   }
   return '<${value.runtimeType}>';
 }
