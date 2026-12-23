@@ -566,53 +566,58 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
             OgLSpace.md, OgLSpace.xxs, OgLSpace.md, OgLSpace.xxs),
-        child: Row(
-          children: <Widget>[
-            Text(
-              _t('stats', {
-                'lines': _controller.lineCount,
-                'chars': _controller.text.length,
-              }),
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: OgLSpace.md),
-            // ★ MT 式快捷跳转：点击行:列弹出行号输入，直达定位。
-            // M3 原生 TextButton 替代手写 InkWell 文本按钮壳（视觉多 pill hover，M3 正统）。
-            TextButton(
-              onPressed: _showGoToLineDialog,
-              child: Text(
-                '${_t('line')} $line · ${_t('column')} $column',
+        // ★ 320dp / 3.2× 大字号：状态栏内容可横向滚动，不溢出裁切。
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                _t('stats', {
+                  'lines': _controller.lineCount,
+                  'chars': _controller.text.length,
+                }),
                 style: theme.textTheme.labelSmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
-            ),
-            const SizedBox(width: OgLSpace.md),
-            Text(
-              _t('encoding'),
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const Spacer(),
-            // 未保存标记：dirty 时亮"●"（色板里最醒目的警示位），干净时不占位。
-            if (_dirty || !widget.initialTextIsRemote)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    _t('unsavedDot'),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.error),
-                  ),
-                  const SizedBox(width: OgLSpace.xxs),
-                  Text(
-                    _t('unsaved'),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
+              const SizedBox(width: OgLSpace.md),
+              // ★ MT 式快捷跳转：点击行:列弹出行号输入，直达定位。
+              // M3 原生 TextButton 替代手写 InkWell 文本按钮壳（视觉多 pill hover，M3 正统）。
+              TextButton(
+                onPressed: _showGoToLineDialog,
+                child: Text(
+                  '${_t('line')} $line · ${_t('column')} $column',
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
               ),
-          ],
+              const SizedBox(width: OgLSpace.md),
+              Text(
+                _t('encoding'),
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(width: OgLSpace.md),
+              // 未保存标记：dirty 时亮"●"（色板里最醒目的警示位），干净时不占位。
+              if (_dirty || !widget.initialTextIsRemote)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      _t('unsavedDot'),
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: theme.colorScheme.error),
+                    ),
+                    const SizedBox(width: OgLSpace.xxs),
+                    Text(
+                      _t('unsaved'),
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

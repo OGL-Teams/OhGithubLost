@@ -515,6 +515,7 @@ class RepoCodeOps {
       return;
     }
     final bool? confirmed = await ogLShowDialog<bool>(
+      // ignore: use_build_context_synchronously
       context: _ctx,
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(repoT('deleteDirAction')),
