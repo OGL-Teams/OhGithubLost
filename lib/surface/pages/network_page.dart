@@ -265,23 +265,30 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
                   style: theme.textTheme.titleSmall,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.sm,
-                  vertical: OgLSpace.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: degraded
-                      ? theme.colorScheme.errorContainer
-                      : theme.colorScheme.secondaryContainer,
-                  borderRadius: OgLRadius.cXs,
-                ),
-                child: Text(
-                  degraded ? _t('netDiagDegraded') : _t('netDiagNormal'),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: degraded
-                        ? theme.colorScheme.onErrorContainer
-                        : theme.colorScheme.onSecondaryContainer,
+              // ★ 窄屏 / 3.2× 大字号：状态徽标可缩放，不把标题行撑爆。
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: OgLSpace.sm,
+                      vertical: OgLSpace.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: degraded
+                          ? theme.colorScheme.errorContainer
+                          : theme.colorScheme.secondaryContainer,
+                      borderRadius: OgLRadius.cXs,
+                    ),
+                    child: Text(
+                      degraded ? _t('netDiagDegraded') : _t('netDiagNormal'),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: degraded
+                            ? theme.colorScheme.onErrorContainer
+                            : theme.colorScheme.onSecondaryContainer,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -104,7 +104,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(title: Text(_t('legalText'))),
-      body: Column(
+      body: ListView(
         children: OgLRevealList.of(context, <Widget>[
           // ── 权威声明：唯一具法律效力的是仓库根目录 LICENSE 全文 ──
           Container(
@@ -165,7 +165,14 @@ class _LegalTextPageState extends State<LegalTextPage> {
             ),
             child: Row(
               children: <Widget>[
-                Text(_t('legalLanguages'), style: theme.textTheme.labelLarge),
+                Flexible(
+                  child: Text(
+                    _t('legalLanguages'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
                 const SizedBox(width: OgLSpace.md),
                 Expanded(
                   child: DropdownButtonHideUnderline(
@@ -197,35 +204,35 @@ class _LegalTextPageState extends State<LegalTextPage> {
             ),
           ),
           const Divider(height: 1),
-          Expanded(
-            child: _error != null && !_loading
-                ? OgLAsyncErrorPane(
-                    message: _error!,
-                    onRetry: () => _load(_locale),
-                  )
-                : _loading
-                    // 批 1b：正文加载骨架化。
-                    ? const Align(
-                        alignment: Alignment.topCenter,
-                        child: OgLAsyncSkeleton(rows: 4))
-                    : (_body == null || _body!.isEmpty)
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(OgLSpace.xl),
-                              child: Text(_t('legalTextEmpty'),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium),
-                            ),
-                          )
-                        : SingleChildScrollView(
-                            padding: const EdgeInsets.all(OgLSpace.lg),
-                            child: SelectableText(
-                              _body!,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(height: 1.6),
-                            ),
-                          ),
-          ),
+          // ★ 窄屏 + 3.2× 大字号：正文块不再用 Expanded（整页 ListView 可滚）。
+          if (_error != null && !_loading)
+            OgLAsyncErrorPane(
+              message: _error!,
+              onRetry: () => _load(_locale),
+            )
+          else if (_loading)
+            // 批 1b：正文加载骨架化。
+            const Align(
+              alignment: Alignment.topCenter,
+              child: OgLAsyncSkeleton(rows: 4),
+            )
+          else if (_body == null || _body!.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(OgLSpace.xl),
+              child: Text(
+                _t('legalTextEmpty'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.all(OgLSpace.lg),
+              child: SelectableText(
+                _body!,
+                style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
+              ),
+            ),
         ]),
       ),
     );

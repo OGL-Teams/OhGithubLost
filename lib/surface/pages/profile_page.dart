@@ -448,10 +448,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           color: theme.colorScheme.error,
                         ),
                         const SizedBox(width: OgLSpace.sm),
-                        Text(
-                          _t('logout'),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.error,
+                        Flexible(
+                          child: Text(
+                            _t('logout'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
                           ),
                         ),
                       ],
@@ -575,10 +579,17 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(width: OgLSpace.sm),
-            FilledButton.tonalIcon(
-              onPressed: _addAccount,
-              icon: const Icon(OgLIcons.add, size: OgLIconSize.sm),
-              label: Text(_t('addAccount')),
+            // ★ 窄屏 / 3.2× 大字号：按钮可缩放，不挤爆标题行。
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonalIcon(
+                  onPressed: _addAccount,
+                  icon: const Icon(OgLIcons.add, size: OgLIconSize.sm),
+                  label: Text(_t('addAccount')),
+                ),
+              ),
             ),
           ],
         ),
