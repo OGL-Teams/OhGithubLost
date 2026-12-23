@@ -99,7 +99,7 @@ class RepoCodeMedia {
         .where((String seg) => seg.isNotEmpty)
         .map(Uri.encodeComponent)
         .join('/');
-    final String base = 'https://raw.githubusercontent.com/${fullName}/'
+    final String base = 'https://raw.githubusercontent.com/$fullName/'
         '${Uri.encodeComponent(branch)}/'
         '${encodedDir.isEmpty ? '' : '$encodedDir/'}';
     // ★ B7-B-01（P0）：私有仓库的图片**绝不经第三方代理**——每张图都会把
@@ -165,7 +165,7 @@ class RepoCodeMedia {
     }
     final String encodedPath =
         entry.path.split('/').map(Uri.encodeComponent).join('/');
-    return 'https://raw.githubusercontent.com/${fullName}/'
+    return 'https://raw.githubusercontent.com/$fullName/'
         '${Uri.encodeComponent(branch)}/$encodedPath';
   }
 }
@@ -301,7 +301,7 @@ Widget repoCodeFileHeader({
             if (canWrite)
               (
                 label: repoT('deleteFileAction'),
-                onSelected: () => unawaited(onDelete(file)),
+                onSelected: () => onDelete(file),
               ),
           ],
         ),

@@ -21,6 +21,7 @@ import '../../../controller/token_exit_warning.dart';
 import '../../../core/i18n/og_l_i18n.dart';
 import '../../../surface_bridge.dart';
 import '../../../types.dart';
+import '../../../view/theme.dart';
 import '../../../view/tokens/file_icons.dart';
 import '../../../view/tokens/og_l_font.dart';
 import '../../../view/tokens/og_l_icons.dart';
@@ -406,6 +407,7 @@ class RepoCodeOps {
       return;
     }
     final bool? confirmed = await ogLShowDialog<bool>(
+      // ignore: use_build_context_synchronously
       context: _ctx,
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(repoT('deleteFileAction')),
@@ -702,6 +704,7 @@ class RepoCodeOps {
         return;
       }
       final bool allowed = await ogLGuardTokenExitDownload(
+        // ignore: use_build_context_synchronously
         _ctx,
         url: plan.urls.first,
         headers: plan.headers,
@@ -726,6 +729,7 @@ class RepoCodeOps {
       if (!mountedNow()) {
         return;
       }
+      // ignore: use_build_context_synchronously
       OgLDownloadNotice.instance.show(_ctx, surface,
           message: repoT('addedToDownload', {'name': ghPathName(entry.path)}));
     } catch (error) {
