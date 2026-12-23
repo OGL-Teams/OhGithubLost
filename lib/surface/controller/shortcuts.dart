@@ -40,8 +40,13 @@ class OgLShortcuts extends StatelessWidget {
                 _dispatch(OgLShortcutIntent.find),
             const SingleActivator(LogicalKeyboardKey.keyR, control: true): () =>
                 _dispatch(OgLShortcutIntent.refresh),
-            const SingleActivator(LogicalKeyboardKey.escape): () =>
-                _dispatch(OgLShortcutIntent.escape),
+            // Esc 不全局绑定：否则会吞掉对话框的 DismissIntent。
+            const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () =>
+                _dispatch(OgLShortcutIntent.save),
+            const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+                _dispatch(OgLShortcutIntent.find),
+            const SingleActivator(LogicalKeyboardKey.keyR, meta: true): () =>
+                _dispatch(OgLShortcutIntent.refresh),
           },
         },
         child: child,

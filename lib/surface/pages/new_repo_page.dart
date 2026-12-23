@@ -3,17 +3,23 @@
 /// - 只保留必要字段：名称 / 描述 / 是否私有；
 /// - 提交失败**保留输入**并给出可读错误（不是"点了没反应"）；
 /// - 成功后把新仓库对象带回上一页（pop 值）。
+///
+/// ★ v28（PageKit 迁移）：表单状态改用 [FormController]（字段错误/提交错误/防重入/脏检查），
+///   页面壳改用 [OgLPageScaffold]；主按钮保留 [ScrollAwareAction] 的「下滑收边」交互。
 library;
 
 import 'package:flutter/material.dart';
 
 import '../controller/error_presenter.dart';
+import '../controller/form_controller.dart';
 import '../controller/notice_center.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/page_kit.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/og_l_form_padding.dart';
@@ -24,6 +30,9 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     'new_repo_page', key,
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
+
+/// 表单值（record 自带结构相等，供脏检查）。
+typedef _RepoForm = ({String name, String description, bool private});
 
 /// 新建仓库页。
 class NewRepoPage extends StatefulWidget {
@@ -43,29 +52,28 @@ class _NewRepoPageState extends State<NewRepoPage> {
 
   /// 表单一滚动位置：提交按钮（页面主操作）靠它做"下滑收边 / 上滑弹回"。
   final ScrollController _scroll = ScrollController();
-  bool _private = false;
-  bool _busy = false;
-  String? _error;
 
-  /// 初始值（用于「返回时是否确认」的脏检查）。
-  late final String _initialName = _name.text;
-  late final String _initialDescription = _description.text;
-
-  /// 表单是否已输入内容。
-  bool get _dirty =>
-      _name.text != _initialName ||
-      _description.text != _initialDescription ||
-      // ★ 5批C：私有仓库开关也是改动。
-      _private;
+  late final FormController<_RepoForm> _form = FormController<_RepoForm>(
+    initial: (name: '', description: '', private: false),
+    validators: <String, String? Function(_RepoForm)>{
+      'name': (_RepoForm v) =>
+          v.name.trim().isEmpty ? _t('nameRequired') : null,
+    },
+    onSubmit: _onSubmit,
+  );
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
 
-  /// 任一字段变化 → 重建：`PopScope` 的 `canPop` 依赖文本内容，
-  /// 否则输入后返回键仍按「未修改」直接放行（静默丢失输入）。
+  /// 文本控件 → 表单控制器；输入后清掉名称字段的过期错误。
   void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
+    _form.update((
+      name: _name.text,
+      description: _description.text,
+      private: _form.value.private,
+    ));
+    if (_form.fieldErrors['name'] != null && _name.text.trim().isNotEmpty) {
+      _form.clearFieldError('name');
     }
   }
 
@@ -83,123 +91,137 @@ class _NewRepoPageState extends State<NewRepoPage> {
     _name.dispose();
     _description.dispose();
     _scroll.dispose();
+    _form.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_busy) {
-      return;
-    }
-    final String name = _name.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = _t('nameRequired'));
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+  /// 提交回调（本地校验通过后由 [FormController] 调用）。
+  Future<FormSubmitResult> _onSubmit(_RepoForm v) async {
+    final String name = v.name.trim();
+    final String desc = v.description.trim();
     try {
       final GhRepo repo = await widget.surface.domain.api.createRepo(
         name: name,
-        description:
-            _description.text.trim().isEmpty ? null : _description.text.trim(),
-        private: _private,
+        description: desc.isEmpty ? null : desc,
+        private: v.private,
       );
       OgLAppLog.instance.result(_t('title'), _t('created'), repo.fullName);
-      if (!mounted) {
-        return;
-      }
-      Navigator.of(context).pop(repo);
-    } catch (error) {
+      _created = repo;
+      return const FormSubmitOk();
+    } on Object catch (error) {
+      final String message =
+          _t('createFailed', <String, Object?>{'error': ogLUserError(error)});
       OgLAppLog.instance.add(
         _t('title'),
-        _t('createFailed', {'error': ogLUserError(error)}),
+        message,
         severity: OgLNoticeSeverity.critical,
       );
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = _t('createFailed', {'error': ogLUserError(error)});
-        });
-      }
+      return FormSubmitRejected(message);
+    }
+  }
+
+  /// 最近一次成功创建的仓库（供提交成功后 pop 回传）。
+  GhRepo? _created;
+
+  /// 提交按钮 → 成功即把新仓库带回上一页。
+  Future<void> _submit() async {
+    _created = null;
+    final FormSubmitResult? result = await _form.submitForResult();
+    if (!mounted) {
+      return;
+    }
+    if (result is FormSubmitOk && _created != null) {
+      Navigator.of(context).pop(_created);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
-      // ★ 7批C P2-3：提交中禁止返回。
-      canPop: !_dirty && !_busy,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (didPop || _busy) {
-          return;
-        }
-        final bool? leave = await _confirmDiscard();
-        if (leave == true && context.mounted) {
-          Navigator.of(context).pop();
-        }
-      },
-      child: Scaffold(
-        appBar: OgLAppBar(title: Text(_t('title'))),
-        body: ListView(
-          controller: _scroll,
-          padding: ogLFormPadding(context),
-          children: <Widget>[
-            TextField(
-              controller: _name,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: _t('nameLabel'),
-                hintText: 'my-project',
-                prefixIcon: const Icon(Icons.folder_outlined),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            TextField(
-              controller: _description,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: _t('description'),
-                prefixIcon: const Icon(Icons.notes),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            SwitchListTile(
-              title: Text(_t('private')),
-              subtitle: Text(_t('privateDesc')),
-              value: _private,
-              onChanged: _busy
-                  ? null
-                  : (bool value) => setState(() => _private = value),
-            ),
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: OgLSpace.md),
-              OgLFormErrorCard(_error!),
-            ],
-            const SizedBox(height: OgLSpace.lg),
-            // 「创建」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
-            // 上滑自动完全弹回。
-            //
-            // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
-            // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
-            // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
-            ScrollAwareAction(
+    return ListenableBuilder(
+      listenable: _form,
+      builder: (BuildContext context, Widget? _) {
+        final bool busy = _form.busy;
+        return PopScope(
+          // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
+          // ★ 7批C P2-3：提交中禁止返回。
+          canPop: !_form.dirty && !busy,
+          onPopInvokedWithResult: (bool didPop, Object? result) async {
+            if (didPop || busy) {
+              return;
+            }
+            final bool? leave = await _confirmDiscard();
+            if (leave == true && context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: OgLPageScaffold(
+            appBar: OgLAppBar(title: Text(_t('title'))),
+            body: ListView(
               controller: _scroll,
-              edge: AxisDirection.down,
-              bottomReserve: 0,
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: Text(_busy ? _t('creating') : _t('create')),
+              padding: ogLFormPadding(context),
+              children: <Widget>[
+                TextField(
+                  controller: _name,
+                  autofocus: true,
+                  enabled: !busy,
+                  decoration: InputDecoration(
+                    labelText: _t('nameLabel'),
+                    hintText: 'my-project',
+                    errorText: _form.fieldErrors['name'],
+                    prefixIcon: const Icon(OgLIcons.folderOutlined),
+                  ),
                 ),
-              ),
+                const SizedBox(height: OgLSpace.md),
+                TextField(
+                  controller: _description,
+                  enabled: !busy,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    labelText: _t('description'),
+                    prefixIcon: const Icon(OgLIcons.notes),
+                  ),
+                ),
+                const SizedBox(height: OgLSpace.md),
+                SwitchListTile(
+                  title: Text(_t('private')),
+                  subtitle: Text(_t('privateDesc')),
+                  value: _form.value.private,
+                  onChanged: busy
+                      ? null
+                      : (bool value) => _form.update((
+                            name: _form.value.name,
+                            description: _form.value.description,
+                            private: value,
+                          )),
+                ),
+                if (_form.submitError != null) ...<Widget>[
+                  const SizedBox(height: OgLSpace.md),
+                  OgLFormErrorCard(_form.submitError!),
+                ],
+                const SizedBox(height: OgLSpace.lg),
+                // 「创建」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
+                // 上滑自动完全弹回。
+                //
+                // 该按钮本身就在内容**末尾**（滚到底才出现），若再叠加"近底部半屏收起"，
+                // 等于把页面主操作藏起来 —— 按用户「收起按照那个页面」的要求，
+                // 本页关闭该规则（bottomReserve: 0），只保留方向规则。
+                ScrollAwareAction(
+                  controller: _scroll,
+                  edge: AxisDirection.down,
+                  bottomReserve: 0,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: busy ? null : _submit,
+                      child: Text(busy ? _t('creating') : _t('create')),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,4 +1,5 @@
 {
+  "cancel": "Avbryt",
   "column": "Kolumn",
   "commitFailedConflict": "Commit misslyckades ({conflict}): {detail}",
   "commitFailedDetail": "Commit misslyckades: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Ange radnummer",
   "line": "Rad",
   "preview": "Förhandsvisning (endast läsning)",
-  "previewTruncated": "{text}\n…(förhandsvisningen är avkortad)",
   "queuedInBackground": "Commit pågår, du får en notis när den är klar",
   "redo": "Gör om",
   "save": "Spara",
   "stats": "{lines} rader · {chars} tecken",
-  "undo": "Ångra",
-  "unsaved": " ·osparat",
-  "unsavedDot": "●",
-  "wrapOff": "Stäng av radbrytning",
-  "wrapOn": "Slå på radbrytning",
-  "cancel": "Avbryt",
   "tokenFoundBody": "{count} möjliga hemliga nycklar hittades i {where}. Uppladdning publicerar dem i förvaret. Fortsätta?",
   "tokenFoundTitle": "Möjlig hemlig nyckel i koden",
   "tokenScanFoundHint": "Möjlig hemlig nyckel hittades i {where}. Det här är ett privat förvar — granska innan du delar.",
-  "uploadAnyway": "Ladda upp ändå"
+  "undo": "Ångra",
+  "unsaved": " ·osparat",
+  "unsavedDot": "●",
+  "uploadAnyway": "Ladda upp ändå",
+  "wrapOff": "Stäng av radbrytning",
+  "wrapOn": "Slå på radbrytning"
 }

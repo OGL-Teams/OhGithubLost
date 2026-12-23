@@ -1,12 +1,14 @@
 {
-  "title": "Tag",
-  "empty": "Belum ada tag",
-  "loadFailed": "Gagal memuat tag",
-  "create": "Tag baru",
-  "createTitle": "Buat tag",
-  "tagName": "Nama tag",
+  "title": "Label",
+  "empty": "Belum ada label",
+  "loadFailed": "Gagal memuat label",
+  "create": "Buat label baru",
+  "createTitle": "Buat Label",
+  "tagName": "Nama Label",
   "targetSha": "SHA commit target",
   "delete": "Hapus",
-  "deleteTitle": "Hapus tag",
-  "deleteBody": "Tag «{name}» akan dihapus; commit tidak terpengaruh. Tindakan ini tidak dapat dibatalkan."
+  "deleteTitle": "Hapus label",
+  "deleteBody": "Label 「{name}」 akan dihapus. Pengajuan itu sendiri tidak akan terpengaruh. Tindakan ini tidak dapat dibatalkan.",
+  "nameRequired": "Silakan isi nama label",
+  "shaRequired": "Silakan isi SHA commit tujuan"
 }

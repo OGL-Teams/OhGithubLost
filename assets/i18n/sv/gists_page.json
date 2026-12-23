@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Offentlig",
   "title": "Gist-fragment",
-  "gistsMore": "More Gists may be available",
-  "gistsLoadMore": "Load more"
+  "gistsMore": "Det kan finnas fler Gist",
+  "gistsLoadMore": "Ladda fler"
 }

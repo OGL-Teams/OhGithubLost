@@ -1,4 +1,5 @@
 {
+  "cancel": "算了",
   "column": "列",
   "commitFailedConflict": "存档失败（{conflict}）：{detail}",
   "commitFailedDetail": "存档失败：{detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "输入行号",
   "line": "行",
   "preview": "预览（只看）",
-  "previewTruncated": "{text}\n…（预览被截断啦）",
   "queuedInBackground": "正在存档，完成后会通知你",
   "redo": "重做",
   "save": "记下",
   "stats": "{lines} 行 · {chars} 字符",
-  "undo": "撤销",
-  "unsaved": " ·未存档",
-  "unsavedDot": "●",
-  "wrapOff": "关掉自动换行",
-  "wrapOn": "开启自动换行",
-  "cancel": "算了",
   "tokenFoundBody": "在 {where} 发现了 {count} 处疑似星印，继续上传会写进藏馆哦。要继续吗？",
   "tokenFoundTitle": "代码里好像藏着星印",
   "tokenScanFoundHint": "在 {where} 发现了疑似星印（私人藏馆，分享前记得确认一下哦）。",
-  "uploadAnyway": "还是要上传"
+  "undo": "撤销",
+  "unsaved": " ·未存档",
+  "unsavedDot": "●",
+  "uploadAnyway": "还是要上传",
+  "wrapOff": "关掉自动换行",
+  "wrapOn": "开启自动换行"
 }

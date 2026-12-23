@@ -26,6 +26,7 @@ import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/shell/shell_slide.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/anim/anim_preload.dart';
 import 'dashboard_page.dart';
@@ -136,7 +137,9 @@ class _OgLClientShellState extends State<OgLClientShell> {
     setState(() {
       _accountId = accountId;
       _checked = true;
-      if (accountId != null) {
+      // pending-* 是登录中的占位账号，不能据此清掉游客态（否则游客一点
+      // 登录就失去游客身份、整棵主壳被换掉）。
+      if (accountId != null && !accountId.startsWith('pending-')) {
         _guest = false;
       }
     });
@@ -362,17 +365,17 @@ class _OgLClientShellState extends State<OgLClientShell> {
               _select(OgLShellTab.values[value]),
           destinations: <NavigationDestination>[
             NavigationDestination(
-              icon: const Icon(Icons.folder_outlined),
-              selectedIcon: const Icon(Icons.folder),
+              icon: const Icon(OgLIcons.folderOutlined),
+              selectedIcon: const Icon(OgLIcons.folder),
               label: OgLI18n.instance.t('shell', 'home'),
             ),
             NavigationDestination(
-              icon: const Icon(Icons.search),
+              icon: const Icon(OgLIcons.search),
               label: OgLI18n.instance.t('shell', 'discover'),
             ),
             NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
+              icon: const Icon(OgLIcons.personOutline),
+              selectedIcon: const Icon(OgLIcons.person),
               label: OgLI18n.instance.t('shell', 'profile'),
             ),
           ],
@@ -396,17 +399,17 @@ class _OgLClientShellState extends State<OgLClientShell> {
                 : NavigationRailLabelType.all,
             destinations: <NavigationRailDestination>[
               NavigationRailDestination(
-                icon: const Icon(Icons.folder_outlined),
-                selectedIcon: const Icon(Icons.folder),
+                icon: const Icon(OgLIcons.folderOutlined),
+                selectedIcon: const Icon(OgLIcons.folder),
                 label: Text(OgLI18n.instance.t('shell', 'home')),
               ),
               NavigationRailDestination(
-                icon: const Icon(Icons.search),
+                icon: const Icon(OgLIcons.search),
                 label: Text(OgLI18n.instance.t('shell', 'discover')),
               ),
               NavigationRailDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
+                icon: const Icon(OgLIcons.personOutline),
+                selectedIcon: const Icon(OgLIcons.person),
                 label: Text(OgLI18n.instance.t('shell', 'profile')),
               ),
             ],

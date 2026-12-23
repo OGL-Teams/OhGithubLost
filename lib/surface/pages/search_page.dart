@@ -303,8 +303,8 @@ class _RepoCardState extends State<_RepoCard> {
                         material: false,
                         child: OgLTonalIcon(
                           repo.isPrivate
-                              ? Icons.lock_outline
-                              : Icons.folder_outlined,
+                              ? OgLIcons.lockOutline
+                              : OgLIcons.folderOutlined,
                           size: 36,
                           iconSize: 18,
                         ),
@@ -327,8 +327,8 @@ class _RepoCardState extends State<_RepoCard> {
                       //   双入口模式对齐 issue_page 评论操作（长按 + IconButton）。
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        icon:
-                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                        icon: const Icon(OgLIcons.moreHoriz,
+                            size: OgLIconSize.md),
                         tooltip: OgLI18n.instance.t('search_page', 'actions'),
                         onPressed: () =>
                             unawaited(widget.onActions(context, repo)),
@@ -376,8 +376,8 @@ class _RepoCardState extends State<_RepoCard> {
                                 const SizedBox(width: OgLSpace.xxs),
                                 Icon(
                                   _readmeExpanded
-                                      ? Icons.expand_less
-                                      : Icons.expand_more,
+                                      ? OgLIcons.expandLess
+                                      : OgLIcons.expandMore,
                                   size: OgLIconSize.sm,
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -401,7 +401,7 @@ class _RepoCardState extends State<_RepoCard> {
                           Row(
                             children: <Widget>[
                               Icon(
-                                Icons.star_border,
+                                OgLIcons.starBorder,
                                 size: OgLIconSize.sm,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -567,8 +567,8 @@ class _DiscoverPageState extends State<DiscoverPage>
         }
         // ★ 官方 API：GitHub 自己的通知流，覆盖关注/star/参与仓库的
         //   Release、Issue、PR 等新事项，按 updated_at 倒序（新的在上）。
-        final List<Map<String, dynamic>> items =
-            await widget.surface.domain.api.notifications(perPage: 30);
+        final List<Map<String, dynamic>> items = await widget.surface.domain.api
+            .notifications(perPage: 30, all: true);
         return items
           ..sort((Map<String, dynamic> a, Map<String, dynamic> b) {
             final DateTime da = DateTime.tryParse(ghStr(a, 'updated_at')) ??
@@ -971,7 +971,7 @@ class _DiscoverPageState extends State<DiscoverPage>
         actions: <Widget>[
           IconButton(
             tooltip: _t('search'),
-            icon: const Icon(Icons.search),
+            icon: const Icon(OgLIcons.search),
             onPressed: () => unawaited(_openSearch()),
           ),
         ],
@@ -1091,7 +1091,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     return ListTile(
       leading: unread
           ? Icon(
-              Icons.circle,
+              OgLIcons.circle,
               size: OgLIconSize.sm,
               color: Theme.of(context).colorScheme.primary,
             )
@@ -1156,7 +1156,7 @@ class _DiscoverPageState extends State<DiscoverPage>
             onRefresh: () => _feed!.load(),
             child: AsyncView<List<Map<String, dynamic>>>(
               controller: _feed!,
-              emptyIcon: Icons.notifications_none,
+              emptyIcon: OgLIcons.notificationsNone,
               emptyText: _t('feedEmpty'),
               // 空态也给明确动作：重新探测登录 / 重新拉取通知流，
               // 而不是让用户对着空页无从下手。错误态由 AsyncView 自带的
@@ -1173,7 +1173,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                     : items;
                 if (shown.isEmpty) {
                   return OgLAsyncEmptyPane(
-                    icon: Icons.notifications_none,
+                    icon: OgLIcons.notificationsNone,
                     text: _t('feedEmpty'),
                   );
                 }
@@ -1268,7 +1268,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                       )
                     : _repos.isEmpty
                         ? OgLAsyncEmptyPane(
-                            icon: Icons.folder_open,
+                            icon: OgLIcons.folderOpen,
                             text: _t('recommendedEmpty'),
                           )
                         : LayoutBuilder(
@@ -1467,7 +1467,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                     onRefresh: () => _issues!.load(),
                     child: AsyncView<List<Map<String, dynamic>>>(
                       controller: _issues!,
-                      emptyIcon: Icons.inbox_outlined,
+                      emptyIcon: OgLIcons.inboxOutlined,
                       emptyText: _t('issuesEmpty'),
                       builder: (BuildContext context,
                           List<Map<String, dynamic>> items) {
@@ -1477,7 +1477,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                             .toList();
                         if (shown.isEmpty) {
                           return OgLAsyncEmptyPane(
-                            icon: Icons.inbox_outlined,
+                            icon: OgLIcons.inboxOutlined,
                             text: _t('issuesEmpty'),
                           );
                         }
@@ -1603,7 +1603,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                                           mainAxisSize: MainAxisSize.min,
                                           children: <Widget>[
                                             Icon(
-                                              Icons.chat_bubble_outline,
+                                              OgLIcons.chatBubbleOutline,
                                               size: OgLIconSize.sm,
                                               color: theme
                                                   .colorScheme.onSurfaceVariant,
@@ -1615,7 +1615,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                                             ),
                                             const SizedBox(width: OgLSpace.xxs),
                                             Icon(
-                                              Icons.chevron_right,
+                                              OgLIcons.chevronRight,
                                               size: OgLIconSize.md,
                                               color: theme
                                                   .colorScheme.onSurfaceVariant,
@@ -1711,12 +1711,15 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
 
   Future<void> _run() async {
     final String rawQuery = _input.text.trim();
-    final String q = widget.repoScope != null &&
-            widget.repoScope!.isNotEmpty &&
-            _mode == 1 &&
-            !rawQuery.contains('repo:')
-        ? 'repo:${widget.repoScope} $rawQuery'
-        : rawQuery;
+    // ★ 6A-01：空查询不得拼出 `repo:owner/repo `（否则进页即搜代码）。
+    final String q = rawQuery.isEmpty
+        ? ''
+        : (widget.repoScope != null &&
+                widget.repoScope!.isNotEmpty &&
+                _mode == 1 &&
+                !rawQuery.contains('repo:'))
+            ? 'repo:${widget.repoScope} $rawQuery'
+            : rawQuery;
     if (q.isEmpty) {
       // ★ 清空搜索词：必须清掉上一次结果，否则输入框空了却还显示旧命中。
       _debounce?.cancel();
@@ -1895,7 +1898,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: _t('queryHint'),
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(OgLIcons.search),
                   ),
                   onChanged: (String _) => _scheduleSearch(),
                   onSubmitted: (String _) => unawaited(_run()),
@@ -1906,13 +1909,13 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           Expanded(
             child: controller == null
                 ? OgLAsyncEmptyPane(
-                    icon: Icons.search,
+                    icon: OgLIcons.search,
                     text: _t('startHint'),
                     topAligned: true,
                   )
                 : AsyncView<List<_SearchHit>>(
                     controller: controller,
-                    emptyIcon: Icons.search_off,
+                    emptyIcon: OgLIcons.searchOff,
                     emptyText: _t('noResults', {'query': _query}),
                     // 3A-P2-3：重搜必须真正发请求。`_run()` 在 q 未变且
                     //    结果非空时会提前 return，空态按钮因此是空操作。
@@ -1948,17 +1951,17 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                                       errorBuilder: (BuildContext _, Object __,
                                               StackTrace? ___) =>
                                           const Icon(
-                                        Icons.person_outline,
+                                        OgLIcons.personOutline,
                                         size: OgLIconSize.avatar,
                                       ),
                                     ),
                                   )
                                 : Icon(
                                     hit.user != null
-                                        ? Icons.person_outline
+                                        ? OgLIcons.personOutline
                                         : hit.initialPath == null
-                                            ? Icons.folder_outlined
-                                            : Icons.description_outlined,
+                                            ? OgLIcons.folderOutlined
+                                            : OgLIcons.descriptionOutlined,
                                   ),
                             title: Text(
                               hit.title,

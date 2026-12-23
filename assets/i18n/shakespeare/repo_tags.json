@@ -8,5 +8,7 @@
   "targetSha": "Target SHA of the Commit",
   "delete": "Delete",
   "deleteTitle": "Delete the tag",
-  "deleteBody": "Shall tag \"{name}\" be deleted? The Commits shall not be harmed thereby. This cannot be undone."
+  "deleteBody": "Shall tag \"{name}\" be deleted? The Commits shall not be harmed thereby. This cannot be undone.",
+  "nameRequired": "Prithee, name thy tag",
+  "shaRequired": "Prithee, give the target commit SHA"
 }

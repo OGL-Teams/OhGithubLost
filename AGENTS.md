@@ -99,7 +99,7 @@ BootLoader 六阶段：清单读取 → 清单自检 → Ed25519 验签（公钥
 
 - 分片 `assets/i18n/<locale>/<page>.json`（一语言一目录一页面一分片），2 空格缩进 + 键排序 + 末尾换行。
 - 取文案 `_t(page, key)` / `t(page, key, {args})`；兜底：当前语言 → 英文基线 → 键名，绝不返回空串。
-- 新增文案：zh 分片加键 → 代码 `_t('键')`（去掉所在行 const）→ 翻译 en 与其他 28 个语种（GitHub/Release/Actions/PR/Token/Commit 等术语**不译**；流程见 `docs/guides/I18N.md` §4.1）→ `i18n_scan.py --check` 0 失败。
+- 新增文案：zh 分片加键 → 代码 `_t('键')`（去掉所在行 const）→ 翻译 en 与其他 36 个语种（GitHub/Release/Actions/PR/Token/Commit 等术语**不译**；流程见 `docs/guides/I18N.md` §4.1）→ `i18n_scan.py --check` 0 失败。
 - 新增页面：文案全走 `_t` → `og_l_i18n.dart` pages 列表注册 → 为 `assets/i18n/` 下**全部已接入语言**建分片（数量以 `ls assets/i18n/` 与 `i18n_scan.py --check` 的三处清单一致为准，不在此维护语言清单）→ pubspec 加目录 → `i18n_scan.py --check` 0 失败 → 跑 i18n_test.dart。
 
 ## 7. 测试规范

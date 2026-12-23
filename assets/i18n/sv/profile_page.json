@@ -8,11 +8,9 @@
   "draftCount": "{count} ocommitade utkast",
   "drafts": "Utkast",
   "gists": "Gist-fragment",
-  "gistsDesc": "Kodfragment: lista, detaljer, skapa, redigera, ta bort",
   "logout": "Logga ut från det här kontot",
   "logoutDesc": "Vid utloggning tas token som sparats lokalt bort; fjärrdata påverkas inte.",
   "mine": "Mina",
-  "noDrafts": "Inga ocommitade utkast",
   "noTokenSwitch": "@{login} har ingen tillgänglig token, byte nekades",
   "notLoggedIn": "Inte inloggad (gå till sidan Logga in och lägg till en token för att bläddra bland privata repositorier)",
   "remove": "Ta bort",
@@ -21,10 +19,8 @@
   "removeFailed": "Det gick inte att ta bort: {error}",
   "removeTitle": "Ta bort konto",
   "removed": "Borttagen",
+  "settings": "Inställningar",
   "switch": "Byt",
   "switchFailed": "Det gick inte att byta: {error}",
-  "switchable": "Kan bytas",
-  "switched": "Bytte skedde",
-  "settings": "Inställningar",
-  "settingsDesc": "Utseende · Nätverk · Om"
+  "switched": "Bytte skedde"
 }

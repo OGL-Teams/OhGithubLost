@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Az indítás nem sikerült: {error} (előfordulhat, hogy ez a munkafolyamat nem deklarál workflow_dispatch-et)",
   "triggered": "Munkafolyamat elindítva",
   "triggering": "Indítás folyamatban…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "A paraméterek űrlapja betöltés alatt áll, kérjük, várjon egy kicsit, majd erősítse meg."
 }

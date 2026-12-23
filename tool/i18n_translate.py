@@ -130,18 +130,23 @@ def job(lang,name,shard):
     with LOCK: DONE[0]+=1; bar(TOTAL)
 
 def wire(langs):
-    import io
+    import io, re as _re
     p=ROOT+'/lib/surface/core/i18n/og_l_i18n.dart'; s=io.open(p,encoding='utf-8').read()
-    # 追加 locales（保持已有 6 项不动）
-    add=''.join("    OgLLocale('%s', '%s'),\n"%(code,name) for code,name in langs if code not in EXISTING)
+    # 以文件现状为准求差集（EXISTING 只列早期 6 项，现在有 38 项；按现状算才不会再插入重复项）
+    present=set(_re.findall(r"OgLLocale\(\s*'([^']+)'", s))
+    langs=[(c,n) for c,n in langs if c not in present]
+    if not langs: return
+    add=''.join("    OgLLocale('%s', '%s'),\n"%(code,name) for code,name in langs)
     s=s.replace("    OgLLocale('ru', 'Русский'),\n","    OgLLocale('ru', 'Русский'),\n"+add,1)
     io.open(p,'w',encoding='utf-8').write(s)
     p=ROOT+'/lib/surface/settings.dart'; s=io.open(p,encoding='utf-8').read()
-    add=''.join("    '%s',\n"%code for code,name in langs if code not in EXISTING)
+    present2=set(_re.findall(r"^\s+'(\w+)',\s*$", s, _re.M))
+    add=''.join("    '%s',\n"%code for code,name in langs if code not in present2)
     s=s.replace("    'ru',\n","    'ru',\n"+add,1)
     io.open(p,'w',encoding='utf-8').write(s)
     p=ROOT+'/pubspec.yaml'; s=io.open(p,encoding='utf-8').read()
-    add=''.join("    - assets/i18n/%s/\n"%code for code,name in langs if code not in EXISTING)
+    present3=set(_re.findall(r"assets/i18n/(\w+)/", s))
+    add=''.join("    - assets/i18n/%s/\n"%code for code,name in langs if code not in present3)
     s=s.replace("    - assets/i18n/ru/\n","    - assets/i18n/ru/\n"+add,1)
     io.open(p,'w',encoding='utf-8').write(s)
 TOTAL=0

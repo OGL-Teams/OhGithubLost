@@ -883,7 +883,8 @@ class DnsService {
     //   用 **内置服务商**（alidns / dnsqq / google …）时 `customServer` 仍然非空 →
     //   `picked` 永远是旧的 customServer，选内置服务器完全不生效（仍走旧 IP）。
     //   现在只有 `serverId == 'custom'` 时才采用自定义服务器，其余按 id 查内置。
-    final DnsServer? chosenCustom = serverId == 'custom' ? customServer : null;
+    final DnsServer? chosenCustom =
+        (custom && serverId == 'custom') ? customServer : null;
     final List<DnsServer> picked = chosenCustom != null
         ? <DnsServer>[chosenCustom]
         : builtinDnsServers

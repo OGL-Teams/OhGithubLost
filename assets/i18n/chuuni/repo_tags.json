@@ -8,5 +8,7 @@
   "targetSha": "目标提交 SHA",
   "delete": "删除",
   "deleteTitle": "删除标签",
-  "deleteBody": "将抹除标签「{name}」，提交本身不受影响。此操作不可撤销。"
+  "deleteBody": "将抹除标签「{name}」，提交本身不受影响。此操作不可撤销。",
+  "nameRequired": "报上标签之名！",
+  "shaRequired": "报上目标提交之 SHA！"
 }

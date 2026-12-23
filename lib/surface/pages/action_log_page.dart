@@ -165,12 +165,18 @@ class _ActionLogPageState extends State<ActionLogPage> {
       OgLNotifier.of(context).info(_t('nothingToCopy'));
       return;
     }
-    await ogLCopyText(
+    final bool ok = await ogLCopyText(
       widget.surface.domain.actionLogs.joinLogs(data),
       tag: _t('title'),
     );
-    if (mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
       OgLNotifier.of(context).info(_t('copied', {'label': _t('title')}));
+    } else {
+      OgLNotifier.of(context)
+          .warning(OgLI18n.instance.t('common', 'copyFailed'));
     }
   }
 
@@ -321,7 +327,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
         actions: <Widget>[
           // 日志内查找：开关查找条（计数与命中行高亮在组内生效）。
           IconButton(
-            icon: Icon(_searchOpen ? Icons.search_off : Icons.search),
+            icon: Icon(_searchOpen ? OgLIcons.searchOff : OgLIcons.search),
             tooltip: _t('toggleSearch'),
             onPressed: () => setState(() {
               _searchOpen = !_searchOpen;
@@ -342,7 +348,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
           ),
           // 下载到本地：整份日志落盘 actions/ 目录（Web 无文件系统 → 如实报错）。
           IconButton(
-            icon: const Icon(Icons.download_outlined),
+            icon: const Icon(OgLIcons.downloadOutlined),
             tooltip: _t('downloadLog'),
             onPressed: () => unawaited(_download()),
           ),
@@ -380,7 +386,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
                     width: 1.5,
                   ),
                 ),
-                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.sm),
                 hintText: _t('searchJobHint'),
               ),
               onChanged: (String value) => setState(() => _filter = value),
@@ -409,7 +415,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
           Expanded(
             child: AsyncView<Map<String, String>>(
               controller: _logsC(),
-              emptyIcon: Icons.receipt_long,
+              emptyIcon: OgLIcons.receiptLong,
               emptyText: _t('noLogs'),
               builder: (BuildContext context, Map<String, String> logs) {
                 final List<String> keys = logs.keys
@@ -419,7 +425,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
                     .toList();
                 if (keys.isEmpty) {
                   return OgLAsyncEmptyPane(
-                    icon: Icons.filter_alt_off_outlined,
+                    icon: OgLIcons.filterAltOffOutlined,
                     text: _t('noMatchingJob'),
                     action: TextButton(
                       // 复用本页 _filter 字段（空串 = 全部），无新路由。
@@ -632,10 +638,10 @@ class _JobCard extends StatelessWidget {
         initiallyExpanded: initiallyExpanded,
         leading: OgLTonalIcon(
           ok
-              ? Icons.check_circle_outline
+              ? OgLIcons.checkCircleOutline
               : failed
-                  ? Icons.error_outline
-                  : Icons.schedule,
+                  ? OgLIcons.errorOutline
+                  : OgLIcons.schedule,
           tone: failed
               ? OgLTone.error
               : ok

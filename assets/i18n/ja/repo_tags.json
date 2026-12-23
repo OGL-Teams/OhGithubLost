@@ -2,11 +2,13 @@
   "title": "タグ",
   "empty": "まだタグはありません",
   "loadFailed": "タグの読み込みに失敗しました",
-  "create": "新規タグ",
+  "create": "新しいタグを作成",
   "createTitle": "タグを作成",
   "tagName": "タグ名",
   "targetSha": "ターゲットコミットSHA",
   "delete": "削除",
   "deleteTitle": "タグを削除",
-  "deleteBody": "タグ「{name}」を削除します。コミット自体には影響しません。この操作は元に戻せません。"
+  "deleteBody": "「{name}」というタグが削除されますが、投稿自体は影響を受けません。この操作は元に戻せません。",
+  "nameRequired": "タグ名を入力してください",
+  "shaRequired": "ターゲットのコミットSHAを入力してください"
 }

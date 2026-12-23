@@ -22,7 +22,7 @@
   "downloadCount": "Jumlah unduhan",
   "draft": "Draf",
   "edit": "Edit",
-  "editTitle": "Edit Release",
+  "editTitle": "Sunting Rilis",
   "noAssets": "Release ini tidak memiliki lampiran",
   "prerelease": "Prarilis",
   "publish": "Rilis",
@@ -40,5 +40,5 @@
   "viewFileDetail": "Lihat detail berkas",
   "assetActions": "Operasi lainnya",
   "tokenExitCancelled": "Unduhan dibatalkan: Token tidak akan dikirim ke host {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Tidak ada catatan rilis yang dapat disalin"
 }

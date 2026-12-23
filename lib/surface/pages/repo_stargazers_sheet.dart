@@ -12,6 +12,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
@@ -159,7 +160,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
               ),
               child: Row(
                 children: <Widget>[
-                  const OgLTonalIcon(Icons.star, tone: OgLTone.primary),
+                  const OgLTonalIcon(OgLIcons.star, tone: OgLTone.primary),
                   const SizedBox(width: OgLSpace.sm),
                   Expanded(
                     child: Column(
@@ -182,7 +183,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
                   ),
                   IconButton(
                     tooltip: _t('common', 'close'),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(OgLIcons.close),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -212,7 +213,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
     }
     if (_users.isEmpty) {
       return OgLAsyncEmptyPane(
-        icon: Icons.star_border,
+        icon: OgLIcons.starBorder,
         text: _t('search_page', 'starsCount', <String, Object?>{'count': '0'}),
       );
     }
@@ -278,7 +279,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(OgLIcons.chevronRight),
             onTap: login.isEmpty ? null : () => widget.onOpenUser(login),
           );
         },

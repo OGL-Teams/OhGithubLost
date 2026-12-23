@@ -1,12 +1,14 @@
 {
-  "title": "Tagi",
-  "empty": "Nie ma jeszcze tagów",
+  "title": "Etykiety",
+  "empty": "Brak etykiet",
   "loadFailed": "Nie udało się załadować tagów",
-  "create": "Nowy tag",
-  "createTitle": "Utwórz tag",
-  "tagName": "Nazwa tagu",
-  "targetSha": "Docelowy skrót SHA commita",
+  "create": "Utwórz nową etykietę",
+  "createTitle": "Utwórz etykietę",
+  "tagName": "Nazwa etykiety",
+  "targetSha": "Docelowy skrót SHA",
   "delete": "Usuń",
   "deleteTitle": "Usuń tag",
-  "deleteBody": "Tag „{name}” zostanie usunięty; same commity nie zostaną naruszone. Tej operacji nie można cofnąć."
+  "deleteBody": "Tag „{name}” zostanie usunięty. Samo zgłoszenie nie zostanie zmienione. Tej operacji nie można cofnąć.",
+  "nameRequired": "Proszę podać nazwę etykiety",
+  "shaRequired": "Proszę wprowadzić identyfikator docelowego commita SHA"
 }

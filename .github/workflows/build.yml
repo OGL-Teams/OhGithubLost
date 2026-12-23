@@ -629,7 +629,7 @@ jobs:
         #   改纯 Dart 仍要 ~98s（build hooks）。最终改用 Python + openssl
         #   验签（实测 ~1s）；测试文件保留（`flutter test` 未注入时 skip）。
         # ★ 第7批A P0：校验覆盖 Android 与 Linux 各一条腿。
-        if: matrix.label == 'Android · arm64-v8a' || matrix.label == 'Linux · x64'
+        if: matrix.build == 'apk'
         run: python3 tool/verify_boot_define.py dart_define.json
 
       - name: Upload debug symbols
@@ -742,6 +742,11 @@ jobs:
 
           echo '=== 最终产物（仅压缩包） ==='
           ls -la out/
+          # Android-only 预期资产：11 个目录（5 腿 + 5 symbols + boot-manifest）× zip/7z = 22 件
+          N=$(ls out | wc -l)
+          if [ "$N" -ne 22 ]; then
+            echo "::warning::产物件数 $N 与 Android-only 预期 22 件不符（请核对腿/符号包/boot-manifest）"
+          fi
 
       - name: Compute tag
         id: tag
@@ -800,6 +805,16 @@ jobs:
             echo ""
             echo "> macOS / iOS 自 5.6.0 起**不再提供**；最后支持的版本是 **v5.3.0**。"
           } > notes.md
+
+      - name: Guard against overwriting an existing release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG 已存在，拒绝覆盖；如需重发请先手动删除该 Release。"
+            exit 1
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2

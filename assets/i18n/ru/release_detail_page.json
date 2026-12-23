@@ -40,5 +40,5 @@
   "viewFileDetail": "Просмотреть сведения о файле",
   "assetActions": "Ещё действия",
   "tokenExitCancelled": "Загрузка отменена: токен не будет отправлен на хост {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Немає примірних приміток до випуску"
 }

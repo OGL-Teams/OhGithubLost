@@ -116,6 +116,9 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  void _startAccountLoad() =>
+      _accountFuture = widget.surface.domain.auth.activeAccount();
+
   @override
   void initState() {
     super.initState();
@@ -124,7 +127,7 @@ class _SettingsPageState extends State<SettingsPage> {
         setState(() => _animateIn = false);
       }
     });
-    _accountFuture = widget.surface.domain.auth.activeAccount();
+    _startAccountLoad();
     // 账号增删（登录页 / 用户页）会通知：重建 Future，账户行跟上变化。
     widget.surface.domain.auth.addListener(_refreshAccount);
   }
@@ -493,12 +496,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: saveError,
                   titleColor: theme.colorScheme.error,
                   leading: Icon(
-                    Icons.error_outline,
+                    OgLIcons.errorOutline,
                     color: theme.colorScheme.error,
                   ),
                   trailing: IconButton(
                     tooltip: _t('close'),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(OgLIcons.close),
                     onPressed: () => _settings.clearLastError(),
                   ),
                 ),
@@ -517,7 +520,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: <Widget>[
                             _entryRow(
                               context,
-                              icon: Icons.person_outline,
+                              icon: OgLIcons.personOutline,
                               title: _t('account'),
                               sharedTag: 'sect:account',
                               subtitle: _accountSummary(),
@@ -526,7 +529,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             _entryRow(
                               context,
-                              icon: Icons.tune,
+                              icon: OgLIcons.tune,
                               title: _t('groupInterface'),
                               sharedTag: 'sect:interface',
                               subtitle: _interfaceSummary(value),
@@ -537,7 +540,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             _entryRow(
                               context,
-                              icon: Icons.code,
+                              icon: OgLIcons.code,
                               title: _t('codeAndFiles'),
                               sharedTag: 'sect:code',
                               subtitle: _codeSummary(value),
@@ -547,7 +550,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             _entryRow(
                               context,
-                              icon: Icons.storage,
+                              icon: OgLIcons.storage,
                               title: _t('groupStorageNetwork'),
                               sharedTag: 'sect:storage',
                               subtitle: _storageSummary(value),
@@ -556,7 +559,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             _entryRow(
                               context,
-                              icon: Icons.help_outline,
+                              icon: OgLIcons.helpOutline,
                               title: _t('groupAboutHelp'),
                               sharedTag: 'sect:about',
                               subtitle: _aboutSummary(),
@@ -565,7 +568,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             _entryRow(
                               context,
-                              icon: Icons.description_outlined,
+                              icon: OgLIcons.descriptionOutlined,
                               title: _t('logs'),
                               sharedTag: 'sect:logs',
                               subtitle: _logsSummary(),
@@ -580,7 +583,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: <Widget>[
                             _entryRow(
                               context,
-                              icon: Icons.warning_amber_outlined,
+                              icon: OgLIcons.warningAmberOutlined,
                               title: _t('dangerZone'),
                               sharedTag: 'sect:danger',
                               subtitle: _t('resetSettings'),
@@ -669,7 +672,7 @@ class _SettingsPageState extends State<SettingsPage> {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Icon(
-        Icons.chevron_right,
+        OgLIcons.chevronRight,
         size: OgLIconSize.sm,
         color: theme.colorScheme.onSurfaceVariant,
       ),
@@ -795,7 +798,7 @@ class _SettingsPageState extends State<SettingsPage> {
         // 预览：切档后立即重放一次"列表入场 + 抽屉"演示，避免用户"改了看不出差别"。
         _SettingsActionRow(
           title: _t('motionPreview'),
-          icon: Icons.play_circle_outline,
+          icon: OgLIcons.playCircleOutline,
           onTap: () => unawaited(_previewMotion()),
         ),
         const _SettingsInsetDivider(),
@@ -822,7 +825,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const _SettingsInsetDivider(),
         _SettingsChoiceRow<String>(
           title: _t('language'),
-          leading: const Icon(Icons.translate),
+          leading: const Icon(OgLIcons.translate),
           valueLabel: OgLI18n.instance.localeLabel,
           current: _settings.settings.languageCode,
           options: <OgLSettingsChoice<String>>[
@@ -885,16 +888,18 @@ class _SettingsPageState extends State<SettingsPage> {
           _SettingsActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontDownload'),
-            icon: Icons.download,
+            icon: OgLIcons.download,
             onTap: () => unawaited(_downloadBuiltinFont(theme, value.uiFontId)),
           ),
         ],
-        if (value.customFonts.isNotEmpty) ...<Widget>[
+        // ★ 6C P1-2：字体管理是添加私有字体的唯一入口，不能按「已有字体」
+        //   条件隐藏——否则新用户永远加不了第一个字体。
+        ...<Widget>[
           const _SettingsInsetDivider(),
           _SettingsActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontManage'),
-            icon: Icons.folder_special_outlined,
+            icon: OgLIcons.folderSpecialOutlined,
             onTap: () => _manageCustomFonts(value),
           ),
         ],
@@ -993,14 +998,14 @@ class _SettingsPageState extends State<SettingsPage> {
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('file'),
             child: _SettingsRow(
-              leading: const Icon(Icons.file_open_outlined),
+              leading: const Icon(OgLIcons.fileOpenOutlined),
               title: _t('uiFontAddLocal'),
             ),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(dialogContext).pop('url'),
             child: _SettingsRow(
-              leading: const Icon(Icons.link),
+              leading: const Icon(OgLIcons.link),
               title: _t('uiFontAddUrl'),
             ),
           ),
@@ -1321,7 +1326,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _SettingsChoiceRow<String>(
                       title: _t('dnsServer'),
                       dialogTitle: _t('selectDns'),
-                      leading: const Icon(Icons.dns_outlined),
+                      leading: const Icon(OgLIcons.dnsOutlined),
                       // 父项（自定义 DNS 开关）的子项：缩进一级，归属一眼可见。
                       indent: OgLSettingsIndent.step,
                       valueLabel:
@@ -1362,8 +1367,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               //   只要非空就标 DoH，http:// 这类被底座拒绝的
                               //   值也让界面声称走加密解析（实际明文 UDP）。
                               '${widget.surface.netSettings.isUsableDohEndpoint(value.dnsCustomDohUrl) ? ' · DoH' : ''}',
-                      leading: const Icon(Icons.edit_location_alt_outlined),
-                      trailing: const Icon(Icons.chevron_right),
+                      leading: const Icon(OgLIcons.editLocationAltOutlined),
+                      trailing: const Icon(OgLIcons.chevronRight),
                       onTap: () => unawaited(_editCustomDns(value)),
                     ),
                   ],
@@ -1489,6 +1494,12 @@ class _SettingsPageState extends State<SettingsPage> {
       _notifier.warning(_t('dnsCustomInvalid'));
       return;
     }
+    // ★ 1D P1：自定义服务器必须有 IP（底座以 IP 构造服务器，DoH 只是加成）。
+    //   只填 DoH 留空 IP 会被 setDnsCustomIp('') 退回内置服务器、DoH 永不生效。
+    if (normalizedIp == null && dohText.isNotEmpty) {
+      _notifier.warning(_t('dnsCustomInvalid'));
+      return;
+    }
     // 先写 DoH 再写 IP：setDnsCustomIp 会把 serverId 切到 'custom'，
     // 顺序反了会让"填了 IP 但 DoH 还没落盘"的瞬间以明文生效。
     final bool dohOk = await widget.surface.setDnsCustomDohUrl(dohText);
@@ -1527,14 +1538,14 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _storageGroup(OgLSettings value) => OgLSettingsGroup(
         children: <Widget>[
           _navTile(
-            icon: Icons.folder_outlined,
+            icon: OgLIcons.folderOutlined,
             title: OgLI18n.instance.t('shell', 'storageAccess'),
             subtitle: OgLI18n.instance.t('shell', 'storageGrantDesc1'),
             onTap: _showStorage,
           ),
           const _SettingsInsetDivider(),
           _navTile(
-            icon: Icons.dns_outlined,
+            icon: OgLIcons.dnsOutlined,
             title: _t('network'),
             subtitle: _t('dnsMode'),
             onTap: _openNetwork,
@@ -1556,7 +1567,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: title,
         subtitle: subtitle,
         leading: Icon(icon),
-        trailing: const Icon(Icons.chevron_right, size: OgLIconSize.md),
+        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
         onTap: onTap,
       );
 
@@ -1694,7 +1705,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return null;
     }
     return IconButton(
-      icon: const Icon(Icons.arrow_back),
+      icon: const Icon(OgLIcons.arrowBack),
       tooltip: _tc('close'),
       onPressed: () => Navigator.of(context).maybePop(),
     );
@@ -1736,7 +1747,7 @@ class _SettingsPageState extends State<SettingsPage> {
   List<Widget> _downloadTiles(OgLSettings value) => <Widget>[
         _SettingsChoiceRow<int>(
           title: _t('downloadConnections'),
-          leading: const Icon(Icons.download_outlined),
+          leading: const Icon(OgLIcons.downloadOutlined),
           valueLabel: _t('connectionsCount', <String, Object?>{
             'count': value.downloadConnections,
           }),
@@ -1803,7 +1814,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         Row(
                           children: <Widget>[
                             Icon(
-                              Icons.warning_amber_rounded,
+                              OgLIcons.warningAmberRounded,
                               size: OgLIconSize.md,
                               color: theme.colorScheme.onErrorContainer,
                             ),
@@ -1849,7 +1860,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   // 私有仓库加速 = 把令牌交给第三方代理。这里给一个**永久开关**：
                   // 关掉 = 不再询问**且**不再加速（而不是"别问了但照旧送令牌"）。
                   _SettingsSwitchRow(
-                    leading: const Icon(Icons.privacy_tip_outlined),
+                    leading: const Icon(OgLIcons.privacyTipOutlined),
                     title: _t('accelPrivateRepo'),
                     value: value.accelPrivateRepoAccepted,
                     onChanged: (bool on) =>
@@ -1863,7 +1874,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _SettingsRow(
                       title: _tc('accelNoChannelTitle'),
                       subtitle: _tc('accelNoChannelBody'),
-                      leading: const Icon(Icons.info_outline),
+                      leading: const Icon(OgLIcons.infoOutline),
                     ),
                   for (final OgLAccelChannel channel in value.allAccelChannels)
                     _SettingsRow(
@@ -1878,8 +1889,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         label: channel.name,
                         child: Icon(
                           channel.id == value.releaseProxySelectedId
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
+                              ? OgLIcons.radioButtonChecked
+                              : OgLIcons.radioButtonUnchecked,
                         ),
                       ),
                       trailing: IconButton(
@@ -1898,7 +1909,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     // 说明**不截断**（"需自行确认可信"是安全提示，
                     // 被省略号吃掉就等于没写）。
                     subtitle: _t('accelAddHint'),
-                    leading: const Icon(Icons.add),
+                    leading: const Icon(OgLIcons.add),
                     onTap: _addAccelChannel,
                   ),
                   _SettingsRow(
@@ -1915,8 +1926,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 'at': '${value.releaseProxyConsentAt}',
                               }))
                         : _t('notConsented'),
-                    leading: const Icon(Icons.gavel_outlined),
-                    trailing: const Icon(Icons.chevron_right),
+                    leading: const Icon(OgLIcons.gavelOutlined),
+                    trailing: const Icon(OgLIcons.chevronRight),
                     onTap: () =>
                         unawaited(_showAccelAgreement(requireConsent: true)),
                   ),
@@ -2004,7 +2015,7 @@ class _SettingsPageState extends State<SettingsPage> {
           return PopScope<Object?>(
             canPop: false,
             child: AlertDialog(
-              icon: const Icon(Icons.privacy_tip_outlined),
+              icon: const Icon(OgLIcons.privacyTipOutlined),
               title: Text(_t('accelPrivateWarnTitle')),
               content: SizedBox(
                 width: _dialogWidth(context),
@@ -2269,7 +2280,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return _SettingsRow(
                     title: _t('readingAccount'),
-                    leading: const Icon(Icons.key),
+                    leading: const Icon(OgLIcons.key),
                     // 读取中：MD1 自绘环形进度（不确定态）。
                     trailing: Semantics(
                       label: _t('readingAccount'),
@@ -2286,17 +2297,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   return _SettingsRow(
                     title: _t('notLoggedIn'),
                     subtitle: _t('notLoggedInHint'),
-                    leading: const Icon(Icons.key),
+                    leading: const Icon(OgLIcons.key),
                   );
                 }
                 return _SettingsRow(
                   title: '@${account.login}',
                   subtitle:
                       _t('accountId', <String, Object?>{'id': account.id}),
-                  leading: const Icon(Icons.key),
+                  leading: const Icon(OgLIcons.key),
                   // 账户管理（切换 / 移除 / 退出）在「个人」页——
                   // 此前这条不可点、也无跳转，用户找不到退出登录入口。
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(OgLIcons.chevronRight),
                   onTap: () => unawaited(
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -2326,19 +2337,19 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _aboutGroup() => OgLSettingsGroup(
         children: <Widget>[
           _navTile(
-            icon: Icons.privacy_tip_outlined,
+            icon: OgLIcons.privacyTipOutlined,
             title: _t('permissionsGuide'),
             onTap: _openOnboarding,
           ),
           const _SettingsInsetDivider(),
           _navTile(
-            icon: Icons.info_outline,
+            icon: OgLIcons.infoOutline,
             title: OgLI18n.instance.t('shell', 'about'),
             onTap: _openAbout,
           ),
           const _SettingsInsetDivider(),
           _navTile(
-            icon: Icons.favorite_outline,
+            icon: OgLIcons.favoriteOutline,
             title: _t('donateHeart'),
             // 捐赠入口：README 一直承诺此项，实现早已写好却没接线，
             // 这里把它接上（用当前登录令牌给项目仓库加星，含二次确认）。
@@ -2348,7 +2359,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const _SettingsInsetDivider(),
           _navTile(
-            icon: Icons.gavel_outlined,
+            icon: OgLIcons.gavelOutlined,
             title: _t('licenses'),
             onTap: () => unawaited(_showLicenses()),
           ),
@@ -2357,7 +2368,7 @@ class _SettingsPageState extends State<SettingsPage> {
           // 折叠全文），这里面向查阅 —— 可以把全部可用语言逐个调出来。
           // 效力以中文为准的声明在该页顶部常驻。
           _navTile(
-            icon: Icons.translate,
+            icon: OgLIcons.translate,
             title: _t('legalText'),
             onTap: () => unawaited(
               Navigator.of(context).push<void>(
@@ -2445,8 +2456,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: _t('licenseSelf', {'name': OgLProjectInfo.name}),
                   subtitle:
                       '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-                  leading: const Icon(Icons.gavel_outlined),
-                  trailing: const Icon(Icons.chevron_right),
+                  leading: const Icon(OgLIcons.gavelOutlined),
+                  trailing: const Icon(OgLIcons.chevronRight),
                   // ★ 提供**全文**，而不是只给标识：Apache-2.0 第 4 条要求
                   //   向接收者提供许可副本。此时 `LICENSE` 已打进资源，
                   //   随构建产物一起分发。
@@ -2458,7 +2469,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   subtitle: _t('depsCount', {
                     'count': ogLDependencyLicenses().length,
                   }),
-                  leading: const Icon(Icons.inventory_2_outlined),
+                  leading: const Icon(OgLIcons.inventory2Outlined),
                 ),
                 for (final OgLDependencyLicense dep in ogLDependencyLicenses())
                   _SettingsRow(
@@ -2513,14 +2524,14 @@ class _SettingsPageState extends State<SettingsPage> {
                   _SettingsRow(
                     title: _t('currentLogFile'),
                     subtitle: OgLLogFile.filePath ?? _t('logDisabled'),
-                    leading: const Icon(Icons.description_outlined),
+                    leading: const Icon(OgLIcons.descriptionOutlined),
                   ),
                   if (!OgLLogFile.isEnabled)
                     _SettingsRow(
                       title: _t('logDisabledReason'),
                       subtitle: OgLLogFile.lastError ?? _t('unknown'),
                       leading: Icon(
-                        Icons.error_outline,
+                        OgLIcons.errorOutline,
                         color: theme.colorScheme.error,
                       ),
                     ),
@@ -2615,7 +2626,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
             const SizedBox(width: OgLSpace.sm),
-            const Icon(Icons.chevron_right),
+            const Icon(OgLIcons.chevronRight),
           ],
         ),
         onTap: () =>
@@ -2758,7 +2769,7 @@ class _SettingsChoiceRow<T> extends StatelessWidget {
               ),
             ),
           const SizedBox(width: OgLSpace.xxs),
-          const Icon(Icons.chevron_right, size: OgLIconSize.md),
+          const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
         ],
       ),
       onTap: onTap ??
@@ -2849,7 +2860,7 @@ class _SettingsActionRow extends StatelessWidget {
         title: title,
         leading: icon == null ? null : Icon(icon),
         indent: indent,
-        trailing: const Icon(Icons.chevron_right, size: OgLIconSize.lg),
+        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
       );
 }
@@ -2918,7 +2929,7 @@ class _SettingsDangerCard extends StatelessWidget {
         ListTile(
           contentPadding: kOgLFlatRowPadding,
           leading: Icon(
-            Icons.settings_backup_restore,
+            OgLIcons.settingsBackupRestore,
             color: theme.colorScheme.error,
           ),
           title: Text(

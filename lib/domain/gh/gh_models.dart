@@ -204,6 +204,7 @@ class GhRepo extends GhRecord {
     this.stars = 0,
     this.forks = 0,
     this.watchers = 0,
+    this.subscribersCount = 0,
     this.openIssues = 0,
     this.language,
     this.sizeKb = 0,
@@ -247,7 +248,8 @@ class GhRepo extends GhRecord {
       defaultBranch: GhJson.str(json, 'default_branch'),
       stars: GhJson.integer(json, 'stargazers_count'),
       forks: GhJson.integer(json, 'forks_count'),
-      watchers: GhJson.integer(json, 'watchers_count'),
+      watchers: GhJson.integer(json, 'watchers_count'), // = stars（旧别名）
+      subscribersCount: GhJson.integer(json, 'subscribers_count'),
       openIssues: GhJson.integer(json, 'open_issues_count'),
       language: GhJson.strOrNull(json, 'language'),
       sizeKb: GhJson.integer(json, 'size'),
@@ -288,8 +290,11 @@ class GhRepo extends GhRecord {
   /// 复刻数。
   final int forks;
 
-  /// 关注数。
+  /// GitHub 遗留的 `watchers_count`（与 [stars] 恒等；展示请用 [subscribersCount]）。
   final int watchers;
+
+  /// 真正的关注者数（`subscribers_count`）；列表接口可能缺省为 0。
+  final int subscribersCount;
 
   /// 开放议题数。
   final int openIssues;
@@ -359,6 +364,7 @@ class GhRepo extends GhRecord {
         'stars': stars,
         'forks': forks,
         'watchers': watchers,
+        'subscribersCount': subscribersCount,
         'openIssues': openIssues,
         if (language != null) 'language': language,
         'sizeKb': sizeKb,

@@ -13,6 +13,8 @@
 /// 设置里的明暗偏好 + 系统亮度 → 唯一一次 `ThemeData` 编译。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../base/base_bridge.dart';
@@ -28,6 +30,7 @@ import '../base/net/net_guard.dart';
 import '../domain/domain_bridge.dart';
 import '../domain/gh/repo_file_service.dart';
 import '../kernel/bridge_registry.dart';
+import '../kernel/contract/event_bus.dart';
 import '../kernel/contract/module.dart';
 import '../kernel/di.dart';
 import './controller/accel.dart';
@@ -291,7 +294,7 @@ class SurfaceBridge {
       );
     }
     try {
-      net?.dns?.cache.clear();
+      net?.clearDnsCache();
     } catch (error) {
       OgLAppLog.instance.add(
         '缓存',
@@ -657,6 +660,20 @@ class SurfaceLayerModule extends OgLModule {
     //   重试/继续会按 1 连接跑）。
     bridge.domain.downloads.preferredConnections =
         settings.settings.downloadConnections;
+    // ★ 架构升级 v2：EventBus 首批订阅者（领域事件 → 展示层副作用）。
+    //   账号切换后必须让只读缓存失效，否则新账号读到旧账号的缓存数据。
+    OgLDomainBus.instance.on(OgLDomainEvents.accountSwitched, (DomainEvent _) {
+      unawaited(bridge.domain.api.invalidateReadCache());
+    });
+    // 设置里的下载并发变了 → 立即推给下载管理器（与 setDownloadConnections 同口径）。
+    OgLDomainBus.instance.on(OgLDomainEvents.settingsChanged,
+        (DomainEvent event) {
+      final Object? keys = event.payload['changedKeys'];
+      if (keys is List && keys.contains('downloadConnections')) {
+        bridge.domain.downloads.preferredConnections =
+            settings.settings.downloadConnections;
+      }
+    });
 
     context.diagnostics.info(
       'SURFACE',

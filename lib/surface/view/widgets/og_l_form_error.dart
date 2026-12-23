@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 
@@ -21,26 +22,31 @@ class OgLFormErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(OgLSpace.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              Icons.error_outline,
-              size: OgLIconSize.md,
-              color: scheme.onErrorContainer,
-            ),
-            const SizedBox(width: OgLSpace.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: scheme.onErrorContainer),
+    // 读屏播报：错误卡片出现即朗读（一处改，六页受益）。
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Card(
+        color: scheme.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(OgLSpace.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                OgLIcons.errorOutline,
+                size: OgLIconSize.md,
+                color: scheme.onErrorContainer,
               ),
-            ),
-          ],
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

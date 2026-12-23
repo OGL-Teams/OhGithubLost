@@ -40,5 +40,5 @@
   "viewFileDetail": "Afficher les détails du fichier",
   "assetActions": "Plus d’actions",
   "tokenExitCancelled": "Téléchargement annulé : le jeton ne sera pas envoyé à l'hôte {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Aucune note de publication à copier"
 }

@@ -26,6 +26,7 @@ import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import './repo_page.dart';
@@ -295,7 +296,7 @@ class _UserPageState extends State<UserPage> {
       appBar: OgLAppBar(title: Text(widget.username)),
       body: AsyncView<GhUserProfile?>(
         controller: _profileC(),
-        emptyIcon: Icons.person_off_outlined,
+        emptyIcon: OgLIcons.personOffOutlined,
         emptyText: _t('notFound'),
         builder: (BuildContext context, GhUserProfile? profile) {
           if (profile == null) {
@@ -359,7 +360,7 @@ class _UserPageState extends State<UserPage> {
                   child: Padding(
                     padding: const EdgeInsets.only(right: OgLSpace.lg),
                     child: Icon(
-                      Icons.person,
+                      OgLIcons.person,
                       size: _kCoverGlyph,
                       color: scheme.onPrimaryContainer.withAlpha(18),
                     ),
@@ -390,13 +391,13 @@ class _UserPageState extends State<UserPage> {
                           errorBuilder:
                               (BuildContext _, Object __, StackTrace? ___) =>
                                   Icon(
-                            Icons.person_outline,
+                            OgLIcons.personOutline,
                             size: OgLIconSize.empty,
                             color: scheme.onSurfaceVariant,
                           ),
                         )
                       : Icon(
-                          Icons.person_outline,
+                          OgLIcons.personOutline,
                           size: OgLIconSize.empty,
                           color: scheme.onSurfaceVariant,
                         ),
@@ -431,7 +432,7 @@ class _UserPageState extends State<UserPage> {
                 Row(
                   children: <Widget>[
                     Icon(
-                      Icons.event_outlined,
+                      OgLIcons.eventOutlined,
                       size: OgLIconSize.sm,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -539,7 +540,7 @@ class _UserPageState extends State<UserPage> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Icon(
-                  _following ? Icons.check : Icons.person_add_alt,
+                  _following ? OgLIcons.check : OgLIcons.personAddAlt,
                   size: OgLIconSize.md,
                 ),
                 const SizedBox(width: OgLSpace.sm),
@@ -618,18 +619,18 @@ class _UserPageState extends State<UserPage> {
     final List<Widget> chips = <Widget>[];
     final String? company = profile.company?.trim();
     if (company != null && company.isNotEmpty) {
-      chips.add(_metaPill(context, Icons.business_outlined, company));
+      chips.add(_metaPill(context, OgLIcons.businessOutlined, company));
     }
     final String? location = profile.location?.trim();
     if (location != null && location.isNotEmpty) {
-      chips.add(_metaPill(context, Icons.location_on_outlined, location));
+      chips.add(_metaPill(context, OgLIcons.locationOnOutlined, location));
     }
     final String? blog = profile.blog?.trim();
     if (blog != null && blog.isNotEmpty) {
       chips.add(
         _metaPill(
           context,
-          Icons.link_outlined,
+          OgLIcons.linkOutlined,
           blog,
           onTap: () => unawaited(_openBlog(blog)),
         ),
@@ -723,7 +724,7 @@ class _UserPageState extends State<UserPage> {
       child: AsyncView<({int issues, int prs})>(
         controller: _contributionC(),
         fill: false,
-        emptyIcon: Icons.insights,
+        emptyIcon: OgLIcons.insights,
         emptyText: _t('noContribution'),
         builder: (BuildContext context, ({int issues, int prs}) value) {
           final ThemeData theme = Theme.of(context);
@@ -841,7 +842,7 @@ class _UserPageState extends State<UserPage> {
         if (controller.isEmptyResult) {
           return SliverToBoxAdapter(
             child: OgLAsyncEmptyPane(
-              icon: Icons.folder_open_outlined,
+              icon: OgLIcons.folderOpenOutlined,
               text: _t('noRepos'),
             ),
           );
@@ -850,7 +851,7 @@ class _UserPageState extends State<UserPage> {
         if (list.isEmpty) {
           return SliverToBoxAdapter(
             child: OgLAsyncEmptyPane(
-              icon: Icons.folder_open_outlined,
+              icon: OgLIcons.folderOpenOutlined,
               text: _t('noRepos'),
             ),
           );
@@ -914,7 +915,7 @@ class _UserPageState extends State<UserPage> {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Icon(
-                    Icons.star,
+                    OgLIcons.star,
                     size: OgLIconSize.sm,
                     color: scheme.tertiary,
                   ),
@@ -946,7 +947,7 @@ class _UserPageState extends State<UserPage> {
                 children: <Widget>[
                   if (repo.isPrivate) ...<Widget>[
                     Icon(
-                      Icons.lock_outline,
+                      OgLIcons.lockOutline,
                       size: OgLIconSize.xs,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -974,7 +975,7 @@ class _UserPageState extends State<UserPage> {
                   ],
                   const Spacer(),
                   Icon(
-                    Icons.chevron_right,
+                    OgLIcons.chevronRight,
                     size: OgLIconSize.md,
                     color: scheme.onSurfaceVariant,
                   ),

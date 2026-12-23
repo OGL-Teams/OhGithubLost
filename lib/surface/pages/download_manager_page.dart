@@ -231,7 +231,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
           ),
           IconButton(
             tooltip: _t('clearFinished'),
-            icon: const Icon(Icons.cleaning_services_outlined),
+            icon: const Icon(OgLIcons.cleaningServicesOutlined),
             onPressed: surface.clearFinishedDownloads,
           ),
         ],
@@ -245,7 +245,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
               child: ListTile(
                 dense: true,
                 leading: Icon(
-                  Icons.undo,
+                  OgLIcons.undo,
                   size: OgLIconSize.md,
                   color: theme.colorScheme.onSecondaryContainer,
                 ),
@@ -272,7 +272,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 if (tasks.isEmpty) {
                   // 统一空态组件（与其它页面同结构/同字阶/带切换淡入）。
                   return OgLAsyncEmptyPane(
-                    icon: Icons.download_outlined,
+                    icon: OgLIcons.downloadOutlined,
                     text: _t('empty'),
                     subtitle: _t('emptyHint'),
                   );
@@ -430,7 +430,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     child: Tooltip(
                       message: _t('multiConnection'),
                       child: Icon(
-                        Icons.multiple_stop,
+                        OgLIcons.multipleStop,
                         size: OgLIconSize.xs,
                         color: theme.colorScheme.primary,
                       ),
@@ -481,14 +481,14 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     (active || task.status == IxDownloadStatus.queued))
                   IconButton(
                     tooltip: _t('pause'),
-                    icon: const Icon(Icons.pause),
+                    icon: const Icon(OgLIcons.pause),
                     onPressed: () =>
                         unawaited(widget.surface.pauseDownload(task.id)),
                   ),
                 if (widget.surface.supportsPauseResume && paused)
                   IconButton(
                     tooltip: _t('resume'),
-                    icon: const Icon(Icons.play_arrow),
+                    icon: const Icon(OgLIcons.playArrow),
                     onPressed: () =>
                         unawaited(widget.surface.resumeDownload(task.id)),
                   ),
@@ -503,7 +503,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 if (active || task.status == IxDownloadStatus.queued || paused)
                   IconButton(
                     tooltip: _t('cancel'),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(OgLIcons.close),
                     onPressed: () =>
                         unawaited(widget.surface.cancelDownload(task.id)),
                   ),
@@ -549,11 +549,11 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
   }
 
   static IconData _iconFor(IxDownloadCategory category) => switch (category) {
-        IxDownloadCategory.release => Icons.new_releases_outlined,
-        IxDownloadCategory.repo => Icons.folder_zip_outlined,
-        IxDownloadCategory.gist => Icons.article_outlined,
-        IxDownloadCategory.artifact => Icons.inventory_2_outlined,
-        IxDownloadCategory.other => Icons.download_outlined,
+        IxDownloadCategory.release => OgLIcons.newReleasesOutlined,
+        IxDownloadCategory.repo => OgLIcons.folderZipOutlined,
+        IxDownloadCategory.gist => OgLIcons.articleOutlined,
+        IxDownloadCategory.artifact => OgLIcons.inventory2Outlined,
+        IxDownloadCategory.other => OgLIcons.downloadOutlined,
       };
 
   /// 分类展示名（**走 i18n**）。

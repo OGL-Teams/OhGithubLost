@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "เรียกใช้ไม่สำเร็จ: {error} (เวิร์กโฟลว์นี้อาจไม่ได้ประกาศ workflow_dispatch)",
   "triggered": "เรียกใช้เวิร์กโฟลว์แล้ว",
   "triggering": "กำลังเรียกใช้…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "กำลังโหลดแบบฟอร์มพารามิเตอร์ กรุณารอสักครู่แล้วจึงยืนยันอีกครั้ง"
 }

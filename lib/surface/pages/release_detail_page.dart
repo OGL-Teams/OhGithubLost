@@ -418,7 +418,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                         Navigator.of(sheetContext).pop();
                         unawaited(_download(asset));
                       },
-                      icon: const Icon(Icons.download_outlined),
+                      icon: const Icon(OgLIcons.downloadOutlined),
                       label: Text(_t('download')),
                     ),
                   ),
@@ -455,7 +455,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             ListTile(
-              leading: const Icon(Icons.download_outlined),
+              leading: const Icon(OgLIcons.downloadOutlined),
               title: Text(_t('download')),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -471,7 +471,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.info_outline),
+              leading: const Icon(OgLIcons.infoOutline),
               title: Text(_t('viewFileDetail')),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -579,7 +579,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           ),
           actions: <Widget>[
             IconButton(
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(OgLIcons.editOutlined),
               tooltip: _t('edit'),
               onPressed: _busy ? null : _edit,
             ),
@@ -683,7 +683,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     ),
                     child: ListTile(
                       leading: const OgLTonalIcon(
-                        Icons.inventory_2_outlined,
+                        OgLIcons.inventory2Outlined,
                       ),
                       title: Text(
                         asset.name,
@@ -698,8 +698,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                       ),
                       trailing: IconButton(
                         visualDensity: VisualDensity.compact,
-                        icon:
-                            const Icon(Icons.more_horiz, size: OgLIconSize.md),
+                        icon: const Icon(OgLIcons.moreHoriz,
+                            size: OgLIconSize.md),
                         tooltip: _t('assetActions'),
                         onPressed: () => unawaited(_showAssetActions(asset)),
                       ),

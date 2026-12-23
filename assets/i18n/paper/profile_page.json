@@ -8,11 +8,9 @@
   "draftCount": "{count} 份未完成的手稿",
   "drafts": "手稿箱",
   "gists": "便签",
-  "gistsDesc": "代码便签：列表、详情、新建、编辑、删除",
   "logout": "退出当前账号",
   "logoutDesc": "退出登录会删掉本机保存的星印；远端的数据不受影响哦。",
   "mine": "我的",
-  "noDrafts": "没有未完成的手稿",
   "noTokenSwitch": "@{login} 没有可用的星印，切换不了呢",
   "notLoggedIn": "还没入场呢（去「入场」页接入星印后就能看私人藏馆啦）",
   "remove": "移除",
@@ -21,10 +19,8 @@
   "removeFailed": "移除失败：{error}",
   "removeTitle": "移除账号",
   "removed": "移除好啦",
+  "settings": "设定",
   "switch": "切换",
   "switchFailed": "切换失败：{error}",
-  "switchable": "可以切换",
-  "switched": "切换好啦",
-  "settings": "设定",
-  "settingsDesc": "外观 · 星路 · 关于"
+  "switched": "切换好啦"
 }

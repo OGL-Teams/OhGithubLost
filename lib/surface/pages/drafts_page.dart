@@ -232,7 +232,7 @@ class _DraftsPageState extends State<DraftsPage> {
       appBar: OgLAppBar(title: Text(_t('title'))),
       body: AsyncView<List<GhDraft>>(
         controller: _controller(),
-        emptyIcon: Icons.edit_note,
+        emptyIcon: OgLIcons.editNote,
         emptyText: _t('empty'),
         emptyAction: FilledButton.tonal(
           // 批 1a：接真——草稿页无「新建草稿」入口，改为刷新草稿列表
@@ -254,7 +254,7 @@ class _DraftsPageState extends State<DraftsPage> {
                 delay: OgLAnim.staggerOf(context, index),
                 allowBlur: index < 6,
                 child: OgLListRow(
-                  leading: const OgLTonalIcon(Icons.edit_note),
+                  leading: const OgLTonalIcon(OgLIcons.editNote),
                   title: draft.path,
                   titleMono: true,
                   subtitle:

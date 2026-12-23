@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 
@@ -69,7 +70,7 @@ class _OgLLogSearchBarState extends State<OgLLogSearchBar> {
               EdgeInsets.symmetric(horizontal: OgLSpace.md),
             ),
             leading: Icon(
-              Icons.search,
+              OgLIcons.search,
               size: OgLIconSize.lg,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -99,13 +100,13 @@ class _OgLLogSearchBarState extends State<OgLLogSearchBar> {
           // a11y：连续操作的高频按钮锁 48dp 命中区（与 code_editor_toolbar 同规）
           style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
           tooltip: '↑',
-          icon: const Icon(Icons.keyboard_arrow_up),
+          icon: const Icon(OgLIcons.keyboardArrowUp),
           onPressed: widget.total <= 0 ? null : () => widget.onJump(-1),
         ),
         IconButton(
           style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
           tooltip: '↓',
-          icon: const Icon(Icons.keyboard_arrow_down),
+          icon: const Icon(OgLIcons.keyboardArrowDown),
           onPressed: widget.total <= 0 ? null : () => widget.onJump(1),
         ),
       ],

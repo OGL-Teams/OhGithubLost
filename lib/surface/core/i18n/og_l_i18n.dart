@@ -34,7 +34,15 @@ class OgLLocale {
 ///
 /// 按设备语言匹配支持的语言；未识别语言统一回落简体中文。
 String ogLDetectDeviceLocale() {
-  final String language = PlatformDispatcher.instance.locale.languageCode;
+  // 别名归一：CLDR/Android 常见写法与我们的代码表不一致。
+  const Map<String, String> aliases = <String, String>{
+    'nb': 'no',
+    'nn': 'no',
+    'iw': 'he',
+    'in': 'id',
+    'ji': 'yi',
+    'pt_BR': 'pt',
+  };
   const Set<String> supported = <String>{
     'zh',
     'en',
@@ -66,15 +74,25 @@ String ogLDetectDeviceLocale() {
     'he',
     'el',
   };
-  if (!supported.contains(language)) {
-    return 'zh';
+  // 顺序遍历设备语言列表（首选不支持下看下一个），而不是只看首选。
+  for (final Locale locale in PlatformDispatcher.instance.locales) {
+    String language = locale.languageCode.toLowerCase();
+    language = aliases[language] ?? language;
+    if (!supported.contains(language)) {
+      continue;
+    }
+    // 中文细分：繁体（Hant 脚本，或 TW/HK/MO 地区）回落繁中，其余简中。
+    if (language == 'zh') {
+      final String script = (locale.scriptCode ?? '').toLowerCase();
+      final String country = (locale.countryCode ?? '').toUpperCase();
+      const Set<String> hantRegions = <String>{'TW', 'HK', 'MO'};
+      return (script == 'hant' || hantRegions.contains(country))
+          ? 'zh_Hant'
+          : 'zh';
+    }
+    return language;
   }
-  // 中文细分：繁体设备回落繁中，其余中文回落简中。
-  if (language == 'zh') {
-    final String script = PlatformDispatcher.instance.locale.scriptCode ?? '';
-    return script == 'Hant' ? 'zh_Hant' : 'zh';
-  }
-  return language;
+  return 'zh';
 }
 
 /// i18n 内核（全局单例；仅展示层使用）。
@@ -91,8 +109,8 @@ class OgLI18n extends ChangeNotifier {
   ///
   /// 简中／繁中／英／德／法／俄为长期维护语言；其余 24 种在重要版本由
   /// 子代理按 andrew-translate skill 分片级精译补全，全部键为真译文。
-  /// 末尾 7 种为娱乐语言（文言汉字 / 世界语 / 猫娘语 / 海盗语 / 莎翁英语 /
-  /// 萌语 / 中二病语），其中中文系/英文系风格由对应基线生成，世界语为机翻。
+  /// 末尾 8 种为娱乐语言（文言汉字 / 世界语 / 猫娘语 / 海盗语 / 莎翁英语 /
+  /// 萌语 / 中二病语 / 纸片语），其中中文系/英文系风格由对应基线生成，世界语为机翻。
   /// 加回语种的前提始终是**全部键都是真译文**，而不是复制英文占位：
   /// 键集合由 `tool/i18n_scan.py --check` 强制与 `zh` 一致，
   /// 逐分片译文由 `tool/i18n_shard_check.py` 校验占位符与顺序。
@@ -127,7 +145,7 @@ class OgLI18n extends ChangeNotifier {
     OgLLocale('ro', 'Română'),
     OgLLocale('he', 'עברית'),
     OgLLocale('el', 'Ελληνικά'),
-    // ── 娱乐语言（7 种；只做风格化/机翻，不替代正式译文）──────────────
+    // ── 娱乐语言（8 种；只做风格化/机翻，不替代正式译文）──────────────
     OgLLocale('lzh', '文言汉字'),
     OgLLocale('eo', 'Esperanto'),
     OgLLocale('nyan', '猫娘语'),

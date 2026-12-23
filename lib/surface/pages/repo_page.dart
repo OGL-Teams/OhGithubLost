@@ -54,50 +54,28 @@ import '../view/widgets/og_l_list.dart';
 import '../view/widgets/og_l_md3_row.dart';
 import '../view/widgets/readme_view.dart';
 import '../view/widgets/scroll_aware_action.dart';
-import '../view/widgets/settings/settings_group.dart';
-import './action_run_page.dart';
 import './code_editor_page.dart';
-import './commit_page.dart';
 import './download_manager_page.dart';
 import './file_preview_page.dart';
-import './issue_page.dart';
-import './new_issue_page.dart';
-import './new_release_page.dart';
-import './pull_page.dart';
-import './release_detail_page.dart';
+import './repo/repo_actions_tab.dart';
+import './repo/repo_branch_sheet.dart';
+import './repo/repo_branches_tab.dart';
+import './repo/repo_commits_tab.dart';
+import './repo/repo_issues_tab.dart';
+import './repo/repo_pulls_tab.dart';
+import './repo/repo_releases_tab.dart';
+import './repo/repo_settings_tab.dart';
+import './repo/repo_shared.dart';
 import './repo_insights_page.dart';
 import './repo_stargazers_sheet.dart';
 import './repo_tags_page.dart';
 import './search_page.dart';
-import './user_page.dart';
-import './workflow_dispatch_page.dart';
-
-/// 取 `repo` 分片文案。
-String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
-    'repo', key,
-    args:
-        args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
-
-/// 每页条数（统一）。
-const int _kPageSize = 30;
-
-/// 重负载端点（发布 / Actions）每页条数。
-///
-/// 这两类响应**单条就很大**（发布含全部附件、Actions 含全部作业），
-/// 按 30 条一次拉取会产出数百 KB 到数 MB 的响应体——既慢，又容易在弱网下中断。
-const int _kHeavyPageSize = 10;
 
 // ── 分级预加载（页面级登记）─────────────────────────────────────────────
 // 本页是 **push 出来的路由**（首页 / 搜索页），所以作用域用 `route:repo:<fullName>`：
 // push 方会用**同名**的 `OgLAnimPreloadBoundary` 把本页包起来 —— pop 即整组取消、
 // 归还额度（见 `dashboard_page._openRepo` / `search_page._open`）。
 // 档位口径全在 `widgets/anim/anim_preload.dart` 的策略表里；这里只登记。
-
-/// 本页的路由作用域（`route:repo:<fullName>`）。
-///
-/// ★ 跨文件约定：`dashboard_page` / `search_page` 的 push 侧用**同一条**字符串 ——
-/// 只有逐字一致，父子两层才是同一个作用域。
-String _preloadGroupOf(String fullName) => 'route:repo:$fullName';
 
 /// owner 头像的幂等键（同一资源同一 id）。
 ///
@@ -122,32 +100,6 @@ const int _kReadmeImageLeads = 2;
 /// README 图片地址的提取正则（形状与渲染层解析 `![alt](url "title")` 一致）。
 final RegExp _kReadmeImageSource =
     RegExp(r'!\[[^\]]*\]\(([^)\s]*)(?:\s+"[^"]*")?\)');
-
-/// 菜单项（label + onSelected；onSelected 为 null 表示禁用）。
-typedef Md3MenuItem = ({String label, VoidCallback? onSelected});
-
-class _Md3MenuAction extends StatelessWidget {
-  const _Md3MenuAction({required this.items});
-
-  final List<Md3MenuItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<int>(
-      icon: const Icon(Icons.more_vert),
-      tooltip: _t('more'),
-      onSelected: (int index) => items[index].onSelected?.call(),
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
-        for (int i = 0; i < items.length; i++)
-          PopupMenuItem<int>(
-            value: i,
-            enabled: items[i].onSelected != null,
-            child: Text(items[i].label),
-          ),
-      ],
-    );
-  }
-}
 
 /// 仓库详情页。
 class RepoPage extends StatefulWidget {
@@ -270,7 +222,7 @@ class _RepoPageState extends State<RepoPage> {
     if (OgLAnimPreload.register(
       OgLAnimPreloadJob.image(
         id: _ownerAvatarId(_full),
-        group: _preloadGroupOf(_full),
+        group: repoPreloadGroupOf(_full),
         kind: OgLAnimPreloadKind.currentPage,
         image: NetworkImage(url),
         weightBytes: _kAvatarBytes,
@@ -302,7 +254,7 @@ class _RepoPageState extends State<RepoPage> {
       // 拿不到详情**不静默**：留痕（通知中心可见）；此时按"不可写"处理。
       OgLAppLog.instance.add(
         '仓库',
-        _t('readFailedWritePerm', {'error': ogLUserError(error)}),
+        repoT('readFailedWritePerm', {'error': ogLUserError(error)}),
         severity: OgLNoticeSeverity.warning,
       );
     }
@@ -341,17 +293,18 @@ class _RepoPageState extends State<RepoPage> {
     try {
       await widget.surface.domain.api.setStarred(_full, target);
       OgLAppLog.instance
-          .result('仓库', target ? _t('starred') : _t('unstarred'), _full);
+          .result('仓库', target ? repoT('starred') : repoT('unstarred'), _full);
       ogLStarChanged();
       if (mounted) {
         setState(() => _starred = target);
-        _notifier.success(target ? _t('starred') : _t('unstarred'));
+        _notifier.success(target ? repoT('starred') : repoT('unstarred'));
       }
     } catch (error) {
       // 页面可能已在请求返回前退出（星标后立刻返回列表是高频操作）：
       // 在已 dispose 的 State 上弹通知会抛异常。
       if (mounted) {
-        _notifier.warning(_t('actionFailed', {'error': ogLUserError(error)}));
+        _notifier
+            .warning(repoT('actionFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -399,7 +352,7 @@ class _RepoPageState extends State<RepoPage> {
     );
     if (!allowed) {
       if (mounted) {
-        _notifier.warning(_t('tokenExitCancelled', <String, Object?>{
+        _notifier.warning(repoT('tokenExitCancelled', <String, Object?>{
           'host': Uri.tryParse(candidates.first)?.host ?? candidates.first,
         }));
       }
@@ -418,11 +371,11 @@ class _RepoPageState extends State<RepoPage> {
         return;
       }
       OgLDownloadNotice.instance.show(context, widget.surface,
-          message: _t('downloadQueuedZip', {'branch': _branch}));
+          message: repoT('downloadQueuedZip', {'branch': _branch}));
     } catch (error) {
       if (mounted) {
-        _notifier
-            .warning(_t('downloadFailedZip', {'error': ogLUserError(error)}));
+        _notifier.warning(
+            repoT('downloadFailedZip', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -460,7 +413,7 @@ class _RepoPageState extends State<RepoPage> {
       me = (await widget.surface.domain.api.currentUser()).login;
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('forkFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(repoT('forkFailed', {'error': ogLUserError(error)}));
       }
       return;
     }
@@ -468,7 +421,7 @@ class _RepoPageState extends State<RepoPage> {
       return;
     }
     if (me.toLowerCase() == owner.toLowerCase()) {
-      _notifier.warning(_t('forkSelfNotAllowed'));
+      _notifier.warning(repoT('forkSelfNotAllowed'));
       return;
     }
     // ★ 弹窗带参数（和新建仓库一样）：目标名称 + 是否只复刻默认分支。
@@ -481,25 +434,25 @@ class _RepoPageState extends State<RepoPage> {
       builder: (BuildContext dialogContext) => StatefulBuilder(
         builder: (BuildContext dialogContext, StateSetter setDialogState) =>
             AlertDialog(
-          title: Text(_t('forkTitle')),
+          title: Text(repoT('forkTitle')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(_t('forkDesc', {'full': _full})),
+              Text(repoT('forkDesc', {'full': _full})),
               const SizedBox(height: OgLSpace.md),
               TextField(
                 controller: nameCtl,
                 decoration: InputDecoration(
-                  labelText: _t('forkName'),
-                  prefixIcon: const Icon(Icons.drive_file_rename_outline),
+                  labelText: repoT('forkName'),
+                  prefixIcon: const Icon(OgLIcons.driveFileRenameOutline),
                 ),
               ),
               const SizedBox(height: OgLSpace.sm),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  _t('forkDefaultBranchOnly'),
+                  repoT('forkDefaultBranchOnly'),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 value: defaultBranchOnly,
@@ -511,11 +464,11 @@ class _RepoPageState extends State<RepoPage> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(_t('cancel')),
+              child: Text(repoT('cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(_t('fork')),
+              child: Text(repoT('fork')),
             ),
           ],
         ),
@@ -533,13 +486,14 @@ class _RepoPageState extends State<RepoPage> {
         name: targetName.isEmpty ? null : targetName,
         defaultBranchOnly: defaultBranchOnly,
       );
-      OgLAppLog.instance.result(_t('repo'), _t('forked'), forked.fullName);
+      OgLAppLog.instance
+          .result(repoT('repo'), repoT('forked'), forked.fullName);
       if (mounted) {
-        _notifier.success(_t('forkedAs', {'name': forked.fullName}));
+        _notifier.success(repoT('forkedAs', {'name': forked.fullName}));
       }
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('forkFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(repoT('forkFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -556,7 +510,7 @@ class _RepoPageState extends State<RepoPage> {
   Future<void> _copyCloneUrl() async {
     await ogLCopyText('https://github.com/$_full.git', tag: '克隆链接');
     if (mounted) {
-      _notifier.success(_t('cloneUrlCopied'));
+      _notifier.success(repoT('cloneUrlCopied'));
     }
   }
 
@@ -568,7 +522,8 @@ class _RepoPageState extends State<RepoPage> {
     } catch (error) {
       // await 之后弹通知：页面可能已退出（UI 审计 U4）。
       if (mounted) {
-        _notifier.warning(_t('branchesFailed', {'error': ogLUserError(error)}));
+        _notifier
+            .warning(repoT('branchesFailed', {'error': ogLUserError(error)}));
       }
       return;
     }
@@ -579,7 +534,7 @@ class _RepoPageState extends State<RepoPage> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (BuildContext sheetContext) => _BranchSheet(
+      builder: (BuildContext sheetContext) => RepoBranchSheet(
         branches: branches,
         current: _branch,
         defaultBranch: _repo.defaultBranch,
@@ -589,7 +544,7 @@ class _RepoPageState extends State<RepoPage> {
       return;
     }
     final String next =
-        picked == _kDefaultBranchMark ? _repo.defaultBranch : picked;
+        picked == kRepoDefaultBranchMark ? _repo.defaultBranch : picked;
     if (next == _branch) {
       return;
     }
@@ -685,25 +640,25 @@ class _RepoPageState extends State<RepoPage> {
         onPathChanged: (String path) => setState(() => _codePath = path),
         onInitialPathConsumed: () => setState(() => _codeInitialPath = null),
       ),
-      _IssuesTab(
+      RepoIssuesTab(
         key: ValueKey<String>('issues-$_repoEpoch'),
         surface: widget.surface,
         fullName: _full,
         canWrite: canWrite,
       ),
-      _PullsTab(
+      RepoPullsTab(
         key: ValueKey<String>('pulls-$_repoEpoch'),
         surface: widget.surface,
         fullName: _full,
       ),
-      _ReleasesTab(
+      RepoReleasesTab(
         key: ValueKey<String>('rel-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
         canWrite: canWrite,
       ),
-      _BranchesTab(
+      RepoBranchesTab(
         key: ValueKey<String>('branches-$_repoEpoch'),
         surface: widget.surface,
         fullName: _full,
@@ -718,13 +673,13 @@ class _RepoPageState extends State<RepoPage> {
         fullName: _full,
         canWrite: canWrite,
       ),
-      _CommitsTab(
+      RepoCommitsTab(
         key: ValueKey<String>('cmt-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
         branch: _branch,
       ),
-      _ActionsTab(
+      RepoActionsTab(
         key: ValueKey<String>('act-$_repoEpoch-$branchKey'),
         surface: widget.surface,
         fullName: _full,
@@ -732,7 +687,7 @@ class _RepoPageState extends State<RepoPage> {
         canWrite: canWrite,
       ),
       if (showSettingsTab)
-        _RepoSettingsTab(
+        RepoSettingsTab(
           surface: widget.surface,
           repo: _repo,
           onRepoChanged: (GhRepo fresh) {
@@ -765,7 +720,9 @@ class _RepoPageState extends State<RepoPage> {
                 tag: ogLSharedTagRepoIcon(_full, scope: widget.sharedScope),
                 material: false,
                 child: Icon(
-                  _repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
+                  _repo.isPrivate
+                      ? OgLIcons.lockOutline
+                      : OgLIcons.folderOutlined,
                   size: OgLIconSize.md,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -788,22 +745,22 @@ class _RepoPageState extends State<RepoPage> {
           bottom: _RepoTabBar(tabs: tabs),
           actions: <Widget>[
             IconButton(
-              icon: const Icon(Icons.search),
-              tooltip: _t('searchInRepo'),
+              icon: const Icon(OgLIcons.search),
+              tooltip: repoT('searchInRepo'),
               onPressed: () => unawaited(_openSearch()),
             ),
             // 星标态用角标提示当前仓库已收藏；0 = 不显示。
             Badge(
               isLabelVisible: _starred,
               child: IconButton(
-                icon: Icon(_starred ? Icons.star : Icons.star_border),
-                tooltip: _starred ? _t('unstar') : _t('star'),
+                icon: Icon(_starred ? OgLIcons.star : OgLIcons.starBorder),
+                tooltip: _starred ? repoT('unstar') : repoT('star'),
                 onPressed: _starBusy ? null : _toggleStar,
               ),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              tooltip: _t('more'),
+              icon: const Icon(OgLIcons.moreVert),
+              tooltip: repoT('more'),
               onSelected: (String key) {
                 switch (key) {
                   case 'fork':
@@ -822,23 +779,23 @@ class _RepoPageState extends State<RepoPage> {
                   <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'fork',
-                  child: Text(_t('forkTitle')),
+                  child: Text(repoT('forkTitle')),
                 ),
                 PopupMenuItem<String>(
                   value: 'zip',
-                  child: Text(_t('downloadZip')),
+                  child: Text(repoT('downloadZip')),
                 ),
                 PopupMenuItem<String>(
                   value: 'clone',
-                  child: Text(_t('copyCloneUrl')),
+                  child: Text(repoT('copyCloneUrl')),
                 ),
                 PopupMenuItem<String>(
                   value: 'insights',
-                  child: Text(_t('detailInfo')),
+                  child: Text(repoT('detailInfo')),
                 ),
                 PopupMenuItem<String>(
                   value: 'browser',
-                  child: Text(_t('openInBrowser')),
+                  child: Text(repoT('openInBrowser')),
                 ),
               ],
             ),
@@ -919,7 +876,7 @@ class _RepoPageState extends State<RepoPage> {
           ),
           child: Row(
             children: <Widget>[
-              _GitUserAvatar(
+              OgLRepoGitAvatar(
                 login: _repo.owner.login,
                 avatarUrl: _repo.owner.avatarUrl,
                 size: OgLIconSize.xl,
@@ -933,23 +890,24 @@ class _RepoPageState extends State<RepoPage> {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Icon(Icons.commit, size: OgLIconSize.xs, color: accent),
+                        Icon(OgLIcons.commit,
+                            size: OgLIconSize.xs, color: accent),
                         const SizedBox(width: OgLSpace.xxs),
                         Flexible(
                           child: Text(
-                            '${_t('commits')} ${date(_lastCommitAt)}',
+                            '${repoT('commits')} ${date(_lastCommitAt)}',
                             style: style,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: OgLSpace.md),
-                        Icon(Icons.local_offer_outlined,
+                        Icon(OgLIcons.localOfferOutlined,
                             size: OgLIconSize.xs, color: accent),
                         const SizedBox(width: OgLSpace.xxs),
                         Flexible(
                           child: Text(
-                            '${_t('releases')} $releaseText',
+                            '${repoT('releases')} $releaseText',
                             style: style,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -976,13 +934,15 @@ class _RepoPageState extends State<RepoPage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
                                   Icon(
-                                    _starred ? Icons.star : Icons.star_border,
+                                    _starred
+                                        ? OgLIcons.star
+                                        : OgLIcons.starBorder,
                                     size: OgLIconSize.xs,
                                     color: _starred
                                         ? theme.colorScheme.primary
                                         : accent,
                                   ),
-                                  const SizedBox(width: 3),
+                                  const SizedBox(width: OgLSpace.xxs),
                                   Text(starsText, style: style),
                                 ],
                               ),
@@ -990,21 +950,23 @@ class _RepoPageState extends State<RepoPage> {
                           ),
                         ),
                         const SizedBox(width: OgLSpace.sm),
-                        Icon(Icons.call_split,
+                        Icon(OgLIcons.callSplit,
                             size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: OgLSpace.xxs),
                         Text('${_repo.forks}', style: style),
                         const SizedBox(width: OgLSpace.sm),
-                        Icon(Icons.visibility_outlined,
+                        Icon(OgLIcons.visibilityOutlined,
                             size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: 3),
-                        Text('${_repo.watchers}', style: style),
+                        const SizedBox(width: OgLSpace.xxs),
+                        // ★ v28 F10：这里展示真正的关注者（subscribers_count），
+                        //   而不是 GitHub 遗留的 watchers_count（= stars）。
+                        Text('${_repo.subscribersCount}', style: style),
                       ],
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, size: OgLIconSize.sm, color: accent),
+              Icon(OgLIcons.chevronRight, size: OgLIconSize.sm, color: accent),
             ],
           ),
         ),
@@ -1014,7 +976,7 @@ class _RepoPageState extends State<RepoPage> {
 
   /// 打开用户主页（仓库所有者头像 / 列表作者头像共用）。
   Future<void> _openUser(String login) =>
-      _pushUserPage(context, widget.surface, login);
+      repoPushUserPage(context, widget.surface, login);
 
   /// 全屏仓库洞察（数据看板 + 语言占比 + 主题 / 许可证 / 贡献者）。
   Future<void> _openInsights() async {
@@ -1026,7 +988,7 @@ class _RepoPageState extends State<RepoPage> {
           description: _repo.description,
           stars: _repo.stars,
           forks: _repo.forks,
-          watchers: _repo.watchers,
+          watchers: _repo.subscribersCount,
           openIssues: _repo.openIssues,
           lastCommitAt: _lastCommitAt,
           latestReleaseTag: _latestReleaseTag,
@@ -1054,7 +1016,7 @@ class _RepoPageState extends State<RepoPage> {
     final String shown = _branch.isEmpty ? _repo.defaultBranch : _branch;
     return Semantics(
       button: true,
-      label: _t('selectBranch'),
+      label: repoT('selectBranch'),
       child: Material(
         color: theme.colorScheme.surfaceContainer,
         child: InkWell(
@@ -1074,7 +1036,7 @@ class _RepoPageState extends State<RepoPage> {
                     borderRadius: OgLRadius.cSm,
                   ),
                   child: Icon(
-                    Icons.account_tree_outlined,
+                    OgLIcons.accountTreeOutlined,
                     size: OgLIconSize.sm,
                     color: theme.colorScheme.onPrimaryContainer,
                   ),
@@ -1085,7 +1047,7 @@ class _RepoPageState extends State<RepoPage> {
                     children: <Widget>[
                       Flexible(
                         child: Text(
-                          shown.isEmpty ? _t('defaultBranch') : shown,
+                          shown.isEmpty ? repoT('defaultBranch') : shown,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -1095,13 +1057,13 @@ class _RepoPageState extends State<RepoPage> {
                       ),
                       if (isDefault) ...<Widget>[
                         const SizedBox(width: OgLSpace.sm),
-                        OgLStatusPill(_t('defaultLabel')),
+                        OgLStatusPill(repoT('defaultLabel')),
                       ],
                     ],
                   ),
                 ),
                 Icon(
-                  Icons.unfold_more,
+                  OgLIcons.unfoldMore,
                   size: OgLIconSize.md,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1129,7 +1091,7 @@ class _RepoPageState extends State<RepoPage> {
       _codePath = '';
       _codeInitialPath = null;
     });
-    OgLAppLog.instance.result('仓库', _t('branchSwitched'), next);
+    OgLAppLog.instance.result('仓库', repoT('branchSwitched'), next);
     // 切换分支后「最后提交时间」是分支相关的，必须重取（B6-A P1-10）。
     unawaited(_loadRepoMeta());
     if (previousPath.isEmpty) {
@@ -1155,7 +1117,7 @@ class _RepoPageState extends State<RepoPage> {
     }
     if (probed == null || !probed.isDirectory) {
       // 新分支没有这个子目录：轻提示一次，留在根目录（非错误语气）。
-      _notifier.info(_t('backToRootBecausePathMissing', <String, Object?>{
+      _notifier.info(repoT('backToRootBecausePathMissing', <String, Object?>{
         'path': previousPath,
       }));
       return;
@@ -1168,211 +1130,8 @@ class _RepoPageState extends State<RepoPage> {
 }
 
 /// 分支弹层的「默认分支」标记值。
-const String _kDefaultBranchMark = '\u0000default';
 
 /// 分支选择弹层（搜索 + 列表）。
-class _BranchSheet extends StatefulWidget {
-  const _BranchSheet({
-    required this.branches,
-    required this.current,
-    required this.defaultBranch,
-  });
-
-  final List<GhBranch> branches;
-  final String current;
-  final String defaultBranch;
-
-  @override
-  State<_BranchSheet> createState() => _BranchSheetState();
-}
-
-class _BranchSheetState extends State<_BranchSheet> {
-  String _filter = '';
-  final TextEditingController _branchFilter = TextEditingController();
-
-  @override
-  void dispose() {
-    _branchFilter.dispose();
-    super.dispose();
-  }
-
-  /// 过滤结果缓存：分支可能有上千条，`build` 里每帧全量 where + toLowerCase
-  /// 是纯浪费（输入框每敲一个字也只该过滤一次）。
-  List<GhBranch>? _shownCache;
-  String? _shownForFilter;
-  List<GhBranch>? _shownForBranches;
-
-  List<GhBranch> _shown() {
-    final List<GhBranch>? cached = _shownCache;
-    if (cached != null &&
-        _shownForFilter == _filter &&
-        identical(_shownForBranches, widget.branches)) {
-      return cached;
-    }
-    final String needle = _filter.trim().toLowerCase();
-    final List<GhBranch> out = needle.isEmpty
-        ? widget.branches
-        : widget.branches
-            .where((GhBranch b) => b.name.toLowerCase().contains(needle))
-            .toList();
-    _shownCache = out;
-    _shownForFilter = _filter;
-    _shownForBranches = widget.branches;
-    return out;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final List<GhBranch> shown = _shown();
-    final String current =
-        widget.current.isEmpty ? widget.defaultBranch : widget.current;
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.72,
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(top: OgLSpace.sm),
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: OgLRadius.cPill,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg,
-                OgLSpace.md,
-                OgLSpace.sm,
-                OgLSpace.sm,
-              ),
-              child: Row(
-                children: <Widget>[
-                  const OgLTonalIcon(Icons.account_tree_outlined),
-                  const SizedBox(width: OgLSpace.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(_t('selectBranch'),
-                            style: theme.textTheme.titleMedium),
-                        Text(
-                          '${_t('branches')} · ${widget.branches.length}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _t('close'),
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: TextFormField(
-                controller: _branchFilter,
-                onChanged: (String value) => setState(() => _filter = value),
-                decoration: InputDecoration(
-                  labelText: _t('searchBranch'),
-                  prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
-                  suffixIcon: _filter.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: _t('close'),
-                          icon: const Icon(Icons.close, size: OgLIconSize.sm),
-                          onPressed: () {
-                            _branchFilter.clear();
-                            setState(() => _filter = '');
-                          },
-                        ),
-                ),
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: shown.isEmpty
-                  ? OgLAsyncEmptyPane(
-                      icon: Icons.account_tree_outlined,
-                      text: _t('noMatchingBranch'),
-                    )
-                  : ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: shown.length,
-                      separatorBuilder: (BuildContext context, int index) =>
-                          const Divider(
-                        height: 1,
-                        indent: OgLSpace.lg + 40,
-                        endIndent: OgLSpace.lg,
-                      ),
-                      itemBuilder: (BuildContext context, int index) {
-                        final GhBranch branch = shown[index];
-                        final bool isCurrent = branch.name == current;
-                        final bool isDefault =
-                            branch.name == widget.defaultBranch;
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: OgLSpace.lg,
-                          ),
-                          leading: OgLTonalIcon(
-                            branch.isProtected
-                                ? Icons.lock_outline
-                                : Icons.account_tree_outlined,
-                            tone: isCurrent ? OgLTone.primary : OgLTone.neutral,
-                          ),
-                          title: Row(
-                            children: <Widget>[
-                              Flexible(
-                                child: Text(
-                                  branch.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    fontWeight: isCurrent
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                              if (isDefault) ...<Widget>[
-                                const SizedBox(width: OgLSpace.sm),
-                                OgLStatusPill(_t('defaultLabel')),
-                              ],
-                            ],
-                          ),
-                          subtitle: Text(
-                            ghShortSha(branch.sha),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontFamily: kOglMonoFamily,
-                            ),
-                          ),
-                          trailing: isCurrent
-                              ? Icon(Icons.check,
-                                  color: theme.colorScheme.primary)
-                              : null,
-                          onTap: () => Navigator.of(context).pop(branch.name),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 分页快照清理与统一列表渲染
@@ -1391,83 +1150,6 @@ void clearOgLRepoPageCaches() => PagedController.clearCaches();
 ///
 /// [controller] 由接入 `ScrollAwareAction` 的标签页传入：收边判定需要读
 /// 同一个滚动视图的位置（`pixels` / `maxScrollExtent` / `viewportDimension`）。
-Widget _pagedBody<T>(
-  BuildContext context,
-  PagedController<T> paged,
-  Widget Function(BuildContext context, T item, int index) itemBuilder, {
-  required String emptyText,
-  IconData emptyIcon = Icons.inbox_outlined,
-  Widget? emptyAction,
-  List<T>? items,
-  ScrollController? controller,
-}) {
-  final List<T> list = items ?? paged.items;
-  if (paged.items.isEmpty && paged.loading) {
-    // 批 1b：列表首屏加载骨架化（与最终行同形）。
-    return const Align(
-        alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4));
-  }
-  // 错误优先于一切：有 error 就显示错误面板（可重试）。
-  // 此前只判 `items.isEmpty && error != null` —— 若上一页成功、本页失败，
-  // items 里还留着旧数据，错误会被"吃掉"，用户看到的是旧列表而不知请求已失败。
-  if (paged.error != null) {
-    return OgLAsyncErrorPane(message: paged.error!, onRetry: paged.refresh);
-  }
-  if (paged.items.isEmpty) {
-    return OgLAsyncEmptyPane(
-      icon: emptyIcon,
-      text: emptyText,
-      action: emptyAction,
-    );
-  }
-  final Widget listView = ListView.separated(
-    controller: controller,
-    physics: const AlwaysScrollableScrollPhysics(),
-    itemCount: list.length + (paged.done ? 0 : 1),
-    separatorBuilder: (BuildContext context, int index) => const Divider(
-      height: 1,
-      thickness: 1,
-    ),
-    itemBuilder: (BuildContext context, int index) {
-      if (index == list.length) {
-        return Padding(
-          padding: const EdgeInsets.all(OgLSpace.md),
-          child: Center(
-            child: paged.loading
-                ? const Center(child: OgLInlineSpinner())
-                : OutlinedButton(
-                    onPressed: paged.loadMore,
-                    child: Text(_t('loadMore', {'count': paged.items.length})),
-                  ),
-          ),
-        );
-      }
-      return OgLReveal(
-        delay: OgLAnim.staggerOf(context, index),
-        allowBlur: index < 6,
-        child: itemBuilder(context, list[index], index),
-      );
-    },
-  );
-  // 移动端国际惯例：滚动到距底部约一屏 1/3 时自动取下一页；
-  // 仍保留下拉刷新与"加载更多"按钮（失败/手动兜底）。
-  return OgLRefreshIndicator(
-    onRefresh: paged.refresh,
-    child: NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification notification) {
-        if (notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent - 300 &&
-            !paged.loading &&
-            !paged.done) {
-          unawaited(paged.loadMore());
-        }
-        return false;
-      },
-      child: listView,
-    ),
-  );
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 代码标签
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1669,10 +1351,10 @@ class _CodeTabState extends State<_CodeTab> {
       return;
     }
     final String label = switch (progress.phase) {
-      RepoFilePhase.preparing => _t('opPreparing'),
-      RepoFilePhase.reading => _t('opReading'),
-      RepoFilePhase.uploading => _t('opUploading'),
-      RepoFilePhase.committing => _t('opCommitting'),
+      RepoFilePhase.preparing => repoT('opPreparing'),
+      RepoFilePhase.reading => repoT('opReading'),
+      RepoFilePhase.uploading => repoT('opUploading'),
+      RepoFilePhase.committing => repoT('opCommitting'),
       // 上面的早退已排除 `done`；保留空臂仅为 switch 的穷尽性。
       RepoFilePhase.done => '',
     };
@@ -1694,7 +1376,7 @@ class _CodeTabState extends State<_CodeTab> {
     String shell(String key) => OgLI18n.instance.t('shell', key);
     switch (code) {
       case 'exists':
-        return _t('alreadyExists');
+        return repoT('alreadyExists');
       case 'notFound':
         return shell('errorNotFound');
       case 'conflict':
@@ -1722,7 +1404,7 @@ class _CodeTabState extends State<_CodeTab> {
     //    不截断数量——这是普通用户能看到的"最大日志源"，丢了就没处查。
     if (!result.ok) {
       OgLAppLog.instance.add(
-        _t('repo'),
+        repoT('repo'),
         ogLDiagnoseBatch(result),
         severity: OgLNoticeSeverity.warning,
         logLevel: 'ERR',
@@ -1732,7 +1414,7 @@ class _CodeTabState extends State<_CodeTab> {
           continue;
         }
         OgLAppLog.instance.add(
-          _t('repo'),
+          repoT('repo'),
           ogLDiagnoseItem(item),
           severity: OgLNoticeSeverity.warning,
           logLevel: 'ERR',
@@ -1755,7 +1437,9 @@ class _CodeTabState extends State<_CodeTab> {
       final String files = entry.value.length <= 3
           ? entry.value.join(' / ')
           : '${entry.value.take(3).join(' / ')} '
-              '${_t('andNMoreFiles', {'count': '${entry.value.length - 3}'})}';
+              '${repoT('andNMoreFiles', {
+                  'count': '${entry.value.length - 3}'
+                })}';
       final String message = '${wrap(_repoFileErrorLabel(entry.key))}（$files）';
       _notifier.warning(message);
     }
@@ -1851,7 +1535,7 @@ class _CodeTabState extends State<_CodeTab> {
             OgLAnimPreloadJob.image(
               // 幂等键 = 真正要取的那张图：同一个地址（同一资源）只会登记一次。
               id: 'readme-img:${widget.fullName}:$url',
-              group: _preloadGroupOf(widget.fullName),
+              group: repoPreloadGroupOf(widget.fullName),
               kind: OgLAnimPreloadKind.childLevel,
               image: NetworkImage(
                 url.toString(),
@@ -1943,7 +1627,7 @@ class _CodeTabState extends State<_CodeTab> {
         return false;
       }
       if (content == null) {
-        _notifier.warning(_t('pathNotFound', {'path': path}));
+        _notifier.warning(repoT('pathNotFound', {'path': path}));
         return false;
       }
       ok = true;
@@ -1967,7 +1651,7 @@ class _CodeTabState extends State<_CodeTab> {
       }
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(repoT('readFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -2027,11 +1711,11 @@ class _CodeTabState extends State<_CodeTab> {
             OgLMd3Row(
               leading: Icon(
                 ogLCanRenderInline(kind)
-                    ? Icons.image_outlined
-                    : Icons.preview_outlined,
+                    ? OgLIcons.imageOutlined
+                    : OgLIcons.previewOutlined,
               ),
               title: OgLI18n.instance.t('common', ogLPreviewKindKey(kind)),
-              trailing: Chip(label: Text(_t('defaultAction'))),
+              trailing: Chip(label: Text(repoT('defaultAction'))),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 unawaited(_openPreview(entry, kind));
@@ -2042,9 +1726,9 @@ class _CodeTabState extends State<_CodeTab> {
             // 这是数据损坏路径，必须拦在入口。
             OgLMd3Row(
               enabled: ogLCanEditAsText(kind),
-              leading: const Icon(Icons.edit_outlined),
+              leading: const Icon(OgLIcons.editOutlined),
               title: OgLI18n.instance.t('common', 'openInEditor'),
-              subtitle: ogLCanEditAsText(kind) ? null : _t('binaryNoEdit'),
+              subtitle: ogLCanEditAsText(kind) ? null : repoT('binaryNoEdit'),
               onTap: ogLCanEditAsText(kind)
                   ? () {
                       Navigator.of(sheetContext).pop();
@@ -2054,8 +1738,8 @@ class _CodeTabState extends State<_CodeTab> {
             ),
             // ③ 浏览器
             OgLMd3Row(
-              leading: const Icon(Icons.public),
-              title: _t('openInBrowser'),
+              leading: const Icon(OgLIcons.public),
+              title: repoT('openInBrowser'),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _openFileInBrowser(entry);
@@ -2083,13 +1767,13 @@ class _CodeTabState extends State<_CodeTab> {
         return;
       }
       if (content == null) {
-        _notifier.warning(_t('readFailedFileGone'));
+        _notifier.warning(repoT('readFailedFileGone'));
         return;
       }
       setState(() => _file = content);
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(repoT('readFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -2116,7 +1800,7 @@ class _CodeTabState extends State<_CodeTab> {
       if (!mounted) return;
       // ★ 4A P1-4：编辑前的回源此前没有 try/catch（unawaited 调用点），
       //   断网/限流时点「编辑」什么都没发生，异常也不留痕。
-      _notifier.warning(_t('readFailed', {'error': ogLUserError(error)}));
+      _notifier.warning(repoT('readFailed', {'error': ogLUserError(error)}));
       return;
     }
     _busy = false;
@@ -2126,7 +1810,7 @@ class _CodeTabState extends State<_CodeTab> {
         latest.isDirectory ||
         latest.isTooLarge ||
         latestText == null) {
-      _notifier.warning(_t('readFailedEditor'));
+      _notifier.warning(repoT('readFailedEditor'));
       return;
     }
     final bool? saved = await Navigator.of(context).push<bool>(
@@ -2172,7 +1856,7 @@ class _CodeTabState extends State<_CodeTab> {
   /// - 路径禁止中文 / 全角 / 特殊字符（见 `util/path_rules.dart`）。
   Future<void> _createFile() async {
     if (!widget.canWrite) {
-      _notifier.warning(_t('noWritePerm'));
+      _notifier.warning(repoT('noWritePerm'));
       return;
     }
     // 防重复点按：写操作在途时不再开新的新建对话框。
@@ -2197,7 +1881,7 @@ class _CodeTabState extends State<_CodeTab> {
           final bool canCreate =
               raw.isNotEmpty && pathError == null && contentError == null;
           return AlertDialog(
-            title: Text(directory ? _t('newDirectory') : _t('newFile')),
+            title: Text(directory ? repoT('newDirectory') : repoT('newFile')),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -2208,15 +1892,15 @@ class _CodeTabState extends State<_CodeTab> {
                     autofocus: true,
                     onChanged: (String _) => setLocal(() {}),
                     decoration: InputDecoration(
-                      labelText: _t('pathLabel'),
-                      hintText: _t('pathHint'),
-                      helperText: _t('pathHintSlash'),
+                      labelText: repoT('pathLabel'),
+                      hintText: repoT('pathHint'),
+                      helperText: repoT('pathHintSlash'),
                       errorText: pathError,
                     ),
                   ),
                   const SizedBox(height: OgLSpace.md),
                   if (directory)
-                    Text(_t('gitkeepHint'))
+                    Text(repoT('gitkeepHint'))
                   else
                     TextField(
                       controller: content,
@@ -2230,13 +1914,13 @@ class _CodeTabState extends State<_CodeTab> {
                         fontSize: OgLFont.monoMd,
                       ),
                       decoration: InputDecoration(
-                        labelText: _t('contentRequired'),
+                        labelText: repoT('contentRequired'),
                         errorText: contentError,
                       ),
                     ),
                   const SizedBox(height: OgLSpace.sm),
                   Text(
-                    _t('pathCharsetHint'),
+                    repoT('pathCharsetHint'),
                     style: TextStyle(fontSize: OgLFont.monoSm),
                   ),
                 ],
@@ -2245,13 +1929,13 @@ class _CodeTabState extends State<_CodeTab> {
             actions: <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(_t('cancel')),
+                child: Text(repoT('cancel')),
               ),
               FilledButton(
                 onPressed: canCreate
                     ? () => Navigator.of(dialogContext).pop(true)
                     : null,
-                child: Text(_t('create')),
+                child: Text(repoT('create')),
               ),
             ],
           );
@@ -2288,7 +1972,7 @@ class _CodeTabState extends State<_CodeTab> {
     final bool exists = _entries.items.any((GhContent e) => e.path == path);
     if (exists) {
       content.dispose();
-      _notifier.warning(_t('alreadyExists', {'path': path}));
+      _notifier.warning(repoT('alreadyExists', {'path': path}));
       return;
     }
     setState(() => _busy = true);
@@ -2305,13 +1989,13 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String shownErr) => _t('branchCreateFailed', {'error': shownErr}),
+          (String shownErr) => repoT('branchCreateFailed', {'error': shownErr}),
         );
         return;
       }
       OgLAppLog.instance.result(
         '仓库',
-        directory ? _t('dirCreated') : _t('fileCreated'),
+        directory ? repoT('dirCreated') : repoT('fileCreated'),
         path,
       );
       if (!mounted) {
@@ -2319,15 +2003,15 @@ class _CodeTabState extends State<_CodeTab> {
       }
       _notifier.success(
         directory
-            ? _t('createdDir', {'path': raw})
-            : _t('createdPath', {'path': path}),
+            ? repoT('createdDir', {'path': raw})
+            : repoT('createdPath', {'path': path}),
       );
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
       if (mounted) {
-        _notifier
-            .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(
+            repoT('branchCreateFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       content.dispose();
@@ -2339,7 +2023,7 @@ class _CodeTabState extends State<_CodeTab> {
 
   Future<void> _deleteEntry(GhContent entry) async {
     if (!widget.canWrite) {
-      _notifier.warning(_t('noWritePerm'));
+      _notifier.warning(repoT('noWritePerm'));
       return;
     }
     if (_busy) {
@@ -2352,19 +2036,19 @@ class _CodeTabState extends State<_CodeTab> {
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('deleteFileAction')),
-        content: Text(_t('deleteFileDesc', {'path': entry.path})),
+        title: Text(repoT('deleteFileAction')),
+        content: Text(repoT('deleteFileDesc', {'path': entry.path})),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
+            child: Text(repoT('cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogContext).colorScheme.error,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('delete')),
+            child: Text(repoT('delete')),
           ),
         ],
       ),
@@ -2389,24 +2073,24 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String shownErr) => _t('branchDeleteFailed', {'error': shownErr}),
+          (String shownErr) => repoT('branchDeleteFailed', {'error': shownErr}),
         );
         return;
       }
-      OgLAppLog.instance.result('仓库', _t('branchDeleted'), entry.path);
+      OgLAppLog.instance.result('仓库', repoT('branchDeleted'), entry.path);
       if (!mounted) {
         return;
       }
       if (_file?.path == entry.path) {
         setState(() => _file = null);
       }
-      _notifier.success(_t('deletedPath', {'path': entry.path}));
+      _notifier.success(repoT('deletedPath', {'path': entry.path}));
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
       if (mounted) {
-        _notifier
-            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(
+            repoT('branchDeleteFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -2432,7 +2116,7 @@ class _CodeTabState extends State<_CodeTab> {
       );
       if (tree.truncated) {
         if (mounted) {
-          _notifier.warning(_t('dirTooLarge'));
+          _notifier.warning(repoT('dirTooLarge'));
         }
         return;
       }
@@ -2443,7 +2127,8 @@ class _CodeTabState extends State<_CodeTab> {
       }
     } catch (error) {
       if (mounted) {
-        _notifier.warning(_t('readDirFailed', {'error': ogLUserError(error)}));
+        _notifier
+            .warning(repoT('readDirFailed', {'error': ogLUserError(error)}));
       }
       return;
     }
@@ -2451,7 +2136,7 @@ class _CodeTabState extends State<_CodeTab> {
       return;
     }
     if (paths.isEmpty) {
-      _notifier.warning(_t('noDeletableFiles'));
+      _notifier.warning(repoT('noDeletableFiles'));
       return;
     }
     if (!mounted) {
@@ -2460,22 +2145,22 @@ class _CodeTabState extends State<_CodeTab> {
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('deleteDirAction')),
+        title: Text(repoT('deleteDirAction')),
         content: Text(
-          _t('deleteDirDesc', {'path': entry.path, 'count': paths.length}) +
-              _t('deleteDirDesc2'),
+          repoT('deleteDirDesc', {'path': entry.path, 'count': paths.length}) +
+              repoT('deleteDirDesc2'),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
+            child: Text(repoT('cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogContext).colorScheme.error,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('delete')),
+            child: Text(repoT('delete')),
           ),
         ],
       ),
@@ -2488,7 +2173,7 @@ class _CodeTabState extends State<_CodeTab> {
     }
     setState(() {
       _busy = true;
-      _operationStatus = _t('opPreparing');
+      _operationStatus = repoT('opPreparing');
     });
     try {
       // 目录递归删除走文件操作服务：服务端展开 → 逐批提交（≤200/批，基线
@@ -2504,22 +2189,22 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String shownErr) => _t('deleteDirFailed', {'error': shownErr}),
+          (String shownErr) => repoT('deleteDirFailed', {'error': shownErr}),
         );
         return;
       }
-      OgLAppLog.instance.result('仓库', _t('dirDeleted'),
-          _t('dirDeletedMeta', {'path': entry.path, 'count': paths.length}));
+      OgLAppLog.instance.result('仓库', repoT('dirDeleted'),
+          repoT('dirDeletedMeta', {'path': entry.path, 'count': paths.length}));
       if (!mounted) {
         return;
       }
-      _notifier.success(_t('dirDeletedPath', {'path': entry.path}));
+      _notifier.success(repoT('dirDeletedPath', {'path': entry.path}));
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
       if (mounted) {
         _notifier
-            .warning(_t('deleteDirFailed', {'error': ogLUserError(error)}));
+            .warning(repoT('deleteDirFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -2537,11 +2222,11 @@ class _CodeTabState extends State<_CodeTab> {
   /// 会明确提示用户（不静默失败）。
   Future<void> _renameEntry(GhContent entry) async {
     if (!widget.canWrite) {
-      _notifier.warning(_t('noWritePerm'));
+      _notifier.warning(repoT('noWritePerm'));
       return;
     }
     if (entry.isDirectory) {
-      _notifier.warning(_t('renameDirUnsupported'));
+      _notifier.warning(repoT('renameDirUnsupported'));
       return;
     }
     final TextEditingController target =
@@ -2549,23 +2234,23 @@ class _CodeTabState extends State<_CodeTab> {
     final bool? ok = await ogLShowDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('renameFileTitle')),
+        title: Text(repoT('renameFileTitle')),
         content: TextField(
           controller: target,
           autofocus: true,
           decoration: InputDecoration(
-            labelText: _t('newPath'),
-            helperText: _t('pathCharsetHintShort'),
+            labelText: repoT('newPath'),
+            helperText: repoT('pathCharsetHintShort'),
           ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
+            child: Text(repoT('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('rename')),
+            child: Text(repoT('rename')),
           ),
         ],
       ),
@@ -2585,7 +2270,7 @@ class _CodeTabState extends State<_CodeTab> {
       return;
     }
     if (ogLIsGitKeep(next)) {
-      _notifier.warning(_t('gitkeepNotRenamable'));
+      _notifier.warning(repoT('gitkeepNotRenamable'));
       return;
     }
     if (_busy) {
@@ -2593,7 +2278,7 @@ class _CodeTabState extends State<_CodeTab> {
     }
     setState(() {
       _busy = true;
-      _operationStatus = _t('opPreparing');
+      _operationStatus = repoT('opPreparing');
     });
     try {
       // 重命名走文件操作服务：服务内部先读旧内容（文本走 `commitFiles`、
@@ -2610,22 +2295,22 @@ class _CodeTabState extends State<_CodeTab> {
       if (!result.ok) {
         _reportRepoFailures(
           result,
-          (String shownErr) => _t('branchRenameFailed', {'error': shownErr}),
+          (String shownErr) => repoT('branchRenameFailed', {'error': shownErr}),
         );
         return;
       }
       OgLAppLog.instance
-          .result('仓库', _t('branchRenamed'), '${entry.path} → $next');
+          .result('仓库', repoT('branchRenamed'), '${entry.path} → $next');
       if (!mounted) {
         return;
       }
-      _notifier.success(_t('renamedTo', {'path': next}));
+      _notifier.success(repoT('renamedTo', {'path': next}));
       await _reload();
     } catch (error) {
       // 服务契约是"永不抛"；这里兜底，任何漏网异常仍以同一文案提示。
       if (mounted) {
-        _notifier
-            .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(
+            repoT('branchRenameFailed', {'error': ogLUserError(error)}));
       }
     } finally {
       if (mounted) {
@@ -2640,7 +2325,7 @@ class _CodeTabState extends State<_CodeTab> {
   /// 原始下载直链（路径分段做 URL 编码）。
   Future<void> _downloadEntry(GhContent entry) async {
     if (entry.isDirectory) {
-      _notifier.warning(_t('noDownloadLink'));
+      _notifier.warning(repoT('noDownloadLink'));
       return;
     }
     try {
@@ -2666,7 +2351,7 @@ class _CodeTabState extends State<_CodeTab> {
       );
       if (!allowed) {
         if (mounted) {
-          _notifier.warning(_t('tokenExitCancelled', <String, Object?>{
+          _notifier.warning(repoT('tokenExitCancelled', <String, Object?>{
             'host': Uri.tryParse(plan.urls.first)?.host ?? plan.urls.first,
           }));
         }
@@ -2684,11 +2369,11 @@ class _CodeTabState extends State<_CodeTab> {
         return;
       }
       OgLDownloadNotice.instance.show(context, widget.surface,
-          message: _t('addedToDownload', {'name': ghPathName(entry.path)}));
+          message: repoT('addedToDownload', {'name': ghPathName(entry.path)}));
     } catch (error) {
       if (mounted) {
-        _notifier
-            .warning(_t('addDownloadFailed', {'error': ogLUserError(error)}));
+        _notifier.warning(
+            repoT('addDownloadFailed', {'error': ogLUserError(error)}));
       }
     }
   }
@@ -2705,13 +2390,13 @@ class _CodeTabState extends State<_CodeTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _detailRow(theme, _t('pathLabel'), entry.path),
-              _detailRow(theme, _t('typeLabel'),
-                  entry.isDirectory ? _t('dir') : _t('file')),
+              _detailRow(theme, repoT('pathLabel'), entry.path),
+              _detailRow(theme, repoT('typeLabel'),
+                  entry.isDirectory ? repoT('dir') : repoT('file')),
               if (!entry.isDirectory)
-                _detailRow(theme, _t('sizeLabel'), ghSizeText(entry.size)),
+                _detailRow(theme, repoT('sizeLabel'), ghSizeText(entry.size)),
               _detailRow(theme, 'SHA', entry.sha.isEmpty ? '—' : entry.sha),
-              if (url.isNotEmpty) _detailRow(theme, _t('directLink'), url),
+              if (url.isNotEmpty) _detailRow(theme, repoT('directLink'), url),
             ],
           ),
         ),
@@ -2721,14 +2406,14 @@ class _CodeTabState extends State<_CodeTab> {
               await ogLCopyText(entry.path, tag: '路径');
               if (dialogContext.mounted) {
                 Navigator.of(dialogContext).pop();
-                _notifier.success(_t('pathCopied'));
+                _notifier.success(repoT('pathCopied'));
               }
             },
-            child: Text(_t('copyPath')),
+            child: Text(repoT('copyPath')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_t('close')),
+            child: Text(repoT('close')),
           ),
         ],
       ),
@@ -2772,7 +2457,7 @@ class _CodeTabState extends State<_CodeTab> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text(entry.isDirectory ? _t('dir') : _t('file')),
+              subtitle: Text(entry.isDirectory ? repoT('dir') : repoT('file')),
             ),
             const Divider(height: 1),
             if (!entry.isDirectory)
@@ -2786,16 +2471,16 @@ class _CodeTabState extends State<_CodeTab> {
               ),
             if (!entry.isDirectory)
               ListTile(
-                leading: const Icon(Icons.download_outlined),
-                title: Text(_t('download')),
+                leading: const Icon(OgLIcons.downloadOutlined),
+                title: Text(repoT('download')),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_downloadEntry(entry));
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(_t('detailInfo')),
+              leading: const Icon(OgLIcons.infoOutline),
+              title: Text(repoT('detailInfo')),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _showEntryDetails(entry);
@@ -2803,8 +2488,8 @@ class _CodeTabState extends State<_CodeTab> {
             ),
             if (widget.canWrite && !entry.isDirectory)
               ListTile(
-                leading: const Icon(Icons.drive_file_rename_outline),
-                title: Text(_t('rename')),
+                leading: const Icon(OgLIcons.driveFileRenameOutline),
+                title: Text(repoT('rename')),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_renameEntry(entry));
@@ -2815,8 +2500,8 @@ class _CodeTabState extends State<_CodeTab> {
                 leading: Icon(OgLIcons.delete, color: theme.colorScheme.error),
                 title: Text(
                   entry.isDirectory
-                      ? _t('deleteDirAction')
-                      : _t('deleteFileAction'),
+                      ? repoT('deleteDirAction')
+                      : repoT('deleteFileAction'),
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
                 onTap: () {
@@ -2840,9 +2525,9 @@ class _CodeTabState extends State<_CodeTab> {
           const EdgeInsets.fromLTRB(OgLSpace.md, OgLSpace.sm, OgLSpace.md, 0),
       child: Row(
         children: <Widget>[
-          TextButton(onPressed: () => _goTo(''), child: Text(_t('rootDir'))),
+          TextButton(onPressed: () => _goTo(''), child: Text(repoT('rootDir'))),
           for (int i = 0; i < parts.length; i++) ...<Widget>[
-            Icon(Icons.chevron_right,
+            Icon(OgLIcons.chevronRight,
                 size: OgLIconSize.sm, color: scheme.outline),
             TextButton(
               onPressed: i == parts.length - 1
@@ -3021,7 +2706,7 @@ class _CodeTabState extends State<_CodeTab> {
     }) plan = _readmeImagePlan('');
     return ExpansionTile(
       title: const Text('README'),
-      subtitle: Text(_t('expandCollapse')),
+      subtitle: Text(repoT('expandCollapse')),
       childrenPadding:
           const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.lg),
       children: <Widget>[
@@ -3048,8 +2733,8 @@ class _CodeTabState extends State<_CodeTab> {
       child: Row(
         children: <Widget>[
           IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: _t('backToDir'),
+            icon: const Icon(OgLIcons.arrowBack),
+            tooltip: repoT('backToDir'),
             onPressed: () => setState(() => _file = null),
           ),
           Expanded(
@@ -3063,24 +2748,24 @@ class _CodeTabState extends State<_CodeTab> {
           ),
           if (!file.isTooLarge && widget.canWrite)
             IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: _t('edit'),
+              icon: const Icon(OgLIcons.editOutlined),
+              tooltip: repoT('edit'),
               onPressed: () => _openEditor(file),
             ),
-          _Md3MenuAction(
+          OgLRepoMenuAction(
             items: <Md3MenuItem>[
               (
-                label: _t('copyPath'),
+                label: repoT('copyPath'),
                 onSelected: () => unawaited(_copyPath(file.path)),
               ),
               (
-                label: _t('openInBrowser'),
+                label: repoT('openInBrowser'),
                 onSelected: () => _openFileInBrowser(file),
               ),
               // 删除属写操作：仅在有 push 权限时出现（R3）。
               if (widget.canWrite)
                 (
-                  label: _t('deleteFileAction'),
+                  label: repoT('deleteFileAction'),
                   onSelected: () => unawaited(_deleteFromFile(file)),
                 ),
             ],
@@ -3095,17 +2780,17 @@ class _CodeTabState extends State<_CodeTab> {
   Future<void> _copyPath(String path) async {
     await ogLCopyText(path, tag: '路径');
     if (mounted) {
-      _notifier.success(_t('pathCopied'));
+      _notifier.success(repoT('pathCopied'));
     }
   }
 
   void _openFileInBrowser(GhContent file) {
     final String? url = file.htmlUrl;
     if (url == null || url.isEmpty) {
-      _notifier.warning(_t('noOpenLink'));
+      _notifier.warning(repoT('noOpenLink'));
       return;
     }
-    unawaited(openLinkOrCopy(context, url, tag: _t('file')));
+    unawaited(openLinkOrCopy(context, url, tag: repoT('file')));
   }
 
   static bool _isImage(String path) {
@@ -3131,8 +2816,8 @@ class _CodeTabState extends State<_CodeTab> {
       final String? url = _rawUrlOf(file);
       if (url == null) {
         return OgLAsyncEmptyPane(
-          icon: Icons.image_not_supported_outlined,
-          text: _t('noImageUrl'),
+          icon: OgLIcons.imageNotSupportedOutlined,
+          text: repoT('noImageUrl'),
         );
       }
       return Center(
@@ -3158,8 +2843,8 @@ class _CodeTabState extends State<_CodeTab> {
             errorBuilder:
                 (BuildContext context, Object error, StackTrace? stack) =>
                     OgLAsyncEmptyPane(
-              icon: Icons.broken_image_outlined,
-              text: _t('imageLoadFailed'),
+              icon: OgLIcons.brokenImageOutlined,
+              text: repoT('imageLoadFailed'),
             ),
           ),
         ),
@@ -3167,21 +2852,21 @@ class _CodeTabState extends State<_CodeTab> {
     }
     if (file.isTooLarge) {
       return OgLAsyncEmptyPane(
-        icon: Icons.warning_amber_rounded,
-        text: _t('fileTooLarge'),
+        icon: OgLIcons.warningAmberRounded,
+        text: repoT('fileTooLarge'),
         action: FilledButton.tonal(
             onPressed: () => _openFileInBrowser(file),
-            child: Text(_t('openInBrowser'))),
+            child: Text(repoT('openInBrowser'))),
       );
     }
     final String? text = file.text;
     if (text == null) {
       return OgLAsyncEmptyPane(
-        icon: Icons.help_outline,
-        text: _t('noTextContent'),
+        icon: OgLIcons.helpOutline,
+        text: repoT('noTextContent'),
         action: FilledButton.tonal(
             onPressed: () => _openFileInBrowser(file),
-            child: Text(_t('openInBrowser'))),
+            child: Text(repoT('openInBrowser'))),
       );
     }
     if (file.path.toLowerCase().endsWith('.md')) {
@@ -3203,7 +2888,7 @@ class _CodeTabState extends State<_CodeTab> {
               _readImageBytes(_repoPath(_dirOf(file.path), p)),
           onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
           onOpenLink: (Uri uri) {
-            unawaited(openExternalLink(uri, tag: _t('file')));
+            unawaited(openExternalLink(uri, tag: repoT('file')));
           },
         ),
       );
@@ -3250,8 +2935,8 @@ class _CodeTabState extends State<_CodeTab> {
               controller: _scroll,
               child: FloatingActionButton.extended(
                 onPressed: _createFile,
-                icon: const Icon(Icons.add),
-                label: Text(_t('newFileOrDir')),
+                icon: const Icon(OgLIcons.add),
+                label: Text(repoT('newFileOrDir')),
               ),
             )
           : null,
@@ -3279,8 +2964,8 @@ class _CodeTabState extends State<_CodeTab> {
               onChanged: (String value) => setState(() {}),
               style: theme.textTheme.bodyMedium,
               decoration: InputDecoration(
-                hintText: _t('filterCurrentDir'),
-                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
+                hintText: repoT('filterCurrentDir'),
+                prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.sm),
                 isDense: true,
                 filled: true,
                 fillColor: theme.colorScheme.surfaceContainerHigh,
@@ -3334,11 +3019,12 @@ class _CodeTabState extends State<_CodeTab> {
                 }
                 if (sorted.isEmpty) {
                   return OgLAsyncEmptyPane(
-                    icon: Icons.folder_open,
-                    text: _t('dirEmpty'),
+                    icon: OgLIcons.folderOpen,
+                    text: repoT('dirEmpty'),
                     action: widget.canWrite
                         ? FilledButton.tonal(
-                            onPressed: _createFile, child: Text(_t('newFile')))
+                            onPressed: _createFile,
+                            child: Text(repoT('newFile')))
                         : null,
                   );
                 }
@@ -3355,8 +3041,8 @@ class _CodeTabState extends State<_CodeTab> {
                           children: <Widget>[
                             if (_path.isNotEmpty)
                               OgLMd3Row(
-                                leading: const Icon(Icons.arrow_upward),
-                                title: _t('parentDir'),
+                                leading: const Icon(OgLIcons.arrowUpward),
+                                title: repoT('parentDir'),
                                 onTap: () {
                                   final int cut = _path.lastIndexOf('/');
                                   unawaited(_goTo(
@@ -3368,7 +3054,7 @@ class _CodeTabState extends State<_CodeTab> {
                               Padding(
                                 padding: EdgeInsets.all(OgLSpace.xl),
                                 child: Center(
-                                    child: Text(_t('noMatchingEntries'))),
+                                    child: Text(repoT('noMatchingEntries'))),
                               )
                           ],
                         ),
@@ -3397,7 +3083,7 @@ class _CodeTabState extends State<_CodeTab> {
                                   : ghSizeText(entry.size),
                               trailing: entry.isDirectory
                                   ? Icon(
-                                      Icons.chevron_right,
+                                      OgLIcons.chevronRight,
                                       size: OgLIconSize.sm,
                                       color: Theme.of(context)
                                           .colorScheme
@@ -3433,397 +3119,6 @@ class _CodeTabState extends State<_CodeTab> {
 // 议题 / PR
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _IssuesTab extends StatefulWidget {
-  const _IssuesTab({
-    super.key,
-    required this.surface,
-    required this.fullName,
-    required this.canWrite,
-  });
-
-  final SurfaceBridge surface;
-  final String fullName;
-
-  /// 关闭 / 重开 issue 需要 triage 以上权限；`permissions` 只有 push/admin，
-  /// 按 canWrite 保守收敛（无权限访客不再看到"点了就 403"的按钮）。
-  final bool canWrite;
-
-  @override
-  State<_IssuesTab> createState() => _IssuesTabState();
-}
-
-class _IssuesTabState extends State<_IssuesTab> {
-  String _state = 'open';
-
-  /// 写操作防重入（close/lock 等；4-2 反馈闭环）。
-  bool _busy = false;
-
-  /// 列表滚动位置：`ScrollAwareAction` 读它判定「收边 / 弹回 / 近底部」。
-  final ScrollController _scroll = ScrollController();
-  late final PagedController<Map<String, dynamic>> _paged =
-      PagedController<Map<String, dynamic>>(
-    loader: _load,
-    // 去重键：翻页期间有新提交会整体位移 → 不传 keyOf 会出现重复行，
-    // 且重复行会撞出两个同 tag 的 Hero（debug 断言崩）。
-    keyOf: (Map<String, dynamic> m) => ghInt(m, 'number'),
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-  Future<List<Map<String, dynamic>>> _load(int page) =>
-      widget.surface.domain.api.issues(
-        widget.fullName,
-        state: _state,
-        perPage: _kPageSize,
-        page: page,
-      );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _paged.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  Future<void> _create() async {
-    if (!widget.canWrite) {
-      OgLNotifier.of(context).warning(_t('noWritePerm'));
-      return;
-    }
-    final bool? created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (BuildContext context) => NewIssuePage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-        ),
-      ),
-    );
-    if (created == true && mounted) {
-      OgLNotifier.of(context).info(_t('issueCreated'));
-      await _paged.refresh();
-    }
-  }
-
-  Future<void> _close(int number) async {
-    if (_busy) {
-      return;
-    }
-    final bool? confirmed = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('closeIssue', {'number': number})),
-        content: Text(_t('closeIssueHint')),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('close')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api
-          .updateIssue(widget.fullName, number, state: 'closed');
-      OgLAppLog.instance.result('议题', _t('issueClosed'), '#$number');
-      // 关闭议题成功确认（依赖 4-1 的 success 语气 SnackBar）。
-      if (mounted) {
-        OgLNotifier.of(context).success(_t('issueClosed'));
-      }
-      await _paged.refresh();
-    } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('closeFailed', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  Future<void> _openIssue(Map<String, dynamic> item) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => IssuePage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-          issue: item,
-          sharedTitleKey: '${widget.fullName}#${ghInt(item, 'number')}',
-        ),
-      ),
-    );
-    // 详情页可关闭/重开/改标题/改标签/评论：返回后刷新列表（否则状态陈旧）。
-    if (mounted) {
-      unawaited(_paged.refresh());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      // 「新建议题」悬浮按钮：下滑收边、上滑弹回，近底部收起（不挡列表尾部）。
-      // ★ 4批A P1-3：无写权限不给「新建议题」入口。
-      floatingActionButton: widget.canWrite
-          ? ScrollAwareAction(
-              controller: _scroll,
-              child: FloatingActionButton.extended(
-                onPressed: _create,
-                icon: const Icon(Icons.add),
-                label: Text(_t('newIssue')),
-              ),
-            )
-          : null,
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
-            child: SegmentedButton<String>(
-              expandedInsets: EdgeInsets.zero,
-              segments: <ButtonSegment<String>>[
-                ButtonSegment<String>(
-                    value: 'open', label: Text(_t('openState'))),
-                ButtonSegment<String>(
-                    value: 'closed', label: Text(_t('issueClosed'))),
-                ButtonSegment<String>(value: 'all', label: Text(_t('all'))),
-              ],
-              selected: <String>{_state},
-              showSelectedIcon: false,
-              onSelectionChanged: (Set<String> selection) {
-                if (selection.isNotEmpty && selection.first != _state) {
-                  setState(() => _state = selection.first);
-                  unawaited(_paged.refresh());
-                }
-              },
-            ),
-          ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _paged,
-              builder: (BuildContext context, Widget? _) {
-                // ★ 1批A P1-1：GitHub issues 端点同时返回 PR；在**显示层**
-                //   过滤（而不是 API 内过滤），否则返回数 < perPage 会让
-                //   PagedController 误判已到底、截断后续页。
-                final List<Map<String, dynamic>> visible = _paged.items
-                    .where((Map<String, dynamic> m) =>
-                        !m.containsKey('pull_request'))
-                    .toList();
-                if (visible.isEmpty && !_paged.done && !_paged.loading) {
-                  WidgetsBinding.instance.addPostFrameCallback(
-                      (_) => unawaited(_paged.loadMore()));
-                }
-                return _pagedBody<Map<String, dynamic>>(
-                  context,
-                  _paged,
-                  (BuildContext context, Map<String, dynamic> item, int index) {
-                    final int number = ghInt(item, 'number');
-                    final String login = ghLogin(item);
-                    return OgLMd3Row(
-                      leading: _GitUserAvatar(
-                        login: login,
-                        avatarUrl: _avatarUrlOfUserField(item),
-                        onTap: login.trim().isEmpty
-                            ? null
-                            : () => unawaited(_pushUserPage(
-                                  context,
-                                  widget.surface,
-                                  login,
-                                )),
-                      ),
-                      title: '#$number ${ghStr(item, 'title')}',
-                      // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
-                      titleWidget: OgLSharedTitle(
-                        tag: ogLSharedTagIssueTitle(widget.fullName, number),
-                        child: Text(
-                          '#$number ${ghStr(item, 'title')}',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      subtitle: _t('issueMeta', <String, Object?>{
-                        'author': ghLogin(item),
-                        'comments': ghInt(item, 'comments'),
-                        'date': ghDate(item, 'created_at')
-                      }),
-                      trailing:
-                          ghStr(item, 'state') == 'open' && widget.canWrite
-                              ? IconButton(
-                                  icon: const Icon(Icons.task_alt),
-                                  tooltip: _t('close'),
-                                  onPressed: () => _close(number),
-                                )
-                              : const Icon(Icons.chevron_right),
-                      onTap: () => unawaited(_openIssue(item)),
-                    );
-                  },
-                  emptyIcon: Icons.task_alt,
-                  emptyText:
-                      _state == 'all' ? _t('noIssues') : _t('noIssuesFiltered'),
-                  controller: _scroll,
-                  emptyAction: FilledButton.tonal(
-                      onPressed: _create, child: Text(_t('newIssue'))),
-                  items: visible,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PullsTab extends StatefulWidget {
-  const _PullsTab({super.key, required this.surface, required this.fullName});
-
-  final SurfaceBridge surface;
-  final String fullName;
-
-  @override
-  State<_PullsTab> createState() => _PullsTabState();
-}
-
-class _PullsTabState extends State<_PullsTab> {
-  String _state = 'open';
-  late final PagedController<Map<String, dynamic>> _paged =
-      PagedController<Map<String, dynamic>>(
-    loader: _load,
-    keyOf: (Map<String, dynamic> m) => ghInt(m, 'number'),
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-  Future<List<Map<String, dynamic>>> _load(int page) =>
-      widget.surface.domain.api.pulls(
-        widget.fullName,
-        state: _state,
-        perPage: _kPageSize,
-        page: page,
-      );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _paged.dispose();
-    super.dispose();
-  }
-
-  Future<void> _openPull(Map<String, dynamic> item) async {
-    final int number = ghInt(item, 'number');
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => PullPage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-          pull: item,
-          number: number,
-        ),
-      ),
-    );
-    // ★ 4A P2-5：详情页可合并/关闭/评论，返回后刷新列表（对齐 _openIssue）。
-    if (mounted) {
-      unawaited(_paged.refresh());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
-          child: SegmentedButton<String>(
-            expandedInsets: EdgeInsets.zero,
-            segments: <ButtonSegment<String>>[
-              ButtonSegment<String>(
-                  value: 'open', label: Text(_t('openState'))),
-              ButtonSegment<String>(
-                  value: 'closed', label: Text(_t('issueClosed'))),
-              ButtonSegment<String>(value: 'all', label: Text(_t('all'))),
-            ],
-            selected: <String>{_state},
-            showSelectedIcon: false,
-            onSelectionChanged: (Set<String> selection) {
-              if (selection.isNotEmpty && selection.first != _state) {
-                setState(() => _state = selection.first);
-                unawaited(_paged.refresh());
-              }
-            },
-          ),
-        ),
-        Expanded(
-          child: ListenableBuilder(
-            listenable: _paged,
-            builder: (BuildContext context, Widget? _) =>
-                _pagedBody<Map<String, dynamic>>(
-              context,
-              _paged,
-              (BuildContext context, Map<String, dynamic> item, int index) {
-                final String login = ghLogin(item);
-                return OgLMd3Row(
-                  leading: _GitUserAvatar(
-                    login: login,
-                    avatarUrl: _avatarUrlOfUserField(item),
-                    onTap: login.trim().isEmpty
-                        ? null
-                        : () => unawaited(
-                              _pushUserPage(context, widget.surface, login),
-                            ),
-                  ),
-                  title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                  titleWidget: OgLSharedTitle(
-                    tag: ogLSharedTagPullTitle(
-                        widget.fullName, ghInt(item, 'number')),
-                    child: Text(
-                      '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  subtitle: _t('prMeta', {
-                    'author': ghLogin(item),
-                    'date': ghDate(item, 'created_at')
-                  }),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openPull(item),
-                );
-              },
-              emptyIcon: Icons.call_merge,
-              emptyText:
-                  _state == 'all' ? _t('noPulls') : _t('noPullsFiltered'),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 发布
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3852,1956 +3147,17 @@ class _TagsTab extends StatelessWidget {
       );
 }
 
-class _ReleasesTab extends StatefulWidget {
-  const _ReleasesTab({
-    required this.surface,
-    required this.fullName,
-    required this.branch,
-    required this.canWrite,
-    super.key,
-  });
-  final SurfaceBridge surface;
-  final String fullName;
-  final String branch;
-
-  /// 是否有写权限（R3：无 push 权限则不给"新建发布"入口）。
-  final bool canWrite;
-  @override
-  State<_ReleasesTab> createState() => _ReleasesTabState();
-}
-
-class _ReleasesTabState extends State<_ReleasesTab> {
-  late final PagedController<GhRelease> _paged = PagedController<GhRelease>(
-    loader: (int page) async {
-      final List<GhRelease> list = await widget.surface.domain.api.releases(
-        widget.fullName,
-        perPage: _kHeavyPageSize,
-        page: page,
-      );
-      // 严格从新到旧：publishedAt 优先，草稿回落到 createdAt。
-      list.sort((GhRelease a, GhRelease b) {
-        final DateTime da = a.publishedAt ??
-            a.createdAt ??
-            DateTime.fromMillisecondsSinceEpoch(0);
-        final DateTime db = b.publishedAt ??
-            b.createdAt ??
-            DateTime.fromMillisecondsSinceEpoch(0);
-        return db.compareTo(da);
-      });
-      return list;
-    },
-    keyOf: (GhRelease r) => r.tagName,
-    cacheKey: 'releases:${widget.fullName}',
-    // 必须与 loader 的 per_page 一致：否则 done 判定（list.length < pageSize）
-    // 会在第一页就成立（10 < 30），列表被截断到 10 条且永远不出「加载更多」。
-    pageSize: _kHeavyPageSize,
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-
-  /// 列表滚动位置：`ScrollAwareAction` 读它判定「收边 / 弹回 / 近底部」。
-  final ScrollController _scroll = ScrollController();
-
-  /// 版本搜索（按 tag / 标题过滤，客户端筛选，不影响分页）。
-  final TextEditingController _search = TextEditingController();
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    _paged.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  Future<void> _create() async {
-    final GhRelease? created = await Navigator.of(context).push<GhRelease>(
-      MaterialPageRoute<GhRelease>(
-        builder: (BuildContext context) => NewReleasePage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-          defaultBranch: widget.branch,
-        ),
-      ),
-    );
-    if (created != null && mounted) {
-      OgLNotifier.of(context)
-          .success(_t('releaseCreated', {'tag': created.tagName}));
-      await _paged.refresh();
-    }
-  }
-
-  Future<void> _openDetail(GhRelease release) async {
-    final bool? changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (BuildContext context) => ReleaseDetailPage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-          release: release,
-        ),
-      ),
-    );
-    if (changed == true && mounted) {
-      await _paged.refresh();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      // 「新建 Release」悬浮按钮：下滑收边、上滑弹回，近底部收起。
-      floatingActionButton: widget.canWrite
-          ? ScrollAwareAction(
-              controller: _scroll,
-              child: FloatingActionButton.extended(
-                onPressed: _create,
-                icon: const Icon(Icons.add),
-                label: Text(_t('newRelease')),
-              ),
-            )
-          : null,
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, OgLSpace.xxs),
-            child: TextField(
-              controller: _search,
-              onChanged: (String value) =>
-                  setState(() => _query = value.trim().toLowerCase()),
-              style: Theme.of(context).textTheme.bodyMedium,
-              decoration: InputDecoration(
-                hintText: OgLI18n.instance.t('shell', 'search'),
-                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close, size: OgLIconSize.md),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _paged,
-              builder: (BuildContext context, Widget? _) {
-                final List<GhRelease> filtered = _query.isEmpty
-                    ? _paged.items
-                    : _paged.items
-                        .where((GhRelease r) =>
-                            r.tagName.toLowerCase().contains(_query) ||
-                            (r.name ?? '').toLowerCase().contains(_query))
-                        .toList();
-                if (filtered.isEmpty && _query.isNotEmpty) {
-                  return OgLAsyncEmptyPane(
-                    icon: Icons.search_off,
-                    text: _t('noMatchingEntries'),
-                  );
-                }
-                return _pagedBody<GhRelease>(
-                  context,
-                  _paged,
-                  (BuildContext context, GhRelease release, int index) {
-                    final List<String> marks = <String>[
-                      if (release.isDraft) _t('draft'),
-                      if (release.isPrerelease) _t('prerelease'),
-                    ];
-                    final String relTitle = release.tagName +
-                        (release.name == null || release.name!.isEmpty
-                            ? ''
-                            : ' · ${release.name}');
-                    return OgLMd3Row(
-                      leading: const Icon(Icons.new_releases_outlined),
-                      title: relTitle,
-                      titleWidget: OgLSharedTitle(
-                        tag: ogLSharedTagReleaseTitle(
-                            widget.fullName, release.tagName),
-                        child: Text(
-                          relTitle,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      subtitle: <String>[
-                        if (release.publishedAt != null)
-                          _t('releasePublishedAt', {
-                            'date': release.publishedAt!
-                                .toIso8601String()
-                                .split('T')
-                                .first,
-                          }),
-                        if (marks.isNotEmpty) marks.join(' / '),
-                        _t('releaseAssetsCount',
-                            {'count': release.assets.length}),
-                      ].join(' · '),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => unawaited(_openDetail(release)),
-                    );
-                  },
-                  emptyIcon: Icons.new_releases_outlined,
-                  emptyText: _t('noReleases'),
-                  controller: _scroll,
-                  emptyAction: widget.canWrite
-                      ? FilledButton.tonal(
-                          onPressed: _create,
-                          child: Text(_t('newRelease')),
-                        )
-                      : null,
-                  items: filtered,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 分支
 // ─────────────────────────────────────────────────────────────────────────────
-
-class _BranchesTab extends StatefulWidget {
-  const _BranchesTab({
-    super.key,
-    required this.surface,
-    required this.fullName,
-    required this.defaultBranch,
-    required this.onBranchChanged,
-    required this.onBranchDeleted,
-    required this.canWrite,
-  });
-  final SurfaceBridge surface;
-  final String fullName;
-  final String defaultBranch;
-
-  /// 分支重命名/创建成功（父页据此更新当前浏览分支，避免继续用旧名 404）。
-  final void Function(String oldName, String newName) onBranchChanged;
-
-  /// 分支被删除成功（父页据此切回默认分支）。
-  final void Function(String deletedName) onBranchDeleted;
-
-  /// 是否有写权限（R3：无 push 权限则不给"新建 / 重命名 / 删除分支"入口）。
-  final bool canWrite;
-  @override
-  State<_BranchesTab> createState() => _BranchesTabState();
-}
-
-class _BranchesTabState extends State<_BranchesTab> {
-  late final PagedController<GhBranch> _paged = PagedController<GhBranch>(
-    loader: (int page) => widget.surface.domain.api.branches(
-      widget.fullName,
-      perPage: _kPageSize,
-      page: page,
-    ),
-    cacheKey: 'branches:${widget.fullName}',
-    keyOf: (GhBranch b) => b.name,
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-  final TextEditingController _createName = TextEditingController();
-  final TextEditingController _renameName = TextEditingController();
-  final TextEditingController _search = TextEditingController();
-  String _query = '';
-
-  /// 列表滚动位置：`ScrollAwareAction` 读它判定「收边 / 弹回 / 近底部」。
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _paged.dispose();
-    _createName.dispose();
-    _renameName.dispose();
-    _search.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  Future<void> _create() async {
-    if (!widget.canWrite) {
-      OgLNotifier.of(context).warning(_t('noWritePerm'));
-      return;
-    }
-    _createName.clear();
-    final String? input = await ogLShowDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('newBranch')),
-        content: TextField(
-          controller: _createName,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: _t('branchName'),
-            hintText: 'feature/xxx',
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(_createName.text),
-            child: Text(_t('create')),
-          ),
-        ],
-      ),
-    );
-    final String trimmed = input?.trim() ?? '';
-    if (trimmed.isEmpty || !mounted) {
-      return;
-    }
-    try {
-      await widget.surface.domain.api.createBranch(
-        widget.fullName,
-        name: trimmed,
-        fromBranch: widget.defaultBranch,
-      );
-      OgLAppLog.instance.result(_t('branches'), _t('branchCreated'), trimmed);
-      await _paged.refresh();
-      if (!mounted) {
-        return;
-      }
-      widget.onBranchChanged('', trimmed);
-    } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('branchCreateFailed', {'error': ogLUserError(error)}));
-      }
-    }
-  }
-
-  Future<void> _rename(GhBranch branch) async {
-    if (!widget.canWrite) {
-      OgLNotifier.of(context).warning(_t('noWritePerm'));
-      return;
-    }
-    _renameName.text = branch.name;
-    final String? input = await ogLShowDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('renameBranch')),
-        content: TextField(
-          controller: _renameName,
-          autofocus: true,
-          decoration: InputDecoration(labelText: _t('newName')),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(_renameName.text),
-            child: Text(_t('rename')),
-          ),
-        ],
-      ),
-    );
-    final String trimmed = input?.trim() ?? '';
-    if (trimmed.isEmpty || trimmed == branch.name || !mounted) {
-      return;
-    }
-    try {
-      await widget.surface.domain.api
-          .renameBranch(widget.fullName, branch.name, trimmed);
-      OgLAppLog.instance.result(
-          _t('branches'), _t('branchRenamed'), '${branch.name} → $trimmed');
-      await _paged.refresh();
-      if (!mounted) {
-        return;
-      }
-      widget.onBranchChanged(branch.name, trimmed);
-      OgLNotifier.of(context).success(_t('branchRenamed'));
-    } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('branchRenameFailed', {'error': ogLUserError(error)}));
-      }
-    }
-  }
-
-  Future<void> _delete(GhBranch branch) async {
-    if (!widget.canWrite) {
-      OgLNotifier.of(context).warning(_t('noWritePerm'));
-      return;
-    }
-    final bool? confirmed = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(_t('deleteBranchTitle')),
-        content: Text(_t('deleteBranchDesc', {'name': branch.name})),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(_t('delete')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    try {
-      await widget.surface.domain.api
-          .deleteBranch(widget.fullName, branch.name);
-      OgLAppLog.instance
-          .result(_t('branches'), _t('branchDeleted'), branch.name);
-      await _paged.refresh();
-      if (!mounted) {
-        return;
-      }
-      widget.onBranchDeleted(branch.name);
-      OgLNotifier.of(context).success(_t('branchDeleted'));
-    } catch (error) {
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('branchDeleteFailed', {'error': ogLUserError(error)}));
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      // 「新建分支」悬浮按钮：下滑收边、上滑弹回，近底部收起。
-      floatingActionButton: widget.canWrite
-          ? ScrollAwareAction(
-              controller: _scroll,
-              child: FloatingActionButton.extended(
-                onPressed: _create,
-                icon: const Icon(Icons.add),
-                label: Text(_t('newBranch')),
-              ),
-            )
-          : null,
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, OgLSpace.xxs),
-            child: TextField(
-              controller: _search,
-              onChanged: (String value) =>
-                  setState(() => _query = value.trim().toLowerCase()),
-              style: Theme.of(context).textTheme.bodyMedium,
-              decoration: InputDecoration(
-                hintText: OgLI18n.instance.t('shell', 'search'),
-                prefixIcon: const Icon(Icons.search, size: OgLIconSize.sm),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close, size: OgLIconSize.md),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _paged,
-              builder: (BuildContext context, Widget? _) {
-                final List<GhBranch> filtered = _query.isEmpty
-                    ? _paged.items
-                    : _paged.items
-                        .where((GhBranch b) =>
-                            b.name.toLowerCase().contains(_query))
-                        .toList();
-                if (filtered.isEmpty && _query.isNotEmpty) {
-                  return OgLAsyncEmptyPane(
-                    icon: Icons.search_off,
-                    text: _t('noMatchingBranch'),
-                  );
-                }
-                return _pagedBody<GhBranch>(
-                  context,
-                  _paged,
-                  (BuildContext context, GhBranch branch, int index) {
-                    final bool isDefault = branch.name == widget.defaultBranch;
-                    return OgLMd3Row(
-                      leading: Icon(
-                        branch.isProtected
-                            ? Icons.lock_outline
-                            : Icons.account_tree_outlined,
-                      ),
-                      title: branch.name,
-                      subtitle: '${ghShortSha(branch.sha)}'
-                          '${isDefault ? _t('defaultBranchTag') : ''}'
-                          '${branch.isProtected ? _t('protectedTag') : ''}',
-                      // ★ 4A P1-1：R3 只读用户不显示写入口菜单（与 FAB/空态一致）。
-                      trailing: widget.canWrite
-                          ? _Md3MenuAction(
-                              items: <Md3MenuItem>[
-                                (
-                                  label: _t('rename'),
-                                  onSelected: isDefault
-                                      ? null
-                                      : () => unawaited(_rename(branch)),
-                                ),
-                                (
-                                  label: _t('delete'),
-                                  onSelected: isDefault
-                                      ? null
-                                      : () => unawaited(_delete(branch)),
-                                ),
-                              ],
-                            )
-                          : const Icon(Icons.chevron_right),
-                    );
-                  },
-                  emptyIcon: Icons.account_tree_outlined,
-                  emptyText: _t('noBranches'),
-                  controller: _scroll,
-                  emptyAction: widget.canWrite
-                      ? FilledButton.tonal(
-                          onPressed: _create, child: Text(_t('newBranch')))
-                      : null,
-                  items: filtered,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 提交
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _CommitsTab extends StatefulWidget {
-  const _CommitsTab({
-    required this.surface,
-    required this.fullName,
-    required this.branch,
-    super.key,
-  });
-
-  final SurfaceBridge surface;
-  final String fullName;
-  final String branch;
-
-  @override
-  State<_CommitsTab> createState() => _CommitsTabState();
-}
-
-class _CommitsTabState extends State<_CommitsTab> {
-  late final PagedController<GhCommit> _paged = PagedController<GhCommit>(
-    loader: (int page) => widget.surface.domain.api.commits(
-      widget.fullName,
-      branch: widget.branch,
-      perPage: _kPageSize,
-      page: page,
-    ),
-    cacheKey: 'commits:${widget.fullName}:${widget.branch}',
-    keyOf: (GhCommit c) => c.sha,
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _paged.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _paged,
-      builder: (BuildContext context, Widget? _) => _pagedBody<GhCommit>(
-        context,
-        _paged,
-        (BuildContext context, GhCommit commit, int index) {
-          final String login = (commit.authorLogin ?? '').trim();
-          return OgLMd3Row(
-            leading: _GitUserAvatar(
-              login: login,
-              avatarUrl: _avatarUrlOfCommit(commit),
-              onTap: login.isEmpty
-                  ? null
-                  : () => unawaited(
-                        _pushUserPage(context, widget.surface, login),
-                      ),
-            ),
-            title: commit.subject,
-            titleWidget: OgLSharedTitle(
-              tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
-              child: Text(
-                commit.subject,
-                style: Theme.of(context).textTheme.bodyLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            subtitle: '${ghCommitAuthor(commit)} · '
-                '${commit.date?.toIso8601String().split('T').first ?? ''} · '
-                '${ghShortSha(commit.sha)}',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (BuildContext context) => CommitPage(
-                  surface: widget.surface,
-                  fullName: widget.fullName,
-                  commit: commit,
-                ),
-              ),
-            ),
-          );
-        },
-        emptyIcon: Icons.history,
-        emptyText: _t('noCommits'),
-      ),
-    );
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Actions
 // ─────────────────────────────────────────────────────────────────────────────
-
-class _ActionsTab extends StatefulWidget {
-  const _ActionsTab({
-    required this.surface,
-    required this.fullName,
-    required this.branch,
-    required this.canWrite,
-    super.key,
-  });
-
-  final SurfaceBridge surface;
-  final String fullName;
-  final String branch;
-
-  /// 是否可写（只有 push 权限者才显示「手动触发」）。
-  final bool canWrite;
-
-  @override
-  State<_ActionsTab> createState() => _ActionsTabState();
-}
-
-class _ActionsTabState extends State<_ActionsTab> {
-  String _filter = 'all';
-  late final PagedController<Map<String, dynamic>> _paged =
-      PagedController<Map<String, dynamic>>(
-    loader: _load,
-    keyOf: (Map<String, dynamic> m) => ghInt(m, 'id'),
-    cacheKey: 'actions:${widget.fullName}:${widget.branch}',
-    // 同上：与 per_page 对齐，避免第一页即判 done。
-    pageSize: _kHeavyPageSize,
-    onManualRefresh: () => widget.surface.domain.api.invalidateReadCache(),
-  );
-
-  Future<List<Map<String, dynamic>>> _load(int page) =>
-      widget.surface.domain.api.workflowRuns(
-        widget.fullName,
-        branch: widget.branch,
-        perPage: _kHeavyPageSize,
-        page: page,
-      );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => unawaited(_paged.refresh()));
-  }
-
-  @override
-  void dispose() {
-    _paged.dispose();
-    super.dispose();
-  }
-
-  Future<void> _dispatch() async {
-    final bool? triggered = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (BuildContext context) => WorkflowDispatchPage(
-          surface: widget.surface,
-          fullName: widget.fullName,
-          defaultBranch: widget.branch,
-        ),
-      ),
-    );
-    if (triggered == true && mounted) {
-      OgLNotifier.of(context).info(_t('workflowTriggered'));
-      await _paged.refresh();
-    }
-  }
-
-  bool _matches(Map<String, dynamic> run) {
-    if (_filter == 'all') {
-      return true;
-    }
-    final String status = ghStr(run, 'status');
-    final String conclusion = ghStr(run, 'conclusion');
-    switch (_filter) {
-      case 'running':
-        return status != 'completed';
-      case 'success':
-        return conclusion == 'success';
-      case 'failure':
-        return conclusion == 'failure' || conclusion == 'timed_out';
-      default:
-        return true;
-    }
-  }
-
-  IconData _iconFor(String status, String conclusion) {
-    if (status != 'completed') {
-      return Icons.sync;
-    }
-    switch (conclusion) {
-      case 'success':
-        return Icons.check_circle;
-      case 'failure':
-      case 'timed_out':
-        return Icons.error;
-      case 'cancelled':
-      case 'skipped':
-        return Icons.cancel;
-      default:
-        return Icons.help_outline;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _paged,
-      builder: (BuildContext context, Widget? _) {
-        final List<Map<String, dynamic>> shown =
-            _paged.items.where(_matches).toList();
-        return Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.md, OgLSpace.sm, OgLSpace.md, OgLSpace.xxs),
-              child: Row(
-                children: <Widget>[
-                  if (widget.canWrite) ...<Widget>[
-                    FilledButton.tonal(
-                        onPressed: _dispatch, child: Text(_t('manualTrigger'))),
-                    const SizedBox(width: OgLSpace.md),
-                  ],
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: <Widget>[
-                          for (final MapEntry<String, String> entry
-                              in <String, String>{
-                            'all': _t('all'),
-                            'running': _t('runInProgress'),
-                            'success': _t('runSuccess'),
-                            'failure': _t('runFailed'),
-                          }.entries)
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(right: OgLSpace.sm),
-                              child: ChoiceChip(
-                                label: Text(entry.value),
-                                selected: _filter == entry.key,
-                                onSelected: (bool on) {
-                                  if (on) {
-                                    setState(() => _filter = entry.key);
-                                  }
-                                },
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: shown.isEmpty && _paged.items.isNotEmpty
-                  ? OgLAsyncEmptyPane(
-                      icon: Icons.filter_alt_off_outlined,
-                      text: _t('noRunsFiltered'),
-                    )
-                  : _pagedBody<Map<String, dynamic>>(
-                      context,
-                      _paged,
-                      (BuildContext context, Map<String, dynamic> run,
-                          int index) {
-                        final String status = ghStr(run, 'status');
-                        final String conclusion = ghStr(run, 'conclusion');
-                        return OgLMd3Row(
-                          leading: Icon(
-                            _iconFor(status, conclusion),
-                            color: conclusion == 'success'
-                                ? (Theme.of(context)
-                                        .extension<OgLSemanticColors>()
-                                        ?.success ??
-                                    Theme.of(context).colorScheme.primary)
-                                : conclusion == 'failure' ||
-                                        conclusion == 'timed_out'
-                                    ? Theme.of(context).colorScheme.error
-                                    : Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                          ),
-                          title: ghStr(run, 'display_title').isEmpty
-                              ? ghStr(run, 'name')
-                              : ghStr(run, 'display_title'),
-                          titleWidget: OgLSharedTitle(
-                            tag: ogLSharedTagRunTitle(
-                                widget.fullName, ghInt(run, 'id')),
-                            child: Text(
-                              ghStr(run, 'display_title').isEmpty
-                                  ? ghStr(run, 'name')
-                                  : ghStr(run, 'display_title'),
-                              style: Theme.of(context).textTheme.bodyLarge,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          subtitle:
-                              '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
-                              '${status.isEmpty ? '—' : status}'
-                              '${conclusion.isEmpty ? '' : ' / $conclusion'}',
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.of(context).push<void>(
-                            MaterialPageRoute<void>(
-                              builder: (BuildContext context) => ActionRunPage(
-                                surface: widget.surface,
-                                fullName: widget.fullName,
-                                run: run,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                      emptyIcon: Icons.play_circle_outline,
-                      emptyText: _t('noWorkflowRuns'),
-                      items: shown,
-                    ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 仓库设置
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _RepoSettingsTab extends StatefulWidget {
-  const _RepoSettingsTab({
-    required this.surface,
-    required this.repo,
-    required this.onRepoChanged,
-  });
-
-  final SurfaceBridge surface;
-  final GhRepo repo;
-  final ValueChanged<GhRepo> onRepoChanged;
-
-  @override
-  State<_RepoSettingsTab> createState() => _RepoSettingsTabState();
-}
-
-class _RepoSettingsTabState extends State<_RepoSettingsTab>
-    with AutomaticKeepAliveClientMixin {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.repo.name);
-  final TextEditingController _cname = TextEditingController();
-
-  /// 仓库描述的临时值（点击行弹编辑框，确认后落状态，保存时提交）。
-  String? _descriptionValue;
-
-  /// 主页 URL 的临时值。
-  String? _homepageValue;
-
-  /// Topics 的临时值（已归一化的小写列表）。
-  List<String> _topicsValue = const <String>[];
-
-  /// 仓库对象是否真的带 topics 字段（列表/搜索入口可能没有）。
-  bool _topicsKnown = false;
-
-  bool _busy = false;
-  Future<Map<String, dynamic>?>? _pagesFuture;
-
-  /// 自定义域名的初始值（异步读回后记录，用于脏检查）。
-  String? _cnameInitial;
-
-  String get _full => widget.repo.fullName;
-
-  /// 所有可编辑草稿（仓库名 / 描述 / 主页 / Topics / CNAME）是否有未保存改动；
-  /// 可见性开关即时生效带确认，不进入草稿。CNAME 初始值未读回时非空输入也算脏。
-  bool get _dirty =>
-      _name.text != widget.repo.name ||
-      _descriptionValue != (widget.repo.description ?? '') ||
-      _homepageValue != (widget.repo.homepage ?? '') ||
-      _topicsValue.join(',') != _topicsOf(widget.repo).join(',') ||
-      _cname.text.trim() != (_cnameInitial ?? '').trim();
-
-  /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
-  Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
-
-  void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant _RepoSettingsTab oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 仓库改名（fullName 变化）：分支下拉/Pages 未来缓存都是按旧路径取的。
-    // Pages 在 _saveBasic 里已按新路径重建；分支缓存一并作废。
-    if (oldWidget.repo.fullName != widget.repo.fullName) {
-      _branchesFuture = null;
-    }
-    // ★ 3批C P1-1：fresh 仓库对象晚到/更新时，同步「用户尚未改动」的字段，
-    //   避免把旧/空 topics、description 回写覆盖服务端。
-    if (oldWidget.repo != widget.repo) {
-      if (_descriptionValue == (oldWidget.repo.description ?? '')) {
-        _descriptionValue = widget.repo.description ?? '';
-      }
-      if (_homepageValue == (oldWidget.repo.homepage ?? '')) {
-        _homepageValue = widget.repo.homepage ?? '';
-      }
-      if (_topicsValue.join(',') == _topicsOf(oldWidget.repo).join(',')) {
-        _topicsValue = _topicsOf(widget.repo);
-      }
-      if (widget.repo.raw.containsKey('topics')) {
-        _topicsKnown = true;
-      }
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _name.addListener(_onFieldChanged);
-    _cname.addListener(_onFieldChanged);
-    _descriptionValue = widget.repo.description ?? '';
-    _homepageValue = widget.repo.homepage ?? '';
-    _topicsValue = _topicsOf(widget.repo);
-    _topicsKnown = widget.repo.raw.containsKey('topics');
-    _pagesFuture = _loadPages();
-    unawaited(_loadCname());
-  }
-
-  @override
-  void dispose() {
-    _name.removeListener(_onFieldChanged);
-    _cname.removeListener(_onFieldChanged);
-    _name.dispose();
-    _cname.dispose();
-    super.dispose();
-  }
-
-  Future<Map<String, dynamic>?> _loadPages([String? fullName]) async {
-    try {
-      return await widget.surface.domain.api.pagesInfo(fullName ?? _full);
-    } on GhNotFoundException {
-      // 只有 404 才是「未启用 Pages」；403/限流/断网照常抛出交给错误分支。
-      return null;
-    }
-  }
-
-  Future<void> _loadCname() async {
-    try {
-      final String? cname = await widget.surface.domain.api.readCname(_full);
-      if (mounted && cname != null) {
-        setState(() {
-          _cnameInitial = cname;
-          // 用户在异步读回前已经输入时，不覆盖其草稿。
-          if (_cname.text.isEmpty) {
-            _cname.text = cname;
-          }
-        });
-      }
-    } catch (_) {
-      // 大多数仓库没有自定义域名。
-    }
-  }
-
-  Future<void> _saveBasic() async {
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final GhRepo updated = await widget.surface.domain.api.updateRepo(
-        _full,
-        name: _name.text.trim().isEmpty ? null : _name.text.trim(),
-        description: _descriptionValue?.trim() ?? '',
-        homepage: _homepageValue?.trim() ?? '',
-        topics: _topicsKnown ? _topicsValue : null,
-      );
-      OgLAppLog.instance.result('仓库', _t('basicInfoUpdated'), _full);
-      if (mounted) {
-        setState(() {
-          // 服务端返回值回显：改名（可能被规范化）与其余字段一并刷新。
-          if (_name.text != updated.name) {
-            _name.text = updated.name;
-          }
-          _descriptionValue = updated.description ?? '';
-          _homepageValue = updated.homepage ?? '';
-          _topicsValue = _topicsOf(updated);
-          if (updated.raw.containsKey('topics')) {
-            _topicsKnown = true;
-          }
-          // 改名后 Pages 地址随仓库路径变化，按新路径重新拉取。
-          _pagesFuture = _loadPages(updated.fullName);
-        });
-        widget.onRepoChanged(updated);
-        OgLNotifier.of(context).success(_t('saved'));
-      }
-    } catch (error) {
-      _notifyError('saveFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 从仓库 raw 里取 topics（不扩展 GhRepo 模型）。
-  static List<String> _topicsOf(GhRepo repo) {
-    final Object? topics = repo.raw['topics'];
-    if (topics is List<Object?>) {
-      return topics.whereType<String>().toList(growable: false);
-    }
-    return const <String>[];
-  }
-
-  /// 归一化 Topics 输入：GitHub 只接受小写字母 / 数字 / 连字符。
-  ///
-  /// 返回（合法列表, 被丢弃的个数）；空串、重复项都收掉。
-  static (List<String>, int) _normalizeTopics(String input) {
-    final RegExp valid = RegExp(r'^[a-z0-9][a-z0-9-]*$');
-    final List<String> result = <String>[];
-    int dropped = 0;
-    for (final String raw in input.split(RegExp(r'[,\s]+'))) {
-      final String topic = raw.trim().toLowerCase();
-      if (topic.isEmpty) {
-        continue;
-      }
-      if (!valid.hasMatch(topic) || result.contains(topic)) {
-        dropped++;
-        continue;
-      }
-      result.add(topic);
-    }
-    return (result, dropped);
-  }
-
-  /// 弹多行编辑框；确认返回输入值，取消返回 null。
-  Future<String?> _promptText({
-    required String title,
-    required String hint,
-    required String initial,
-    int maxLines = 3,
-    TextInputType? keyboardType,
-  }) {
-    final TextEditingController controller =
-        TextEditingController(text: initial);
-    return ogLShowDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          maxLines: maxLines,
-          autofocus: true,
-          keyboardType: keyboardType,
-          decoration: InputDecoration(
-            hintText: hint,
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(_t('confirm')),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-  }
-
-  /// 统一失败提示：取当前语言的人话错误，带 mounted 守卫。
-  void _notifyError(String key, Object error) {
-    if (mounted) {
-      OgLNotifier.of(context).warning(
-        _t(key, {'error': ogLUserError(error)}),
-      );
-    }
-  }
-
-  /// 危险操作确认框：标题 + 后果说明 + 可选红色确认按钮。
-  Future<bool?> _confirmDanger({
-    required String title,
-    required String message,
-    String? confirmLabel,
-    bool destructive = true,
-  }) {
-    return ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(_t('cancel')),
-          ),
-          FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                  )
-                : null,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(confirmLabel ?? _t('confirm')),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 仓库描述：行控件点开编辑框，确认落状态（随「保存基本信息」提交）。
-  Future<void> _editDescription() async {
-    final String? next = await _promptText(
-      title: _t('editDescription'),
-      hint: _t('editDescriptionDesc'),
-      initial: _descriptionValue ?? '',
-      maxLines: 4,
-    );
-    if (next == null || !mounted) {
-      return;
-    }
-    setState(() => _descriptionValue = next);
-  }
-
-  /// 主页 URL：同描述模式。
-  Future<void> _editHomepage() async {
-    final String? next = await _promptText(
-      title: _t('editHomepage'),
-      hint: _t('editHomepageDesc'),
-      initial: _homepageValue ?? '',
-      maxLines: 1,
-      keyboardType: TextInputType.url,
-    );
-    if (next == null || !mounted) {
-      return;
-    }
-    setState(() => _homepageValue = next);
-  }
-
-  /// Topics：逗号 / 空格分隔 → 归一化 → 回显 chips。
-  Future<void> _editTopics() async {
-    final String? next = await _promptText(
-      title: _t('editTopics'),
-      hint: _t('editTopicsDesc'),
-      initial: _topicsValue.join(', '),
-      maxLines: 2,
-    );
-    if (next == null || !mounted) {
-      return;
-    }
-    final (List<String> topics, int dropped) = _normalizeTopics(next);
-    setState(() => _topicsValue = topics);
-    if (dropped > 0) {
-      OgLNotifier.of(context)
-          .info(_t('topicsInvalidIgnored', {'count': dropped}));
-    }
-  }
-
-  /// 可见性切换（**危险操作**：二次确认 + 影响面说明）。
-  Future<void> _setVisibility(bool priv) async {
-    if (_busy) {
-      return;
-    }
-    if (priv == widget.repo.isPrivate) {
-      return;
-    }
-    final bool? confirmed = await _confirmDanger(
-      title: _t('visibility'),
-      message: priv
-          ? _t('visibilityChangeConfirmPrivate', {'full': _full})
-          : _t('visibilityChangeConfirmPublic', {'full': _full}),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final GhRepo updated =
-          await widget.surface.domain.api.updateRepo(_full, private: priv);
-      OgLAppLog.instance.result('仓库', _t('visibilityChanged'), _full);
-      if (mounted) {
-        widget.onRepoChanged(updated);
-        OgLNotifier.of(context).success(_t('visibilityChanged'));
-      }
-    } catch (error) {
-      _notifyError('saveFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 转移仓库（**危险操作**：二次确认 + 输入目标账号名）。
-  Future<void> _transferRepo() async {
-    if (_busy) {
-      return;
-    }
-    final String? owner = await _promptText(
-      title: _t('transferTitle'),
-      hint: _t('transferNewOwnerLabel'),
-      initial: '',
-      maxLines: 1,
-    );
-    if (owner == null || !mounted) {
-      return;
-    }
-    final String target = owner.trim();
-    if (target.isEmpty) {
-      OgLNotifier.of(context).info(_t('transferNewOwnerRequired'));
-      return;
-    }
-    final bool? confirmed = await _confirmDanger(
-      title: _t('transferTitle'),
-      message: '${_t('transferDesc', {'full': _full})}\n\n'
-          '${_t('transferWarning')}\n${_t('transferTo', {'owner': target})}',
-      confirmLabel: _t('transferTo', {'owner': target}),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api.transferRepo(_full, newOwner: target);
-      OgLAppLog.instance.result(
-        '仓库',
-        _t('transferred', {'owner': target}),
-        _full,
-      );
-      if (mounted) {
-        // 202 = 待对方接受，仓库此刻仍在本账号名下；不退出详情页，
-        // 不谎称已换址（B3-A-05）。
-        OgLNotifier.of(context).success(_t('transferred', {'owner': target}));
-      }
-    } catch (error) {
-      _notifyError('transferFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 分支列表（默认分支下拉用；懒加载一次）。
-  Future<List<GhBranch>>? _branchesFuture;
-
-  /// 设置默认分支（GitHub 侧 PATCH default_branch）。
-  Future<void> _setDefaultBranch(String branch) async {
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final GhRepo updated = await widget.surface.domain.api.updateRepo(
-        _full,
-        defaultBranch: branch,
-      );
-      if (mounted) {
-        widget.onRepoChanged(updated);
-        OgLNotifier.of(context).success(_t('saved'));
-      }
-    } catch (error) {
-      _notifyError('saveFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 归档 / 取消归档（归档后仓库只读，属重要状态变更）。
-  Future<void> _toggleArchive() async {
-    if (_busy) {
-      return;
-    }
-    final bool target = !widget.repo.isArchived;
-    final bool? ok = await _confirmDanger(
-      title: target ? _t('archiveRepo') : _t('unarchiveRepo'),
-      message: target ? _t('archiveConfirm') : _t('unarchiveConfirm'),
-      confirmLabel: OgLI18n.instance.t('common', 'confirm'),
-      destructive: false,
-    );
-    if (ok != true || !mounted) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final GhRepo updated = await widget.surface.domain.api.updateRepo(
-        _full,
-        archived: target,
-      );
-      if (mounted) {
-        widget.onRepoChanged(updated);
-        OgLNotifier.of(context).success(_t('saved'));
-      }
-    } catch (error) {
-      _notifyError('saveFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  Future<void> _saveCname() async {
-    if (_busy) {
-      return;
-    }
-    final String domain = _cname.text.trim();
-    if (domain.isEmpty) {
-      OgLNotifier.of(context).info(_t('domainRequired'));
-      return;
-    }
-    setState(() => _busy = true);
-    // 列表/搜索来的 repo 可能没有 defaultBranch（空串）。空串原样放进 PATCH body
-    // 会 422；传 null 让服务端走默认分支（读路径本来就忽略空串）。
-    final String? cnameBranch =
-        widget.repo.defaultBranch.isEmpty ? null : widget.repo.defaultBranch;
-    try {
-      final GhContent? existing = await widget.surface.domain.api
-          .content(_full, 'CNAME', branch: cnameBranch);
-      if (existing == null) {
-        await widget.surface.domain.api.putContent(
-          _full,
-          'CNAME',
-          content: '$domain\n',
-          message: 'chore: configure custom domain',
-          branch: cnameBranch,
-        );
-      } else {
-        final GhWriteResult result =
-            await widget.surface.domain.api.putContentLocked(
-          _full,
-          'CNAME',
-          content: '$domain\n',
-          message: 'chore: configure custom domain',
-          baseSha: existing.sha,
-          branch: cnameBranch,
-        );
-        if (!result.ok) {
-          // ★ 4A P1-5：detail 里是领域层原始异常文本，界面只放人话，
-          //   原始值进日志（此前直接把「写入失败：NetException…」显示给用户）。
-          if (result.detail != null) {
-            OgLAppLog.instance.add(
-              'CNAME',
-              result.detail!,
-              severity: OgLNoticeSeverity.warning,
-            );
-          }
-          if (mounted) {
-            OgLNotifier.of(context).warning(
-              _t('cnameSaveFailed', {
-                'error': ogLUserError(
-                  result.detail ?? ghWriteConflictText(result.conflict),
-                ),
-              }),
-            );
-          }
-          return;
-        }
-      }
-      OgLAppLog.instance.result('仓库', _t('cnameSaved'), domain);
-      if (mounted) {
-        setState(() {
-          _cname.text = domain;
-          _cnameInitial = domain;
-        });
-        OgLNotifier.of(context).success(_t('cnameSavedShort'));
-      }
-    } catch (error) {
-      _notifyError('cnameSaveFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 启用 / 停用 Pages：统一成功与失败反馈，并重新拉取状态。
-  Future<void> _setPagesEnabled(bool enable) async {
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      if (enable) {
-        await widget.surface.domain.api
-            .enablePages(_full, branch: widget.repo.defaultBranch);
-      } else {
-        await widget.surface.domain.api.disablePages(_full);
-      }
-      OgLAppLog.instance.result(
-          '仓库', _t(enable ? 'pagesEnabled' : 'pagesDisabledHint'), _full);
-      if (mounted) {
-        setState(() => _pagesFuture = _loadPages());
-        OgLNotifier.of(context).success(
-          _t(enable ? 'pagesEnabledHint' : 'pagesDisabledHint'),
-        );
-      }
-    } catch (error) {
-      _notifyError(enable ? 'enableFailed' : 'disableFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 删除仓库（**危险操作**：说明后果 + 输入仓库名才放行）。
-  Future<void> _deleteRepo() async {
-    if (_busy) {
-      return;
-    }
-    final TextEditingController typed = TextEditingController();
-    bool matched = false;
-    final bool? confirmed = await ogLShowDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>
-            AlertDialog(
-          title: Text(_t('deleteRepo')),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(_t('deleteRepoDesc', {'full': _full})),
-              const SizedBox(height: OgLSpace.md),
-              Text(_t('deleteTypeConfirm', {'name': widget.repo.name})),
-              const SizedBox(height: OgLSpace.sm),
-              TextField(
-                controller: typed,
-                autofocus: true,
-                onChanged: (String value) {
-                  final bool next = value.trim() == widget.repo.name;
-                  if (next != matched) {
-                    setDialogState(() => matched = next);
-                  }
-                },
-                decoration: InputDecoration(hintText: widget.repo.name),
-              ),
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(_t('cancel')),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(dialogContext).colorScheme.error,
-              ),
-              onPressed:
-                  matched ? () => Navigator.of(dialogContext).pop(true) : null,
-              child: Text(_t('deleteForever')),
-            ),
-          ],
-        ),
-      ),
-    ).whenComplete(typed.dispose);
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api.deleteRepo(_full);
-      OgLAppLog.instance.add('仓库', _t('repoDeleted', {'full': _full}),
-          severity: OgLNoticeSeverity.warning);
-      if (mounted) {
-        // 带返回值：调用方（首页 / 搜索）据此刷新，已删仓库不再留在列表里。
-        Navigator.of(context).pop(true);
-      }
-    } catch (error) {
-      _notifyError('deleteRepoFailed', error);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  /// 字段标题下的只读预览（空值显示提示文案）。
-  Widget _fieldPreview(String value, String hint) {
-    final ThemeData theme = Theme.of(context);
-    return Padding(
-      padding:
-          const EdgeInsets.fromLTRB(OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-      child: Text(
-        value.trim().isEmpty ? hint : value,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-
-  // ★ 保持存活：TabBarView 会销毁不可见标签页。本页表单是 State 级草稿
-  //   （输入到一半的改名/描述/homepage/topics/CNAME），被销毁即静默丢失，
-  //   PopScope 的「放弃修改？」拦截也随之失效。切走不销毁。
-  @override
-  bool get wantKeepAlive => true;
-
-  /// 设置页顶部的仓库概览卡：一眼确认正在修改哪个仓库（名称 / 可见性 /
-  /// 默认分支 / 体量），避免在长表单里"改错仓库"。
-  Widget _settingsOverview(ThemeData theme) {
-    final ColorScheme scheme = theme.colorScheme;
-    Widget metric(IconData icon, String text) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, size: OgLIconSize.xs, color: scheme.onSurfaceVariant),
-            const SizedBox(width: OgLSpace.xxs),
-            Text(
-              text,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        );
-    return Container(
-      padding: const EdgeInsets.all(OgLSpace.md),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(
-                widget.repo.isPrivate
-                    ? Icons.lock_outline
-                    : Icons.folder_outlined,
-                size: OgLIconSize.md,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: OgLSpace.sm),
-              Expanded(
-                child: Text(
-                  widget.repo.fullName,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              OgLStatusPill(
-                widget.repo.isPrivate
-                    ? _t('privateRepo')
-                    : OgLI18n.instance.t('gists_page', 'public'),
-              ),
-            ],
-          ),
-          const SizedBox(height: OgLSpace.sm),
-          Wrap(
-            spacing: OgLSpace.md,
-            runSpacing: OgLSpace.xxs,
-            children: <Widget>[
-              metric(Icons.star_border, '${widget.repo.stars}'),
-              metric(
-                Icons.call_split,
-                '${widget.repo.forks}',
-              ),
-              metric(
-                Icons.account_tree_outlined,
-                '${_t('defaultBranchLabel')}: ${widget.repo.defaultBranch}',
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    final ThemeData theme = Theme.of(context);
-    // 返回拦截：表单有未保存内容时先确认再离开（该标签页在仓库页内，
-    // 拦截的是整个仓库页的后退，效果与代码编辑器一致）。
-    return PopScope(
-      canPop: !_dirty,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (didPop) {
-          return;
-        }
-        final NavigatorState navigator = Navigator.of(context);
-        final bool? leave = await _confirmDiscard();
-        if (leave == true && mounted) {
-          navigator.pop();
-        }
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(OgLSpace.lg),
-        children: <Widget>[
-          // 仓库设置属 **admin** 级操作（改名/Pages/CNAME 都需要管理员权限）。
-          // push-only 协作者与游客此前能看到整页表单，点下去才 403；现在直接说明。
-          if (widget.repo.canAdmin != true)
-            OgLAsyncEmptyPane(
-              icon: Icons.lock_outline,
-              text: _t('settingsNeedAdmin'),
-            )
-          else ...<Widget>[
-            _settingsOverview(theme),
-            const SizedBox(height: OgLSpace.lg),
-            Text(_t('basicInfo'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            TextField(
-              controller: _name,
-              decoration: InputDecoration(
-                labelText: _t('repoName'),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            Text(_t('detailInfo'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            OgLSettingsActionRow(
-              title: _t('description'),
-              onTap: _busy ? () {} : () => unawaited(_editDescription()),
-            ),
-            _fieldPreview(_descriptionValue ?? '', _t('editDescriptionDesc')),
-            OgLSettingsActionRow(
-              title: _t('homepageLabel'),
-              onTap: _busy ? () {} : () => unawaited(_editHomepage()),
-            ),
-            _fieldPreview(_homepageValue ?? '', _t('editHomepageDesc')),
-            OgLSettingsActionRow(
-              title: _t('topicsLabel'),
-              onTap: _busy ? () {} : () => unawaited(_editTopics()),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg, 0, OgLSpace.lg, OgLSpace.sm),
-              child: _topicsValue.isEmpty
-                  ? Text(
-                      _t('topicsEmptyHint'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  : Wrap(
-                      spacing: OgLSpace.xxs,
-                      runSpacing: OgLSpace.xxs,
-                      children: <Widget>[
-                        for (final String topic in _topicsValue)
-                          Chip(
-                            label: Text(topic),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
-                    ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: _busy ? null : _saveBasic,
-                child: Text(_t('saveBasicInfo')),
-              ),
-            ),
-            const Divider(height: 32),
-            // ── 可见性：即时生效（带确认），不随「保存基本信息」提交 ──
-            Text(_t('visibility'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            // 写操作在途：可见性开关进禁用态（AbsorbPointer 吞事件 + 降透明度，
-            // 不再用「空回调假可交互」）。OgLSettingsSwitchRow.onChanged 为
-            // 非空类型、定义在 widgets 层（本批次改动范围外），故在调用点禁用。
-            Opacity(
-              opacity: _busy ? 0.55 : 1.0,
-              child: AbsorbPointer(
-                absorbing: _busy,
-                child: OgLSettingsSwitchRow(
-                  title: _t('privateRepo'),
-                  subtitle: widget.repo.isPrivate
-                      ? _t('privateHint')
-                      : _t('publicHint'),
-                  value: widget.repo.isPrivate,
-                  onChanged: (bool value) => _setVisibility(value),
-                ),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            const Divider(height: 32),
-            // ── 其他仓库设置（此前只有改名/描述、Pages、CNAME、删除）──
-            // GitHub 网页端还有两项最常用的：默认分支、归档。
-            Text(_t('otherSettings'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            Text(
-              _t('defaultBranchLabel'),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: OgLSpace.xxs),
-            FutureBuilder<List<GhBranch>>(
-              future: _branchesFuture ??=
-                  widget.surface.domain.api.branches(_full, perPage: 100),
-              builder: (BuildContext context,
-                  AsyncSnapshot<List<GhBranch>> snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return Text(_t('reading'));
-                }
-                if (snapshot.hasError) {
-                  return Text(
-                    _t('branchesFailed', {
-                      'error': ogLUserError(snapshot.error ?? ''),
-                    }),
-                    style: TextStyle(color: theme.colorScheme.error),
-                  );
-                }
-                final List<GhBranch> list = snapshot.data ?? const <GhBranch>[];
-                if (list.isEmpty) {
-                  return Text(_t('notEnabled'));
-                }
-                final String current = widget.repo.defaultBranch;
-                final bool exists = list.any((GhBranch b) => b.name == current);
-                return DropdownButtonFormField<String>(
-                  // ★ 第8批：FormField 的 initialValue 只在首次挂载生效——
-                  //   改默认分支后 widget 重建但下拉仍显示旧值。用 key 重建。
-                  key: ValueKey<String>('default-branch-$current'),
-                  initialValue: exists ? current : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(),
-                  items: <DropdownMenuItem<String>>[
-                    for (final GhBranch b in list)
-                      DropdownMenuItem<String>(
-                        value: b.name,
-                        child: Text(b.name),
-                      ),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (String? value) {
-                          if (value != null && value != current) {
-                            unawaited(_setDefaultBranch(value));
-                          }
-                        },
-                );
-              },
-            ),
-            const SizedBox(height: OgLSpace.md),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    widget.repo.isArchived
-                        ? _t('archivedHint')
-                        : _t('archiveHint'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: OgLSpace.md),
-                OutlinedButton(
-                  onPressed: _busy ? null : () => unawaited(_toggleArchive()),
-                  child: Text(
-                    widget.repo.isArchived
-                        ? _t('unarchiveRepo')
-                        : _t('archiveRepo'),
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 32),
-            Text(_t('pagesSection'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            FutureBuilder<Map<String, dynamic>?>(
-              future: _pagesFuture,
-              builder: (BuildContext context,
-                  AsyncSnapshot<Map<String, dynamic>?> snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return Text(_t('reading'));
-                }
-                if (snapshot.hasError) {
-                  // ★ 4A P1-3：失败不能再伪装成「未启用 Pages」。
-                  return Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(_t('readFailed', {
-                          'error': ogLUserError(snapshot.error ?? ''),
-                        })),
-                      ),
-                      TextButton(
-                        onPressed: _busy
-                            ? null
-                            : () => setState(() => _pagesFuture = _loadPages()),
-                        child: Text(_t('retry')),
-                      ),
-                    ],
-                  );
-                }
-                final Map<String, dynamic>? info = snapshot.data;
-                if (info == null) {
-                  return Text(_t('notEnabled'));
-                }
-                final String url = ghStr(info, 'html_url');
-                final String status = ghStr(info, 'status');
-                final String statusPart =
-                    status.isEmpty ? _t('enabled') : status;
-                final String urlPart =
-                    url.isEmpty ? '' : '\n${_t('address', {'url': url})}';
-                return Text(_t('statusLabel', {
-                  'status': '$statusPart$urlPart',
-                }));
-              },
-            ),
-            const SizedBox(height: OgLSpace.sm),
-            Wrap(
-              spacing: 8,
-              children: <Widget>[
-                FilledButton.tonal(
-                  onPressed:
-                      _busy ? null : () => unawaited(_setPagesEnabled(true)),
-                  child: Text(_t('enableDefaultBranch')),
-                ),
-                OutlinedButton(
-                  onPressed:
-                      _busy ? null : () => unawaited(_setPagesEnabled(false)),
-                  child: Text(_t('disable')),
-                ),
-              ],
-            ),
-            const Divider(height: 32),
-            Text(_t('cnameSection'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
-            TextField(
-              controller: _cname,
-              decoration: InputDecoration(
-                labelText: _t('customDomain'),
-                hintText: 'example.com',
-              ),
-            ),
-            const SizedBox(height: OgLSpace.sm),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonal(
-                onPressed: _busy ? null : _saveCname,
-                child: Text(_t('saveCname')),
-              ),
-            ),
-            const Divider(height: 32),
-            Text(
-              _t('dangerZone'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(color: theme.colorScheme.error),
-            ),
-            const SizedBox(height: OgLSpace.sm),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(OgLSpace.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(_t('deleteRepoWarning')),
-                    const SizedBox(height: OgLSpace.md),
-                    OgLSettingsActionRow(
-                      title: _t('transfer'),
-                      icon: Icons.drive_file_move_outline,
-                      onTap: _busy ? () {} : () => unawaited(_transferRepo()),
-                    ),
-                    const SizedBox(height: OgLSpace.sm),
-                    // A1：删除仓库需要 **admin** 权限——仅 push 的协作者此前
-                    // 也能看到按钮，点了只会 403。按权限收敛。
-                    if (widget.repo.canAdmin == true)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: theme.colorScheme.error,
-                        ),
-                        onPressed: _busy ? null : _deleteRepo,
-                        icon: _busy
-                            ? const SizedBox(
-                                width: OgLIconSize.sm,
-                                height: OgLIconSize.sm,
-                                child: SizedBox(
-                                  width: OgLIconSize.sm,
-                                  height: OgLIconSize.sm,
-                                  child: OgLInlineSpinner(),
-                                ),
-                              )
-                            : const Icon(OgLIcons.delete, size: OgLIconSize.md),
-                        label: Text(_t('deleteRepo')),
-                      )
-                    else
-                      Text(
-                        _t('deleteRepoNoPermission'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.xl),
-          ], // ← admin 分支结束
-        ],
-      ),
-    );
-  }
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 通用
@@ -5811,90 +3167,3 @@ class _RepoSettingsTabState extends State<_RepoSettingsTab>
 // [OgLAsyncEmptyPane]、失败用 [OgLAsyncErrorPane]（自带重试），与 AsyncView /
 // OgLAsyncSliver 同一套视觉与文案；原私有 `_MessagePane` 与
 // [OgLAsyncEmptyPane] 的实现逐字相同，属重复代码，已删除。
-
-/// 议题 / PR 条目里的作者头像地址（`item.user.avatar_url`，缺省为空串）。
-String _avatarUrlOfUserField(Map<String, dynamic> item) {
-  final Object? user = item['user'];
-  if (user is Map<Object?, Object?>) {
-    return ghStr(Map<String, dynamic>.from(user), 'avatar_url');
-  }
-  return '';
-}
-
-/// 提交作者头像地址（`commit.author.avatar_url`，无关联账号时为空串）。
-String _avatarUrlOfCommit(GhCommit commit) {
-  final Object? author = commit.raw['author'];
-  if (author is Map<Object?, Object?>) {
-    return ghStr(Map<String, dynamic>.from(author), 'avatar_url');
-  }
-  return '';
-}
-
-/// 打开用户主页（登录名为空时不动作）。
-Future<void> _pushUserPage(
-  BuildContext context,
-  SurfaceBridge surface,
-  String login,
-) async {
-  final String name = login.trim();
-  if (name.isEmpty) {
-    return;
-  }
-  await Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (BuildContext context) =>
-          UserPage(surface: surface, username: name),
-    ),
-  );
-}
-
-/// 仓库列表行里的圆形用户头像：加载失败 / 没有头像时回落为轮廓图标。
-class _GitUserAvatar extends StatelessWidget {
-  const _GitUserAvatar({
-    required this.login,
-    this.avatarUrl,
-    this.size = OgLIconSize.avatar,
-    this.onTap,
-  });
-
-  final String login;
-  final String? avatarUrl;
-  final double size;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final String url = avatarUrl ?? '';
-    final Widget avatar = ClipOval(
-      child: url.isNotEmpty
-          ? Image.network(
-              url,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              semanticLabel: login,
-              errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
-                  Icon(
-                Icons.person_outline,
-                size: size,
-                color: scheme.onSurfaceVariant,
-              ),
-            )
-          : Icon(
-              Icons.person_outline,
-              size: size,
-              color: scheme.onSurfaceVariant,
-            ),
-    );
-    if (onTap == null) {
-      return avatar;
-    }
-    return InkResponse(
-      onTap: onTap,
-      radius: size,
-      child: avatar,
-    );
-  }
-}

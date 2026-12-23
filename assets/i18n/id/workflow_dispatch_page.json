@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Gagal memicu: {error} (workflow ini mungkin tidak mendeklarasikan workflow_dispatch)",
   "triggered": "Workflow dipicu",
   "triggering": "Memicu…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Formulir parameter sedang dimuat, mohon tunggu sebentar sebelum melanjutkan"
 }

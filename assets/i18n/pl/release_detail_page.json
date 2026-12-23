@@ -40,5 +40,5 @@
   "viewFileDetail": "Zobacz szczegóły pliku",
   "assetActions": "Więcej opcji",
   "tokenExitCancelled": "Anulowano pobieranie: token nie zostanie wysłany do hosta {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Brak notatek wydania do skopiowania"
 }

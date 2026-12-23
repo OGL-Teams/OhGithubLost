@@ -8,11 +8,9 @@
   "draftCount": "{count} utkast som ikke er sendt inn",
   "drafts": "Utkastkasse",
   "gists": "Gist-snippets",
-  "gistsDesc": "Kodesnippets: liste, detaljer, ny, rediger, slett",
   "logout": "Logg ut av denne kontoen",
   "logoutDesc": "Når du logger ut, slettes tokenet som er lagret på enheten; dataene hos tjeneren påvirkes ikke.",
   "mine": "Mine",
-  "noDrafts": "Du har ingen utkast som ikke er sendt inn",
   "noTokenSwitch": "@{login} har ingen tilgjengelig token, byttet ble avvist",
   "notLoggedIn": "Ikke logget inn (logg inn med token på «Logg inn»-siden for å utforske private repos)",
   "remove": "Fjern",
@@ -21,10 +19,8 @@
   "removeFailed": "Kunne ikke fjerne: {error}",
   "removeTitle": "Fjern konto",
   "removed": "Fjernet",
+  "settings": "Innstillinger",
   "switch": "Bytt",
   "switchFailed": "Kunne ikke bytte: {error}",
-  "switchable": "Kan byttes",
-  "switched": "Byttet",
-  "settings": "Innstillinger",
-  "settingsDesc": "Utseende · Nettverk · Om"
+  "switched": "Byttet"
 }

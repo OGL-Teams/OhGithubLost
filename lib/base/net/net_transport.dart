@@ -362,8 +362,9 @@ class ResilientTransport implements NetTransport {
         return response;
       }
 
-      // 5xx / 429 同样先换跳（镜像也可能只是"半死"），再退避重试。
-      if (mayRetry && advanceHop()) {
+      // 5xx 先换跳（镜像也可能只是"半死"），再退避重试；
+      // 429 例外：不在传输层长睡/换跳，直接交回上层走限流冷却。
+      if (mayRetry && response.statusCode != 429 && advanceHop()) {
         // ★ B1-A-06：换跳尊重退避但**不消耗预算**（attempt 不递增）。
         final Duration? serverWait =
             _parseRetryAfter(response.headers['retry-after']);

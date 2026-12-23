@@ -10,6 +10,42 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.0.0（2026-12-23 · 正式版）
+
+> 架构升级版：统一错误模型与领域事件总线、表单与页面标准件、仓库页按功能切片、图标语义层全量收编、无障碍语义与断点令牌、质量门禁清单化。
+> Architecture upgrade: unified error model and domain event bus, form/page standard components, feature-sliced repository page, full semantic icon layer, accessibility semantics and breakpoint tokens, manifest-based quality gates.
+
+### 新增 / Added
+
+- 统一错误模型与领域事件总线：账号切换、只读缓存失效、设置变化、网络自检结果与下载状态变化在真实业务点发布事件，并接入账号切换失效只读缓存、下载并发即时同步两个订阅者。
+  Unified error model and domain event bus: account switch, read-cache invalidation, settings change, network self-test result and download status change are emitted at real call sites, with two subscribers wired.
+- 表单标准件（表单控制器、写操作执行器、选择控制器）与页面标准件（页面骨架、异步区块、表单分组）。
+  Form standard components (form controller, action runner, selection controller) and page standard components (page scaffold, async section, form section).
+- 令牌索引与海拔档位常量；新增一致性测试。
+  Token index and elevation level tokens, with a consistency test.
+
+### 改进 / Improved
+
+- 仓库页拆分为十个功能切片，主文件从约五千九百行降到约三千一百行。
+  Repository page split into ten feature slices; main file drops from about 5,900 lines to about 3,100.
+- 通知中心铃铛入口合并为站内通知与运行日志两段；新增该分段标题的三十八语种文案。
+  Notification bell opens site notifications and activity log sections; new section label localized in 38 languages.
+- 界面图标全部改走语义图标层；对话框时长接入动效档位；自定义字体首帧后预热；动态配色缓存比较整份配色方案。
+  Interface icons go through the semantic icon layer; dialog durations follow motion levels; custom fonts prewarmed; dynamic color cache compares the whole scheme.
+- 异步失败、空态、软错误条、骨架与行内加载指示补充读屏播报语义，重试按钮命中区不小于四十八点；新增三档窗口断点。
+  Accessibility live-region semantics for async states, 48dp retry targets, and three-breakpoint tokens.
+- 质量门禁整理为三十支统一清单（致命与警告两级），元门禁扩到二十一支；新增 38 语种分片门禁、死键扫描、明暗双档对比度与按规则豁免的令牌审计。
+  Quality gates consolidated into a 30-gate manifest (fatal/warning tiers); meta gate covers 21 gates; new shard gate, dead-key scan, light/dark contrast and per-rule token exemptions.
+
+### 修复 / Fixed
+
+- 仓库关注人数改为真正的关注者数量，不再与星标数量重复。
+  Repository watchers now show the real watcher count.
+- 保存仓库设置后话题列表以服务端返回结果回填，避免被旧快照覆盖。
+  Topics reflect the server response after saving.
+- 清理十一个未被引用的文案键（三十八语种同步）。
+  Removed eleven unreferenced localization keys across 38 languages.
+
 ## 27.2.0（2026-12-21 · 正式版）
 
 > 网络与 DNS、通知中心、发现页面专项增强：网络体检卡片与全链路自检，事件搜索与区域筛选，发现页搜索入口、未读筛选与更多分类。

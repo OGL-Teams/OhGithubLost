@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Käynnistys epäonnistui: {error} (työnkulussa ei ehkä ole workflow_dispatch)",
   "triggered": "Työnkulku käynnistetty",
   "triggering": "Käynnistetään…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Parametrimuotoilua ladataan. Odota hetki ennen vahvistamista."
 }

@@ -8,5 +8,7 @@
   "targetSha": "Tawget commit SHA",
   "delete": "Dewete",
   "deleteTitle": "Dewete tag uwu",
-  "deleteBody": "Dewete tag \"{name}\"? Commits awe not affected. Dis can't be undone, owo."
+  "deleteBody": "Dewete tag \"{name}\"? Commits awe not affected. Dis can't be undone, owo.",
+  "nameRequired": "name uw tag pwease",
+  "shaRequired": "target commit SHA pwease"
 }

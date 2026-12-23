@@ -28,6 +28,7 @@ import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 
@@ -118,7 +119,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(Icons.gavel,
+                Icon(OgLIcons.gavel,
                     size: OgLIconSize.md, color: theme.colorScheme.error),
                 const SizedBox(width: OgLSpace.sm),
                 Expanded(

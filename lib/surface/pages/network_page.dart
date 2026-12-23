@@ -125,6 +125,11 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
       return _t('netDiagNone');
     }
     final String s = '$via';
+    // 底座实际值是服务器 id（如 alidns / custom），回退为 system(fallback)；
+    // 早期代码只认 doh*/udp* 前缀导致恒显示裸 id。
+    if (s == 'system(fallback)') {
+      return OgLI18n.instance.t('common', 'systemResolve');
+    }
     if (s.startsWith('doh')) {
       return 'DoH';
     }
@@ -133,6 +138,13 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
     }
     if (s.startsWith('system')) {
       return OgLI18n.instance.t('common', 'systemResolve');
+    }
+    if (s == 'custom') {
+      return _t('dnsCustom');
+    }
+    final String? name = widget.surface.dnsServerChoices[s];
+    if (name != null && name.isNotEmpty) {
+      return name;
     }
     return s;
   }
@@ -180,7 +192,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
       ),
       child: Row(
         children: <Widget>[
-          const OgLTonalIcon(Icons.public_outlined, tone: OgLTone.primary),
+          const OgLTonalIcon(OgLIcons.publicOutlined, tone: OgLTone.primary),
           const SizedBox(width: OgLSpace.md),
           Expanded(
             child: Column(
@@ -245,7 +257,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const OgLTonalIcon(Icons.speed, tone: OgLTone.primary),
+              const OgLTonalIcon(OgLIcons.speed, tone: OgLTone.primary),
               const SizedBox(width: OgLSpace.md),
               Expanded(
                 child: Text(
@@ -291,7 +303,8 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
             children: <Widget>[
               OutlinedButton.icon(
                 onPressed: _clearDnsCache,
-                icon: const Icon(Icons.cleaning_services, size: OgLIconSize.sm),
+                icon:
+                    const Icon(OgLIcons.cleaningServices, size: OgLIconSize.sm),
                 label: Text(_t('netDiagClearCache')),
               ),
               FilledButton.tonalIcon(

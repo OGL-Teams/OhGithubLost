@@ -1,4 +1,5 @@
 {
+  "cancel": "रद्द करें",
   "column": "कॉलम",
   "commitFailedConflict": "कमिट विफल ({conflict}): {detail}",
   "commitFailedDetail": "कमिट विफल: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "पंक्ति संख्या दर्ज करें",
   "line": "पंक्ति",
   "preview": "झलक (केवल पढ़ने के लिए)",
-  "previewTruncated": "{text}\n… (झलक काटी गई)",
   "queuedInBackground": "कमिट हो रहा है, पूरा होने पर आपको सूचित करेंगे",
   "redo": "फिर करें",
   "save": "सहेजें",
   "stats": "{lines} पंक्तियाँ · {chars} अक्षर",
-  "undo": "पूर्ववत् करें",
-  "unsaved": " ·असहेजा",
-  "unsavedDot": "●",
-  "wrapOff": "ऑटो लाइन-रैप बंद करें",
-  "wrapOn": "ऑटो लाइन-रैप चालू करें",
-  "cancel": "रद्द करें",
   "tokenFoundBody": "{where} में {count} संभावित गोपनीय कुंजियाँ मिलीं। अपलोड करने पर वे रिपॉजिटरी में प्रकाशित होंगी। जारी रखें?",
   "tokenFoundTitle": "कोड में संभावित गोपनीय कुंजी",
   "tokenScanFoundHint": "{where} में संभावित गोपनीय कुंजी मिली। यह एक निजी रिपॉजिटरी है — साझा करने से पहले समीक्षा करें।",
-  "uploadAnyway": "फिर भी अपलोड करें"
+  "undo": "पूर्ववत् करें",
+  "unsaved": " ·असहेजा",
+  "unsavedDot": "●",
+  "uploadAnyway": "फिर भी अपलोड करें",
+  "wrapOff": "ऑटो लाइन-रैप बंद करें",
+  "wrapOn": "ऑटो लाइन-रैप चालू करें"
 }

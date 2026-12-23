@@ -8,5 +8,7 @@
   "targetSha": "目标存档 SHA",
   "delete": "消去",
   "deleteTitle": "消去印记",
-  "deleteBody": "将消去印记「{name}」，存档本身不会受影响。消去后就找不回来了哦。"
+  "deleteBody": "将消去印记「{name}」，存档本身不会受影响。消去后就找不回来了哦。",
+  "nameRequired": "标签名不能空着哦",
+  "shaRequired": "目标提交 SHA 也不能空"
 }

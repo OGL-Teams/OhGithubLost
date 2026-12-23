@@ -8,11 +8,9 @@
   "draftCount": "{count} draf belum dikirim",
   "drafts": "Draf",
   "gists": "Gist",
-  "gistsDesc": "Potongan kode: daftar, detail, buat, edit, hapus",
   "logout": "Keluar dari akun ini",
   "logoutDesc": "Keluar akan menghapus Token yang disimpan di perangkat; data di server tidak terpengaruh.",
   "mine": "Milik saya",
-  "noDrafts": "Tidak ada draf yang belum dikirim",
   "noTokenSwitch": "@{login} tidak memiliki Token yang dapat digunakan, perpindahan ditolak",
   "notLoggedIn": "Belum masuk (buka halaman «Masuk» dan tambahkan Token untuk menjelajahi repositori privat)",
   "remove": "Hapus",
@@ -21,10 +19,8 @@
   "removeFailed": "Gagal menghapus: {error}",
   "removeTitle": "Hapus akun",
   "removed": "Dihapus",
+  "settings": "Pengaturan",
   "switch": "Pindah",
   "switchFailed": "Gagal berpindah: {error}",
-  "switchable": "Dapat dipindah",
-  "switched": "Dipindah",
-  "settings": "Pengaturan",
-  "settingsDesc": "Tampilan · Jaringan · Tentang"
+  "switched": "Dipindah"
 }

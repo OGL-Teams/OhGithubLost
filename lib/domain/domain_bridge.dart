@@ -127,6 +127,9 @@ class GhModule extends OgLModule {
   /// API 根。
   final String baseUrl;
 
+  /// 待同步队列重放定时器（onStop 取消，避免泄漏）。
+  Timer? _replayTimer;
+
   /// 装配出的服务（[onRegister] 后可用）。
   late final GhAuthService auth;
   late final GhClient client;
@@ -233,7 +236,7 @@ class GhModule extends OgLModule {
     //   再无触发点，直到重启才补做。每 30s 只是读一次 KV 队列，开销极小；
     //   不自停、不计数。
     bool replayInFlight = false;
-    Timer.periodic(const Duration(seconds: 30), (Timer timer) {
+    _replayTimer = Timer.periodic(const Duration(seconds: 30), (Timer timer) {
       // ★ B2-B-19：防重入——上一次重放（30s 周期但可能耗时超过周期）还在
       //   跑时不再叠加。
       if (replayInFlight) {
@@ -304,6 +307,12 @@ class GhModule extends OgLModule {
         'cacheBound': true,
       },
     );
+  }
+
+  @override
+  Future<void> onStop() async {
+    _replayTimer?.cancel();
+    _replayTimer = null;
   }
 }
 

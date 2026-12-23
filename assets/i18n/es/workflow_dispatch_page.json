@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "No se ha podido ejecutar: {error} (puede que este workflow no declare workflow_dispatch)",
   "triggered": "Se ha ejecutado el workflow",
   "triggering": "Ejecutando…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Cargando formulario de parámetros. Por favor, espere un momento antes de confirmar."
 }

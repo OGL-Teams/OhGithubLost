@@ -8,11 +8,9 @@
   "draftCount": "{count} gönderilmemiş taslak",
   "drafts": "Taslaklar",
   "gists": "Gist'ler",
-  "gistsDesc": "Kod parçaları: listeleme, ayrıntı, oluşturma, düzenleme, silme",
   "logout": "Geçerli hesaptan çık",
   "logoutDesc": "Çıkış yapmak cihazda saklanan token'ı siler; uzak sunucudaki veriler etkilenmez.",
   "mine": "Depolarım",
-  "noDrafts": "Gönderilmemiş taslak yok",
   "noTokenSwitch": "@{login} için kullanılabilir token yok, geçiş reddedildi",
   "notLoggedIn": "Giriş yapılmadı (özel depoları görmek için «Giriş» sayfasından token ekleyin)",
   "remove": "Kaldır",
@@ -21,10 +19,8 @@
   "removeFailed": "Kaldırılamadı: {error}",
   "removeTitle": "Hesabı kaldır",
   "removed": "Kaldırıldı",
+  "settings": "Ayarlar",
   "switch": "Değiştir",
   "switchFailed": "Geçiş başarısız: {error}",
-  "switchable": "Değiştirilebilir",
-  "switched": "Geçildi",
-  "settings": "Ayarlar",
-  "settingsDesc": "Görünüm · Ağ · Hakkında"
+  "switched": "Geçildi"
 }

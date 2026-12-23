@@ -40,5 +40,5 @@
   "viewFileDetail": "Переглянути деталі файлу",
   "assetActions": "Більше дій",
   "tokenExitCancelled": "Завантаження скасовано: Token не буде надіслано на хост {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Немає примірних приміток до випуску"
 }

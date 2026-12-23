@@ -89,6 +89,23 @@ jobs:
           python3 tool/contract_audit.py --fatal || echo "FAIL: contract_audit" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ 架构升级 v2：分层矩阵（含 surface 不得直连 base/domain 实现）、
+      #   以及 38 语种分片逐语种校验（空值/占位符/与英文同形）。
+      - name: Arch audit (v2)
+        run: >-
+          python3 tool/arch_audit.py --fatal || echo "FAIL: arch_audit" >> /tmp/strict_failures.txt
+        if: always()
+
+      - name: i18n shards gate
+        run: >-
+          python3 tool/gate_i18n_shards.py --fatal || echo "FAIL: gate_i18n_shards" >> /tmp/strict_failures.txt
+        if: always()
+
+      # WARN 级门禁（不阻断，只输出提示；经 gate_runner 汇总）
+      - name: WARN gates (advisory)
+        run: python3 tool/gate_runner.py --category size --category state --level warn
+        if: always()
+
       # 版本一致性：`lib/main.dart` 的 kOgLAppVersion 必须与 pubspec 一致。
       # 历史上它长期停留在 7.4.0 而 pubspec 已到 9.x ——「关于」页与诊断日志
       # 谎报版本，构建与发布流程却浑然不知。这条门禁杜绝复发。

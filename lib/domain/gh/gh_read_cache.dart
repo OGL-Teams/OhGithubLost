@@ -61,6 +61,9 @@ class GhReadCache {
     }
   }
 
+  /// 当前缓存纪元（测试/写回守卫用）。
+  Future<int> epochNow() => _epoch();
+
   Future<String> _key(
     String path,
     Map<String, String> query,
@@ -134,8 +137,12 @@ class GhReadCache {
     String body, {
     String link = '',
     String? account,
+    int? expectedEpoch,
   }) async {
     try {
+      if (expectedEpoch != null && await _epoch() != expectedEpoch) {
+        return;
+      }
       final String acct = account ?? await _accountOrGuest();
       final String key = await _key(path, query, acct);
       await store.write(

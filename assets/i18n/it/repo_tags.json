@@ -1,12 +1,14 @@
 {
-  "title": "Tag",
-  "empty": "Ancora nessun tag",
-  "loadFailed": "Impossibile caricare i tag",
-  "create": "Nuovo tag",
-  "createTitle": "Crea tag",
-  "tagName": "Nome del tag",
+  "title": "Etichette",
+  "empty": "Nessuna etichetta presente",
+  "loadFailed": "Impossibile caricare l'etichetta",
+  "create": "Crea nuova etichetta",
+  "createTitle": "Crea etichetta",
+  "tagName": "Nome etichetta",
   "targetSha": "SHA del commit di destinazione",
   "delete": "Elimina",
-  "deleteTitle": "Elimina tag",
-  "deleteBody": "Il tag «{name}» verrà eliminato; i commit non sono interessati. Questa azione non può essere annullata."
+  "deleteTitle": "Elimina etichetta",
+  "deleteBody": "Verrà eliminato l'etichetta «{name}»; l'invio stesso non ne risentirà. Questa azione non può essere annullata.",
+  "nameRequired": "Inserire il nome dell'etichetta",
+  "shaRequired": "Inserire lo SHA del commit di destinazione"
 }

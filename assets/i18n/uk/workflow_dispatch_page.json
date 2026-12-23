@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Не вдалося запустити: {error} (можливо, workflow не оголошує workflow_dispatch)",
   "triggered": "Workflow запущено",
   "triggering": "Запуск…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Форма параметрів завантажується, зачекайте, а потім підтвердіть"
 }

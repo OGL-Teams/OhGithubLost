@@ -51,6 +51,7 @@ import 'package:re_highlight/re_highlight.dart';
 import '../../core/i18n/og_l_i18n.dart';
 import '../theme.dart';
 import '../tokens/og_l_font.dart';
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 
@@ -776,59 +777,71 @@ class OgLCodeFindPanel extends StatelessWidget implements PreferredSizeWidget {
   Widget _findRow(BuildContext context, CodeFindValue value) {
     final String result = _resultTextOf(value);
     final ThemeData theme = Theme.of(context);
-    return Row(
+    // ★ 两行布局：此前输入框与 2 个切换钮 + 计数 + 最多 4 个 IconButton
+    //   全塞在一行，360dp 手机上输入框只剩 ~16dp（大字号直接溢出）。
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const SizedBox(width: OgLSpace.sm),
-        Expanded(
-          child: TextField(
-            controller: controller.findInputController,
-            focusNode: controller.findInputFocusNode,
-            style: TextStyle(
-              fontSize: OgLFont.monoMd,
-              fontFamily: kOglMonoFamily,
+        Row(
+          children: <Widget>[
+            const SizedBox(width: OgLSpace.sm),
+            Expanded(
+              child: TextField(
+                controller: controller.findInputController,
+                focusNode: controller.findInputFocusNode,
+                style: TextStyle(
+                  fontSize: OgLFont.monoMd,
+                  fontFamily: kOglMonoFamily,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: _t('findHint'),
+                  border: InputBorder.none,
+                ),
+              ),
             ),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: _t('findHint'),
-              border: InputBorder.none,
+            Text(result, style: theme.textTheme.labelSmall),
+            IconButton(
+              icon: const Icon(OgLIcons.close, size: OgLIconSize.md),
+              tooltip: _t('close'),
+              onPressed: controller.close,
             ),
-          ),
+          ],
         ),
-        _toggle(
-          label: 'Aa',
-          checked: value.option.caseSensitive,
-          tooltip: _t('matchCase'),
-          onPressed: controller.toggleCaseSensitive,
-        ),
-        _toggle(
-          label: '.*',
-          checked: value.option.regex,
-          tooltip: _t('useRegex'),
-          onPressed: controller.toggleRegex,
-        ),
-        Text(result, style: theme.textTheme.labelSmall),
-        IconButton(
-          icon: const Icon(Icons.arrow_upward, size: OgLIconSize.md),
-          tooltip: _t('prevMatch'),
-          onPressed: value.result == null ? null : controller.previousMatch,
-        ),
-        IconButton(
-          icon: const Icon(Icons.arrow_downward, size: OgLIconSize.md),
-          tooltip: _t('nextMatch'),
-          onPressed: value.result == null ? null : controller.nextMatch,
-        ),
-        if (!readOnly)
-          IconButton(
-            icon: const Icon(Icons.swap_vert, size: OgLIconSize.md),
-            tooltip: value.replaceMode ? _t('findOnly') : _t('replaceMode'),
-            onPressed: value.replaceMode
-                ? controller.findMode
-                : controller.replaceMode,
-          ),
-        IconButton(
-          icon: const Icon(Icons.close, size: OgLIconSize.md),
-          tooltip: _t('close'),
-          onPressed: controller.close,
+        Row(
+          children: <Widget>[
+            const SizedBox(width: OgLSpace.sm),
+            _toggle(
+              label: 'Aa',
+              checked: value.option.caseSensitive,
+              tooltip: _t('matchCase'),
+              onPressed: controller.toggleCaseSensitive,
+            ),
+            _toggle(
+              label: '.*',
+              checked: value.option.regex,
+              tooltip: _t('useRegex'),
+              onPressed: controller.toggleRegex,
+            ),
+            IconButton(
+              icon: const Icon(OgLIcons.arrowUpward, size: OgLIconSize.md),
+              tooltip: _t('prevMatch'),
+              onPressed: value.result == null ? null : controller.previousMatch,
+            ),
+            IconButton(
+              icon: const Icon(OgLIcons.arrowDownward, size: OgLIconSize.md),
+              tooltip: _t('nextMatch'),
+              onPressed: value.result == null ? null : controller.nextMatch,
+            ),
+            if (!readOnly)
+              IconButton(
+                icon: const Icon(OgLIcons.swapVert, size: OgLIconSize.md),
+                tooltip: value.replaceMode ? _t('findOnly') : _t('replaceMode'),
+                onPressed: value.replaceMode
+                    ? controller.findMode
+                    : controller.replaceMode,
+              ),
+          ],
         ),
       ],
     );
@@ -853,12 +866,12 @@ class OgLCodeFindPanel extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.done, size: OgLIconSize.md),
+            icon: const Icon(OgLIcons.done, size: OgLIconSize.md),
             tooltip: _t('replaceMode'),
             onPressed: value.result == null ? null : controller.replaceMatch,
           ),
           IconButton(
-            icon: const Icon(Icons.done_all, size: OgLIconSize.md),
+            icon: const Icon(OgLIcons.doneAll, size: OgLIconSize.md),
             tooltip: _t('replaceAll'),
             onPressed:
                 value.result == null ? null : controller.replaceAllMatches,

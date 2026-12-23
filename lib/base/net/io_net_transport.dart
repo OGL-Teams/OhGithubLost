@@ -452,6 +452,8 @@ class IoDnsHttpClient implements DnsHttpClient {
         req.headers.set(key, value);
       });
       req.persistentConnection = false;
+      // 手动跟随：必须显式关闭 dart:io 的自动重定向，否则上面的守卫从不生效。
+      req.followRedirects = false;
       final HttpClientResponse response = await req.close().timeout(_timeout);
       final int status = response.statusCode;
       if (status >= 300 && status < 400) {
@@ -461,10 +463,10 @@ class IoDnsHttpClient implements DnsHttpClient {
           throw HttpException('重定向缺少 Location（$url）', uri: uri);
         }
         final Uri next = uri.resolve(location);
-        if (next.scheme != 'https') {
+        if (next.scheme != 'https' || ogLIsBlockedLiteralIp(next.host)) {
           await response.drain<void>();
           throw HttpException(
-            '重定向降级（${uri.scheme} → ${next.scheme}），已拒绝',
+            '重定向目标不安全（${uri.scheme} → ${next.scheme}，${next.host}），已拒绝',
             uri: uri,
           );
         }

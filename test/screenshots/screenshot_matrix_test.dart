@@ -754,6 +754,7 @@ Future<GlobalKey> _pumpScreen(
   required TargetPlatform platform,
   required Brightness brightness,
   required Size size,
+  double textScale = 1.0,
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
@@ -769,6 +770,12 @@ Future<GlobalKey> _pumpScreen(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: theme,
+        // ★ Q5：大字号档（3.2×）必须在全页面矩阵里真正跑过一遍。
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: _pageOf(screen, bridge, report, data)!,
       ),
     ),
@@ -941,24 +948,39 @@ void main() {
       final Set<String> realMissing = <String>{};
 
       // 三个维度：页面 × 亮/暗 × 横/竖；首页另铺平台（Material 控件外观不同）。
-      final List<(String, String, Size)> matrix = <(String, String, Size)>[
+      // ★ Q5 加三档：320dp 窄屏、3.2× 大字号（暗色已在 Brightness 维度里覆盖）。
+      final List<(String, String, Size, double)> matrix =
+          <(String, String, Size, double)>[
         for (final String screen in kAllScreens)
           for (final Brightness brightness in Brightness.values)
             for (final (String, Size) shape in <(String, Size)>[
               ('portrait', Size(390, 844)),
               ('landscape', Size(844, 390)),
             ])
-              (screen, brightness.name, shape.$2),
+              (screen, brightness.name, shape.$2, 1.0),
+        for (final String screen in kAllScreens)
+          for (final (String tag, Brightness b, Size sz, double scale)
+              in <(String, Brightness, Size, double)>[
+            ('narrow320', Brightness.dark, const Size(320, 640), 1.0),
+            ('text320', Brightness.light, const Size(390, 844), 3.2),
+          ])
+            ('$screen@$tag', b.name, sz, scale),
         for (final TargetPlatform platform in <TargetPlatform>[
           TargetPlatform.android,
           TargetPlatform.windows,
           TargetPlatform.linux,
         ])
           for (final Brightness brightness in Brightness.values)
-            ('home@${platform.name}', brightness.name, const Size(390, 844)),
+            (
+              'home@${platform.name}',
+              brightness.name,
+              const Size(390, 844),
+              1.0
+            ),
       ];
 
-      for (final (String name, String brightnessName, Size size) in matrix) {
+      for (final (String name, String brightnessName, Size size, double scale)
+          in matrix) {
         final Brightness brightness =
             brightnessName == 'dark' ? Brightness.dark : Brightness.light;
         final String platformTag = name.contains('@')
@@ -994,6 +1016,7 @@ void main() {
           platform: platform,
           brightness: brightness,
           size: size,
+          textScale: scale,
         );
         final int bytes = await _capture(
           tester,

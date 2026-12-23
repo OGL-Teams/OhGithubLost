@@ -40,5 +40,5 @@
   "viewFileDetail": "Visa filinformation",
   "assetActions": "Fler åtgärder",
   "tokenExitCancelled": "Nedladdningen avbröts: token skickas inte till värd {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Inga utgivningsanteckningar att kopiera"
 }

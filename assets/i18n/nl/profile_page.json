@@ -8,11 +8,9 @@
   "draftCount": "{count} niet-gecommitte concepten",
   "drafts": "Concepten",
   "gists": "Gist-fragmenten",
-  "gistsDesc": "Codefragmenten: lijst, details, aanmaken, bewerken, verwijderen",
   "logout": "Uitloggen",
   "logoutDesc": "Uitloggen verwijdert het op dit apparaat opgeslagen Token; externe gegevens blijven ongewijzigd.",
   "mine": "Mijn",
-  "noDrafts": "Geen niet-gecommitte concepten",
   "noTokenSwitch": "@{login} heeft geen bruikbaar Token; wisselen geweigerd",
   "notLoggedIn": "Niet aangemeld (ga naar Log in om een Token te koppelen en privé-repositories te bekijken)",
   "remove": "Verwijderen",
@@ -21,10 +19,8 @@
   "removeFailed": "Verwijderen mislukt: {error}",
   "removeTitle": "Account verwijderen",
   "removed": "Verwijderd",
+  "settings": "Instellingen",
   "switch": "Wisselen",
   "switchFailed": "Wisselen mislukt: {error}",
-  "switchable": "Kan wisselen",
-  "switched": "Gewisseld",
-  "settings": "Instellingen",
-  "settingsDesc": "Uiterlijk · netwerk · over"
+  "switched": "Gewisseld"
 }

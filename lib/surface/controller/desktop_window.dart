@@ -27,6 +27,7 @@ import 'package:window_manager/window_manager.dart';
 import '../../platform/platform.dart';
 import '../../platform/window_capability.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import './notice_center.dart';
@@ -164,19 +165,19 @@ class _OgLTitleBarState extends State<OgLTitleBar> with WindowListener {
             ),
             _button(
               context,
-              icon: Icons.remove,
+              icon: OgLIcons.remove,
               label: _t('minimizeWindow'),
               onTap: () => unawaited(_guard(ogLWindow.minimize)),
             ),
             _button(
               context,
-              icon: _maximized ? Icons.filter_none : Icons.crop_square,
+              icon: _maximized ? OgLIcons.filterNone : OgLIcons.cropSquare,
               label: _maximized ? _t('restoreWindow') : _t('maximizeWindow'),
               onTap: _toggleMaximize,
             ),
             _button(
               context,
-              icon: Icons.close,
+              icon: OgLIcons.close,
               label: _t('closeWindow'),
               onTap: () => unawaited(_guard(ogLWindow.close)),
               danger: true,

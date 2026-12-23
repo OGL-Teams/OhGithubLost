@@ -40,5 +40,5 @@
   "viewFileDetail": "ดูรายละเอียดไฟล์",
   "assetActions": "การดำเนินการอื่น ๆ",
   "tokenExitCancelled": "ยกเลิกการดาวน์โหลดแล้ว: Token จะไม่ถูกส่งไปยังโฮสต์ {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "ไม่มีหมายเหตุการเผยแพร่ที่สามารถคัดลอกได้"
 }

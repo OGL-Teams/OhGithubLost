@@ -1,4 +1,5 @@
 {
+  "cancel": "Cancelar",
   "column": "Coluna",
   "commitFailedConflict": "Falha no commit ({conflict}): {detail}",
   "commitFailedDetail": "Falha no commit: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Informe o número da linha",
   "line": "Linha",
   "preview": "Pré-visualização (somente leitura)",
-  "previewTruncated": "{text}\n…(pré-visualização truncada)",
   "queuedInBackground": "Enviando; você será notificado quando concluir",
   "redo": "Refazer",
   "save": "Salvar",
   "stats": "{lines} linhas · {chars} caracteres",
-  "undo": "Desfazer",
-  "unsaved": " ·não salvo",
-  "unsavedDot": "●",
-  "wrapOff": "Desativar quebra automática de linha",
-  "wrapOn": "Ativar quebra automática de linha",
-  "cancel": "Cancelar",
   "tokenFoundBody": "Encontramos {count} possíveis segredos em {where}. O envio vai publicá-los no repositório. Continuar?",
   "tokenFoundTitle": "Possível segredo no código",
   "tokenScanFoundHint": "Encontramos um possível segredo em {where}. Este é um repositório privado — revise antes de compartilhar.",
-  "uploadAnyway": "Enviar mesmo assim"
+  "undo": "Desfazer",
+  "unsaved": " ·não salvo",
+  "unsavedDot": "●",
+  "uploadAnyway": "Enviar mesmo assim",
+  "wrapOff": "Desativar quebra automática de linha",
+  "wrapOn": "Ativar quebra automática de linha"
 }

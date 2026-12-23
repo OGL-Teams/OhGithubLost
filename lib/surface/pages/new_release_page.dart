@@ -14,6 +14,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_error.dart';
 import '../view/widgets/og_l_form_padding.dart';
@@ -179,7 +180,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
               decoration: InputDecoration(
                 labelText: _t('tagLabel'),
                 hintText: 'v1.0.0',
-                prefixIcon: const Icon(Icons.local_offer_outlined),
+                prefixIcon: const Icon(OgLIcons.localOfferOutlined),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -187,7 +188,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
               controller: _name,
               decoration: InputDecoration(
                 labelText: _t('titleLabel'),
-                prefixIcon: const Icon(Icons.title),
+                prefixIcon: const Icon(OgLIcons.title),
               ),
             ),
             const SizedBox(height: OgLSpace.md),
@@ -197,7 +198,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
               decoration: InputDecoration(
                 labelText: _t('bodyLabel'),
                 alignLabelWithHint: true,
-                prefixIcon: const Icon(Icons.notes),
+                prefixIcon: const Icon(OgLIcons.notes),
               ),
             ),
             const SizedBox(height: OgLSpace.md),

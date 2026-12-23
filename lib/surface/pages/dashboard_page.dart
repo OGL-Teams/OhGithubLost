@@ -20,6 +20,7 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
@@ -118,7 +119,7 @@ class _RepoRow extends StatelessWidget {
         tag: ogLSharedTagRepoIcon(repo.fullName),
         material: false,
         child: Icon(
-          repo.isPrivate ? Icons.lock_outline : Icons.folder_outlined,
+          repo.isPrivate ? OgLIcons.lockOutline : OgLIcons.folderOutlined,
           size: OgLIconSize.md,
           color: scheme.onSurfaceVariant,
         ),
@@ -154,7 +155,7 @@ class _RepoRow extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Icon(
-        Icons.chevron_right,
+        OgLIcons.chevronRight,
         size: OgLIconSize.sm,
         color: scheme.onSurfaceVariant,
       ),
@@ -193,17 +194,26 @@ class _DashboardPageState extends State<DashboardPage> {
     // 重复出现（重复行 + 同 tag Hero 冲突）。
     keyOf: (GhRepo r) => r.fullName,
     onManualRefresh: widget.surface.domain.api.invalidateReadCache,
-    loader: (int page) => widget.surface.domain.api.myRepos(
-      perPage: _kPageSize,
-      page: page,
-      sort: 'pushed',
-    ),
+    // 游客/未登录：不发注定 401 的 /user/repos，直接给空列表（空态引导登录）。
+    loader: (int page) async {
+      if (await _activeAccountOrNull() == null) {
+        return const <GhRepo>[];
+      }
+      return widget.surface.domain.api.myRepos(
+        perPage: _kPageSize,
+        page: page,
+        sort: 'pushed',
+      );
+    },
   );
   late final PagedController<GhRepo> _starred = PagedController<GhRepo>(
     pageSize: _kPageSize,
     keyOf: (GhRepo r) => r.fullName,
     onManualRefresh: widget.surface.domain.api.invalidateReadCache,
     loader: (int page) async {
+      if (await _activeAccountOrNull() == null) {
+        return const <GhRepo>[];
+      }
       final List<GhRepo> rows = await widget.surface.domain.api
           .starredRepos(perPage: _kPageSize, page: page);
       // 星标接口不支持服务端 sort：按最后推送时间降序（越新越前），
@@ -515,10 +525,11 @@ class _DashboardPageState extends State<DashboardPage> {
       MaterialPageRoute<void>(
         // 子页是 push 出来的路由：包一层路由作用域 `route:notifications`
         //（`notifications_page` 自己也按这条登记），pop 时整组取消未完成项。
-        builder: (BuildContext context) => const OgLAnimPreloadBoundary(
+        builder: (BuildContext context) => OgLAnimPreloadBoundary(
           group: _kNotificationsRouteGroup,
           kinds: <OgLAnimPreloadKind>[OgLAnimPreloadKind.currentPage],
-          child: NotificationsPage(),
+          // ★ F15：通知中心含「站内通知」一段 → 需要表面桥。
+          child: NotificationsPage(surface: widget.surface),
         ),
       ),
     );
@@ -549,13 +560,13 @@ class _DashboardPageState extends State<DashboardPage> {
     final List<Widget> actions = <Widget>[
       // 新建仓库常驻入口：不依赖 FAB 的滚动收边（用户反馈"入口消失"）。
       IconButton(
-        icon: const Icon(Icons.add),
+        icon: const Icon(OgLIcons.add),
         tooltip: _t('newRepo'),
         onPressed: _createRepoOrLogin,
       ),
       // ★ 搜索入口（全局可发现性）：顶栏图标一步直达仓库搜索结果页。
       IconButton(
-        icon: const Icon(Icons.search),
+        icon: const Icon(OgLIcons.search),
         tooltip: _t('searchTooltip'),
         onPressed: _openRepoSearch,
       ),
@@ -565,7 +576,7 @@ class _DashboardPageState extends State<DashboardPage> {
           label: Text('$alerts'),
           isLabelVisible: alerts > 0,
           child: IconButton(
-            icon: const Icon(Icons.notifications_outlined),
+            icon: const Icon(OgLIcons.notificationsOutlined),
             tooltip: _t('notifications'),
             onPressed: _openNotifications,
           ),
@@ -579,7 +590,7 @@ class _DashboardPageState extends State<DashboardPage> {
             label: Text('$running'),
             isLabelVisible: running > 0,
             child: IconButton(
-              icon: const Icon(Icons.download_outlined),
+              icon: const Icon(OgLIcons.downloadOutlined),
               tooltip: _t('downloads'),
               onPressed: _openDownloads,
             ),
@@ -623,7 +634,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       child: Row(
                         children: <Widget>[
                           Icon(
-                            Icons.search,
+                            OgLIcons.search,
                             size: OgLIconSize.lg,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -638,7 +649,7 @@ class _DashboardPageState extends State<DashboardPage> {
                             ),
                           ),
                           Icon(
-                            Icons.arrow_forward,
+                            OgLIcons.arrowForward,
                             size: OgLIconSize.sm,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -701,19 +712,19 @@ class _DashboardPageState extends State<DashboardPage> {
                 hasScrollBody: false,
                 child: OgLAsyncEmptyPane(
                   topAligned: true,
-                  icon: Icons.folder_outlined,
+                  icon: OgLIcons.folderOutlined,
                   text: _segment == 0 ? _t('emptyMine') : _t('emptyStarred'),
                   action: _segment == 0
                       ? FilledButton.icon(
                           onPressed: _createRepoOrLogin,
-                          icon: const Icon(Icons.add),
+                          icon: const Icon(OgLIcons.add),
                           label: Text(_guestNoAccount
                               ? OgLI18n.instance.t('login', 'signIn')
                               : _t('newRepo')),
                         )
                       : FilledButton.tonalIcon(
                           onPressed: _goDiscover,
-                          icon: const Icon(Icons.search),
+                          icon: const Icon(OgLIcons.search),
                           label: Text(OgLI18n.instance.t('shell', 'goSearch')),
                         ),
                 ),
@@ -758,7 +769,7 @@ class _DashboardPageState extends State<DashboardPage> {
         controller: _scroll,
         child: FloatingActionButton.extended(
           onPressed: _createRepoOrLogin,
-          icon: const Icon(Icons.add),
+          icon: const Icon(OgLIcons.add),
           label: Text(_guestNoAccount
               ? OgLI18n.instance.t('login', 'signIn')
               : _t('newRepo')),

@@ -205,7 +205,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
             bottom: OgLSpace.lg,
             child: FloatingActionButton.extended(
               onPressed: _busy ? null : () => _create(),
-              icon: const Icon(Icons.add),
+              icon: const Icon(OgLIcons.add),
               label: Text(_t('create')),
             ),
           ),
@@ -219,7 +219,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
           if (widget.canWrite)
             IconButton(
               tooltip: _t('create'),
-              icon: const Icon(Icons.add, size: OgLIconSize.md),
+              icon: const Icon(OgLIcons.add, size: OgLIconSize.md),
               onPressed: _busy ? null : () => _create(),
             ),
         ],
@@ -278,7 +278,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     }
     if (_items.isEmpty) {
       return OgLAsyncEmptyPane(
-        icon: Icons.local_offer_outlined,
+        icon: OgLIcons.localOfferOutlined,
         text: _t('empty'),
         action: widget.canWrite
             ? FilledButton.tonal(
@@ -324,7 +324,7 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
   /// 单行标签：统一用 OgLListRow（与其它列表页同款，见动效审查 D2）。
   Widget _tagTile(BuildContext context, GhTag tag) {
     return OgLListRow(
-      leading: const OgLTonalIcon(Icons.local_offer_outlined),
+      leading: const OgLTonalIcon(OgLIcons.localOfferOutlined),
       title: tag.name,
       subtitle: tag.sha.length > 7 ? tag.sha.substring(0, 7) : tag.sha,
       titleMono: true,
@@ -358,6 +358,9 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _sha = TextEditingController();
 
+  /// 校验失败时内联提示（此前空输入静默 return，点了「创建」零反馈）。
+  bool _showError = false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -375,12 +378,28 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
           TextField(
             controller: _name,
             autofocus: true,
-            decoration: InputDecoration(labelText: _t('tagName')),
+            onChanged: (_) {
+              if (_showError) {
+                setState(() => _showError = false);
+              }
+            },
+            decoration: InputDecoration(
+              labelText: _t('tagName'),
+              errorText: _showError ? _t('nameRequired') : null,
+            ),
           ),
           const SizedBox(height: OgLSpace.md),
           TextField(
             controller: _sha,
-            decoration: InputDecoration(labelText: _t('targetSha')),
+            onChanged: (_) {
+              if (_showError) {
+                setState(() => _showError = false);
+              }
+            },
+            decoration: InputDecoration(
+              labelText: _t('targetSha'),
+              errorText: _showError ? _t('shaRequired') : null,
+            ),
           ),
         ],
       ),
@@ -394,6 +413,7 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
             final String name = _name.text.trim();
             final String sha = _sha.text.trim();
             if (name.isEmpty || sha.isEmpty) {
+              setState(() => _showError = true);
               return;
             }
             Navigator.of(context).pop(_TagDraft(name: name, sha: sha));

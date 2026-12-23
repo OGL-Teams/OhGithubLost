@@ -1,12 +1,14 @@
 {
-  "title": "Tags",
-  "empty": "Ingen tags endnu",
-  "loadFailed": "Tags kunne ikke indlæses",
-  "create": "Nyt tag",
-  "createTitle": "Opret tag",
-  "tagName": "Tagnavn",
-  "targetSha": "SHA for målcommit",
+  "title": "Mærkater",
+  "empty": "Der er endnu ingen etiketter",
+  "loadFailed": "Fejl ved indlæsning af etiketter",
+  "create": "Opret ny etiket",
+  "createTitle": "Opret etiket",
+  "tagName": "Etiketnavn",
+  "targetSha": "Målcommitens SHA",
   "delete": "Slet",
-  "deleteTitle": "Slet tag",
-  "deleteBody": "Taggen »{name}« slettes. Selve commitene påvirkes ikke. Handlingen kan ikke fortrydes."
+  "deleteTitle": "Slet mærkat",
+  "deleteBody": "Mærket «{name}» slettes. Indsendelsen selv påvirkes ikke. Denne handling kan ikke fortrydes.",
+  "nameRequired": "Indtast et etiketnavn",
+  "shaRequired": "Indtast målets commit-SHA"
 }

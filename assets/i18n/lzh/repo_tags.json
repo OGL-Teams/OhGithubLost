@@ -8,5 +8,7 @@
   "targetSha": "所向提交 SHA",
   "delete": "删",
   "deleteTitle": "删签",
-  "deleteBody": "将删去签「{name}」，提交自身无损。此事不可复。"
+  "deleteBody": "将删去签「{name}」，提交自身无损。此事不可复。",
+  "nameRequired": "请填标签之名",
+  "shaRequired": "请填所指提交之 SHA"
 }

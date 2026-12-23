@@ -115,7 +115,7 @@ mixin GhApiReposMixin on GhApiBase {
         if (defaultBranch != null) 'default_branch': defaultBranch,
         if (homepage != null) 'homepage': homepage,
         if (archived != null) 'archived': archived,
-        if (topics != null) 'topics': topics,
+        // topics 不在 PATCH /repos 上（GitHub 会静默忽略）：走 updateTopics。
       },
       label: 'PATCH /repos/$fullName',
     ));
@@ -126,6 +126,24 @@ mixin GhApiReposMixin on GhApiBase {
       _defaultBranchMemo[fullName] = defaultBranch;
     }
     return GhRepo.fromJson(response.jsonObject ?? const <String, dynamic>{});
+  }
+
+  /// 设置仓库 topics（`PUT /repos/{r}/topics`，与 PATCH /repos 分离）。
+  Future<List<String>> updateTopics(
+    String fullName,
+    List<String> topics,
+  ) async {
+    final response = await client.send(GhRequest(
+      path: '/repos/$fullName/topics',
+      method: NetMethod.put,
+      body: <String, Object?>{'names': topics},
+      label: 'PUT topics',
+    ));
+    final Object? names = response.jsonObject?['names'];
+    if (names is List) {
+      return names.map((Object? e) => '$e').toList();
+    }
+    return topics;
   }
 
   /// 删除仓库（**危险操作**，调用方必须先二次确认）。

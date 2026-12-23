@@ -37,7 +37,7 @@ const int _maxUnzippedBytes = 256 * 1024 * 1024;
 /// 单条目解压上限（防单文件 zip bomb）。
 const int _perEntryBytes = 64 * 1024 * 1024;
 
-class IxActionLogsException implements Exception {
+class IxActionLogsException implements Exception, OgLError {
   /// 创建异常。
   const IxActionLogsException(this.message, {this.statusCode});
 
@@ -46,6 +46,22 @@ class IxActionLogsException implements Exception {
 
   /// HTTP 状态码（若已拿到响应）。
   final int? statusCode;
+
+  @override
+  String get code => 'OGL-IX-${statusCode ?? 500}';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.ix;
+
+  @override
+  String get userKey => statusCode == 404 ? 'errorNotFound' : 'errorNetwork';
+
+  @override
+  bool get retryable => (statusCode ?? 500) >= 500;
+
+  @override
+  Map<String, Object?>? get data =>
+      statusCode == null ? null : <String, Object?>{'status': statusCode};
 
   @override
   String toString() => 'IxActionLogsException(${statusCode ?? '-'})：$message';
@@ -168,7 +184,13 @@ class IxActionLogs {
           '日志压缩包解压后过大（超过 ${_maxUnzippedBytes ~/ (1024 * 1024)} MB）',
         );
       }
-      out[_labelOf(file.name)] = utf8.decode(raw, allowMalformed: true);
+      // ★ 1C P1-3：同一 job 有多个步骤文件（job/1_a.txt、job/2_b.txt），
+      //   旧实现同名列互相覆盖只剩最后一个 —— 按出现顺序拼接。
+      final String label = _labelOf(file.name);
+      final String text = utf8.decode(raw, allowMalformed: true);
+      final String? prev = out[label];
+      out[label] =
+          prev == null ? text : (prev.endsWith('\n') ? prev : '$prev\n') + text;
     }
     return out;
   }

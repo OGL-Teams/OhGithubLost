@@ -8,11 +8,9 @@
   "draftCount": "{count} uncommitted dwafts",
   "drafts": "Dwafts",
   "gists": "Gists :3",
-  "gistsDesc": "Code snippets: wist, detaiws, new, edit, dewete uwu",
   "logout": "Wog out cuwwent account",
   "logoutDesc": "Wogging out dewetes da wocal Token; wemote data is unaffected.",
   "mine": "Mine uwu",
-  "noDrafts": "No uncommitted dwafts, owo",
   "noTokenSwitch": "No Token avaiwabwe fow @{login}; switch denied :(",
   "notLoggedIn": "Not wogged in (go to \"Wogin\" to add a Token and bwowse pwivate wepos)",
   "remove": "Wemove",
@@ -21,10 +19,8 @@
   "removeFailed": "Wemovaw failed: {error}",
   "removeTitle": "Wemove Account",
   "removed": "Wemoved :3",
+  "settings": "Settings :3",
   "switch": "Switch owo",
   "switchFailed": "Switch failed: {error} uwu",
-  "switchable": "Switchabwe",
-  "switched": "Switched uwu",
-  "settings": "Settings :3",
-  "settingsDesc": "Appeawance · Netwowk · About"
+  "switched": "Switched uwu"
 }

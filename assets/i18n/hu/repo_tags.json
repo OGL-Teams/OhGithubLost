@@ -1,12 +1,14 @@
 {
-  "title": "Címkék",
+  "title": "Címke",
   "empty": "Még nincs címke",
-  "loadFailed": "A címkék betöltése nem sikerült",
-  "create": "Új címke",
+  "loadFailed": "A címkék betöltése sikertelen",
+  "create": "Címke létrehozása",
   "createTitle": "Címke létrehozása",
   "tagName": "Címke neve",
   "targetSha": "Célkommit SHA-ja",
   "delete": "Törlés",
   "deleteTitle": "Címke törlése",
-  "deleteBody": "A(z) „{name}” tag törlődik. Maguk a commitok nem érintettek. A művelet nem vonható vissza."
+  "deleteBody": "A(z) „{name}” címke törlésre kerül, magára a bejegyzésre ez nem lesz hatással. Ez a művelet nem vonható vissza.",
+  "nameRequired": "Kérjük, adja meg a címke nevét",
+  "shaRequired": "Adja meg a célkommittálás SHA-azonosítóját"
 }

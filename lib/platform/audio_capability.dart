@@ -70,7 +70,7 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
     }
     try {
       onError(error);
-    } catch (_) {}
+    } catch (_) {/* 错误回调自身失败不再上抛 */}
   }
 
   @override
@@ -103,7 +103,7 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
             // ★ 6 P3-13：初始化期间已 dispose → 立即释放，不置 _ready。
             try {
               soloud.deinit();
-            } catch (_) {}
+            } catch (_) {/* deinit 失败无补救 */}
             return false;
           }
           _ready = true;
@@ -138,7 +138,7 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
     if (pending != null) {
       try {
         await pending;
-      } catch (_) {}
+      } catch (_) {/* 初始化失败已由调用方记录 */}
     }
     if (!_ready) {
       return;

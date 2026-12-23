@@ -1,4 +1,5 @@
 {
+  "cancel": "Batal",
   "column": "Lajur",
   "commitFailedConflict": "Komit gagal ({conflict}): {detail}",
   "commitFailedDetail": "Komit gagal: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Masukkan nombor baris",
   "line": "Baris",
   "preview": "Pratonton (baca sahaja)",
-  "previewTruncated": "{text}\n…（pratonton dipendekkan）",
   "queuedInBackground": "Sedang dikomit, anda akan dimaklumkan selepas siap",
   "redo": "Buat semula",
   "save": "Simpan",
   "stats": "{lines} baris · {chars} aksara",
-  "undo": "Undur",
-  "unsaved": " ·belum disimpan",
-  "unsavedDot": "●",
-  "wrapOff": "Matikan pembalakan automatik",
-  "wrapOn": "Hidupkan pembalakan automatik",
-  "cancel": "Batal",
   "tokenFoundBody": "{count} kemungkinan kunci rahsia ditemui di {where}. Memuat naik akan menerbitkannya ke repositori. Teruskan?",
   "tokenFoundTitle": "Kemungkinan kunci rahsia dalam kod",
   "tokenScanFoundHint": "Kemungkinan kunci rahsia ditemui di {where}. Ini repositori persendirian — semak sebelum dikongsi.",
-  "uploadAnyway": "Muat naik juga"
+  "undo": "Undur",
+  "unsaved": " ·belum disimpan",
+  "unsavedDot": "●",
+  "uploadAnyway": "Muat naik juga",
+  "wrapOff": "Matikan pembalakan automatik",
+  "wrapOn": "Hidupkan pembalakan automatik"
 }

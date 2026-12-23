@@ -137,7 +137,7 @@ abstract final class OgLShaderWarmUp {
       progress.value = 0;
       try {
         onFail?.call(error);
-      } catch (_) {}
+      } catch (_) {/* 失败回调自身异常不外抛 */}
     } finally {
       _running = false;
     }
@@ -145,7 +145,7 @@ abstract final class OgLShaderWarmUp {
       // onDone 放在 try 之外：回调抛错不应被误判成「编译失败」。
       try {
         onDone?.call(watch.elapsedMilliseconds);
-      } catch (_) {}
+      } catch (_) {/* 完成回调异常不外抛 */}
     }
     return ok;
   }

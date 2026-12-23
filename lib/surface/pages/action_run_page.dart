@@ -27,6 +27,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
@@ -373,11 +374,11 @@ class _ActionRunPageState extends State<ActionRunPage> {
     return Card(
       margin: const EdgeInsets.only(bottom: OgLSpace.sm),
       child: ListTile(
-        leading: const Icon(Icons.inventory_2_outlined),
+        leading: const Icon(OgLIcons.inventory2Outlined),
         title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: meta.isEmpty ? null : Text(meta),
         trailing: IconButton(
-          icon: const Icon(Icons.download_outlined),
+          icon: const Icon(OgLIcons.downloadOutlined),
           // 已过期的产物点了也只是失败，直接禁用比让它报错更诚实。
           tooltip: _t('downloadArtifact'),
           onPressed:
@@ -490,20 +491,20 @@ class _ActionRunPageState extends State<ActionRunPage> {
 
   IconData _statusIcon(String status, String conclusion) {
     if (status != 'completed') {
-      return Icons.sync;
+      return OgLIcons.sync;
     }
     switch (conclusion) {
       case 'success':
-        return Icons.check_circle;
+        return OgLIcons.checkCircle;
       case 'failure':
       case 'timed_out':
       case 'startup_failure':
-        return Icons.error;
+        return OgLIcons.error;
       case 'cancelled':
       case 'skipped':
-        return Icons.cancel;
+        return OgLIcons.cancel;
       default:
-        return Icons.help_outline;
+        return OgLIcons.helpOutline;
     }
   }
 
@@ -567,12 +568,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
                     height: 18,
                     child: OgLInlineSpinner(),
                   )
-                : const Icon(Icons.download_outlined),
+                : const Icon(OgLIcons.downloadOutlined),
             tooltip: _t('downloadLog'),
             onPressed: _busyLogs ? null : () => unawaited(_downloadLogs()),
           ),
           IconButton(
-            icon: const Icon(Icons.receipt_long),
+            icon: const Icon(OgLIcons.receiptLong),
             tooltip: _t('viewLogs'),
             onPressed: () {
               Navigator.of(context).push<void>(

@@ -16,5 +16,5 @@
   "title": "実行ログ",
   "toggleSearch": "ログ内容を検索",
   "copied": "{label} をコピーしました",
-  "nothingToDownload": "No logs available to download"
+  "nothingToDownload": "ダウンロード可能なログはありません"
 }

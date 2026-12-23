@@ -1,4 +1,5 @@
 {
+  "cancel": "Batal",
   "column": "Kolom",
   "commitFailedConflict": "Gagal commit ({conflict}): {detail}",
   "commitFailedDetail": "Gagal commit: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Masukkan nomor baris",
   "line": "Baris",
   "preview": "Pratinjau (hanya baca)",
-  "previewTruncated": "{text}\n…(pratinjau dipotong)",
   "queuedInBackground": "Sedang terkomit; Anda akan diberi tahu setelah selesai",
   "redo": "Ulangi",
   "save": "Simpan",
   "stats": "{lines} baris · {chars} karakter",
-  "undo": "Urungkan",
-  "unsaved": " ·Belum disimpan",
-  "unsavedDot": "●",
-  "wrapOff": "Matikan pembungkusan baris otomatis",
-  "wrapOn": "Aktifkan pembungkusan baris otomatis",
-  "cancel": "Batal",
   "tokenFoundBody": "Ditemukan {count} kemungkinan kunci rahasia di {where}. Mengunggah akan mempublikasikannya ke repositori. Lanjutkan?",
   "tokenFoundTitle": "Kemungkinan kunci rahasia dalam kode",
   "tokenScanFoundHint": "Ditemukan kemungkinan kunci rahasia di {where}. Ini repositori privat — periksa sebelum dibagikan.",
-  "uploadAnyway": "Tetap unggah"
+  "undo": "Urungkan",
+  "unsaved": " ·Belum disimpan",
+  "unsavedDot": "●",
+  "uploadAnyway": "Tetap unggah",
+  "wrapOff": "Matikan pembungkusan baris otomatis",
+  "wrapOn": "Aktifkan pembungkusan baris otomatis"
 }

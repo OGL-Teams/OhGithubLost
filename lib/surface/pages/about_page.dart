@@ -140,7 +140,7 @@ class AboutPage extends StatelessWidget {
       return null;
     }
     return IconButton(
-      icon: const Icon(Icons.arrow_back),
+      icon: const Icon(OgLIcons.arrowBack),
       tooltip: OgLI18n.instance.t('common', 'close'),
       onPressed: () => Navigator.of(context).maybePop(),
     );
@@ -246,7 +246,7 @@ class AboutPage extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       const OgLTonalIcon(
-                        Icons.apps,
+                        OgLIcons.apps,
                         tone: OgLTone.primary,
                         size: 56,
                         iconSize: 28,
@@ -294,7 +294,7 @@ class AboutPage extends StatelessWidget {
                     OgLMd3Row(
                       title: _t('developer'),
                       subtitle: OgLProjectInfo.mainDeveloper,
-                      leading: const OgLTonalIcon(Icons.person_outline),
+                      leading: const OgLTonalIcon(OgLIcons.personOutline),
                     ),
                     OgLMd3Row(
                       title: _t('repo'),
@@ -318,7 +318,7 @@ class AboutPage extends StatelessWidget {
                       title: _t('license'),
                       subtitle:
                           '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-                      leading: const OgLTonalIcon(Icons.gavel_outlined),
+                      leading: const OgLTonalIcon(OgLIcons.gavelOutlined),
                       // 许可全文有链接却没给出口：点开即看官方原文。
                       onTap: OgLProjectInfo.licenseUrl.isEmpty
                           ? null
@@ -343,8 +343,8 @@ class AboutPage extends StatelessWidget {
                     'donateTileDesc',
                     args: <String, String>{'repo': OgLProjectInfo.repoFullName},
                   ),
-                  leading:
-                      const OgLTonalIcon(Icons.favorite, tone: OgLTone.error),
+                  leading: const OgLTonalIcon(OgLIcons.favorite,
+                      tone: OgLTone.error),
                   trailing: const Icon(
                     OgLIcons.openExternal,
                     size: OgLIconSize.md,
@@ -396,14 +396,14 @@ class AboutPage extends StatelessWidget {
                       if (snapshot.trustWarnings.isEmpty)
                         OgLMd3Row(
                           title: _t('trustChainOk'),
-                          leading: const Icon(Icons.verified_outlined),
+                          leading: const Icon(OgLIcons.verifiedOutlined),
                         )
                       else
                         for (final Object warning in snapshot.trustWarnings)
                           OgLMd3Row(
                             title: warning.toString(),
                             leading: Icon(
-                              Icons.warning_amber_rounded,
+                              OgLIcons.warningAmberRounded,
                               color: theme.colorScheme.error,
                             ),
                           ),
@@ -510,23 +510,23 @@ class AboutPage extends StatelessWidget {
         OgLSectionHeader(_t('licenseCare')),
         OgLMd3Row(
           title: _t('licenseWhyApache'),
-          leading: const Icon(Icons.gavel_outlined),
+          leading: const Icon(OgLIcons.gavelOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: _t('licenseWhyOthers'),
-          leading: const Icon(Icons.description_outlined),
+          leading: const Icon(OgLIcons.descriptionOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: _t('licenseWhyNoCopyleft'),
-          leading: const Icon(Icons.verified_outlined),
+          leading: const Icon(OgLIcons.verifiedOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'Ubuntu Mono · UFL 1.0',
           subtitle: _t('viewLicenses'),
-          leading: const Icon(Icons.font_download_outlined),
+          leading: const Icon(OgLIcons.fontDownloadOutlined),
           trailing: const Icon(OgLIcons.openExternal, size: OgLIconSize.md),
           onTap: () =>
               unawaited(_openUrl(context, 'https://design.ubuntu.com/font/')),
@@ -540,19 +540,19 @@ class AboutPage extends StatelessWidget {
         OgLMd3Row(
           title: OgLProjectInfo.mainDeveloper,
           subtitle: _t('developer'),
-          leading: const Icon(Icons.manage_accounts_outlined),
+          leading: const Icon(OgLIcons.manageAccountsOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'OGL Bot',
           subtitle: _t('contributorAutomation'),
-          leading: const Icon(Icons.smart_toy_outlined),
+          leading: const Icon(OgLIcons.smartToyOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(
           title: 'yingo-server',
           subtitle: _t('contributorCommit'),
-          leading: const Icon(Icons.person_outline),
+          leading: const Icon(OgLIcons.personOutline),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
       ];
@@ -626,7 +626,7 @@ class AboutPage extends StatelessWidget {
         if (last == null)
           OgLMd3Row(
             title: OgLI18n.instance.t('shell', 'permSelfTestPending'),
-            leading: const Icon(Icons.hourglass_empty),
+            leading: const Icon(OgLIcons.hourglassEmpty),
           )
         else ...<Widget>[
           _KeyValueRow(
@@ -642,10 +642,10 @@ class AboutPage extends StatelessWidget {
                   : info.status.name,
               leading: Icon(
                 info.actionable
-                    ? Icons.error_outline
+                    ? OgLIcons.errorOutline
                     : (info.ready
-                        ? Icons.check_circle_outline
-                        : Icons.help_outline),
+                        ? OgLIcons.checkCircleOutline
+                        : OgLIcons.helpOutline),
                 color: info.actionable ? theme.colorScheme.error : null,
               ),
             ),
@@ -784,7 +784,7 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
       title: _t('checkUpdate'),
       subtitle: _subtitle,
       leading: OgLTonalIcon(
-        newer ? Icons.system_update_alt : Icons.update,
+        newer ? OgLIcons.systemUpdateAlt : OgLIcons.update,
         tone: newer ? OgLTone.primary : OgLTone.neutral,
       ),
       subtitleMaxLines: 2,
@@ -920,7 +920,7 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Icon(
-                        Icons.format_quote,
+                        OgLIcons.formatQuote,
                         size: 36,
                         color: theme.colorScheme.primary,
                       ),

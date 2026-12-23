@@ -219,10 +219,18 @@ class PagedController<T> extends ChangeNotifier {
       error = null;
       _notify();
       // 用户显式刷新 → 让只读端点缓存失效，保证真的回源（R4）。
+      // 回调失败不得让 loading 永久为 true（后续 refresh/loadMore 全被挡）。
       if (force && onManualRefresh != null) {
-        await onManualRefresh!();
+        try {
+          await onManualRefresh!();
+        } catch (e) {
+          loading = false;
+          error = ogLUserError(e);
+          _notify();
+          return;
+        }
       }
-      items.clear();
+      // ★ 8C P1-1：刷新不再先清空 items（失败会整页变空）；成功后再替换。
       _page = 1;
       done = false;
       error = null;
@@ -238,6 +246,9 @@ class PagedController<T> extends ChangeNotifier {
       if (_disposed || generation != _generation) {
         // 过期响应：期间用户已刷新 / 切换筛选，这份数据不再可信。
         return;
+      }
+      if (reset) {
+        items.clear();
       }
       _appendDeduped(list);
       if (list.length < pageSize) {

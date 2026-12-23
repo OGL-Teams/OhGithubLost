@@ -56,6 +56,9 @@ ALLOW_FILES = {
     'lib/surface/core/i18n/og_l_i18n.dart',
     # 语言名称本地化数据表（值即各语言名称，本身是译文）。
     'lib/surface/core/i18n/og_l_language_names.dart',
+    'lib/surface/core/i18n/og_l_language_names_data.dart',
+    'lib/surface/core/i18n/og_l_language_names_data_a.dart',
+    'lib/surface/core/i18n/og_l_language_names_data_b.dart',
     # 结构化日志诊断串：只写磁盘日志文件，用户永远看不到。
     'lib/surface/controller/og_l_diagnostics.dart',
 }

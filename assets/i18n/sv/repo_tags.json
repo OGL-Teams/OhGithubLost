@@ -1,12 +1,14 @@
 {
-  "title": "Taggar",
-  "empty": "Inga taggar ännu",
-  "loadFailed": "Det gick inte att läsa in taggar",
-  "create": "Ny tagg",
-  "createTitle": "Skapa tagg",
-  "tagName": "Tagnamn",
+  "title": "Tagg",
+  "empty": "Inga etiketter ännu",
+  "loadFailed": "Misslyckades med att ladda etiketter",
+  "create": "Skapa ny etikett",
+  "createTitle": "Skapa etikett",
+  "tagName": "Etikettname",
   "targetSha": "Målcommitens SHA",
   "delete": "Ta bort",
-  "deleteTitle": "Ta bort tagg",
-  "deleteBody": "Taggen ”{name}” tas bort. Själva commiterna påverkas inte. Åtgärden kan inte ångras."
+  "deleteTitle": "Ta bort etikett",
+  "deleteBody": "Etiketten ”{name}” kommer att tas bort. Inlämningen i sig påverkas inte. Denna åtgärd kan inte ångras.",
+  "nameRequired": "Ange en etikettnamn",
+  "shaRequired": "Ange målets commit-SHA"
 }

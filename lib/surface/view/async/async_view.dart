@@ -26,8 +26,9 @@ class AsyncView<T> extends StatelessWidget {
   const AsyncView({
     required this.controller,
     required this.builder,
-    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyIcon = OgLIcons.inboxOutlined,
     this.emptyText,
+    this.emptySubtitle,
     this.emptyAction,
     this.fill = true,
     super.key,
@@ -45,7 +46,11 @@ class AsyncView<T> extends StatelessWidget {
   /// 空态文案。
   final String? emptyText;
 
-  /// 空态动作（可选）。
+  /// 空态次要说明（U11：解释「下一步做什么」；可选，透传
+  /// [OgLAsyncEmptyPane.subtitle]）。
+  final String? emptySubtitle;
+
+  /// 空态主 CTA（可选；U11 规定至多一个主按钮）。
   final Widget? emptyAction;
 
   /// 是否占满父级剩余空间（放在 `Expanded` 里时为 true；
@@ -81,6 +86,7 @@ class AsyncView<T> extends StatelessWidget {
               final Widget empty = OgLAsyncEmptyPane(
                 icon: emptyIcon,
                 text: emptyText ?? _t('noContent'),
+                subtitle: emptySubtitle,
                 action: emptyAction,
               );
               final String? emptySoft = controller.softError;
@@ -184,19 +190,28 @@ class OgLAsyncSkeleton extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     // 矮窗（横屏）下 8 行固定高度会溢出：外包 SingleChildScrollView，
     // 高窗不滚动（内容小于约束），矮窗可滚（加载占位也应可看全）。
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (int i = 0; i < rows.clamp(1, 6); i++) ...<Widget>[
-              if (i > 0) const SizedBox(height: OgLSpace.lg),
-              _row(scheme),
-            ],
-          ],
+    // 读屏播报（v28 · U5）：骨架是纯装饰块，整块收敛成一条「加载」公告，
+    // 内部色块不暴露语义。
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: _t('loading'),
+      child: ExcludeSemantics(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < rows.clamp(1, 6); i++) ...<Widget>[
+                  if (i > 0) const SizedBox(height: OgLSpace.lg),
+                  _row(scheme),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -294,8 +309,11 @@ class OgLAsyncTopSkeleton extends StatelessWidget {
       rowHeight: rowHeight,
       leadingSize: leadingSize,
     );
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
+    // 非滚动、按内容收缩：放进 SliverToBoxAdapter（首页）时主轴高度无界，
+    // ListView 会直接抛 unbounded height。
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
           padding: OgLSpace.pageHorizontalTop,
@@ -326,7 +344,13 @@ class OgLAsyncErrorPane extends StatelessWidget {
     super.key,
   });
 
+  /// 面向用户的错误原因（**已本地化的完整句子**，U11 契约）。
+  ///
+  /// 由 `ogLUserError` / `AsyncSource.error` 产出；面板不做二次拼接，
+  /// 也不再把异常栈或英文原始信息透出。
   final String message;
+
+  /// 重试回调。
   final Future<void> Function() onRetry;
 
   @override
@@ -349,36 +373,55 @@ class OgLAsyncErrorPane extends StatelessWidget {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                OgLTonalIcon(
-                  Icons.error_outline,
-                  tone: OgLTone.error,
-                  size: short ? 48 : 64,
-                  iconSize: short ? 24 : 30,
-                ),
-                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                ),
-                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
-                if (short)
-                  FilledButton.tonal(
-                    onPressed: onRetry,
-                    child: Text(_t('retry')),
-                  )
-                else
-                  FilledButton.tonalIcon(
-                    onPressed: onRetry,
-                    icon: const Icon(OgLIcons.refresh),
-                    label: Text(_t('retry')),
+            // 读屏播报（v28 · U5）：错误面板出现即整块朗读一次原因；
+            // label 承载 `message`，内部同文案 Text 走 ExcludeSemantics
+            // 避免「原因念两遍」；重试按钮不排除，仍可单独聚焦触发。
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              label: message,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: OgLTonalIcon(
+                      OgLIcons.errorOutline,
+                      tone: OgLTone.error,
+                      size: short ? 48 : 64,
+                      iconSize: short ? 24 : 30,
+                    ),
                   ),
-              ],
+                  SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
+                  ExcludeSemantics(
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                    ),
+                  ),
+                  SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
+                  // 48dp 命中下限（U5）：按钮自身约 40dp 高，外包最小尺寸约束，
+                  // 视觉不变、命中区达到 48dp 无障碍要求。
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: OgLSpace.huge,
+                      minHeight: OgLSpace.huge,
+                    ),
+                    child: short
+                        ? FilledButton.tonal(
+                            onPressed: onRetry,
+                            child: Text(_t('retry')),
+                          )
+                        : FilledButton.tonalIcon(
+                            onPressed: onRetry,
+                            icon: const Icon(OgLIcons.refresh),
+                            label: Text(_t('retry')),
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -405,7 +448,9 @@ class OgLAsyncEmptyPane extends StatelessWidget {
   /// 可选副标题：给"下一步做什么"留一行解释（可选，兼容既有调用方）。
   final String? subtitle;
 
-  /// 可选动作（保持可选，避免大面积调用方编译错）。
+  /// 可选主 CTA（U11 空态规范：至多一个主按钮，通常是刷新/新建/前往）。
+  ///
+  /// 保持可选，避免大面积调用方编译错；缺省时只呈现图标 + 文案 + 副标题。
   final Widget? action;
 
   /// 列表类页面置顶（默认居中，兼容既有页面；详见 P1-3）。
@@ -414,33 +459,47 @@ class OgLAsyncEmptyPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    // 读屏播报（v28 · U5）：空态出现即把「一句话 + 可选副标题」读成一条；
+    // 内部同文案 Text 走 ExcludeSemantics 防重复朗读，动作按钮保留可聚焦。
+    final String semanticLabel = subtitle == null ? text : '$text\n$subtitle';
     final Widget pane = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
       child: Padding(
         padding: const EdgeInsets.all(OgLSpace.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            OgLTonalIcon(icon, size: 64, iconSize: 30),
-            const SizedBox(height: OgLSpace.lg),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (subtitle != null) ...<Widget>[
-              const SizedBox(height: OgLSpace.sm),
-              Text(
-                subtitle!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          label: semanticLabel,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: OgLTonalIcon(icon, size: 64, iconSize: 30),
               ),
-            ],
-            if (action != null) ...<Widget>[
               const SizedBox(height: OgLSpace.lg),
-              action!,
+              ExcludeSemantics(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              if (subtitle != null) ...<Widget>[
+                const SizedBox(height: OgLSpace.sm),
+                ExcludeSemantics(
+                  child: Text(
+                    subtitle!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              ],
+              if (action != null) ...<Widget>[
+                const SizedBox(height: OgLSpace.lg),
+                action!,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -465,7 +524,10 @@ class OgLAsyncSoftErrorBar extends StatelessWidget {
     super.key,
   });
 
+  /// 面向用户的刷新失败原因（已本地化）。
   final String message;
+
+  /// 关闭回调。
   final VoidCallback onDismiss;
 
   @override
@@ -473,29 +535,41 @@ class OgLAsyncSoftErrorBar extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          OgLSpace.lg,
-          OgLSpace.sm,
-          OgLSpace.xxs,
-          OgLSpace.sm,
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.warning_amber_rounded, color: scheme.onErrorContainer),
-            const SizedBox(width: OgLSpace.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: scheme.onErrorContainer),
+      // 读屏播报（v28 · U5）：刷新失败条出现即朗读原因（label 承载），
+      // 内部同文案 Text 排除，避免念两遍；关闭按钮 48dp 命中（IconButton 默认）。
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: message,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg,
+            OgLSpace.sm,
+            OgLSpace.xxs,
+            OgLSpace.sm,
+          ),
+          child: Row(
+            children: <Widget>[
+              ExcludeSemantics(
+                child: Icon(OgLIcons.warningAmberRounded,
+                    color: scheme.onErrorContainer),
               ),
-            ),
-            IconButton(
-              icon: Icon(Icons.close, color: scheme.onErrorContainer),
-              tooltip: _t('ignore'),
-              onPressed: onDismiss,
-            ),
-          ],
+              const SizedBox(width: OgLSpace.sm),
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Text(
+                    message,
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(OgLIcons.close, color: scheme.onErrorContainer),
+                tooltip: _t('ignore'),
+                onPressed: onDismiss,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -513,7 +587,7 @@ class OgLAsyncSoftErrorBar extends StatelessWidget {
 ///     itemCountOf: (List<Map<String, dynamic>> files) => files.length,
 ///     itemBuilder: (BuildContext c, List<Map<String, dynamic>> files, int i) =>
 ///         _fileTile(files[i]),
-///     emptyIcon: Icons.description_outlined,
+///     emptyIcon: OgLIcons.descriptionOutlined,
 ///     emptyText: _t('noChangedFiles'),
 ///   ),
 /// ]),
@@ -533,6 +607,7 @@ class OgLAsyncSliver<T> extends StatelessWidget {
     required this.itemBuilder,
     required this.emptyIcon,
     this.emptyText,
+    this.emptySubtitle,
     this.emptyAction,
     this.padding = EdgeInsets.zero,
     super.key,
@@ -553,7 +628,10 @@ class OgLAsyncSliver<T> extends StatelessWidget {
   /// 空态文案（缺省用 `noContent`）。
   final String? emptyText;
 
-  /// 空态动作（可选，透传给 [OgLAsyncEmptyPane]）。
+  /// 空态次要说明（可选，透传给 [OgLAsyncEmptyPane.subtitle]）。
+  final String? emptySubtitle;
+
+  /// 空态主 CTA（可选，透传给 [OgLAsyncEmptyPane]）。
   final Widget? emptyAction;
 
   /// 行内边距。
@@ -608,6 +686,7 @@ class OgLAsyncSliver<T> extends StatelessWidget {
             final Widget empty = OgLAsyncEmptyPane(
               icon: emptyIcon,
               text: emptyText ?? _t('noContent'),
+              subtitle: emptySubtitle,
               action: emptyAction,
             );
             final String? emptySoft = controller.softError;
@@ -655,7 +734,12 @@ class OgLAsyncSliver<T> extends StatelessWidget {
 /// 会把行高撑开。这里固定为 20dp / 2.4dp 描边（视觉重量与 16dp 图标相当）。
 class OgLInlineSpinner extends StatelessWidget {
   /// 创建。
-  const OgLInlineSpinner({this.size = 20, this.strokeWidth = 2.4, super.key});
+  const OgLInlineSpinner({
+    this.size = 20,
+    this.strokeWidth = 2.4,
+    this.semanticLabel,
+    super.key,
+  });
 
   /// 直径。
   final double size;
@@ -663,10 +747,22 @@ class OgLInlineSpinner extends StatelessWidget {
   /// 描边宽度。
   final double strokeWidth;
 
+  /// 读屏文案（缺省取 `shell.loading`；调用方有更具体语境时可覆盖）。
+  final String? semanticLabel;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: CircularProgressIndicator(strokeWidth: strokeWidth),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        liveRegion: true,
+        label: semanticLabel ?? _t('loading'),
+        // 进度条自身的百分比语义对小尺寸行内环没有意义，整块收敛成
+        // 一条「加载」公告（v28 · U5）。
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: CircularProgressIndicator(strokeWidth: strokeWidth),
+          ),
+        ),
       );
 }

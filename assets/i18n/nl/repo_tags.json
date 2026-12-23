@@ -1,12 +1,14 @@
 {
   "title": "Tags",
-  "empty": "Nog geen tags",
-  "loadFailed": "Laden van tags mislukt",
-  "create": "Nieuwe tag",
-  "createTitle": "Tag aanmaken",
-  "tagName": "Naam van de tag",
+  "empty": "Er zijn nog geen labels",
+  "loadFailed": "Laden van labels mislukt",
+  "create": "Nieuw label",
+  "createTitle": "Label aanmaken",
+  "tagName": "Naam van het label",
   "targetSha": "Doelcommit-SHA",
   "delete": "Verwijderen",
-  "deleteTitle": "Tag verwijderen",
-  "deleteBody": "Tag «{name}» wordt verwijderd; de commits zelf worden niet gewijzigd. Deze actie kan niet worden ongedaan gemaakt."
+  "deleteTitle": "Label verwijderen",
+  "deleteBody": "Het label «{name}» wordt verwijderd. De inzending zelf blijft ongewijzigd. Deze actie kan niet worden ongedaan gemaakt.",
+  "nameRequired": "Vul de labelnaam in",
+  "shaRequired": "Vul de SHA van de doelfixatie in"
 }

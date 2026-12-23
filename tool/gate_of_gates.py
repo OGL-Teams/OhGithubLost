@@ -51,6 +51,15 @@ GATES: list[tuple[str, list[str], str]] = [
     ('version_sync', [], '[version_sync] 一致：'),
     # ★ M3 Accessibility 收口：语义色 WCAG 对比度门禁（调色回归拦截）。
     ('contrast_audit', [], '语义色对比度审计'),
+    # ★ v28 架构门禁（§16 Q2：反向验证/错 CWD 覆盖扩到新门禁）。
+    ('arch_audit', ['--fatal'], '分层审计 v2'),
+    ('gate_i18n_shards', ['--fatal'], 'i18n 分片门禁'),
+    ('warn_audit', [], 'warn_audit'),
+    ('state_audit', [], 'state_audit'),
+    ('size_audit', ['--fatal'], '体积审计'),
+    ('ux_copy_audit', ['--fatal'], '用户文案门禁'),
+    ('log_fidelity_audit', ['--fatal'], '日志保真通过'),
+    ('i18n_dead_keys', [], 'i18n 死键扫描'),
 ]
 
 # 期望「扫描对象数 > 0」的关键字。layer/i18n/motion 的输出里带数量，

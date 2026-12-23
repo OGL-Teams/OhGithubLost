@@ -1,12 +1,14 @@
 {
-  "title": "Merker",
-  "empty": "Ingen merker ennå",
-  "loadFailed": "Kunne ikke laste inn merker",
-  "create": "Nytt merke",
+  "title": "Merkelapper",
+  "empty": "Ingen etiketter ennå",
+  "loadFailed": "Klarte ikke å laste inn merker",
+  "create": "Opprett ny merkelapp",
   "createTitle": "Opprett merke",
-  "tagName": "Merkenavn",
-  "targetSha": "SHA for målcommit",
+  "tagName": "Navn på merke",
+  "targetSha": "Målcommitens SHA",
   "delete": "Slett",
   "deleteTitle": "Slett merke",
-  "deleteBody": "Taggen «{name}» slettes. Selve commitsene påvirkes ikke. Handlingen kan ikke angres."
+  "deleteBody": "Merket «{name}» slettes. Selve innsendelsen påvirkes ikke. Denne handlingen kan ikke angres.",
+  "nameRequired": "Vennligst angi et etikettnavn",
+  "shaRequired": "Angi målets commit-SHA"
 }

@@ -1,12 +1,14 @@
 {
   "title": "Nhãn",
   "empty": "Chưa có nhãn nào",
-  "loadFailed": "Tải nhãn thất bại",
-  "create": "Nhãn mới",
+  "loadFailed": "Tải thẻ thất bại",
+  "create": "Tạo nhãn mới",
   "createTitle": "Tạo nhãn",
   "tagName": "Tên nhãn",
   "targetSha": "SHA của commit mục tiêu",
   "delete": "Xóa",
-  "deleteTitle": "Xóa nhãn",
-  "deleteBody": "Nhãn «{name}» sẽ bị xóa; commit không bị ảnh hưởng. Thao tác này không thể hoàn tác."
+  "deleteTitle": "Xóa thẻ",
+  "deleteBody": "Thẻ “{name}” sẽ bị xóa, nhưng bản thân mục đã gửi sẽ không bị ảnh hưởng. Thao tác này không thể hoàn tác.",
+  "nameRequired": "Vui lòng điền tên nhãn",
+  "shaRequired": "Vui lòng nhập SHA của commit đích"
 }

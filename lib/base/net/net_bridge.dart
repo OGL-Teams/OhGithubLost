@@ -4,6 +4,7 @@
 /// 不认识重试策略、更不认识镜像通道实现。
 library;
 
+import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/module.dart';
 import 'io_net_transport.dart';
 import 'net_dns.dart';
@@ -181,8 +182,15 @@ class NetBridge implements NetTransport {
   void clearDnsCache() => dns?.clearCache();
 
   /// 运行一次网络自检（DNS → TCP → TLS → HTTPS 全链路），返回可读报告。
-  Future<String> runSelfTest({String host = 'api.github.com'}) =>
-      NetSelfTest.run(host);
+  Future<String> runSelfTest({String host = 'api.github.com'}) async {
+    final String report = await NetSelfTest.run(host);
+    // ★ 架构升级 v2：网络自检结果作为领域事件发布（订阅者无需轮询诊断）。
+    OgLDomainBus.emit(OgLDomainEvents.netHealthChanged, <String, Object?>{
+      'host': host,
+      'ok': report.contains(': OK '),
+    });
+    return report;
+  }
 
   @override
   String toString() => 'NetBridge(${observer.snapshot()})';

@@ -8,11 +8,9 @@
   "draftCount": "Nepcommitnutých konceptů: {count}",
   "drafts": "Koncepty",
   "gists": "Úryvky Gist",
-  "gistsDesc": "Úryvky kódu: seznam, podrobnosti, nový, úpravy, smazání",
   "logout": "Odhlásit aktuální účet",
   "logoutDesc": "Odhlášením se smaže token uložený v zařízení; data na serveru zůstanou nedotčena.",
   "mine": "Moje",
-  "noDrafts": "Žádné necommitnuté koncepty",
   "noTokenSwitch": "@{login} nemá dostupný token, přepnutí bylo odmítnuto",
   "notLoggedIn": "Nepřihlášeno (po vložení tokenu na stránce „Přihlášení“ můžete prohlížet soukromé repozitáře)",
   "remove": "Odebrat",
@@ -21,10 +19,8 @@
   "removeFailed": "Odebrání selhalo: {error}",
   "removeTitle": "Odebrat účet",
   "removed": "Odebráno",
+  "settings": "Nastavení",
   "switch": "Přepnout",
   "switchFailed": "Přepnutí selhalo: {error}",
-  "switchable": "Lze přepnout",
-  "switched": "Přepnuto",
-  "settings": "Nastavení",
-  "settingsDesc": "Vzhled · Síť · O aplikaci"
+  "switched": "Přepnuto"
 }

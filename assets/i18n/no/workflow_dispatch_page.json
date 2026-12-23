@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Kunne ikke utløse: {error} (arbeidsflyten erklærer kanskje ikke workflow_dispatch)",
   "triggered": "Arbeidsflyten er utløst",
   "triggering": "Utløser…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Parameterformulæret lastes. Vent et øyeblikk før du bekrefter."
 }

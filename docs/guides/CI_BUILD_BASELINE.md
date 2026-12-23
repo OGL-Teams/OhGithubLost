@@ -25,7 +25,7 @@
 的改动都是负收益（额外调度开销 > 门禁本身）。
 `ui-shots` 产物被 `release-verify.yml` 消费，也不能把上传拆走。
 
-### Build（`build.yml`，9 腿矩阵，run 42716766965 与 42834046744）
+### Build（`build.yml`，当前 Android-only 5 腿，run 42716766965 与 42834046744）
 
 | 环节 | 耗时 | 说明 |
 |---|---|---|
@@ -45,14 +45,14 @@
 | `build.yml` 缓存 `~/.gradle/{caches,wrapper}` + `ANDROID_SDK_ROOT/{ndk,cmake}` | 每腿重下 Gradle 依赖与 **~2GB NDK**；本次还出现 `Error on ZipFile unknown archive` 损坏下载导致整腿作废 | 第二次起每腿省 2~4 分钟，且绕开重复下载 |
 | `build.yml` 缓存 arm64 两腿的 Flutter SDK（路径用 `~`） | Windows 124s / Linux 27s 的 clone 与首次工具编译每次重来 | 命中后跳过 `git clone` |
 | `build.yml` 产物压缩并行化 | 85s 串行 | ~15s |
-| `build.yml` push 加 `paths-ignore` | 纯文档提交（v12.5.1 / v12.5.2 的 `changed/` 归档）也跑 9 腿矩阵 | 这类推送完全不触发 Build |
+| `build.yml` push 加 `paths-ignore` | 纯文档提交（v12.5.1 / v12.5.2 的 `changed/` 归档）也跑 Android 5 腿矩阵 | 这类推送完全不触发 Build |
 | `ci.yml` 缓存 `.dart_tool/package_config.json` | 依赖树重复解析 | 数秒 |
 | `web.yml` 缓存 `~/.pub-cache` 与 `.dart_tool` | wasm/js 双构建各解析一遍依赖 | 数秒~数十秒 |
 | `tool/ci_config_audit.py` 接进质量门 | 缓存键/路径/并行压缩写坏只有跑一次 7 分钟才发现 | 离线 0.1s 拦下 |
 
 ### 边界与纪律
 
-- `paths-ignore` **只作用于 push**：PR 走 **smoke 3 腿**（Android arm64 / Windows x64 / Linux x64）最小验证；
+- `paths-ignore` **只作用于 push**：PR 走 **smoke 1 腿**（Android arm64-v8a）最小验证；
   外部 fork PR 拿不到仓库 secrets，build 整条跳过（不判红）；`workflow_dispatch` 不受 paths 过滤（正式发布照常全平台）。
 - `.github/workflows/**`、`lib/`、`tool/`、`pubspec.yaml` 不在忽略列表：
   改到构建配置本身**必然**触发 Build 验证。
@@ -149,7 +149,7 @@ Flutter SDK / pub 缓存（实测 arm64 两腿命中）。
 - 避免 NDK/Gradle 下载损坏时整腿作废的概率（CDN + 预装 CMake）。
 
 **真正稳定生效的压缩项**：
-1. `paths-ignore`：纯文档提交不再跑 9 腿矩阵（省整轮 ~7min）；
+1. `paths-ignore`：纯文档提交不再跑 5 腿矩阵（省整轮 ~7min）；
 2. 产物压缩并行化：发布 job **85s → ~15s**；
 3. arm64 两腿 Flutter SDK 缓存：实测 `Cache hit`，省 clone 与首次工具编译
    （Windows 124s + 54s / Linux 27s）；

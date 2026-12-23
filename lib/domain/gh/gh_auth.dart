@@ -22,6 +22,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../kernel/contract/disk_store.dart';
+import '../../kernel/contract/event_bus.dart';
 import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
 
@@ -285,9 +286,9 @@ class GhAuthService extends ChangeNotifier {
       '$accountPrefix${account.id}',
       jsonEncode(account.toJson()),
     );
-    // ★ 1批B P2-4：持久化成功后才退出游客态（此前提前改字段，写失败会
-    //   出现 isGuest=false 而 state=guest 的分叉）。
-    _guestMode = false;
+    // ★ 1B P1-1：保存账号（尤其是尚未激活的 pending-* 占位账号）不得清除
+    //   游客态——只有 switchTo 写入 activeKey 后才真正离开游客模式。
+    //   否则外壳 _check() 会读到旧 activeKey 把会话判成旧账号 signedIn。
     _diagnostics?.info(
       'AUTH',
       '账号已保存',
@@ -343,6 +344,11 @@ class GhAuthService extends ChangeNotifier {
     final id = await activeAccountId();
     if (id == null) {
       _setState(GhAuthState.signedOut);
+      return;
+    }
+    if (id.startsWith('pending-')) {
+      // ★ 1B P2-5：崩溃遗留的 pending-* 占位账号不能判成 signedIn（与外壳登录门分叉）。
+      _setState(GhAuthState.expired, reason: '上次登录未完成');
       return;
     }
     final bool hasMeta = await _store.read('$accountPrefix$id') != null;
@@ -404,6 +410,11 @@ class GhAuthService extends ChangeNotifier {
       data: <String, Object?>{'accountId': id},
     );
     _setState(GhAuthState.signedIn);
+    // ★ 架构升级 v2：通知订阅者（缓存/页面据此刷新）——事件不可变、无失败语义。
+    OgLDomainBus.emit(OgLDomainEvents.accountSwitched, <String, Object?>{
+      'accountId': id,
+      'isGuest': false,
+    });
     return true;
   }
 
@@ -441,6 +452,7 @@ class GhAuthService extends ChangeNotifier {
     await _store.remove('$accountPrefix$id');
     // ★ 1批B P3-13：游客态下 activeAccountId() 恒 null，须比对原始 activeKey。
     final String? rawActive = await _store.read(activeKey);
+    final bool wasGuest = _guestMode;
     final bool wasActive = rawActive == id || await activeAccountId() == id;
     if (wasActive) {
       await _store.remove(activeKey);
@@ -452,6 +464,11 @@ class GhAuthService extends ChangeNotifier {
       data: <String, Object?>{'accountId': id},
     );
     if (wasActive) {
+      if (wasGuest) {
+        // ★ 1B P1-1：游客态删除账号后必须留在游客态，绝不自动 switchTo 旧账号。
+        _setState(GhAuthState.guest, reason: '游客模式');
+        return;
+      }
       // 还有其它已登录账号时自动切换到第一个，而不是把用户踢回登录门
       // （switchTo 本就支持——删当前账号不该比切账号代价更大）。
       final remaining = await accounts();

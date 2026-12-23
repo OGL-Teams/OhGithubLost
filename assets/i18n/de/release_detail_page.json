@@ -40,5 +40,5 @@
   "viewFileDetail": "Dateidetails anzeigen",
   "assetActions": "Mehr Aktionen",
   "tokenExitCancelled": "Download abgebrochen: Das Token wird nicht an Host {host} gesendet",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Es gibt keine kopierbaren Veröffentlichungshinweise"
 }

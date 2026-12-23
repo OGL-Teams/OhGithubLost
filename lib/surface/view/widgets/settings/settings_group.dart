@@ -19,6 +19,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../motion/animations.dart';
+import '../../tokens/og_l_icons.dart';
 import '../../tokens/og_l_radius.dart';
 import '../../tokens/og_l_space.dart';
 
@@ -117,7 +118,7 @@ class OgLSettingsActionRow extends StatelessWidget {
         contentPadding: kOgLSettingsRowPadding,
         leading: icon == null ? null : Icon(icon),
         title: Text(title, style: theme.textTheme.bodyLarge),
-        trailing: const Icon(Icons.chevron_right, size: OgLIconSize.lg),
+        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
       ),
     );

@@ -1,12 +1,14 @@
 {
-  "title": "Tag",
-  "empty": "Belum ada tag",
-  "loadFailed": "Gagal memuatkan tag",
-  "create": "Tag baharu",
-  "createTitle": "Cipta tag",
-  "tagName": "Nama tag",
+  "title": "Label",
+  "empty": "Belum ada label",
+  "loadFailed": "Gagal memuatkan label",
+  "create": "Cipta Label Baharu",
+  "createTitle": "Cipta Label",
+  "tagName": "Nama Label",
   "targetSha": "SHA komit sasaran",
   "delete": "Padam",
-  "deleteTitle": "Hapus tag",
-  "deleteBody": "Tag «{name}» akan dipadamkan; komit tidak terjejas. Tindakan ini tidak boleh dibatalkan."
+  "deleteTitle": "Padam label",
+  "deleteBody": "Tag 「{name}」 akan dipadamkan, tetapi penyerahan itu sendiri tidak akan terjejas. Tindakan ini tidak boleh dibatalkan.",
+  "nameRequired": "Sila isikan nama label",
+  "shaRequired": "Sila masukkan SHA komit sasaran"
 }

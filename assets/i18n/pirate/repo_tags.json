@@ -8,5 +8,7 @@
   "targetSha": "Target Commit SHA",
   "delete": "Sink it",
   "deleteTitle": "Sink the tag",
-  "deleteBody": "This'll sink the tag \"{name}\"; the Commit itself be untouched. No takin' it back."
+  "deleteBody": "This'll sink the tag \"{name}\"; the Commit itself be untouched. No takin' it back.",
+  "nameRequired": "Name yer tag, matey",
+  "shaRequired": "Tell me the target commit SHA, arr"
 }

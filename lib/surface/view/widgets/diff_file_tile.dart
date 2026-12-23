@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import '../tokens/og_l_font.dart';
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 import 'og_l_list.dart';
@@ -37,7 +38,7 @@ class OgLDiffFileTile extends StatelessWidget {
     final String? p = patch;
     if (p == null || p.trim().isEmpty) {
       return OgLListRow(
-        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
+        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined, size: 36),
         title: name,
         titleMono: true,
         subtitle: subtitle,
@@ -48,7 +49,7 @@ class OgLDiffFileTile extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       child: ExpansionTile(
-        leading: const OgLTonalIcon(Icons.description_outlined, size: 36),
+        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined, size: 36),
         title: Text(
           name,
           maxLines: 1,

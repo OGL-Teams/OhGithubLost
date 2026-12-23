@@ -1,4 +1,5 @@
 {
+  "cancel": "キャンセル",
   "column": "列番号",
   "commitFailedConflict": "コミットに失敗しました（{conflict}）：{detail}",
   "commitFailedDetail": "コミットに失敗しました：{detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "行番号を入力",
   "line": "行",
   "preview": "プレビュー（読み取り専用）",
-  "previewTruncated": "{text}\n…（プレビューを切り詰めました）",
   "queuedInBackground": "コミット中です。完了したら通知します",
   "redo": "やり直す",
   "save": "保存",
   "stats": "{lines} 行 · {chars} 文字",
-  "undo": "元に戻す",
-  "unsaved": " ·保存されていません",
-  "unsavedDot": "●",
-  "wrapOff": "自動折り返しをオフ",
-  "wrapOn": "自動折り返しをオン",
-  "cancel": "キャンセル",
   "tokenFoundBody": "{where} にシークレットの可能性が {count} 件あります。アップロードするとリポジトリに公開されます。続行しますか？",
   "tokenFoundTitle": "コード内にシークレットの可能性",
   "tokenScanFoundHint": "{where} にシークレットの可能性があります。これはプライベートリポジトリです。共有する前に確認してください。",
-  "uploadAnyway": "それでもアップロード"
+  "undo": "元に戻す",
+  "unsaved": " ·保存されていません",
+  "unsavedDot": "●",
+  "uploadAnyway": "それでもアップロード",
+  "wrapOff": "自動折り返しをオフ",
+  "wrapOn": "自動折り返しをオン"
 }

@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Nie udało się wyzwolić: {error} (ten workflow mógł nie zadeklarować workflow_dispatch)",
   "triggered": "Wyzwolono workflow",
   "triggering": "Wyzwalanie…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Formularz parametrów jest w trakcie ładowania, proszę o chwilę cierpliwości przed potwierdzeniem"
 }

@@ -8,11 +8,9 @@
   "draftCount": "{count} nem beküldött vázlat",
   "drafts": "Vázlatok",
   "gists": "Gistek",
-  "gistsDesc": "Kódrészletek: lista, részletek, létrehozás, szerkesztés, törlés",
   "logout": "Kijelentkezés",
   "logoutDesc": "A kijelentkezés törli az eszközön tárolt Tokent; a távoli adatok nem érintettek.",
   "mine": "Saját",
-  "noDrafts": "Nincsenek nem beküldött vázlatok",
   "noTokenSwitch": "@{login} nem rendelkezik használható Token-nel, a váltás megtagadva",
   "notLoggedIn": "Nincs bejelentkezve (adjon hozzá egy Token-t a „Bejelentkezés” oldalon a privát repository-k böngészéséhez)",
   "remove": "Eltávolítás",
@@ -21,10 +19,8 @@
   "removeFailed": "Eltávolítás nem sikerült: {error}",
   "removeTitle": "Fiók eltávolítása",
   "removed": "Eltávolítva",
+  "settings": "Beállítások",
   "switch": "Váltás",
   "switchFailed": "Váltás nem sikerült: {error}",
-  "switchable": "Átváltható",
-  "switched": "Átváltva",
-  "settings": "Beállítások",
-  "settingsDesc": "Megjelenés · Hálózat · Névjegy"
+  "switched": "Átváltva"
 }

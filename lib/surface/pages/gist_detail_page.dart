@@ -392,9 +392,16 @@ class _GistDetailPageState extends State<GistDetailPage> {
   }
 
   Future<void> _copy(_GistFile file) async {
-    await ogLCopyText(file.content, tag: 'Gist 文件');
-    if (mounted) {
+    final bool ok =
+        await ogLCopyText(file.content, tag: 'Gist 文件'); // i18n-allow: 日志/复制标签
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
       OgLNotifier.of(context).success(_t('copiedFile', {'name': file.name}));
+    } else {
+      OgLNotifier.of(context)
+          .warning(OgLI18n.instance.t('common', 'copyFailed'));
     }
   }
 
@@ -426,7 +433,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                     tag: ogLSharedTagGistIcon(widget.sharedGistId ?? ''),
                     material: false,
                     child: Icon(
-                      Icons.article_outlined,
+                      OgLIcons.articleOutlined,
                       size: OgLIconSize.md,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -448,7 +455,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                     return const SizedBox(width: OgLSpace.lg);
                   }
                   return IconButton(
-                    icon: const Icon(Icons.arrow_back),
+                    icon: const Icon(OgLIcons.arrowBack),
                     tooltip: OgLI18n.instance.t('common', 'close'),
                     onPressed: () => Navigator.of(barContext).maybePop(),
                   );
@@ -465,7 +472,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
             Expanded(
               child: AsyncView<_GistDetail>(
                 controller: _detailC(),
-                emptyIcon: Icons.article_outlined,
+                emptyIcon: OgLIcons.articleOutlined,
                 emptyText: _t('noFiles'),
                 emptyAction: FilledButton.tonal(
                   onPressed: () => unawaited(_detailC().load()),
@@ -545,7 +552,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                 child: Row(
                                   children: <Widget>[
                                     const OgLTonalIcon(
-                                      Icons.description_outlined,
+                                      OgLIcons.descriptionOutlined,
                                       size: 36,
                                       iconSize: 18,
                                     ),
@@ -578,7 +585,8 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                               child: Row(
                                                 children: <Widget>[
                                                   Icon(
-                                                    Icons.warning_amber_rounded,
+                                                    OgLIcons
+                                                        .warningAmberRounded,
                                                     size: OgLIconSize.xs,
                                                     color:
                                                         theme.colorScheme.error,
@@ -612,14 +620,14 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                     // 决定（默认关；没有 raw_url 时按钮不出现）。
                                     if (file.rawUrl.isNotEmpty)
                                       IconButton(
-                                        icon:
-                                            const Icon(Icons.download_outlined),
+                                        icon: const Icon(
+                                            OgLIcons.downloadOutlined),
                                         tooltip: _t('downloadFile'),
                                         onPressed: () => unawaited(
                                             _downloadFile(context, file)),
                                       ),
                                     IconButton(
-                                      icon: const Icon(Icons.edit_outlined),
+                                      icon: const Icon(OgLIcons.editOutlined),
                                       tooltip: _t('edit'),
                                       onPressed: _busy
                                           ? null

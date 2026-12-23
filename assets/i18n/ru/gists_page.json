@@ -10,6 +10,6 @@
   "private": "Приватный",
   "public": "Публичный",
   "title": "Gist'ы",
-  "gistsMore": "More Gists may be available",
-  "gistsLoadMore": "Load more"
+  "gistsMore": "Возможно, есть ещё Gist",
+  "gistsLoadMore": "Загрузить ещё"
 }

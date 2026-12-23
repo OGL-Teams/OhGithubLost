@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Offentlig",
   "title": "Gists",
-  "gistsMore": "More Gists may be available",
-  "gistsLoadMore": "Load more"
+  "gistsMore": "Der kan muligvis findes flere Gist",
+  "gistsLoadMore": "Indlæs flere"
 }

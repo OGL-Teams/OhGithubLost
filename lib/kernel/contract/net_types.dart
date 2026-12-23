@@ -4,6 +4,8 @@
 /// 目的是让重试、镜像、观测等核心逻辑可以完全离线单测。
 library;
 
+import 'error_model.dart';
+
 /// 传输抽象：发送一个请求，返回响应；失败必须抛 [NetException]。
 ///
 /// ★ KNOWN #2 收敛（批 11）：此前 `GhClient`（L2）直接依赖 L1 的
@@ -100,7 +102,7 @@ enum NetErrorKind {
 ///
 /// 约定：**所有** 传输实现都必须把底层异常（HttpClient / Socket / TLS）翻译成本类型，
 /// 上层（中枢 / 交互）只认识它——这样重试与提示逻辑只有一处。
-class NetException implements Exception {
+class NetException implements Exception, OgLError {
   /// 创建异常。
   const NetException(
     this.kind,
@@ -128,6 +130,47 @@ class NetException implements Exception {
 
   /// 响应体片段（**仅在重试耗尽抛错时**携带，便于上层读取服务端错误说明）。
   final String? body;
+
+  @override
+  String get code {
+    // 稳定错误码：HTTP 类用状态码，其它按 kind 映射到 OGL-NET-1xx。
+    if (statusCode != null) {
+      return 'OGL-NET-$statusCode';
+    }
+    switch (kind) {
+      case NetErrorKind.timeout:
+        return 'OGL-NET-101';
+      case NetErrorKind.dns:
+        return 'OGL-NET-102';
+      case NetErrorKind.tls:
+        return 'OGL-NET-103';
+      case NetErrorKind.connect:
+        return 'OGL-NET-104';
+      case NetErrorKind.rateLimited:
+        return 'OGL-NET-429';
+      case NetErrorKind.cancelled:
+        return 'OGL-NET-499';
+      case NetErrorKind.http:
+        return 'OGL-NET-100';
+      case NetErrorKind.unknown:
+        return 'OGL-NET-199';
+    }
+  }
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.net;
+
+  @override
+  String get userKey => 'errorNetwork';
+
+  @override
+  bool get retryable => kind.isRetryable;
+
+  @override
+  Map<String, Object?>? get data => <String, Object?>{
+        'kind': kind.name,
+        if (statusCode != null) 'status': statusCode,
+      };
 
   @override
   String toString() {

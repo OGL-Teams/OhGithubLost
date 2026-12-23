@@ -40,5 +40,5 @@
   "viewFileDetail": "عرض تفاصيل الملف",
   "assetActions": "إجراءات أخرى",
   "tokenExitCancelled": "أُلغي التنزيل: لن يُرسل Token إلى المضيف {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "لا توجد ملاحظات إصدار يمكن نسخها"
 }

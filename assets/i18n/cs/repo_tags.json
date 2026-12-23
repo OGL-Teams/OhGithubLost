@@ -1,12 +1,14 @@
 {
   "title": "Štítky",
-  "empty": "Zatím žádné štítky",
-  "loadFailed": "Načtení štítků selhalo",
-  "create": "Nový štítek",
+  "empty": "Zatím nebyly přidány žádné štítky",
+  "loadFailed": "Načtení štítku selhalo",
+  "create": "Vytvořit novou značku",
   "createTitle": "Vytvořit štítek",
-  "tagName": "Název štítku",
+  "tagName": "Název značky",
   "targetSha": "Cílový SHA commitu",
   "delete": "Odstranit",
   "deleteTitle": "Odstranit štítek",
-  "deleteBody": "Štítek „{name}“ bude odstraněn; commity tím nebudou ovlivněny. Tuto akci nelze vrátit zpět."
+  "deleteBody": "Štítek „{name}“ bude odstraněn, samotné odeslání tím nebude ovlivněno. Tuto akci nelze vrátit zpět.",
+  "nameRequired": "Zadejte prosím název štítku",
+  "shaRequired": "Zadejte SHA cílového commitu"
 }

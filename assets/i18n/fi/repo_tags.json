@@ -1,12 +1,14 @@
 {
-  "title": "Tunnisteet",
-  "empty": "Ei tunnisteita vielä",
+  "title": "Tunniste",
+  "empty": "Ei vielä tunnisteita",
   "loadFailed": "Tunnisteiden lataaminen epäonnistui",
-  "create": "Uusi tunniste",
+  "create": "Luo uusi tunniste",
   "createTitle": "Luo tunniste",
-  "tagName": "Tunnisteen nimi",
+  "tagName": "Nimen merkitseminen",
   "targetSha": "Kohdecommitin SHA",
   "delete": "Poista",
   "deleteTitle": "Poista tunniste",
-  "deleteBody": "Tunniste »{name}» poistetaan. Itse commitit eivät muutu. Toimintoa ei voi peruuttaa."
+  "deleteBody": "Tunniste 「{name}」 poistetaan. Itse lähetys ei muutu. Toimea ei voi kumota.",
+  "nameRequired": "Syötä tunnisteen nimi",
+  "shaRequired": "Syötä kohdecommitin SHA"
 }

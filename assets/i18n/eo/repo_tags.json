@@ -8,5 +8,7 @@
   "targetSha": "SHA de la cela komito",
   "delete": "Forigi",
   "deleteTitle": "Forigi etikedon",
-  "deleteBody": "Ĉu forigi etikedon \"{name}\"? La komitoj ne estas tuŝataj. Ĉi tio ne povas esti malfarita."
+  "deleteBody": "Ĉu forigi etikedon \"{name}\"? La komitoj ne estas tuŝataj. Ĉi tio ne povas esti malfarita.",
+  "nameRequired": "Tajpu nomon de etikedo",
+  "shaRequired": "Tajpu SHA de cela komito"
 }

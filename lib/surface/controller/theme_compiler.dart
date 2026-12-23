@@ -6,6 +6,8 @@
 ///   所以编译函数属于 controller，不是 `view/theme.dart`；
 /// - 桥（装配根）只负责「给一次 settings 快照」；编译 + 缓存 + 字体回落
 ///   规则集中在这个文件。
+/// - **页面过渡**也在这里接到动效档位（`pageTransitionsTheme` =
+///   `OgLMotion.pageTransitions(motionLevel)`）；`view/theme.dart` 不设第二份。
 library;
 
 import 'package:dynamic_color/dynamic_color.dart';
@@ -15,6 +17,7 @@ import '../../kernel/log/og_l_log_file.dart';
 import '../settings.dart';
 import '../view/motion/motion.dart';
 import '../view/theme.dart';
+import '../view/tokens/og_l_font.dart';
 import 'font_loader.dart';
 
 /// 主题编译缓存（按 `settings` 快照键缓存：键不变就复用同一实例）。
@@ -28,9 +31,16 @@ class OGThemeCompiler {
   String? _cachedDensity;
   int? _cachedMotion;
   String? _cachedUiFont;
+  bool _cachedFontReady = false;
   bool _cachedDynamicOn = false;
-  Color? _cachedDynamic;
+
+  /// 上次生效的动态配色**整份**（不是只比 primary：系统换壁纸后主色可能不变
+  /// 而次级色 / 表面色全变，只比 primary 会命中旧缓存不重建）。
+  ColorScheme? _cachedDynamic;
   ThemeData? _cached;
+
+  /// 已预热过的字体族（每族只排一次版，见 [_prewarmFonts]）。
+  final Set<String> _prewarmedFamilies = <String>{};
 
   /// 按当前设置编译主题（带缓存）。
   ///
@@ -50,7 +60,6 @@ class OGThemeCompiler {
         settings.dynamicColor && dynamicScheme != null && seed == 'github';
     final ColorScheme? dynamicOverride =
         useDynamic ? dynamicScheme.harmonized() : null;
-    final Color? dynamicKey = dynamicOverride?.primary;
 
     final ThemeData? cached = _cached;
     if (cached != null &&
@@ -59,8 +68,9 @@ class OGThemeCompiler {
         _cachedDensity == density &&
         _cachedMotion == motionLevel &&
         _cachedUiFont == uiFontId &&
+        _cachedFontReady == OgLFontLoader.instance.isLoaded(uiFontId) &&
         _cachedDynamicOn == useDynamic &&
-        _cachedDynamic == dynamicKey) {
+        _cachedDynamic == dynamicOverride) {
       return cached;
     }
 
@@ -71,19 +81,24 @@ class OGThemeCompiler {
       overrideScheme: dynamicOverride,
     );
 
+    // ★ 字体族只解析一次：此前 3 个 text style 各自调 `_uiFontFamilyOf` /
+    //   `_uiFontFallbackOf`（共 6 次）——字体未注册时会重复写 3 行 WARN 日志。
+    final String? fontFamily = _uiFontFamilyOf(uiFontId);
+    final List<String>? fontFallback = _uiFontFallbackOf(uiFontId);
+
     final ThemeData built = base.copyWith(
       textTheme: base.textTheme.copyWith(
         bodyLarge: base.textTheme.bodyLarge?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
         ),
         bodyMedium: base.textTheme.bodyMedium?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
         ),
         bodySmall: base.textTheme.bodySmall?.copyWith(
-          fontFamily: _uiFontFamilyOf(uiFontId),
-          fontFamilyFallback: _uiFontFallbackOf(uiFontId),
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
         ),
       ),
       pageTransitionsTheme: OgLMotion.pageTransitions(motionLevel),
@@ -101,8 +116,12 @@ class OGThemeCompiler {
     _cachedDensity = density;
     _cachedMotion = motionLevel;
     _cachedUiFont = uiFontId;
+    _cachedFontReady = OgLFontLoader.instance.isLoaded(uiFontId);
     _cachedDynamicOn = useDynamic;
-    _cachedDynamic = dynamicKey;
+    _cachedDynamic = dynamicOverride;
+
+    // 自定义字体的启动预热（首帧之后，不持有 context；见 [_prewarmFonts]）。
+    _prewarmFonts(settings, fontFamily, fontFallback);
     return built;
   }
 
@@ -134,6 +153,89 @@ class OGThemeCompiler {
     return <String>[
       if (notoReady) ogLCustomFontFamily(OgLBuiltinFonts.notoSerifSc),
     ];
+  }
+
+  /// 自定义字体**启动预热**：把已注册的界面字体先排一次版，触发字形装配。
+  ///
+  /// ## 为什么
+  /// `FontLoader.load()` 只把字体注册进引擎；真正的**字形装配 / 排版缓存**
+  /// 发生在这段文本**第一次**用该字体排版时 —— 落在首屏或首个对话框上就是
+  /// 一帧卡顿。这里在**首帧之后**用 `TextPainter` 对一小段文本 layout 一次，
+  /// 把这份一次性成本挪到启动空闲期。
+  ///
+  /// ## 约束
+  /// - **不持有 `BuildContext`**：`TextPainter` 只碰 `dart:ui` 段落对象，
+  ///   不挂 Element，不会拖住任何已卸载的子树；
+  /// - **只预热已注册的字体**：未注册（family 为 `null`）直接跳过，不假装预热；
+  /// - **每族只做一次**（[_prewarmedFamilies] 去重），切档 / 改其它设置的重编译
+  ///   不会重复排一遍；
+  /// - **失败不阻断**：装配失败只写一行日志，界面字体照旧由平台回退；
+  /// - binding 尚未初始化（纯 Dart 单测 / 极早期启动）时不调度。
+  void _prewarmFonts(
+    OgLSettings settings,
+    String? family,
+    List<String>? fallback,
+  ) {
+    final List<String> pending = <String>[
+      for (final String? candidate in <String?>[
+        family,
+        ...?fallback,
+        // 本次会话里已经注册的其它私有字体：用户随时可能切过去，一并预热。
+        for (final OgLCustomFont font in settings.customFonts)
+          if (OgLFontLoader.instance.isLoaded(font.id))
+            ogLCustomFontFamily(font.id),
+      ])
+        if (candidate != null &&
+            candidate.isNotEmpty &&
+            _prewarmedFamilies.add(candidate))
+          candidate,
+    ];
+    if (pending.isEmpty) {
+      return;
+    }
+    final WidgetsBinding? binding = _binding();
+    if (binding == null) {
+      // binding 尚未初始化：撤回登记标记，等绑定就绪后的下一次编译再预热。
+      _prewarmedFamilies.removeAll(pending);
+      return;
+    }
+    // 首帧之后再做：排版会占用当帧，不能塞进 build。
+    binding.addPostFrameCallback((Duration _) {
+      for (final String target in pending) {
+        _prewarmFamily(target);
+      }
+    });
+  }
+
+  /// 取 binding；未初始化时返回 `null`（纯 Dart 单测 / 极早期启动）。
+  static WidgetsBinding? _binding() {
+    try {
+      return WidgetsBinding.instance;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 单个字体族的最小排版（拉丁 + 数字 + 符号，覆盖基本字形来源）。
+  ///
+  /// 只做一次 `layout`（不走 `paint`）：layout 已经触发字体装配与 shaping，
+  /// 不需要画到任何图层上，也就不占像素预算。
+  void _prewarmFamily(String family) {
+    try {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(
+          text: 'OgL 0123456789 Aa',
+          style: TextStyle(fontFamily: family, fontSize: OgLFont.monoMd),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(maxWidth: 512);
+      // 立即释放原生段落对象（不 dispose 会一直占着引擎侧内存）。
+      painter.dispose();
+    } catch (error) {
+      // 预热失败不影响任何功能（平台回退仍在），只留一行日志。
+      OgLLogFile.line('UI', '字体预热失败：$family · $error', level: 'WARN');
+    }
   }
 }
 

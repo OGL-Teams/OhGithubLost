@@ -21,6 +21,7 @@ library;
 import 'dart:async';
 
 import '../../kernel/contract/download_engine.dart';
+import '../../kernel/contract/error_model.dart';
 import '../../kernel/contract/net_types.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../types.dart';
@@ -51,6 +52,11 @@ String ogLUserError(
   }
 
   // ── 按类型判定（优先）──────────────────────────────────────────────
+  // ★ 架构升级 v2：实现了 OgLError 契约的异常自带 userKey（本地化键），
+  //   统一在最先判定——新增异常类只要实现 OgLError 就不必再改本函数。
+  if (error is OgLError && error.userKey.isNotEmpty) {
+    return _reason(error.userKey);
+  }
   if (error is GhUnmergeableException) {
     // 405/422（PR 不可合并）：先于 GhAuthException 判定，不能把「无法合并」
     // 说成「没有访问权限，请检查令牌」。

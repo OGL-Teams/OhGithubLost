@@ -2,19 +2,25 @@
 ///
 /// 说明：GitHub 支持多文件 Gist，但移动端输入体验有限；
 /// 这里先做**单文件**新建，详情页可继续追加/编辑。
+///
+/// ★ v28（PageKit 迁移）：表单状态改用 [FormController]，页面壳改用
+///   [OgLPageScaffold] + [OgLFormSection]：字段错误、提交错误、防重入、脏检查
+///   统一由 StateKit 维护，页面不再手写 `_busy / _dirty`。
 library;
 
 import 'package:flutter/material.dart';
 
 import '../controller/error_presenter.dart';
+import '../controller/form_controller.dart';
 import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
 import '../controller/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/page_kit.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_padding.dart';
 
@@ -25,6 +31,14 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
       args:
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
+
+/// 表单值（record 自带结构相等，供脏检查）。
+typedef _GistForm = ({
+  String description,
+  String filename,
+  String content,
+  bool public
+});
 
 /// 新建 Gist 页。
 class NewGistPage extends StatefulWidget {
@@ -44,30 +58,40 @@ class _NewGistPageState extends State<NewGistPage> {
     text: 'snippet.txt',
   );
   final TextEditingController _content = TextEditingController();
-  bool _public = false;
-  bool _busy = false;
 
-  /// 初始值（用于「返回时是否确认」的脏检查）。
-  late final String _initialDescription = _description.text;
-  late final String _initialFilename = _filename.text;
-  late final String _initialContent = _content.text;
-  late final bool _initialPublic = _public;
-
-  /// 表单是否已输入内容。
-  bool get _dirty =>
-      _description.text != _initialDescription ||
-      _filename.text != _initialFilename ||
-      _content.text != _initialContent ||
-      _public != _initialPublic;
+  late final FormController<_GistForm> _form = FormController<_GistForm>(
+    initial: (
+      description: '',
+      filename: 'snippet.txt',
+      content: '',
+      public: false,
+    ),
+    validators: <String, String? Function(_GistForm)>{
+      'filename': (_GistForm v) =>
+          v.filename.trim().isEmpty ? _t('fileNameRequired') : null,
+      'content': (_GistForm v) =>
+          v.content.isEmpty ? _t('contentRequired') : null,
+    },
+    onSubmit: _onSubmit,
+  );
 
   /// 返回前的「放弃确认」（复用 `code_editor_page` 分片的既有文案，语义一致）。
   Future<bool?> _confirmDiscard() => ogLConfirmDiscardChanges(context);
 
-  /// 任一字段变化 → 重建：`PopScope` 的 `canPop` 依赖文本内容，
-  /// 否则输入后返回键仍按「未修改」直接放行（静默丢失输入）。
+  /// 文本控件 → 表单控制器（每次输入同步；同时清除已修正字段的错误）。
   void _onFieldChanged() {
-    if (mounted) {
-      setState(() {});
+    _form.update((
+      description: _description.text,
+      filename: _filename.text,
+      content: _content.text,
+      public: _form.value.public,
+    ));
+    if (_form.fieldErrors['filename'] != null &&
+        _filename.text.trim().isNotEmpty) {
+      _form.clearFieldError('filename');
+    }
+    if (_form.fieldErrors['content'] != null && _content.text.isNotEmpty) {
+      _form.clearFieldError('content');
     }
   }
 
@@ -87,122 +111,141 @@ class _NewGistPageState extends State<NewGistPage> {
     _description.dispose();
     _filename.dispose();
     _content.dispose();
+    _form.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    final String filename = _filename.text.trim();
-    if (filename.isEmpty) {
-      OgLNotifier.of(context).info(_t('fileNameRequired'));
-      return;
-    }
-    if (_content.text.isEmpty) {
-      OgLNotifier.of(context).info(_t('contentRequired'));
-      return;
-    }
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
+  /// 提交回调（由 [FormController] 在本地校验通过后调用）。
+  Future<FormSubmitResult> _onSubmit(_GistForm v) async {
+    final String filename = v.filename.trim();
     try {
       await widget.surface.domain.api.createGist(
-        files: <String, String>{filename: _content.text},
-        description: _description.text,
-        public: _public,
+        files: <String, String>{filename: v.content},
+        description: v.description,
+        public: v.public,
       );
       OgLAppLog.instance.result('Gist', _t('created'), filename);
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
-    } catch (error) {
+      return const FormSubmitOk();
+    } on Object catch (error) {
+      final String message =
+          _t('createFailed', <String, Object?>{'error': ogLUserError(error)});
       OgLAppLog.instance.add(
         'Gist',
-        _t('createFailed', {'error': ogLUserError(error)}),
+        message,
         severity: OgLNoticeSeverity.critical,
       );
-      if (mounted) {
-        OgLNotifier.of(context)
-            .warning(_t('createFailed', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
+      return FormSubmitRejected(message);
+    }
+  }
+
+  /// 提交按钮 → 成功即返回上一页（`pop(true)`）。
+  Future<void> _submit() async {
+    final FormSubmitResult? result = await _form.submitForResult();
+    if (!mounted) {
+      return;
+    }
+    if (result is FormSubmitOk) {
+      Navigator.of(context).pop(true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return PopScope(
-      // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
-      // ★ 7批C P2-3：提交中禁止返回。
-      canPop: !_dirty && !_busy,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (didPop || _busy) {
-          return;
-        }
-        final bool? leave = await _confirmDiscard();
-        if (leave == true && context.mounted) {
-          Navigator.of(context).pop();
-        }
+    return ListenableBuilder(
+      listenable: _form,
+      builder: (BuildContext context, Widget? _) {
+        final bool busy = _form.busy;
+        return PopScope(
+          // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
+          // ★ 7批C P2-3：提交中禁止返回。
+          canPop: !_form.dirty && !busy,
+          onPopInvokedWithResult: (bool didPop, Object? result) async {
+            if (didPop || busy) {
+              return;
+            }
+            final bool? leave = await _confirmDiscard();
+            if (leave == true && context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: OgLPageScaffold(
+            appBar: OgLAppBar(title: Text(_t('title'))),
+            body: ListView(
+              padding: ogLFormPadding(context),
+              children: <Widget>[
+                OgLFormSection(
+                  controller: _form,
+                  showSubmit: false,
+                  children: <Widget>[
+                    TextField(
+                      controller: _description,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        labelText: _t('description'),
+                        prefixIcon: const Icon(OgLIcons.notes),
+                      ),
+                    ),
+                    const SizedBox(height: OgLSpace.md),
+                    TextField(
+                      controller: _filename,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        labelText: _t('fileName'),
+                        errorText: _form.fieldErrors['filename'],
+                        prefixIcon:
+                            const Icon(OgLIcons.insertDriveFileOutlined),
+                      ),
+                    ),
+                    const SizedBox(height: OgLSpace.md),
+                    Text(_t('content'), style: theme.textTheme.labelLarge),
+                    const SizedBox(height: OgLSpace.sm),
+                    TextField(
+                      controller: _content,
+                      enabled: !busy,
+                      minLines: 8,
+                      maxLines:
+                          MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
+                      style: const TextStyle(
+                        fontFamily: kOglMonoFamily,
+                        fontSize: OgLFont.monoMd,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: _t('contentHint'),
+                        errorText: _form.fieldErrors['content'],
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_t('isPublic')),
+                      subtitle: Text(_t('isPublicDesc')),
+                      value: _form.value.public,
+                      onChanged: busy
+                          ? null
+                          : (bool on) => _form.update((
+                                description: _form.value.description,
+                                filename: _form.value.filename,
+                                content: _form.value.content,
+                                public: on,
+                              )),
+                    ),
+                    const SizedBox(height: OgLSpace.sm),
+                    Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
+                  ],
+                ),
+                const SizedBox(height: OgLSpace.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: busy ? null : _submit,
+                    child: Text(busy ? _t('creating') : _t('create')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       },
-      child: Scaffold(
-        appBar: OgLAppBar(title: Text(_t('title'))),
-        body: ListView(
-          padding: ogLFormPadding(context),
-          children: <Widget>[
-            TextField(
-              controller: _description,
-              decoration: InputDecoration(
-                labelText: _t('description'),
-                prefixIcon: const Icon(Icons.notes),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            TextField(
-              controller: _filename,
-              decoration: InputDecoration(
-                labelText: _t('fileName'),
-                prefixIcon: Icon(Icons.insert_drive_file_outlined),
-              ),
-            ),
-            const SizedBox(height: OgLSpace.md),
-            Text(_t('content'), style: theme.textTheme.labelLarge),
-            const SizedBox(height: OgLSpace.sm),
-            TextField(
-              controller: _content,
-              minLines: 8,
-              maxLines: MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
-              style: const TextStyle(
-                fontFamily: kOglMonoFamily,
-                fontSize: OgLFont.monoMd,
-              ),
-              decoration: InputDecoration(
-                hintText: _t('contentHint'),
-              ),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(_t('isPublic')),
-              subtitle: Text(_t('isPublicDesc')),
-              value: _public,
-              onChanged:
-                  _busy ? null : (bool on) => setState(() => _public = on),
-            ),
-            const SizedBox(height: OgLSpace.sm),
-            Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
-            const SizedBox(height: OgLSpace.lg),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? _t('creating') : _t('create')),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

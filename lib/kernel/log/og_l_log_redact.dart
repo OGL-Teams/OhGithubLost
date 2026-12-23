@@ -11,7 +11,7 @@ library;
 
 final RegExp _bearer =
     RegExp(r'Bearer\s+[A-Za-z0-9._\-]+', caseSensitive: false);
-final RegExp _ghToken = RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+');
+final RegExp _ghToken = RegExp(r'\b(gh[pousrs]|github_pat)_[A-Za-z0-9_]+');
 // ★ 第6批B P1-1：从精确枚举改为「键名含敏感语义」——
 //   client_secret / id_token / private_key / session_key / authorization_code
 //   等复合键此前两面都漏（_kvSecret 与 _jsonSecret 均精确匹配）。

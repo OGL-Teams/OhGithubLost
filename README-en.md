@@ -56,7 +56,7 @@ Users install from release artifacts; developers can read [`docs/ARCHITECTURE.md
 | Platform | Status | Artifacts |
 | --- | --- | --- |
 | Android | Supported | 4-ABI APKs (arm64-v8a / armeabi-v7a / x86_64 / universal) + AAB |
-| Windows | Supported | x64 / arm64 |
+| Windows | Source-supported (currently Android artifacts only) | x64 / arm64 |
 | Linux | Supported | x64 / arm64; deb / AppImage (plus rpm on x64); **glibc ≥ 2.35** |
 | Web | Supported | <https://oghapp.344977.xyz/> (dart2wasm primary, dart2js fallback) |
 | macOS / iOS | Discontinued | Last supported release: v5.3.0 |

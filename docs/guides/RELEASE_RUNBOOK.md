@@ -97,7 +97,7 @@ gh workflow run build.yml --repo <OWNER>/<REPO> \
 ```
 
 构建矩阵（`build.yml`，严格模式，任一腿失败即阻塞发布）：Android arm64-v8a / armeabi-v7a /
-x86_64 / universal-APK / AAB；Windows x64 / arm64；Linux x64 / arm64。共 9 腿，每腿 `timeout-minutes: 45`。
+x86_64 / universal-APK / AAB；Windows x64 / arm64；Linux x64 / arm64。当前仅 5 条 Android 腿（Windows / Linux 腿已停用），每腿 `timeout-minutes: 45`。
 macOS / iOS 自 5.6.0 起弃用（最后 v5.3.0）。
 
 发布任务 `release`（仅 dispatch 且 `needs.build.result == 'success'`）：

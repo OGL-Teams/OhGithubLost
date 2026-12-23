@@ -1,12 +1,14 @@
 {
   "title": "Etichete",
-  "empty": "Încă nicio etichetă",
+  "empty": "Nu există încă etichete",
   "loadFailed": "Încărcarea etichetelor a eșuat",
-  "create": "Etichetă nouă",
+  "create": "Creare etichetă",
   "createTitle": "Creare etichetă",
-  "tagName": "Numele etichetei",
+  "tagName": "Nume etichetă",
   "targetSha": "SHA-ul commit-ului țintă",
   "delete": "Ștergere",
-  "deleteTitle": "Ștergerea etichetei",
-  "deleteBody": "Se va șterge tag-ul „{name}”, commit-urile în sine nu sunt afectate. Acțiunea este ireversibilă."
+  "deleteTitle": "Șterge eticheta",
+  "deleteBody": "Eticheta „{name}” va fi ștearsă; trimiterea în sine nu va fi afectată. Această acțiune nu poate fi anulată.",
+  "nameRequired": "Vă rugăm să completați numele etichetei",
+  "shaRequired": "Vă rugăm să completați SHA-ul commit-ului țintă"
 }

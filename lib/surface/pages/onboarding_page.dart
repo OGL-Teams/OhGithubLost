@@ -29,6 +29,7 @@ import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
@@ -364,7 +365,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         theme,
         children: <Widget>[
           const SizedBox(height: OgLSpace.xl),
-          Icon(Icons.hub_outlined,
+          Icon(OgLIcons.hubOutlined,
               size: OgLIconSize.hero, color: theme.colorScheme.primary),
           const SizedBox(height: OgLSpace.lg),
           Text(
@@ -388,7 +389,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ),
             child: Row(
               children: <Widget>[
-                const OgLTonalIcon(Icons.phone_android, tone: OgLTone.primary),
+                const OgLTonalIcon(OgLIcons.phoneAndroid,
+                    tone: OgLTone.primary),
                 const SizedBox(width: OgLSpace.md),
                 Expanded(
                   child: Text(
@@ -485,7 +487,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           const SizedBox(height: OgLSpace.sm),
           Row(
             children: <Widget>[
-              Icon(Icons.gavel_outlined, color: theme.colorScheme.primary),
+              Icon(OgLIcons.gavelOutlined, color: theme.colorScheme.primary),
               const SizedBox(width: OgLSpace.sm),
               Expanded(
                 child: Text(
@@ -539,7 +541,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             color: theme.colorScheme.surfaceContainerLow,
             shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
             child: ExpansionTile(
-              leading: const OgLTonalIcon(Icons.description_outlined),
+              leading: const OgLTonalIcon(OgLIcons.descriptionOutlined),
               title: Text(
                 _t('licenseFullText'),
                 style: theme.textTheme.titleSmall,
@@ -574,13 +576,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
   IconData _statusIcon(OgLPermissionStatus status) {
     switch (status) {
       case OgLPermissionStatus.granted:
-        return Icons.check_circle_outline;
+        return OgLIcons.checkCircleOutline;
       case OgLPermissionStatus.needsUserAction:
-        return Icons.privacy_tip_outlined;
+        return OgLIcons.privacyTipOutlined;
       case OgLPermissionStatus.notRequired:
-        return Icons.remove_circle_outline;
+        return OgLIcons.removeCircleOutline;
       case OgLPermissionStatus.unsupported:
-        return Icons.block_outlined;
+        return OgLIcons.blockOutlined;
     }
   }
 }

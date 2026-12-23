@@ -1,9 +1,23 @@
-# 这个目录是做什么的
+# `repo/` — 仓库页 Feature Slice
 
-拆分规划中的页面子目录（见 `docs/plans/API_EXPANSION_3STEPS.md`）。
+`repo_page.dart` 按职责拆出的切片（总纲 §6.1 / `docs/plans/ARCHITECTURE_REORG_PLAN.md`）。
+当前 `repo_page.dart` 约 3.1k 行，仍含 `_RepoPageState`、`_CodeTab`、`_RepoTabBar`、`_TagsTab`。
 
-- `pages/repo/`：仓库页（`repo_page.dart` 5240 行）按 Tab 拆出的文件将放在这里
-  （`code_tab.dart` / `issues_tab.dart` / `pulls_tab.dart` / `releases_tab.dart` / …）。
-- `pages/settings/`：设置页（`settings_page.dart` 2858 行）按分组拆出的文件将放在这里。
+| 文件 | 内容 |
+| --- | --- |
+| `repo_shared.dart` | 共享件：`repoT`（`repo` 分片文案）、`kRepoPageSize` / `kRepoHeavyPageSize`、`kRepoDefaultBranchMark`、`repoPreloadGroupOf`、`repoPagedBody`、`OgLRepoGitAvatar`、`repoAvatarUrlOfUserField` / `repoAvatarUrlOfCommit`、`repoPushUserPage`、`OgLRepoMenuAction` + `Md3MenuItem` |
+| `repo_commits_tab.dart` | 提交标签（`RepoCommitsTab`） |
+| `repo_issues_tab.dart` | 议题标签（`RepoIssuesTab`） |
+| `repo_pulls_tab.dart` | PR 标签（`RepoPullsTab`） |
+| `repo_releases_tab.dart` | 发布标签（`RepoReleasesTab`） |
+| `repo_branches_tab.dart` | 分支标签（`RepoBranchesTab`） |
+| `repo_actions_tab.dart` | Actions 标签（`RepoActionsTab`） |
+| `repo_branch_sheet.dart` | 分支选择底部面板（`RepoBranchSheet`） |
+| `repo_settings_tab.dart` | 仓库设置标签（`RepoSettingsTab` + `RepoSettingsTabState`） |
 
-现在这里只有说明，拆分时把文件移进来；每个文件头要写 `/// L3 展示级 · …`（`contract_audit` 校验）。
+约定：
+
+- 切片之间**不得**互相 import；共享件放 `repo_shared.dart` 或公共层；
+- 单文件 ≤ 1500 行（`tool/size_audit.py` 硬阈值），≤ 800 行为提醒线；
+- 文件头写 `/// L3 展示级 · …`（`contract_audit` 校验）；
+- 依赖方向：`surface` 只允许 `kernel / platform / surface` + 白名单 `types.dart` / `surface_bridge.dart`（`tool/arch_audit.py`）。

@@ -1,4 +1,5 @@
 {
+  "cancel": "Annuleren",
   "column": "Kolom",
   "commitFailedConflict": "Committen mislukt ({conflict}): {detail}",
   "commitFailedDetail": "Committen mislukt: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Voer een regelnummer in",
   "line": "Regel",
   "preview": "Voorbeeld (alleen lezen)",
-  "previewTruncated": "{text}\n… (voorbeeld afgekapt)",
   "queuedInBackground": "Committen bezig; u krijgt een melding zodra het klaar is",
   "redo": "Opnieuw",
   "save": "Opslaan",
   "stats": "{lines} regels · {chars} tekens",
-  "undo": "Ongedaan maken",
-  "unsaved": " ·niet opgeslagen",
-  "unsavedDot": "●",
-  "wrapOff": "Automatische regelafbreking uitzetten",
-  "wrapOn": "Automatische regelafbreking aanzetten",
-  "cancel": "Annuleren",
   "tokenFoundBody": "{count} mogelijke secrets gevonden in {where}. Bij uploaden worden ze openbaar in de repository. Doorgaan?",
   "tokenFoundTitle": "Mogelijk secret in code",
   "tokenScanFoundHint": "Mogelijk secret gevonden in {where}. Dit is een privé-repository — controleer voordat je deelt.",
-  "uploadAnyway": "Toch uploaden"
+  "undo": "Ongedaan maken",
+  "unsaved": " ·niet opgeslagen",
+  "unsavedDot": "●",
+  "uploadAnyway": "Toch uploaden",
+  "wrapOff": "Automatische regelafbreking uitzetten",
+  "wrapOn": "Automatische regelafbreking aanzetten"
 }

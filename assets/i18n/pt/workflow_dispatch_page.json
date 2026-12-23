@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Falha ao disparar: {error} (este fluxo talvez não declare workflow_dispatch)",
   "triggered": "Fluxo de trabalho disparado",
   "triggering": "Disparando…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Carregando o formulário de parâmetros. Por favor, aguarde um momento antes de confirmar."
 }

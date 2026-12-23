@@ -221,7 +221,7 @@ class _GistsPageState extends State<GistsPage> {
     }
     if (paged.items.isEmpty) {
       return OgLAsyncEmptyPane(
-        icon: Icons.article_outlined,
+        icon: OgLIcons.articleOutlined,
         text: _t('empty'),
         action: FilledButton.tonal(
           onPressed: _create,
@@ -262,7 +262,7 @@ class _GistsPageState extends State<GistsPage> {
                 leading: OgLSharedElement(
                   tag: ogLSharedTagGistIcon('${gist['id']}'),
                   material: false,
-                  child: const OgLTonalIcon(Icons.article_outlined),
+                  child: const OgLTonalIcon(OgLIcons.articleOutlined),
                 ),
                 title: _titleOf(gist),
                 subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'
@@ -299,7 +299,7 @@ class _GistsPageState extends State<GistsPage> {
         controller: _scroll,
         child: FloatingActionButton.extended(
           onPressed: _create,
-          icon: const Icon(Icons.add),
+          icon: const Icon(OgLIcons.add),
           label: Text(_t('new')),
         ),
       ),

@@ -35,6 +35,20 @@ void main() {
       expect(repo.raw['future_field'], '服务端新加的', reason: '未知字段必须保留');
     });
 
+    test('F10：watchers_count 是 stars 旧别名，真正关注者读 subscribers_count', () {
+      final GhRepo repo = GhRepo.fromJson(<String, dynamic>{
+        'full_name': 'o/r',
+        'stargazers_count': 123,
+        'watchers_count': 123, // GitHub 令其恒等于 stargazers_count
+        'subscribers_count': 7,
+      });
+      expect(repo.watchers, 123);
+      expect(repo.stars, 123);
+      expect(repo.subscribersCount, 7);
+      expect(GhRepo.fromJson(<String, dynamic>{}).subscribersCount, 0,
+          reason: '列表接口可能缺省 subscribers_count → 默认 0');
+    });
+
     test('空对象也能构造（全部走默认值）', () {
       final repo = GhRepo.fromJson(<String, dynamic>{});
       expect(repo.fullName, isEmpty);

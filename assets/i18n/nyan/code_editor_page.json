@@ -1,4 +1,5 @@
 {
+  "cancel": "算了喵",
   "column": "列喵",
   "commitFailedConflict": "提交失败了喵（{conflict}）：{detail}",
   "commitFailedDetail": "提交失败了喵：{detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "输入行号喵",
   "line": "行喵",
   "preview": "预览（只能看哦）喵",
-  "previewTruncated": "{text}\n…（预览截断啦喵）",
   "queuedInBackground": "正在提交喵，完成后会通知主人",
   "redo": "重做喵",
   "save": "保存喵",
   "stats": "{lines} 行 · {chars} 个字符喵",
-  "undo": "撤销喵",
-  "unsaved": " · 还没保存喵",
-  "unsavedDot": "●",
-  "wrapOff": "关掉自动换行喵",
-  "wrapOn": "打开自动换行喵",
-  "cancel": "算了喵",
   "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥喵，继续上传就会写进仓库里。还要继续吗？",
   "tokenFoundTitle": "代码里好像藏着密钥喵",
   "tokenScanFoundHint": "在 {where} 发现了疑似密钥喵（这是私有仓库，分享前请先确认一下）。",
-  "uploadAnyway": "还是要上传喵"
+  "undo": "撤销喵",
+  "unsaved": " · 还没保存喵",
+  "unsavedDot": "●",
+  "uploadAnyway": "还是要上传喵",
+  "wrapOff": "关掉自动换行喵",
+  "wrapOn": "打开自动换行喵"
 }

@@ -1,4 +1,5 @@
 {
+  "cancel": "Hủy",
   "column": "Cột",
   "commitFailedConflict": "Commit thất bại ({conflict}): {detail}",
   "commitFailedDetail": "Commit thất bại: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Nhập số dòng",
   "line": "Dòng",
   "preview": "Xem trước (chỉ đọc)",
-  "previewTruncated": "{text}\n…(đã cắt bớt nội dung xem trước)",
   "queuedInBackground": "Đang commit, sẽ thông báo cho bạn khi hoàn tất",
   "redo": "Làm lại",
   "save": "Lưu",
   "stats": "{lines} dòng · {chars} ký tự",
-  "undo": "Hoàn tác",
-  "unsaved": " ·chưa lưu",
-  "unsavedDot": "●",
-  "wrapOff": "Tắt tự động xuống dòng",
-  "wrapOn": "Bật tự động xuống dòng",
-  "cancel": "Hủy",
   "tokenFoundBody": "Đã tìm thấy {count} khóa bí mật có thể có tại {where}. Việc tải lên sẽ công khai chúng trong kho lưu trữ. Tiếp tục?",
   "tokenFoundTitle": "Có thể chứa khóa bí mật trong mã",
   "tokenScanFoundHint": "Đã tìm thấy khóa bí mật có thể có tại {where}. Đây là kho lưu trữ riêng — hãy kiểm tra trước khi chia sẻ.",
-  "uploadAnyway": "Vẫn tải lên"
+  "undo": "Hoàn tác",
+  "unsaved": " ·chưa lưu",
+  "unsavedDot": "●",
+  "uploadAnyway": "Vẫn tải lên",
+  "wrapOff": "Tắt tự động xuống dòng",
+  "wrapOn": "Bật tự động xuống dòng"
 }

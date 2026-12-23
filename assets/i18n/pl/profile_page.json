@@ -8,11 +8,9 @@
   "draftCount": "{count} niezatwierdzonych szkiców",
   "drafts": "Szkice",
   "gists": "Gisty",
-  "gistsDesc": "Fragmenty kodu: lista, szczegóły, nowy, edycja, usuwanie",
   "logout": "Wyloguj się z tego konta",
   "logoutDesc": "Wylogowanie usunie token zapisany na tym urządzeniu; dane zdalne pozostaną nienaruszone.",
   "mine": "Moje",
-  "noDrafts": "Brak niezatwierdzonych szkiców",
   "noTokenSwitch": "@{login} nie ma dostępnego tokenu — przełączenie odrzucone",
   "notLoggedIn": "Nie zalogowano (przejdź na stronę „Zaloguj się” i dodaj token, aby przeglądać prywatne repozytoria)",
   "remove": "Usuń",
@@ -21,10 +19,8 @@
   "removeFailed": "Nie udało się usunąć: {error}",
   "removeTitle": "Usuń konto",
   "removed": "Usunięto",
+  "settings": "Ustawienia",
   "switch": "Przełącz",
   "switchFailed": "Nie udało się przełączyć: {error}",
-  "switchable": "Można przełączyć",
-  "switched": "Przełączono",
-  "settings": "Ustawienia",
-  "settingsDesc": "Wygląd · Sieć · Informacje"
+  "switched": "Przełączono"
 }

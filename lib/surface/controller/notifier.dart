@@ -40,6 +40,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../view/theme.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import './notice_center.dart';
@@ -125,13 +126,13 @@ class OgLNotifier {
       OgLNoticeTone.success => (
           sem.success,
           sem.onSuccess,
-          Icons.check_circle_outline
+          OgLIcons.checkCircleOutline
         ),
-      OgLNoticeTone.info => (sem.info, sem.onInfo, Icons.info_outline),
+      OgLNoticeTone.info => (sem.info, sem.onInfo, OgLIcons.infoOutline),
       OgLNoticeTone.warning => (
           sem.warning,
           sem.onWarning,
-          Icons.warning_amber_rounded
+          OgLIcons.warningAmberRounded
         ),
     };
     final bool hasAction = actionLabel != null && onAction != null;

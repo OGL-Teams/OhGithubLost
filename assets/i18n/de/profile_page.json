@@ -8,11 +8,9 @@
   "draftCount": "{count} nicht committete Entwürfe",
   "drafts": "Entwürfe",
   "gists": "Gists",
-  "gistsDesc": "Code-Snippets: Liste, Details, neu, bearbeiten, löschen",
   "logout": "Aktuelles Konto abmelden",
   "logoutDesc": "Beim Abmelden wird der lokale Token gelöscht; die Remote-Daten bleiben unberührt.",
   "mine": "Meins",
-  "noDrafts": "Keine nicht committeten Entwürfe",
   "noTokenSwitch": "Kein verfügbarer Token für @{login}; Umschalten verweigert",
   "notLoggedIn": "Nicht angemeldet (gehe zu „Anmelden“, um einen Token hinzuzufügen und private Repositories zu durchsuchen)",
   "remove": "Entfernen",
@@ -21,10 +19,8 @@
   "removeFailed": "Entfernen fehlgeschlagen: {error}",
   "removeTitle": "Konto entfernen",
   "removed": "Entfernt",
+  "settings": "Einstellungen",
   "switch": "Umschalten",
   "switchFailed": "Umschalten fehlgeschlagen: {error}",
-  "switchable": "Umschaltbar",
-  "switched": "Umgeschaltet",
-  "settings": "Einstellungen",
-  "settingsDesc": "Aussehen · Netzwerk · Über"
+  "switched": "Umgeschaltet"
 }

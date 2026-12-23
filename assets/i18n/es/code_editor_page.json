@@ -1,4 +1,5 @@
 {
+  "cancel": "Cancelar",
   "column": "Columna",
   "commitFailedConflict": "No se ha podido confirmar el commit ({conflict}): {detail}",
   "commitFailedDetail": "No se ha podido confirmar el commit: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Escribe el número de línea",
   "line": "Línea",
   "preview": "Vista previa (solo lectura)",
-  "previewTruncated": "{text}\n… (vista previa truncada)",
   "queuedInBackground": "Confirmando el commit; te avisaremos cuando termine",
   "redo": "Rehacer",
   "save": "Guardar",
   "stats": "{lines} líneas · {chars} caracteres",
-  "undo": "Deshacer",
-  "unsaved": " ·sin guardar",
-  "unsavedDot": "●",
-  "wrapOff": "Desactivar el ajuste de línea",
-  "wrapOn": "Activar el ajuste de línea",
-  "cancel": "Cancelar",
   "tokenFoundBody": "Se han encontrado {count} posibles secretos en {where}. Al subir los archivos, se publicarán en el repositorio. ¿Continuar?",
   "tokenFoundTitle": "Posible secreto en el código",
   "tokenScanFoundHint": "Se ha encontrado un posible secreto en {where}. Es un repositorio privado: revísalo antes de compartir.",
-  "uploadAnyway": "Subir de todos modos"
+  "undo": "Deshacer",
+  "unsaved": " ·sin guardar",
+  "unsavedDot": "●",
+  "uploadAnyway": "Subir de todos modos",
+  "wrapOff": "Desactivar el ajuste de línea",
+  "wrapOn": "Activar el ajuste de línea"
 }

@@ -8,11 +8,9 @@
   "draftCount": "{count} uncommitted drafts aboard",
   "drafts": "Drafts Hold",
   "gists": "Gists",
-  "gistsDesc": "Code snippets: list 'em, look 'em over, make, edit, sink",
   "logout": "Sign off this account",
   "logoutDesc": "Signin' off deletes the Token stowed on this device; the far-off data be untouched.",
   "mine": "Mine",
-  "noDrafts": "Nary an uncommitted draft",
   "noTokenSwitch": "Nary a Token for @{login}, so the switch be denied",
   "notLoggedIn": "Not signed on (head to Login, add a Token and ye can browse private repositories)",
   "remove": "Cast her off",
@@ -21,10 +19,8 @@
   "removeFailed": "Couldn't cast her off: {error}",
   "removeTitle": "Cast Off Account",
   "removed": "Cast off",
+  "settings": "Settings",
   "switch": "Switch",
   "switchFailed": "Couldn't switch: {error}",
-  "switchable": "Ready to switch",
-  "switched": "Switched over",
-  "settings": "Settings",
-  "settingsDesc": "Looks · Network · About"
+  "switched": "Switched over"
 }

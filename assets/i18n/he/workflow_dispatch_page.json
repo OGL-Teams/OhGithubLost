@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "ההפעלה נכשלה: {error} (ייתכן שהתהליך אינו מצהיר על workflow_dispatch)",
   "triggered": "התהליך הופעל",
   "triggering": "מפעיל…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "טופס הפרמטרים נטען, אנא המתן לפני שתאשר"
 }

@@ -1,4 +1,5 @@
 {
+  "cancel": "Zrušit",
   "column": "Sloupec",
   "commitFailedConflict": "Commit selhal ({conflict}): {detail}",
   "commitFailedDetail": "Commit selhal: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Zadejte číslo řádku",
   "line": "Řádek",
   "preview": "Náhled (jen ke čtení)",
-  "previewTruncated": "{text}\n…(náhled zkrácen)",
   "queuedInBackground": "Commituje se na pozadí, po dokončení vás informujeme",
   "redo": "Znovu",
   "save": "Uložit",
   "stats": "{lines} řádků · {chars} znaků",
-  "undo": "Zpět",
-  "unsaved": " ·neuloženo",
-  "unsavedDot": "●",
-  "wrapOff": "Vypnout zalamování řádků",
-  "wrapOn": "Zapnout zalamování řádků",
-  "cancel": "Zrušit",
   "tokenFoundBody": "V {where} nalezeno {count} možných tajných klíčů. Nahrání je zveřejní v repozitáři. Pokračovat?",
   "tokenFoundTitle": "Možný tajný klíč v kódu",
   "tokenScanFoundHint": "V {where} nalezen možný tajný klíč. Toto je soukromý repozitář — před sdílením ho zkontrolujte.",
-  "uploadAnyway": "Přesto nahrát"
+  "undo": "Zpět",
+  "unsaved": " ·neuloženo",
+  "unsavedDot": "●",
+  "uploadAnyway": "Přesto nahrát",
+  "wrapOff": "Vypnout zalamování řádků",
+  "wrapOn": "Zapnout zalamování řádků"
 }

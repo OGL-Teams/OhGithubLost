@@ -8,11 +8,9 @@
   "draftCount": "{count} 条还没提交的草稿喵",
   "drafts": "草稿箱喵",
   "gists": "Gist 片段喵",
-  "gistsDesc": "代码片段喵：列表、详情、新建、编辑、删除",
   "logout": "退出当前账号喵",
   "logoutDesc": "退出登录会把本机保存的令牌删掉喵；远端数据不受影响哦。",
   "mine": "人家的喵",
-  "noDrafts": "没有还没提交的草稿喵",
   "noTokenSwitch": "@{login} 没有能用的令牌喵，人家不给切换",
   "notLoggedIn": "还没登录喵（去「登录」页接入令牌，就能逛私有仓库啦）",
   "remove": "移除喵",
@@ -21,10 +19,8 @@
   "removeFailed": "移除失败了喵：{error}",
   "removeTitle": "移除账户喵",
   "removed": "移除好啦喵",
+  "settings": "设置喵",
   "switch": "切换喵",
   "switchFailed": "切换失败了喵：{error}",
-  "switchable": "可以切换喵",
-  "switched": "切换好啦喵",
-  "settings": "设置喵",
-  "settingsDesc": "外观 · 网络 · 关于喵"
+  "switched": "切换好啦喵"
 }

@@ -1,4 +1,5 @@
 {
+  "cancel": "Avbryt",
   "column": "Kolonne",
   "commitFailedConflict": "Commiten mislyktes ({conflict}): {detail}",
   "commitFailedDetail": "Commiten mislyktes: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Skriv inn linjenummer",
   "line": "Linje",
   "preview": "Forhåndsvisning (skrivebeskyttet)",
-  "previewTruncated": "{text}\n… (forhåndsvisningen er avkortet)",
   "queuedInBackground": "Kjører i bakgrunnen, du blir varslet når det er ferdig",
   "redo": "Gjør om",
   "save": "Lagre",
   "stats": "{lines} linjer · {chars} tegn",
-  "undo": "Angre",
-  "unsaved": " ·ikke lagret",
-  "unsavedDot": "●",
-  "wrapOff": "Slå av automatisk linjebrudd",
-  "wrapOn": "Slå på automatisk linjebrudd",
-  "cancel": "Avbryt",
   "tokenFoundBody": "{count} mulige hemmelige nøkler funnet i {where}. Opplasting publiserer dem i repoet. Fortsette?",
   "tokenFoundTitle": "Mulig hemmelig nøkkel i koden",
   "tokenScanFoundHint": "Mulig hemmelig nøkkel funnet i {where}. Dette er et privat repo — se over før deling.",
-  "uploadAnyway": "Last opp likevel"
+  "undo": "Angre",
+  "unsaved": " ·ikke lagret",
+  "unsavedDot": "●",
+  "uploadAnyway": "Last opp likevel",
+  "wrapOff": "Slå av automatisk linjebrudd",
+  "wrapOn": "Slå på automatisk linjebrudd"
 }

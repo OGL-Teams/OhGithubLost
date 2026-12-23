@@ -40,5 +40,5 @@
   "viewFileDetail": "Dosya ayrıntılarını görüntüle",
   "assetActions": "Diğer işlemler",
   "tokenExitCancelled": "İndirme iptal edildi: token {host} ana makinesine gönderilmeyecek",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Kopyalanacak bir sürüm notu bulunmuyor"
 }

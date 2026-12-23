@@ -177,7 +177,7 @@ Future<String> startWebFlow({
       // ui-allow: debounce — 等待浏览器读走响应不是动画
       try {
         await pending.timeout(const Duration(milliseconds: 400));
-      } catch (_) {}
+      } catch (_) {/* 超时/取消都继续 */}
     }
     await sub?.cancel();
     await server.close(force: true);

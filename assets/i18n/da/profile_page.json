@@ -8,11 +8,9 @@
   "draftCount": "{count} ikke-committede kladder",
   "drafts": "Kladder",
   "gists": "Gists",
-  "gistsDesc": "Kodestykker: liste, detaljer, ny, rediger, slet",
   "logout": "Log ud af aktuel konto",
   "logoutDesc": "Udlogning sletter det lokalt gemte Token; fjerndata påvirkes ikke.",
   "mine": "Mine",
-  "noDrafts": "Ingen ikke-committede kladder",
   "noTokenSwitch": "Ingen tilgængeligt Token for @{login}; skift afvist",
   "notLoggedIn": "Ikke logget ind (gå til \"Login\" for at tilføje et Token og se private repositories)",
   "remove": "Fjern",
@@ -21,10 +19,8 @@
   "removeFailed": "Fjernelse mislykkedes: {error}",
   "removeTitle": "Fjern konto",
   "removed": "Fjernet",
+  "settings": "Indstillinger",
   "switch": "Skift",
   "switchFailed": "Skift mislykkedes: {error}",
-  "switchable": "Kan skiftes",
-  "switched": "Skiftet",
-  "settings": "Indstillinger",
-  "settingsDesc": "Udseende · Netværk · Om"
+  "switched": "Skiftet"
 }

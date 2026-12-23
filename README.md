@@ -55,8 +55,8 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | 平台 | 状态 | 产物 |
 | --- | --- | --- |
 | Android | 支持 | 4 架构 APK（arm64-v8a / armeabi-v7a / x86_64 / universal）+ AAB |
-| Windows | 支持 | x64 / arm64 |
-| Linux | 支持 | x64 / arm64；deb / AppImage（x64 另有 rpm）；**glibc ≥ 2.35** |
+| Windows | 源码支持（当前仅发布 Android 产物） | x64 / arm64 |
+| Linux | 源码支持（当前仅发布 Android 产物） | x64 / arm64；deb / AppImage（x64 另有 rpm）；**glibc ≥ 2.35** |
 | Web | 支持 | <https://oghapp.344977.xyz/> (dart2wasm 主载，dart2js 兜底) |
 | macOS / iOS | 弃用 | 最后支持版本 v5.3.0 |
 

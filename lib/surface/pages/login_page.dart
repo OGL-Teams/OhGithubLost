@@ -346,7 +346,7 @@ class _LoginPageState extends State<LoginPage> {
         // 之后由用户在这里主动唤起；设置页也有对应入口）。
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.school_outlined),
+          icon: const Icon(OgLIcons.schoolOutlined),
           // 可点但没有说明的图标，对屏幕阅读器（与普通用户）都是谜：
           // 补 tooltip 说明它打开引导。
           tooltip: OgLI18n.instance.t('common', 'guide'),
@@ -399,7 +399,8 @@ class _LoginPageState extends State<LoginPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const OgLTonalIcon(Icons.security, tone: OgLTone.primary),
+                    const OgLTonalIcon(OgLIcons.security,
+                        tone: OgLTone.primary),
                     const SizedBox(width: OgLSpace.md),
                     Expanded(
                       child: Text(
@@ -428,10 +429,11 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: InputDecoration(
                   labelText: OgLI18n.instance.t('login', 'tokenLabel'),
                   hintText: 'ghp_… / github_pat_…',
-                  prefixIcon: const Icon(Icons.key),
+                  prefixIcon: const Icon(OgLIcons.key),
                   suffixIcon: IconButton(
-                    icon: Icon(
-                        _obscure ? Icons.visibility : Icons.visibility_off),
+                    icon: Icon(_obscure
+                        ? OgLIcons.visibility
+                        : OgLIcons.visibilityOff),
                     tooltip: _obscure
                         ? OgLI18n.instance.t('login', 'showToken')
                         : OgLI18n.instance.t('login', 'hideToken'),

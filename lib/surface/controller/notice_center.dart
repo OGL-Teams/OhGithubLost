@@ -25,6 +25,7 @@ import '../../kernel/boot/trust_warnings.dart';
 import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../view/tokens/og_l_icons.dart';
 import './overlays.dart';
 import './system_notifier.dart';
 import 'og_l_diagnostics.dart';
@@ -519,7 +520,7 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     WidgetsBinding.instance.addObserver(this);
     _foreground = WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    OgLNoticeCenter.instance.addListener(_drain);
+    OgLNoticeCenter.instance.addListener(_scheduleDrain);
     WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
   }
 
@@ -527,7 +528,7 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
   void dispose() {
     _bannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    OgLNoticeCenter.instance.removeListener(_drain);
+    OgLNoticeCenter.instance.removeListener(_scheduleDrain);
     super.dispose();
   }
 
@@ -547,6 +548,21 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
       //   的行会静默丢失。
       unawaited(OgLLogFile.flush());
     }
+  }
+
+  bool _drainScheduled = false;
+
+  /// 通知到达时**推迟到帧末**再弹（build 期同步 showDialog 会触发 setState
+  /// 风暴；异常经 onError 又回灌通知，形成二次崩溃）。
+  void _scheduleDrain() {
+    if (_drainScheduled || !mounted) {
+      return;
+    }
+    _drainScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _drainScheduled = false;
+      _drain();
+    });
   }
 
   void _drain() {
@@ -694,11 +710,14 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     final bool severe = notice.severity == OgLNoticeSeverity.critical;
     // 顶部小横条：MaterialBanner 天然贴 Scaffold 顶部（AppBar 下方），
     // 不遮挡底部导航与主操作；4 秒后自动收起，也可手动关闭。
+    // 一次只留一条横幅：MaterialBanner 会排队/叠加，3 条同时显示时
+    // hideCurrent 只收第一条，其余永久挂在顶部。
+    messenger.clearMaterialBanners();
     messenger.showMaterialBanner(MaterialBanner(
       backgroundColor:
           severe ? scheme.errorContainer : scheme.secondaryContainer,
       leading: Icon(
-        severe ? Icons.error_outline : Icons.warning_amber_rounded,
+        severe ? OgLIcons.errorOutline : OgLIcons.warningAmberRounded,
         color: severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
       ),
       content: Text(
@@ -713,7 +732,7 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
         IconButton(
           tooltip: OgLI18n.instance.t('common', 'close'),
           icon: Icon(
-            Icons.close,
+            OgLIcons.close,
             color:
                 severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
           ),
@@ -725,7 +744,7 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     // 宿主销毁后回调仍会打到已释放的 messenger。
     _bannerTimer?.cancel();
     _bannerTimer = Timer(const Duration(seconds: 4), () {
-      messenger.hideCurrentMaterialBanner();
+      messenger.clearMaterialBanners();
     });
     _showing = false;
     WidgetsBinding.instance.addPostFrameCallback((_) => _drain());

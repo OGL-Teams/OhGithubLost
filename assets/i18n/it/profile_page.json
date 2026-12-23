@@ -8,11 +8,9 @@
   "draftCount": "{count} bozze non committate",
   "drafts": "Bozze",
   "gists": "Frammenti Gist",
-  "gistsDesc": "Frammenti di codice: elenco, dettagli, creazione, modifica, eliminazione",
   "logout": "Disconnetti dall'account attuale",
   "logoutDesc": "La disconnessione elimina il token salvato sul dispositivo; i dati remoti non vengono modificati.",
   "mine": "Mie",
-  "noDrafts": "Nessuna bozza non committata",
   "noTokenSwitch": "@{login} non dispone di un token utilizzabile, passaggio rifiutato",
   "notLoggedIn": "Non connesso (vai alla pagina «Accesso» e collega un token per esplorare le repository private)",
   "remove": "Rimuovi",
@@ -21,10 +19,8 @@
   "removeFailed": "Rimozione non riuscita: {error}",
   "removeTitle": "Rimuovi account",
   "removed": "Rimosso",
+  "settings": "Impostazioni",
   "switch": "Passa a",
   "switchFailed": "Passaggio non riuscito: {error}",
-  "switchable": "Passaggio disponibile",
-  "switched": "Account cambiato",
-  "settings": "Impostazioni",
-  "settingsDesc": "Aspetto · Rete · Informazioni"
+  "switched": "Account cambiato"
 }

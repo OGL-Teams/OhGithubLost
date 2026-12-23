@@ -44,6 +44,41 @@ def scan():
             errs.append('%s 版本戳 v%s ≠ pubspec v%s' % (p.name, m.group(1), ver))
 
     link = re.compile(r'\]\((?!https?:|#|mailto:)([^)\n]+\.md)(?:#[^)]*)?\)')
+    # ★ v28 Q10：guides 必须有版本戳（存在性）；release_notes 标题/版本号要与文件名一致、
+    #   且每个正式（非 -alpha/-beta/-rc）发布 tag 都要有对应说明文件。
+    for gp in sorted((DOCS / 'guides').glob('*.md')) if (DOCS / 'guides').exists() else []:
+        if '对应版本' not in gp.read_text(encoding='utf-8'):
+            errs.append('guides/%s 缺少「对应版本 / Version」戳' % gp.name)
+
+    notes_dir = ROOT / 'release_notes'
+    if notes_dir.exists():
+        prerelease = re.compile(r'-(alpha|beta|rc|pre)')
+        for rp in sorted(notes_dir.glob('v*.md')):
+            if rp.name == 'README.md' or prerelease.search(rp.stem):
+                continue
+            m = re.match(r'^v(\d+\.\d+(?:\.\d+)?)\.md$', rp.name)
+            if not m:
+                errs.append('release_notes/%s 文件名不是 vX.Y.Z.md' % rp.name)
+                continue
+            first = rp.read_text(encoding='utf-8').split('\n', 1)[0]
+            if m.group(1) not in first:
+                errs.append('release_notes/%s 标题未写版本号 %s' % (rp.name, m.group(1)))
+            for i, line in enumerate(rp.read_text(encoding='utf-8').split('\n'), 1):
+                for lm in link.finditer(line):
+                    target = (rp.parent / lm.group(1)).resolve()
+                    if not target.exists():
+                        errs.append('release_notes/%s:%d 死链 %s' % (rp.name, i, lm.group(1)))
+        rels_path = ROOT / 'changed' / 'releases.json'
+        if rels_path.exists():
+            import json as _json
+            rels = _json.loads(rels_path.read_text(encoding='utf-8'))
+            if isinstance(rels, dict):
+                for tag in rels:
+                    if not (isinstance(tag, str) and tag.startswith('v')) or prerelease.search(tag):
+                        continue
+                    if not (notes_dir / ('%s.md' % tag)).exists():
+                        errs.append('release_notes 缺 %s.md（changed/releases.json 有该 tag）' % tag)
+
     for p in DOCS.rglob('*.md'):
         if any(part in ARCHIVE_DIRS for part in p.parts):
             continue

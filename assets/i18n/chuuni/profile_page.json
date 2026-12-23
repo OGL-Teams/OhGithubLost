@@ -8,11 +8,9 @@
   "draftCount": "{count} 条未提交草稿",
   "drafts": "草稿箱",
   "gists": "Gist 片段",
-  "gistsDesc": "代码片段：列表、详情、新建、编辑、删除",
   "logout": "退出当前账号",
   "logoutDesc": "退出登录将抹除本机保存的令牌；远端数据不受影响。",
   "mine": "吾之所有",
-  "noDrafts": "尚无未提交的草稿",
   "noTokenSwitch": "@{login} 没有可用令牌，已拒绝切换",
   "notLoggedIn": "未登录（前往「登录」页接入令牌，即可阅览私有仓库）",
   "remove": "移除",
@@ -21,10 +19,8 @@
   "removeFailed": "移除失败：{error}",
   "removeTitle": "移除账户",
   "removed": "已移除",
+  "settings": "设置",
   "switch": "切换",
   "switchFailed": "切换失败：{error}",
-  "switchable": "可切换",
-  "switched": "已切换",
-  "settings": "设置",
-  "settingsDesc": "外观 · 网络 · 关于"
+  "switched": "已切换"
 }

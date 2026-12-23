@@ -22,7 +22,7 @@
   "downloadCount": "Bilangan muat turun",
   "draft": "Draf",
   "edit": "Edit",
-  "editTitle": "Edit Release",
+  "editTitle": "Sunting Keluaran",
   "noAssets": "Release ini tiada lampiran",
   "prerelease": "Pre-release",
   "publish": "Terbitkan",
@@ -40,5 +40,5 @@
   "viewFileDetail": "Lihat butiran fail",
   "assetActions": "Lain-lain tindakan",
   "tokenExitCancelled": "Muat turun dibatalkan: Token tidak akan dihantar ke hos {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Tiada nota keluaran yang boleh disalin"
 }

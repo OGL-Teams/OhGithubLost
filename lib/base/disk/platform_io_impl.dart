@@ -393,7 +393,17 @@ class IoDiskKv implements DiskKv {
 
   @override
   Future<String?> read(String key) async {
-    final raw = await _store.readText(_nameOf(key));
+    String? raw;
+    try {
+      raw = await _store.readText(_nameOf(key));
+    } catch (error) {
+      // 非 UTF-8 / 撕裂文件：按损坏记录处理并留痕，不让读取整体抛出。
+      OgLLogFile.line('DISK', 'KV 记录读取失败已丢弃：$error', level: 'ERR');
+      try {
+        await _store.delete(_nameOf(key));
+      } catch (_) {/* 坏记录已记日志，删除失败留待覆盖 */}
+      return null;
+    }
     if (raw == null) {
       return null;
     }
@@ -428,7 +438,13 @@ class IoDiskKv implements DiskKv {
   Future<List<String>> keys() async {
     final result = <String>[];
     for (final name in await _store.list('')) {
-      final raw = await _store.readText(name);
+      String? raw;
+      try {
+        raw = await _store.readText(name);
+      } catch (error) {
+        OgLLogFile.line('DISK', 'KV 枚举跳过不可读记录：$error', level: 'WARN');
+        continue;
+      }
       if (raw == null) {
         continue;
       }

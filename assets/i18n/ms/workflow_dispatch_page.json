@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Gagal dicetuskan: {error} (aliran kerja ini mungkin tidak mengisytiharkan workflow_dispatch)",
   "triggered": "Aliran kerja telah dicetuskan",
   "triggering": "Mencetuskan…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Borang parameter sedang dimuatkan, sila tunggu sebentar sebelum mengesahkan"
 }

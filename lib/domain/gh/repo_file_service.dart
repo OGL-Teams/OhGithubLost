@@ -362,7 +362,19 @@ class RepoFileService {
     this.batchSize = 200,
     this.maxFilesPerOp = 2000,
   })  : client = client ?? api.client,
-        _diagnostics = diagnostics;
+        _diagnostics = diagnostics {
+    // ★ 1B P2-4：batchSize<=0 会让分批循环 end==cursor 死循环。
+    if (batchSize < 1) {
+      throw ArgumentError.value(batchSize, 'batchSize', '必须 ≥ 1');
+    }
+    if (maxFilesPerOp < 1) {
+      throw ArgumentError.value(maxFilesPerOp, 'maxFilesPerOp', '必须 ≥ 1');
+    }
+  }
+
+  /// 分支名可能含 `/`、`#`、`%`：URL 路径段逐段编码。
+  static String _encRef(String ref) =>
+      ref.split('/').map(Uri.encodeComponent).join('/');
 
   /// GitHub 端点封装（Contents / Trees / Blobs / 批量提交）。
   final GhApi api;
@@ -1287,9 +1299,8 @@ class RepoFileService {
       return _Probe.missing();
     } on GhAuthException catch (error) {
       // 空仓库（409）等情形如实当作"没有"（与 GhApi._isAbsentStatus 同款）。
-      if (error.statusCode == 404 ||
-          error.statusCode == 409 ||
-          error.statusCode == 422) {
+      // ★ 1B P2-3：422 不再当"不存在"（与 GhApi._isAbsentStatus 只认 404/409 对齐）。
+      if (error.statusCode == 404 || error.statusCode == 409) {
         return _Probe.missing();
       }
       rethrow;
@@ -1552,9 +1563,12 @@ class RepoFileService {
     ));
     final String commitSha =
         GhJson.str(commit.jsonObject ?? const <String, dynamic>{}, 'sha');
+    if (commitSha.isEmpty) {
+      throw const GhAuthException('创建 commit 未返回 SHA，已中止提交');
+    }
 
     await client.send(GhRequest(
-      path: '/repos/$fullName/git/refs/heads/$ref',
+      path: '/repos/$fullName/git/refs/heads/${_encRef(ref)}',
       method: NetMethod.patch,
       body: <String, Object?>{'sha': commitSha, 'force': false},
       label: 'PATCH refs/heads/$ref',
@@ -1565,8 +1579,8 @@ class RepoFileService {
 
   Future<String> _headShaOf(String fullName, String ref) async {
     try {
-      final Map<String, dynamic>? object =
-          await client.getObject('/repos/$fullName/git/ref/heads/$ref');
+      final Map<String, dynamic>? object = await client
+          .getObject('/repos/$fullName/git/ref/heads/${_encRef(ref)}');
       final Object? target = object?['object'];
       if (target is Map) {
         return GhJson.str(Map<String, dynamic>.from(target), 'sha');

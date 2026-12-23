@@ -23,6 +23,7 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/flat_list.dart';
@@ -232,7 +233,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
               AsyncView<Map<String, int>>(
                 controller: _langC(),
                 fill: false,
-                emptyIcon: Icons.code_outlined,
+                emptyIcon: OgLIcons.codeOutlined,
                 emptyText: _t('noLanguages'),
                 builder: (BuildContext context, Map<String, int> value) =>
                     _languageBars(context, value),
@@ -244,7 +245,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
               AsyncView<List<String>>(
                 controller: _topicC(),
                 fill: false,
-                emptyIcon: Icons.sell_outlined,
+                emptyIcon: OgLIcons.sellOutlined,
                 emptyText: _t('noTopics'),
                 builder: (BuildContext context, List<String> value) =>
                     _topicChips(context, value),
@@ -256,7 +257,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
               AsyncView<Map<String, dynamic>?>(
                 controller: _licenseC(),
                 fill: false,
-                emptyIcon: Icons.gavel_outlined,
+                emptyIcon: OgLIcons.gavelOutlined,
                 emptyText: _t('noLicense'),
                 builder: (BuildContext context, Map<String, dynamic>? value) =>
                     _licenseRow(context, value),
@@ -268,7 +269,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
               AsyncView<List<Map<String, dynamic>>>(
                 controller: _contributorC(),
                 fill: false,
-                emptyIcon: Icons.people_outline,
+                emptyIcon: OgLIcons.peopleOutline,
                 emptyText: _t('noContributors'),
                 builder:
                     (BuildContext context, List<Map<String, dynamic>> list) =>
@@ -329,10 +330,10 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                             semanticLabel: widget.ownerLogin,
                             errorBuilder:
                                 (BuildContext _, Object __, StackTrace? ___) =>
-                                    const Icon(Icons.person_outline,
+                                    const Icon(OgLIcons.personOutline,
                                         size: OgLIconSize.xl),
                           )
-                        : const Icon(Icons.person_outline,
+                        : const Icon(OgLIcons.personOutline,
                             size: OgLIconSize.xl),
                   ),
                 ),
@@ -382,15 +383,15 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
   Widget _statsGrid(BuildContext context) {
     final List<({IconData icon, String label, int value})> items =
         <({IconData icon, String label, int value})>[
-      (icon: Icons.star_outline, label: _t('stars'), value: widget.stars),
-      (icon: Icons.call_split, label: _t('forks'), value: widget.forks),
+      (icon: OgLIcons.starOutline, label: _t('stars'), value: widget.stars),
+      (icon: OgLIcons.callSplit, label: _t('forks'), value: widget.forks),
       (
-        icon: Icons.visibility_outlined,
+        icon: OgLIcons.visibilityOutlined,
         label: _t('watchers'),
         value: widget.watchers
       ),
       (
-        icon: Icons.error_outline,
+        icon: OgLIcons.errorOutline,
         label: _t('openIssues'),
         value: widget.openIssues
       ),
@@ -510,7 +511,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           if (hasPush)
             _activityRow(
               context,
-              Icons.commit,
+              OgLIcons.commit,
               _t('lastPush'),
               _dateOf(widget.lastCommitAt),
             ),
@@ -518,7 +519,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           if (hasRelease)
             _activityRow(
               context,
-              Icons.local_offer_outlined,
+              OgLIcons.localOfferOutlined,
               _t('latestRelease'),
               releaseText,
             ),
@@ -737,7 +738,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       label = _t('noLicense');
     }
     return OgLListRow(
-      leading: const OgLTonalIcon(Icons.gavel_outlined),
+      leading: const OgLTonalIcon(OgLIcons.gavelOutlined),
       title: label,
     );
   }
@@ -771,14 +772,15 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                 fit: BoxFit.cover,
                 semanticLabel: login,
                 errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
-                    const Icon(Icons.person_outline, size: OgLIconSize.avatar),
+                    const Icon(OgLIcons.personOutline,
+                        size: OgLIconSize.avatar),
               )
-            : const Icon(Icons.person_outline, size: OgLIconSize.avatar),
+            : const Icon(OgLIcons.personOutline, size: OgLIconSize.avatar),
       ),
       title: login,
       subtitle: _t('contributions', <String, Object?>{'count': contributions}),
       trailing: Icon(
-        Icons.chevron_right,
+        OgLIcons.chevronRight,
         size: OgLIconSize.md,
         color: theme.colorScheme.onSurfaceVariant,
       ),

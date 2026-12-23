@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "トリガーに失敗しました：{error}（このワークフローでは workflow_dispatch が宣言されていない可能性があります）",
   "triggered": "ワークフローをトリガーしました",
   "triggering": "トリガー中…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "パラメータフォームを読み込んでいます。しばらくお待ちいただいてから再度ご確認ください。"
 }

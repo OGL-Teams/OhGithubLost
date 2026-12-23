@@ -1,4 +1,5 @@
 {
+  "cancel": "Abbrechen",
   "column": "Sp",
   "commitFailedConflict": "Commit fehlgeschlagen ({conflict}): {detail}",
   "commitFailedDetail": "Commit fehlgeschlagen: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Zeilennummer",
   "line": "Z.",
   "preview": "Vorschau (schreibgeschützt)",
-  "previewTruncated": "{text}\n…(Vorschau gekürzt)",
   "queuedInBackground": "Wird gecommittet. Du wirst benachrichtigt, sobald der Vorgang abgeschlossen ist.",
   "redo": "Wiederholen",
   "save": "Speichern",
   "stats": "{lines} Zeilen · {chars} Zeichen",
-  "undo": "Rückgängig machen",
-  "unsaved": " · Nicht gespeichert",
-  "unsavedDot": "●",
-  "wrapOff": "Zeilenumbruch deaktivieren",
-  "wrapOn": "Zeilenumbruch aktivieren",
-  "cancel": "Abbrechen",
   "tokenFoundBody": "{count} mögliche Secrets in {where} gefunden. Beim Hochladen werden sie im Repository veröffentlicht. Fortfahren?",
   "tokenFoundTitle": "Mögliches Secret im Code",
   "tokenScanFoundHint": "Mögliches Secret in {where} gefunden. Dies ist ein privates Repository – vor dem Teilen prüfen.",
-  "uploadAnyway": "Trotzdem hochladen"
+  "undo": "Rückgängig machen",
+  "unsaved": " · Nicht gespeichert",
+  "unsavedDot": "●",
+  "uploadAnyway": "Trotzdem hochladen",
+  "wrapOff": "Zeilenumbruch deaktivieren",
+  "wrapOn": "Zeilenumbruch aktivieren"
 }

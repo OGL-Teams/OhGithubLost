@@ -54,7 +54,7 @@ import 'surface/view/boot_splash.dart';
 /// `tool/version_sync.py` 强制校验（不一致直接失败）。
 /// 历史上这里曾长期停留在 `7.4.0` 而 pubspec 已到 9.x，导致「关于」页与
 /// 诊断日志谎报版本；该脚本就是为杜绝这类漂移而存在。
-const String kOgLAppVersion = '27.2.0';
+const String kOgLAppVersion = '28.0.0';
 
 /// 发布构建注入的引导清单 JSON（由 `--dart-define-from-file` 提供；调试构建为空）。
 ///
@@ -530,6 +530,11 @@ void main() async {
       runRuntimeGates,
       label: '运行时门禁巡检',
     );
+    // 周期巡检：单次检查的窗口增量恒为 0（prev=now），只有周期调用才能
+    // 让 G01–G03 真正触发并反映到 degraded。
+    Timer.periodic(const Duration(seconds: 30), (_) {
+      unawaited(runRuntimeGates());
+    });
 
     // ── 首屏之后：权限自检（不阻塞启动）────────────────────────────────
     //   只复核、不弹窗（重新请求交给引导页 / 设置页）；缺什么、影响什么、

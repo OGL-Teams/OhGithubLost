@@ -8,5 +8,7 @@
   "targetSha": "SHA du commit cible",
   "delete": "Supprimer",
   "deleteTitle": "Supprimer l’étiquette",
-  "deleteBody": "Supprimer « {name} » ? Irréversible."
+  "deleteBody": "Supprimer « {name} » ? Irréversible.",
+  "nameRequired": "Veuillez saisir un nom de tag",
+  "shaRequired": "Veuillez saisir le SHA de commit cible"
 }

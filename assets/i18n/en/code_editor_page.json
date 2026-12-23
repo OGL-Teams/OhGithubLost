@@ -1,4 +1,5 @@
 {
+  "cancel": "Cancel",
   "column": "Col",
   "commitFailedConflict": "Commit failed ({conflict}): {detail}",
   "commitFailedDetail": "Commit failed: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Line number",
   "line": "Ln",
   "preview": "Preview (Read-only)",
-  "previewTruncated": "{text}\n…(Truncated preview)",
   "queuedInBackground": "Committing. You will be notified when it is done.",
   "redo": "Redo",
   "save": "Save",
   "stats": "{lines} lines · {chars} characters",
-  "undo": "Undo",
-  "unsaved": " · Unsaved",
-  "unsavedDot": "●",
-  "wrapOff": "Disable word wrap",
-  "wrapOn": "Enable word wrap",
-  "cancel": "Cancel",
   "tokenFoundBody": "Found {count} possible secrets in {where}. Continue uploading will commit them. Continue?",
   "tokenFoundTitle": "Possible secret in code",
   "tokenScanFoundHint": "Possible secret found in {where} (private repository — please confirm before sharing).",
-  "uploadAnyway": "Upload anyway"
+  "undo": "Undo",
+  "unsaved": " · Unsaved",
+  "unsavedDot": "●",
+  "uploadAnyway": "Upload anyway",
+  "wrapOff": "Disable word wrap",
+  "wrapOn": "Enable word wrap"
 }

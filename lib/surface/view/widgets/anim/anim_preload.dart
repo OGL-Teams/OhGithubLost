@@ -493,7 +493,7 @@ abstract final class OgLAnimPreload {
     }
     _queue.clear();
     _pending.clear();
-    for (final OgLAnimPreloadJob job in _running.values) {
+    for (final OgLAnimPreloadJob job in _running.values.toList()) {
       job._cancelled = true;
       _cancelledCount++;
       final void Function()? abort = job._abort;

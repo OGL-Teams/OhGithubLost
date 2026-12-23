@@ -18,6 +18,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/diff_file_tile.dart';
@@ -167,7 +168,7 @@ class _CommitPageState extends State<CommitPage> {
                 int index,
               ) =>
                   _fileTile(files[index]),
-              emptyIcon: Icons.history,
+              emptyIcon: OgLIcons.history,
               // 批 1a：原「网页查看」CTA 无已验证的查看路由调用，属假 CTA，
               // 按任务书删除按钮、保留空态文案。
               emptyText: (widget.commit.parentShas.isEmpty

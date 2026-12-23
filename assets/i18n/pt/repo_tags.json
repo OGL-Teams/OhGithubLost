@@ -2,11 +2,13 @@
   "title": "Etiquetas",
   "empty": "Ainda não há etiquetas",
   "loadFailed": "Falha ao carregar as etiquetas",
-  "create": "Nova etiqueta",
+  "create": "Criar nova etiqueta",
   "createTitle": "Criar etiqueta",
   "tagName": "Nome da etiqueta",
   "targetSha": "SHA do commit de destino",
-  "delete": "Eliminar",
-  "deleteTitle": "Eliminar etiqueta",
-  "deleteBody": "A tag «{name}» será eliminada; os commits não são afetados. Esta ação não pode ser anulada."
+  "delete": "Excluir",
+  "deleteTitle": "Excluir etiqueta",
+  "deleteBody": "A etiqueta「{name}」será eliminada, mas a submissão em si não será afetada. Esta ação não pode ser desfeita.",
+  "nameRequired": "Por favor, preencha o nome da etiqueta",
+  "shaRequired": "Por favor, insira o SHA do commit de destino"
 }

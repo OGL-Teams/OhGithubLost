@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 
@@ -46,6 +47,8 @@ Future<T?> ogLShowSettingsChoice<T>({
     showChoice(
       context: context,
       builder: (BuildContext dialogContext) => SimpleDialog(
+        // 选项多（语言 38 项）时必须可滚，否则屏外选项永远点不到。
+        scrollable: true,
         title: Text(title),
         children: <Widget>[
           for (final OgLSettingsChoice<T> option in options)
@@ -79,7 +82,7 @@ Future<T?> ogLShowSettingsChoice<T>({
                   ),
                   // 当前项打勾：弹窗与行内显示的是同一个值，选了之后行内立刻跟上。
                   if (option.value == current)
-                    const Icon(Icons.check, size: OgLIconSize.md),
+                    const Icon(OgLIcons.check, size: OgLIconSize.md),
                 ],
               ),
             ),

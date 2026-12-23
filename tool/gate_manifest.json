@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "updated": "2026-12-22",
+  "comment": "门禁清单（单一事实来源）。gate_runner.py 读取本文件；level: fatal=违规即失败；warn=仅提示（不计退出码，可逐条升级为 fatal）。category: arch=分层与契约 / style=UI·动效·性能 / content=文案·i18n·法律·文档 / build=CI·发布·工具链 / size=体量与死代码 / state=页面与状态规范。",
+  "gates": [
+    {
+      "id": "arch.layering",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/arch_audit.py",
+        "--fatal"
+      ],
+      "desc": "分层依赖矩阵（v2：kernel/base/platform/domain/surface/mod 白名单）"
+    },
+    {
+      "id": "arch.layer_legacy",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/layer_audit.py",
+        "--fatal"
+      ],
+      "desc": "四层分层审计（既有实现，保留为交叉校验）"
+    },
+    {
+      "id": "arch.surface",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/surface_audit.py",
+        "--fatal"
+      ],
+      "desc": "surface 子层规则 R1–R9"
+    },
+    {
+      "id": "arch.contract",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/contract_audit.py",
+        "--fatal"
+      ],
+      "desc": "层间契约导出面"
+    },
+    {
+      "id": "arch.facade",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/facade_audit.py",
+        "--fatal"
+      ],
+      "desc": "门面不 import 实现；SurfaceBridge 方法数上限"
+    },
+    {
+      "id": "style.ui",
+      "category": "style",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/ui_audit.py",
+        "--fatal"
+      ],
+      "desc": "设计令牌外字面值"
+    },
+    {
+      "id": "style.perf",
+      "category": "style",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/perf_audit.py",
+        "--fatal"
+      ],
+      "desc": "性能反模式（shrinkWrap / 宽 MediaQuery / saveLayer）"
+    },
+    {
+      "id": "style.motion",
+      "category": "style",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/motion_audit.py",
+        "--fatal"
+      ],
+      "desc": "动效必须来自档位表"
+    },
+    {
+      "id": "style.motion_coverage",
+      "category": "style",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/motion_coverage_audit.py",
+        "--fatal"
+      ],
+      "desc": "页面过渡覆盖"
+    },
+    {
+      "id": "style.contrast",
+      "category": "style",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/contrast_audit.py",
+        "--fatal"
+      ],
+      "desc": "语义色对比度"
+    },
+    {
+      "id": "content.i18n_scan",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/i18n_scan.py",
+        "--check"
+      ],
+      "desc": "中文字面量必须本地化；38 语种 × 31 分片键一致"
+    },
+    {
+      "id": "content.i18n_key",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/i18n_key_audit.py",
+        "--fatal"
+      ],
+      "desc": "页面 _t() 键必须在分片存在"
+    },
+    {
+      "id": "content.i18n_shards",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/gate_i18n_shards.py",
+        "--fatal"
+      ],
+      "desc": "38 语种分片逐语种校验（键/占位符/空值/同形，娱乐语种豁免）"
+    },
+    {
+      "id": "content.legal",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/legal_audit.py",
+        "--fatal"
+      ],
+      "desc": "法律声明只以 LICENSE 为准"
+    },
+    {
+      "id": "content.docs",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/docs_audit.py",
+        "--fatal"
+      ],
+      "desc": "文档规整（链接/戳记/考古层提醒）"
+    },
+    {
+      "id": "content.readme_fact",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/readme_fact_audit.py",
+        "--fatal"
+      ],
+      "desc": "README 数字与事实一致"
+    },
+    {
+      "id": "content.version_sync",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/version_sync.py"
+      ],
+      "desc": "版本号三处一致"
+    },
+    {
+      "id": "content.voice",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/voice_audit.py",
+        "--fatal"
+      ],
+      "desc": "文案语气与禁用词"
+    },
+    {
+      "id": "content.ux_copy",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/ux_copy_audit.py",
+        "--fatal"
+      ],
+      "desc": "用户文案不直出原始异常"
+    },
+    {
+      "id": "content.log_fidelity",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/log_fidelity_audit.py",
+        "--fatal"
+      ],
+      "desc": "日志保真（失败必留痕）"
+    },
+    {
+      "id": "build.ci_config",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/ci_config_audit.py",
+        "--fatal"
+      ],
+      "desc": "workflow 缓存/权限/并行压缩"
+    },
+    {
+      "id": "build.action_pin",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/action_pin_audit.py",
+        "--fatal"
+      ],
+      "desc": "Action 必须钉 40 位 SHA"
+    },
+    {
+      "id": "build.dart_syntax",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/dart_syntax_audit.py",
+        "--fatal"
+      ],
+      "desc": "全仓 dart 文件可解析"
+    },
+    {
+      "id": "build.format",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "dart",
+        "format",
+        "--language-version=3.6",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "desc": "dart format 检查"
+    },
+    {
+      "id": "build.sort_imports",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/sort_imports.py",
+        "--dry-run",
+        "--fatal"
+      ],
+      "desc": "import 顺序"
+    },
+    {
+      "id": "build.meta",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/gate_of_gates.py",
+        "--fatal"
+      ],
+      "desc": "元门禁：13 支门禁在错 CWD 下仍有能力且可被反例拦下"
+    },
+    {
+      "id": "size.audit",
+      "category": "size",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/size_audit.py",
+        "--fatal"
+      ],
+      "desc": "体量基线与单类公有方法"
+    },
+    {
+      "id": "size.warn",
+      "category": "size",
+      "level": "warn",
+      "cmd": [
+        "python3",
+        "tool/warn_audit.py"
+      ],
+      "desc": "WARN 级：TODO/FIXME、超 800 行提醒线、待清理项"
+    },
+    {
+      "id": "state.pages",
+      "category": "state",
+      "level": "warn",
+      "cmd": [
+        "python3",
+        "tool/state_audit.py"
+      ],
+      "desc": "WARN 级：Feature Slice 模板与页面结构（重构期逐步升级为 fatal）"
+    },
+    {
+      "id": "content.i18n_dead",
+      "category": "content",
+      "level": "warn",
+      "cmd": [
+        "python3",
+        "tool/i18n_dead_keys.py"
+      ],
+      "desc": "WARN 级：zh 分片中存在但 lib/ 从未引用的死键（动态键走 ALLOW_PREFIXES）"
+    }
+  ]
+}

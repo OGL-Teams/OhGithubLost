@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../kernel/contract/download_engine.dart';
+import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/storage_export.dart';
 import '../../kernel/diagnostics.dart';
 import 'ix_download_backend_io.dart';
@@ -463,6 +464,7 @@ class IxDownloadManager extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _snapshots[id] = queued;
+    _bumpAttempt(id);
     _touchTasksCache();
     // 期望摘要（sha256）；为空表示该资源没有可比对的摘要（如实标记未校验）。
     if (expectedSha256 != null && expectedSha256.isNotEmpty) {
@@ -690,6 +692,9 @@ class IxDownloadManager extends ChangeNotifier {
         code: 'OGL-DL-206-D',
         data: <String, Object?>{'taskId': id},
       );
+      if (_roundOf[id] == myRound) {
+        _rangeTokens.remove(id);
+      }
       return;
     }
 
@@ -1005,8 +1010,18 @@ class IxDownloadManager extends ChangeNotifier {
           preferredConnections ?? _rangeConnections[id] ?? 1;
       _rangeConnections[id] = connections;
       _pausedIds.remove(id);
-      // 不在这里预写 running：等 _runRanged 拿到新回合号并在启动时再置
-      // 「running」（旧回合探测返回时若看到 running 会误通过状态闸门）。
+      // ★ resume 修复（1C P0）：分片任务暂停时快照是 paused，而 _runRanged
+      //   探测后的状态闸门只放行 queued/running —— 不先拉回 queued，「继续」
+      //   会静默中止、状态永久停在已暂停。先置 queued 再启动。
+      final IxDownloadTask? cur = _snapshots[id];
+      if (cur != null && cur.status == IxDownloadStatus.paused) {
+        _snapshots[id] = cur.copyWith(
+          status: IxDownloadStatus.queued,
+          bytesPerSecond: 0,
+        );
+        _touchTasksCache();
+        _safeNotify();
+      }
       await _runRanged(id: id, connections: connections);
       return;
     }
@@ -1023,6 +1038,7 @@ class IxDownloadManager extends ChangeNotifier {
         return;
       }
       try {
+        _bumpAttempt(id);
         await _backend.enqueue(spec);
         _libRound[id] = _backend.roundOf(id);
         _applyStatus(id, IxDownloadStatus.queued);
@@ -1117,6 +1133,11 @@ class IxDownloadManager extends ChangeNotifier {
     if (_disposed) {
       return;
     }
+    if (_snapshots.containsKey(task.id)) {
+      // ★ 同 id 已在列表（正在下/已完成）：撤销不得覆盖现有快照。
+      return;
+    }
+    _bumpAttempt(task.id);
     _retrySavePaths.remove(task.id);
     _specs[task.id] = _removedSpecs.remove(task.id) ??
         IxDownloadSpec(
@@ -1134,13 +1155,18 @@ class IxDownloadManager extends ChangeNotifier {
       _urlCandidates[task.id] = cands;
     }
     _snapshots[task.id] = task.copyWith(
-      // ★ 5批B P1-3：不支持暂停的后端（Web）恢复为 failed，可重试。
-      status: _backend.supportsPauseResume
-          ? IxDownloadStatus.paused
-          : IxDownloadStatus.failed,
-      received: 0,
-      total: 0,
+      // ★ 1C P1-2：已完成的任务原样放回（不能改成 paused 引导重下）；
+      //   其余按后端能力恢复为 paused / failed，并清掉旧的校验结论。
+      status: task.status == IxDownloadStatus.completed
+          ? IxDownloadStatus.completed
+          : (_backend.supportsPauseResume
+              ? IxDownloadStatus.paused
+              : IxDownloadStatus.failed),
+      received: task.status == IxDownloadStatus.completed ? task.received : 0,
+      total: task.status == IxDownloadStatus.completed ? task.total : 0,
       bytesPerSecond: 0,
+      verified:
+          task.status == IxDownloadStatus.completed ? task.verified : null,
       error: null,
     );
     _touchTasksCache();
@@ -1174,6 +1200,7 @@ class IxDownloadManager extends ChangeNotifier {
     }
     if (snap != null) {
       _lastSample.remove(id); // 新一轮从 0 开始：旧采样会让速率计算失真
+      _bumpAttempt(id);
       _snapshots[id] = snap.copyWith(
         status: IxDownloadStatus.queued,
         received: 0,
@@ -1281,11 +1308,15 @@ class IxDownloadManager extends ChangeNotifier {
       _snapshots[id] = snap.copyWith(status: status);
       _touchTasksCache();
       _safeNotify();
-      if (status == IxDownloadStatus.completed) {
+      _emitState(id, status);
+      if (status == IxDownloadStatus.completed)
         unawaited(_maybeExportToSaf(id));
-      }
     }
   }
+
+  void _emitState(String id, IxDownloadStatus status) => OgLDomainBus.emit(
+      OgLDomainEvents.downloadStateChanged,
+      {'taskId': id, 'status': status.name});
 
   /// 已导出到 SAF 的任务（去重：进度/状态事件会反复到达）。
   final Set<String> _exportedToSaf = <String>{};
@@ -1329,29 +1360,42 @@ class IxDownloadManager extends ChangeNotifier {
   /// 仅靠 status 判断挡不住（校验是 await，两个调用都能通过检查）。
   final Set<String> _finishing = <String>{};
 
+  /// ★ 1C P1-1：每次入队/重试/恢复递增的尝试号。收尾（完整性校验）期间任务
+  ///   可能被移除并以同 id 重新入队（savePath 相同），仅比 savePath 挡不住
+  ///   旧一轮的校验把新任务标成已完成。
+  final Map<String, int> _attempt = <String, int>{};
+  int _bumpAttempt(String id) => _attempt[id] = (_attempt[id] ?? 0) + 1;
+
   Future<void> _finishTaskInner(String id) async {
+    final int myAttempt = _attempt[id] ?? 0;
+    final String key = '$id#$myAttempt';
     // ★ 幂等守卫（双保险）：
     //   ① 已完成 → 直接返回；
     //   ② 正在收尾 → 直接返回（**这个才是并发安全的**：校验要 await，
     //      两个入口会同时通过 status 检查，导致同一成品被重复校验/导出）。
     if (_snapshots[id]?.status == IxDownloadStatus.completed ||
-        !_finishing.add(id)) {
+        !_finishing.add(key)) {
       return;
     }
     try {
-      await _finishTaskBody(id);
+      await _finishTaskBody(id, myAttempt);
     } finally {
-      _finishing.remove(id);
+      _finishing.remove(key);
     }
   }
 
-  Future<void> _finishTaskBody(String id) async {
+  bool _staleAttempt(String id, int attempt) =>
+      (_attempt[id] ?? 0) != attempt || !_snapshots.containsKey(id);
+
+  Future<void> _finishTaskBody(String id, int attempt) async {
     // ★ 1批C P1-2：记录本轮目标文件；校验期间若任务被移除并重新入队
     //   （同 id 新 savePath），旧轮不得改写新任务状态/删新文件。
     final String? pathAtStart = _snapshots[id]?.savePath;
     final _IntegrityOutcome outcome = await _verifyIntegrity(id);
     final IxDownloadTask? nowSnap = _snapshots[id];
-    if (nowSnap == null || nowSnap.savePath != pathAtStart) {
+    if (_staleAttempt(id, attempt) ||
+        nowSnap == null ||
+        nowSnap.savePath != pathAtStart) {
       return;
     }
     if (outcome == _IntegrityOutcome.unreadable) {
@@ -1524,6 +1568,7 @@ class IxDownloadManager extends ChangeNotifier {
       _snapshots[id] = snap.copyWith(status: status, error: err);
       _touchTasksCache();
       _safeNotify();
+      _emitState(id, status);
       // ★ C-13：库单连接任务失败只改状态、不投通知 → 离开下载页
       //   用户完全看不到。这里补上（与分片/入队失败同一出口）。
       if (status == IxDownloadStatus.failed) {

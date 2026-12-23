@@ -68,17 +68,19 @@ jobs:
           set -euo pipefail
           if [ -n "$INPUT_TAG" ]; then
             TAG="$INPUT_TAG"
+            echo "$TAG" | grep -Eq '^v?[0-9][0-9A-Za-z.+-]*$' || { echo '::error::tag 格式非法'; exit 1; }
           else
             TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" -q .tag_name)
           fi
+          echo "$TAG" | grep -Eq '^v?[0-9][0-9A-Za-z.+-]*$' || { echo '::error::tag 格式非法'; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "目标 Release: **$TAG**" >> "$GITHUB_STEP_SUMMARY"
       - name: List assets
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.rel.outputs.tag }}
         run: |
-          TAG="${{ steps.rel.outputs.tag }}"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
             --json assets -q '.assets[].name' | sort | tee /tmp/assets.txt
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -112,7 +114,7 @@ jobs:
 
           EXPECT_CERT = '3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b'
           tag = os.environ['TAG']
-          expect_version = re.sub(r'^v', '', tag)
+          expect_version = re.sub(r'-(beta|alpha|rc)$', '', re.sub(r'^v', '', tag))
 
           home = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or '/usr/local/lib/android/sdk'
           def natural(path):

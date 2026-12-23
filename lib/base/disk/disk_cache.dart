@@ -281,9 +281,13 @@ class RepositoryCache implements ConsistencyCache {
         const detail = '写入异常终止';
         // ★ 承诺「永不外抛」：磁盘满 / KV 不可写时 catch 里的 journal 与
         //   _fail 也会二次抛（同一个根因）→ 直接把异常穿透到 UI。
-        try {
-          await _journal?.failByKey(intent.key, '$detail：$error');
-        } catch (_) {}
+        // 重放（recordJournal:false）由 replayPending 自己按结果收尾，
+        // 这里再 failByKey 会与 journal.fail 双重计数（3 次就 abandon）。
+        if (recordJournal) {
+          try {
+            await _journal?.failByKey(intent.key, '$detail：$error');
+          } catch (_) {/* 失败记账失败不影响主流程 */}
+        }
         try {
           return await _fail(
             intent,
@@ -366,7 +370,17 @@ class RepositoryCache implements ConsistencyCache {
           );
         }
         await _remote.delete(key, message: message, expectedSha: baseSha);
-        await _evictEncoded(key.encode());
+        // 远端已删除成功：本地失效失败只告警，不得把成功删改判为「异常终止」。
+        try {
+          await _evictEncoded(key.encode());
+        } catch (error) {
+          _diagnostics.warn(
+            'CACHE',
+            '删除成功但本地条目失效失败：$error',
+            code: 'OGL-CONS-005-ERR',
+            data: <String, Object?>{'key': key.encode()},
+          );
+        }
         _diagnostics.info(
           'CACHE',
           '删除成功',
@@ -717,31 +731,39 @@ class RepositoryCache implements ConsistencyCache {
         //   绝不能再把整单判失败（否则 UI 假报错 + 重试重复提交）。
         try {
           await _evictEncoded(intent.key.encode());
-        } catch (_) {}
+        } catch (_) {/* 缓存淘汰失败只降级 */}
         RemoteDocument? verified;
         try {
           verified = await _verifyReadback(intent.key, written.sha);
         } catch (_) {
           verified = null;
         }
-        final CacheEntry entry = await _entryOf(
-          intent.key,
-          verified ?? RemoteDocument(content: content, sha: written.sha),
-        );
         try {
+          final CacheEntry entry = await _entryOf(
+            intent.key,
+            verified ?? RemoteDocument(content: content, sha: written.sha),
+          );
           await _saveLocal(entry);
-        } catch (_) {}
+        } catch (error) {
+          // 提交已成既成事实：本地缓存对齐失败只告警，不得把成功改判失败。
+          _diagnostics.warn(
+            'CACHE',
+            '写入成功但本地缓存对齐失败：$error',
+            code: 'OGL-CONS-001-LOCAL',
+            data: <String, Object?>{'key': intent.key.encode()},
+          );
+        }
 
         // D9：提交成功 → 草稿必须清空，否则旧草稿会盖住刚提交的新内容。
         try {
           await _drafts?.discard(intent.key);
-        } catch (_) {}
+        } catch (_) {/* 草稿清空失败不盖主结果 */}
 
         // D8：提交落定 → 移出待同步队列。
         if (journalRecord != null) {
           try {
             await _journal!.complete(journalRecord.id);
-          } catch (_) {}
+          } catch (_) {/* 完成标记失败不回滚提交 */}
         }
 
         _diagnostics.info(

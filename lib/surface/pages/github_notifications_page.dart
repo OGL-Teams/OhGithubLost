@@ -1,6 +1,6 @@
-/// L3 展示级 · GitHub 站内通知（**尚未接线**：目前没有任何页面 push 它）。
+/// L3 展示级 · GitHub 站内通知（已接入：`NotificationsPage` 顶部分段「站内通知」）。
 ///
-/// 与 `notifications_page.dart`（本机运行日志）是两回事：这里读的是
+/// 与 `notifications_page.dart` 的「运行日志」段（本机事件）是两回事：这里读的是
 /// `GET /notifications` 的站内通知，并支持已读 / 全部已读。
 ///
 /// - 顶部筛选：全部 / 仅参与；
@@ -25,6 +25,7 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
 
@@ -34,7 +35,7 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
     args:
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
-/// GitHub 站内通知列表页（未接线）。
+/// GitHub 站内通知列表页。
 class GithubNotificationsPage extends StatefulWidget {
   /// 创建页面。
   const GithubNotificationsPage({required this.surface, super.key});
@@ -313,10 +314,10 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
           OgLListRow(
             leading: unread
                 ? const OgLTonalIcon(
-                    Icons.notifications_active_outlined,
+                    OgLIcons.notificationsActiveOutlined,
                     tone: OgLTone.primary,
                   )
-                : const OgLTonalIcon(Icons.notifications_none),
+                : const OgLTonalIcon(OgLIcons.notificationsNone),
             title: _subjectOf(item),
             subtitle: subtitle,
             trailing: marking
@@ -383,7 +384,7 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     }
     if (paged.items.isEmpty) {
       return OgLAsyncEmptyPane(
-        icon: Icons.notifications_none_outlined,
+        icon: OgLIcons.notificationsNoneOutlined,
         text: _t('empty'),
       );
     }

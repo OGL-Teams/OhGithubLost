@@ -8,7 +8,8 @@ def phset(s): return collections.Counter(PH.findall(s))
 KEEP={'github','release','actions','pr','token','pages','commit','ohgithublost',
       'gist','readme','doh','dns','issue','sha','apk','api','ui','url','oauth',
       'yaml','json','git','id','ok','http','https','md','css','html','debug','info','log',
-      'feedissue'}
+      'feedissue','githubpages','notosanssc','notoserifsc','lxgwwenkai','pullrequests',
+      'dnsserver','downloadzip'}
 def check(lang, base):
     src_dir=os.path.join(ROOT,'assets/i18n/zh')
     dst_dir=base if os.path.isabs(base) else os.path.join(ROOT,base)
@@ -40,7 +41,11 @@ def check(lang, base):
             if lang != 'en' and en_val is not None and d.strip() == en_val.strip():
                 pure_symbol = not re.search(r'[\w\u4e00-\u9fff\uac00-\ud7af]', en_val.strip())
                 norm = en_val.strip().lower().replace(' ', '')
-                if not pure_symbol and norm not in KEEP and not re.fullmatch(r'[A-Za-z0-9._\-/ ]+', en_val.strip()):
+                # 娱乐语种（非真实语言）本来就是风格化改写，允许与英文同形。
+                ent = {'lzh', 'nyan', 'pirate', 'shakespeare', 'uwu', 'chuuni', 'paper'}
+                # 单 token 的专名（GitHub / Issues / TypeScript）各语种同形是正常；只查多词短语。
+                multi = len(en_val.strip().split()) >= 2
+                if (lang not in ent and not pure_symbol and norm not in KEEP and multi):
                     problems.append(f'{sh}/{k}: 与英文基线同形「{en_val[:24]}」')
     print(f'{lang}: {len(shards)} 分片 / {total} 键 / problems={len(problems)}')
     for p in problems[:25]: print('  ',p)

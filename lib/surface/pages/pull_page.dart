@@ -19,6 +19,7 @@ import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/diff_file_tile.dart';
@@ -244,7 +245,7 @@ class _PullPageState extends State<PullPage> {
                 int index,
               ) =>
                   _fileTile(files[index]),
-              emptyIcon: Icons.description_outlined,
+              emptyIcon: OgLIcons.descriptionOutlined,
               emptyText: _t('noChangedFiles'),
               emptyAction: FilledButton.tonal(
                 onPressed: () => unawaited(_filesC().load()),

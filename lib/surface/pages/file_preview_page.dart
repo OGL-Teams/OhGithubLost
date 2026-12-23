@@ -291,7 +291,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     }
     final Uint8List? bytes = _bytes;
     if (bytes == null) {
-      return _notice(theme, Icons.info_outline, _t('previewLoadFailed'));
+      return _notice(theme, OgLIcons.infoOutline, _t('previewLoadFailed'));
     }
     switch (widget.kind) {
       case OgLPreviewKind.image:
@@ -328,7 +328,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               (BuildContext context, Object error, StackTrace? stack) =>
                   _notice(
             Theme.of(context),
-            Icons.broken_image_outlined,
+            OgLIcons.brokenImageOutlined,
             _t('previewLoadFailed'),
           ),
         ),
@@ -382,7 +382,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     return Column(
       children: <Widget>[
         if (widget.kind == OgLPreviewKind.svg)
-          _banner(Theme.of(context), Icons.info_outline, _t('previewSvgHint')),
+          _banner(
+              Theme.of(context), OgLIcons.infoOutline, _t('previewSvgHint')),
         Expanded(
           child: OgLCodeViewer(
             code: source,
@@ -437,7 +438,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
-              Icons.data_usage,
+              OgLIcons.dataUsage,
               size: OgLIconSize.avatar,
               color: theme.colorScheme.outlineVariant,
             ),
@@ -526,7 +527,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               //   说成文件过大会让人白折腾。
               _notice(
             theme,
-            Icons.broken_image_outlined,
+            OgLIcons.brokenImageOutlined,
             _t('previewLoadFailed'),
           ),
         ),
@@ -553,7 +554,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   Widget _rawView(ThemeData theme) {
     final List<String> urls = _rawCandidates;
     if (urls.isEmpty) {
-      return _notice(theme, Icons.link_off, _t('fileTooLargeTitle'));
+      return _notice(theme, OgLIcons.linkOff, _t('fileTooLargeTitle'));
     }
     final String url = urls.first;
 
@@ -588,7 +589,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             if (snap.hasError || headers == null) {
               return _notice(
                 theme,
-                Icons.lock_outline,
+                OgLIcons.lockOutline,
                 _t('previewLoadFailed'),
               );
             }
@@ -601,11 +602,48 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       case OgLPreviewKind.svg:
       case OgLPreviewKind.xml:
       case OgLPreviewKind.unknown:
-        // 文本类 > 1 MB 不在预览页展开（编辑器才是它的去处）。
-        return _notice(
-          theme,
-          Icons.description_outlined,
-          _t('fileTooLargeTitle'),
+        // 文本类 > 1 MB 不在预览页展开（编辑器才是它的去处），但必须给
+        // 出口：浏览器打开 raw / 复制 raw 地址（此前整屏只有「文件过大」）。
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(OgLSpace.xxl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  OgLIcons.descriptionOutlined,
+                  size: OgLIconSize.avatar,
+                  color: theme.colorScheme.outlineVariant,
+                ),
+                const SizedBox(height: OgLSpace.md),
+                Text(
+                  _t('fileTooLargeTitle'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: OgLSpace.xl),
+                FilledButton(
+                  onPressed: () => unawaited(openLinkOrCopy(context, url,
+                      tag: 'raw')), // i18n-allow: 日志/复制标签
+                  child: Text(_t('openInBrowser')),
+                ),
+                const SizedBox(height: OgLSpace.sm),
+                TextButton(
+                  onPressed: () async {
+                    final bool ok = await ogLCopyText(url,
+                        tag: 'raw'); // i18n-allow: 日志/复制标签
+                    if (!mounted) {
+                      return;
+                    }
+                    if (ok) {
+                      OgLNotifier.of(context).success(_t('copy'));
+                    }
+                  },
+                  child: Text(_t('copy')),
+                ),
+              ],
+            ),
+          ),
         );
     }
   }
@@ -627,7 +665,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                Icons.music_note_outlined,
+                OgLIcons.musicNoteOutlined,
                 size: OgLIconSize.avatar,
                 color: theme.colorScheme.outlineVariant,
               ),

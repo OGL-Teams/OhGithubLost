@@ -13,6 +13,7 @@ library;
 /// `tool/sort_imports.py` 会把 import 重新排序从而破坏此顺序——
 /// 遇到解析失败时先跑 `tool/dart_syntax_audit.py` 定位。
 
+import '../../kernel/contract/event_bus.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -178,6 +179,9 @@ abstract class GhApiBase implements CacheRemote {
     }
     await client.invalidateHttpReadCache();
     _defaultBranchMemo.clear(); // 服务端改名后备忘作废（否则仍用旧分支名）
+    OgLDomainBus.emit(OgLDomainEvents.cacheInvalidated, <String, Object?>{
+      'scope': 'gh.read',
+    });
   }
 
   /// 登记一个读取过的缓存键（有界 FIFO：超限丢最早一半；只防无界增长）。
@@ -288,19 +292,27 @@ abstract class GhApiBase implements CacheRemote {
     String? branch,
   }) async {
     try {
-      final object = await client.getObject(
-        '/repos/$fullName/contents/${_ghPath(path)}',
+      // ★ 1A P1-1：直接看响应体判定"目录 / 非 JSON"，不能靠 getObject
+      //   （它对数组与非 JSON 都返回 null，而 null 的语义是"不存在"——
+      //   目录会被误判为缺失，putContentLocked 的 D1 兜底也会因此覆盖文件）。
+      final response = await client.send(GhRequest(
+        path: '/repos/$fullName/contents/${_ghPath(path)}',
         query: <String, String>{
           if (branch != null && branch.isNotEmpty) 'ref': branch,
         },
         label: 'GET contents/$path',
-      );
-      if (object == null) {
-        return null;
+      ));
+      if (response.body.trimLeft().startsWith('[')) {
+        return GhContent(
+          path: path,
+          sha: '',
+          isDirectory: true,
+          raw: const <String, dynamic>{},
+        );
       }
-      // 目录返回数组，这里只取条目信息。
-      if (object.containsKey('__list')) {
-        return null;
+      final object = response.jsonObject;
+      if (object == null) {
+        throw const FormatException('contents 响应不是合法 JSON');
       }
       return GhContent.fromJson(object);
     } on GhNotFoundException {
@@ -314,6 +326,9 @@ abstract class GhApiBase implements CacheRemote {
       if (error.statusCode == 409 && _isEmptyRepositoryMessage(error.message)) {
         return null;
       }
+      rethrow;
+    } on FormatException {
+      // 非 JSON / 截断响应不是"文件不存在"，必须如实上抛。
       rethrow;
     }
   }
@@ -839,6 +854,10 @@ abstract class GhApiBase implements CacheRemote {
     // ② 基线 tree 也在建 blob 之前读出来：**先把所有读做完，再开始写**。
     // 这样一旦中途失败，留在远端的至少有意义的记录，而不是一堆孤儿 blob。
     final baseTree = await _treeShaOfCommit(fullName, headSha);
+    if (baseTree.isEmpty) {
+      // ★ 1A P1-2：base_tree 为空会让新树不含既有文件，一次提交删光仓库。
+      throw const GhAuthException('无法读取基线树 SHA，已中止提交（防止清空仓库）');
+    }
 
     final entries = <Map<String, Object?>>[];
 
@@ -856,6 +875,9 @@ abstract class GhApiBase implements CacheRemote {
         blob.jsonObject ?? const <String, dynamic>{},
         'sha',
       );
+      if (blobSha.isEmpty) {
+        throw const GhAuthException('创建 blob 未返回 SHA，已中止提交');
+      }
       entries.add(<String, Object?>{
         'path': entry.key,
         'mode': '100644',
@@ -888,6 +910,9 @@ abstract class GhApiBase implements CacheRemote {
     ));
     final treeSha =
         GhJson.str(tree.jsonObject ?? const <String, dynamic>{}, 'sha');
+    if (treeSha.isEmpty) {
+      throw const GhAuthException('创建 tree 未返回 SHA，已中止提交');
+    }
 
     final commit = await client.send(GhRequest(
       path: '/repos/$fullName/git/commits',
@@ -901,9 +926,13 @@ abstract class GhApiBase implements CacheRemote {
     ));
     final commitSha =
         GhJson.str(commit.jsonObject ?? const <String, dynamic>{}, 'sha');
+    if (commitSha.isEmpty) {
+      throw const GhAuthException('创建 commit 未返回 SHA，已中止提交');
+    }
 
     await client.send(GhRequest(
-      path: '/repos/$fullName/git/refs/heads/$branch',
+      path:
+          '/repos/$fullName/git/refs/heads/${branch.split('/').map(Uri.encodeComponent).join('/')}',
       method: NetMethod.patch,
       body: <String, Object?>{
         'sha': commitSha,
@@ -940,7 +969,7 @@ abstract class GhApiBase implements CacheRemote {
   Future<String> _headShaOf(String fullName, String branch) async {
     try {
       final object = await client.getObject(
-        '/repos/$fullName/git/ref/heads/$branch',
+        '/repos/$fullName/git/ref/heads/${branch.split('/').map(Uri.encodeComponent).join('/')}',
       );
       final target = object?['object'];
       if (target is Map) {

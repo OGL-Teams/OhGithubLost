@@ -2,11 +2,13 @@
   "title": "Etiketler",
   "empty": "Henüz etiket yok",
   "loadFailed": "Etiketler yüklenemedi",
-  "create": "Yeni etiket",
-  "createTitle": "Etiket oluştur",
-  "tagName": "Etiket adı",
+  "create": "Yeni etiket oluştur",
+  "createTitle": "Etiket Oluştur",
+  "tagName": "Etiket Adı",
   "targetSha": "Hedef commit SHA'sı",
   "delete": "Sil",
   "deleteTitle": "Etiketi sil",
-  "deleteBody": "「{name}」 etiketi silinecek; commit'lerin kendisi etkilenmez. Bu işlem geri alınamaz."
+  "deleteBody": "「{name}」etiketi silinecektir; gönderinin kendisi etkilenmeyecektir. Bu işlem geri alınamaz.",
+  "nameRequired": "Lütfen etiket adını girin",
+  "shaRequired": "Lütfen hedef commit SHA'sını girin"
 }

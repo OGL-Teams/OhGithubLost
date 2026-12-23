@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Spuštění selhalo: {error} (workflow patrně nedeklaruje workflow_dispatch)",
   "triggered": "Workflow byl spuštěn",
   "triggering": "Spouští se…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Formulář parametrů se načítá, počkejte prosím a poté potvrďte."
 }

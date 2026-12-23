@@ -10,6 +10,6 @@
   "private": "Privat",
   "public": "Öffentlich",
   "title": "Gists",
-  "gistsMore": "More Gists may be available",
-  "gistsLoadMore": "Load more"
+  "gistsMore": "Es gibt möglicherweise noch weitere Gists",
+  "gistsLoadMore": "Mehr laden"
 }

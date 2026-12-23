@@ -88,7 +88,9 @@ mixin GhApiPullsMixin on GhApiBase {
       ));
       return response.jsonObject ?? const <String, dynamic>{};
     } on GhAuthException catch (error) {
-      if (error.statusCode == 405 || error.statusCode == 422) {
+      if (error.statusCode == 405 ||
+          error.statusCode == 422 ||
+          error.statusCode == 409) {
         throw GhUnmergeableException(error.message,
             statusCode: error.statusCode ?? 405);
       }

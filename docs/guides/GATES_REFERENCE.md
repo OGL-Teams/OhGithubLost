@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`tool/*_audit.py`、`changed/check_content.py`、`tool/gate_of_gates.py` 及配套检查脚本
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.2.0
+> **更新时间 / Last Updated**：2026-12-23 08:45:00　**对应版本 / Version**：v27.2.0（v28 架构门禁已入册）
 
 本目录逐项给出：名称、扫描对象、判据、退出语义。所有参数取自各脚本 `--help` 与源码；
 未实现 `--help` 的脚本（如 `contrast_audit.py`）按源码记录。
@@ -16,7 +16,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | 分层审计 / layer | `python3 tool/layer_audit.py --fatal` | `lib/**/*.dart`（含 `platform/`），相对 import/export 目标 | `surface→domain→base→kernel` 只许向下；`platform/` 只许 kernel；装配根/类型门面 `domain/domain_bridge.dart`、`surface/surface_bridge.dart`、`surface/types.dart` 豁免；`KNOWN` 白名单为空；`--lib` 可指定根目录 | 违规>0 且 `--fatal`→**1**；扫描 0 文件→**1**（空扫即失败）；否则 0。输出「文件总数：」 |
 | 结构契约 / contract | `python3 tool/contract_audit.py --fatal` | `lib/` 四层文件头、相对 export/import、`defaultTargetPlatform`、`docs/` 活文档引用、`main.dart` 装配顺序 | ① 指向不存在文件/向上导出 ② 层级头 L0–L3 与 `platform` 前缀（豁免 `HEADER_EXEMPT`） ③ 平台判定仅 `PLATFORM_ALLOW` ④ 活 docs 中 `docs/[A-Z0-9_.-]+\.md` 引用须存在（跳过 `audit_*.md` 与占位符） ⑤ 模块装配层序单调不减 | 合计>0 且 `--fatal`→1；否则 0。输出「合计：」 |
 | 门面类型面 / facade | `python3 tool/facade_audit.py --fatal` | `lib/surface/types.dart`、`surface_bridge.dart`、`domain/domain_bridge.dart` | `types.dart` export 须带 show/hide，`SERVICE_WORDS` 服务类不得新增（基线 `IxPresign`）；bridge 公开字段类型不得越 `LEGACY_BRIDGE_FIELDS`；domain `late final` 实现类不得越 `LEGACY_DOMAIN_FIELDS` | 问题>0 且 `--fatal`→1；否则 0 |
-| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 13 支门禁 + 反向注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；反向验证 `layer_audit --lib <空目录>` 必须失败、`i18n_scan` 对 dict 值必须失败 | 任一问题且 `--fatal`→1；否则 0 |
+| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 **21 支**门禁（含 v28 新门禁 arch/i18n-shards/i18n-dead/warn/state/size/ux-copy/log-fidelity）+ 反向注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；反向验证 `layer_audit --lib <空目录>` 必须失败、`i18n_scan` 对 dict 值必须失败 | 任一问题且 `--fatal`→1；否则 0 |
 | i18n 扫描 / i18n | `python3 tool/i18n_scan.py --check` | `lib/**/*.dart` 中文字面量 + `assets/i18n/` + `pubspec.yaml` | 界面文案 0 未本地化；分片键集合与 zh 一致；值必须字符串；locales/目录/pubspec 三处一致；**每个分片必须列入 `OgLI18n.pages`**（漏列运行时会回退成键名）。`--allowlist` 文件豁免；`--json` 导出清单 | `--check` 任一失败→1；通过/报告模式→0。输出「语言清单一致」 |
 | 版本一致性 / version | `python3 tool/version_sync.py`（`--fix` 用 pubspec 改写 main.dart） | `pubspec.yaml` `version:`、`lib/main.dart` `kOgLAppVersion`、`README.md`/`AGENTS.md` 前 8 行 | 正则 `^version:\s*(\d+\.\d+\.\d+)` 与 `kOgLAppVersion = '...'` 相等；文档头无 `v\d+\.\d+\.\d+` | 不一致或写死→1（有 `--fix` 则先改写再仍返回 1 提示确认）；读不到→**2**；一致→0 |
 | 内容门禁 / check_content | `python3 changed/check_content.py --check`（`--fatal` 等价别名） | `changed/_content/*.md`（跳过 `_` 开头） | 禁止行内代码、`.dart`、`lib/`、`test/`、下划线/驼峰标识符、开发流程词（CI/CD/PR/commit 等）、内部机制词（SSE/SDK/token/cache 等）、`v\d+.`、感叹号结尾、人称「我们/你/大家」；`PROPER_NOUNS` 白名单（macOS/iOS/GitHub 等） | 有可疑表述→1；无→0 |
@@ -24,9 +24,9 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | Action 钉版 / action_pin | `python3 tool/action_pin_audit.py --fatal` | workflow 中 `uses:` | 必须有版本、禁 `@main|master|HEAD|latest`、须在 `ALLOWED` 基线（9 项官方 major tag）；本地 action / docker:// 跳过 | 问题>0 且 `--fatal`→1；否则 0 |
 | 动效分级 / motion | `python3 tool/motion_audit.py --fatal` | `lib/surface/**/*.dart` | 禁硬编码 `Duration(...)`（仅等待提示词/`motion-allow:` 豁免）、隐式动效组件、缩放/模糊、`Curves.linear`；白名单 `lib/surface/view/motion/motion.dart`、`lib/surface/view/motion/animations.dart` | 违规>0 且 `--fatal`→1；否则 0。输出「扫描」 |
 | 动效覆盖 / motion_coverage | `python3 tool/motion_coverage_audit.py --fatal` | `lib/surface/**/*.dart` | 裸 `AnimatedOpacity/Container/Size/...` 的 duration 须走 `OgLAnim`/`Duration.zero`；`OgLReveal(`/`OgLSurfaceSwitch(`/`OgLAnim.enabled(` 消费点 ≥ `MIN_CONSUMERS = 10` | 问题>0 且 `--fatal`→1；否则 0 |
-| UI 令牌 / ui | `python3 tool/ui_audit.py --fatal` | `lib/**/*.dart` | 裸 `EdgeInsets`/`SizedBox`/`BorderRadius`/`fontSize` 须在 `SPACE_SCALE`/`RADIUS_SCALE`；字面色须 `colorScheme`/`OgLSemanticColors`；曲线仅 `CURVES_ALLOWED`；`ALLOW` 登记例外须写理由 | 命中>0 且 `--fatal`→1；否则 0 |
+| UI 令牌 / ui | `python3 tool/ui_audit.py --fatal` | `lib/**/*.dart` | 裸 `EdgeInsets`/`SizedBox`/`BorderRadius`/`fontSize` 须在 `SPACE_SCALE`/`RADIUS_SCALE`；字面色须 `colorScheme`/`OgLSemanticColors`；曲线仅 `CURVES_ALLOWED`；`ALLOW` **按（文件, 规则）二元豁免**（v28 起，不再整文件放行；每条须写理由与最小规则集合） | 命中>0 且 `--fatal`→1；否则 0 |
 | 性能反模式 / perf | `python3 tool/perf_audit.py --fatal` | `lib/surface/**/*.dart` | 报告急加载长列表（含 `for (` 的 `ListView(`）、`shrinkWrap: true`、宽 `MediaQuery.of(context)`、`Opacity(`、四类 saveLayer（`BackdropFilter`/`ImageFilter.blur`/`ColorFiltered`/`ShaderMask`）；**fatal 仅**未登记 `SHADER_ALLOW` 的 saveLayer + 未登记 `ALLOW` 的 shrinkWrap/宽 MediaQuery | 有 fatal 命中且 `--fatal`→1；否则 0 |
-| 语义色对比度 / contrast | `python3 tool/contrast_audit.py` | `lib/surface/theme.dart` 的 `OgLSemanticColors` | WCAG 2.1：on*/Container 底 ≥4.5:1；success/warning/info 对 surface ≥3.0:1；信息色缺省按 `#0969DA` 近似 | 问题>0→1（无参数）；否则 0。输出「语义色对比度审计」 |
+| 语义色对比度 / contrast | `python3 tool/contrast_audit.py [--fatal]` | `lib/surface/view/theme.dart` 的 `OgLSemanticColors.light/.dark` | WCAG 2.1 **明暗双档**：on* 对各自色块 ≥4.5:1；success/warning/info 对 `surface` 与 `surfaceContainerHighest` 均 ≥4.5:1（文字级）；明/暗底色按 #0969DA 种子实测 #F9F9FF/#E2E2E9 与 #121212/#1C2128 | 问题>0→1；否则 0。输出「语义色对比度审计」 |
 
 ## 1b. 用户可见质量门禁（v17.2 新增）
 
@@ -38,9 +38,25 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | README 事实 / readme | `python3 tool/readme_fact_audit.py --fatal` | `README*.md`、`assets/i18n/`、CI | 语言数一致、无「截图待补」、Flutter 版本与 CI 一致 |
 | 文档规整 / docs | `python3 tool/docs_audit.py --fatal` | `docs/**`、`pubspec.yaml` | 规范文档版本戳一致、本地相对链接无死链；考古层超限仅提醒 |
 | 结构审计 / surface | `python3 tool/surface_audit.py --fatal` | `lib/surface/**`、`lib/domain/**` | import 多引号/条件 import/`part` 解析；R8（pages 不得 import `dart:io`/`crypto`，services 禁交互通道）、R9（controller 不得定义 Widget 类，带基线） |
-| i18n 键审计 / i18n_key | `python3 tool/i18n_key_audit.py --fatal` | `lib/surface/pages/**` | 页面内 `_t('key')` 的 key 必须存在于对应分片（30 语言） |
+| i18n 键审计 / i18n_key | `python3 tool/i18n_key_audit.py --fatal` | `lib/surface/pages/**` | 页面内 `_t('key')` 的 key 必须存在于对应分片（38 语言） |
 | 法律条款 / legal | `python3 tool/legal_audit.py --fatal` | 全语种许可文案、仓库 LICENSE | 必须声明「仅仓库根 LICENSE 具法律效力」且 LICENSE 为 Apache-2.0 |
 | 语法审计 / dart_syntax | `python3 tool/dart_syntax_audit.py --fatal` | `lib/**`、`test/**` | 全仓 .dart 可被 `dart format --output=none` 解析（补本地 analyze 缺口） |
+
+## 1c. 架构门禁（v28 新增，统一清单 `tool/gate_manifest.json`）
+
+统一入口：`python3 tool/gate_runner.py [--category arch|style|content|build|size|state] [--only <id>] [--json] [--fatal] [--upgrade-warn]`，
+或 `tool/gates.sh`。清单 29 支，级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
+
+| 名称 / Name | 命令 / Command | 扫描什么 / Scans | 判据 / Criterion | 分级 |
+| --- | --- | --- | --- | --- |
+| 分层矩阵 / arch | `python3 tool/arch_audit.py --fatal` | `lib/**/*.dart` 的 import/export 目标 | v2 矩阵：`kernel→kernel`；`base→kernel/base/platform`；`domain→kernel/base/domain`；`surface→kernel/platform/surface`（**不得直连 domain/base 实现**，仅白名单 `surface_bridge.dart`/`types.dart` 与 `domain/contract/*`）；`mod→kernel/base/domain/mod/contract` | fatal |
+| TODO/大文件/空 catch / warn_audit | `python3 tool/warn_audit.py` | `lib/**/*.dart` | TODO/FIXME 计数、>800 行文件、空 catch、print、单类 setState 过多 | warn |
+| 页面状态规范 / state.pages | `python3 tool/state_audit.py` | `lib/surface/pages/**` | 页面 >800 行、`initState` 直接发 API、裸 `showDialog(`、Feature Slice 目录缺 `README.md` | warn |
+| i18n 分片逐语种 / i18n shards | `python3 tool/gate_i18n_shards.py --fatal` | `assets/i18n/<code>/*.json`（38 语种 × 31 分片） | 每语种每分片：键与英文一致、值非空、占位符一致、不得与英文逐字同形 | fatal |
+| i18n 死键 / i18n_dead | `python3 tool/i18n_dead_keys.py [--json]` | `assets/i18n/zh/*.json` 键 × `lib/**/*.dart` 字面量 | zh 分片里存在但 `lib/` 从未以字面量引用的键；动态拼接键走 `ALLOW_PREFIXES`（`netDiag` / `accelScope`）；空扫（<100 键）失败 | warn |
+| 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 21 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
+
+> 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步（`arch_audit`、`gate_i18n_shards` 已进 `ci.yml`；WARN 汇总步 `gate_runner --category size --category state --level warn`）。
 
 ## 2. 辅助检查与工具 / Supporting checks
 

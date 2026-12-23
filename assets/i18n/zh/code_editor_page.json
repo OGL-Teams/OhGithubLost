@@ -1,4 +1,5 @@
 {
+  "cancel": "取消",
   "column": "列",
   "commitFailedConflict": "提交失败（{conflict}）：{detail}",
   "commitFailedDetail": "提交失败：{detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "输入行号",
   "line": "行",
   "preview": "预览（只读）",
-  "previewTruncated": "{text}\n…（已截断预览）",
   "queuedInBackground": "提交中，完成后会通知你",
   "redo": "重做",
   "save": "保存",
   "stats": "{lines} 行 · {chars} 字符",
-  "undo": "撤销",
-  "unsaved": " ·未保存",
-  "unsavedDot": "●",
-  "wrapOff": "关闭自动换行",
-  "wrapOn": "开启自动换行",
-  "cancel": "取消",
   "tokenFoundBody": "在 {where} 发现 {count} 处疑似密钥，继续上传会写入仓库。要继续吗？",
   "tokenFoundTitle": "代码中疑似包含密钥",
   "tokenScanFoundHint": "在 {where} 发现疑似密钥（私有仓库，请确认后再分享）。",
-  "uploadAnyway": "仍然上传"
+  "undo": "撤销",
+  "unsaved": " ·未保存",
+  "unsavedDot": "●",
+  "uploadAnyway": "仍然上传",
+  "wrapOff": "关闭自动换行",
+  "wrapOn": "开启自动换行"
 }

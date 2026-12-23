@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Η ενεργοποίηση απέτυχε: {error} (ίσως αυτό το workflow δεν δηλώνει workflow_dispatch)",
   "triggered": "Το workflow ενεργοποιήθηκε",
   "triggering": "Ενεργοποίηση…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Το έντυπο παραμέτρων φορτώνεται· παρακαλούμε περιμένετε λίγο πριν επιβεβαιώσετε"
 }

@@ -23,5 +23,5 @@
   "triggerFailedNoDispatch": "Tetiklenemedi: {error} (bu iş akışı workflow_dispatch bildirmemiş olabilir)",
   "triggered": "İş akışı tetiklendi",
   "triggering": "Tetikleniyor…",
-  "loadingFormHint": "Loading workflow inputs. Please wait a moment and confirm again."
+  "loadingFormHint": "Parametre formu yükleniyor, lütfen onaylamadan önce bekleyin"
 }

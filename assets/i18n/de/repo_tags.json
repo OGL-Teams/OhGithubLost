@@ -8,5 +8,7 @@
   "targetSha": "Ziel-Commit-SHA",
   "delete": "Löschen",
   "deleteTitle": "Tag löschen",
-  "deleteBody": "\"{name}\" löschen? Nicht widerrufbar."
+  "deleteBody": "\"{name}\" löschen? Nicht widerrufbar.",
+  "nameRequired": "Bitte Tag-Namen eingeben",
+  "shaRequired": "Bitte Ziel-Commit-SHA eingeben"
 }

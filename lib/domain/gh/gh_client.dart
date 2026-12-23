@@ -15,6 +15,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../../kernel/contract/disk_types.dart';
+import '../../kernel/contract/error_model.dart';
 import '../../kernel/contract/net_types.dart';
 import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
@@ -86,7 +87,7 @@ class GhRateLimit {
 }
 
 /// 未认证 / 令牌失效。
-class GhAuthException implements Exception {
+class GhAuthException implements Exception, OgLError {
   /// 创建异常。
   const GhAuthException(this.message, {this.statusCode});
 
@@ -97,6 +98,44 @@ class GhAuthException implements Exception {
   final int? statusCode;
 
   @override
+  String get code => 'OGL-GH-${statusCode ?? 0}';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.gh;
+
+  /// 系统统一的本地化键（与 error_presenter 的旧映射保持一致）。
+  @override
+  String get userKey {
+    final int? c = statusCode;
+    if (c == 405) {
+      return 'errorNotMergeable';
+    }
+    if (c == 499) {
+      return 'errorCancelled';
+    }
+    if (c == 408) {
+      return 'errorTimeout';
+    }
+    if (c == 490) {
+      return 'errorBrowser';
+    }
+    if (c == 422 || c == 409) {
+      return 'errorRejected';
+    }
+    if (c != null && c >= 500) {
+      return 'errorServer';
+    }
+    return 'errorAuth';
+  }
+
+  @override
+  bool get retryable => (statusCode ?? 0) >= 500;
+
+  @override
+  Map<String, Object?>? get data =>
+      statusCode == null ? null : <String, Object?>{'status': statusCode};
+
+  @override
   String toString() => 'GhAuthException(${statusCode ?? '-'}): $message';
 }
 
@@ -104,7 +143,7 @@ class GhAuthException implements Exception {
 ///
 /// 与 [GhAuthException] 分开：以前 405 落到「请求失败（HTTP 405）」→ presenter
 /// 归成 errorAuth「请检查令牌权限」，把用户引向完全错误的方向。
-class GhUnmergeableException implements Exception {
+class GhUnmergeableException implements Exception, OgLError {
   /// 创建异常。
   const GhUnmergeableException(this.message, {this.statusCode = 405});
 
@@ -115,11 +154,26 @@ class GhUnmergeableException implements Exception {
   final int statusCode;
 
   @override
+  String get code => 'OGL-GH-$statusCode';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.gh;
+
+  @override
+  String get userKey => 'errorNotMergeable';
+
+  @override
+  bool get retryable => false;
+
+  @override
+  Map<String, Object?>? get data => <String, Object?>{'status': statusCode};
+
+  @override
   String toString() => 'GhUnmergeableException($statusCode): $message';
 }
 
 /// 限流（含 Secondary Rate Limit）。
-class GhRateLimitException implements Exception {
+class GhRateLimitException implements Exception, OgLError {
   /// 创建异常。
   const GhRateLimitException({
     required this.message,
@@ -141,12 +195,31 @@ class GhRateLimitException implements Exception {
   final bool secondary;
 
   @override
+  String get code => 'OGL-GH-429';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.gh;
+
+  @override
+  String get userKey => 'errorRateLimited';
+
+  @override
+  bool get retryable => true;
+
+  @override
+  Map<String, Object?>? get data => <String, Object?>{
+        'secondary': secondary,
+        if (resetAt != null) 'resetAt': resetAt!.toIso8601String(),
+        if (retryAfter != null) 'retryAfterMs': retryAfter!.inMilliseconds,
+      };
+
+  @override
   String toString() =>
       'GhRateLimitException(${secondary ? 'secondary' : 'primary'}): $message';
 }
 
 /// 资源不存在 / 无权限。
-class GhNotFoundException implements Exception {
+class GhNotFoundException implements Exception, OgLError {
   /// 创建异常。
   ///
   /// [body] 是服务端响应摘要：上层据此区分「仓库确实为空」与
@@ -158,6 +231,21 @@ class GhNotFoundException implements Exception {
 
   /// 服务端响应摘要（可为空）。
   final String? body;
+
+  @override
+  String get code => 'OGL-GH-404';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.gh;
+
+  @override
+  String get userKey => 'errorNotFound';
+
+  @override
+  bool get retryable => false;
+
+  @override
+  Map<String, Object?>? get data => <String, Object?>{'path': path};
 
   @override
   String toString() =>
@@ -522,6 +610,9 @@ class GhClient {
   /// 内容端点（含 `/contents`）交给底座 [RepositoryCache]，搜索与
   /// 用户 / 限流端点**不缓存**（必须新鲜）。
   static Duration? ttlForPath(String path) {
+    if (path.contains('/git/ref/')) {
+      return null; // 分支 head 必须实时（缓存会让 PATCH 基线过期→假冲突）
+    }
     if (path.startsWith('http')) {
       return null;
     }
@@ -695,6 +786,9 @@ class GhClient {
     //   activeAccountId，切号竞态下 A 的私有响应会以 B 的键落盘（越权可见）。
     final String? cacheAccount =
         cacheTtl != null ? await _readCache?.accountOrGuest() : null;
+    // 写回时校验纪元：clear()（登出/切号/写后失效）之后滞留的响应不得回填。
+    final int? cacheEpoch =
+        cacheTtl != null ? await _readCache?.epochNow() : null;
     if (cacheTtl != null) {
       final ({String body, String link})? cached = await _readCache?.get(
         request.path,
@@ -833,13 +927,16 @@ class GhClient {
           // 写回前再确认身份没变：期间切号则丢弃这次响应，不污染新账号缓存。
           final bool sameAccount = cacheAccount == null ||
               await _readCache?.accountOrGuest() == cacheAccount;
-          if (sameAccount) {
+          final bool sameEpoch =
+              cacheEpoch == null || await _readCache?.epochNow() == cacheEpoch;
+          if (sameAccount && sameEpoch) {
             await _readCache?.put(
               request.path,
               request.query,
               response.body,
               link: response.headers['link'] ?? '',
               account: cacheAccount,
+              expectedEpoch: cacheEpoch,
             );
           }
         }

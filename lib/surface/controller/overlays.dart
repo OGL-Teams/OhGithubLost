@@ -72,15 +72,61 @@ Future<T?> ogLShowSheet<T>({
 }
 
 /// 按全局动效档位显示对话框，避免各页面出现不同的进出节奏。
+///
+/// ## 为什么不用 `showDialog`
+/// `showDialog`（`DialogRoute`）的转场时长写死为 Material 默认值，拿不到
+/// 动效档位：档位 `0`（静默）仍会淡入、高档位也不会更利落。这里改走
+/// `showGeneralDialog`，把入场 / 出场时长都绑到 [OgLAnim.fast]：
+/// - 档位 `0` 或系统「减少动效」→ 时长 0（直接出现，无过渡帧）；
+/// - 档位 `1 → 3` → 90 / 130 / 170ms（逐档更"跟手"，全部来自档位表）。
+///
+/// ## 与 `showDialog` 对齐的三处语义
+/// 1. **布局与安全区**：`pageBuilder` 和 `showDialog` 的实现一致，只包一层
+///    `Builder` —— `AlertDialog` 自身的 `Dialog` 已经用 `insetPadding` +
+///    `viewInsets` 让开安全区 / 键盘，这里**不再包 `SafeArea`**（否则叠成两层
+///    内边距，对话框会整体缩一圈）。居中语义仍由 `AlertDialog` 负责。
+/// 2. **遮罩**：`barrierDismissible` 原样透传；`barrierLabel` 取
+///    `MaterialLocalizations.modalBarrierDismissLabel`（读屏与系统返回键的
+///    关闭语义与原生对话框一致）；`barrierColor` 不传 ——
+///    `showGeneralDialog` 的默认值与 `showDialog` 相同。
+/// 3. **转场曲线**：淡入用档位曲线（`OgLAnim.curve`），**不出现 `CurvedAnimation`**
+///    （路线过渡期间每帧重建，它会给 parent 挂一个只在 dispose 才摘的
+///    statusListener）；`CurveTween.animate` 不注册任何监听。
 Future<T?> ogLShowDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
 }) {
-  return showDialog<T>(
+  // 档位 0 / 「减少动效」时 `OgLAnim.fast` 本身就是 `Duration.zero`。
+  final Duration duration = OgLAnim.fast(context);
+  final Curve curve = OgLAnim.curve(context);
+  return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    builder: builder,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    pageBuilder: (
+      BuildContext dialogContext,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+    ) =>
+        Builder(builder: builder),
+    transitionBuilder: (
+      BuildContext routeContext,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+      Widget child,
+    ) {
+      // 零时长（档位 0 / 减少动效）：不加任何过渡包装，直接落位。
+      if (duration == Duration.zero) {
+        return child;
+      }
+      return FadeTransition(
+        opacity: CurveTween(curve: curve).animate(animation),
+        child: child,
+      );
+    },
   );
 }
 

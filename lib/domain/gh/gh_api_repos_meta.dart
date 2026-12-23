@@ -108,7 +108,21 @@ mixin GhApiRepoMetaMixin on GhApiBase {
       },
       label: 'GET stargazers',
     ));
-    return response.jsonAsList;
+    // star+json 返回信封 {starred_at, user:{login, avatar_url}}：拍平成
+    // {login, avatar_url, starred_at}，调用方按用户字段直接读取。
+    final List<Map<String, dynamic>> raw = response.jsonAsList;
+    return raw.map((Map<String, dynamic> item) {
+      final Object? user = item['user'];
+      if (user is Map) {
+        final Map<String, dynamic> u = Map<String, dynamic>.from(user);
+        final Object? at = item['starred_at'];
+        return <String, dynamic>{
+          ...u,
+          if (at != null) 'starred_at': at,
+        };
+      }
+      return item;
+    }).toList();
   }
 
   /// 仓库的 fork 列表（`GET /repos/{r}/forks`）。

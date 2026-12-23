@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/tokens/og_l_window_widths.dart';
 import '../view/widgets/og_l_list.dart';
@@ -85,7 +86,7 @@ class _SettingsSectionPageState extends State<SettingsSectionPage> {
                       tag: ogLSharedTagSettingsIcon(widget.sharedTag!),
                       material: false,
                       child: OgLTonalIcon(
-                        widget.sharedIcon ?? Icons.settings_outlined,
+                        widget.sharedIcon ?? OgLIcons.settingsOutlined,
                         tone: widget.sharedTone,
                       ),
                     ),

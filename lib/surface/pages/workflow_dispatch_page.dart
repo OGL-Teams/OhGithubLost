@@ -25,6 +25,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_form_padding.dart';
@@ -521,7 +522,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         ),
         body: AsyncView<List<Map<String, dynamic>>>(
           controller: _workflowsC(),
-          emptyIcon: Icons.play_circle_outline,
+          emptyIcon: OgLIcons.playCircleOutline,
           emptyText: _t('noWorkflows'),
           emptyAction: FilledButton.tonal(
             onPressed: () => unawaited(_workflowsC().load()),
@@ -555,8 +556,8 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                         ListTile(
                           leading: Icon(
                             _selected == ghInt(wf, 'id').toString()
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_unchecked,
+                                ? OgLIcons.radioButtonChecked
+                                : OgLIcons.radioButtonUnchecked,
                           ),
                           title: Text(
                             ghStr(wf, 'name'),

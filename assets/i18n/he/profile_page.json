@@ -8,11 +8,9 @@
   "draftCount": "{count} טיוטות שלא נשמרו ב-commit",
   "drafts": "תיבת טיוטות",
   "gists": "קטעי Gist",
-  "gistsDesc": "קטעי קוד: רשימה, פרטים, חדש, עריכה, מחיקה",
   "logout": "התנתקות מהחשבון הנוכחי",
   "logoutDesc": "התנתקות תוחק את האסימון המאוחסן במכשיר; הנתונים בצד הרחוק לא יושפעו.",
   "mine": "שלי",
-  "noDrafts": "אין טיוטות שלא נשמרו ב-commit",
   "noTokenSwitch": "ל-@{login} אין אסימון זמין, ולכן המעבר נדחה",
   "notLoggedIn": "לא מחובר (לאחר הזנת אסימון בעמוד «התחברות» ניתן לעיין גם במאגרים פרטיים)",
   "remove": "הסרה",
@@ -21,10 +19,8 @@
   "removeFailed": "ההסרה נכשלה: {error}",
   "removeTitle": "הסרת חשבון",
   "removed": "הוסר",
+  "settings": "הגדרות",
   "switch": "מעבר",
   "switchFailed": "המעבר נכשל: {error}",
-  "switchable": "ניתן למעבר",
-  "switched": "המעבר בוצע",
-  "settings": "הגדרות",
-  "settingsDesc": "מראה · רשת · אודות"
+  "switched": "המעבר בוצע"
 }

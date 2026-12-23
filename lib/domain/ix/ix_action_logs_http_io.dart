@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'ix_action_logs.dart';
 import 'ix_presign.dart';
@@ -101,7 +102,8 @@ abstract final class IxActionLogsHttp {
           statusCode: response.statusCode,
         );
       }
-      final List<int> bytes = <int>[];
+      // ★ 1C P2：用 BytesBuilder 累积（List<int> 每元素 8B，200MiB 实占 ~1.6GB）。
+      final BytesBuilder bytes = BytesBuilder(copy: false);
       // ★ 读体阶段同样要受超时约束：`.timeout()` 只包在 request.close()
       //   （拿到响应头）上，不覆盖后续 Stream 订阅 —— 服务端发完头挂起会
       //   让这里永久等待。
@@ -111,14 +113,14 @@ abstract final class IxActionLogsHttp {
           IxActionLogsException('读取日志响应超时'),
         ),
       )) {
-        bytes.addAll(chunk);
+        bytes.add(chunk);
         if (bytes.length > _maxLogBytes) {
           throw IxActionLogsException(
             '日志响应过大（超过 ${_maxLogBytes ~/ (1024 * 1024)} MB 上限）',
           );
         }
       }
-      return bytes;
+      return bytes.takeBytes();
     } on IxActionLogsException {
       rethrow;
     } on Object catch (error) {

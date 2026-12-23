@@ -20,6 +20,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../kernel/contract/event_bus.dart';
 import './controller/accel.dart';
 import './core/i18n/og_l_i18n.dart';
 import 'controller/error_presenter.dart';
@@ -90,16 +91,23 @@ class OgLCustomFont {
       };
 
   static OgLCustomFont? fromJson(Map<String, dynamic> json) {
-    final String id = json['id'] as String? ?? '';
-    final String filePath = json['filePath'] as String? ?? '';
-    if (id.isEmpty || filePath.isEmpty) {
+    // ★ 绝不强转：坏条目只跳过该字体，不得让整个 fromJson 抛出（否则
+    //   全部设置被重置并被后续 apply 覆盖写盘）。
+    final Object? rawId = json['id'];
+    final Object? rawPath = json['filePath'];
+    if (rawId is! String || rawPath is! String) {
       return null;
     }
+    if (rawId.isEmpty || rawPath.isEmpty) {
+      return null;
+    }
+    final Object? rawName = json['name'];
+    final Object? rawSource = json['source'];
     return OgLCustomFont(
-      id: id,
-      name: json['name'] as String? ?? id,
-      source: json['source'] as String? ?? '',
-      filePath: filePath,
+      id: rawId,
+      name: rawName is String ? rawName : rawId,
+      source: rawSource is String ? rawSource : '',
+      filePath: rawPath,
     );
   }
 }
@@ -893,8 +901,20 @@ class OgLSettingsController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    final Map<String, Object?> before = _settings.toJson();
     _settings = normalized;
     notifyListeners();
+    // ★ 架构升级 v2：设置变化事件（订阅者按 changedKeys 精准响应，避免整页重建）。
+    final Map<String, Object?> after = normalized.toJson();
+    final List<String> changedKeys = <String>[
+      for (final String k in after.keys)
+        if ('${before[k]}' != '${after[k]}') k,
+    ];
+    if (changedKeys.isNotEmpty) {
+      OgLDomainBus.emit(OgLDomainEvents.settingsChanged, <String, Object?>{
+        'changedKeys': changedKeys,
+      });
+    }
     // ★ 写序串行：每次 apply 排在上一次写完之后，且**写的是入队时捕获的
     //   快照**（调用顺序即落盘顺序，先写更慢也不会倒挂）。
     final Future<void> prev = _writeChain;
@@ -1192,22 +1212,22 @@ class OgLSettingsController extends ChangeNotifier {
 
   /// 重置为默认（并清空持久化）。
   Future<void> reset() async {
-    await apply(OgLSettings.defaults);
-    // ★ 2批A P2-4：clear 也排进写链——否则 clear 与并发 apply 交错时
-    //   会把后者的磁盘快照抹掉。
-    final Future<void> prev = _writeChain;
-    late final Future<void> current;
-    current = prev.then((_) async {
-      try {
-        await _persistence.clear();
-      } catch (error) {
-        _lastError = OgLI18n.instance.t('settings', 'errorReset',
-            args: <String, String>{'error': ogLUserError(error)});
-        notifyListeners();
-      }
-    });
-    _writeChain = current;
-    await current;
+    // ★ 4批C P0：重置只回滚「可重置域」——引导完成标记、自建加速通道与
+    //   同意记录、私有字体清单、界面语言都属用户数据，清掉等于静默丢数据。
+    final OgLSettings keep = _settings;
+    await apply(OgLSettings.defaults.copyWith(
+      onboardingDone: keep.onboardingDone,
+      languageCode: keep.languageCode,
+      customFonts: keep.customFonts,
+      releaseProxyChannels: keep.releaseProxyChannels,
+      releaseProxySelectedId: keep.releaseProxySelectedId,
+      releaseProxyConsentVersion: keep.releaseProxyConsentVersion,
+      releaseProxyConsentAt: keep.releaseProxyConsentAt,
+      accelPrivateRepoAccepted: keep.accelPrivateRepoAccepted,
+    ));
+    // ★ 8D P1-7：apply 已把「默认值 + 保留字段」落盘；此处再 clear() 会把
+    //   刚写的持久化删掉，重启后引导标记 / 语言 / 字体 / 加速通道全丢。
+    await _writeChain;
   }
 }
 
@@ -1219,10 +1239,14 @@ List<OgLCustomFont> _customFontsOf(Object? raw) {
   final List<OgLCustomFont> out = <OgLCustomFont>[];
   for (final Object? item in raw) {
     if (item is Map) {
-      final OgLCustomFont? font =
-          OgLCustomFont.fromJson(Map<String, dynamic>.from(item));
-      if (font != null) {
-        out.add(font);
+      try {
+        final OgLCustomFont? font =
+            OgLCustomFont.fromJson(Map<String, dynamic>.from(item));
+        if (font != null) {
+          out.add(font);
+        }
+      } catch (_) {
+        // 单条坏字体数据不影响其余设置。
       }
     }
   }

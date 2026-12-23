@@ -1,4 +1,5 @@
 {
+  "cancel": "Annulla",
   "column": "Colonna",
   "commitFailedConflict": "Commit non riuscito ({conflict}): {detail}",
   "commitFailedDetail": "Commit non riuscito: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "Inserisci il numero di riga",
   "line": "Riga",
   "preview": "Anteprima (sola lettura)",
-  "previewTruncated": "{text}\n…(anteprima troncata)",
   "queuedInBackground": "Commit in corso, riceverai una notifica al termine",
   "redo": "Ripristina",
   "save": "Salva",
   "stats": "{lines} righe · {chars} caratteri",
-  "undo": "Annulla",
-  "unsaved": " ·non salvato",
-  "unsavedDot": "●",
-  "wrapOff": "Disattiva l'a capo automatico",
-  "wrapOn": "Attiva l'a capo automatico",
-  "cancel": "Annulla",
   "tokenFoundBody": "Trovati {count} possibili segreti in {where}. Il caricamento li pubblicherà nel repository. Continuare?",
   "tokenFoundTitle": "Possibile segreto nel codice",
   "tokenScanFoundHint": "Trovato un possibile segreto in {where}. Questo è un repository privato: controlla prima di condividere.",
-  "uploadAnyway": "Carica comunque"
+  "undo": "Annulla",
+  "unsaved": " ·non salvato",
+  "unsavedDot": "●",
+  "uploadAnyway": "Carica comunque",
+  "wrapOff": "Disattiva l'a capo automatico",
+  "wrapOn": "Attiva l'a capo automatico"
 }

@@ -28,6 +28,7 @@ import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
+import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/code_editor_field.dart';
@@ -402,7 +403,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       showDialog<bool>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
-          icon: const Icon(Icons.warning_amber_rounded, size: 32),
+          icon: const Icon(OgLIcons.warningAmberRounded, size: 32),
           title: Text(_t('tokenFoundTitle')),
           content: Text(
             _t('tokenFoundBody', {'count': '$count', 'where': where}),
@@ -685,7 +686,7 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
                           height: OgLIconSize.sm,
                           child: OgLInlineSpinner(),
                         )
-                      : const Icon(Icons.save_outlined, size: OgLIconSize.md),
+                      : const Icon(OgLIcons.saveOutlined, size: OgLIconSize.md),
                   label: Text(_t('save')),
                   style: FilledButton.styleFrom(
                     visualDensity: VisualDensity.compact,

@@ -39,31 +39,24 @@ LIB = ROOT / 'lib'
 # ── 例外登记（文件 → 理由）────────────────────────────────────────────────
 # 只登记"这些字面值本身就是数据"的文件，**不登记**"懒得改"的文件。
 ALLOW = {
-    'lib/surface/view/tokens/og_l_space.dart': '间距令牌定义自身',
-    'lib/surface/view/tokens/og_l_radius.dart': '圆角 / 图标令牌定义自身',
-    'lib/surface/view/theme.dart': '组件级主题 —— 设计令牌的唯一来源',
-    'lib/surface/view/tokens/file_icons.dart': '文件类型图标色（GitHub 语言色，属数据）',
-    'lib/surface/view/tokens/og_l_code_palette.dart': '代码配色色板（用户可选外观，属数据）',
-    'lib/surface/view/widgets/code_editor_field.dart': '代码高亮配色（语法着色，属数据）',
-    'lib/surface/view/boot_splash.dart': '首帧占位屏 —— 渲染时主题尚未编译，只能用字面色',
-    'lib/surface/view/motion/shader_warmup.dart': '着色器预热 —— 离屏绘制色值只为触发驱动编译，用户不可见',
-    'lib/surface/pages/settings_page.dart': '设置页含代码字体 / 字号选择器（用户可调，非设计令牌）',
-    'lib/surface/pages/code_editor_page.dart': '代码编辑器 —— 字号由设置驱动且为等宽字体',
-    'lib/surface/pages/file_preview_page.dart': '代码预览 —— 字号由设置驱动',
-    'lib/surface/pages/about_page.dart': '关于页含版本号等宽文本',
-    'lib/surface/pages/repo_page.dart': '仓库页含代码片段等宽文本',
-    'lib/surface/pages/commit_page.dart': '提交页含 diff 等宽文本',
-    'lib/surface/pages/gist_detail_page.dart': 'Gist 页含代码等宽文本',
-    'lib/surface/pages/new_gist_page.dart': '新建 Gist 页含代码等宽文本',
-    'lib/surface/pages/drafts_page.dart': '草稿页含代码等宽文本',
-    'lib/surface/pages/action_log_page.dart': '日志查找防抖窗口（打字节流，非动效时长）',
-    'lib/surface/pages/search_page.dart': '搜索输入防抖窗口（打字节流，非动效时长）',
-    'lib/surface/pages/pull_page.dart': 'PR 页含代码等宽文本',
-    'lib/surface/util/og_l_log_file*.dart': '日志格式定义',
-    'lib/surface/view/motion/motion.dart': '动效档位表 —— 时长的唯一来源',
-    'lib/main.dart': '全局 ErrorWidget 兜底 —— 主题尚未存在时的字面色',
-    'lib/base/disk/disk_cache.dart': '读回延迟（缓存策略，非动画）',
-    'lib/base/net/net_retry.dart': '重试退避（网络策略，非动画）',
+    # ★ v2：值从「理由」改为「(理由, 允许的规则标签集合)」——只免登记过的规则，
+    #   同一文件里的其它规则照常检查。没有命中任何规则的条目已删除（不再整文件豁免）。
+    'lib/surface/view/tokens/og_l_space.dart': ('间距令牌定义自身', {'裸 EdgeInsets'}),
+    'lib/surface/view/tokens/og_l_radius.dart': ('圆角 / 图标令牌定义自身', {'裸 BorderRadius'}),
+    'lib/surface/view/tokens/og_l_icons.dart': ('图标语义层定义自身', {'裸动作图标'}),
+    'lib/surface/view/theme.dart': ('组件级主题 —— 设计令牌的唯一来源', {'字面色', '裸 BorderRadius', '裸曲线', '裸动画时长', '裸 fontSize', '裸 EdgeInsets'}),
+    'lib/surface/view/tokens/file_icons.dart': ('文件类型图标色（GitHub 语言色，属数据）', {'字面色'}),
+    'lib/surface/view/tokens/og_l_code_palette.dart': ('代码配色色板（用户可选外观，属数据）', {'字面色'}),
+    'lib/surface/view/widgets/code_editor_field.dart': ('代码高亮配色（语法着色，属数据）', {'字面色'}),
+    'lib/surface/view/boot_splash.dart': ('首帧占位屏 —— 渲染时主题尚未编译，只能字面色/字号', {'字面色', '裸 fontSize'}),
+    'lib/surface/view/motion/shader_warmup.dart': ('着色器预热 —— 离屏绘制，用户不可见', {'字面色', '自绘控件'}),
+    'lib/surface/view/motion/motion.dart': ('动效档位表 —— 时长/曲线唯一来源', {'裸动画时长', '裸曲线'}),
+    'lib/main.dart': ('全局 ErrorWidget 兜底 —— 主题尚未存在时的字面色', {'字面色', '裸 fontSize'}),
+    'lib/base/disk/disk_cache.dart': ('读回延迟（缓存策略，非动画）', {'裸动画时长'}),
+    'lib/base/net/net_retry.dart': ('重试退避（网络策略，非动画）', {'裸动画时长'}),
+    'lib/surface/pages/action_log_page.dart': ('日志查找防抖窗口（打字节流，非动效时长）', {'裸动画时长'}),
+    'lib/surface/pages/search_page.dart': ('搜索输入防抖窗口（打字节流，非动效时长）', {'裸动画时长'}),
+    'lib/surface/pages/code_editor_page.dart': ('草稿自动保存防抖（非动画）', {'裸动画时长'}),
 }
 
 # 间距 / 圆角刻度（出现这些值以外的一律算漂移）
@@ -130,7 +123,7 @@ def rel(p: Path) -> str:
     return str(p.relative_to(ROOT)).replace('\\', '/')
 
 
-def is_allowed(relpath: str) -> str | None:
+def allow_entry(relpath: str):
     for k, v in ALLOW.items():
         if k.endswith('*'):
             if relpath.startswith(k[:-1]):
@@ -140,13 +133,15 @@ def is_allowed(relpath: str) -> str | None:
     return None
 
 
+def rule_allowed(relpath: str, label: str) -> bool:
+    e = allow_entry(relpath)
+    return bool(e and label in e[1])
+
+
 def scan() -> list[tuple[str, str, int, str]]:
     hits: list[tuple[str, str, int, str]] = []
     for p in sorted(LIB.rglob('*.dart')):
         r = rel(p)
-        reason = is_allowed(r)
-        if reason:
-            continue
         lines = p.read_text(encoding='utf-8').split('\n')
         for i, line in enumerate(lines, 1):
             stripped = line.strip()
@@ -217,7 +212,8 @@ def scan() -> list[tuple[str, str, int, str]]:
             # 10) 禁组件（MD3 原生已替代的旧件）
             if RULES[9][1].search(line):
                 hits.append(('禁组件（MD3 已替代）', r, i, stripped[:110]))
-    return hits
+    # ★ v2：按（文件, 规则）过滤豁免——只免登记过的规则，其余照常拦截。
+    return [h for h in hits if not rule_allowed(h[1], h[0])]
 
 
 def main() -> int:

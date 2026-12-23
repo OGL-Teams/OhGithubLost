@@ -8,11 +8,9 @@
   "draftCount": "{count} drafts uncommitted",
   "drafts": "Drafts",
   "gists": "Gists",
-  "gistsDesc": "Snippets of code: list them, behold them, make, amend, and raze them",
   "logout": "Log out the present account",
   "logoutDesc": "Logging out doth destroy the local Token; the data afar is not touched.",
   "mine": "Mine",
-  "noDrafts": "No uncommitted drafts",
   "noTokenSwitch": "No Token is at hand for @{login}; the change is denied",
   "notLoggedIn": "Thou art not logged in (go unto \"Login\" to add a Token, that thou mayst behold private repos)",
   "remove": "Remove",
@@ -21,10 +19,8 @@
   "removeFailed": "The removal hath failed: {error}",
   "removeTitle": "Remove the Account",
   "removed": "Removed",
+  "settings": "Settings",
   "switch": "Change",
   "switchFailed": "The change hath failed: {error}",
-  "switchable": "May be changed unto",
-  "switched": "Changed",
-  "settings": "Settings",
-  "settingsDesc": "Appearance · Network · Of the app"
+  "switched": "Changed"
 }

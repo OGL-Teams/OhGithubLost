@@ -90,6 +90,9 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
+    // ★ 4批D P0：必须监听账号控制器——此前重写丢了监听，加载完成后
+    //   不重建，页面永久停在骨架屏。
+    _accountsC().addListener(_onAccountsChanged);
     _accountsC().loadIfNeeded();
     // 草稿变更可观察：编辑保存 / 提交清稿后角标实时刷新。
     widget.surface.domain.api.draftsChanged.addListener(_onDraftsChanged);
@@ -105,8 +108,16 @@ class _ProfilePageState extends State<ProfilePage> {
   void dispose() {
     widget.surface.domain.auth.removeListener(_onAuthChanged);
     widget.surface.domain.api.draftsChanged.removeListener(_onDraftsChanged);
+    _accounts?.removeListener(_onAccountsChanged);
     _accounts?.dispose();
     super.dispose();
+  }
+
+  /// 账号控制器变化 → 重建（骨架 → 列表 / 错误态）。
+  void _onAccountsChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   /// 认证状态变化（登录 / 登出 / 切号 / 游客态）：账号列表立即重取。
@@ -309,7 +320,7 @@ class _ProfilePageState extends State<ProfilePage> {
         title: Text(_t('mine')),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(Icons.person_add_alt),
+            icon: const Icon(OgLIcons.personAddAlt),
             tooltip: _t('addAccount'),
             onPressed: _addAccount,
           ),
@@ -336,7 +347,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   Expanded(
                     child: _quickTile(
                       theme,
-                      icon: Icons.edit_note,
+                      icon: OgLIcons.editNote,
                       label: _t('drafts'),
                       badge: _draftCount == 0 ? null : '$_draftCount',
                       onTap: _openDrafts,
@@ -346,7 +357,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   Expanded(
                     child: _quickTile(
                       theme,
-                      icon: Icons.article_outlined,
+                      icon: OgLIcons.articleOutlined,
                       label: _t('gists'),
                       onTap: _openGists,
                     ),
@@ -355,7 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   Expanded(
                     child: _quickTile(
                       theme,
-                      icon: Icons.settings_outlined,
+                      icon: OgLIcons.settingsOutlined,
                       label: _t('settings'),
                       onTap: _openSettings,
                     ),
@@ -387,7 +398,7 @@ class _ProfilePageState extends State<ProfilePage> {
               Padding(
                 padding: OgLSpace.pageHorizontal,
                 child: OgLAsyncEmptyPane(
-                  icon: Icons.key_outlined,
+                  icon: OgLIcons.keyOutlined,
                   text: _t('notLoggedIn'),
                   topAligned: true,
                   action: FilledButton.tonal(
@@ -432,7 +443,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     Row(
                       children: <Widget>[
                         Icon(
-                          Icons.logout,
+                          OgLIcons.logout,
                           size: OgLIconSize.md,
                           color: theme.colorScheme.error,
                         ),
@@ -462,7 +473,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 await _remove(current);
                               }
                             },
-                      icon: const Icon(Icons.logout),
+                      icon: const Icon(OgLIcons.logout),
                       label: Text(_t('logout')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: theme.colorScheme.error,
@@ -523,8 +534,8 @@ class _ProfilePageState extends State<ProfilePage> {
             else
               OgLTonalIcon(
                 controller.isFirstLoading
-                    ? Icons.hourglass_empty
-                    : Icons.person_outline,
+                    ? OgLIcons.hourglassEmpty
+                    : OgLIcons.personOutline,
                 size: 52,
                 iconSize: 26,
               ),
@@ -566,7 +577,7 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(width: OgLSpace.sm),
             FilledButton.tonalIcon(
               onPressed: _addAccount,
-              icon: const Icon(Icons.add, size: OgLIconSize.sm),
+              icon: const Icon(OgLIcons.add, size: OgLIconSize.sm),
               label: Text(_t('addAccount')),
             ),
           ],
@@ -692,7 +703,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 账号头像：有地址就显示真实头像（圆裁），失败/无地址回落图标。
   Widget _accountAvatar(GhAccount account, bool active) {
     final Widget fallback = OgLTonalIcon(
-      active ? Icons.check_circle : Icons.account_circle_outlined,
+      active ? OgLIcons.checkCircle : OgLIcons.accountCircleOutlined,
       tone: active ? OgLTone.primary : OgLTone.neutral,
     );
     final String? url = account.avatarUrl;

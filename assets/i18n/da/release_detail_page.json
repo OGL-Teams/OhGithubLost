@@ -40,5 +40,5 @@
   "viewFileDetail": "Se fildetaljer",
   "assetActions": "Flere handlinger",
   "tokenExitCancelled": "Download annulleret: Token'et sendes ikke til vært {host}",
-  "noNotes": "No release notes to copy"
+  "noNotes": "Der er ingen udgivelsesnoter, der kan kopieres"
 }

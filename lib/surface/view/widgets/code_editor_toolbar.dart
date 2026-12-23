@@ -15,6 +15,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_space.dart';
 
 /// 代码编辑器工具栏：一排低频操作（撤销 / 重做 / 查找 / 换行 / 字号 / 预览）。
@@ -119,7 +120,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.undo),
+                  icon: const Icon(OgLIcons.undo),
                   tooltip: undoTooltip,
                   onPressed: canUndo ? onUndo : null,
                 ),
@@ -128,7 +129,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.redo),
+                  icon: const Icon(OgLIcons.redo),
                   tooltip: redoTooltip,
                   onPressed: canRedo ? onRedo : null,
                 ),
@@ -137,7 +138,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.search),
+                  icon: const Icon(OgLIcons.search),
                   tooltip: findTooltip,
                   onPressed: onToggleFind,
                 ),
@@ -147,7 +148,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: Icon(wrap ? Icons.wrap_text : Icons.notes),
+                  icon: Icon(wrap ? OgLIcons.wrapText : OgLIcons.notes),
                   tooltip: wrap ? wrapOffTooltip : wrapOnTooltip,
                   onPressed: onToggleWrap,
                 ),
@@ -156,7 +157,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.remove),
+                  icon: const Icon(OgLIcons.remove),
                   tooltip: fontSmallerTooltip,
                   onPressed: onFontSmaller,
                 ),
@@ -165,7 +166,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(OgLIcons.add),
                   tooltip: fontLargerTooltip,
                   onPressed: onFontLarger,
                 ),
@@ -174,7 +175,7 @@ class OgLCodeEditorToolbar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(Icons.visibility_outlined),
+                  icon: const Icon(OgLIcons.visibilityOutlined),
                   tooltip: previewTooltip,
                   onPressed: onPreview,
                 ),

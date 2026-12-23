@@ -661,7 +661,7 @@ class _IssuePageState extends State<IssuePage> {
                   ),
                   _Md1Row(
                     title: _t('commentEdit'),
-                    leading: const Icon(Icons.edit_outlined),
+                    leading: const Icon(OgLIcons.editOutlined),
                     onTap: () => Navigator.of(sheetContext).pop('edit'),
                   ),
                   _Md1Row(
@@ -787,7 +787,7 @@ class _IssuePageState extends State<IssuePage> {
     if (_busy) {
       return;
     }
-    final bool closing = _state == 'open';
+    final bool closing = _state != 'closed';
     final bool? confirmed = await ogLShowDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -833,6 +833,10 @@ class _IssuePageState extends State<IssuePage> {
   // ───────────────────────── 发表评论（既有） ─────────────────────────
 
   Future<void> _postComment() async {
+    // 兜底：游客/锁定议题不发注定失败的请求。
+    if (_viewerLogin.isEmpty || _locked) {
+      return;
+    }
     final String body = _comment.text.trim();
     if (body.isEmpty) {
       if (context.mounted) {
@@ -893,7 +897,8 @@ class _IssuePageState extends State<IssuePage> {
 
   /// AppBar 的更多操作菜单（有权限才有可选项）。
   Future<void> _showOverflow() async {
-    final bool open = _state == 'open';
+    // 详情未回填时 state 为空：按「未关闭」处理（不能误显已关闭）。
+    final bool open = _state != 'closed';
     final String action = await ogLShowSheet<String>(
           context: context,
           builder: (BuildContext sheetContext) => SafeArea(
@@ -919,12 +924,12 @@ class _IssuePageState extends State<IssuePage> {
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.edit_outlined),
+                    leading: const Icon(OgLIcons.editOutlined),
                     title: Text(_t('editIssue')),
                     onTap: () => Navigator.of(sheetContext).pop('edit'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.label_outline),
+                    leading: const Icon(OgLIcons.labelOutline),
                     title: Text(
                       '${_t('manage')} · ${_t('labels')}'
                       '${_labels.isEmpty ? '' : ' (${_labels.length})'}',
@@ -932,7 +937,7 @@ class _IssuePageState extends State<IssuePage> {
                     onTap: () => Navigator.of(sheetContext).pop('labels'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.person_outline),
+                    leading: const Icon(OgLIcons.personOutline),
                     title: Text(
                       '${_t('manage')} · ${_t('assignees')}'
                       '${_assignees.isEmpty ? '' : ' (${_assignees.length})'}',
@@ -940,13 +945,13 @@ class _IssuePageState extends State<IssuePage> {
                     onTap: () => Navigator.of(sheetContext).pop('assignees'),
                   ),
                   ListTile(
-                    leading: Icon(open ? Icons.task_alt : Icons.undo),
+                    leading: Icon(open ? OgLIcons.taskAlt : OgLIcons.undo),
                     title: Text(open ? _t('closeIssueTitle') : _t('reopen')),
                     onTap: () => Navigator.of(sheetContext).pop('toggle'),
                   ),
                   ListTile(
-                    leading:
-                        Icon(_locked ? Icons.lock_open : Icons.lock_outline),
+                    leading: Icon(
+                        _locked ? OgLIcons.lockOpen : OgLIcons.lockOutline),
                     title: Text(_locked ? _t('unlock') : _t('lock')),
                     onTap: () => Navigator.of(sheetContext).pop('lock'),
                   ),
@@ -989,7 +994,7 @@ class _IssuePageState extends State<IssuePage> {
     return Row(
       children: <Widget>[
         Icon(
-          open ? Icons.task_alt : Icons.task_outlined,
+          open ? OgLIcons.taskAlt : OgLIcons.taskOutlined,
           size: theme.textTheme.bodySmall?.fontSize,
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -1018,7 +1023,7 @@ class _IssuePageState extends State<IssuePage> {
       Row(
         children: <Widget>[
           Icon(
-            Icons.flag_outlined,
+            OgLIcons.flagOutlined,
             size: theme.textTheme.bodySmall?.fontSize,
             color: theme.hintColor,
           ),
@@ -1041,7 +1046,8 @@ class _IssuePageState extends State<IssuePage> {
     final ThemeData theme = Theme.of(context);
     // ★ 4批A P1-1：正文读本地镜像 _body（编辑成功后立即回显）。
     final String body = _body;
-    final bool open = _state == 'open';
+    // 详情未回填时 state 为空：按「未关闭」处理（不能误显已关闭）。
+    final bool open = _state != 'closed';
     final bool canWrite = _canWrite == true;
     return Scaffold(
       // MD3 统一应用栏：OgLAppBar（PreferredSizeWidget），原生返回键 +
@@ -1068,7 +1074,7 @@ class _IssuePageState extends State<IssuePage> {
             ),
           if (canWrite)
             IconButton(
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(OgLIcons.moreVert),
               tooltip: _t('menu'),
               onPressed: _busy ? null : _showOverflow,
             ),
@@ -1176,7 +1182,7 @@ class _IssuePageState extends State<IssuePage> {
             OgLAsyncSliver<List<Map<String, dynamic>>>(
               controller: _commentsC(),
               padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-              emptyIcon: Icons.chat_bubble_outline,
+              emptyIcon: OgLIcons.chatBubbleOutline,
               emptyText: _t('noComments'),
               // 批 1a：接真——滚动到评论输入区并聚焦。评论列表很长时
               // 输入框在视口外，需先确保可见再请求焦点。
@@ -1224,7 +1230,8 @@ class _IssuePageState extends State<IssuePage> {
                       focusNode: _commentFocus,
                       minLines: 3,
                       maxLines: 8,
-                      enabled: !_posting,
+                      // 游客或锁定议题不可输入（此前可点，必然 401/403）。
+                      enabled: !_posting && _viewerLogin.isNotEmpty && !_locked,
                       decoration: InputDecoration(
                         hintText: _t('commentHint'),
                         helperText: _t('commentMarkdownHint'),
@@ -1234,7 +1241,9 @@ class _IssuePageState extends State<IssuePage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton(
-                        onPressed: _posting ? null : _postComment,
+                        onPressed: (_posting || _viewerLogin.isEmpty || _locked)
+                            ? null
+                            : _postComment,
                         child: Text(
                           _posting ? _t('posting') : _t('postComment'),
                         ),
@@ -1341,7 +1350,7 @@ class _CommentCardState extends State<_CommentCard> {
                 // 评论操作入口：有权限才出现，服务端决定能否改删。
                 if (widget.canManage)
                   IconButton(
-                    icon: const Icon(Icons.more_horiz),
+                    icon: const Icon(OgLIcons.moreHoriz),
                     tooltip: _t('commentMenu'),
                     onPressed: widget.onMenu,
                   ),

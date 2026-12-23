@@ -91,12 +91,14 @@ class OgLSemanticColors extends ThemeExtension<OgLSemanticColors> {
 
   /// 亮色语义色：success/warning/info 与其 on* 前景逐对 ≥4.5:1。
   static const OgLSemanticColors light = OgLSemanticColors(
-    success: Color(0xFF1A7F37),
+    // ★ v2 对比度双档：浅色档语义色需在 surfaceContainerHighest(#E2E2E9) 上
+    //   仍达 4.5:1（此前 #1A7F37/#9A6700 只有 3.78–3.94，被对比度门禁漏掉）。
+    success: Color(0xFF116329),
     onSuccess: Colors.white,
-    warning: Color(0xFF9A6700),
+    warning: Color(0xFF7D4E00),
     // 配白字 4.87:1（≥AA）。原 #1F2328 只有 3.25:1，不达标。
     onWarning: Colors.white,
-    info: Color(0xFF0969DA),
+    info: Color(0xFF0550AE),
     onInfo: Colors.white,
     outlineVariantStrong: Color(0xFF6B6A71),
   );

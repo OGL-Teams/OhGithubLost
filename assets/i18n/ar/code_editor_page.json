@@ -1,4 +1,5 @@
 {
+  "cancel": "إلغاء",
   "column": "العمود",
   "commitFailedConflict": "فشل الإيداع ({conflict}): {detail}",
   "commitFailedDetail": "فشل الإيداع: {detail}",
@@ -19,19 +20,17 @@
   "goToLineHint": "أدخل رقم السطر",
   "line": "السطر",
   "preview": "معاينة (للقراءة فقط)",
-  "previewTruncated": "{text}\n…(تم اقتطاع المعاينة)",
   "queuedInBackground": "جارٍ الإيداع، وسنُشعرك عند الانتهاء",
   "redo": "إعادة",
   "save": "حفظ",
   "stats": "‏{lines} سطرًا · {chars} محرفًا",
-  "undo": "تراجع",
-  "unsaved": " · غير محفوظ",
-  "unsavedDot": "●",
-  "wrapOff": "إيقاف الالتفاف التلقائي",
-  "wrapOn": "تشغيل الالتفاف التلقائي",
-  "cancel": "إلغاء",
   "tokenFoundBody": "تم العثور على {count} من البيانات السرية المحتملة في {where}. سيؤدي الرفع إلى نشرها في المستودع. هل تريد المتابعة؟",
   "tokenFoundTitle": "بيانات سرية محتملة في الكود",
   "tokenScanFoundHint": "تم العثور على بيانات سرية محتملة في {where}. هذا مستودع خاص — راجعه قبل المشاركة.",
-  "uploadAnyway": "الرفع على أي حال"
+  "undo": "تراجع",
+  "unsaved": " · غير محفوظ",
+  "unsavedDot": "●",
+  "uploadAnyway": "الرفع على أي حال",
+  "wrapOff": "إيقاف الالتفاف التلقائي",
+  "wrapOn": "تشغيل الالتفاف التلقائي"
 }
