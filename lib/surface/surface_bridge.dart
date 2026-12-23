@@ -33,6 +33,7 @@ import '../kernel/bridge_registry.dart';
 import '../kernel/contract/event_bus.dart';
 import '../kernel/contract/module.dart';
 import '../kernel/di.dart';
+import '../mod/mod_slot.dart';
 import './controller/accel.dart';
 import './controller/download_proxy.dart';
 import './controller/notice_center.dart';
@@ -107,6 +108,22 @@ class SurfaceBridge {
     networkSelfTestOf: () async =>
         await (net?.runSelfTest() ?? Future<String>.value('')),
   );
+
+  /// Mod UI slot 贡献快照（描述树原样透出；渲染在 `surface/view/mod/`）。
+  ///
+  /// 依赖方向反转：展示层不 import `lib/mod`（分层规则），经装配根取快照。
+  /// 任何异常都返回空列表（Mod 通道故障不得拖垮设置页）。
+  List<Map<String, Object?>> modSlotNodes(String slotId) {
+    try {
+      return <Map<String, Object?>>[
+        for (final ModSlotContribution c
+            in ModSlotRegistry.instance.contributionsOf(slotId))
+          <String, Object?>{'id': c.id, 'modId': c.modId, 'node': c.node},
+      ];
+    } catch (_) {
+      return const <Map<String, Object?>>[];
+    }
+  }
 
   /// 存储子门面（落盘位置 / SAF / 可用性）。
   late final StorageFacade storage = StorageFacade(

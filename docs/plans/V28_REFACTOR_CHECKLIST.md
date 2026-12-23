@@ -47,3 +47,9 @@
 - [x] 分层矩阵收紧（mod 不再依赖 domain 实现；contract 禁 dart:io/flutter）+ `tool/arch_rules.json`
 - [x] 门禁 33 支（PASS 30 / WARN 3 / FAIL 0）；元门禁 22 支
 - [ ] 仍未做：DomainResult 领域服务实接、Mod 描述树 UI 渲染桥（`mod_ui_bridge`）、`workflow_dispatch` 完整表单化、`search/settings/issue` 页面切片、Platform`ModuleLayer.mod` 枚举档
+
+## G. v3 第二批（2026-12-24，随 28.2.0）
+- [x] Mod 描述树渲染桥 `lib/surface/view/mod/mod_ui_bridge.dart` + 设置页分组 `lib/surface/pages/settings/mod_slot_section.dart`（`SurfaceBridge.modSlotNodes` 透出快照，空贡献零占位）
+- [x] `ModPermissionDenied` 接入 `OgLError`（OGL-MOD-403/500/501）
+- [x] `workflow_dispatch` 触发提交接入 `ActionRunner`（防重入/超时/结果分流）
+- [ ] 仍未做：DomainResult 领域实接、`mod_ui_bridge` 无贡献来源（无 Mod 写入 slot 的内置示例）、其余 P2/P3 切片

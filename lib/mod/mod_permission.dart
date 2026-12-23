@@ -14,6 +14,7 @@
 /// 二次确认弹窗、配额限流等上层能力（见规范 §4 / §8）。
 library;
 
+import '../kernel/contract/error_model.dart';
 import '../kernel/log/og_l_log_file.dart';
 import 'mod_manifest.dart';
 
@@ -224,7 +225,7 @@ class ModPermAuditEvent {
 typedef ModPermAuditHook = void Function(ModPermAuditEvent event);
 
 /// 权限被拒绝（[ModPermGateway.run] 抛出）。
-class ModPermissionDenied implements Exception {
+class ModPermissionDenied with OgLErrorMixin implements Exception, OgLError {
   /// 创建异常。
   const ModPermissionDenied({
     required this.modId,
@@ -244,6 +245,32 @@ class ModPermissionDenied implements Exception {
 
   /// 可选资源范围。
   final String? resource;
+
+  /// 稳定错误码：审计不可用与平台不可用各有专码，其余业务拒绝统一 403。
+  @override
+  String get code => switch (reason) {
+        ModPermReason.auditUnavailable => 'OGL-MOD-500',
+        ModPermReason.platformUnavailable => 'OGL-MOD-501',
+        _ => 'OGL-MOD-403',
+      };
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.mod;
+
+  /// 面向用户用现有「被拒绝」文案（不新增 i18n 键）。
+  @override
+  String get userKey => 'errorRejected';
+
+  @override
+  String get message => '$modId:$capability denied ($reason)';
+
+  @override
+  Map<String, Object?>? get data => <String, Object?>{
+        'modId': modId,
+        'capability': capability,
+        'reason': reason,
+        if (resource != null) 'resource': resource,
+      };
 
   @override
   String toString() => 'ModPermissionDenied($modId, $capability, reason=$reason'

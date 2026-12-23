@@ -10,6 +10,23 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.2.0（2026-12-24 · 正式版）
+
+> 契约与 Mod 基础接入界面与错误链路：Mod 描述树设置页分组渲染、权限拒绝入统一错误模型、工作流触发走标准执行器。
+> Contracts and Mod foundation wired into UI and error pipeline: Mod slot tree rendering in settings, permission-denied in the error model, workflow dispatch via the action runner.
+
+### 新增 / Added
+
+- Mod 贡献渲染桥（`surface/view/mod/mod_ui_bridge.dart`）与设置页 Mod 分组（`pages/settings/mod_slot_section.dart`；空列表零占位）。
+  Mod contribution render bridge and settings Mod group (zero footprint when empty).
+
+### 改进 / Improved
+
+- `ModPermissionDenied` 实现 `OgLError`（OGL-MOD-403/500/501、errorRejected、结构化 data）。
+  `ModPermissionDenied` implements `OgLError`.
+- `workflow_dispatch` 触发提交走 `ActionRunner`（防重入/20s 超时/结果分流）。
+  Workflow dispatch uses `ActionRunner`.
+
 ## 28.1.0（2026-12-24 · 正式版）
 
 > 架构升级方案第一批：领域契约层、追踪号、契约版本化、Mod 本地包导入与界面贡献槽、平台能力探测、门禁扩到三十三支。

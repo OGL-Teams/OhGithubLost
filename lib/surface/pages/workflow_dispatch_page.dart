@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:yaml/yaml.dart';
 
+import '../controller/action_runner.dart';
 import '../controller/async_controller.dart';
 import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
@@ -88,6 +89,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   String? _selected;
   String? _selectedPath;
   bool _busy = false;
+
+  /// ★ v28.2：触发提交走标准写操作执行器（防重入 + 超时 + 结果分流）。
+  final ActionRunner _triggerRunner = ActionRunner(label: 'dispatchWorkflow');
 
   /// 解析出的参数表单状态。
   List<_WfInput> _form = const <_WfInput>[];
@@ -425,31 +429,37 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       return;
     }
     setState(() => _busy = true);
-    try {
-      await widget.surface.domain.api.dispatchWorkflow(
+    final ActionOutcome outcome = await _triggerRunner.run<void>(
+      action: () => widget.surface.domain.api.dispatchWorkflow(
         widget.fullName,
         workflowIdOrFile: workflowIdOrFile,
         ref: ref,
         inputs: inputs,
-      );
-      OgLAppLog.instance.result('Actions', _t('triggered'), workflowIdOrFile);
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
-    } catch (error) {
-      OgLAppLog.instance.add(
-        'Actions',
-        _t('triggerFailed', {'error': ogLUserError(error)}),
-        severity: OgLNoticeSeverity.critical,
-      );
-      if (mounted) {
-        _notifier.warning(
-            _t('triggerFailedNoDispatch', {'error': ogLUserError(error)}));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
+      ),
+      onSuccess: (void _) {
+        OgLAppLog.instance.result('Actions', _t('triggered'), workflowIdOrFile);
+        if (mounted) {
+          Navigator.of(context).pop(true);
+        }
+      },
+      onError: (Object error) {
+        OgLAppLog.instance.add(
+          'Actions',
+          _t('triggerFailed', {'error': ogLUserError(error)}),
+          severity: OgLNoticeSeverity.critical,
+        );
+        if (mounted) {
+          _notifier.warning(
+              _t('triggerFailedNoDispatch', {'error': ogLUserError(error)}));
+        }
+      },
+    );
+    if (mounted) {
+      setState(() => _busy = false);
+    }
+    // 防重入被忽略时不改变界面（外层 busy 守卫已拦；此处兜底消 lint）。
+    if (outcome == ActionOutcome.ignored) {
+      return;
     }
   }
 

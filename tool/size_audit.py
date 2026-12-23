@@ -22,7 +22,8 @@ LIB = ROOT / 'lib'
 # 值为 `(当前基线上限, 重构目标)`：`--report` 会打印离目标还差多少。
 BASELINE = {
     'lib/surface/pages/repo_page.dart': (5905, 400),
-    'lib/surface/pages/settings_page.dart': (2963, 500),
+    # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
+    'lib/surface/pages/settings_page.dart': (2972, 500),
     'lib/domain/gh/gh_api.dart': (1021, 400),
     'lib/domain/gh/repo_file_service.dart': (1892, 600),
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。

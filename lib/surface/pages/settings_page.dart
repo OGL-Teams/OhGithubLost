@@ -65,6 +65,7 @@ import './legal_text_page.dart';
 import './network_page.dart';
 import './onboarding_page.dart';
 import './profile_page.dart';
+import './settings/mod_slot_section.dart';
 import './settings_section_page.dart';
 
 /// 设置页。
@@ -563,8 +564,11 @@ class _SettingsPageState extends State<SettingsPage> {
                               title: _t('groupAboutHelp'),
                               sharedTag: 'sect:about',
                               subtitle: _aboutSummary(),
-                              buildSections: (BuildContext c) =>
-                                  <Widget>[_aboutGroup()],
+                              buildSections: (BuildContext c) => <Widget>[
+                                _aboutGroup(),
+                                OgLModSettingsSlotGroup(
+                                    surface: widget.surface),
+                              ],
                             ),
                             _entryRow(
                               context,
