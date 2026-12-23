@@ -45,7 +45,9 @@ RANK = {name: index for index, name in enumerate(LAYERS)}
 # platform 层：仅依赖 kernel。
 PLATFORM_ONLY_KERNEL = {'platform'}
 # 允许出现在 lib/ 顶层的目录与文件（其余即「未登记的顶层目录/文件」）。
-ALLOWED_TOP_DIRS = {'kernel', 'base', 'domain', 'surface', 'platform'}
+# ★ Mod 扩展宿主层（L2.5）：arch_audit 已登记 mod 矩阵，本旧门禁同步放行顶层目录
+#   （mod 不在 LAYERS 四层内，逐文件依赖边由 arch_audit 的 mod 矩阵负责）。
+ALLOWED_TOP_DIRS = {'kernel', 'base', 'domain', 'surface', 'platform', 'mod', 'contract'}
 ALLOWED_ROOT_FILES = {'main.dart'}
 
 # 允许跨层 import 自己的"装配根 / 门面"。

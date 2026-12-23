@@ -698,13 +698,14 @@ class SurfaceLayerModule extends OgLModule {
       if (event.payload['ok'] != false) {
         return;
       }
-      final String host = '${event.payload['host'] ?? ''}';
+      final Object? host = event.payload['host'];
       OgLAppLog.instance.add(
         OgLI18n.instance.t('settings', 'netDiagTitle'),
         OgLI18n.instance.t(
           'settings',
           'netDiagFailed',
-          args: <String, String>{'error': host.isEmpty ? '-' : host},
+          // 这里只填主机名（普通字符串，不是异常原文）；缺省用 `-` 占位。
+          args: <String, String>{'error': '${host ?? '-'}'},
         ),
         severity: OgLNoticeSeverity.warning,
       );

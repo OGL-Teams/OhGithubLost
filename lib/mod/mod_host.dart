@@ -1,0 +1,208 @@
+/// L2 领域级 · Mod 宿主（`ModHost`）：清单登记、启停状态机与领域事件。
+///
+/// ## 职责边界
+/// - **只管生命周期，不裁决权限**：每次登记/卸载会同步到 [ModPermGateway]，
+///   停用即 `revokeAll`（再启用必须重新授权，默认拒绝）；
+/// - **状态变化发事件**：`OgLDomainEvents.modStateChanged`，负载
+///   `{modId, state}`，[state] ∈ `registered / enabled / disabled / removed`；
+/// - **可监听**：继承 `ChangeNotifier`，供上层刷新（事件与通知并行，互不替代）；
+/// - **卸载/销毁安全**：`dispose()` 幂等；销毁后所有操作方法返回失败且不发事件。
+///
+/// 本最小版不含隔离 Isolate、包导入器、UI slot 渲染与配额限流（见
+/// `docs/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
+library;
+
+import 'package:flutter/foundation.dart';
+
+import '../kernel/contract/event_bus.dart';
+import 'mod_manifest.dart';
+import 'mod_permission.dart';
+
+/// Mod 状态事件名（`ModHost` 发出的 `state` 字符串）。
+abstract final class ModHostState {
+  /// 已登记（尚未启用）。
+  static const String registered = 'registered';
+
+  /// 已启用。
+  static const String enabled = 'enabled';
+
+  /// 已停用（授权已撤销）。
+  static const String disabled = 'disabled';
+
+  /// 已移除（卸载登记与授权）。
+  static const String removed = 'removed';
+}
+
+/// 宿主内的一条 Mod 登记记录（不可变快照）。
+class ModEntry {
+  /// 创建记录。
+  const ModEntry({
+    required this.manifest,
+    required this.enabled,
+    required this.registeredAt,
+  });
+
+  /// 清单。
+  final ModManifest manifest;
+
+  /// 是否已启用。
+  final bool enabled;
+
+  /// 登记时间。
+  final DateTime registeredAt;
+
+  /// Mod 标识。
+  String get id => manifest.id;
+
+  /// 复制一份并替换启用状态。
+  ModEntry copyWith({bool? enabled}) => ModEntry(
+        manifest: manifest,
+        enabled: enabled ?? this.enabled,
+        registeredAt: registeredAt,
+      );
+
+  @override
+  String toString() =>
+      'ModEntry(${manifest.id}@${manifest.version}, enabled=$enabled)';
+}
+
+/// Mod 宿主（生命周期 + 权限网关持有者 + 领域事件发射点）。
+class ModHost extends ChangeNotifier {
+  /// 创建宿主；[gateway] 缺省新建，[clock] 供测试注入时间。
+  ModHost({
+    ModPermGateway? gateway,
+    DateTime Function()? clock,
+  })  : gateway = gateway ?? ModPermGateway(),
+        _clock = clock ?? DateTime.now;
+
+  /// 与宿主绑定的权限网关（上层仅通过它校验/授权）。
+  final ModPermGateway gateway;
+
+  final DateTime Function() _clock;
+  final Map<String, ModEntry> _entries = <String, ModEntry>{};
+  bool _disposed = false;
+
+  /// 是否已销毁（销毁后所有操作安全失败，不再发事件/通知）。
+  bool get isDisposed => _disposed;
+
+  /// 全部已登记 Mod（按登记顺序的只读快照）。
+  List<ModEntry> get list => List<ModEntry>.unmodifiable(_entries.values);
+
+  /// 按 id 取记录；不存在返回 `null`。
+  ModEntry? entryOf(String modId) => _entries[modId];
+
+  /// 是否已登记。
+  bool contains(String modId) => _entries.containsKey(modId);
+
+  /// 登记一条清单。
+  ///
+  /// 拒绝：清单不合法 / id 重复（含网关已登记同 id） / 宿主已销毁 → 返回 `false`，
+  /// 不改变任何状态也不发事件。成功返回 `true` 并发出 `registered` 事件。
+  bool registerManifest(ModManifest manifest) {
+    if (_disposed || !manifest.isValid) {
+      return false;
+    }
+    if (_entries.containsKey(manifest.id) ||
+        gateway.isRegistered(manifest.id)) {
+      return false;
+    }
+    gateway.register(manifest);
+    _entries[manifest.id] = ModEntry(
+      manifest: manifest,
+      enabled: false,
+      registeredAt: _clock(),
+    );
+    _emit(manifest.id, ModHostState.registered);
+    _notify();
+    return true;
+  }
+
+  /// 启用 Mod（幂等：已启用时直接返回 `true`，不重复发事件）。
+  bool enable(String modId) {
+    if (_disposed) {
+      return false;
+    }
+    final ModEntry? entry = _entries[modId];
+    if (entry == null) {
+      return false;
+    }
+    if (entry.enabled) {
+      return true;
+    }
+    _entries[modId] = entry.copyWith(enabled: true);
+    _emit(modId, ModHostState.enabled);
+    _notify();
+    return true;
+  }
+
+  /// 停用 Mod（幂等：已停用时直接返回 `true`）。
+  ///
+  /// 停用会立即 `revokeAll` 撤销运行期授权：再次启用后必须重新授权才能调用能力。
+  bool disable(String modId) {
+    if (_disposed) {
+      return false;
+    }
+    final ModEntry? entry = _entries[modId];
+    if (entry == null) {
+      return false;
+    }
+    if (!entry.enabled) {
+      return true;
+    }
+    _entries[modId] = entry.copyWith(enabled: false);
+    gateway.revokeAll(modId);
+    _emit(modId, ModHostState.disabled);
+    _notify();
+    return true;
+  }
+
+  /// 移除 Mod（注销清单 + 撤销全部授权）；不存在返回 `false`。
+  bool remove(String modId) {
+    if (_disposed) {
+      return false;
+    }
+    final ModEntry? removed = _entries.remove(modId);
+    if (removed == null) {
+      return false;
+    }
+    gateway.unregister(modId);
+    _emit(modId, ModHostState.removed);
+    _notify();
+    return true;
+  }
+
+  /// 便捷授权：仅对「已登记且已启用」的 Mod 生效，实际授予集合由网关裁决。
+  Set<String> grant(String modId, Set<String> capabilities) {
+    final ModEntry? entry = _entries[modId];
+    if (entry == null || !entry.enabled) {
+      return const <String>{};
+    }
+    return gateway.grant(modId, capabilities);
+  }
+
+  /// 释放宿主（幂等；销毁后不再通知监听者、不再发领域事件）。
+  @override
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _emit(String modId, String state) {
+    if (_disposed) {
+      return;
+    }
+    OgLDomainBus.emit(
+      OgLDomainEvents.modStateChanged,
+      <String, Object?>{'modId': modId, 'state': state},
+    );
+  }
+
+  void _notify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+}

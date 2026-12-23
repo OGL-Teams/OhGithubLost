@@ -72,8 +72,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
   final ScrollController _scroll = ScrollController();
 
   /// 表单控制器（字段校验 / 提交错误 / 防重入 / 脏检查统一由 StateKit 承载）。
-  late final FormController<_ReleaseForm> _form =
-      FormController<_ReleaseForm>(
+  late final FormController<_ReleaseForm> _form = FormController<_ReleaseForm>(
     initial: (
       tag: '',
       name: '',

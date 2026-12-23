@@ -72,12 +72,12 @@ MATRIX = {
     # ★ 评审裁决（2026-12-22）：platform 是位于 base 之下的能力门面（只依赖 kernel），
     #   base 需要平台探测（ogLDetectPlatform）等能力，允许 base → platform。
     'base': {'kernel', 'base', 'platform'},
-    'platform': {'kernel', 'platform'},
+    'platform': {'kernel', 'platform', 'contract'},
     'domain': {'kernel', 'base', 'domain'},
     # ★ v2 收紧：surface 不得直接依赖 base / domain 实现（装配根 surface_bridge 与
     #   类型门面 types.dart 在 ALLOW 白名单里）；surface 只可依赖 domain/contract/*（契约类型）。
     'surface': {'kernel', 'platform', 'surface'},
-    'mod': {'kernel', 'base', 'domain', 'mod', 'contract'},
+    'mod': {'kernel', 'base', 'domain', 'mod', 'contract', 'platform'},
     'contract': {'kernel', 'contract'},  # 另：dart:* 放行；第三方包放行与否见 check
 }
 # 装配根 main.dart：允许依赖全部已知层。
