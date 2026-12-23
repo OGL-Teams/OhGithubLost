@@ -47,45 +47,60 @@ Future<T?> ogLShowSettingsChoice<T>({
     showChoice(
       context: context,
       builder: (BuildContext dialogContext) => SimpleDialog(
-        // 选项多（语言 38 项）时必须可滚，否则屏外选项永远点不到。
-        scrollable: true,
         title: Text(title),
+        // 选项多（语言 38 项）时必须可滚，否则屏外选项永远点不到；
+        // SimpleDialog 本身没有 scrollable 参数 → 内容包一层有界高度滚动区。
         children: <Widget>[
-          for (final OgLSettingsChoice<T> option in options)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(option.value),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.lg, vertical: OgLSpace.md),
-              child: Row(
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.6,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (option.leading != null) ...<Widget>[
-                    option.leading!,
-                    const SizedBox(width: OgLSpace.md),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(option.label),
-                        if (option.hint != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: OgLSpace.xxs),
-                            child: Text(
-                              option.hint!,
-                              style:
-                                  Theme.of(dialogContext).textTheme.bodySmall,
+                  for (final OgLSettingsChoice<T> option in options)
+                    SimpleDialogOption(
+                      onPressed: () =>
+                          Navigator.of(dialogContext).pop(option.value),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: OgLSpace.lg, vertical: OgLSpace.md),
+                      child: Row(
+                        children: <Widget>[
+                          if (option.leading != null) ...<Widget>[
+                            option.leading!,
+                            const SizedBox(width: OgLSpace.md),
+                          ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(option.label),
+                                if (option.hint != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: OgLSpace.xxs),
+                                    child: Text(
+                                      option.hint!,
+                                      style: Theme.of(dialogContext)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
-                      ],
+                          // 当前项打勾：弹窗与行内显示的是同一个值，选了之后行内立刻跟上。
+                          if (option.value == current)
+                            const Icon(OgLIcons.check, size: OgLIconSize.md),
+                        ],
+                      ),
                     ),
-                  ),
-                  // 当前项打勾：弹窗与行内显示的是同一个值，选了之后行内立刻跟上。
-                  if (option.value == current)
-                    const Icon(OgLIcons.check, size: OgLIconSize.md),
                 ],
               ),
             ),
+          ),
         ],
       ),
     );

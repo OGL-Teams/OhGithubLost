@@ -1309,8 +1309,9 @@ class IxDownloadManager extends ChangeNotifier {
       _touchTasksCache();
       _safeNotify();
       _emitState(id, status);
-      if (status == IxDownloadStatus.completed)
+      if (status == IxDownloadStatus.completed) {
         unawaited(_maybeExportToSaf(id));
+      }
     }
   }
 

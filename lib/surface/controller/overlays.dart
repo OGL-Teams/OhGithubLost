@@ -105,7 +105,6 @@ Future<T?> ogLShowDialog<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     transitionDuration: duration,
-    reverseTransitionDuration: duration,
     pageBuilder: (
       BuildContext dialogContext,
       Animation<double> animation,

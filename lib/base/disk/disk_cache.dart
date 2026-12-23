@@ -738,11 +738,11 @@ class RepositoryCache implements ConsistencyCache {
         } catch (_) {
           verified = null;
         }
+        final CacheEntry entry = await _entryOf(
+          intent.key,
+          verified ?? RemoteDocument(content: content, sha: written.sha),
+        );
         try {
-          final CacheEntry entry = await _entryOf(
-            intent.key,
-            verified ?? RemoteDocument(content: content, sha: written.sha),
-          );
           await _saveLocal(entry);
         } catch (error) {
           // 提交已成既成事实：本地缓存对齐失败只告警，不得把成功改判失败。

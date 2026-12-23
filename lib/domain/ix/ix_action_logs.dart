@@ -20,6 +20,7 @@ import 'dart:convert';
 
 import 'package:archive/archive.dart';
 
+import '../../kernel/contract/error_model.dart';
 import 'ix_action_logs_http_io.dart';
 import 'ix_action_logs_save_io.dart'
     if (dart.library.js_interop) 'ix_action_logs_save_stub.dart' as io_impl;
@@ -42,6 +43,7 @@ class IxActionLogsException implements Exception, OgLError {
   const IxActionLogsException(this.message, {this.statusCode});
 
   /// 说明。
+  @override
   final String message;
 
   /// HTTP 状态码（若已拿到响应）。

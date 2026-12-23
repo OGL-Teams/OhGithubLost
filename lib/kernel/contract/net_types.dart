@@ -117,6 +117,7 @@ class NetException implements Exception, OgLError {
   final NetErrorKind kind;
 
   /// 人类可读说明。
+  @override
   final String message;
 
   /// HTTP 状态码（若已拿到响应）。
@@ -140,18 +141,18 @@ class NetException implements Exception, OgLError {
     switch (kind) {
       case NetErrorKind.timeout:
         return 'OGL-NET-101';
-      case NetErrorKind.dns:
-        return 'OGL-NET-102';
+      case NetErrorKind.connection:
+        return 'OGL-NET-104';
+      case NetErrorKind.server:
+        return 'OGL-NET-105';
+      case NetErrorKind.client:
+        return 'OGL-NET-400';
       case NetErrorKind.tls:
         return 'OGL-NET-103';
-      case NetErrorKind.connect:
-        return 'OGL-NET-104';
       case NetErrorKind.rateLimited:
         return 'OGL-NET-429';
       case NetErrorKind.cancelled:
         return 'OGL-NET-499';
-      case NetErrorKind.http:
-        return 'OGL-NET-100';
       case NetErrorKind.unknown:
         return 'OGL-NET-199';
     }

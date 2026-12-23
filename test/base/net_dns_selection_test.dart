@@ -16,11 +16,11 @@ import 'package:ohgithublost/base/net/net_dns.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
 
 class _CountingResolver implements DnsResolver {
-  _CountingResolver(this.id, {this.addresses = const <String>['9.9.9.9']});
+  _CountingResolver(this.id);
 
   @override
   final String id;
-  final List<String> addresses;
+  final List<String> addresses = const <String>['9.9.9.9'];
   int calls = 0;
 
   @override

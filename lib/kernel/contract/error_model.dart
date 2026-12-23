@@ -91,8 +91,13 @@ abstract class OgLError implements Exception {
 
   /// 结构化详情（脱敏后；可为 null）。
   Map<String, Object?>? get data;
+}
 
-  /// 便捷：错误码里的域段（`OGL-GH-401` → `GH`）。
+/// 便捷：错误码里的域段（`OGL-GH-401` → `GH`）。
+///
+/// 用扩展而不是接口成员——`implements OgLError` 的实现者不必重复实现它。
+extension OgLErrorCodeTag on OgLError {
+  /// 错误码里的域段。
   String get codeTag => errorDomain.tag;
 }
 

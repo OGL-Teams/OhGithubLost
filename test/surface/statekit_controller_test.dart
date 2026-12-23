@@ -46,7 +46,7 @@ void main() {
           return const FormSubmitOk();
         },
       );
-      final FormSubmitResult? r = await f.submit();
+      final FormSubmitResult? r = await f.submitForResult();
       expect(calls, 0);
       expect(r, isA<FormSubmitRejected>());
       expect(f.fieldErrors['name'], '必填');
@@ -79,9 +79,9 @@ void main() {
         onSubmit: (Map<String, String> v) => c.future,
       );
       f.update(<String, String>{'name': 'x', 'tag': ''});
-      final Future<FormSubmitResult?> first = f.submit();
+      final Future<FormSubmitResult?> first = f.submitForResult();
       expect(f.busy, isTrue);
-      expect(await f.submit(), isNull, reason: '防重入');
+      expect(await f.submitForResult(), isNull, reason: '防重入');
       expect(f.update(<String, String>{'name': 'z', 'tag': ''}), isFalse);
       c.complete(const FormSubmitOk());
       expect(await first, isA<FormSubmitOk>());
@@ -93,7 +93,7 @@ void main() {
         onSubmit: (Map<String, String> v) async => throw StateError('net'),
       );
       f.update(<String, String>{'name': 'x', 'tag': ''});
-      final FormSubmitResult? r = await f.submit();
+      final FormSubmitResult? r = await f.submitForResult();
       expect(r, isA<FormSubmitFailed>());
       expect(f.submitError, isNull);
       expect(f.busy, isFalse);

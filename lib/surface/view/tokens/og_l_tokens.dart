@@ -14,7 +14,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../motion/motion.dart';
+import '../motion/animations.dart';
 import '../theme.dart';
 import 'og_l_font.dart';
 import 'og_l_icons.dart';

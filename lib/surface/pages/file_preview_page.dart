@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../controller/accel.dart';
+import '../controller/clipboard_x.dart';
 import '../controller/download_proxy.dart';
 import '../controller/error_presenter.dart';
 import '../controller/file_preview.dart';

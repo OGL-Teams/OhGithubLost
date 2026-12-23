@@ -20,6 +20,7 @@ class RepoBranchSheet extends StatefulWidget {
     required this.branches,
     required this.current,
     required this.defaultBranch,
+    super.key,
   });
 
   final List<GhBranch> branches;

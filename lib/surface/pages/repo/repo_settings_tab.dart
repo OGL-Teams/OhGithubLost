@@ -28,6 +28,7 @@ class RepoSettingsTab extends StatefulWidget {
     required this.surface,
     required this.repo,
     required this.onRepoChanged,
+    super.key,
   });
 
   final SurfaceBridge surface;

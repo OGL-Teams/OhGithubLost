@@ -151,7 +151,7 @@ void main() {
       expect(t.userKey, 'errorNetwork');
       expect(t.retryable, isTrue);
       const NetException h =
-          NetException(NetErrorKind.http, 'h', statusCode: 502);
+          NetException(NetErrorKind.server, 'h', statusCode: 502);
       expect(h.code, 'OGL-NET-502');
     });
   });

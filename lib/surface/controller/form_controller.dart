@@ -63,7 +63,7 @@ class FormController<T> extends ChangeNotifier implements FormSource {
   })  : _initial = initial,
         _value = initial,
         _base = initial,
-        _validators = validators ?? const <String, String? Function(T value)>{},
+        _validators = validators ?? <String, String? Function(T value)>{},
         _onSubmit = onSubmit,
         _onChanged = onChanged,
         _equals = equals ?? _defaultEquals;
@@ -93,9 +93,11 @@ class FormController<T> extends ChangeNotifier implements FormSource {
       Map<String, String>.unmodifiable(_fieldErrors);
 
   /// 最近一次服务端提交失败文案（无则 null）。
+  @override
   String? get submitError => _submitError;
 
   /// 是否正在提交。
+  @override
   bool get busy => _busy;
 
   /// 是否有未保存改动（与基线比较）。

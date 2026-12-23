@@ -92,6 +92,7 @@ class GhAuthException implements Exception, OgLError {
   const GhAuthException(this.message, {this.statusCode});
 
   /// 说明。
+  @override
   final String message;
 
   /// 状态码。
@@ -148,6 +149,7 @@ class GhUnmergeableException implements Exception, OgLError {
   const GhUnmergeableException(this.message, {this.statusCode = 405});
 
   /// 诊断消息（只进日志）。
+  @override
   final String message;
 
   /// HTTP 状态码。
@@ -183,6 +185,7 @@ class GhRateLimitException implements Exception, OgLError {
   });
 
   /// 说明。
+  @override
   final String message;
 
   /// 主限流恢复时间。
@@ -240,6 +243,9 @@ class GhNotFoundException implements Exception, OgLError {
 
   @override
   String get userKey => 'errorNotFound';
+
+  @override
+  String get message => 'not found: $path';
 
   @override
   bool get retryable => false;
