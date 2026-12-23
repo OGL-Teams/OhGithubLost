@@ -1,0 +1,22 @@
+{
+  "type": "column",
+  "children": [
+    {
+      "type": "text",
+      "text": "Hello from a local Mod"
+    },
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "icon",
+          "name": "info"
+        },
+        {
+          "type": "text",
+          "text": "Installed from the hello sample package"
+        }
+      ]
+    }
+  ]
+}

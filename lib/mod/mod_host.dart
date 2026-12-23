@@ -6,7 +6,12 @@
 /// - **状态变化发事件**：`OgLDomainEvents.modStateChanged`，负载
 ///   `{modId, state}`，[state] ∈ `registered / enabled / disabled / removed`；
 /// - **可监听**：继承 `ChangeNotifier`，供上层刷新（事件与通知并行，互不替代）；
-/// - **卸载/销毁安全**：`dispose()` 幂等；销毁后所有操作方法返回失败且不发事件。
+/// - **卸载/销毁安全**：`dispose()` 幂等；销毁后所有操作方法返回失败且不发事件；
+/// - **slot 贡献随生命周期撤销**：宿主持有 [ModSlotRegistry]（缺省共享
+///   [ModSlotRegistry.instance]，与展示层 `surface_bridge.modSlotNodes` 同源），
+///   `disable` / `remove` 会撤销该 Mod 的全部 slot 贡献。**`enable` 不回填**：
+///   slot 注册由安装器（`mod_package_installer.dart`）在安装时完成，停用后再次
+///   启用需重新安装（保持状态机最小、避免宿主反向读包）。
 ///
 /// 本最小版不含隔离 Isolate、包导入器、UI slot 渲染与配额限流（见
 /// `docs/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
@@ -17,6 +22,7 @@ import 'package:flutter/foundation.dart';
 import '../kernel/contract/event_bus.dart';
 import 'mod_manifest.dart';
 import 'mod_permission.dart';
+import 'mod_slot.dart';
 
 /// Mod 状态事件名（`ModHost` 发出的 `state` 字符串）。
 abstract final class ModHostState {
@@ -68,15 +74,21 @@ class ModEntry {
 
 /// Mod 宿主（生命周期 + 权限网关持有者 + 领域事件发射点）。
 class ModHost extends ChangeNotifier {
-  /// 创建宿主；[gateway] 缺省新建，[clock] 供测试注入时间。
+  /// 创建宿主；[gateway] 缺省新建，[clock] 供测试注入时间，
+  /// [slots] 缺省为进程级 [ModSlotRegistry.instance]（与展示层同源）。
   ModHost({
     ModPermGateway? gateway,
     DateTime Function()? clock,
+    ModSlotRegistry? slots,
   })  : gateway = gateway ?? ModPermGateway(),
+        slots = slots ?? ModSlotRegistry.instance,
         _clock = clock ?? DateTime.now;
 
   /// 与宿主绑定的权限网关（上层仅通过它校验/授权）。
   final ModPermGateway gateway;
+
+  /// 与宿主绑定的 slot 贡献注册表（停用 / 移除即撤销该 Mod 的全部贡献）。
+  final ModSlotRegistry slots;
 
   final DateTime Function() _clock;
   final Map<String, ModEntry> _entries = <String, ModEntry>{};
@@ -137,7 +149,9 @@ class ModHost extends ChangeNotifier {
 
   /// 停用 Mod（幂等：已停用时直接返回 `true`）。
   ///
-  /// 停用会立即 `revokeAll` 撤销运行期授权：再次启用后必须重新授权才能调用能力。
+  /// 停用会立即 `revokeAll` 撤销运行期授权，并撤销该 Mod 在 [slots] 中的
+  /// 全部贡献（`unregisterMod`）：再次启用后必须重新授权才能调用能力，且
+  /// slot 贡献**不会自动回填**（需重新安装）。
   bool disable(String modId) {
     if (_disposed) {
       return false;
@@ -147,21 +161,25 @@ class ModHost extends ChangeNotifier {
       return false;
     }
     if (!entry.enabled) {
+      slots.unregisterMod(modId);
       return true;
     }
     _entries[modId] = entry.copyWith(enabled: false);
     gateway.revokeAll(modId);
+    slots.unregisterMod(modId);
     _emit(modId, ModHostState.disabled);
     _notify();
     return true;
   }
 
-  /// 移除 Mod（注销清单 + 撤销全部授权）；不存在返回 `false`。
+  /// 移除 Mod（注销清单 + 撤销全部授权 + 撤销 slot 贡献）；不存在返回 `false`。
   bool remove(String modId) {
     if (_disposed) {
       return false;
     }
     final ModEntry? removed = _entries.remove(modId);
+    // 即便登记记录已不存在也清一次贡献（防御孤儿贡献残留）。
+    slots.unregisterMod(modId);
     if (removed == null) {
       return false;
     }

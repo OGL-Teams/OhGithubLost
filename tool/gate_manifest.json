@@ -366,6 +366,17 @@
         "tool/i18n_dead_keys.py"
       ],
       "desc": "WARN 级：zh 分片中存在但 lib/ 从未引用的死键（动态键走 ALLOW_PREFIXES）"
+    },
+    {
+      "id": "arch.domain_result",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/domain_result_coverage.py",
+        "--fatal"
+      ],
+      "desc": "DomainResult 领域实接：Future<DomainResult> ≥5 处且覆盖 ≥2 文件"
     }
   ]
 }

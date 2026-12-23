@@ -79,7 +79,8 @@
 | 号段 | 触发条件 | 发射点（计划） | 状态 |
 | --- | --- | --- | --- |
 | `OGL-MOD-001` | Mod 模块注册（`mod_module.onRegister`） | `lib/mod/mod_module.dart` | 待 P4/P5 落地 |
-| `OGL-MOD-2xx` | 权限网关拒绝原因（未登记 / 未声明 / 未授予 / 平台不可用） | `lib/mod/mod_permission.dart` | 待 P4-03 落地 |
+| `OGL-MOD-403` | 权限网关业务拒绝（未登记 / 能力未知 / 未声明 / 未授予 / 内部兜底） | `lib/mod/mod_permission.dart`（`ModPermissionDenied.code`） | 已落地 |
+| `OGL-MOD-500` / `OGL-MOD-501` | 权限网关环境拒绝（写前审计不可用 / 平台能力不可用） | `lib/mod/mod_permission.dart`（`ModPermissionDenied.code`） | 已落地 |
 | `OGL-MOD-602` / `OGL-MOD-603` | UI slot 冲突 / 未知节点 | `lib/mod/mod_slot.dart` | 待 P5-02 落地 |
 | `OGL-EVT-001` | 事件订阅者异常（`EventBus.onError`） | `lib/kernel/contract/event_bus.dart` | 待 P4-02 接线 |
 

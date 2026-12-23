@@ -57,6 +57,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | i18n 分片逐语种 / i18n shards | `python3 tool/gate_i18n_shards.py --fatal` | `assets/i18n/<code>/*.json`（38 语种 × 31 分片） | 每语种每分片：键与英文一致、值非空、占位符一致、不得与英文逐字同形 | fatal |
 | i18n 死键 / i18n_dead | `python3 tool/i18n_dead_keys.py [--json]` | `assets/i18n/zh/*.json` 键 × `lib/**/*.dart` 字面量 | zh 分片里存在但 `lib/` 从未以字面量引用的键；动态拼接键走 `ALLOW_PREFIXES`（`netDiag` / `accelScope`）；空扫（<100 键）失败 | warn |
 | 架构度量快照 / arch_snapshot | `python3 tool/arch_snapshot.py --check`（`--write` 写基线，`--json` 可读） | `lib/**/*.dart` 七层文件数/行数、Top10 大文件、`test/**/*.dart` 用例数、`DomainResult` 覆盖文件数、`OgLDomainBus.instance.on` 订阅数 | 与 `tool/arch_baseline_v3.json` 对比：相对偏差 >20% 且绝对变化达下限（文件 ≥3 / 行 ≥250 / 其它 ≥5）即 rc=1；基线缺失 rc=1 | warn |
+| DomainResult 覆盖 / domain_result | `python3 tool/domain_result_coverage.py --fatal` | `lib/domain`、`lib/surface` 中 `Future<DomainResult` 出现处 | `Future<DomainResult` ≥ 5 且覆盖 ≥ 2 文件；输出 `DomainResult 覆盖：N 处 / M 文件` | fatal |
 | 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 22 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
 
 > 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步（`arch_audit`、`gate_i18n_shards` 已进 `ci.yml`；WARN 汇总步 `gate_runner --category size --category state --level warn`）。

@@ -10,7 +10,7 @@ import '../di.dart';
 import '../diagnostics.dart';
 import '../environment.dart';
 
-/// 层级标识（L0–L3，见 `docs/ARCHITECTURE.md`）。
+/// 层级标识（L0–L3 与 L2.5，见 `docs/ARCHITECTURE.md`）。
 enum ModuleLayer {
   /// L0 内核级（总线段）。
   kernel('kernel'),
@@ -21,7 +21,10 @@ enum ModuleLayer {
   /// L2 中枢级（API 逻辑 / 交互逻辑）。
   domain('domain'),
 
-  /// L3 消费级（界面 / Mod / 主题包）。
+  /// L2.5 扩展宿主级（Mod 内核契约层：Mod 宿主 / 权限网关）。
+  mod('mod'),
+
+  /// L3 消费级（界面 / 主题包）。
   surface('surface');
 
   const ModuleLayer(this.key);

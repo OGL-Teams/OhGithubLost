@@ -10,6 +10,32 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.3.0（2026-12-24 · 正式版）
+
+> DomainResult 领域实接（RepoPorts）、ModuleLayer.mod 档落地（mod.host）、Mod 包安装驱动界面贡献 + 示例包、门禁 34 支。
+> DomainResult adopted by a real port, ModuleLayer.mod tier, Mod package installer with slot contributions, 34 gates.
+
+### 新增 / Added
+
+- `lib/domain/gh/ports/{repo_ports,gh_repo_ports}.dart`：createRelease / createRepo / updateTopics 返回 `DomainResult`，回调可注入。
+  Domain ports returning `DomainResult`.
+- `lib/mod/mod_package_installer.dart`：本地包安装（清单 + `slots/*.json` 贡献自动注册、禁用/移除撤销）。
+  Mod package installer with automatic slot registration and revocation.
+- 示例包 `examples/mods/hello`；`ModuleLayer.mod`；`tool/domain_result_coverage.py`（第 34 支门禁）。
+  Sample package, `ModuleLayer.mod`, coverage gate #34.
+
+### 改进 / Improved
+
+- `new_release_page` 改用 `RepoPorts.createRelease` + `DomainResult.when` 三分支。
+  New release page uses the domain port with three-branch result handling.
+- `ModHost` 支持注入贡献槽表并统一与 `ModSlotRegistry.instance` 同源。
+  Mod host supports injected slot registry sharing the process instance.
+
+### 变更 / Changed
+
+- Mod 模块标识 `surface.mod` → `mod.host`（独立层级）。
+  Mod module id changed to `mod.host`.
+
 ## 28.2.0（2026-12-24 · 正式版）
 
 > 契约与 Mod 基础接入界面与错误链路：Mod 描述树设置页分组渲染、权限拒绝入统一错误模型、工作流触发走标准执行器。

@@ -50,6 +50,8 @@ LEGACY_DOMAIN_FIELDS = {
     'GhAuthService', 'GhClient', 'GhApi', 'SysInfoService',
     'SysAccessGuard', 'IxSession', 'IxTaskRunner', 'IxNotificationCenter',
     'IxDownloadManager', 'IxActionLogs', 'IxPresign', 'RepoFileService',
+    # v28.3：DomainBridge 新增 repoPorts（RepoPorts 接口，DomainResult 领域接入；基线 12→13）
+    'RepoPorts',
 }
 
 

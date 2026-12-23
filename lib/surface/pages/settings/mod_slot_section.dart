@@ -2,6 +2,10 @@
 ///
 /// 放在 `pages/settings/`（pages 子层允许持有装配根 `SurfaceBridge`；view 层禁止）。
 /// 无贡献时返回 [SizedBox.shrink]（设置页视觉零变化）。
+///
+/// 数据链路：`ModSlotRegistry.contributionsOf('settings.section')`
+/// → `SurfaceBridge.modSlotNodes`（只透出描述树快照，异常即空）
+/// → 本分组 → [OgLModSlotView] 渲染。
 library;
 
 import 'package:flutter/material.dart';
@@ -10,10 +14,10 @@ import '../../surface_bridge.dart';
 import '../../view/mod/mod_ui_bridge.dart';
 import '../../view/widgets/settings/settings_group.dart';
 
-/// 设置页 Mod 分组。
-class OgLModSettingsSlotGroup extends StatelessWidget {
+/// 设置页 Mod 分组（`settings.section` slot）。
+class OgLModSlotSection extends StatelessWidget {
   /// 创建分组。
-  const OgLModSettingsSlotGroup({required this.surface, super.key});
+  const OgLModSlotSection({required this.surface, super.key});
 
   /// 表面桥（slot 快照来源）。
   final SurfaceBridge surface;

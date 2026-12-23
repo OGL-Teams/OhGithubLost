@@ -88,10 +88,13 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   final TextEditingController _inputs = TextEditingController();
   String? _selected;
   String? _selectedPath;
-  bool _busy = false;
 
   /// ★ v28.2：触发提交走标准写操作执行器（防重入 + 超时 + 结果分流）。
   final ActionRunner _triggerRunner = ActionRunner(label: 'dispatchWorkflow');
+
+  /// 提交是否在途：**唯一来源**是 [ActionRunner.busy]（页面不再自持 `_busy`）。
+  /// 按钮禁用 / 列表点击锁定 / 「触发中…」态都读这一处。
+  bool get _busy => _triggerRunner.busy;
 
   /// 解析出的参数表单状态。
   List<_WfInput> _form = const <_WfInput>[];
@@ -120,7 +123,16 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     // 内容，否则输入后返回键仍按「未修改」直接放行（静默丢失输入）。
     _ref.addListener(_onFieldChanged);
     _inputs.addListener(_onFieldChanged);
+    _triggerRunner.addListener(_onTriggerBusyChanged);
     _workflowsC().loadIfNeeded();
+  }
+
+  /// 执行器在途态变化 → 重建（提交按钮禁用 / 「触发中…」文案随 [ActionRunner.busy] 生效）。
+  void _onTriggerBusyChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
   }
 
   /// 任一字段变化 → 重建（脏检查随输入即时生效）。
@@ -148,6 +160,8 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   void dispose() {
     _refDebounce?.cancel();
     _workflows?.dispose();
+    _triggerRunner.removeListener(_onTriggerBusyChanged);
+    _triggerRunner.dispose();
     _ref.removeListener(_onFieldChanged);
     _inputs.removeListener(_onFieldChanged);
     _ref.dispose();
@@ -425,10 +439,8 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           action: '解析输入')); // i18n-allow: 日志动作名
       return;
     }
-    if (_busy) {
-      return;
-    }
-    setState(() => _busy = true);
+    // 防重入 / 在途 busy / 超时 / 结果分流全部交给 [ActionRunner]：
+    // 页面不再自持 `_busy`，也不再手写 try/catch 与错误提示路径。
     final ActionOutcome outcome = await _triggerRunner.run<void>(
       action: () => widget.surface.domain.api.dispatchWorkflow(
         widget.fullName,
@@ -454,10 +466,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         }
       },
     );
-    if (mounted) {
-      setState(() => _busy = false);
-    }
-    // 防重入被忽略时不改变界面（外层 busy 守卫已拦；此处兜底消 lint）。
+    // 已在途（[ActionOutcome.ignored]）：保持 busy 态与界面不变，等前一次结束。
     if (outcome == ActionOutcome.ignored) {
       return;
     }

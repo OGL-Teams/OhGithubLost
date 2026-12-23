@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/kernel/boot/trust_warnings.dart';
 import 'package:ohgithublost/kernel/bridge_registry.dart';
+import 'package:ohgithublost/kernel/contract/error_model.dart';
 import 'package:ohgithublost/kernel/contract/event_bus.dart';
 import 'package:ohgithublost/kernel/contract/module.dart';
 import 'package:ohgithublost/kernel/di.dart';
@@ -228,6 +229,53 @@ void main() {
       expect(audit.single.allowed, isFalse);
     });
 
+    test('ModPermissionDenied 接入统一错误模型（OgLError 契约）', () async {
+      final ModPermGateway gateway = ModPermGateway(onAudit: (_) {});
+      gateway.register(
+          _manifest('com.a.one', <String>{ModCapability.storageRead}));
+      ModPermissionDenied? denied;
+      try {
+        await gateway.run<String>(
+          'com.a.one',
+          ModCapability.storageRead,
+          () async => 'should-not-happen',
+        );
+      } on ModPermissionDenied catch (error) {
+        denied = error;
+      }
+      expect(denied, isNotNull, reason: '未授予能力必须抛 ModPermissionDenied');
+      // 统一错误契约：是 OgLError（上层不需要 switch 具体异常类型）。
+      expect(ogLIsOgLError(denied), isTrue);
+      final OgLError err = denied!;
+      expect(err.code, 'OGL-MOD-403');
+      expect(err.errorDomain, OgLErrorDomain.mod);
+      expect(err.codeTag, 'MOD');
+      expect(err.userKey, 'errorRejected');
+      expect(err.retryable, isFalse, reason: '业务拒绝不值得重试');
+      expect(err.message, 'com.a.one:storage.read denied (not_granted)');
+      expect(err.data?['modId'], 'com.a.one');
+      expect(err.data?['capability'], ModCapability.storageRead);
+      expect(err.data?['reason'], ModPermReason.notGranted);
+
+      // 审计不可用 / 平台不可用各有专码；同样不可重试。
+      const ModPermissionDenied auditDown = ModPermissionDenied(
+        modId: 'com.a.one',
+        capability: ModCapability.storageWrite,
+        reason: ModPermReason.auditUnavailable,
+      );
+      const ModPermissionDenied platformDown = ModPermissionDenied(
+        modId: 'com.a.one',
+        capability: ModCapability.audioPlay,
+        reason: ModPermReason.platformUnavailable,
+      );
+      expect(auditDown.code, 'OGL-MOD-500');
+      expect(platformDown.code, 'OGL-MOD-501');
+      expect(auditDown.errorDomain, OgLErrorDomain.mod);
+      expect(platformDown.errorDomain, OgLErrorDomain.mod);
+      expect(auditDown.retryable, isFalse);
+      expect(platformDown.retryable, isFalse);
+    });
+
     test('run：授权后执行并返回结果；写前审计先于动作、写后有结果审计', () async {
       final List<String> order = <String>[];
       final ModPermGateway gateway =
@@ -440,6 +488,10 @@ void main() {
       final ModuleDescriptor descriptor = module.descriptor;
       expect(descriptor.isWellFormed, isTrue);
       expect(descriptor.id.startsWith('${descriptor.layer.key}.'), isTrue);
+      expect(descriptor.id, 'mod.host');
+      expect(descriptor.layer, ModuleLayer.mod);
+      expect(descriptor.layer.key, 'mod');
+      expect(ModuleLayer.fromKey('mod'), ModuleLayer.mod);
       expect(descriptor.provides, <String>['mod.host']);
 
       final KernelDi di = KernelDi();

@@ -6,7 +6,7 @@
 /// 安全约定：
 /// - 图标只认白名单（未知名字回落 [OgLIcons.infoOutline]），不接受任意 codePoint；
 /// - 按钮动作只通过 [onAction] 回调交给宿主（`openUrl` 的 https 校验在注册表已做）；
-/// - 文本若声明 `i18nKey: true` 则按 `分片.键` 解析（失败回落字面量）；
+/// - 文本若声明 `i18nKey: true`（`分片.键`）或写成 `i18n:分片:键` 则查表（失败回落字面量）；
 /// - 递归深度上限 [kOgLModNodeMaxDepth]（与注册表上限一致，防御性兜底）。
 library;
 
@@ -98,9 +98,9 @@ class OgLModSlotNodeView extends StatelessWidget {
           children: children,
         );
       case 'text':
-        final Object? keyFlag = node['i18nKey'];
         final String raw = '${node['text'] ?? ''}';
-        final String text = keyFlag == true ? _resolveI18n(raw) : raw;
+        final bool asKey = node['i18nKey'] == true || raw.startsWith('i18n:');
+        final String text = asKey ? _resolveI18n(raw) : raw;
         return Text(
           text,
           style: theme.textTheme.bodyMedium,
@@ -109,11 +109,7 @@ class OgLModSlotNodeView extends StatelessWidget {
         );
       case 'button':
         final String label = '${node['label'] ?? ''}';
-        final Map<String, Object?>? action =
-            node['action'] is Map<Object?, Object?>
-                ? Map<String, Object?>.from(
-                    node['action']! as Map<Object?, Object?>)
-                : null;
+        final Map<String, Object?>? action = _allowedAction(node['action']);
         return FilledButton.tonal(
           onPressed: (action == null || onAction == null)
               ? null
@@ -136,15 +132,58 @@ class OgLModSlotNodeView extends StatelessWidget {
     }
   }
 
+  /// 动作白名单（与 `ModSlotRegistry._checkAction` 同规则；注册表已校验，
+  /// 这里再挡一层，防手工构造的节点绕过注册表直接触发动作）。
+  static Map<String, Object?>? _allowedAction(Object? raw) {
+    if (raw is! Map<Object?, Object?>) {
+      return null;
+    }
+    try {
+      final Map<String, Object?> action = Map<String, Object?>.from(raw);
+      final Object? kind = action['action'];
+      if (kind == 'openUrl') {
+        final Object? url = action['url'];
+        if (url is String && url.startsWith('https://') && url.length <= 500) {
+          return action;
+        }
+        return null;
+      }
+      if (kind == 'log') {
+        final Object? message = action['message'];
+        if (message is String && message.isNotEmpty && message.length <= 200) {
+          return action;
+        }
+        return null;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 解析文本：`i18n:shard:key` 前缀或 `shard.key`（`i18nKey: true`）。
+  /// 查不到（返回键名）或解析失败一律回落原字面量。
   static String _resolveI18n(String raw) {
+    if (raw.startsWith('i18n:')) {
+      final List<String> parts = raw.split(':');
+      if (parts.length == 3 && parts[1].isNotEmpty && parts[2].isNotEmpty) {
+        return _lookup(parts[1], parts[2], raw);
+      }
+      return raw;
+    }
     final int dot = raw.indexOf('.');
     if (dot <= 0 || dot >= raw.length - 1) {
       return raw;
     }
+    return _lookup(raw.substring(0, dot), raw.substring(dot + 1), raw);
+  }
+
+  static String _lookup(String shard, String key, String fallback) {
     try {
-      return OgLI18n.instance.t(raw.substring(0, dot), raw.substring(dot + 1));
+      final String value = OgLI18n.instance.t(shard, key);
+      return value.isEmpty || value == key ? fallback : value;
     } catch (_) {
-      return raw;
+      return fallback;
     }
   }
 }

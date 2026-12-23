@@ -1,0 +1,8 @@
+{
+  "id": "ogl.hello",
+  "name": "Hello Mod",
+  "version": "1.0.0",
+  "author": "OhGithubLost",
+  "description": "Minimal sample Mod: contributes one group of nodes to the settings.section slot.",
+  "capabilities": ["storage.read", "ui.slot"]
+}

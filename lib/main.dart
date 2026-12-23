@@ -55,7 +55,7 @@ import 'surface/view/boot_splash.dart';
 /// `tool/version_sync.py` 强制校验（不一致直接失败）。
 /// 历史上这里曾长期停留在 `7.4.0` 而 pubspec 已到 9.x，导致「关于」页与
 /// 诊断日志谎报版本；该脚本就是为杜绝这类漂移而存在。
-const String kOgLAppVersion = '28.2.0';
+const String kOgLAppVersion = '28.3.0';
 
 /// 发布构建注入的引导清单 JSON（由 `--dart-define-from-file` 提供；调试构建为空）。
 ///
@@ -237,7 +237,7 @@ void main() async {
 
   // 展示层模块单独持有，方便拿到装配好的桥（避免依赖内核内部结构）。
   final surfaceModule = SurfaceLayerModule();
-  // Mod 扩展宿主模块（L2.5；ModuleLayer 暂无 mod 值，见 mod_module.dart 说明）。
+  // Mod 扩展宿主模块（L2.5，ModuleLayer.mod；装配在 domain 之后、surface 之前）。
   final modModule = ModLayerModule();
 
   // ★ 组合根：装配 L1 —— 解析平台存储（登录 / 设置 / 缓存真正落盘）；
@@ -263,8 +263,8 @@ void main() async {
   final List<OgLModule> modules = <OgLModule>[
     ...bootstrap.modules,
     ...domainLayerModules(),
-    surfaceModule,
     modModule,
+    surfaceModule,
   ];
 
   try {

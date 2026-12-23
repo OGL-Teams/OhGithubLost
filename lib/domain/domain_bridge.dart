@@ -29,6 +29,8 @@ import 'gh/gh_api.dart';
 import 'gh/gh_auth.dart';
 import 'gh/gh_client.dart';
 import 'gh/gh_read_cache.dart';
+import 'gh/ports/gh_repo_ports.dart';
+import 'gh/ports/repo_ports.dart';
 import 'gh/repo_file_service.dart';
 import 'ix/ix_action_logs.dart';
 import 'ix/ix_download.dart';
@@ -55,7 +57,9 @@ class DomainBridge {
     IxActionLogs? actionLogs,
     IxPresign? presign,
     RepoFileService? repoFiles,
-  })  : downloads = downloads ?? IxDownloadManager(),
+    RepoPorts? repoPorts,
+  })  : repoPorts = repoPorts ?? GhRepoPorts.fromApi(api),
+        downloads = downloads ?? IxDownloadManager(),
         actionLogs =
             actionLogs ?? IxActionLogs(tokenProvider: () async => null),
         presign = presign ?? IxPresign(tokenProvider: () async => null),
@@ -93,6 +97,9 @@ class DomainBridge {
 
   /// 第一跳解析（把需认证的地址换成短期签名地址；**令牌不出设备**）。
   final IxPresign presign;
+
+  /// 仓库写操作 Port（v28.3：新建发布 / 新建仓库 / 设置 topics 经 `DomainResult` 返回）。
+  final RepoPorts repoPorts;
 
   /// 仓库文件操作服务（create / delete / rename / copy / batch）。
   final RepoFileService _repoFiles;

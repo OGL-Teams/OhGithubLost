@@ -10,6 +10,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../kernel/contract/domain_result.dart';
+import '../../kernel/contract/error_model.dart';
 import '../controller/error_presenter.dart';
 import '../controller/form_controller.dart';
 import '../controller/notice_center.dart';
@@ -129,34 +131,46 @@ class _NewReleasePageState extends State<NewReleasePage> {
   }
 
   /// 提交回调（本地校验通过后由 [FormController] 调用）。
+  ///
+  /// ★ v28.3：经 `RepoPorts.createRelease` 取 `DomainResult<GhRelease>`，
+  ///   异常已由 `guardDomain` 收口为 `DomainFailed`，页面按三分支穷举处理。
   Future<FormSubmitResult> _onSubmit(_ReleaseForm v) async {
     final String tag = v.tag.trim();
     final String name = v.name.trim();
     final String body = v.body.trim();
-    try {
-      final GhRelease release = await widget.surface.domain.api.createRelease(
-        widget.fullName,
-        tagName: tag,
-        name: name.isEmpty ? null : name,
-        body: body.isEmpty ? null : body,
-        prerelease: v.prerelease,
-        draft: v.draft,
-        targetCommitish:
-            widget.defaultBranch.isEmpty ? null : widget.defaultBranch,
-      );
-      OgLAppLog.instance.result(_t('title'), _t('created'), release.tagName);
-      _created = release;
-      return const FormSubmitOk();
-    } on Object catch (error) {
-      final String message =
-          _t('createFailed', <String, Object?>{'error': ogLUserError(error)});
-      OgLAppLog.instance.add(
-        _t('title'),
-        message,
-        severity: OgLNoticeSeverity.critical,
-      );
-      return FormSubmitRejected(message);
-    }
+    final DomainResult<GhRelease> result =
+        await widget.surface.domain.repoPorts.createRelease(
+      widget.fullName,
+      tagName: tag,
+      name: name.isEmpty ? null : name,
+      body: body.isEmpty ? null : body,
+      prerelease: v.prerelease,
+      draft: v.draft,
+      targetCommitish:
+          widget.defaultBranch.isEmpty ? null : widget.defaultBranch,
+    );
+    return result.when<FormSubmitResult>(
+      ok: (GhRelease release) {
+        OgLAppLog.instance.result(_t('title'), _t('created'), release.tagName);
+        _created = release;
+        return const FormSubmitOk();
+      },
+      // 业务拒绝与执行失败（含异常收口）走同一提示 + 日志口径。
+      conflict: (OgLError error) => _onSubmitFailed(error),
+      failed: (OgLError error) => _onSubmitFailed(error),
+    );
+  }
+
+  /// 提交失败：用户文案 + 严重级日志（保持原 `createFailed` 文案与日志字段）。
+  FormSubmitResult _onSubmitFailed(OgLError error) {
+    final String message =
+        _t('createFailed', <String, Object?>{'error': ogLUserError(error)});
+    OgLAppLog.instance.add(
+      _t('title'),
+      message,
+      severity: OgLNoticeSeverity.critical,
+    );
+    return FormSubmitRejected(message);
   }
 
   /// 提交按钮 → 成功即把新发布带回上一页。

@@ -53,3 +53,10 @@
 - [x] `ModPermissionDenied` 接入 `OgLError`（OGL-MOD-403/500/501）
 - [x] `workflow_dispatch` 触发提交接入 `ActionRunner`（防重入/超时/结果分流）
 - [ ] 仍未做：DomainResult 领域实接、`mod_ui_bridge` 无贡献来源（无 Mod 写入 slot 的内置示例）、其余 P2/P3 切片
+
+## H. v3 第三批（2026-12-24，随 28.3.0）
+- [x] `DomainResult` 领域实接：`lib/domain/gh/ports/repo_ports.dart` + `gh_repo_ports.dart`（guardDomain），`DomainBridge.repoPorts`，`new_release_page` 走 `RepoPorts.createRelease` 三分支；覆盖门禁 `tool/domain_result_coverage.py`（≥5 处 Future<DomainResult>）
+- [x] `ModuleLayer.mod` 档落地；`ModLayerModule` → `mod.host`；`main.dart` 装配顺序 L2→L2.5→L3
+- [x] Mod 包安装驱动贡献槽：`lib/mod/mod_package_installer.dart`（slots/*.json 自动注册、disable/remove 撤销）+ 示例包 `examples/mods/hello`
+- [x] 门禁 33 → 34 支（`arch.domain_result`）
+- [ ] 仍未做：`ix_download` 拆分、search/settings/issue 页面切片、`mod_ui_bridge` 在真实安装流程的端到端 widget 测试、P3/P4 余项

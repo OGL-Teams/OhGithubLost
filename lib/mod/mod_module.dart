@@ -1,13 +1,12 @@
 /// L2 领域级 · Mod 扩展宿主模块（`ModLayerModule`）。
 ///
-/// ## 与分层枚举的偏差说明
+/// ## 分层归属（v28.3 起）
 /// 规划文档（`docs/plans/PERMISSION_GATEWAY_SPEC.md` §2.1 / §6.2）把 Mod 宿主定在
-/// **L2.5 扩展宿主层**、模块 id 拟为 `mod.host` / `ModuleLayer.mod`。当前
-/// `lib/kernel/contract/module.dart` 的 [ModuleLayer] 只有
-/// `kernel / base / domain / surface`，而 `ModuleDescriptor.isWellFormed` 强制
-/// `id` 必须以 `<layer.key>.` 开头——因此改用已有的 **surface 层**（该枚举注释即
-/// 写明「L3 消费级（界面 / Mod / 主题包）」），模块 id 随之取 `surface.mod`。
-/// 等内核引入独立的 `mod` 层后，这里只需改 layer 与 id 两行，其余接口不变。
+/// **L2.5 扩展宿主层**。v28.3 起 `lib/kernel/contract/module.dart` 的 [ModuleLayer]
+/// 已新增 `mod` 一档（位于 `domain` 与 `surface` 之间），本模块随之以
+/// `ModuleLayer.mod` 与 `mod.host` 正式落地，不再借用 `surface` 层。
+/// 历史说明：`ModuleLayer.mod` 引入之前，本模块曾临时声明为 `surface.mod` /
+/// `ModuleLayer.surface`；现在只需保持 layer 与 id 两行，其余接口不变。
 ///
 /// 本模块只做装配：创建 [ModHost] 与 [ModPermGateway] 并注册进 `KernelDi`；
 /// **不注册层桥**（规范 §6.3：网关不是层桥，只被宿主持有），不改动其它装配顺序。
@@ -43,8 +42,8 @@ class ModLayerModule extends OgLModule {
 
   @override
   ModuleDescriptor get descriptor => const ModuleDescriptor(
-        id: 'surface.mod',
-        layer: ModuleLayer.surface,
+        id: 'mod.host',
+        layer: ModuleLayer.mod,
         version: '0.1.0',
         requires: <String>['domain.layer'],
         provides: <String>['mod.host'],
