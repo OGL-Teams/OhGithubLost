@@ -946,6 +946,18 @@ void main() {
       }
       final ScreenshotData demo = _demoData();
       final Set<String> realMissing = <String>{};
+      // ★ Q5：溢出等布局错误按「页面@档位」精确定位（不再只抛一个 DEFUNCT 堆栈）。
+      String currentShot = '';
+      final List<String> layoutIssues = <String>[];
+      final FlutterExceptionHandler? previousOnError = FlutterError.onError;
+      FlutterError.onError = (FlutterErrorDetails details) {
+        final String msg = details.exceptionAsString();
+        if (msg.contains('overflowed by')) {
+          layoutIssues.add('$currentShot: $msg');
+          return;
+        }
+        previousOnError?.call(details);
+      };
 
       // 三个维度：页面 × 亮/暗 × 横/竖；首页另铺平台（Material 控件外观不同）。
       // ★ Q5 加三档：320dp 窄屏、3.2× 大字号（暗色已在 Brightness 维度里覆盖）。
@@ -1007,6 +1019,7 @@ void main() {
         final String label =
             '$screen@${brightnessName}_${size.width.toInt()}x${size.height.toInt()}'
                 .replaceAll('@', '__');
+        currentShot = '$label${scale != 1.0 ? '_x$scale' : ''}';
         final GlobalKey key = await _pumpScreen(
           tester,
           screen: screen,
@@ -1029,6 +1042,10 @@ void main() {
             '→ ${(bytes / 1024).toStringAsFixed(1)} KB');
         debugDisableShadows = true;
       }
+      FlutterError.onError = previousOnError;
+      expect(layoutIssues, isEmpty,
+          reason: '以下页面在 320dp / 3.2× 大字号档位发生布局溢出：'
+              '${layoutIssues.join(' | ')}');
       if (realMissing.isNotEmpty) {
         // 只列页面名；不含令牌、响应体或任何网络错误文本。
         debugPrint('[截屏] 以下页面真实数据不足，已用假件出图（待补）：'

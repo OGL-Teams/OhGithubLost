@@ -193,7 +193,13 @@ class _RepoBranchSheetState extends State<RepoBranchSheet> {
                               ),
                               if (isDefault) ...<Widget>[
                                 const SizedBox(width: OgLSpace.sm),
-                                OgLStatusPill(repoT('defaultLabel')),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: OgLStatusPill(repoT('defaultLabel')),
+                                  ),
+                                ),
                               ],
                             ],
                           ),

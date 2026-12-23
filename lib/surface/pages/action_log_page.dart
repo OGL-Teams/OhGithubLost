@@ -657,18 +657,26 @@ class _JobCard extends StatelessWidget {
               child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             if (hits != null && hits.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(left: OgLSpace.sm),
-                child: Text(
-                  '${hits.length}',
-                  style: theme.textTheme.bodySmall,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: OgLSpace.sm),
+                  child: Text(
+                    '${hits.length}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               ),
           ],
         ),
-        subtitle: Row(
-          children: <Widget>[
-            OgLStatusPill(
+        // ★ 3.2× 大字号：状态徽标可缩放（Row 单子项在窄宽下会横向溢出）。
+        subtitle: Align(
+          alignment: Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: OgLStatusPill(
               conclusion.isEmpty ? '—' : conclusion,
               tone: failed
                   ? OgLTone.error
@@ -676,7 +684,7 @@ class _JobCard extends StatelessWidget {
                       ? OgLTone.primary
                       : OgLTone.neutral,
             ),
-          ],
+          ),
         ),
         trailing: null,
         childrenPadding:

@@ -44,6 +44,7 @@ import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
+import 'mod/mod_module.dart';
 import 'platform/platform.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
@@ -236,6 +237,8 @@ void main() async {
 
   // 展示层模块单独持有，方便拿到装配好的桥（避免依赖内核内部结构）。
   final surfaceModule = SurfaceLayerModule();
+  // Mod 扩展宿主模块（L2.5；ModuleLayer 暂无 mod 值，见 mod_module.dart 说明）。
+  final modModule = ModLayerModule();
 
   // ★ 组合根：装配 L1 —— 解析平台存储（登录 / 设置 / 缓存真正落盘）；
   // 失败退回内存并把错误原样带上来（下面大声上报，绝不静默）。
@@ -261,6 +264,7 @@ void main() async {
     ...bootstrap.modules,
     ...domainLayerModules(),
     surfaceModule,
+    modModule,
   ];
 
   try {

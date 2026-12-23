@@ -23,6 +23,7 @@ import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
+import '../view/page_kit.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -510,7 +511,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
+      // ★ v28（PageKit 迁移 · 页面壳）：仅统一页面壳（AppBar / 720 限宽 / 安全区），
+      //   状态机仍由本页持有 —— 动态参数表单（YAML 声明 → 文本/枚举/布尔控件）
+      //   与 ref 防抖重载耦合，整页迁 [FormController] 风险过高，留待后续单列。
+      child: OgLPageScaffold(
         appBar: OgLAppBar(
           title: Text(_t('manualTrigger')),
           actions: <Widget>[

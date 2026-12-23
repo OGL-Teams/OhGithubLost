@@ -674,6 +674,41 @@ class SurfaceLayerModule extends OgLModule {
             settings.settings.downloadConnections;
       }
     });
+    // 下载完成 → 通知中心留一条「结果」记录（不只在下载管理页可见时才有反馈；
+    // 用户明确要求「不要只记错误」）。文案取既有分片键，不新增 i18n 键。
+    OgLDomainBus.instance.on(OgLDomainEvents.downloadStateChanged,
+        (DomainEvent event) {
+      if (event.payload['status'] != 'completed') {
+        return;
+      }
+      final Object? taskId = event.payload['taskId'];
+      if (taskId == null) {
+        return;
+      }
+      OgLAppLog.instance.result(
+        OgLI18n.instance.t('download_manager_page', 'title'),
+        OgLI18n.instance.t('download_manager_page', 'statusCompleted'),
+        '$taskId',
+      );
+    });
+    // 网络自检未通过（ok == false）→ 留一条警告日志（含失败主机），
+    // 免得用户只有主动跑自检时才知道链路不通。文案复用 settings 分片既有键。
+    OgLDomainBus.instance.on(OgLDomainEvents.netHealthChanged,
+        (DomainEvent event) {
+      if (event.payload['ok'] != false) {
+        return;
+      }
+      final String host = '${event.payload['host'] ?? ''}';
+      OgLAppLog.instance.add(
+        OgLI18n.instance.t('settings', 'netDiagTitle'),
+        OgLI18n.instance.t(
+          'settings',
+          'netDiagFailed',
+          args: <String, String>{'error': host.isEmpty ? '-' : host},
+        ),
+        severity: OgLNoticeSeverity.warning,
+      );
+    });
 
     context.diagnostics.info(
       'SURFACE',
