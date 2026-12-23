@@ -163,41 +163,42 @@ class _LegalTextPageState extends State<LegalTextPage> {
               color: theme.colorScheme.surfaceContainerLow,
               borderRadius: OgLRadius.cLg,
             ),
-            child: Row(
+            // ★ 窄屏 / 3.2× 大字号：标签与下拉纵向排布，避免横向挤压溢出。
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Flexible(
-                  child: Text(
-                    _t('legalLanguages'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge,
-                  ),
+                Text(
+                  _t('legalLanguages'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge,
                 ),
-                const SizedBox(width: OgLSpace.md),
-                Expanded(
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: _locale,
-                      onChanged: (String? value) {
-                        if (value != null && value != _locale) {
-                          unawaited(_load(value));
-                        }
-                      },
-                      items: <DropdownMenuItem<String>>[
-                        for (final OgLLocale item in OgLI18n.locales)
-                          DropdownMenuItem<String>(
-                            value: item.code,
-                            child: Text(
-                              ogLLanguageOptionLabel(
-                                code: item.code,
-                                nativeLabel: item.label,
-                                uiLocale: OgLI18n.instance.locale,
-                              ),
+                const SizedBox(height: OgLSpace.xxs),
+                DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _locale,
+                    onChanged: (String? value) {
+                      if (value != null && value != _locale) {
+                        unawaited(_load(value));
+                      }
+                    },
+                    items: <DropdownMenuItem<String>>[
+                      for (final OgLLocale item in OgLI18n.locales)
+                        DropdownMenuItem<String>(
+                          value: item.code,
+                          child: Text(
+                            ogLLanguageOptionLabel(
+                              code: item.code,
+                              nativeLabel: item.label,
+                              uiLocale: OgLI18n.instance.locale,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ],
