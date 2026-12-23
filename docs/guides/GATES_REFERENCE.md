@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`tool/*_audit.py`、`changed/check_content.py`、`tool/gate_of_gates.py` 及配套检查脚本
 
-> **更新时间 / Last Updated**：2026-12-23 08:45:00　**对应版本 / Version**：v27.2.0（v28 架构门禁已入册）
+> **更新时间 / Last Updated**：2026-12-24　**对应版本 / Version**：v28.0.0（v3 Phase 0 门禁 2.0 增补：event_codes / contract_diff / arch_snapshot）
 
 本目录逐项给出：名称、扫描对象、判据、退出语义。所有参数取自各脚本 `--help` 与源码；
 未实现 `--help` 的脚本（如 `contrast_audit.py`）按源码记录。
@@ -16,7 +16,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | 分层审计 / layer | `python3 tool/layer_audit.py --fatal` | `lib/**/*.dart`（含 `platform/`），相对 import/export 目标 | `surface→domain→base→kernel` 只许向下；`platform/` 只许 kernel；装配根/类型门面 `domain/domain_bridge.dart`、`surface/surface_bridge.dart`、`surface/types.dart` 豁免；`KNOWN` 白名单为空；`--lib` 可指定根目录 | 违规>0 且 `--fatal`→**1**；扫描 0 文件→**1**（空扫即失败）；否则 0。输出「文件总数：」 |
 | 结构契约 / contract | `python3 tool/contract_audit.py --fatal` | `lib/` 四层文件头、相对 export/import、`defaultTargetPlatform`、`docs/` 活文档引用、`main.dart` 装配顺序 | ① 指向不存在文件/向上导出 ② 层级头 L0–L3 与 `platform` 前缀（豁免 `HEADER_EXEMPT`） ③ 平台判定仅 `PLATFORM_ALLOW` ④ 活 docs 中 `docs/[A-Z0-9_.-]+\.md` 引用须存在（跳过 `audit_*.md` 与占位符） ⑤ 模块装配层序单调不减 | 合计>0 且 `--fatal`→1；否则 0。输出「合计：」 |
 | 门面类型面 / facade | `python3 tool/facade_audit.py --fatal` | `lib/surface/types.dart`、`surface_bridge.dart`、`domain/domain_bridge.dart` | `types.dart` export 须带 show/hide，`SERVICE_WORDS` 服务类不得新增（基线 `IxPresign`）；bridge 公开字段类型不得越 `LEGACY_BRIDGE_FIELDS`；domain `late final` 实现类不得越 `LEGACY_DOMAIN_FIELDS` | 问题>0 且 `--fatal`→1；否则 0 |
-| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 **21 支**门禁（含 v28 新门禁 arch/i18n-shards/i18n-dead/warn/state/size/ux-copy/log-fidelity）+ 反向注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；反向验证 `layer_audit --lib <空目录>` 必须失败、`i18n_scan` 对 dict 值必须失败 | 任一问题且 `--fatal`→1；否则 0 |
+| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 **22 支**门禁（含 v28 新门禁 arch/i18n-shards/i18n-dead/warn/state/size/ux-copy/log-fidelity + v3 `event_code_audit`）+ 反向注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；反向验证 `layer_audit --lib <空目录>` 必须失败、`i18n_scan` 对 dict 值必须失败 | 任一问题且 `--fatal`→1；否则 0 |
 | i18n 扫描 / i18n | `python3 tool/i18n_scan.py --check` | `lib/**/*.dart` 中文字面量 + `assets/i18n/` + `pubspec.yaml` | 界面文案 0 未本地化；分片键集合与 zh 一致；值必须字符串；locales/目录/pubspec 三处一致；**每个分片必须列入 `OgLI18n.pages`**（漏列运行时会回退成键名）。`--allowlist` 文件豁免；`--json` 导出清单 | `--check` 任一失败→1；通过/报告模式→0。输出「语言清单一致」 |
 | 版本一致性 / version | `python3 tool/version_sync.py`（`--fix` 用 pubspec 改写 main.dart） | `pubspec.yaml` `version:`、`lib/main.dart` `kOgLAppVersion`、`README.md`/`AGENTS.md` 前 8 行 | 正则 `^version:\s*(\d+\.\d+\.\d+)` 与 `kOgLAppVersion = '...'` 相等；文档头无 `v\d+\.\d+\.\d+` | 不一致或写死→1（有 `--fix` 则先改写再仍返回 1 提示确认）；读不到→**2**；一致→0 |
 | 内容门禁 / check_content | `python3 changed/check_content.py --check`（`--fatal` 等价别名） | `changed/_content/*.md`（跳过 `_` 开头） | 禁止行内代码、`.dart`、`lib/`、`test/`、下划线/驼峰标识符、开发流程词（CI/CD/PR/commit 等）、内部机制词（SSE/SDK/token/cache 等）、`v\d+.`、感叹号结尾、人称「我们/你/大家」；`PROPER_NOUNS` 白名单（macOS/iOS/GitHub 等） | 有可疑表述→1；无→0 |
@@ -45,16 +45,19 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 ## 1c. 架构门禁（v28 新增，统一清单 `tool/gate_manifest.json`）
 
 统一入口：`python3 tool/gate_runner.py [--category arch|style|content|build|size|state] [--only <id>] [--json] [--fatal] [--upgrade-warn]`，
-或 `tool/gates.sh`。清单 29 支，级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
+或 `tool/gates.sh`。清单 **33 支**（v28 30 支 + v3 Phase 0 3 支），级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
 
 | 名称 / Name | 命令 / Command | 扫描什么 / Scans | 判据 / Criterion | 分级 |
 | --- | --- | --- | --- | --- |
-| 分层矩阵 / arch | `python3 tool/arch_audit.py --fatal` | `lib/**/*.dart` 的 import/export 目标 | v2 矩阵：`kernel→kernel`；`base→kernel/base/platform`；`domain→kernel/base/domain`；`surface→kernel/platform/surface`（**不得直连 domain/base 实现**，仅白名单 `surface_bridge.dart`/`types.dart` 与 `domain/contract/*`）；`mod→kernel/base/domain/mod/contract` | fatal |
+| 分层矩阵 / arch | `python3 tool/arch_audit.py --fatal` | `lib/**/*.dart` 的 import/export 目标 | v3 矩阵：`kernel→kernel`；`base→kernel/base/platform`；`platform→kernel/platform/contract`；`domain→kernel/base/domain`（`domain/contract` 层内）；`surface→kernel/platform/surface`（不得直连 base/domain 实现，仅白名单 `surface_bridge.dart`/`types.dart` 与 `domain/contract/*` 前缀）；`mod→kernel/base/platform/mod/contract`（收紧：禁止 domain 实现，仅 `domain/contract/*` 前缀）；`contract→kernel/contract` + `dart:*`（禁止 `dart:io` 与 `package:flutter/`，R-ARCH-12）；规则矩阵导出 `tool/arch_rules.json`，`--list-rules --json` 输出 14 条规则 | fatal |
+| 事件码表 / event_codes | `python3 tool/event_code_audit.py --fatal` | `lib/kernel/contract/event_bus.dart` 的 `OgLDomainEvents` 常量、`lib/**/*.dart` 的 `OgLDomainBus.emit(OgLDomainEvents.<常量>`、`docs/EVENT_CODES.md` §1 事件登记表 | 常量必须登记、发射点必须已登记（且必须走常量）、登记事件必须至少一处 emit；空扫（0 事件）即失败。输出 `事件码审计：N 事件 / M 发射点 / 问题 K 处`；`--json` 可读 | fatal |
+| 契约差异 / contract_diff | `python3 tool/contract_diff_audit.py --fatal` | `lib/contract/**/*.dart` 顶层声明（`class/enum/mixin/extension/typedef/const/final/函数/getter`）与类内 `const` 成员 × `tool/contract_baseline.json` | 删除或改名（相对基线缺失的符号）即破坏性 → rc=1；新增允许；基线缺失须先 `--write`（不可空基线报绿）。输出 `契约差异审计：新增 N / 删除 M` | fatal |
 | TODO/大文件/空 catch / warn_audit | `python3 tool/warn_audit.py` | `lib/**/*.dart` | TODO/FIXME 计数、>800 行文件、空 catch、print、单类 setState 过多 | warn |
 | 页面状态规范 / state.pages | `python3 tool/state_audit.py` | `lib/surface/pages/**` | 页面 >800 行、`initState` 直接发 API、裸 `showDialog(`、Feature Slice 目录缺 `README.md` | warn |
 | i18n 分片逐语种 / i18n shards | `python3 tool/gate_i18n_shards.py --fatal` | `assets/i18n/<code>/*.json`（38 语种 × 31 分片） | 每语种每分片：键与英文一致、值非空、占位符一致、不得与英文逐字同形 | fatal |
 | i18n 死键 / i18n_dead | `python3 tool/i18n_dead_keys.py [--json]` | `assets/i18n/zh/*.json` 键 × `lib/**/*.dart` 字面量 | zh 分片里存在但 `lib/` 从未以字面量引用的键；动态拼接键走 `ALLOW_PREFIXES`（`netDiag` / `accelScope`）；空扫（<100 键）失败 | warn |
-| 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 21 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
+| 架构度量快照 / arch_snapshot | `python3 tool/arch_snapshot.py --check`（`--write` 写基线，`--json` 可读） | `lib/**/*.dart` 七层文件数/行数、Top10 大文件、`test/**/*.dart` 用例数、`DomainResult` 覆盖文件数、`OgLDomainBus.instance.on` 订阅数 | 与 `tool/arch_baseline_v3.json` 对比：相对偏差 >20% 且绝对变化达下限（文件 ≥3 / 行 ≥250 / 其它 ≥5）即 rc=1；基线缺失 rc=1 | warn |
+| 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 22 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
 
 > 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步（`arch_audit`、`gate_i18n_shards` 已进 `ci.yml`；WARN 汇总步 `gate_runner --category size --category state --level warn`）。
 

@@ -92,6 +92,64 @@ ALLOW = {
     'main.dart',
 }
 
+# 跨层前缀特批（仅层间契约类型区，不含实现）：
+#   - surface → domain/contract/*（R-ARCH-10）
+#   - mod     → domain/contract/*（R-ARCH-11；domain/gh/ports/ 待 P2-01 建目录后再评审追加）
+PREFIX_ALLOW = {
+    'surface': ('domain/contract/',),
+    'mod': ('domain/contract/',),
+}
+
+# contract 层额外禁用项（dart:* 整体放行，但这两类一律违规，R-ARCH-12）。
+CONTRACT_FORBIDDEN = ('dart:io', 'package:flutter/')
+
+# 规则清单（`--list-rules --json` 输出；与 tool/arch_rules.json 同步维护）。
+ARCH_RULES = [
+    {'id': 'R-ARCH-01', 'desc': 'kernel（L0）只允许依赖 kernel。'},
+    {'id': 'R-ARCH-02', 'desc': 'base（L1）允许依赖 kernel / base / platform。'},
+    {'id': 'R-ARCH-03', 'desc': 'platform（L1 平台能力门面）允许依赖 kernel / platform / contract。'},
+    {'id': 'R-ARCH-04', 'desc': 'domain（L2）允许依赖 kernel / base / domain；domain/contract 属层内。'},
+    {'id': 'R-ARCH-05', 'desc': 'surface（L3）允许依赖 kernel / platform / surface；不得直连 base / domain 实现。'},
+    {'id': 'R-ARCH-06', 'desc': 'mod（L2.5）允许依赖 kernel / base / platform / mod / contract；禁止 surface 与 domain 实现。'},
+    {'id': 'R-ARCH-07', 'desc': 'contract（L0.5）允许依赖 kernel / contract 与 dart:*；禁止第三方包与其它层。'},
+    {'id': 'R-ARCH-08', 'desc': '未登记的顶层目录 / 根 .dart 文件即违规。'},
+    {'id': 'R-ARCH-09', 'desc': 'lib/main.dart 是装配根，允许依赖全部已登记层。'},
+    {'id': 'R-ARCH-10', 'desc': 'surface → domain/contract/* 前缀放行（仅层间契约类型）。'},
+    {'id': 'R-ARCH-11', 'desc': 'mod → domain/contract/* 前缀放行（仅层间契约类型）。'},
+    {'id': 'R-ARCH-12', 'desc': 'contract 层禁止 dart:io 与 package:flutter/。'},
+    {'id': 'R-ARCH-13', 'desc': '跨层白名单 ALLOW 五项；新增须主代理评审。'},
+    {'id': 'R-ARCH-14', 'desc': '相对路径解析后越出 lib/ 即违规。'},
+]
+
+# 可选：把矩阵/白名单导出到 tool/arch_rules.json（唯一可导出的矩阵副本）；
+# 文件存在时以它为准（改矩阵必须改 JSON），缺失时退回上面内置默认值。
+_RULES_FILE = REPO_ROOT / 'tool' / 'arch_rules.json'
+if _RULES_FILE.exists():
+    try:
+        _rules_data = json.loads(_RULES_FILE.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        _rules_data = {}
+    if isinstance(_rules_data, dict):
+        _matrix = _rules_data.get('matrix')
+        if isinstance(_matrix, dict):
+            for _key, _value in _matrix.items():
+                if _key in MATRIX and isinstance(_value, list):
+                    MATRIX[_key] = set(_value)
+        _prefix = _rules_data.get('prefix_allow')
+        if isinstance(_prefix, dict):
+            for _key, _value in _prefix.items():
+                if isinstance(_value, list):
+                    PREFIX_ALLOW[_key] = tuple(_value)
+        _allow = _rules_data.get('allow')
+        if isinstance(_allow, list):
+            ALLOW.clear()
+            for _item in _allow:
+                if isinstance(_item, str):
+                    ALLOW.add(_item[4:] if _item.startswith('lib/') else _item)
+        _forbidden = _rules_data.get('contract_forbidden')
+        if isinstance(_forbidden, list):
+            CONTRACT_FORBIDDEN = tuple(_forbidden)
+
 # 一条 import/export 语句（可跨行，以分号结尾；分号在字符串里已被抹掉）。
 DEP_STMT_RE = re.compile(r'^[ \t]*(?:import|export)\b[^;]*;', re.M | re.S)
 # part / part of 语句。
@@ -348,18 +406,32 @@ def audit(root: Path):
                     })
                 continue
 
-            # contract 层：只允许 dart:* 与 kernel、contract（第三方包也违规）。
+            # contract 层：只允许 dart:* 与 kernel、contract（第三方包也违规）；
+            # 另：dart:io 与 package:flutter/ 单列断言（R-ARCH-12）。
             if src_layer == 'contract':
                 if kind == 'dart':
+                    if any(uri.startswith(bad) for bad in CONTRACT_FORBIDDEN
+                           if bad.startswith('dart:')):
+                        violations.append({
+                            'file': 'lib/%s' % rel,
+                            'line': line,
+                            'source_layer': src_layer,
+                            'target_layer': 'dart 内置',
+                            'uri': uri,
+                            'reason': 'contract 禁止 %s（R-ARCH-12）' % uri,
+                        })
                     continue
                 if kind == 'third':
+                    reason = ('contract 禁止 package:flutter/（R-ARCH-12）'
+                              if uri.startswith('package:flutter/') else
+                              'contract 禁止依赖第三方包（仅 dart:* 与 kernel/contract）')
                     violations.append({
                         'file': 'lib/%s' % rel,
                         'line': line,
                         'source_layer': src_layer,
                         'target_layer': '第三方包',
                         'uri': uri,
-                        'reason': 'contract 禁止依赖第三方包（仅 dart:* 与 kernel/contract）',
+                        'reason': reason,
                     })
                     continue
                 if kind == 'escape':
@@ -411,9 +483,10 @@ def audit(root: Path):
                 continue
 
             allowed = MATRIX.get(src_layer, set())
-            # surface 访问 domain 只允许契约区 domain/contract/（层间契约，不含实现）
-            contract_ok = (src_layer == 'surface' and target.startswith('domain/contract/'))
-            if dst_layer not in allowed and not contract_ok:
+            # 前缀特批：surface / mod 访问 domain/contract/*（层间契约类型，不含实现）
+            prefix_ok = any(target.startswith(prefix)
+                            for prefix in PREFIX_ALLOW.get(src_layer, ()))
+            if dst_layer not in allowed and not prefix_ok:
                 violations.append({
                     'file': 'lib/%s' % rel,
                     'line': line,
@@ -463,7 +536,23 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.list_rules:
-        print_rules()
+        if args.json:
+            payload = {
+                'rules': ARCH_RULES,
+                'matrix': {key: sorted(MATRIX[key]) for key in
+                           ('kernel', 'base', 'platform', 'domain', 'surface',
+                            'mod', 'contract')},
+                'main_allowed': sorted(MAIN_ALLOWED),
+                'prefix_allow': {key: list(value) for key, value in
+                                 sorted(PREFIX_ALLOW.items())},
+                'contract_forbidden': list(CONTRACT_FORBIDDEN),
+                'allow': sorted('lib/%s' % rel for rel in ALLOW),
+                'rules_file': str(_RULES_FILE.relative_to(REPO_ROOT))
+                if _RULES_FILE.exists() else None,
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print_rules()
         return 0
 
     root = Path(args.root).resolve()

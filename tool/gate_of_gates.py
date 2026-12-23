@@ -60,6 +60,8 @@ GATES: list[tuple[str, list[str], str]] = [
     ('ux_copy_audit', ['--fatal'], '用户文案门禁'),
     ('log_fidelity_audit', ['--fatal'], '日志保真通过'),
     ('i18n_dead_keys', [], 'i18n 死键扫描'),
+    # ★ v3 Phase 0（P0-03）：事件码表对账（docs/EVENT_CODES.md × OgLDomainEvents × emit 发射点）。
+    ('event_code_audit', ['--fatal'], '事件码审计'),
 ]
 
 # 期望「扫描对象数 > 0」的关键字。layer/i18n/motion 的输出里带数量，

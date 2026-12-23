@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "updated": "2026-12-24",
+  "version": "v28.0.0",
+  "comment": "arch_audit.py 分层依赖矩阵与白名单的唯一可导出事实来源（由 `python3 tool/arch_audit.py --list-rules --json` 读取；arch_audit 启动时也会读本文件覆盖内置默认值，改矩阵必须改这里与 arch_audit.py 的 RULES 说明）。条目含义见 rules；matrix 的键是源层，值是允许依赖的目标层（相对 lib/ 的顶层目录名）。",
+  "matrix": {
+    "kernel": ["kernel"],
+    "base": ["kernel", "base", "platform"],
+    "platform": ["kernel", "platform", "contract"],
+    "domain": ["kernel", "base", "domain"],
+    "surface": ["kernel", "platform", "surface"],
+    "mod": ["kernel", "base", "platform", "mod", "contract"],
+    "contract": ["kernel", "contract"]
+  },
+  "prefix_allow": {
+    "surface": ["domain/contract/"],
+    "mod": ["domain/contract/"]
+  },
+  "contract_forbidden": ["dart:io", "package:flutter/"],
+  "main_allowed": [
+    "kernel", "base", "platform", "domain", "surface", "mod", "contract"
+  ],
+  "allow": [
+    "lib/surface/surface_bridge.dart",
+    "lib/surface/types.dart",
+    "lib/domain/domain_bridge.dart",
+    "lib/base/base_bridge.dart",
+    "lib/main.dart"
+  ],
+  "rules": [
+    {"id": "R-ARCH-01", "desc": "kernel（L0）只允许依赖 kernel。"},
+    {"id": "R-ARCH-02", "desc": "base（L1）允许依赖 kernel / base / platform。"},
+    {"id": "R-ARCH-03", "desc": "platform（L1 平台能力门面）允许依赖 kernel / platform / contract。"},
+    {"id": "R-ARCH-04", "desc": "domain（L2）允许依赖 kernel / base / domain；domain/contract 属层内。"},
+    {"id": "R-ARCH-05", "desc": "surface（L3）允许依赖 kernel / platform / surface；不得直连 base / domain 实现。"},
+    {"id": "R-ARCH-06", "desc": "mod（L2.5）允许依赖 kernel / base / platform / mod / contract；禁止 surface 与 domain 实现。"},
+    {"id": "R-ARCH-07", "desc": "contract（L0.5）允许依赖 kernel / contract 与 dart:*；禁止第三方包与其它层。"},
+    {"id": "R-ARCH-08", "desc": "未登记的顶层目录 / 根 .dart 文件即违规（登记目录：kernel/base/domain/surface/platform，存在即登记 mod/contract）。"},
+    {"id": "R-ARCH-09", "desc": "lib/main.dart 是装配根，允许依赖全部已登记层。"},
+    {"id": "R-ARCH-10", "desc": "surface → domain/contract/* 前缀放行（仅层间契约类型，不含实现）。"},
+    {"id": "R-ARCH-11", "desc": "mod → domain/contract/* 前缀放行（仅层间契约类型，不含实现）。"},
+    {"id": "R-ARCH-12", "desc": "contract 层禁止 dart:io 与 package:flutter/（import / export / 条件 import 分支均查）。"},
+    {"id": "R-ARCH-13", "desc": "跨层白名单 ALLOW 五项（surface_bridge / types / domain_bridge / base_bridge / main.dart）；新增须主代理评审。"},
+    {"id": "R-ARCH-14", "desc": "相对路径解析后越出 lib/ 即违规。"}
+  ]
+}

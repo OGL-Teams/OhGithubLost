@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "version": "v28.0.0",
+  "comment": "arch_snapshot.py --write 生成的基线；--check 对偏差 >20% 报警。升/降基线须单独提交并在 commit message 写 baseline-bump 与理由。",
+  "threshold": 0.2,
+  "snapshot": {
+    "version": "v28.0.0",
+    "layers": {
+      "kernel": {
+        "files": 29,
+        "lines": 5812
+      },
+      "base": {
+        "files": 33,
+        "lines": 7971
+      },
+      "platform": {
+        "files": 8,
+        "lines": 725
+      },
+      "domain": {
+        "files": 56,
+        "lines": 16427
+      },
+      "surface": {
+        "files": 131,
+        "lines": 50456
+      },
+      "mod": {
+        "files": 6,
+        "lines": 1596
+      },
+      "contract": {
+        "files": 4,
+        "lines": 370
+      }
+    },
+    "root": {
+      "files": 1,
+      "lines": 719
+    },
+    "top_files": [
+      {
+        "file": "lib/surface/pages/settings_page.dart",
+        "lines": 2968
+      },
+      {
+        "file": "lib/surface/pages/search_page.dart",
+        "lines": 1987
+      },
+      {
+        "file": "lib/domain/gh/repo_file_service.dart",
+        "lines": 1892
+      },
+      {
+        "file": "lib/domain/ix/ix_download.dart",
+        "lines": 1678
+      },
+      {
+        "file": "lib/surface/pages/issue_page.dart",
+        "lines": 1383
+      },
+      {
+        "file": "lib/base/net/net_dns.dart",
+        "lines": 1285
+      },
+      {
+        "file": "lib/surface/settings.dart",
+        "lines": 1254
+      },
+      {
+        "file": "lib/base/disk/disk_cache.dart",
+        "lines": 1161
+      },
+      {
+        "file": "lib/surface/pages/repo_page.dart",
+        "lines": 1159
+      },
+      {
+        "file": "lib/domain/gh/gh_client.dart",
+        "lines": 1145
+      }
+    ],
+    "tests": {
+      "files": 85,
+      "cases": 752
+    },
+    "domain_result_files": 3,
+    "domain_result_paths": [
+      "lib/domain/contract/contract.dart",
+      "lib/domain/contract/page_result.dart",
+      "lib/surface/controller/action_runner.dart"
+    ],
+    "event_bus_subs": 4,
+    "event_bus_emits": 6,
+    "form_pages": 5,
+    "page_kit": {
+      "scaffold": 5,
+      "async_section": 0
+    },
+    "semantics": 34,
+    "live_region": 7,
+    "set_state": 230,
+    "map_dynamic": 236
+  }
+}

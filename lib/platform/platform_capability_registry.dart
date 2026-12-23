@@ -6,9 +6,19 @@
 ///
 /// 权限网关在放行一项能力前，除了检查授权快照，还必须查这里——
 /// 「授权了但平台不支持」同样必须**拒绝并给出原因**，不能静默失败。
+///
+/// v3 · P4-04：登记表增加**握手**原语（`CapabilityProbe` / `registerProbe` /
+/// `probeAll` / `describe`）——静态默认值（`registerDefaults`）是启动时假设，
+/// 探针结果才是运行期事实；探针抛错一律按不可用（fail-closed）。
 library;
 
 import '../contract/capability.dart';
+
+/// 能力探针：向平台实现询问「此刻该能力是否真的可用」（握手用）。
+///
+/// 探针可以抛错（平台通道缺失 / 权限被系统策略禁掉）；[PlatformCapabilityRegistry.probeAll]
+/// 把异常一律收敛为 `false`（fail-closed，与默认拒绝同口径）。
+typedef CapabilityProbe = Future<bool> Function();
 
 /// 平台能力登记表（进程级默认实例 + 可注入测试实例）。
 class PlatformCapabilityRegistry {
@@ -21,6 +31,7 @@ class PlatformCapabilityRegistry {
 
   final Map<String, bool> _availability = <String, bool>{};
   final Map<String, String> _sources = <String, String>{};
+  final Map<String, CapabilityProbe> _probes = <String, CapabilityProbe>{};
 
   /// 登记一项能力是否可用（[source] 为平台实现标识，便于诊断）。
   void register(String capabilityId,
@@ -41,6 +52,47 @@ class PlatformCapabilityRegistry {
   /// 该能力当前是否可用（未登记 = false，与默认拒绝一致）。
   bool isAvailable(String capabilityId) => _availability[capabilityId] == true;
 
+  /// 登记一项能力的探针（握手用；未登记的 id 忽略，与 [registerKnown] 同口径）。
+  ///
+  /// 只登记探针、不改变当前可用性；真正的探测在 [probeAll] 时执行。
+  void registerProbe(String capabilityId, CapabilityProbe probe) {
+    if (!OgLCapabilities.isKnown(capabilityId)) {
+      return;
+    }
+    _probes[capabilityId] = probe;
+  }
+
+  /// 依次执行全部已登记探针，把结果写回可用性并返回 `{能力 id: 是否可用}`。
+  ///
+  /// - 顺序执行（确定性；同一进程内探针数量为个位数，无需并发）；
+  /// - **异常视为 `false`**（fail-closed），并记来源为 `probe`；
+  /// - 未登记探针的能力不进入返回表（其可用性保持原值）。
+  Future<Map<String, bool>> probeAll() async {
+    final List<String> ids = _probes.keys.toList()..sort();
+    final Map<String, bool> result = <String, bool>{};
+    for (final String id in ids) {
+      final CapabilityProbe probe = _probes[id]!;
+      bool available = false;
+      try {
+        available = await probe();
+      } catch (_) {
+        available = false;
+      }
+      result[id] = available;
+      register(id, available: available, source: 'probe');
+    }
+    return Map<String, bool>.unmodifiable(result);
+  }
+
+  /// 人类可读的可用性描述：`true` / `false` / `unknown`（未登记任何结论）。
+  String describe(String capabilityId) {
+    final bool? value = _availability[capabilityId];
+    if (value == null) {
+      return 'unknown';
+    }
+    return value ? 'true' : 'false';
+  }
+
   /// 可用能力的 id 列表（稳定排序）。
   List<String> get availableIds {
     final List<String> ids = <String>[
@@ -53,10 +105,11 @@ class PlatformCapabilityRegistry {
   /// 登记来源（诊断用；未登记返回 null）。
   String? sourceOf(String capabilityId) => _sources[capabilityId];
 
-  /// 清空（测试用）。
+  /// 清空（测试用；同时清掉已登记的探针）。
   void clear() {
     _availability.clear();
     _sources.clear();
+    _probes.clear();
   }
 
   /// 默认登记：本仓库移动端/桌面端实际可用的能力。

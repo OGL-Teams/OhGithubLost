@@ -46,6 +46,57 @@ sealed class DomainResult<T> {
       };
 }
 
+/// 领域结果的便携扩展（P1-03）：`onOk` / `onError` / `map` / `whenOrNull`。
+///
+/// 目的：40 个领域方法迁移到 `DomainResult` 后，调用方不必每处都写 `switch`。
+/// 语义约定：**`DomainConflict` / `DomainFailed` 分支绝不调用成功回调**（`f` / `onOk`），
+/// 错误回调对两个失败分支都会调用。
+extension DomainResultX<T> on DomainResult<T> {
+  /// 成功值；失败（含业务拒绝）为 null。等价于 `valueOrNull`，语义名更直白。
+  T? get okOrNull => valueOrNull;
+
+  /// 仅当成功时回调。[DomainConflict] / [DomainFailed] 不调用。
+  void onOk(void Function(T value) action) {
+    if (this case DomainOk<T>(:final T value)) {
+      action(value);
+    }
+  }
+
+  /// 仅当失败时回调（业务拒绝与执行失败都会回调，入参为对应错误）。
+  void onError(void Function(OgLError error) action) {
+    switch (this) {
+      case DomainOk<T>():
+        break;
+      case DomainConflict<T>(:final OgLError error):
+        action(error);
+      case DomainFailed<T>(:final OgLError error):
+        action(error);
+    }
+  }
+
+  /// 成功值做映射，失败分支原样透传（不调用 [convert]）。
+  DomainResult<R> map<R>(R Function(T value) convert) => switch (this) {
+        DomainOk<T>(:final T value) => DomainOk<R>(convert(value)),
+        DomainConflict<T>(:final OgLError error) => DomainConflict<R>(error),
+        DomainFailed<T>(:final OgLError error) => DomainFailed<R>(error),
+      };
+
+  /// 可选分支取值：只给关心的分支传回调，其余分支返回 null。
+  ///
+  /// 与 [DomainResult.when] 的区别：`when` 要求三个分支都传（穷举），
+  /// `whenOrNull` 允许只传一个。
+  R? whenOrNull<R>({
+    R Function(T value)? ok,
+    R Function(OgLError error)? conflict,
+    R Function(OgLError error)? failed,
+  }) =>
+      switch (this) {
+        DomainOk<T>(:final T value) => ok?.call(value),
+        DomainConflict<T>(:final OgLError error) => conflict?.call(error),
+        DomainFailed<T>(:final OgLError error) => failed?.call(error),
+      };
+}
+
 /// 成功。
 final class DomainOk<T> extends DomainResult<T> {
   /// 创建成功结果。

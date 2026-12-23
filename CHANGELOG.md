@@ -10,6 +10,36 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.1.0（2026-12-24 · 正式版）
+
+> 架构升级方案第一批：领域契约层、追踪号、契约版本化、Mod 本地包导入与界面贡献槽、平台能力探测、门禁扩到三十三支。
+> First batch of the architecture upgrade plan: domain contracts, tracing, contract versioning, local Mod loading and UI slots, platform capability probing, gates expanded to 33.
+
+### 新增 / Added
+
+- 领域契约：命令/查询基类、仓库与议题引用值对象、分页结果、事件负载值对象与追踪号 `OgLTrace`。
+  Domain contracts: command/query bases, repo/issue references, page result, event payloads and `OgLTrace`.
+- 契约版本化（版本常量、最低宿主版本、变更记录）与破坏性变更门禁。
+  Contract versioning and a destructive-change gate.
+- Mod 本地包导入（清单/体积/路径逃逸/扩展名校验）与界面贡献槽描述树注册表。
+  Local Mod package loading and UI slot registry.
+- 平台能力探针登记/批量探测/描述；能力目录 22 项、权限常量 8 项。
+  Platform capability probes; catalogue of 22 capabilities and 8 permission constants.
+- 门禁 30 → 33 支（事件码审计、契约差异审计、架构快照对比），元门禁 22 支。
+  Gates 30 → 33; meta gate 22.
+
+### 改进 / Improved
+
+- Mod 层依赖收紧到契约类型；契约层禁止平台与文件系统依赖；矩阵导出为规则文件。
+  Mod layer limited to contract types; contract layer forbids platform/FS deps; matrix exported as rules file.
+- `DomainResult` 增加扩展方法（取值/分支/映射）与单测。
+  `DomainResult` gains extension helpers with tests.
+
+### 修复 / Fixed
+
+- 编辑器状态栏 320dp / 3.2× 大字号溢出，改为横向滚动。
+  Editor status bar overflow at 320dp/3.2x fixed by horizontal scroll.
+
 ## 28.0.0（2026-12-23 · 正式版）
 
 > 架构升级版：统一错误模型与领域事件总线、表单与页面标准件、仓库页按功能切片、图标语义层全量收编、无障碍语义与断点令牌、质量门禁清单化。

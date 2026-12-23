@@ -36,3 +36,14 @@
 - [~] `flutter test`：707 项过，差截图矩阵溢出 1 项（已修，待 CI 验证）
 - [x] 全量本地门禁 30 支 → PASS 27 / WARN 3 / FAIL 0
 - [ ] 待推送后 CI 绿 → dispatch 发布（0e68e2fc Android 构建已成功，待最终提交）
+
+## F. v3 方案第一批（2026-12-24，随 28.1.0）
+- [x] 领域契约层：`lib/domain/contract/{command,repo_refs,page_result,domain_events,contract}.dart`（26 用例）
+- [x] 追踪号 `lib/kernel/contract/trace.dart`；`DomainResult` 扩展方法
+- [x] 契约版本化 `lib/contract/{api_version.dart,CONTRACT_CHANGELOG.md}` + `tool/contract_diff_audit.py`
+- [x] Mod 本地包导入 `lib/mod/mod_loader.dart`（16 用例）与界面贡献槽 `lib/mod/mod_slot.dart`（11 用例）
+- [x] 平台能力探针/描述 `platform_capability_registry.dart`（7 用例）；能力目录 22 项 + 权限常量 8 项
+- [x] 事件码登记 `docs/EVENT_CODES.md` + `tool/event_code_audit.py`；架构快照 `tool/arch_snapshot.py`
+- [x] 分层矩阵收紧（mod 不再依赖 domain 实现；contract 禁 dart:io/flutter）+ `tool/arch_rules.json`
+- [x] 门禁 33 支（PASS 30 / WARN 3 / FAIL 0）；元门禁 22 支
+- [ ] 仍未做：DomainResult 领域服务实接、Mod 描述树 UI 渲染桥（`mod_ui_bridge`）、`workflow_dispatch` 完整表单化、`search/settings/issue` 页面切片、Platform`ModuleLayer.mod` 枚举档

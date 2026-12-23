@@ -59,6 +59,28 @@
       "desc": "门面不 import 实现；SurfaceBridge 方法数上限"
     },
     {
+      "id": "arch.event_codes",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/event_code_audit.py",
+        "--fatal"
+      ],
+      "desc": "事件码表对账（EVENT_CODES.md × event_bus.dart 常量 × emit 发射点）"
+    },
+    {
+      "id": "arch.contract_diff",
+      "category": "arch",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/contract_diff_audit.py",
+        "--fatal"
+      ],
+      "desc": "契约层导出符号差异（删除/改名即破坏性）"
+    },
+    {
       "id": "style.ui",
       "category": "style",
       "level": "fatal",
@@ -303,6 +325,17 @@
         "--fatal"
       ],
       "desc": "体量基线与单类公有方法"
+    },
+    {
+      "id": "size.arch_snapshot",
+      "category": "size",
+      "level": "warn",
+      "cmd": [
+        "python3",
+        "tool/arch_snapshot.py",
+        "--check"
+      ],
+      "desc": "WARN 级：架构度量快照与基线偏差（tool/arch_baseline_v3.json，±20%）"
     },
     {
       "id": "size.warn",
