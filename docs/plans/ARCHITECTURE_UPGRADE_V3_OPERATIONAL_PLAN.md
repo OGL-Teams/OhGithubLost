@@ -920,9 +920,9 @@ lib/
 | 日期 | 阶段 | 完成任务 | `gate_runner --fatal` | 用例数 | 关键指标（M-04 / M-05 / M-06 / M-14） | CI 时长 / arm64 APK 体积 | 备注 |
 |---|---|---|---:|---:|---|---|---|
 | 2026-12-24 | 基线（v28.0.0） | — | 0 fail（30 支） | 717 | 0 / 4 / 5 / 30 | 待 P0-06 填 | HEAD `f9f467f8`，工作树仅本文件 |
-| 待填 | Phase 0 结束 | | | | | | |
-| 待填 | Phase 1 结束 | | | | | | |
-| 待填 | Phase 2 结束 | | | | | | |
+| 2026-12-24 | Phase 0 完成（v28.1） | P0-01 arch_snapshot / P0-03 事件码表+audit / P0-04 arch_rules+mod 收紧 / P1-04 契约版本 | 0 fail（33 支） | 717 | 0 / 4 / 5 / 30→33 | CI ~8m / arm64 约 12m | 门禁 30→33；元门禁 22 支；`docs/EVENT_CODES.md` 建立 |
+| 2026-12-24 | Phase 1 完成（v28.1） | P1-01 command / P1-02 值对象+PageResult / P1-03 DomainResultX / P1-06 事件负载 | 0 fail（33 支） | +26 例 | 0 / 4 / 5 / 33 | 同上 | `lib/domain/contract/*` + `trace.dart` |
+| 2026-12-24 | Phase 2 部分（v28.3） | P2-01 RepoPorts / P2-06 domain_result_coverage；Mod 包安装 + slot + ModuleLayer.mod | 0 fail（34 支） | +6 例（ports） | 6 处 Future<DomainResult> / 4 活订阅 / 5 表单页 / 34 | CI ~8m | `DomainResult` 领域覆盖 0→6；mod.host 独立层级；`examples/mods/hello` |
 | 待填 | Phase 3 结束 | | | | | | |
 | 待填 | Phase 4 结束 | | | | | | |
 | 待填 | Phase 5 结束（v28.1） | | | | | | |
