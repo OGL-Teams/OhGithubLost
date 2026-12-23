@@ -87,7 +87,7 @@ class OgLModSlotNodeView extends StatelessWidget {
         if (type == 'row') {
           return Wrap(
             spacing: OgLSpace.sm,
-            runSpacing: OgLSpace.xs,
+            runSpacing: OgLSpace.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: children,
           );
