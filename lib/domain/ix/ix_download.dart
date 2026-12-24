@@ -600,6 +600,7 @@ class IxDownloadManager extends ChangeNotifier {
       level: IxNotificationLevel.warning,
       title: '下载失败',
       message: '${_fileNameOf(task)}：$error',
+      titleKey: 'downloadFailed',
       code: 'OGL-DL-202',
       source: 'download',
       subject: id,
@@ -613,9 +614,7 @@ class IxDownloadManager extends ChangeNotifier {
   }) async {
     final IxDownloadTask? snap = _snapshots[id];
     final IxDownloadSpec? spec = _specs[id];
-    if (snap == null || spec == null) {
-      return;
-    }
+    if (snap == null || spec == null) return;
     // ★ 单飞守卫 + 回合制：resume/retry 双击或对 running 任务再 resume
     //   会创建第二个引擎 fetch，两个 fetch 并发写同一 targetPath。
     //   旧 token 先取消（暂停语义），并**把回合号 +1**——旧轮回调看到
@@ -810,6 +809,7 @@ class IxDownloadManager extends ChangeNotifier {
             level: IxNotificationLevel.warning,
             title: '下载失败',
             message: '${_fileNameOf(current)}：$error',
+            titleKey: 'downloadFailed',
             code: 'OGL-DL-202',
             source: 'download',
             subject: id,
@@ -1418,6 +1418,7 @@ class IxDownloadManager extends ChangeNotifier {
           level: IxNotificationLevel.warning,
           title: '下载校验未完成',
           message: '${_fileNameOf(snap)}：无法读取已下载文件，文件已保留',
+          titleKey: 'downloadFailed',
           code: 'OGL-DL-408',
           source: 'download',
           subject: id,
@@ -1456,6 +1457,7 @@ class IxDownloadManager extends ChangeNotifier {
           level: IxNotificationLevel.danger,
           title: '下载失败',
           message: '${_fileNameOf(snap)}：$detail',
+          titleKey: 'downloadFailed',
           code: 'OGL-DL-403',
           source: 'download',
           subject: id,
@@ -1471,6 +1473,7 @@ class IxDownloadManager extends ChangeNotifier {
         level: IxNotificationLevel.info,
         title: '下载完成',
         message: _fileNameOf(done),
+        titleKey: 'downloadDone',
         source: 'download',
         subject: id,
       );

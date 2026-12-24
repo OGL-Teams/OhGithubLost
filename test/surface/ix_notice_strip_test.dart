@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/domain/ix/ix_notify.dart';
+import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/pages/ix_notice_strip.dart';
 
 Widget _host(IxNotificationCenter center) => MaterialApp(
@@ -95,6 +96,87 @@ void main() {
       expect(find.text('校验未完成'), findsOneWidget, reason: '不可关闭的告警必须保留');
       expect(center.items.length, 1);
       expect(center.items.single.id, contains('task-danger'));
+    });
+
+    test('push(titleKey:) 保留键；同 ID 合并计数不丢键（审计 A#22 / C1#3）', () {
+      final IxNotificationCenter center = IxNotificationCenter();
+      center.push(
+        level: IxNotificationLevel.warning,
+        title: '下载失败',
+        message: 'a.zip：连接超时',
+        titleKey: 'downloadFailed',
+        code: 'OGL-DL-202',
+        source: 'download',
+        subject: 'task-1',
+      );
+      center.push(
+        level: IxNotificationLevel.warning,
+        title: '下载失败',
+        message: 'a.zip：连接超时',
+        titleKey: 'downloadFailed',
+        code: 'OGL-DL-202',
+        source: 'download',
+        subject: 'task-1',
+      );
+
+      expect(center.items.length, 1, reason: '同 ID 合并，不堆叠');
+      final IxNotification item = center.items.single;
+      expect(item.titleKey, 'downloadFailed');
+      expect(item.count, 2);
+      expect(item.suppressedCount, 1);
+    });
+
+    test('合并时旧条目无键、新投递带键 → 补上键（bump 不覆盖已有键）', () {
+      final IxNotificationCenter center = IxNotificationCenter();
+      center.push(
+        level: IxNotificationLevel.info,
+        title: '下载完成',
+        message: 'b.apk',
+        source: 'download',
+        subject: 'task-2',
+      );
+      expect(center.items.single.titleKey, isNull);
+
+      center.push(
+        level: IxNotificationLevel.info,
+        title: '下载完成',
+        message: 'b.apk',
+        titleKey: 'downloadDone',
+        source: 'download',
+        subject: 'task-2',
+      );
+      expect(center.items.single.titleKey, 'downloadDone');
+      expect(center.items.single.count, 2);
+    });
+
+    testWidgets('标题优先用 titleKey 的译文；无译文时回退中文兜底', (WidgetTester tester) async {
+      OgLI18n.instance.debugInject('zh', <String, Map<String, String>>{
+        'common': <String, String>{'downloadFailed': 'Download failed'},
+      });
+      final IxNotificationCenter center = IxNotificationCenter();
+      await tester.pumpWidget(_host(center));
+      center.push(
+        level: IxNotificationLevel.warning,
+        title: '下载失败',
+        message: 'a.zip：连接超时',
+        titleKey: 'downloadFailed',
+        source: 'download',
+        subject: 'task-key',
+      );
+      // 键存在但没有译文（`downloadDone` 未注入）→ 回退到条目自带的中文兜底。
+      center.push(
+        level: IxNotificationLevel.info,
+        title: '下载完成',
+        message: 'b.apk',
+        titleKey: 'downloadDone',
+        source: 'download',
+        subject: 'task-fallback',
+      );
+      await tester.pump();
+
+      expect(find.text('Download failed'), findsOneWidget);
+      expect(find.text('下载失败'), findsNothing, reason: '有译文时用译文，不再显示中文常量');
+      expect(find.text('下载完成'), findsOneWidget, reason: '译文缺失回退兜底标题');
     });
   });
 }

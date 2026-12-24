@@ -675,6 +675,45 @@ class _IssuePageState extends State<IssuePage> {
     }
   }
 
+  /// 里程碑管理（★ 审计 B1#1/#2：列表 / 新建 / 改名 / 关闭重开 / 删除）。
+  ///
+  /// 读写都经 `GhApiMilestonesMixin`；弹窗内的列表状态与操作进度由
+  /// [OgLIssueMilestonesDialog] 持有，成功后回调刷新当前议题详情。
+  Future<void> _manageMilestones() async {
+    if (_busy) {
+      return;
+    }
+    await ogLShowDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) => OgLIssueMilestonesDialog(
+        load: () =>
+            widget.surface.domain.api.milestones(widget.fullName, state: 'all'),
+        create: (String title) async {
+          await widget.surface.domain.api.createMilestone(
+            widget.fullName,
+            title: title,
+          );
+        },
+        update: (int number, {String? title, bool? closed}) async {
+          await widget.surface.domain.api.updateMilestone(
+            widget.fullName,
+            number,
+            title: title,
+            state: closed == null ? null : (closed ? 'closed' : 'open'),
+          );
+        },
+        remove: (int number) =>
+            widget.surface.domain.api.deleteMilestone(widget.fullName, number),
+        onChanged: () {
+          if (mounted) {
+            unawaited(_loadIssueDetail());
+          }
+        },
+      ),
+    );
+  }
+
   /// 里程碑选择（★ 审计 B1#1/#2：详情只读展示 → 现在可设置/清除）。
   Future<void> _manageMilestone() async {
     if (_busy) {
@@ -1123,6 +1162,11 @@ class _IssuePageState extends State<IssuePage> {
                     onTap: () => Navigator.of(sheetContext).pop('milestone'),
                   ),
                   ListTile(
+                    leading: const Icon(OgLIcons.flagOutlined),
+                    title: Text('${_t('manage')} · ${_t('milestone')}'),
+                    onTap: () => Navigator.of(sheetContext).pop('milestones'),
+                  ),
+                  ListTile(
                     leading: const Icon(OgLIcons.labelOutline),
                     title: Text(
                       '${_t('manage')} · ${_t('labels')}'
@@ -1168,6 +1212,9 @@ class _IssuePageState extends State<IssuePage> {
         break;
       case 'milestone':
         await _manageMilestone();
+        break;
+      case 'milestones':
+        await _manageMilestones();
         break;
       case 'assignees':
         await _manageAssignees();

@@ -75,6 +75,21 @@ class _LoginPageState extends State<LoginPage> {
   String? _oauthError;
 
   @override
+  void initState() {
+    super.initState();
+    // ★ 审计 C1#4：OAuth 卡片在缺少客户端凭据时会被隐藏（见 build 里的
+    //   `kOgLGitHubClientId.isNotEmpty`）——隐藏本身是对的（点不了的按钮更糟），
+    //   但必须**留痕**：只在首次进入登录页记一条告警日志，不新增 i18n 键。
+    if (kOgLGitHubClientId.isEmpty) {
+      OgLAppLog.instance.add(
+        OgLI18n.instance.t('login', 'signIn'),
+        'OAuth 未配置客户端凭据，已隐藏网页登录入口（OGL-AUTH-OAUTH-001）',
+        severity: OgLNoticeSeverity.warning,
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _activeOAuthFlow?.cancel();
     _input.dispose();

@@ -78,6 +78,7 @@ class OgLNotice {
     this.detail,
     this.severity = OgLNoticeSeverity.warning,
     this.delivery = OgLNoticeDelivery.auto,
+    this.createdAt,
   });
 
   /// 标题（一行说清发生了什么）。
@@ -91,6 +92,9 @@ class OgLNotice {
 
   /// 投递方式。
   final OgLNoticeDelivery delivery;
+
+  /// 上报时间（[OgLNoticeCenter.report] 填入，历史列表显示 `HH:mm`；可空）。
+  final DateTime? createdAt;
 }
 
 /// 全局通知中心（单例）。
@@ -168,6 +172,7 @@ class OgLNoticeCenter extends ChangeNotifier {
       detail: detail,
       severity: severity,
       delivery: delivery,
+      createdAt: DateTime.now(),
     );
     _pending.add(notice);
     _history.insert(0, notice);

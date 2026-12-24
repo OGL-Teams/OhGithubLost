@@ -14,6 +14,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -81,6 +82,19 @@ class IxNoticeStrip extends StatelessWidget {
     );
   }
 
+  /// 条目标题的当前语言文案。
+  ///
+  /// ★ 审计 A#22：域层不依赖 i18n，只推 `titleKey`（键）+ 中文兜底 [title]；
+  ///   这里按当前语言解析键，解析不出来（原样返回 key）就回退到兜底文案。
+  static String _titleOf(IxNotification item) {
+    final String? key = item.titleKey;
+    if (key == null || key.isEmpty) {
+      return item.title;
+    }
+    final String localized = OgLI18n.instance.t('common', key);
+    return localized == key ? item.title : localized;
+  }
+
   Widget _row(BuildContext context, ThemeData theme, IxNotification item) {
     // 语义色：danger → error（红）/ warning → tertiary（需知情）/ info → primary。
     final Color tone = switch (item.level) {
@@ -110,7 +124,7 @@ class IxNoticeStrip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  item.title,
+                  _titleOf(item),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(color: tone),

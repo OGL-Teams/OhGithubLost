@@ -90,6 +90,9 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 根页入场动画只在首帧播放；设置变化触发的重建不再重播（防卡顿）。
   bool _animateIn = true;
 
+  /// 分组展开偏好：`group.<id>`（无记录时默认「界面」一组）。
+  String _openGroup = 'interface';
+
   OgLSettingsController get _settings => widget.surface.settings;
 
   /// 日志栏目最多展示的行数（复制仍带走全部）。
@@ -131,15 +134,37 @@ class _SettingsPageState extends State<SettingsPage> {
     _startAccountLoad();
     // 账号增删（登录页 / 用户页）会通知：重建 Future，账户行跟上变化。
     widget.surface.domain.auth.addListener(_refreshAccount);
+    unawaited(_loadOpenGroup());
   }
 
-  /// 读取持久化的展开状态（**未持久化 = 默认展开「界面」一组**）。
-  ///
-  /// 设计取舍（v10.2.1 起）：全部展开会让设置页变成一面"设置墙"——
-  /// 用户要滚很久才能找到目标，也看不出分组结构。默认只展开「界面」：
-  /// 它是所有人都会碰的一组（明暗/主题/语言），其余折叠但标题即摘要。
-  /// 用户展开过的分组照常持久化，下次按用户偏好。
-  /// 折叠摘要：明暗模式（分组标题下一行，收起时也知道当前是什么）。
+  /// 读分组展开偏好（`group.<id>`；无记录沿用默认「界面」一组）。
+  Future<void> _loadOpenGroup() async {
+    String open = _openGroup;
+    for (final String id in <String>[
+      'account',
+      'interface',
+      'code',
+      'storage',
+      'about',
+      'logs',
+      'danger',
+    ]) {
+      if (await widget.surface.readUiPref('group.$id') == '1') open = id;
+    }
+    if (mounted && open != _openGroup) setState(() => _openGroup = open);
+  }
+
+  /// 打开别的分组：写 `group.<id>`（新的 '1'、原来的 '0'）。
+  Future<void> _openGroupPref(String id) async {
+    final String prev = _openGroup;
+    if (id == prev) {
+      return;
+    }
+    setState(() => _openGroup = id);
+    unawaited(widget.surface.writeUiPref('group.$prev', '0'));
+    await widget.surface.writeUiPref('group.$id', '1');
+  }
+
   String _modeLabel(OgLSettings value) => switch (value.mode) {
         OgLThemeMode.system => _t('followSystem'),
         OgLThemeMode.light => _t('light'),
@@ -157,9 +182,6 @@ class _SettingsPageState extends State<SettingsPage> {
       '${_t('codeFontSize')} ${value.codeFontSize.round()}';
 
   /// 折叠摘要：存储与网络（DNS 方式 · 下载线程）。
-  ///
-  /// ★ 批 11 信息密度：摘要原只显示 DNS 方式；补上下载并发档位，
-  ///   不展开就能看到"现在几条线程在下载"——这是该组用户最常改的两项。
   String _storageSummary(OgLSettings value) {
     final String dns = value.dnsMode == 'custom'
         ? '${_t('customDns')} · ${widget.surface.dnsServerChoices[value.dnsServerId] ?? value.dnsServerId}'
@@ -167,9 +189,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return '$dns · ${_t('downloadConnections')} ${value.downloadConnections}';
   }
 
-  /// 折叠摘要：关于与帮助（项目名 · 版本）。
-  ///
-  /// 版本取自启动报告（预览场景没有报告 → 只留项目名，不会显示空占位）。
+  /// 折叠摘要：关于与帮助（项目名 · 版本；无报告只留项目名）。
   String _aboutSummary() {
     final String version = widget.report?.appVersion ?? '';
     return version.isEmpty
@@ -178,9 +198,6 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 折叠摘要：日志（是否落盘 · 行数）。
-  ///
-  /// 收起时也要能回答"日志现在到底在不在写"—— 这正是点开这一组的动机；
-  /// 只写一句固定说明（`logsDesc`）等于什么都没说。
   String _logsSummary() {
     if (!OgLLogFile.isEnabled) {
       return _t('logDisabled');
@@ -191,9 +208,6 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 动效档位短标签（与 [OgLSettings.motionLevelIds] 一一对应）。
-  ///
-  /// 七档：关闭 / low / middle / high / xhigh / max / ultra——按"质量"分级，
-  /// 越高动画越丰富（时长、位移、错峰、模糊、弹性都递增）。
   List<String> get _motionShort => <String>[
         _t('motionMin'),
         _t('motionLow'),
@@ -613,11 +627,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// 单个入口行：点进子页；子页内是原来的可折叠分组。
-  ///
-  /// HIG inset grouped（GAP-06）：每组建**不透明分组卡**（连续圆角
-  /// [OgLRadius.cLg]），组间留白由调用方以 `SizedBox` 给出；组内分隔线
-  /// 缩进到文字起点（页边距 + leading 位）。
+  /// 单个入口行：点进子页（`group.<id>` 展开偏好见 [_openSection]）。
   Widget _entryRow(
     BuildContext context, {
     required IconData icon,
@@ -636,9 +646,7 @@ class _SettingsPageState extends State<SettingsPage> {
         vertical: OgLSpace.xxs,
       ),
       minTileHeight: 72,
-      // ★ 入口行 ↔ 子页应用栏共享元素：点进子页时图标与标题从行内生长到
-      //   应用栏（与仓库页同一套机制；设置页是独立路由，不存在底栏同路由
-      //   重复 tag 的问题）。
+      // ★ 入口行 ↔ 子页应用栏共享元素（与仓库页同一套机制）。
       leading: sharedTag == null
           ? OgLTonalIcon(icon, tone: danger ? OgLTone.error : OgLTone.neutral)
           : OgLSharedElement(
@@ -675,14 +683,18 @@ class _SettingsPageState extends State<SettingsPage> {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Icon(
-        OgLIcons.chevronRight,
+        // 展开过的（正在看的）分组给「收起」箭头，其余给进入箭头。
+        id.isNotEmpty && id == _openGroup
+            ? OgLIcons.expandLess
+            : OgLIcons.chevronRight,
         size: OgLIconSize.sm,
         color: theme.colorScheme.onSurfaceVariant,
       ),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          // 传「监听 + 回调」：子页自己重建，拨开关立即反映新状态
-          // （此前传快照，子页里的开关永远停在进入时的值）。
+      onTap: () => _openSection(
+        context,
+        id: id,
+        child: MaterialPageRoute<void>(
+          // 传「监听 + 回调」：子页自己重建，拨开关立即反映新状态。
           builder: (BuildContext _) => SettingsSectionPage(
             title: title,
             listenable: _settings,
@@ -696,22 +708,24 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// 打开分组：写展开偏好（`group.<id>`）并推入子页。
+  void _openSection(
+    BuildContext context, {
+    required String id,
+    required Route<void> child,
+  }) {
+    if (id.isNotEmpty) {
+      unawaited(_openGroupPref(id));
+    }
+    unawaited(Navigator.of(context).push<void>(child));
+  }
+
   /// 账户入口摘要（登录状态由 _accountFuture 决定，这里只给静态兜底）。
   String _accountSummary() => _t('accountSummary');
 
   // ───────────────────────── 各分组 ─────────────────────────
 
   /// **界面**分组：明暗 / 主题色 / 密度 / 文字缩放 / 动效档位 / 减少动效 / 语言。
-  ///
-  /// ## 为什么合成一组
-  /// 原来「外观」（6 个控件平铺）与「语言」（1 行）是两张独立卡片：
-  /// 语言只占一行，却要多占一个卡片标题的位置。它们同属"界面观感"，
-  /// 合并后一张卡片管完，根级少一个卡片。
-  ///
-  /// ## 行型统一
-  /// 能"选一个"的走**选择行**（右侧显示当前值，点开弹窗），只有连续量
-  /// （文字缩放）留滑杆。原来平铺的色板 / 分段按钮会把一屏的可点条目从
-  /// 6 个挤到 2 个，而且每换一个值都要在一整张长卡里找目标。
   Widget _interfaceGroup(ThemeData theme, OgLSettings value) {
     final int motion =
         value.motionLevel.clamp(0, _motionShort.length - 1).toInt();
@@ -2491,13 +2505,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// **日志**分组（默认收起）：当前文件 + 未落盘原因 + 末尾若干行 + 复制全部。
-  ///
-  /// 厚度无上限的内容放进折叠组：收起态**不构建**正文
-  /// （见 [OgLSettingsGroup]），长日志不拖累首帧。
-  ///
-  /// 外层再订阅一次日志：收起态的**摘要**要显示"写没写、写了多少行"，
-  /// 它随日志增长变化；正文仍由内层 `ListenableBuilder` 承载（收起不构建）。
+  /// **日志**分组：当前文件 + 未落盘原因 + 末尾若干行 + 复制全部。
   Widget _logsGroup(ThemeData theme) => ListenableBuilder(
         listenable: OgLAppLog.instance,
         builder: (BuildContext context, Widget? _) => _logsCard(theme),

@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../kernel/diagnostics.dart';
 import '../controller/clipboard_x.dart';
 import '../controller/error_presenter.dart';
 import '../controller/gh_format.dart';
@@ -215,6 +216,50 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
   /// 只保留一条：移除是高频误触操作，但撤销多步会变成"历史管理"，
   /// 超出本页职责。移除后立即出现撤销入口，下一次移除覆盖它。
   IxDownloadTask? _lastRemoved;
+
+  @override
+  void initState() {
+    super.initState();
+    _ingestDownloadDiagnostics();
+  }
+
+  /// ★ 审计 A#7 / C1：`IxNotificationCenter.ingestDiagnostics` 全仓 0 调用点
+  /// （能力是死代码）——进入下载管理页时把**当前失败任务**的诊断导入一次，
+  /// 让通知中心（告警条 / 通知中心页）看得见进入本页之前就已失败的下载。
+  ///
+  /// 内核诊断快照不经桥暴露（不为此新增桥方法），所以从 `domain.downloads`
+  /// 的现存任务按其 `error`（含事件码）构造 [KernelLogEntry]；只在
+  /// warn/error 级别（`ingestDiagnostics` 自身也按此过滤）。**绝不抛出**：
+  /// 导入失败只影响历史回填，不影响下载页。
+  void _ingestDownloadDiagnostics() {
+    try {
+      final List<KernelLogEntry> entries = <KernelLogEntry>[];
+      for (final IxDownloadTask task in widget.surface.domain.downloads.tasks) {
+        final IxDownloadError? error = task.error;
+        if (error == null) {
+          continue;
+        }
+        entries.add(
+          KernelLogEntry(
+            timestamp: task.createdAt,
+            level: error.kind == IxDownloadErrorKind.integrity
+                ? KernelLogLevel.error
+                : KernelLogLevel.warn,
+            tag: 'DL',
+            message: error.message,
+            code: error.code,
+            data: <String, Object?>{'task': task.id, 'file': task.fileName},
+          ),
+        );
+      }
+      if (entries.isEmpty) {
+        return;
+      }
+      widget.surface.domain.notifications.ingestDiagnostics(entries);
+    } catch (_) {
+      // 诊断导入是旁路：任何异常都不该让下载页打不开。
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

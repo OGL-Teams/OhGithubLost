@@ -38,6 +38,7 @@ class IxNotification {
     required this.createdAt,
     this.code,
     this.source,
+    this.titleKey,
     this.dismissible = true,
     this.count = 1,
     this.suppressedCount = 0,
@@ -65,6 +66,13 @@ class IxNotification {
   /// 来源（如 `CACHE` / `BOOT`）。
   final String? source;
 
+  /// 标题的 i18n 键（如 `downloadFailed` / `downloadDone`），可空。
+  ///
+  /// ★ 域层**不得** import i18n：这里只记录"该用哪个键"，由表面层
+  ///   （`main.dart` 的日志转发、`ix_notice_strip.dart` 的渲染）解析成当前
+  ///   语言的文案。[title] 仍是中文兜底，键缺失 / 译文缺失时回退到它。
+  final String? titleKey;
+
   /// 是否可关闭（安全类告警可设为不可关）。
   final bool dismissible;
 
@@ -78,7 +86,9 @@ class IxNotification {
   final List<String> actions;
 
   /// 复制并累加一次重复。
-  IxNotification bump() => IxNotification(
+  ///
+  /// [titleKey]：合并时若旧条目没有键而新投递带键，则补上（不覆盖已有的键）。
+  IxNotification bump({String? titleKey}) => IxNotification(
         id: id,
         level: level,
         title: title,
@@ -86,6 +96,7 @@ class IxNotification {
         createdAt: createdAt,
         code: code,
         source: source,
+        titleKey: this.titleKey ?? titleKey,
         dismissible: dismissible,
         count: count + 1,
         suppressedCount: suppressedCount + 1,
@@ -125,6 +136,7 @@ class IxNotificationCenter extends ChangeNotifier {
     required String message,
     String? code,
     String? source,
+    String? titleKey,
     String? subject,
     bool dismissible = true,
     List<String> actions = const <String>[],
@@ -133,7 +145,7 @@ class IxNotificationCenter extends ChangeNotifier {
     final key = id.isEmpty ? '$title|$message' : id;
     final index = _items.indexWhere((IxNotification item) => item.id == key);
     if (index >= 0) {
-      _items[index] = _items[index].bump();
+      _items[index] = _items[index].bump(titleKey: titleKey);
       // 重新触发一次，让 UI 把合并后的条目移到最前。
       final merged = _items.removeAt(index);
       _items.insert(0, merged);
@@ -150,6 +162,7 @@ class IxNotificationCenter extends ChangeNotifier {
         createdAt: DateTime.now(),
         code: code,
         source: source,
+        titleKey: titleKey,
         dismissible: dismissible,
         actions: actions,
       ),

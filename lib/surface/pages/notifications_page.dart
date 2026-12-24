@@ -430,6 +430,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 },
               ),
             ),
+            const _NoticeHistoryBlock(),
           ],
         ],
       ),
@@ -623,6 +624,110 @@ class _NotificationTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 最近的通知历史（`OgLNoticeCenter.instance.history`）。
+///
+/// 审计 B1#5：通知中心页此前只展示「运行日志」（`OgLAppLog`），而
+/// `OgLNoticeCenter` 上报过的用户可见通知（存储不可用、OAuth 未配置…）在
+/// 页面上毫无痕迹。这里把最近 [maxItems] 条渲染成本页末尾的区块：
+/// 每条显示正文（最多两行）与时间（`HH:mm`）；空历史零占位。
+///
+/// ★ 不新增 i18n 键：文案分片里没有「历史」这一条，标题行就**只放图标**。
+class _NoticeHistoryBlock extends StatelessWidget {
+  const _NoticeHistoryBlock();
+
+  /// 最多展示条数（更早的仍留在 `OgLNoticeCenter` 的历史里）。
+  static const int maxItems = 20;
+
+  static String _hhmm(DateTime time) {
+    final DateTime t = time.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: OgLNoticeCenter.instance,
+      builder: (BuildContext context, Widget? _) {
+        final List<OgLNotice> history = OgLNoticeCenter.instance.history;
+        if (history.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final ThemeData theme = Theme.of(context);
+        final List<OgLNotice> shown =
+            history.take(maxItems).toList(growable: false);
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 176),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  OgLSpace.lg,
+                  OgLSpace.sm,
+                  OgLSpace.lg,
+                  OgLSpace.xxs,
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(
+                    OgLIcons.history,
+                    size: OgLIconSize.sm,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Flexible(
+                // ★ 条数有界（[maxItems] = 20），不用 `shrinkWrap` 的 ListView
+                //   （在可滚动父级里会被测量两遍）；Column 一次建完即可。
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (int i = 0; i < shown.length; i++) ...<Widget>[
+                        if (i > 0) const OgLDivider(height: 1),
+                        _tile(context, theme, shown[i]),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _tile(BuildContext context, ThemeData theme, OgLNotice notice) {
+    final String? detail = notice.detail;
+    final String text = (detail == null || detail.isEmpty)
+        ? notice.title
+        : '$detail · ${notice.title}';
+    final DateTime? at = notice.createdAt;
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
+      leading: Icon(
+        _NotificationsPageState._iconOf(notice.severity),
+        size: OgLIconSize.md,
+        color: _NotificationsPageState._colorOf(context, notice.severity),
+      ),
+      title: Text(
+        text,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall,
+      ),
+      trailing: at == null
+          ? null
+          : Text(_hhmm(at), style: theme.textTheme.labelSmall),
     );
   }
 }

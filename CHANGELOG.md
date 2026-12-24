@@ -10,6 +10,24 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.5.0（2026-12-25 · 正式版）
+
+> audit13 剩余条目全部落地：里程碑 CRUD、冲突选项对话框、通知标题本地化、通知历史、设置分组记忆、关于页系统信息、草稿多选批删。
+> Remaining audit13 items landed.
+
+### 新增 / Added
+
+- `OgLIssueMilestonesDialog`（`pages/issue/issue_dialogs.dart`）+ 议题溢出菜单「管理里程碑」。
+- `repo_code_ops` 冲突选项对话框（`resolveConflictActions(WriteConflict.staleSha)`）。
+- 通知历史区块；关于页 `_OgLSysInfoTile`（根路径 / 平台 / 内存）。
+- 草稿页 `SelectionController` 多选批量删除。
+
+### 改进 / Improved
+
+- `IxNotification.titleKey` + `forwardNotifications`/`IxNoticeStrip` 按键翻译。
+- 设置分组 `readUiPref/writeUiPref` 持久化；下载页 `ingestDiagnostics`。
+- 登录页 OAuth 未配置告警日志。
+
 ## 28.4.0（2026-12-24 · 正式版）
 
 > 功能完整性审计修复批：Mod 自动安装与启停回填、贡献按钮动作分发、启动探针、领域端口接入、里程碑/指派人、下载通知横幅与投递语义、溢出修复。

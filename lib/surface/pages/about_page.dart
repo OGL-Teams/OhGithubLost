@@ -282,6 +282,8 @@ class AboutPage extends StatelessWidget {
                     currentVersion: snapshot?.appVersion ?? '',
                     openUrl: (String url) => _openUrl(context, url),
                   ),
+                // 落盘路径 + 系统信息（与「检查更新」同一批：真实数据，非占位）。
+                if (surface != null) _OgLSysInfoTile(surface: surface!),
                 const SizedBox(height: OgLSpace.md),
                 OgLReveal(
                   delay: OgLAnim.staggerOf(context, 1),
@@ -796,6 +798,98 @@ class _OgLUpdateTileState extends State<_OgLUpdateTile> {
         tooltip: _t('checkUpdate'),
         onPressed: (_checking || _versionUnknown) ? null : _check,
       ),
+    );
+  }
+}
+
+// ── 落盘路径 + 系统信息：进页面读一次（不轮询）──────────────────────────
+
+/// 应用根路径 + 系统信息（设备 / 内存）；读不到一律显示 `-`。
+class _OgLSysInfoTile extends StatefulWidget {
+  /// 创建。
+  const _OgLSysInfoTile({required this.surface});
+
+  /// 表面桥。
+  final SurfaceBridge surface;
+
+  @override
+  State<_OgLSysInfoTile> createState() => _OgLSysInfoTileState();
+}
+
+class _OgLSysInfoTileState extends State<_OgLSysInfoTile> {
+  String _root = '-';
+  String _platformLine = '-';
+  String _memoryLine = '-';
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    String root = '-';
+    String platform = '-';
+    String memory = '-';
+    try {
+      root = await widget.surface.appRootPath();
+    } catch (_) {
+      // 读不到落盘路径：保留占位，不影响页面其它内容。
+    }
+    try {
+      final snapshot = await widget.surface.domain.sysInfo.collect();
+      platform = <String>[
+        snapshot.device.platform,
+        snapshot.device.osVersion,
+        if ((snapshot.device.model ?? '').isNotEmpty) snapshot.device.model!,
+      ].join(' · ');
+      final int? totalKb = snapshot.memory.totalKb;
+      final double? ratio = snapshot.memory.usedRatio;
+      if (totalKb != null) {
+        final double totalGb = totalKb / 1048576;
+        memory = ratio == null
+            ? '${totalGb.toStringAsFixed(1)} GB'
+            : '${(totalGb * ratio).toStringAsFixed(1)} / '
+                '${totalGb.toStringAsFixed(1)} GB';
+      }
+    } catch (_) {
+      // 系统信息不可用（Web / 探测受限）：保持占位，如实展示。
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _root = root;
+      _platformLine = platform;
+      _memoryLine = memory;
+      _loaded = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String loading = OgLI18n.instance.t('common', 'loading');
+    return Column(
+      children: <Widget>[
+        OgLMd3Row(
+          title: OgLI18n.instance.t('shell', 'storageWhere'),
+          subtitle: _loaded ? _root : loading,
+          subtitleMaxLines: 2,
+          leading: const OgLTonalIcon(OgLIcons.folderOutlined),
+        ),
+        OgLMd3Row(
+          title: OgLI18n.instance.t('shell', 'permPlatform'),
+          subtitle: _loaded ? _platformLine : loading,
+          subtitleMaxLines: 2,
+          leading: const OgLTonalIcon(OgLIcons.phoneAndroid),
+        ),
+        if (_memoryLine != '-')
+          OgLMd3Row(
+            title: _memoryLine,
+            leading: const OgLTonalIcon(OgLIcons.speed),
+          ),
+      ],
     );
   }
 }

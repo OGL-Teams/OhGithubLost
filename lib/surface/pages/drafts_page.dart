@@ -16,6 +16,7 @@ import '../controller/error_presenter.dart';
 import '../controller/notice_center.dart';
 import '../controller/notifier.dart';
 import '../controller/overlays.dart';
+import '../controller/selection_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
@@ -52,6 +53,13 @@ class DraftsPage extends StatefulWidget {
 class _DraftsPageState extends State<DraftsPage> {
   AsyncController<List<GhDraft>>? _drafts;
 
+  /// 多选状态（草稿 id = 仓库 + 分支 + 路径）。
+  final SelectionController<String> _selection = SelectionController<String>();
+
+  /// 草稿在列表里的稳定 id（同一路径不同分支是两份草稿）。
+  static String _keyOf(GhDraft draft) =>
+      '${draft.repo}\n${draft.branch}\n${draft.path}';
+
   @override
   void initState() {
     super.initState();
@@ -63,13 +71,23 @@ class _DraftsPageState extends State<DraftsPage> {
   @override
   void dispose() {
     widget.surface.domain.api.draftsChanged.removeListener(_onDraftsChanged);
+    _selection.dispose();
     _drafts?.dispose();
     super.dispose();
   }
 
   void _onDraftsChanged() {
     if (mounted) {
-      unawaited(_controller().load());
+      unawaited(_reload());
+    }
+  }
+
+  /// 刷新草稿列表，并剔除已不存在的选中 id（避免"选了 5 个实际 3 个"）。
+  Future<void> _reload() async {
+    await _controller().load();
+    final List<GhDraft>? rows = _controller().data;
+    if (mounted && rows != null) {
+      _selection.retainExisting(rows.map(_keyOf));
     }
   }
 
@@ -127,7 +145,57 @@ class _DraftsPageState extends State<DraftsPage> {
     }
     if (mounted) {
       OgLNotifier.of(context).info(_t('deleted'));
-      await _controller().load();
+      await _reload();
+    }
+  }
+
+  /// 批量删除所选草稿：逐条删、失败计数，结束后汇总提示。
+  Future<void> _deleteSelected() async {
+    final List<GhDraft> rows = _controller().data ?? const <GhDraft>[];
+    final List<GhDraft> picked = rows
+        .where((GhDraft draft) => _selection.isSelected(_keyOf(draft)))
+        .toList(growable: false);
+    if (picked.isEmpty) {
+      return;
+    }
+    final bool? confirmed = await ogLDangerConfirm(
+      context: context,
+      title: _t('deleteDraft'),
+      body: _t('deleteDraftDesc'),
+      actionText: OgLI18n.instance.t('common', 'delete'),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    int failed = 0;
+    String? lastError;
+    for (final GhDraft draft in picked) {
+      try {
+        await widget.surface.domain.api.discardDraft(
+          draft.repo,
+          draft.path,
+          branch: draft.branch.isEmpty ? null : draft.branch,
+        );
+      } catch (error) {
+        failed++;
+        lastError = ogLUserError(error);
+        // ★ 磁盘失败必留痕（与单条删除同一纪律）。
+        OgLAppLog.instance.add('Drafts', '${_t('deleted')} · $lastError',
+            severity: OgLNoticeSeverity.critical);
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    await _reload();
+    if (!mounted) {
+      return;
+    }
+    if (failed == 0) {
+      _selection.exitMode();
+      OgLNotifier.of(context).info(_t('deleted'));
+    } else {
+      OgLNotifier.of(context).warning(lastError ?? _t('draftGone'));
     }
   }
 
@@ -226,52 +294,112 @@ class _DraftsPageState extends State<DraftsPage> {
     );
   }
 
+  /// 选择态顶栏动作：全选/取消全选 · 删除所选 · 退出选择。
+  List<Widget> _selectActions() {
+    final List<GhDraft> rows = _controller().data ?? const <GhDraft>[];
+    final bool all = rows.isNotEmpty && _selection.count >= rows.length;
+    return <Widget>[
+      IconButton(
+        tooltip: OgLI18n.instance.t('repo', 'all'),
+        icon: Icon(all ? OgLIcons.checkCircle : OgLIcons.doneAll),
+        onPressed: () => _selection.toggleAll(rows.map(_keyOf)),
+      ),
+      IconButton(
+        tooltip: _t('delete'),
+        icon: const Icon(OgLIcons.delete),
+        onPressed:
+            _selection.hasSelection ? () => unawaited(_deleteSelected()) : null,
+      ),
+      IconButton(
+        tooltip: OgLI18n.instance.t('common', 'close'),
+        icon: const Icon(OgLIcons.close),
+        onPressed: _selection.exitMode,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: OgLAppBar(title: Text(_t('title'))),
-      body: AsyncView<List<GhDraft>>(
-        controller: _controller(),
-        emptyIcon: OgLIcons.editNote,
-        emptyText: _t('empty'),
-        emptyAction: FilledButton.tonal(
-          // 批 1a：接真——草稿页无「新建草稿」入口，改为刷新草稿列表
-          // （复用下拉刷新同一逻辑）。
-          onPressed: () => unawaited(_controller().load()),
-          child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
-        ),
-        builder: (BuildContext context, List<GhDraft> drafts) =>
-            OgLRefreshIndicator(
-          onRefresh: () => _controller().load(),
-          child: ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: drafts.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                const Divider(height: 1),
-            itemBuilder: (BuildContext context, int index) {
-              final GhDraft draft = drafts[index];
-              return OgLReveal(
-                delay: OgLAnim.staggerOf(context, index),
-                allowBlur: index < 6,
-                child: OgLListRow(
-                  leading: const OgLTonalIcon(OgLIcons.editNote),
-                  title: draft.path,
-                  titleMono: true,
-                  subtitle:
-                      '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
-                      'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
-                  trailing: IconButton(
-                    tooltip: _t('delete'),
-                    icon: const Icon(OgLIcons.delete),
-                    onPressed: () => unawaited(_confirmDelete(draft)),
-                  ),
-                  onTap: () => _view(draft),
+    return ListenableBuilder(
+      listenable: _selection,
+      builder: (BuildContext context, Widget? _) {
+        final bool selecting = _selection.selectionMode;
+        return PopScope<Object?>(
+          // 选择态下返回键先退出选择态（不直接离开草稿箱）。
+          canPop: !selecting,
+          onPopInvokedWithResult: (bool didPop, Object? _) {
+            if (!didPop && _selection.selectionMode) {
+              _selection.exitMode();
+            }
+          },
+          child: Scaffold(
+            appBar: OgLAppBar(
+              title: Text(_t('title')),
+              actions: selecting ? _selectActions() : null,
+            ),
+            body: AsyncView<List<GhDraft>>(
+              controller: _controller(),
+              emptyIcon: OgLIcons.editNote,
+              emptyText: _t('empty'),
+              emptyAction: FilledButton.tonal(
+                // 批 1a：接真——草稿页无「新建草稿」入口，改为刷新草稿列表
+                // （复用下拉刷新同一逻辑）。
+                onPressed: () => unawaited(_reload()),
+                child: Text(OgLI18n.instance.t('common', 'emptyActionRefresh')),
+              ),
+              builder: (BuildContext context, List<GhDraft> drafts) =>
+                  OgLRefreshIndicator(
+                onRefresh: _reload,
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: drafts.length,
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const Divider(height: 1),
+                  itemBuilder: (BuildContext context, int index) {
+                    final GhDraft draft = drafts[index];
+                    final String key = _keyOf(draft);
+                    final bool picked = _selection.isSelected(key);
+                    return OgLReveal(
+                      delay: OgLAnim.staggerOf(context, index),
+                      allowBlur: index < 6,
+                      child: OgLListRow(
+                        leading: selecting
+                            ? OgLTonalIcon(
+                                picked
+                                    ? OgLIcons.checkCircle
+                                    : OgLIcons.radioButtonUnchecked,
+                                tone:
+                                    picked ? OgLTone.primary : OgLTone.neutral,
+                              )
+                            : const OgLTonalIcon(OgLIcons.editNote),
+                        title: draft.path,
+                        titleMono: true,
+                        subtitle:
+                            '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
+                            'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
+                        trailing: selecting
+                            ? null
+                            : IconButton(
+                                tooltip: _t('delete'),
+                                icon: const Icon(OgLIcons.delete),
+                                onPressed: () =>
+                                    unawaited(_confirmDelete(draft)),
+                              ),
+                        // 选择态下点击切换选中；否则打开预览。
+                        onTap: selecting
+                            ? () => _selection.toggle(key)
+                            : () => _view(draft),
+                        // 长按进入选择态并选中该条。
+                        onLongPress: () => _selection.toggle(key),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

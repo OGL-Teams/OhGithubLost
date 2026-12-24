@@ -23,14 +23,17 @@ LIB = ROOT / 'lib'
 BASELINE = {
     'lib/surface/pages/repo_page.dart': (5905, 400),
     # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
-    'lib/surface/pages/settings_page.dart': (2972, 500),
+    # v28.5：设置分组展开态持久化（readUiPref/writeUiPref，+5 行）。
+    'lib/surface/pages/settings_page.dart': (2977, 500),
     'lib/domain/gh/gh_api.dart': (1021, 400),
     'lib/domain/gh/repo_file_service.dart': (1892, 600),
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
-    'lib/domain/ix/ix_download.dart': (1677, 600),
+    # v28.5：下载通知 titleKey（5 处 push，+4 行）。
+    'lib/domain/ix/ix_download.dart': (1681, 600),
     'lib/surface/pages/search_page.dart': (1987, 600),
     # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
-    'lib/surface/pages/issue_page.dart': (1580, 600),
+    # v28.5：里程碑 CRUD 弹窗接线（+47 行）。
+    'lib/surface/pages/issue_page.dart': (1627, 600),
     'lib/base/net/net_dns.dart': (1284, 600),
     'lib/surface/settings.dart': (1253, 60),
     'lib/base/disk/disk_cache.dart': (1157, 600),

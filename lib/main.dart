@@ -57,7 +57,7 @@ import 'surface/view/boot_splash.dart';
 /// `tool/version_sync.py` 强制校验（不一致直接失败）。
 /// 历史上这里曾长期停留在 `7.4.0` 而 pubspec 已到 9.x，导致「关于」页与
 /// 诊断日志谎报版本；该脚本就是为杜绝这类漂移而存在。
-const String kOgLAppVersion = '28.4.0';
+const String kOgLAppVersion = '28.5.0';
 
 /// 发布构建注入的引导清单 JSON（由 `--dart-define-from-file` 提供；调试构建为空）。
 ///
@@ -344,8 +344,16 @@ void main() async {
         forwardedSeq[item.id] = item.count;
         // 下载通知的标题由 domain 以中文常量推送（domain 不该依赖 i18n）；
         // 在这里按 code 换成当前语言的文案再入日志（通知中心页读的就是它）。
+        // ★ 审计 A#22：优先用条目自带的 `titleKey`（域层只记键、不翻文案）；
+        //   键缺失 / 译文缺失（t 原样返回 key）时才回退到下面的 code 判定。
         String title = item.title;
-        if (item.source == 'download') {
+        final String? titleKey = item.titleKey;
+        if (titleKey != null && titleKey.isNotEmpty) {
+          final String localized = OgLI18n.instance.t('common', titleKey);
+          if (localized != titleKey) {
+            title = localized;
+          }
+        } else if (item.source == 'download') {
           // ★ v28.4（审计 C1#2）：408「校验未完成」也不能显示成「下载完成」。
           final bool failed = item.code == 'OGL-DL-202' ||
               item.code == 'OGL-DL-403' ||

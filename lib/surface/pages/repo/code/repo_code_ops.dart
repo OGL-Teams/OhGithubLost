@@ -210,6 +210,11 @@ class RepoCodeOps {
       byError.putIfAbsent(code, () => <String>[]).add(item.path);
     }
     for (final MapEntry<String, List<String>> entry in byError.entries) {
+      if (entry.key == 'conflict' || entry.key == 'staleSha') {
+        // 基线过期 / 冲突不再只弹一句 errorConflict：走冲突处置弹窗。
+        unawaited(_resolveWriteConflict());
+        continue;
+      }
       final String files = entry.value.length <= 3
           ? entry.value.join(' / ')
           : '${entry.value.take(3).join(' / ')} '
@@ -219,6 +224,51 @@ class RepoCodeOps {
       final String message = '${wrap(repoFileErrorLabel(entry.key))}（$files）';
       _notifier?.warning(message);
     }
+  }
+
+  /// 写操作返回基线过期 / 冲突时的最小处置闭环（重试 = 重新读取后由用户再试 / 取消）。
+  ///
+  /// 与 `domain/ix/ix_conflict.dart` 的 `IxConflictPrompt` 差距（如实登记）：
+  /// - 按 arch 规则展示层不能直连 `domain/ix`（只可依赖 `kernel/contract`），
+  ///   且 [IxConflictPrompt] 的 label 为中文硬编码、没有 i18n key，直接渲染会绕开
+  ///   全部 38 语种；这里改用契约层 [resolveConflictActions] 判定可处置动作，
+  ///   按钮文案复用 `repo` / `common` / `shell` 既有键，不新增 key。
+  /// - `viewDiff` 的三方差异页与远端预览 API 均不可得，无法生成差异视图；
+  /// - 重放写操作需要原始操作闭包（含入口对象 / 内容），[reportFailures] 只收到
+  ///   结果集合，故「重试」落为 [reload] 刷新最新目录/文件后由用户重新发起，
+  ///   而不是自动覆盖（也避免在未看清差异时静默强推）。
+  Future<void> _resolveWriteConflict() async {
+    if (!mountedNow()) {
+      return;
+    }
+    final List<ConflictAction> actions =
+        resolveConflictActions(WriteConflict.staleSha);
+    final bool canRetry = actions.contains(ConflictAction.retry) ||
+        actions.contains(ConflictAction.pullRemote) ||
+        actions.contains(ConflictAction.viewDiff) ||
+        actions.contains(ConflictAction.forceOverwrite);
+    final bool? retry = await ogLShowDialog<bool>(
+      context: _ctx,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(OgLI18n.instance.t('shell', 'errorConflict')),
+        content: Text(OgLI18n.instance.t('common', 'writeConflictStaleSha')),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(repoT('cancel')),
+          ),
+          if (canRetry)
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(repoT('retry')),
+            ),
+        ],
+      ),
+    );
+    if (retry != true || !mountedNow()) {
+      return;
+    }
+    await reload();
   }
 
   /// 新建条目（文件 / 目录）。**单一 "+" 入口**。

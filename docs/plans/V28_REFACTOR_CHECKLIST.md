@@ -72,3 +72,15 @@
 - [x] Issue 里程碑选择器 + 指派人候选多选；`issue_page` 基线 1383→1564
 - [x] 320dp/3.2× 溢出修复（profile/network/legal/action_log/branch_sheet/code_editor）
 - [ ] 未做：里程碑/标签管理 CRUD 页面、通知历史 UI、UI 偏好持久化（readUiPref/writeUiPref）、`SelectionController` 页面采用、下载通知文案层次（domain 禁 i18n）、C1 报告的 `OGL-DL-408` 分类修正、OAuth 默认 client id 空导致登录卡片隐藏
+
+## J. audit13 剩余条目全量落地（2026-12-25，随 28.5.0）
+- [x] 里程碑 CRUD：`OgLIssueMilestonesDialog`（列表/新建/改名/关闭重开/删除二次确认）+ 溢出菜单入口
+- [x] 写冲突选项对话框（`repo_code_ops._resolveWriteConflict`，`resolveConflictActions`）
+- [x] `IxNotification.titleKey` + 展示层翻译（main `forwardNotifications` / `IxNoticeStrip`）
+- [x] `ingestDiagnostics` 接线（下载管理页 initState）
+- [x] 通知中心历史区块（最近 20 条 + 时间）
+- [x] 登录页 OAuth 未配置告警日志
+- [x] 设置分组打开位置持久化（`readUiPref/writeUiPref('group.<id>')`）
+- [x] 关于页：应用根路径 + 系统信息 + 内存
+- [x] 草稿页 `SelectionController` 多选批量删除
+- [x] 基线：issue_page 1580→1627、settings_page 2972→2977、ix_download 1677→1681
