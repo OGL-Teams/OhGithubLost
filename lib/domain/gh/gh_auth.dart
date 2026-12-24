@@ -376,6 +376,12 @@ class GhAuthService extends ChangeNotifier {
   void markGuest() {
     _guestMode = true;
     _setState(GhAuthState.guest, reason: '游客模式');
+    // ★ v28.4（审计 C1#5）：进入游客态同样通知订阅者（此前只有 switchTo 发事件，
+    //   进入游客态后缓存/页面不刷新）。
+    OgLDomainBus.emit(OgLDomainEvents.accountSwitched, <String, Object?>{
+      'accountId': null,
+      'isGuest': true,
+    });
   }
 
   /// 当前是否处于会话级游客态。

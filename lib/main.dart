@@ -346,8 +346,10 @@ void main() async {
         // 在这里按 code 换成当前语言的文案再入日志（通知中心页读的就是它）。
         String title = item.title;
         if (item.source == 'download') {
-          final bool failed =
-              item.code == 'OGL-DL-202' || item.code == 'OGL-DL-403';
+          // ★ v28.4（审计 C1#2）：408「校验未完成」也不能显示成「下载完成」。
+          final bool failed = item.code == 'OGL-DL-202' ||
+              item.code == 'OGL-DL-403' ||
+              item.code == 'OGL-DL-408';
           final String key = failed ? 'downloadFailed' : 'downloadDone';
           final String localized = OgLI18n.instance.t('common', key);
           if (localized != key) {
