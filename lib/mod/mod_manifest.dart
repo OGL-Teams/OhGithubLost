@@ -26,6 +26,7 @@ class ModManifest {
     Set<String> capabilities = const <String>{},
     this.entry,
     this.description,
+    this.minContract = 0,
   }) : capabilities = Set<String>.unmodifiable(capabilities);
 
   /// 全局唯一 Mod 标识（`[a-z0-9._-]+`）。
@@ -49,6 +50,11 @@ class ModManifest {
   /// 可选说明。
   final String? description;
 
+  /// 需要的最低宿主契约版本（[OgLModApi.version]；0 表示不要求）。
+  ///
+  /// 解析自清单 `minContract`（整数 ≥0）；非法类型/负值整条清单拒绝。
+  final int minContract;
+
   /// id 语法：只允许小写字母、数字、点、下划线、连字符，且非空。
   static final RegExp _idPattern = RegExp(r'^[a-z0-9._-]+$');
 
@@ -68,7 +74,8 @@ class ModManifest {
       name.trim().isNotEmpty &&
       version.trim().isNotEmpty &&
       author.trim().isNotEmpty &&
-      capabilities.every(isValidCapability);
+      capabilities.every(isValidCapability) &&
+      minContract >= 0;
 
   /// 解析并校验一条清单 JSON；**永不抛出**，任何不合法输入返回 `null`。
   ///
@@ -91,6 +98,14 @@ class ModManifest {
       }
       final Object? rawEntry = json['entry'];
       final Object? rawDescription = json['description'];
+      final Object? rawMinContract = json['minContract'];
+      if (rawMinContract != null && rawMinContract is! int) {
+        return null;
+      }
+      final int minContract = (rawMinContract as int?) ?? 0;
+      if (minContract < 0) {
+        return null;
+      }
       if ((rawEntry != null && rawEntry is! String) ||
           (rawDescription != null && rawDescription is! String)) {
         return null;
@@ -119,6 +134,7 @@ class ModManifest {
         entry: (entry == null || entry.isEmpty) ? null : entry,
         description:
             (description == null || description.isEmpty) ? null : description,
+        minContract: minContract,
       );
       if (!manifest.isValid) {
         return null;
@@ -167,6 +183,7 @@ class ModManifest {
       'capabilities': List<String>.unmodifiable(caps),
       if (entry != null) 'entry': entry,
       if (description != null) 'description': description,
+      if (minContract > 0) 'minContract': minContract,
     };
   }
 

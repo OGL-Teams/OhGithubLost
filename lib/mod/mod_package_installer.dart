@@ -23,6 +23,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import '../contract/api_version.dart';
 import 'mod_host.dart';
 import 'mod_loader.dart';
 import 'mod_manifest.dart';
@@ -103,6 +104,13 @@ class ModPackageInstaller {
       );
     }
     final ModManifest manifest = pkg.manifest;
+    // ★ 审计 A#10：契约版本下限（清单 minContract vs 宿主 OgLModApi.version）。
+    if (manifest.minContract > OgLModApi.version) {
+      return ModInstallResult(modId: manifest.id, errors: <String>[
+        'OGL-MOD-525 需要更高的契约版本：${manifest.id} '
+            '要求 ≥${manifest.minContract}，宿主为 ${OgLModApi.version}',
+      ]);
+    }
     if (!host.registerManifest(manifest)) {
       return ModInstallResult(modId: manifest.id, errors: <String>[
         'OGL-MOD-520 清单登记被拒绝（id 重复或宿主已销毁）：${manifest.id}',
@@ -110,14 +118,18 @@ class ModPackageInstaller {
     }
     final List<String> errors = <String>[];
     int slotCount = 0;
+    final List<ModSlotContribution> accepted = <ModSlotContribution>[];
     for (final ModSlotContribution c in _readContributions(pkg, errors)) {
       if (registry.register(c)) {
         slotCount++;
+        accepted.add(c);
       } else {
         errors.add('OGL-MOD-524 slot 贡献被注册表拒绝（描述树非法或重复键）：'
             '$slotsDirName/${c.slotId}.json');
       }
     }
+    // ★ 审计 A#9：记忆已接受贡献，宿主 disable→enable 时自动回填。
+    host.rememberSlots(manifest.id, accepted);
     final bool enabled = host.enable(manifest.id);
     if (!enabled) {
       // 启用失败（宿主已销毁等）：回滚登记与已注册贡献，不留半装状态。

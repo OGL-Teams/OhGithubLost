@@ -10,6 +10,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../kernel/contract/trace.dart';
+
 /// 一次写操作的结果分类（给页面做 UI 分流：刷新 / 关弹窗 / 提示）。
 enum ActionOutcome {
   /// 成功。
@@ -81,7 +83,11 @@ class ActionRunner extends ChangeNotifier {
     _busy = true;
     _notify();
     try {
-      final T value = await action().timeout(timeout);
+      // ★ v28.4（审计 A#14）：用户动作开一条追踪上下文，日志/事件可串起来。
+      final T value = await OgLTrace.runAsync(
+        OgLTrace.newId(),
+        () => action().timeout(timeout),
+      );
       if (_disposed) {
         return ActionOutcome.failed;
       }

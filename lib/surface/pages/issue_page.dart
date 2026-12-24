@@ -163,7 +163,6 @@ class _IssuePageState extends State<IssuePage> {
   /// 返回当帧 dispose——对话框退场动画期间 TextField 仍会访问 controller。
   TextEditingController? _editTitleCtrl;
   TextEditingController? _editBodyCtrl;
-  TextEditingController? _assigneesCtrl;
   TextEditingController? _editCommentCtrl;
 
   TextEditingController _takeCtrl(TextEditingController? old, String text) {
@@ -198,6 +197,25 @@ class _IssuePageState extends State<IssuePage> {
   late int _commentCount = ghInt(_issue, 'comments');
 
   int get _number => ghInt(_issue, 'number');
+
+  /// 当前里程碑编号（`null` = 无）。
+  int? get _milestoneNumber {
+    final Object? m = _issue['milestone'];
+    if (m is Map<Object?, Object?>) {
+      final int n = ghInt(Map<String, dynamic>.from(m), 'number');
+      return n > 0 ? n : null;
+    }
+    return null;
+  }
+
+  /// 当前里程碑标题（无则空串）。
+  String get _milestoneTitle {
+    final Object? m = _issue['milestone'];
+    if (m is Map<Object?, Object?>) {
+      return ghStr(Map<String, dynamic>.from(m), 'title');
+    }
+    return '';
+  }
 
   @override
   void initState() {
@@ -246,7 +264,6 @@ class _IssuePageState extends State<IssuePage> {
     _comments?.dispose();
     _editTitleCtrl?.dispose();
     _editBodyCtrl?.dispose();
-    _assigneesCtrl?.dispose();
     _editCommentCtrl?.dispose();
     _comment.dispose();
     _commentFocus.dispose();
@@ -544,49 +561,218 @@ class _IssuePageState extends State<IssuePage> {
 
   // ───────────────────────── 指派人 ─────────────────────────
 
+  /// 指派人候选多选（★ 审计 B1#3：此前是自由文本逗号输入，无候选人列表/校验）。
   Future<void> _manageAssignees() async {
     if (_busy) {
       return;
     }
-    final controller =
-        _assigneesCtrl = _takeCtrl(_assigneesCtrl, _assignees.join(', '));
-    Future<void> saveInDialog(BuildContext dialogContext) async {
-      final List<String> target = controller.text
-          .split(',')
-          .map((String token) => token.trim())
-          .where((String token) => token.isNotEmpty)
-          .toList();
-      final bool ok = await _runWrite(
-        // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
-        '议题',
-        _t('assigneesUpdated'),
-        '#$_number',
-        () => widget.surface.domain.api.updateIssueAssignees(
-          widget.fullName,
-          _number,
-          assignees: target,
-        ),
-        dialogBusy: _dialogBusy,
-      );
-      if (ok) {
-        if (!mounted) return;
-        setState(() => _assignees = target);
-        OgLNotifier.of(context).info(_t('assigneesUpdated'));
-        if (dialogContext.mounted) {
-          Navigator.of(dialogContext).pop(true);
-        }
+    final List<String> candidates;
+    try {
+      candidates = (await widget.surface.domain.api.assignees(widget.fullName))
+          .map((Map<String, dynamic> m) => ghStr(m, 'login'))
+          .where((String s) => s.isNotEmpty)
+          .toList(growable: false);
+    } catch (error) {
+      if (mounted) {
+        OgLNotifier.of(context).warning(ogLUserError(error));
       }
+      return;
     }
-
-    await ogLShowDialog<bool>(
+    if (!mounted) {
+      return;
+    }
+    // 当前已指派但候选接口缺的登录名保留在列表里（避免保存时丢掉）。
+    final List<String> all = <String>[
+      ...candidates,
+      for (final String login in _assignees)
+        if (!candidates.contains(login)) login,
+    ];
+    final Set<String> chosen = <String>{..._assignees};
+    final List<String>? target = await ogLShowDialog<List<String>>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => OgLIssueAssigneesDialog(
-        controller: controller,
-        busy: _dialogBusy,
-        onSave: saveInDialog,
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setLocal) {
+          return AlertDialog(
+            title: Text(_t('assignees')),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: all.isEmpty
+                  ? Text(_t('assigneesHint'))
+                  // ★ perf_audit 禁止 shrinkWrap：有界高度 + 滚动列（内容少时高度自适应）。
+                  : ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            MediaQuery.sizeOf(dialogContext).height * 0.5,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            for (final String login in all)
+                              CheckboxListTile(
+                                value: chosen.contains(login),
+                                dense: true,
+                                title: Text(login),
+                                onChanged: _dialogBusy
+                                    ? null
+                                    : (bool? value) {
+                                        setLocal(() {
+                                          if (value ?? false) {
+                                            chosen.add(login);
+                                          } else {
+                                            chosen.remove(login);
+                                          }
+                                        });
+                                      },
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: _dialogBusy
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+                child: Text(_t('cancel')),
+              ),
+              FilledButton(
+                onPressed: _dialogBusy
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(chosen.toList()),
+                child: Text(_t('save')),
+              ),
+            ],
+          );
+        },
       ),
     );
+    if (target == null || !mounted) {
+      return;
+    }
+    final bool unchanged =
+        target.length == _assignees.length && target.every(_assignees.contains);
+    if (unchanged) {
+      return;
+    }
+    final bool ok = await _runWrite(
+      // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
+      '议题',
+      _t('assigneesUpdated'),
+      '#$_number',
+      () => widget.surface.domain.api.updateIssueAssignees(
+        widget.fullName,
+        _number,
+        assignees: target,
+      ),
+      dialogBusy: _dialogBusy,
+    );
+    if (ok && mounted) {
+      setState(() => _assignees = target);
+      OgLNotifier.of(context).info(_t('assigneesUpdated'));
+    }
+  }
+
+  /// 里程碑选择（★ 审计 B1#1/#2：详情只读展示 → 现在可设置/清除）。
+  Future<void> _manageMilestone() async {
+    if (_busy) {
+      return;
+    }
+    final List<Map<String, dynamic>> list;
+    try {
+      list = await widget.surface.domain.api.milestones(widget.fullName);
+    } catch (error) {
+      if (mounted) {
+        OgLNotifier.of(context).warning(ogLUserError(error));
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final int? current = _milestoneNumber;
+    final Object? picked = await ogLShowDialog<Object>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(_t('milestone')),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.5,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ListTile(
+                    title: const Text('—'),
+                    trailing: current == null
+                        ? const Icon(OgLIcons.check, size: OgLIconSize.sm)
+                        : null,
+                    onTap: () => Navigator.of(dialogContext).pop(0),
+                  ),
+                  for (final Map<String, dynamic> m in list)
+                    ListTile(
+                      title: Text(ghStr(m, 'title'),
+                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                      trailing: current == ghInt(m, 'number')
+                          ? const Icon(OgLIcons.check, size: OgLIconSize.sm)
+                          : null,
+                      onTap: () =>
+                          Navigator.of(dialogContext).pop(ghInt(m, 'number')),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(_t('cancel')),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final int selected = picked as int;
+    final int? target = selected <= 0 ? null : selected;
+    if (target == current) {
+      return;
+    }
+    final bool ok = await _runWrite(
+      // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
+      '议题',
+      _t('milestone'),
+      '#$_number',
+      () => widget.surface.domain.api.setIssueMilestone(
+        widget.fullName,
+        _number,
+        target,
+      ),
+      dialogBusy: _dialogBusy,
+    );
+    if (ok && mounted) {
+      setState(() {
+        final Map<String, dynamic> next = Map<String, dynamic>.from(_issue);
+        if (target == null) {
+          next.remove('milestone');
+        } else {
+          next['milestone'] = list.firstWhere(
+            (Map<String, dynamic> m) => ghInt(m, 'number') == target,
+            orElse: () => <String, dynamic>{'number': target},
+          );
+        }
+        _issue = next;
+      });
+      OgLNotifier.of(context).info(_t('milestone'));
+    }
   }
 
   // ───────────────────────── 锁定 / 解锁 ─────────────────────────
@@ -929,6 +1115,14 @@ class _IssuePageState extends State<IssuePage> {
                     onTap: () => Navigator.of(sheetContext).pop('edit'),
                   ),
                   ListTile(
+                    leading: const Icon(OgLIcons.taskAlt),
+                    title: Text(
+                      '${_t('milestone')}'
+                      '${_milestoneTitle.isEmpty ? '' : '：$_milestoneTitle'}',
+                    ),
+                    onTap: () => Navigator.of(sheetContext).pop('milestone'),
+                  ),
+                  ListTile(
                     leading: const Icon(OgLIcons.labelOutline),
                     title: Text(
                       '${_t('manage')} · ${_t('labels')}'
@@ -971,6 +1165,9 @@ class _IssuePageState extends State<IssuePage> {
         break;
       case 'labels':
         await _manageLabels();
+        break;
+      case 'milestone':
+        await _manageMilestone();
         break;
       case 'assignees':
         await _manageAssignees();

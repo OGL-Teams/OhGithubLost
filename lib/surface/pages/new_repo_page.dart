@@ -99,25 +99,26 @@ class _NewRepoPageState extends State<NewRepoPage> {
   Future<FormSubmitResult> _onSubmit(_RepoForm v) async {
     final String name = v.name.trim();
     final String desc = v.description.trim();
-    try {
-      final GhRepo repo = await widget.surface.domain.api.createRepo(
-        name: name,
-        description: desc.isEmpty ? null : desc,
-        private: v.private,
-      );
+    // ★ v28.4（审计 A#12）：改走领域端口（与 new_release_page 同一结果形状）。
+    final r = await widget.surface.domain.repoPorts.createRepo(
+      name: name,
+      description: desc.isEmpty ? null : desc,
+      private: v.private,
+    );
+    if (r.isOk) {
+      final GhRepo repo = r.valueOrNull as GhRepo;
       OgLAppLog.instance.result(_t('title'), _t('created'), repo.fullName);
       _created = repo;
       return const FormSubmitOk();
-    } on Object catch (error) {
-      final String message =
-          _t('createFailed', <String, Object?>{'error': ogLUserError(error)});
-      OgLAppLog.instance.add(
-        _t('title'),
-        message,
-        severity: OgLNoticeSeverity.critical,
-      );
-      return FormSubmitRejected(message);
     }
+    final String message = _t('createFailed',
+        <String, Object?>{'error': ogLUserError(r.errorOrNull)});
+    OgLAppLog.instance.add(
+      _t('title'),
+      message,
+      severity: OgLNoticeSeverity.critical,
+    );
+    return FormSubmitRejected(message);
   }
 
   /// 最近一次成功创建的仓库（供提交成功后 pop 回传）。

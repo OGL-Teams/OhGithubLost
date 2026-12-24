@@ -14,6 +14,7 @@
 /// 二次确认弹窗、配额限流等上层能力（见规范 §4 / §8）。
 library;
 
+import '../contract/capability.dart';
 import '../kernel/contract/error_model.dart';
 import '../kernel/log/og_l_log_file.dart';
 import 'mod_manifest.dart';
@@ -44,27 +45,27 @@ abstract final class ModCapability {
   /// 播放音频（平台能力；与 `lib/contract/capability.dart` 同一 id）。
   static const String audioPlay = 'audio.play';
 
-  /// 全部已登记能力。
-  static const List<String> all = <String>[
-    storageRead,
-    storageWrite,
-    netFetch,
-    uiSlot,
-    clipboardRead,
-    clipboardWrite,
-    logWrite,
-    audioPlay,
+  /// 全部已登记能力（**与 `OgLCapabilities.all` 同源**：契约层是唯一事实来源）。
+  ///
+  /// 曾经这里只列 8 条，而契约描述符表已扩到 22 条 —— 另外 14 条在网关里
+  /// 永远落到 `unknown_capability`（契约承诺、实现拒绝）。改为按契约生成后
+  /// 两边不可能再漂移；上面 8 个常量名保持不变（既有引用不受影响）。
+  static final List<String> all = <String>[
+    for (final OgLCapabilityDescriptor descriptor in OgLCapabilities.all)
+      descriptor.id,
   ];
 
   /// 写入类能力：执行前必须成功落审计（写前审计）。
-  static const Set<String> writeCapabilities = <String>{
-    storageWrite,
-    clipboardWrite,
-    logWrite,
+  ///
+  /// 口径同契约风险等级 —— 非只读（`write` / `dangerous`）都算写入类；
+  /// 只读（`read`）不需要写前审计。
+  static final Set<String> writeCapabilities = <String>{
+    for (final OgLCapabilityDescriptor descriptor in OgLCapabilities.all)
+      if (descriptor.risk != OgLCapabilityRisk.read) descriptor.id,
   };
 
-  /// 能力是否在目录中登记。
-  static bool isKnown(String capability) => all.contains(capability);
+  /// 能力是否在目录中登记（委托契约层，避免两份名单各自演化）。
+  static bool isKnown(String capability) => OgLCapabilities.isKnown(capability);
 
   /// 能力是否属于写入类（需要写前审计）。
   static bool isWrite(String capability) =>

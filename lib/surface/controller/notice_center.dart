@@ -577,8 +577,12 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
       // 后台：应用内弹窗/横幅无法呈现。走**系统通道**（`allChannels` 必须；
       // `auto` 的 critical 也不能丢，因此同样投系统通知），其余保持排队，
       // 等回前台补发。
-      if (notice.delivery == OgLNoticeDelivery.allChannels ||
-          notice.severity == OgLNoticeSeverity.critical) {
+      // ★ v28.4（审计 B1#4）：`inAppOnly` 的语义是「只应用内」——后台也不能
+      //   走系统通知（此前未判断该枚举值，critical 一律弹系统通知）。
+      final bool inAppOnly = notice.delivery == OgLNoticeDelivery.inAppOnly;
+      if (!inAppOnly &&
+          (notice.delivery == OgLNoticeDelivery.allChannels ||
+              notice.severity == OgLNoticeSeverity.critical)) {
         _emitSystemNotice(notice);
       } else {
         // 放回队首，回前台再展示（保持顺序）。

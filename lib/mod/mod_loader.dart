@@ -242,8 +242,9 @@ class ModLoader {
     if (entryPath != null) {
       if (!isSafeRelativePath(entryPath)) {
         errors.add('OGL-MOD-512 清单 entry 路径非法：$entryPath');
-      } else if (hasAllowedExtension(entryPath) &&
-          !entries.any((ModPackageEntry e) => e.path == entryPath)) {
+      } else if (!entries.any((ModPackageEntry e) => e.path == entryPath)) {
+        // ★ 审计 A#16：存在性校验必须无条件（此前仅对白名单扩展名校验，
+        //   导致 entry 指向不存在的 .js/.dart 等仍被放过）。
         errors.add('OGL-MOD-512 清单 entry 指向的文件不在包内：$entryPath');
       }
     }

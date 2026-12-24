@@ -26,6 +26,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
+import './ix_notice_strip.dart';
 import './og_l_app.dart';
 
 /// 取 `download_manager_page` 分片文案。
@@ -238,6 +239,9 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
       ),
       body: Column(
         children: <Widget>[
+          // 运行告警条（审计 A #7）：`IxNotificationCenter` 的唯一渲染者，
+          // 下载失败 / 校验未完成 / 完成都经它落地；空时零高度。
+          IxNoticeStrip.of(surface),
           // 撤销条：移除后立刻出现，点一下把任务放回列表。
           if (_lastRemoved != null)
             Material(

@@ -92,6 +92,20 @@ class ModHost extends ChangeNotifier {
 
   final DateTime Function() _clock;
   final Map<String, ModEntry> _entries = <String, ModEntry>{};
+
+  /// 安装期登记的 slot 贡献（供 disable → enable 恢复；remove 时清除）。
+  final Map<String, List<ModSlotContribution>> _slotMemory =
+      <String, List<ModSlotContribution>>{};
+
+  /// 记住某 Mod 的 slot 贡献（安装器注册成功后调用；enable 时据此回填）。
+  void rememberSlots(String modId, List<ModSlotContribution> contributions) {
+    if (contributions.isEmpty) {
+      _slotMemory.remove(modId);
+      return;
+    }
+    _slotMemory[modId] = List<ModSlotContribution>.unmodifiable(contributions);
+  }
+
   bool _disposed = false;
 
   /// 是否已销毁（销毁后所有操作安全失败，不再发事件/通知）。
@@ -142,6 +156,17 @@ class ModHost extends ChangeNotifier {
       return true;
     }
     _entries[modId] = entry.copyWith(enabled: true);
+    // ★ 审计 A#9：disable 已撤销贡献，enable 按安装期记忆回填（消除单向状态机）。
+    final List<ModSlotContribution>? remembered = _slotMemory[modId];
+    if (remembered != null) {
+      for (final ModSlotContribution c in remembered) {
+        try {
+          slots.register(c);
+        } catch (_) {
+          // 单条恢复失败不阻断启用（下次 disable/enable 会再试）。
+        }
+      }
+    }
     _emit(modId, ModHostState.enabled);
     _notify();
     return true;
@@ -150,8 +175,8 @@ class ModHost extends ChangeNotifier {
   /// 停用 Mod（幂等：已停用时直接返回 `true`）。
   ///
   /// 停用会立即 `revokeAll` 撤销运行期授权，并撤销该 Mod 在 [slots] 中的
-  /// 全部贡献（`unregisterMod`）：再次启用后必须重新授权才能调用能力，且
-  /// slot 贡献**不会自动回填**（需重新安装）。
+  /// 全部贡献（`unregisterMod`）：再次启用后必须重新授权才能调用能力；
+  /// slot 贡献由 [rememberSlots] 记忆在 enable 时自动回填（v28.4 起）。
   bool disable(String modId) {
     if (_disposed) {
       return false;

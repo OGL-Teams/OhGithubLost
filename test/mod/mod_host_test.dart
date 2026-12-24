@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/contract/capability.dart';
 import 'package:ohgithublost/kernel/boot/trust_warnings.dart';
 import 'package:ohgithublost/kernel/bridge_registry.dart';
 import 'package:ohgithublost/kernel/contract/error_model.dart';
@@ -354,6 +355,54 @@ void main() {
         () async => 'read-ok',
       );
       expect(read, 'read-ok');
+    });
+
+    test('能力目录与契约描述符表对齐（审计 A #21：不得再出现 8 vs 22 的漂移）', () {
+      final Set<String> contract =
+          OgLCapabilities.all.map((OgLCapabilityDescriptor d) => d.id).toSet();
+      expect(ModCapability.all.toSet(), contract,
+          reason: 'ModCapability.all 必须与 OgLCapabilities.all 同集合');
+      expect(ModCapability.all.length, contract.length,
+          reason: '契约 22 项各自只应出现一次');
+      for (final OgLCapabilityDescriptor d in OgLCapabilities.all) {
+        expect(ModCapability.isKnown(d.id), isTrue, reason: d.id);
+        // 写入类 = 非只读（write / dangerous）；只读能力不需要写前审计。
+        expect(
+          ModCapability.isWrite(d.id),
+          d.risk != OgLCapabilityRisk.read,
+          reason: d.id,
+        );
+      }
+      expect(ModCapability.isKnown('evil.capability'), isFalse);
+      // 既有 8 个常量名保持不变（引用方不受影响）。
+      for (final String legacy in <String>[
+        ModCapability.storageRead,
+        ModCapability.storageWrite,
+        ModCapability.netFetch,
+        ModCapability.uiSlot,
+        ModCapability.clipboardRead,
+        ModCapability.clipboardWrite,
+        ModCapability.logWrite,
+        ModCapability.audioPlay,
+      ]) {
+        expect(ModCapability.all, contains(legacy));
+      }
+    });
+
+    test('新增的 14 项能力不再以 unknown_capability 被拒（改为按声明/授权裁决）', () {
+      final ModPermGateway gateway = ModPermGateway(
+        onAudit: (ModPermAuditEvent event) {},
+      );
+      gateway.register(_manifest('com.a.two', <String>{'audio.record'}));
+      expect(gateway.check('com.a.two', 'audio.record').reason,
+          ModPermReason.notGranted,
+          reason: '已登记且已声明 → 只差授权，不得再落到 unknown_capability');
+      expect(gateway.grant('com.a.two', <String>{'audio.record'}),
+          <String>{'audio.record'});
+      expect(gateway.check('com.a.two', 'audio.record').allowed, isTrue);
+      // 契约未登记的能力依然是未知能力（默认拒绝不松口）。
+      expect(gateway.check('com.a.two', 'evil.capability').reason,
+          ModPermReason.unknownCapability);
     });
   });
 

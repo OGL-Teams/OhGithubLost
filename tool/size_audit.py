@@ -29,7 +29,8 @@ BASELINE = {
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
     'lib/domain/ix/ix_download.dart': (1677, 600),
     'lib/surface/pages/search_page.dart': (1987, 600),
-    'lib/surface/pages/issue_page.dart': (1383, 600),
+    # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
+    'lib/surface/pages/issue_page.dart': (1580, 600),
     'lib/base/net/net_dns.dart': (1284, 600),
     'lib/surface/settings.dart': (1253, 60),
     'lib/base/disk/disk_cache.dart': (1157, 600),

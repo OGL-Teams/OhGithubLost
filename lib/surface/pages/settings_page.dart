@@ -974,11 +974,9 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _downloadBuiltinFont(ThemeData theme, String id) async {
     try {
       _notifier.info(_t('uiFontLoading'));
-      await OgLFontLoader.instance.ensureLoaded(OgLCustomFont(
-        id: id,
-        name: id,
-        source: OgLBuiltinFonts.urlsOf(id).first,
-      ));
+      // ★ v28.4（审计 B1#9）：走多镜像顺序尝试（此前只取第一个地址，
+      //   `ensureBuiltinFont` 的镜像回退成了死代码）。
+      await OgLFontLoader.instance.ensureBuiltinFont(id);
       await _settings.setUiFont(id);
       if (mounted) {
         _notifier.success(_t('uiFontDone'));

@@ -12,6 +12,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../kernel/log/og_l_log_file.dart';
 import '../../core/i18n/og_l_i18n.dart';
 import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
@@ -127,7 +128,12 @@ class OgLModSlotNodeView extends StatelessWidget {
       case 'divider':
         return const Divider(height: 1);
       default:
-        // 未知节点：渲染轻量占位（注册表校验已拒绝未知类型，防御性兜底）。
+        // 未知节点：记事件码 OGL-MOD-603 并渲染零占位（注册表校验已拒绝未知类型，防御性兜底）。
+        OgLLogFile.line(
+          'MOD',
+          '[OGL-MOD-603] 未知描述树节点已忽略：type=$type',
+          level: 'WARN',
+        );
         return const SizedBox.shrink();
     }
   }

@@ -174,8 +174,14 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
       //   拿它的 topics 回填会把刚保存的新值又盖回旧值（用户看到「保存后丢了」）。
       List<String>? savedTopics;
       if (_topicsKnown) {
-        savedTopics =
-            await widget.surface.domain.api.updateTopics(_full, _topicsValue);
+        // ★ v28.4（审计 A#12）：话题保存走领域端口（DomainResult 结果化）。
+        final tr = await widget.surface.domain.repoPorts
+            .updateTopics(_full, _topicsValue);
+        if (tr.isOk) {
+          savedTopics = tr.valueOrNull;
+        } else {
+          throw tr.errorOrNull ?? StateError('topics');
+        }
       }
       OgLAppLog.instance.result('仓库', repoT('basicInfoUpdated'), _full);
       if (mounted) {

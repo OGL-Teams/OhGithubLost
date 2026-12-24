@@ -60,3 +60,15 @@
 - [x] Mod 包安装驱动贡献槽：`lib/mod/mod_package_installer.dart`（slots/*.json 自动注册、disable/remove 撤销）+ 示例包 `examples/mods/hello`
 - [x] 门禁 33 → 34 支（`arch.domain_result`）
 - [ ] 仍未做：`ix_download` 拆分、search/settings/issue 页面切片、`mod_ui_bridge` 在真实安装流程的端到端 widget 测试、P3/P4 余项
+
+## I. 功能完整性审计修复批（2026-12-24，随 28.4.0；报告 audit13/a-core.md、b1-surface.md、c1-flows.md）
+- [x] Mod 自动安装入口 `lib/mod/mod_bootstrap.dart` + `main.dart` 启动扫描 `<应用根>/mods/`
+- [x] `ModHost` disable→enable 回填 slot 贡献；Mod 能力目录对齐 22 项（契约同源）
+- [x] 设置页 Mod 贡献 `onAction`（https 打开 / 日志）；未知描述树节点记 `OGL-MOD-603`
+- [x] 启动执行 `PlatformCapabilityRegistry.probeAll()` + `kernel.runProbes()`
+- [x] `ModManifest.minContract` 校验；`ModLoader` entry 存在性无条件校验
+- [x] `new_repo_page`/`repo_settings_tab` 改走 `RepoPorts`；`ActionRunner`/事件带 `traceId`
+- [x] 下载通知横幅 `IxNoticeStrip`；`inAppOnly` 投递语义；内置字体多镜像回退
+- [x] Issue 里程碑选择器 + 指派人候选多选；`issue_page` 基线 1383→1564
+- [x] 320dp/3.2× 溢出修复（profile/network/legal/action_log/branch_sheet/code_editor）
+- [ ] 未做：里程碑/标签管理 CRUD 页面、通知历史 UI、UI 偏好持久化（readUiPref/writeUiPref）、`SelectionController` 页面采用、下载通知文案层次（domain 禁 i18n）、C1 报告的 `OGL-DL-408` 分类修正、OAuth 默认 client id 空导致登录卡片隐藏

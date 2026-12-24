@@ -44,8 +44,10 @@ import 'kernel/diagnostics.dart';
 import 'kernel/kernel.dart';
 import 'kernel/log/og_l_diagnostics_file_sink.dart';
 import 'kernel/log/og_l_log_file.dart';
+import 'mod/mod_bootstrap.dart';
 import 'mod/mod_module.dart';
 import 'platform/platform.dart';
+import 'platform/platform_capability_registry.dart';
 import 'surface/surface_bridge.dart';
 import 'surface/view/boot_splash.dart';
 
@@ -55,7 +57,7 @@ import 'surface/view/boot_splash.dart';
 /// `tool/version_sync.py` 强制校验（不一致直接失败）。
 /// 历史上这里曾长期停留在 `7.4.0` 而 pubspec 已到 9.x，导致「关于」页与
 /// 诊断日志谎报版本；该脚本就是为杜绝这类漂移而存在。
-const String kOgLAppVersion = '28.3.0';
+const String kOgLAppVersion = '28.4.0';
 
 /// 发布构建注入的引导清单 JSON（由 `--dart-define-from-file` 提供；调试构建为空）。
 ///
@@ -504,6 +506,39 @@ void main() async {
     if (deferredWarmTask != null) {
       OgLStartupIdle.run(deferredWarmTask, label: '着色器兜底预热');
     }
+    // ★ v28.4（审计 A#6/#11）：平台能力握手 + 内核环境探针——此前两者零调用，
+    //   平台能力恒为默认可用、网关 platform_unavailable 分支与 OGL-PROBE 码永不生效。
+    OgLStartupIdle.run(() async {
+      try {
+        await PlatformCapabilityRegistry.instance.probeAll();
+      } catch (error) {
+        OgLAppLog.instance
+            .add('启动', '平台能力探测失败：$error', severity: OgLNoticeSeverity.warning);
+      }
+      try {
+        await kernel.runProbes();
+      } catch (error) {
+        OgLAppLog.instance
+            .add('启动', '内核探针失败：$error', severity: OgLNoticeSeverity.warning);
+      }
+      // ★ v28.4（审计 A#1）：扫描 <应用根>/mods 自动安装（目录放置即安装）。
+      try {
+        final ModBootstrapReport br =
+            await ModBootstrap.installFromAppDir(modModule.host);
+        if (br.installed > 0 || br.failed > 0) {
+          OgLAppLog.instance.add(
+            'Mod',
+            '启动自动安装：成功 ${br.installed} / 失败 ${br.failed}'
+                '（扫描 ${br.scanned}）',
+            severity: br.failed > 0
+                ? OgLNoticeSeverity.warning
+                : OgLNoticeSeverity.info,
+          );
+        }
+      } catch (_) {
+        // ModBootstrap 自身永不抛；此处再兜底一次（不影响启动）。
+      }
+    }, label: '环境探针与 Mod 自动安装');
 
     // ★ 运行时门禁：首屏之后各采集层巡检一次。发现 degradation 时写
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，

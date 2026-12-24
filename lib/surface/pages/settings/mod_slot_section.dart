@@ -8,8 +8,12 @@
 /// → 本分组 → [OgLModSlotView] 渲染。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../controller/link_opener.dart';
+import '../../controller/notice_center.dart';
 import '../../surface_bridge.dart';
 import '../../view/mod/mod_ui_bridge.dart';
 import '../../view/widgets/settings/settings_group.dart';
@@ -22,6 +26,30 @@ class OgLModSlotSection extends StatelessWidget {
   /// 表面桥（slot 快照来源）。
   final SurfaceBridge surface;
 
+  /// 动作分发（审计 A#4）：此前 onAction 未传 → Mod 按钮永远禁用。
+  ///
+  /// - `openUrl`：仅 https（注册表已白名单校验，渲染层再次校验 + tryParse）；
+  /// - `log`：写一条宿主日志（非敏感，限 200 字）。
+  void _dispatchAction(Map<String, Object?> action) {
+    final Object? kind = action['action'];
+    if (kind == 'openUrl') {
+      final Object? raw = action['url'];
+      if (raw is String && raw.startsWith('https://') && raw.length <= 500) {
+        final Uri? uri = Uri.tryParse(raw);
+        if (uri != null && uri.scheme == 'https') {
+          unawaited(openExternalLink(uri));
+        }
+      }
+      return;
+    }
+    if (kind == 'log') {
+      final Object? msg = action['message'];
+      if (msg is String && msg.isNotEmpty && msg.length <= 200) {
+        OgLAppLog.instance.add('Mod', msg);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Map<String, Object?>> nodes =
@@ -31,7 +59,10 @@ class OgLModSlotSection extends StatelessWidget {
     }
     return OgLSettingsGroup(
       children: <Widget>[
-        OgLModSlotView(nodes: nodes),
+        OgLModSlotView(
+          nodes: nodes,
+          onAction: _dispatchAction,
+        ),
       ],
     );
   }

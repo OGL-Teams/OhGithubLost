@@ -10,6 +10,30 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.4.0（2026-12-24 · 正式版）
+
+> 功能完整性审计修复批：Mod 自动安装与启停回填、贡献按钮动作分发、启动探针、领域端口接入、里程碑/指派人、下载通知横幅与投递语义、溢出修复。
+> Functional-completeness fixes from the audit batch.
+
+### 新增 / Added
+
+- `lib/mod/mod_bootstrap.dart`：启动扫描 `<应用根>/mods/` 自动安装（幂等、逐项错误）；`ModManifest.minContract` 校验。
+  Startup Mod auto-install and manifest min-contract check.
+- 议题里程碑选择器与指派人候选多选。
+
+### 改进 / Improved
+
+- `ModHost.rememberSlots` + enable 回填；`OgLModSlotSection` onAction（https/log）；未知节点记 `OGL-MOD-603`。
+  Slot restore on enable, slot action dispatch, unknown-node code.
+- `main.dart` 启动 `probeAll` + `kernel.runProbes`；`new_repo`/话题走 `RepoPorts`。
+  Startup probes and domain port routing.
+- `ActionRunner` 追踪上下文；事件附 `traceId`；`net.healthChanged` 键对齐。
+
+### 修复 / Fixed
+
+- 下载通知横幅 `IxNoticeStrip`；`inAppOnly` 投递语义；内置字体镜像回退。
+  Download notice strip, in-app-only delivery, font mirror fallback.
+
 ## 28.3.0（2026-12-24 · 正式版）
 
 > DomainResult 领域实接（RepoPorts）、ModuleLayer.mod 档落地（mod.host）、Mod 包安装驱动界面贡献 + 示例包、门禁 34 支。

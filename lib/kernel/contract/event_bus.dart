@@ -8,6 +8,8 @@
 /// - **事件不可变**：`DomainEvent` 字段全 `final`，payload 约定为不可变/JSON 安全的值。
 library;
 
+import 'trace.dart';
+
 /// 领域事件（不可变）。[type] 建议用 `domain.subject` 形式，如 `account.switched`。
 class DomainEvent {
   DomainEvent({
@@ -140,7 +142,11 @@ abstract final class OgLDomainBus {
     String type, [
     Map<String, Object?> payload = const <String, Object?>{},
   ]) {
-    instance.emit(DomainEvent(type: type, payload: payload));
+    instance.emit(DomainEvent(
+      type: type,
+      payload: payload,
+      traceId: OgLTrace.current,
+    ));
   }
 }
 

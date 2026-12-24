@@ -62,6 +62,11 @@ export '../domain/ix/ix_download.dart'
 export '../domain/ix/ix_download_error.dart'
     show IxDownloadError, IxDownloadErrorKind;
 
+/// 运行告警（通知中心）的**数据形状**：页面只读 `title` / `message` / `level` /
+/// `dismissible`，**隐藏** `IxNotificationCenter` 本体（它只能经
+/// `SurfaceBridge.domain.notifications` 取用，页面不得自行 new）。
+export '../domain/ix/ix_notify.dart' show IxNotification, IxNotificationLevel;
+
 /// 第一跳解析：页面用它把「需认证的地址」换成短期签名地址（令牌不出设备）。
 export '../domain/ix/ix_presign.dart' show IxPresign;
 
