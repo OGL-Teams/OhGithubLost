@@ -614,7 +614,7 @@ class _IssuePageState extends State<IssuePage> {
                                 value: chosen.contains(login),
                                 dense: true,
                                 title: Text(login),
-                                onChanged: _dialogBusy
+                                onChanged: _dialogBusy.value
                                     ? null
                                     : (bool? value) {
                                         setLocal(() {
@@ -633,13 +633,13 @@ class _IssuePageState extends State<IssuePage> {
             ),
             actions: <Widget>[
               TextButton(
-                onPressed: _dialogBusy
+                onPressed: _dialogBusy.value
                     ? null
                     : () => Navigator.of(dialogContext).pop(),
                 child: Text(_t('cancel')),
               ),
               FilledButton(
-                onPressed: _dialogBusy
+                onPressed: _dialogBusy.value
                     ? null
                     : () => Navigator.of(dialogContext).pop(chosen.toList()),
                 child: Text(_t('save')),

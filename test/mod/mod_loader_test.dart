@@ -74,14 +74,15 @@ void main() {
       expect(result.package!.toJson()['files'], 4);
     });
 
-    test('entry 为非白名单扩展名（lib/main.dart）不阻断导入', () async {
+    test('entry 指向包内不存在的文件一律拒绝（无论扩展名）', () async {
       final Directory root = _tempRoot();
       _write(root, 'mod.json', _manifest(entry: 'lib/main.dart'));
 
       final ModLoadResult result = await loader.loadDirectory(root.path);
 
-      expect(result.ok, isTrue);
-      expect(result.package!.manifest.entry, 'lib/main.dart');
+      // ★ v28.4（审计 A#16）：此前仅对白名单扩展名校验存在性，.dart 可绕过。
+      expect(result.ok, isFalse);
+      expect(result.errors.join(), contains('entry'));
     });
 
     test('目录尾部斜杠与前置空白被规范化', () async {

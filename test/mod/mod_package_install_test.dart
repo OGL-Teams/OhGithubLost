@@ -119,7 +119,7 @@ void main() {
     expect(out.first.node['type'], 'column');
   });
 
-  test('禁用撤销贡献；再次启用不回填（需重新安装）', () async {
+  test('禁用撤销贡献；再次启用按安装期记忆回填', () async {
     final ({ModHost host, ModSlotRegistry slots}) h = _isolatedHost();
     final Directory pkg = _validPackage();
     await _installer.installDirectory(pkg.path, h.host);
@@ -131,8 +131,8 @@ void main() {
     expect(h.slots.length, 0);
 
     expect(h.host.enable('ogl.hello'), isTrue);
-    expect(h.slots.contributionsOf(ModSlotId.settingsSection), isEmpty,
-        reason: '启用不回填 slot 贡献');
+    expect(h.slots.contributionsOf(ModSlotId.settingsSection), hasLength(1),
+        reason: 'v28.4：启用时按安装期记忆回填 slot 贡献（审计 A#9）');
   });
 
   test('卸载移除登记与贡献，且幂等', () async {

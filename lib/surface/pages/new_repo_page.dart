@@ -112,7 +112,7 @@ class _NewRepoPageState extends State<NewRepoPage> {
       return const FormSubmitOk();
     }
     final String message = _t('createFailed',
-        <String, Object?>{'error': ogLUserError(r.errorOrNull)});
+        <String, Object?>{'error': ogLUserError(r.errorOrNull ?? r)});
     OgLAppLog.instance.add(
       _t('title'),
       message,
