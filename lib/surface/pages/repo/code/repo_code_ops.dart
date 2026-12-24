@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../kernel/contract/disk_types.dart';
 import '../../../controller/clipboard_x.dart';
 import '../../../controller/error_presenter.dart';
 import '../../../controller/gh_format.dart';

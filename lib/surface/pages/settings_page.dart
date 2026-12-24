@@ -638,6 +638,8 @@ class _SettingsPageState extends State<SettingsPage> {
     String? sharedTag,
   }) {
     final ThemeData theme = Theme.of(context);
+    // 分组 id（`sect:interface` → `interface`）：trailing 与点按都用它。
+    final String id = (sharedTag ?? '').replaceFirst('sect:', '');
     final Color fg =
         danger ? theme.colorScheme.error : theme.colorScheme.onSurface;
     return ListTile(
