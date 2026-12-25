@@ -54,13 +54,13 @@ export '../domain/gh/oauth/gh_oauth.dart'
 export '../domain/gh/repo_file_service.dart'
     show RepoFileItemResult, RepoFilePhase, RepoFileProgress, RepoFileResult;
 
-/// 下载：暴露任务 / 分类 / 状态，**隐藏**下载管理器。
-export '../domain/ix/ix_download.dart'
-    show IxDownloadCategory, IxDownloadStatus, IxDownloadTask;
-
 /// 下载失败的结构化分类（页面按 kind 映射本地化文案，而不是回显域层中文）。
 export '../domain/ix/download/ix_download_error.dart'
     show IxDownloadError, IxDownloadErrorKind;
+
+/// 下载：暴露任务 / 分类 / 状态，**隐藏**下载管理器。
+export '../domain/ix/ix_download.dart'
+    show IxDownloadCategory, IxDownloadStatus, IxDownloadTask;
 
 /// 运行告警（通知中心）的**数据形状**：页面只读 `title` / `message` / `level` /
 /// `dismissible`，**隐藏** `IxNotificationCenter` 本体（它只能经

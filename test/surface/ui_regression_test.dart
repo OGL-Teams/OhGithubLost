@@ -488,8 +488,8 @@ void main() {
           reason: '行内左右内边距必须相等');
       expect(grp.contains('vertical: OgLSpace.md'), isTrue,
           reason: '行内上下间距必须统一');
-      final String font = File('lib/surface/controller/theme/font_loader.dart')
-          .readAsStringSync();
+      final String font =
+          File('lib/surface/controller/font_loader.dart').readAsStringSync();
       expect(font.contains('systemTemp'), isFalse, reason: '字体缓存不得放临时目录');
       expect(font.contains('_looksLikeFont'), isTrue, reason: '字体必须做魔数校验');
       expect(font.contains('_inFlight'), isTrue, reason: '并发加载必须合并');
