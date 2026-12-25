@@ -18,6 +18,7 @@ import '../../settings.dart';
 import '../../surface_bridge.dart';
 import '../../view/motion/animations.dart';
 import '../../view/tokens/og_l_icons.dart';
+import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 import '../../view/widgets/flat_list.dart';
 import './rows.dart';
@@ -54,12 +55,27 @@ class OgLSettingsAccelSection {
   /// 统一提示入口。
   OgLNotifier get _notifier => host.notifier;
 
+  /// 最近一次 `tiles(context, …)` 传入的上下文（弹窗类方法在里面用）。
+  BuildContext? _currentContext;
+
+  /// 小标题行（与 settings/rows.dart 的副标题同样式）。
+  Widget _subTitle(ThemeData theme, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.xxs),
+        child: Text(
+          text,
+          style: theme.textTheme.labelLarge
+              ?.copyWith(color: theme.colorScheme.primary),
+        ),
+      );
+
   /// 展示加速段（总开关 + 条件内容）。
   List<Widget> tiles(
     BuildContext context,
     ThemeData theme,
     OgLSettings value,
   ) {
+    _currentContext = context;
     final List<Widget> tiles = <Widget>[
       OgLSettingsSwitchRow(
         title: OgLI18n.instance.t('settings', 'accelTitle'),
@@ -117,7 +133,7 @@ class OgLSettingsAccelSection {
                   // ── 适用范围：哪些资源允许走通道 ──────────────────────
                   // 前缀式代理开放的端点有限（有的能转 Release 附件却转不了仓库图片），
                   // 写死"哪些加速"必然有人用不了，所以逐项可关。
-                  ogLSettingsSubTitle(
+                  _subTitle(
                       theme, OgLI18n.instance.t('settings', 'accelScopes')),
                   OgLSettingsRow(
                       title: OgLI18n.instance.t('settings', 'accelScopesHint')),
@@ -125,13 +141,13 @@ class OgLSettingsAccelSection {
                   for (final OgLAccelScope scope in OgLAccelScope.values)
                     if (scope.id != 'actionLog' && scope.id != 'avatarImage')
                       OgLSettingsSwitchRow(
-                        title: ogLT(scope.labelKey),
+                        title: OgLI18n.instance.t('settings', scope.labelKey),
                         value: value.accelScopeEnabled(scope),
                         onChanged: (bool on) =>
                             unawaited(host.surface.setAccelScope(scope, on)),
                       ),
                   const OgLSettingsInsetDivider(height: 24),
-                  ogLSettingsSubTitle(
+                  _subTitle(
                       theme, OgLI18n.instance.t('settings', 'accelChannels')),
                   // 说明一行：通道由用户自备，本应用不预置任何通道。
                   OgLSettingsRow(
@@ -324,7 +340,9 @@ class OgLSettingsAccelSection {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               const Text('· '),
-                              Expanded(child: Text(ogLT(key))),
+                              Expanded(
+                                  child: Text(
+                                      OgLI18n.instance.t('settings', key))),
                             ],
                           ),
                         ),
@@ -455,6 +473,8 @@ class OgLSettingsAccelSection {
 
   /// 添加自定义通道（名称 + https 地址）。
   Future<void> ogLSettingsAddAccelChannel() async {
+    // 原实现从 State 取 context；这里由 tiles() 传入的宿主 context 缓存。
+    final BuildContext? ctx = _currentContext;
     final TextEditingController name = TextEditingController();
     final TextEditingController url = TextEditingController();
     final bool? ok = await host.showOgLDialog<bool>(
@@ -467,10 +487,12 @@ class OgLSettingsAccelSection {
           children: <Widget>[
             // 先讲清约束再让人填：自定义通道**只支持前缀式代理**
             // （如 GHproxy 项目），且可能缺失部分代理端点。
-            Text(
-              OgLI18n.instance.t('common', 'accelPrefixOnlyTitle'),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            Builder(builder: (BuildContext c) {
+              return Text(
+                OgLI18n.instance.t('common', 'accelPrefixOnlyTitle'),
+                style: Theme.of(c).textTheme.titleSmall,
+              );
+            }),
             const SizedBox(height: OgLSpace.sm),
             MarkdownBody(
               data: OgLI18n.instance.t('common', 'accelPrefixOnlyBody'),

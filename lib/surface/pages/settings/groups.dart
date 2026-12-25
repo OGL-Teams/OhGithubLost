@@ -10,7 +10,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../kernel/kernel.dart';
 import '../../../kernel/log/og_l_log_file.dart';
+import '../../controller/feedback/choice_dialog.dart';
 import '../../controller/feedback/clipboard_x.dart';
 import '../../controller/feedback/error_presenter.dart';
 import '../../controller/feedback/notifier.dart';
@@ -26,11 +28,16 @@ import '../../core/i18n/og_l_language_names.dart';
 import '../../settings.dart';
 import '../../surface_bridge.dart';
 import '../../types.dart';
+import '../../view/async/async_view.dart';
 import '../../view/motion/animations.dart';
+import '../../view/theme.dart';
 import '../../view/tokens/og_l_code_palette.dart';
 import '../../view/tokens/og_l_font.dart';
 import '../../view/tokens/og_l_icons.dart';
+import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
+import '../../view/widgets/code_editor_field.dart';
+import '../../view/widgets/settings/settings_group.dart';
 import '../about_page.dart';
 import '../legal_text_page.dart';
 import '../onboarding_page.dart';
@@ -182,7 +189,8 @@ class OgLSettingsGroups {
 
   /// 预览当前动效档位：用一张临时卡片做一次入场动画。
 
-  Future<void> ogLSettingsPreviewMotion() => showDialog<void>(
+  Future<void> ogLSettingsPreviewMotion(BuildContext context) =>
+      showDialog<void>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
           title: Text(OgLI18n.instance.t('settings', 'motionPreview')),
@@ -319,7 +327,7 @@ class OgLSettingsGroups {
     }
   }
 
-  void ogLSettingsOpenOnboarding() {
+  void ogLSettingsOpenOnboarding(BuildContext context) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => OnboardingPage(
@@ -333,7 +341,7 @@ class OgLSettingsGroups {
 
   /// 打开关于页（全屏子页面）。
 
-  void ogLSettingsOpenAbout() {
+  void ogLSettingsOpenAbout(BuildContext context) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => AboutPage(
@@ -423,7 +431,8 @@ class OgLSettingsGroups {
   // ───────────────────────── 各分组 ─────────────────────────
 
   /// **界面**分组：明暗 / 主题色 / 密度 / 文字缩放 / 动效档位 / 减少动效 / 语言。
-  Widget ogLSettingsInterfaceGroup(ThemeData theme, OgLSettings value) {
+  Widget ogLSettingsInterfaceGroup(
+      BuildContext context, ThemeData theme, OgLSettings value) {
     final int motion =
         value.motionLevel.clamp(0, ogLSettingsMotionShort.length - 1).toInt();
     return OgLSettingsGroup(
@@ -517,7 +526,7 @@ class OgLSettingsGroups {
         OgLSettingsActionRow(
           title: OgLI18n.instance.t('settings', 'motionPreview'),
           icon: OgLIcons.playCircleOutline,
-          onTap: () => unawaited(ogLSettingsPreviewMotion()),
+          onTap: () => unawaited(ogLSettingsPreviewMotion(context)),
         ),
         const OgLSettingsInsetDivider(),
         OgLSettingsSwitchRow(
@@ -620,7 +629,7 @@ class OgLSettingsGroups {
             indent: OgLSettingsIndent.step,
             title: OgLI18n.instance.t('settings', 'uiFontManage'),
             icon: OgLIcons.folderSpecialOutlined,
-            onTap: () => ogLSettingsManageCustomFonts(value),
+            onTap: () => ogLSettingsManageCustomFonts(context, value),
           ),
         ],
       ],
@@ -711,7 +720,8 @@ class OgLSettingsGroups {
   }
 
   /// 私有字体管理：添加（本地文件 / 链接）与删除。
-  Future<void> ogLSettingsManageCustomFonts(OgLSettings value) async {
+  Future<void> ogLSettingsManageCustomFonts(
+      BuildContext context, OgLSettings value) async {
     final String? action = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) => SimpleDialog(
@@ -750,7 +760,7 @@ class OgLSettingsGroups {
     if (action == 'file') {
       await ogLSettingsAddFontFromLocal();
     } else if (action == 'url') {
-      await ogLSettingsAddFontFromUrl();
+      await ogLSettingsAddFontFromUrl(context);
     } else if (action.startsWith('del:')) {
       final String id = action.substring(4);
       try {
@@ -784,7 +794,7 @@ class OgLSettingsGroups {
   }
 
   /// 从链接添加：下载字节 → 落盘 → 注册。
-  Future<void> ogLSettingsAddFontFromUrl() async {
+  Future<void> ogLSettingsAddFontFromUrl(BuildContext context) async {
     final TextEditingController controller = TextEditingController();
     final String? url = await showDialog<String>(
       context: context,
@@ -1148,18 +1158,18 @@ class OgLSettingsGroups {
   /// 顺带把危险动作（重置）从"维护"里摘出去 —— 它现在单独在危险区，
 
   /// 不再和"权限与引导"当邻居。
-  Widget ogLSettingsAboutGroup() => OgLSettingsGroup(
+  Widget ogLSettingsAboutGroup(BuildContext context) => OgLSettingsGroup(
         children: <Widget>[
           ogLSettingsNavTile(
             icon: OgLIcons.privacyTipOutlined,
             title: OgLI18n.instance.t('settings', 'permissionsGuide'),
-            onTap: ogLSettingsOpenOnboarding,
+            onTap: () => ogLSettingsOpenOnboarding(context),
           ),
           const OgLSettingsInsetDivider(),
           ogLSettingsNavTile(
             icon: OgLIcons.infoOutline,
             title: OgLI18n.instance.t('shell', 'about'),
-            onTap: ogLSettingsOpenAbout,
+            onTap: () => ogLSettingsOpenAbout(context),
           ),
           const OgLSettingsInsetDivider(),
           ogLSettingsNavTile(

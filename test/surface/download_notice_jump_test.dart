@@ -62,7 +62,7 @@ void main() {
 
   test('后端顺延实现钉进源码（stem (i).ext 探测到第一个不存在的序号）', () {
     final String source =
-        File('lib/domain/ix/ix_download_backend_io.dart').readAsStringSync();
+        File('lib/domain/ix/download/ix_download_backend_io.dart').readAsStringSync();
     expect(source, contains('resolveUniqueSavePath'), reason: '原生后端必须覆写重名裁决');
     expect(source, contains('_resolveDirectory'),
         reason: '_build 与裁决必须共用同一份落盘目录口径');

@@ -19,6 +19,7 @@ import '../surface_bridge.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/settings/settings_group.dart';
 import './settings/groups.dart';
@@ -272,7 +273,7 @@ class _SettingsPageState extends State<SettingsPage>
                                   _groups.ogLSettingsInterfaceSummary(value),
                               buildSections: (BuildContext c) => <Widget>[
                                 _groups.ogLSettingsInterfaceGroup(
-                                    Theme.of(c), ogLSettings.settings),
+                                    c, Theme.of(c), ogLSettings.settings),
                               ],
                             ),
                             _entryRow(
@@ -304,7 +305,7 @@ class _SettingsPageState extends State<SettingsPage>
                               sharedTag: 'sect:about',
                               subtitle: _groups.ogLSettingsAboutSummary(),
                               buildSections: (BuildContext c) => <Widget>[
-                                _groups.ogLSettingsAboutGroup(),
+                                _groups.ogLSettingsAboutGroup(c),
                                 OgLModSlotSection(surface: widget.surface),
                               ],
                             ),
