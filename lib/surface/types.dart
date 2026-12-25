@@ -42,7 +42,7 @@ export '../domain/gh/gh_models.dart'
 
 /// 用户主页 / 组织 DTO（`GhUserProfile` / `GhOrg`）。
 export '../domain/gh/gh_models_user.dart' show GhUserProfile;
-export '../domain/gh/gh_oauth.dart'
+export '../domain/gh/oauth/gh_oauth.dart'
     show
         GhOAuthWebFlow,
         // 登录页用 `const String clientId = kOgLGitHubClientId;`
@@ -59,7 +59,7 @@ export '../domain/ix/ix_download.dart'
     show IxDownloadCategory, IxDownloadStatus, IxDownloadTask;
 
 /// 下载失败的结构化分类（页面按 kind 映射本地化文案，而不是回显域层中文）。
-export '../domain/ix/ix_download_error.dart'
+export '../domain/ix/download/ix_download_error.dart'
     show IxDownloadError, IxDownloadErrorKind;
 
 /// 运行告警（通知中心）的**数据形状**：页面只读 `title` / `message` / `level` /
@@ -68,7 +68,7 @@ export '../domain/ix/ix_download_error.dart'
 export '../domain/ix/ix_notify.dart' show IxNotification, IxNotificationLevel;
 
 /// 第一跳解析：页面用它把「需认证的地址」换成短期签名地址（令牌不出设备）。
-export '../domain/ix/ix_presign.dart' show IxPresign;
+export '../domain/ix/presign/ix_presign.dart' show IxPresign;
 
 /// 内核契约：写冲突异常（HTTP 409 / 422 的结构化形态）。
 /// 页面据此把「冲突」翻译成明确原因（如"同名文件已存在"），而不是原样展示报错。

@@ -84,3 +84,13 @@
 - [x] 关于页：应用根路径 + 系统信息 + 内存
 - [x] 草稿页 `SelectionController` 多选批量删除
 - [x] 基线：issue_page 1580→1627、settings_page 2972→2977、ix_download 1677→1681
+
+## K. 目录结构按并列/主从重组（2026-12-26，随 28.6.0；纯结构，无行为变化）
+- [x] `pages/settings_page.dart` 2979 → 511；`pages/settings/{groups,accel,storage,rows}.dart` + README
+- [x] `pages/issue_page.dart` 1627 → 1372；`pages/issue/{issue_meta,issue_comments,issue_actions}.dart`
+- [x] `pages/search_page.dart` 1987 → 26 export 壳；`pages/search/{search_discover,search_results,search_shared}.dart`
+- [x] `surface/controller/{state,feedback,format,theme,guard,system}/`（26 文件移动）+ README
+- [x] `domain/gh/{api,oauth}/`、`domain/ix/{download,logs,presign}/`、`base/net/{dns,transport}/` + README
+- [x] 测试静态断言改读拆分后文件（ui_regression、shared_element）；perf_audit 登记 accel.dart 例外
+- [x] 门禁全通过；24 个垃圾 release（promo/CI-cat）改标 prerelease
+- [ ] 未做（下批）：`ix_download.dart` / `repo_file_service.dart` / `net_dns.dart` / `gh_api.dart` 大件拆件；`SettingsSectionPage` 并入 settings/；`repo_page` 余下 1159 行

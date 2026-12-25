@@ -6,10 +6,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/base/net/net_mirror.dart';
 import 'package:ohgithublost/base/net/net_retry.dart';
 import 'package:ohgithublost/base/net/net_transport.dart';
 import 'package:ohgithublost/base/net/net_types.dart';
+import 'package:ohgithublost/base/net/transport/net_mirror.dart';
 
 NetResponse _ok([String body = 'ok']) => NetResponse(
       statusCode: 200,

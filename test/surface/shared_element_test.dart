@@ -15,6 +15,26 @@ import 'package:flutter_test/flutter_test.dart';
 String _src(String relative) =>
     File('lib/surface/pages/$relative').readAsStringSync();
 
+/// 搜索页已拆为入口壳 + `search/` 三件（v28.6）：静态断言要读全部源码。
+String _srcSearch() => <String>[
+      _src('search_page.dart'),
+      _src('search/search_discover.dart'),
+      _src('search/search_results.dart'),
+      _src('search/search_shared.dart'),
+    ].join('\n');
+
+/// 议题页已拆为入口壳 + `issue/` 切片（v28.6）。
+String _srcIssue() => <String>[
+      _src('issue_page.dart'),
+      for (final String f in <String>[
+        'issue/issue_meta.dart',
+        'issue/issue_comments.dart',
+        'issue/issue_actions.dart',
+        'issue/issue_dialogs.dart',
+      ])
+        _src(f),
+    ].join('\n');
+
 void main() {
   group('共享元素成对性', () {
     test('仓库标题 tag：首页与仓库页都必须使用', () {
@@ -41,7 +61,7 @@ void main() {
       //   解法不是"发现页不准用"，而是**按来源分 scope**：tag = 前缀 + scope +
       //   key。这样两页可以各自接力，互不冲突。
       final String dashboard = _src('dashboard_page.dart');
-      final String search = _src('search_page.dart');
+      final String search = _srcSearch();
       expect(dashboard.contains("scope: 'search'"), isFalse,
           reason: '首页必须用默认 scope（home）');
       expect(search.contains("scope: 'search'"), isTrue,
@@ -58,7 +78,7 @@ void main() {
       // ★ repo 页已按 Feature Slice 拆分：议题行在 repo/repo_issues_tab.dart。
       final String repo =
           _src('repo_page.dart') + _src('repo/repo_issues_tab.dart');
-      final String issue = _src('issue_page.dart');
+      final String issue = _srcIssue();
       expect(repo.contains('ogLSharedTagIssueTitle'), isTrue,
           reason: '仓库议题列表行应把标题包成共享元素（来源侧）');
       expect(issue.contains('ogLSharedTagIssueTitle'), isTrue,
@@ -68,7 +88,7 @@ void main() {
     test('发现页打开议题时不传 sharedTitleKey（无来源行可接力）', () {
       // 发现页的议题没有对应的列表行，传 key 会让目标侧有 Hero 而来源侧
       // 没有 → 仍然只是"单向死代码"，不如明确不传。
-      final String search = _src('search_page.dart');
+      final String search = _srcSearch();
       expect(search.contains('sharedTitleKey'), isFalse);
     });
 

@@ -14,9 +14,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/base/net/io_net_transport.dart';
 import 'package:ohgithublost/base/net/net_transport.dart';
 import 'package:ohgithublost/base/net/net_types.dart';
+import 'package:ohgithublost/base/net/transport/io_net_transport.dart';
 
 /// 极简 HTTP 服务器：响应后**立即关闭**连接，但响应头里宣称 `keep-alive`。
 ///

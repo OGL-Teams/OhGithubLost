@@ -28,24 +28,24 @@ import 'gh_draft.dart';
 import 'gh_models.dart';
 import 'gh_models_user.dart';
 
-part 'gh_api_actions.dart';
-part 'gh_api_auth.dart';
-part 'gh_api_cache_remote.dart';
-part 'gh_api_checks.dart';
-part 'gh_api_commits.dart';
-part 'gh_api_drafts.dart';
-part 'gh_api_gists.dart';
-part 'gh_api_git_refs.dart';
-part 'gh_api_issues.dart';
-part 'gh_api_milestones.dart';
-part 'gh_api_notifications.dart';
-part 'gh_api_pages.dart';
-part 'gh_api_pulls.dart';
-part 'gh_api_releases.dart';
-part 'gh_api_repos.dart';
-part 'gh_api_repos_meta.dart';
-part 'gh_api_search.dart';
-part 'gh_api_users.dart';
+part 'api/gh_api_actions.dart';
+part 'api/gh_api_auth.dart';
+part 'api/gh_api_cache_remote.dart';
+part 'api/gh_api_checks.dart';
+part 'api/gh_api_commits.dart';
+part 'api/gh_api_drafts.dart';
+part 'api/gh_api_gists.dart';
+part 'api/gh_api_git_refs.dart';
+part 'api/gh_api_issues.dart';
+part 'api/gh_api_milestones.dart';
+part 'api/gh_api_notifications.dart';
+part 'api/gh_api_pages.dart';
+part 'api/gh_api_pulls.dart';
+part 'api/gh_api_releases.dart';
+part 'api/gh_api_repos.dart';
+part 'api/gh_api_repos_meta.dart';
+part 'api/gh_api_search.dart';
+part 'api/gh_api_users.dart';
 
 /// 仓库路径按段编码，保留 `/` 分隔且不会把 `#` / `?` 当成 URL 语法。
 String _ghPath(String path) =>

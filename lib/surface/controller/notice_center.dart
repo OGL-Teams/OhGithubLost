@@ -26,7 +26,7 @@ import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/tokens/og_l_icons.dart';
-import './overlays.dart';
+import './feedback/overlays.dart';
 import './system_notifier.dart';
 import 'og_l_diagnostics.dart';
 

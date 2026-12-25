@@ -15,20 +15,20 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:ohgithublost/surface/controller/app_update.dart';
+import 'package:ohgithublost/surface/controller/guard/app_update.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/view/motion/shader_warmup.dart';
 
-import './surface/controller/error_presenter.dart';
+import './surface/controller/feedback/error_presenter.dart';
+import './surface/controller/guard/permission_selftest.dart';
+import './surface/controller/guard/startup_idle.dart';
 import './surface/controller/notice_center.dart';
-import './surface/controller/permission_selftest.dart';
-import './surface/controller/startup_idle.dart';
 import './surface/pages/og_l_app.dart';
 import './surface/view/tokens/og_l_space.dart';
 import 'base/base_bootstrap.dart';
 import 'base/disk/disk_guard.dart';
 import 'base/log/log_dirs.dart';
-import 'base/net/net_guard.dart';
+import 'base/net/transport/net_guard.dart';
 import 'domain/domain_bridge.dart';
 import 'domain/ix/ix_notify.dart';
 import 'kernel/boot/boot_fs.dart';
@@ -57,7 +57,7 @@ import 'surface/view/boot_splash.dart';
 /// `tool/version_sync.py` 强制校验（不一致直接失败）。
 /// 历史上这里曾长期停留在 `7.4.0` 而 pubspec 已到 9.x，导致「关于」页与
 /// 诊断日志谎报版本；该脚本就是为杜绝这类漂移而存在。
-const String kOgLAppVersion = '28.5.0';
+const String kOgLAppVersion = '28.6.0';
 
 /// 发布构建注入的引导清单 JSON（由 `--dart-define-from-file` 提供；调试构建为空）。
 ///

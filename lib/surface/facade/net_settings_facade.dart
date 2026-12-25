@@ -4,8 +4,8 @@
 /// `SurfaceBridge` 里拆出来，桥保留同名方法转发（零破坏）。
 library;
 
-import '../controller/accel.dart';
-import '../controller/download_proxy.dart';
+import '../controller/feedback/download_proxy.dart';
+import '../controller/guard/accel.dart';
 import '../settings.dart';
 
 /// 网络设置子门面。

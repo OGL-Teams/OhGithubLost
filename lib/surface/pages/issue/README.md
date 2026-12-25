@@ -4,6 +4,9 @@
 
 | 文件 | 职责 |
 | --- | --- |
+| `issue_meta.dart` | 元信息构件：相对时间（`ogLIssueRelativeTime`）、MD3 列表行（`OgLIssueMd1Row`）、标签 / 指派人摘要行（`ogLIssueMetaSummaryRow`）、里程碑行（`ogLIssueMilestoneRows`）与 `issue_page` 分片文案 `ogLIssueT` |
+| `issue_comments.dart` | 评论区构件：单条评论卡片（`OgLIssueCommentCard`，作者 / 时间 / 自己的标记 / 编辑标记 / 操作入口 + 超长正文折叠展开）与 `kOgLCommentFoldChars` |
+| `issue_actions.dart` | AppBar「更多」操作菜单（`ogLIssueOverflowAction`）：菜单项展示 + 动作标识弹出；写操作仍在页面 State 内执行 |
 | `issue_dialogs.dart` | 议题页共用对话框（标签 / 指派 / 里程碑等）；只依赖公共层，不 import 其它切片 |
 
 约定：

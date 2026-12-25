@@ -21,9 +21,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../kernel/contract/event_bus.dart';
-import './controller/accel.dart';
+import './controller/guard/accel.dart';
 import './core/i18n/og_l_i18n.dart';
-import 'controller/error_presenter.dart';
+import 'controller/feedback/error_presenter.dart';
 
 /// 解析历史 / 手改配置里的下载并发（非法值 → 默认）。
 int _asDownloadConnections(Object? raw) {

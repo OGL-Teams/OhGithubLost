@@ -11,7 +11,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/paged_controller.dart';
+import 'package:ohgithublost/surface/controller/state/paged_controller.dart';
 
 class _Item {
   const _Item(this.id);

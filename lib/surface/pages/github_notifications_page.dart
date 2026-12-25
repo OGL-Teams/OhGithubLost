@@ -15,10 +15,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/error_presenter.dart';
-import '../controller/gh_format.dart';
-import '../controller/notifier.dart';
-import '../controller/paged_controller.dart';
+import '../controller/feedback/error_presenter.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/format/gh_format.dart';
+import '../controller/state/paged_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';

@@ -6,7 +6,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/domain/gh/gh_oauth.dart';
+import 'package:ohgithublost/domain/gh/oauth/gh_oauth.dart';
 
 void main() {
   group('OAuth Web Flow 契约', () {

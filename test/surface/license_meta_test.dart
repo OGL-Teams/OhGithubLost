@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/project_info.dart';
+import 'package:ohgithublost/surface/controller/format/project_info.dart';
 
 void main() {
   test('许可标识、名称、地址三者一致（Apache-2.0）', () {

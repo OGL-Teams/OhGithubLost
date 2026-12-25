@@ -6,14 +6,14 @@ library;
 
 import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/module.dart';
-import 'io_net_transport.dart';
 import 'net_dns.dart';
-import 'net_guard.dart';
-import 'net_mirror.dart';
 import 'net_retry.dart';
-import 'net_self_test.dart';
 import 'net_transport.dart';
 import 'net_types.dart';
+import 'transport/io_net_transport.dart';
+import 'transport/net_guard.dart';
+import 'transport/net_mirror.dart';
+import 'transport/net_self_test.dart';
 
 /// 网络连接门面。
 class NetBridge implements NetTransport {

@@ -8,8 +8,8 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/domain/ix/download/ix_download_backend_io.dart';
 import 'package:ohgithublost/domain/ix/ix_download.dart';
-import 'package:ohgithublost/domain/ix/ix_download_backend_io.dart';
 
 late IoDownloadBackend backend;
 late Directory tmp;

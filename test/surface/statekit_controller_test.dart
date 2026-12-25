@@ -4,8 +4,8 @@ library;
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/action_runner.dart';
-import 'package:ohgithublost/surface/controller/form_controller.dart';
+import 'package:ohgithublost/surface/controller/state/action_runner.dart';
+import 'package:ohgithublost/surface/controller/state/form_controller.dart';
 
 void main() {
   group('FormController', () {

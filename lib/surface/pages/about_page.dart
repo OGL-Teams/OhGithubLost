@@ -16,12 +16,12 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../kernel/kernel.dart';
-import '../controller/app_update.dart';
-import '../controller/clipboard_x.dart';
-import '../controller/notifier.dart';
-import '../controller/permission_selftest.dart';
+import '../controller/feedback/clipboard_x.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/format/project_info.dart';
+import '../controller/guard/app_update.dart';
+import '../controller/guard/permission_selftest.dart';
 import '../controller/permissions.dart';
-import '../controller/project_info.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../core/quote.dart';
 import '../surface_bridge.dart';

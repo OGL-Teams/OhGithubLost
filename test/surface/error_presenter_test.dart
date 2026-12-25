@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/error_presenter.dart';
+import 'package:ohgithublost/surface/controller/feedback/error_presenter.dart';
 import 'package:ohgithublost/surface/types.dart';
 
 void main() {

@@ -12,8 +12,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
+import 'package:ohgithublost/surface/controller/guard/permission_selftest.dart';
 import 'package:ohgithublost/surface/controller/notice_center.dart';
-import 'package:ohgithublost/surface/controller/permission_selftest.dart';
 import 'package:ohgithublost/surface/controller/permissions.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 

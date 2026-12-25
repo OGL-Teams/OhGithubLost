@@ -22,10 +22,10 @@ library;
 
 import 'dart:math';
 
-import 'net_mirror.dart';
 import 'net_retry.dart';
 import 'net_sensitive.dart';
 import 'net_types.dart';
+import 'transport/net_mirror.dart';
 
 /// 字面量 IP 是否为**禁止直连**的地址（私网 / 回环 / 链路本地 /
 /// 云元数据 `169.254.169.254` / 运营商级 NAT / 未指定）。

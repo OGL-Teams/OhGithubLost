@@ -3,20 +3,23 @@
 /// - 正文与评论都按 Markdown 渲染（README 同一条渲染管线）；
 /// - 写操作统一走「先确认 / 先编辑 → 再请求 → 失败可见（横幅 + 日志）」；
 /// - 有权限才显示入口：权限判据唯一为 `repo.permissions.push`（canPush），
-///   游客 / 无权限用户不看到点了就 403 的按钮。
+///   游客 / 无权限用户不看到点了就 403 的按钮；
+/// - 拆分布局（Feature Slice）：元信息构件在 `issue/issue_meta.dart`，评论卡片在
+///   `issue/issue_comments.dart`，AppBar 更多操作菜单在 `issue/issue_actions.dart`，
+///   对话框在 `issue/issue_dialogs.dart`；本文件只留页面壳（State + build + 写操作）。
 library;
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/async_controller.dart';
-import '../controller/error_presenter.dart';
-import '../controller/gh_format.dart';
-import '../controller/link_opener.dart';
+import '../controller/feedback/error_presenter.dart';
+import '../controller/feedback/link_opener.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/feedback/overlays.dart';
+import '../controller/format/gh_format.dart';
 import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
-import '../controller/overlays.dart';
+import '../controller/state/async_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
@@ -28,9 +31,12 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/og_l_list.dart';
 import '../view/widgets/readme_view.dart';
+import 'issue/issue_actions.dart';
+import 'issue/issue_comments.dart';
 import 'issue/issue_dialogs.dart';
+import 'issue/issue_meta.dart';
 
-/// 取 `issue_page` 分片文案。
+/// 取 `issue_page` 分片文案（本文件用；拆出的构件走同分片的 `ogLIssueT`）。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
       'issue_page',
       key,
@@ -43,34 +49,6 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
 /// GitHub 对正文有长度限制，这里取一个留有余量的本地阈值：
 /// 超限时本地即可给出清晰提示，而不是把请求打出去再被服务端拒绝。
 const int _kMaxCommentChars = 60000;
-
-/// 评论正文超过该长度时默认折叠（点「展开全文」才完整渲染）。
-const int _kCommentFoldChars = 1200;
-
-/// ISO 8601 时间 → 相对时间（人眼扫信息流时「3 天前」比「2026-07-14」省力）。
-///
-/// 与 `search_page.dart` 的同名助手同策略：只到天，超过 30 天回落绝对日期，
-/// 不引入新依赖；文案复用本分片内的 `time*` 键。
-String _relativeTime(String iso) {
-  final DateTime? time = DateTime.tryParse(iso)?.toLocal();
-  if (time == null) {
-    return iso.split('T').first;
-  }
-  final Duration delta = DateTime.now().difference(time);
-  if (delta.inMinutes < 1) {
-    return _t('timeJustNow');
-  }
-  if (delta.inMinutes < 60) {
-    return _t('timeMinutesAgo', {'count': delta.inMinutes});
-  }
-  if (delta.inHours < 24) {
-    return _t('timeHoursAgo', {'count': delta.inHours});
-  }
-  if (delta.inDays < 30) {
-    return _t('timeDaysAgo', {'count': delta.inDays});
-  }
-  return iso.contains('T') ? iso.split('T').first : iso;
-}
 
 /// 议题页 MD3 列表行（对齐 repo_page 批 7B 的 `_Md3Row`：ListTile，
 /// 56dp 单行 / 72dp 双行）。
@@ -1118,88 +1096,20 @@ class _IssuePageState extends State<IssuePage> {
     }
   }
 
-  // ───────────────────────── 构建辅助 ─────────────────────────
+  // ───────────────────────── 入口导航（菜单动作分派）─────────────────────────
 
-  /// AppBar 的更多操作菜单（有权限才有可选项）。
+  /// AppBar 的更多操作菜单（有权限才有可选项）：菜单项由 `issue_actions.dart`
+  /// 的 `ogLIssueOverflowAction` 弹出并返回动作标识，这里只按标识分派。
   Future<void> _showOverflow() async {
-    // 详情未回填时 state 为空：按「未关闭」处理（不能误显已关闭）。
-    final bool open = _state != 'closed';
-    final String action = await ogLShowSheet<String>(
-          context: context,
-          builder: (BuildContext sheetContext) => SafeArea(
-            top: false,
-            // ★ 7批C P1-2：横屏/大字号下 5 项菜单会超过面板上限，必须可滚。
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      OgLSpace.lg,
-                      OgLSpace.sm,
-                      OgLSpace.lg,
-                      OgLSpace.sm,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        _t('menu'),
-                        style: Theme.of(sheetContext).textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(OgLIcons.editOutlined),
-                    title: Text(_t('editIssue')),
-                    onTap: () => Navigator.of(sheetContext).pop('edit'),
-                  ),
-                  ListTile(
-                    leading: const Icon(OgLIcons.taskAlt),
-                    title: Text(
-                      '${_t('milestone')}'
-                      '${_milestoneTitle.isEmpty ? '' : '：$_milestoneTitle'}',
-                    ),
-                    onTap: () => Navigator.of(sheetContext).pop('milestone'),
-                  ),
-                  ListTile(
-                    leading: const Icon(OgLIcons.flagOutlined),
-                    title: Text('${_t('manage')} · ${_t('milestone')}'),
-                    onTap: () => Navigator.of(sheetContext).pop('milestones'),
-                  ),
-                  ListTile(
-                    leading: const Icon(OgLIcons.labelOutline),
-                    title: Text(
-                      '${_t('manage')} · ${_t('labels')}'
-                      '${_labels.isEmpty ? '' : ' (${_labels.length})'}',
-                    ),
-                    onTap: () => Navigator.of(sheetContext).pop('labels'),
-                  ),
-                  ListTile(
-                    leading: const Icon(OgLIcons.personOutline),
-                    title: Text(
-                      '${_t('manage')} · ${_t('assignees')}'
-                      '${_assignees.isEmpty ? '' : ' (${_assignees.length})'}',
-                    ),
-                    onTap: () => Navigator.of(sheetContext).pop('assignees'),
-                  ),
-                  ListTile(
-                    leading: Icon(open ? OgLIcons.taskAlt : OgLIcons.undo),
-                    title: Text(open ? _t('closeIssueTitle') : _t('reopen')),
-                    onTap: () => Navigator.of(sheetContext).pop('toggle'),
-                  ),
-                  ListTile(
-                    leading: Icon(
-                        _locked ? OgLIcons.lockOpen : OgLIcons.lockOutline),
-                    title: Text(_locked ? _t('unlock') : _t('lock')),
-                    onTap: () => Navigator.of(sheetContext).pop('lock'),
-                  ),
-                  const SizedBox(height: OgLSpace.sm),
-                ],
-              ),
-            ),
-          ),
-        ) ??
-        '';
+    final String action = await ogLIssueOverflowAction(
+      context: context,
+      // 详情未回填时 state 为空：按「未关闭」处理（不能误显已关闭）。
+      open: _state != 'closed',
+      milestoneTitle: _milestoneTitle,
+      labels: _labels,
+      assignees: _assignees,
+      locked: _locked,
+    );
     if (!mounted || action.isEmpty) {
       return;
     }
@@ -1229,61 +1139,17 @@ class _IssuePageState extends State<IssuePage> {
   }
 
   /// 标签 / 指派人一行摘要（详情见 AppBar 更多操作；首屏不再铺 chip 墙）。
-  Widget _metaSummaryRow(ThemeData theme, bool open) {
-    final List<String> parts = <String>[
-      '${_t('labels')} ${_labels.length}',
-      '${_t('assignees')} ${_assignees.length}',
-      if (_locked) _t('locked'),
-    ];
-    return Row(
-      children: <Widget>[
-        Icon(
-          open ? OgLIcons.taskAlt : OgLIcons.taskOutlined,
-          size: theme.textTheme.bodySmall?.fontSize,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: OgLSpace.sm),
-        Expanded(
-          child: Text(
-            parts.join(' · '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _metaSummaryRow(ThemeData theme, bool open) => ogLIssueMetaSummaryRow(
+        theme,
+        open: open,
+        labelCount: _labels.length,
+        assigneeCount: _assignees.length,
+        locked: _locked,
+      );
 
   /// 里程碑行（仅当数据带对象时插入；标题缺失不渲染空行）。
-  List<Widget> _milestoneRows(ThemeData theme, Map<Object?, Object?> raw) {
-    final Map<String, dynamic> milestone = Map<String, dynamic>.from(raw);
-    final String title = ghStr(milestone, 'title');
-    if (title.isEmpty) {
-      return const <Widget>[];
-    }
-    return <Widget>[
-      const SizedBox(height: OgLSpace.sm),
-      Row(
-        children: <Widget>[
-          Icon(
-            OgLIcons.flagOutlined,
-            size: theme.textTheme.bodySmall?.fontSize,
-            color: theme.hintColor,
-          ),
-          const SizedBox(width: OgLSpace.sm),
-          Expanded(
-            child: Text(
-              '${_t('milestone')}：$title',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-        ],
-      ),
-    ];
-  }
+  List<Widget> _milestoneRows(ThemeData theme, Map<Object?, Object?> raw) =>
+      ogLIssueMilestoneRows(theme, raw);
 
   @override
   Widget build(BuildContext context) {
@@ -1363,8 +1229,8 @@ class _IssuePageState extends State<IssuePage> {
                               'author': ghLogin(_issue).isEmpty
                                   ? OgLI18n.instance.t('common', 'unknown')
                                   : ghLogin(_issue),
-                              'time':
-                                  _relativeTime(ghStr(_issue, 'created_at')),
+                              'time': ogLIssueRelativeTime(
+                                  ghStr(_issue, 'created_at')),
                             }),
                             style: theme.textTheme.bodySmall,
                             maxLines: 2,
@@ -1446,7 +1312,7 @@ class _IssuePageState extends State<IssuePage> {
                 final Map<String, dynamic> comment = comments[index];
                 return KeyedSubtree(
                   key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
-                  child: _CommentCard(
+                  child: OgLIssueCommentCard(
                     comment: comment,
                     isMine: ghLogin(comment) == _viewerLogin &&
                         _viewerLogin.isNotEmpty,
@@ -1500,127 +1366,6 @@ class _IssuePageState extends State<IssuePage> {
             const SliverToBoxAdapter(child: SizedBox(height: OgLSpace.xl)),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 单条评论卡片：作者 / 时间 / 自己的标记 / 编辑标记 / 操作入口 +
-/// 超长正文折叠展开。
-///
-/// 与「作者本人」的区分用主题色容器 + 头像底色，避免只靠文字提示；
-/// 折叠态只截取纯文本前 [_kCommentFoldChars] 个字符渲染摘要，展开后走
-/// 与正文同一条 [`ReadmeView`] 渲染管线（Markdown 不丢失）。
-class _CommentCard extends StatefulWidget {
-  const _CommentCard({
-    required this.comment,
-    required this.isMine,
-    required this.canManage,
-    required this.onMenu,
-  });
-
-  final Map<String, dynamic> comment;
-  final bool isMine;
-  final bool canManage;
-  final VoidCallback onMenu;
-
-  @override
-  State<_CommentCard> createState() => _CommentCardState();
-}
-
-class _CommentCardState extends State<_CommentCard> {
-  bool _expanded = false;
-
-  String _initialOf(String name) {
-    final String trimmed = name.trim();
-    return trimmed.isEmpty ? '?' : trimmed.substring(0, 1).toUpperCase();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final String login = ghLogin(widget.comment);
-    final String author =
-        login.isEmpty ? OgLI18n.instance.t('common', 'unknown') : login;
-    final String createdAt = ghStr(widget.comment, 'created_at');
-    final String? updatedAt = ghStrOrNull(widget.comment, 'updated_at');
-    final bool edited =
-        updatedAt != null && updatedAt.isNotEmpty && updatedAt != createdAt;
-    final String body = ghStr(widget.comment, 'body');
-    final bool foldable = !_expanded && body.length > _kCommentFoldChars;
-    final Widget markdown = ReadmeView(
-      markdown: foldable ? '${body.substring(0, _kCommentFoldChars)}…' : body,
-      onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
-      onOpenLink: (Uri uri) {
-        unawaited(openExternalLink(uri, tag: _t('comments')));
-      },
-    );
-    return Card(
-      color: widget.isMine
-          ? theme.colorScheme.primaryContainer.withAlpha(40)
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.fromLTRB(
-              OgLSpace.md,
-              OgLSpace.sm,
-              OgLSpace.sm,
-              OgLSpace.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor:
-                      widget.isMine ? theme.colorScheme.primaryContainer : null,
-                  child: Text(
-                    _initialOf(author),
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ),
-                const SizedBox(width: OgLSpace.sm),
-                Expanded(
-                  child: Text(
-                    '$author${widget.isMine ? ' · ${_t('you')}' : ''}'
-                    '${edited ? ' · ${_t('edited')}' : ''}'
-                    ' · ${_relativeTime(createdAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-                // 评论操作入口：有权限才出现，服务端决定能否改删。
-                if (widget.canManage)
-                  IconButton(
-                    icon: const Icon(OgLIcons.moreHoriz),
-                    tooltip: _t('commentMenu'),
-                    onPressed: widget.onMenu,
-                  ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(OgLSpace.md),
-            child: AnimatedSize(
-              duration: OgLAnim.fast(context),
-              curve: OgLAnim.curve(context),
-              alignment: Alignment.topCenter,
-              child: markdown,
-            ),
-          ),
-          if (body.length > _kCommentFoldChars)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                child: Text(
-                    _expanded ? _t('collapseComment') : _t('expandComment')),
-              ),
-            ),
-        ],
       ),
     );
   }

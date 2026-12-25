@@ -7,9 +7,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../controller/gh_format.dart';
-import '../../controller/notifier.dart';
-import '../../controller/paged_controller.dart';
+import '../../controller/feedback/notifier.dart';
+import '../../controller/format/gh_format.dart';
+import '../../controller/state/paged_controller.dart';
 import '../../surface_bridge.dart';
 import '../../view/async/async_view.dart';
 import '../../view/motion/animations.dart';

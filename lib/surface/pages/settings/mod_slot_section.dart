@@ -12,7 +12,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../controller/link_opener.dart';
+import '../../controller/feedback/link_opener.dart';
 import '../../controller/notice_center.dart';
 import '../../surface_bridge.dart';
 import '../../view/mod/mod_ui_bridge.dart';

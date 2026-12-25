@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/selection_controller.dart';
+import 'package:ohgithublost/surface/controller/state/selection_controller.dart';
 
 void main() {
   group('SelectionController', () {

@@ -16,10 +16,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../kernel/kernel.dart';
-import '../controller/back_guard.dart';
-import '../controller/haptics.dart';
+import '../controller/feedback/haptics.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/guard/back_guard.dart';
 import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/base/net/net_read_cache.dart';
 import 'package:ohgithublost/base/net/net_transport.dart';
 import 'package:ohgithublost/base/net/net_types.dart';
+import 'package:ohgithublost/base/net/transport/net_read_cache.dart';
 
 NetRequest _get(String url, {Map<String, String> headers = const {}}) =>
     NetRequest(method: NetMethod.get, url: url, headers: headers);

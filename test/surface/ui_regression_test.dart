@@ -29,10 +29,25 @@ import 'package:ohgithublost/surface/view/widgets/discover_rows.dart';
 String _readSource(String relative) =>
     File('lib/surface/pages/$relative').readAsStringSync();
 
+/// 拆分后（v28.6）搜索页拆为 `search_page.dart` 入口壳 + `search/` 三个实现文件；
+/// 静态断言要读**全部**拆分后的源码（原断言语义保持不变）。
+String _readSearchSource() => <String>[
+      'search_page.dart',
+      'search/search_discover.dart',
+      'search/search_results.dart',
+      'search/search_shared.dart',
+    ].map(_readSource).join('\n');
+
+/// 发现页实现源码（v28.6 拆到 `search/search_discover.dart`；骨架/卡片在 shared）。
+String _readDiscoverSource() => <String>[
+      _readSource('search/search_discover.dart'),
+      _readSource('search/search_shared.dart'),
+    ].join('\n');
+
 void main() {
   group('页面接线（组件必须真的被页面使用）', () {
     test('发现页接入 MD3 ListTile 与 OgLIssuesFilterChips', () {
-      final String source = _readSource('search_page.dart');
+      final String source = _readDiscoverSource();
       expect(
         source,
         contains('ListTile('),
@@ -51,13 +66,13 @@ void main() {
     });
 
     test('发现页打磨契约（LTS 前打磨项，2026-11）', () {
-      final String source = _readSource('search_page.dart');
+      final String source = _readSearchSource();
 
       // ① 骨架与数据态行节奏一致：骨架列表也用 separated + Divider(height:1)，
       //    否则加载完成瞬间每行多出 1px、整列累计闪跳。
       final String skeleton = source.substring(
-        source.indexOf('class _SkeletonList'),
-        source.indexOf('class _SearchHit'),
+        source.indexOf('class OgLSearchSkeletonList'),
+        source.indexOf('class OgLSearchHit'),
       );
       expect(
         skeleton,
@@ -82,10 +97,11 @@ void main() {
         reason: '推荐 tab 的重试按钮必须用 search_page 分片的 categoryRetry',
       );
       // ③ 推荐卡 README 切片：展开后必须能再点收起（InkWell 恒可用）。
-      final String card = source.substring(
-        source.indexOf('class _RepoCard'),
-        source.indexOf('/// 发现页。'),
-      );
+      // 卡片已拆到 shared：从 `class OgLSearchRepoCard` 到下一个顶层声明。
+      final String shared = _readSource('search/search_shared.dart');
+      final int cardStart = shared.indexOf('class OgLSearchRepoCard');
+      // 卡片在 shared 文件末尾（到文件尾即其全部内容）。
+      final String card = shared.substring(cardStart);
       expect(
         card,
         contains('_readmeExpanded = !_readmeExpanded'),
@@ -472,8 +488,8 @@ void main() {
           reason: '行内左右内边距必须相等');
       expect(grp.contains('vertical: OgLSpace.md'), isTrue,
           reason: '行内上下间距必须统一');
-      final String font =
-          File('lib/surface/controller/font_loader.dart').readAsStringSync();
+      final String font = File('lib/surface/controller/theme/font_loader.dart')
+          .readAsStringSync();
       expect(font.contains('systemTemp'), isFalse, reason: '字体缓存不得放临时目录');
       expect(font.contains('_looksLikeFont'), isTrue, reason: '字体必须做魔数校验');
       expect(font.contains('_inFlight'), isTrue, reason: '并发加载必须合并');

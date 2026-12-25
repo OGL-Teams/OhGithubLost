@@ -10,7 +10,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/domain/ix/ix_download.dart';
-import 'package:ohgithublost/domain/ix/ix_presign.dart';
+import 'package:ohgithublost/domain/ix/presign/ix_presign.dart';
 
 void main() {
   group('文件名净化', () {

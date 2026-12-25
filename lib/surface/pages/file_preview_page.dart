@@ -18,16 +18,16 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../controller/accel.dart';
-import '../controller/clipboard_x.dart';
-import '../controller/download_proxy.dart';
-import '../controller/error_presenter.dart';
-import '../controller/file_preview.dart';
-import '../controller/gh_format.dart';
-import '../controller/link_opener.dart';
-import '../controller/notifier.dart';
+import '../controller/feedback/clipboard_x.dart';
+import '../controller/feedback/download_proxy.dart';
+import '../controller/feedback/error_presenter.dart';
+import '../controller/feedback/file_preview.dart';
+import '../controller/feedback/link_opener.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/format/gh_format.dart';
+import '../controller/guard/accel.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
-import '../controller/token_exit_warning.dart';
+import '../controller/guard/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

@@ -26,7 +26,7 @@ import 'dart:math';
 
 import '../../kernel/diagnostics.dart';
 import '../../kernel/environment.dart';
-import 'net_dns_platform_io.dart';
+import 'dns/net_dns_platform_io.dart';
 import 'net_transport.dart';
 
 /// DNS 解析模式。

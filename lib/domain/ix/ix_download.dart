@@ -21,14 +21,14 @@ import '../../kernel/contract/download_engine.dart';
 import '../../kernel/contract/event_bus.dart';
 import '../../kernel/contract/storage_export.dart';
 import '../../kernel/diagnostics.dart';
-import 'ix_download_backend_io.dart';
-import 'ix_download_error.dart';
-import 'ix_download_types.dart';
+import 'download/ix_download_backend_io.dart';
+import 'download/ix_download_error.dart';
+import 'download/ix_download_types.dart';
 import 'ix_notify.dart';
 
-export 'ix_download_types.dart';
+export 'download/ix_download_types.dart';
 
-part 'ix_download_integrity.dart';
+part 'download/ix_download_integrity.dart';
 
 IxDownloadErrorKind _kindOfFailure(Object error) {
   if (error is DownloadUnsupported) {

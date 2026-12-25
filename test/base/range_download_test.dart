@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/base/net/range_download.dart';
+import 'package:ohgithublost/base/net/transport/range_download.dart';
 
 void main() {
   group('OgLChunkPlan', () {

@@ -12,16 +12,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controller/accel.dart';
-import '../controller/clipboard_x.dart';
-import '../controller/download_proxy.dart';
-import '../controller/error_presenter.dart';
-import '../controller/gh_format.dart';
-import '../controller/link_opener.dart';
+import '../controller/feedback/clipboard_x.dart';
+import '../controller/feedback/download_proxy.dart';
+import '../controller/feedback/error_presenter.dart';
+import '../controller/feedback/link_opener.dart';
+import '../controller/feedback/notifier.dart';
+import '../controller/feedback/overlays.dart';
+import '../controller/format/gh_format.dart';
+import '../controller/guard/accel.dart';
+import '../controller/guard/token_exit_warning.dart';
 import '../controller/notice_center.dart';
-import '../controller/notifier.dart';
-import '../controller/overlays.dart';
-import '../controller/token_exit_warning.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';

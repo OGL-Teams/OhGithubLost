@@ -7,11 +7,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../controller/error_presenter.dart';
-import '../../controller/gh_format.dart';
+import '../../controller/feedback/error_presenter.dart';
+import '../../controller/feedback/notifier.dart';
+import '../../controller/feedback/overlays.dart';
+import '../../controller/format/gh_format.dart';
 import '../../controller/notice_center.dart';
-import '../../controller/notifier.dart';
-import '../../controller/overlays.dart';
 import '../../core/i18n/og_l_i18n.dart';
 import '../../surface_bridge.dart';
 import '../../types.dart';

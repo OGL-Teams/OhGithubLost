@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../controller/gh_format.dart';
+import '../../controller/format/gh_format.dart';
 import '../../types.dart';
 import '../../view/async/async_view.dart';
 import '../../view/theme.dart';

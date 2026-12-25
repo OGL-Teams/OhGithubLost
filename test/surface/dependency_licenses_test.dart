@@ -8,7 +8,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/controller/project_info.dart';
+import 'package:ohgithublost/surface/controller/format/project_info.dart';
 
 /// 从 pubspec 的 `dependencies:` 段抽出外部包名（排除 `flutter` 与 `sdk`）。
 Set<String> _pubspecDependencies() {

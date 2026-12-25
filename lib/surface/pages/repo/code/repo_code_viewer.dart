@@ -11,10 +11,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../controller/accel.dart';
-import '../../../controller/link_opener.dart';
+import '../../../controller/feedback/link_opener.dart';
+import '../../../controller/feedback/notifier.dart';
+import '../../../controller/guard/accel.dart';
 import '../../../controller/notice_center.dart';
-import '../../../controller/notifier.dart';
 import '../../../surface_bridge.dart';
 import '../../../types.dart';
 import '../../../view/async/async_view.dart';
