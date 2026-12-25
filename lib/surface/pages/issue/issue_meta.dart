@@ -53,7 +53,8 @@ String ogLIssueRelativeTime(String iso) {
 /// 额外支持长按（评论操作入口）与整行禁用态。
 class OgLIssueMd1Row extends StatelessWidget {
   /// 创建列表行。
-  const OgLIssueMd1Row({required this.title, this.leading, this.onTap});
+  const OgLIssueMd1Row(
+      {required this.title, this.leading, this.onTap, super.key});
 
   /// 主文。
   final String title;

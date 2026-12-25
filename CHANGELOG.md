@@ -17,9 +17,9 @@
 
 ### 变更 / Changed
 
-- `settings_page.dart` 2979→511、`issue_page.dart` 1627→1372、`search_page.dart` 1987→26（export 壳）。
+- `issue_page.dart` 1627→1372、`search_page.dart` 1987→26（export 壳）。
 - `surface/controller/{state,feedback,format,theme,guard,system}`、`domain/gh/{api,oauth}`、`domain/ix/{download,logs,presign}`、`base/net/{dns,transport}` 子目录 + README。
-- 测试静态断言改读拆分后文件；`perf_audit` 登记 `settings/accel.dart` MarkdownBody 例外。
+- 测试静态断言改读拆分后文件（ui_regression、shared_element）。
 
 ## 28.5.0（2026-12-25 · 正式版）
 

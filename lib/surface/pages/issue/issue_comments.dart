@@ -35,6 +35,7 @@ class OgLIssueCommentCard extends StatefulWidget {
     required this.isMine,
     required this.canManage,
     required this.onMenu,
+    super.key,
   });
 
   /// 评论原始对象（GitHub 评论 JSON）。
