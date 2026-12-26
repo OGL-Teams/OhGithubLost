@@ -10,6 +10,11 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.13.0（2026-12-27）
+
+- 内核化三件：模块热挂载/卸载（作用域 DI）、Mod 入口 Isolate 沙箱、逐模块 sha256 指纹校验
+- 修复：磁盘缓存 D5/D3 语义、403 主限流误判、切号重置限流、代码页编辑转圈、新建文件 CAS
+
 ## 28.12.0（2026-12-26 · 正式版）
 
 > 许可证升级为 Apache-2.0 + No Claude 附录（NC-2.0 STRICT）；新增本地排版许可全文页。
