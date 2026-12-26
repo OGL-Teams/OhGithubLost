@@ -369,9 +369,10 @@ extension on _SettingsPageState {
               final List<String> allLines = OgLAppLog.instance.entries
                   .map((OgLAppLogEntry entry) => entry.toDisplay())
                   .toList();
-              final int shown = allLines.length > _logTailShown
-                  ? _logTailShown
-                  : allLines.length;
+              final int shown =
+                  allLines.length > _SettingsPageState._logTailShown
+                      ? _SettingsPageState._logTailShown
+                      : allLines.length;
               final List<String> tail =
                   allLines.sublist(allLines.length - shown);
               return Column(
