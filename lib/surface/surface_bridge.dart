@@ -681,6 +681,9 @@ class SurfaceLayerModule extends OgLModule {
     //   账号切换后必须让只读缓存失效，否则新账号读到旧账号的缓存数据。
     OgLDomainBus.instance.on(OgLDomainEvents.accountSwitched, (DomainEvent _) {
       unawaited(bridge.domain.api.invalidateReadCache());
+      // ★ 审计 b2b #14（v28.13）：切号只清读缓存、不清限流表 —— 账号 A
+      //   额度耗尽后切到 B 仍会被「额度已耗尽」拦住。与清缓存按钮同口径。
+      bridge.domain.client.resetRateLimitStateForAccountSwitch();
     });
     // 设置里的下载并发变了 → 立即推给下载管理器（与 setDownloadConnections 同口径）。
     OgLDomainBus.instance.on(OgLDomainEvents.settingsChanged,

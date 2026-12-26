@@ -633,7 +633,14 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
     if (_busy) {
       return;
     }
-    _busy = true;
+    // ★ 审计 b2c #25（v28.13，P0）：此前 `_busy = true` 不 setState，
+    //   早退分支只改字段不触重建 → build 里 `_busy && _operationStatus.isEmpty`
+    //   仍按旧值渲染全屏 CircularProgressIndicator，code tab 永久转圈。
+    //   改为：进入/退出都用 setState，并在 finally 兜底复位。
+    setState(() {
+      _busy = true;
+      _operationStatus = '';
+    });
     GhContent? latest;
     try {
       latest = await widget.surface.domain.api.content(
@@ -643,14 +650,17 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
         refresh: true,
       );
     } catch (error) {
-      _busy = false;
-      if (!mounted) return;
-      // ★ 4A P1-4：编辑前的回源此前没有 try/catch（unawaited 调用点），
-      //   断网/限流时点「编辑」什么都没发生，异常也不留痕。
-      _notifier.warning(repoT('readFailed', {'error': ogLUserError(error)}));
+      if (mounted) {
+        // ★ 4A P1-4：编辑前的回源此前没有 try/catch（unawaited 调用点），
+        //   断网/限流时点「编辑」什么都没发生，异常也不留痕。
+        _notifier.warning(repoT('readFailed', {'error': ogLUserError(error)}));
+      }
       return;
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
-    _busy = false;
     if (!mounted) return;
     final String? latestText = latest?.text;
     if (latest == null ||

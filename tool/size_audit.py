@@ -38,7 +38,8 @@ BASELINE = {
     'lib/surface/pages/issue_page.dart': (1627, 600),
     'lib/base/net/net_dns.dart': (1284, 600),
     'lib/surface/settings.dart': (1253, 60),
-    'lib/base/disk/disk_cache.dart': (1157, 600),
+    # v28.13：审计 b2a D5/D3 修复（回读不造假 + 重读失败归 server，+20 行）。
+    'lib/base/disk/disk_cache.dart': (1177, 600),
     # v28 F10：GhRepo 新增 subscribersCount 字段（真正关注者）。
     'lib/domain/gh/gh_models.dart': (1042, 600),
 }

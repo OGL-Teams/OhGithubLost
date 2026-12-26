@@ -1094,9 +1094,19 @@ class GhClient {
         // 错误体 message 常写明 "abuse detection"。按服务端原话提示，
         // 不再一律宣称"缺少作用域"误导用户去检查 token。
         final String body403 = _snippet(response.body);
-        if (body403.contains('abuse') ||
-            body403.contains('Abuse') ||
-            body403.contains('secondary rate limit')) {
+        final String body403lc = body403.toLowerCase();
+        // ★ 审计 b2b #6（v28.13）：主限流 403（"API rate limit exceeded"）在
+        //   `x-ratelimit-limit` 被代理剥离时 `response.rateLimit` 为 null，
+        //   会掉到"权限不足（缺少 repo 作用域）"——用户反复重授权无效。
+        //   按 body（不区分大小写）兜底识别主限流；resetAt 只依赖 x-ratelimit-reset。
+        if (body403lc.contains('rate limit exceeded')) {
+          throw GhRateLimitException(
+            message: '额度耗尽',
+            resetAt: _resetAtOf(response),
+          );
+        }
+        if (body403lc.contains('abuse') ||
+            body403lc.contains('secondary rate limit')) {
           _cooldownUntil[resourceOfPath(request.path)] =
               DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
           throw GhRateLimitException(
@@ -1133,6 +1143,17 @@ class GhClient {
 
   static Duration? _retryAfterOf(GhResponse response) =>
       parseRetryAfterHeader(response.headers['retry-after']);
+
+  /// 从 `x-ratelimit-reset`（epoch 秒）推出重置时刻；缺/非法 → null。
+  static DateTime? _resetAtOf(GhResponse response) {
+    final String? raw = response.headers['x-ratelimit-reset'];
+    final int? sec = raw == null ? null : int.tryParse(raw.trim());
+    if (sec == null) {
+      return null;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(sec * 1000, isUtc: true)
+        .toLocal();
+  }
 
   static String? _currentShaOf(GhResponse response) {
     final object = response.jsonObject;

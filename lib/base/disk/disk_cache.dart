@@ -738,12 +738,25 @@ class RepositoryCache implements ConsistencyCache {
         } catch (_) {
           verified = null;
         }
-        final CacheEntry entry = await _entryOf(
-          intent.key,
-          verified ?? RemoteDocument(content: content, sha: written.sha),
-        );
+        // ★ 审计 b2a #1（v28.13）：回读校验失败时**不再**把本地内容套上
+        //   服务端 sha 写进缓存——那会让"sha=远端、内容=本地"的条目成为下次
+        //   编辑的基线，静默覆盖远端真实内容（若服务端做了行尾/编码转换）。
+        //   宁可丢掉这条缓存（下次读回源），也不要造假。
+        if (verified == null) {
+          _diagnostics.warn(
+            'CACHE',
+            '写入成功但回读校验未通过：不写入缓存条目（下次读取回源）',
+            code: 'OGL-CONS-001-STALE',
+            data: <String, Object?>{'key': intent.key.encode()},
+          );
+        }
+        final CacheEntry? entry = verified == null
+            ? null
+            : await _entryOf(intent.key, verified);
         try {
-          await _saveLocal(entry);
+          if (entry != null) {
+            await _saveLocal(entry);
+          }
         } catch (error) {
           // 提交已成既成事实：本地缓存对齐失败只告警，不得把成功改判失败。
           _diagnostics.warn(
@@ -804,7 +817,7 @@ class RepositoryCache implements ConsistencyCache {
           //   覆盖他人提交且日志谎报「已重定基后重试成功」）。
           return _fail(
             intent,
-            WriteConflict.staleSha,
+            WriteConflict.server,
             '冲突后无法重读远端（$error）；已停止重试以免覆盖他人提交（D3）',
             baseSha: intent.baseSha,
             code: 'OGL-CONS-203',
@@ -817,7 +830,7 @@ class RepositoryCache implements ConsistencyCache {
           // 冲突响应里没有新 sha、重读也拿不到：同样停止，不猜。
           return _fail(
             intent,
-            WriteConflict.staleSha,
+            WriteConflict.server,
             '冲突后拿不到新的远端基线；已停止重试以免盲写覆盖（D3）',
             sha: error.currentSha,
             baseSha: intent.baseSha,
@@ -826,13 +839,16 @@ class RepositoryCache implements ConsistencyCache {
             journalId: journalRecord?.id,
           );
         }
+        // ★ 审计 b2a #3（v28.13）：这三处「冲突后重读失败」是**网络/抖动**
+        //   而非「远端确实变了」，误用 staleSha 会让 journal 永久 abandon
+        //   一条本可重放的记录。归类为 server（可重试，保留 pending）。
         // ★ 拿不到远端最新内容就绝不能重定基：`fresh?.content ?? ''` 会把
         //   空串当"远端最新版"喂给合并函数，合并结果基于错误基线写出，
         //   等于顶掉他人改动（违背 D3「绝不盲写」）。没有权威基线 → 停止。
         if (fresh == null) {
           return _fail(
             intent,
-            WriteConflict.staleSha,
+            WriteConflict.server,
             '冲突后读不到远端内容，拒绝以空基线重定基（D3）',
             sha: error.currentSha,
             baseSha: intent.baseSha,
