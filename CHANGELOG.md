@@ -10,6 +10,15 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.7.0（2026-12-26 · 正式版）
+
+> 纯结构整理：设置页按段 part 拆分，无功能变化。
+
+### 变更 / Changed
+
+- `settings_page.dart` 2979→918；`pages/settings/settings_{appearance,code,fonts,network,storage,accel,about}_part.dart`（part + extension on `_SettingsPageState`）。
+- `perf_audit` 登记 accel part 的 MarkdownBody 例外；`size_audit` 基线 2979→918。
+
 ## 28.6.0（2026-12-26 · 正式版）
 
 > 纯结构整理：页面与目录按并列/主从关系重组，无功能变化。
