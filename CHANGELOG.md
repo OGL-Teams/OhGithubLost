@@ -10,6 +10,14 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.10.0（2026-12-26 · 正式版）
+
+> 纯结构整理：base/disk 草稿组归入 draft/，无功能变化。
+
+### 变更 / Changed
+
+- `base/disk/draft/{disk_draft,draft_adapter}.dart` + README；import 与测试路径同步。
+
 ## 28.9.0（2026-12-26 · 正式版）
 
 > 纯结构整理：view/widgets 按职责分组，无功能变化。
