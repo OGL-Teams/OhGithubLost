@@ -18,9 +18,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../../kernel/diagnostics.dart';
-import 'disk_store.dart';
-import 'disk_types.dart';
+import '../../../kernel/diagnostics.dart';
+import '../disk_store.dart';
+import '../disk_types.dart';
 
 /// 草稿记录。
 class DraftRecord {

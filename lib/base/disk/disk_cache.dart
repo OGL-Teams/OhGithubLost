@@ -31,11 +31,11 @@ import 'package:flutter/foundation.dart'
 
 import '../../kernel/contract/consistency_cache.dart';
 import '../../kernel/diagnostics.dart';
-import 'disk_draft.dart';
+import './draft/disk_draft.dart';
 import 'disk_journal.dart';
 import 'disk_store.dart';
 import 'disk_types.dart';
-import 'draft_adapter.dart';
+import './draft/draft_adapter.dart';
 
 // ★ 单一事实源：`CacheRemote` 已上提到 L0 契约，转发导出保持既有引用。
 export '../../kernel/contract/consistency_cache.dart' show CacheRemote;

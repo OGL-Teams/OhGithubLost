@@ -7,8 +7,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-import '../../kernel/contract/consistency_cache.dart';
-import '../../kernel/contract/disk_types.dart';
+import '../../../kernel/contract/consistency_cache.dart';
+import '../../../kernel/contract/disk_types.dart';
 import 'disk_draft.dart';
 
 /// 草稿仓储适配器。
