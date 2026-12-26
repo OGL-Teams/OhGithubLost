@@ -39,6 +39,8 @@ ALLOW = {
     # `MarkdownBody` 在 Column 里必须 shrinkWrap（父级无界）。
     'lib/surface/view/widgets/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
     'lib/surface/pages/settings_page.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',
+    # v28.7：设置页按段拆为 part 文件（part of settings_page.dart），同属弹窗内有限正文。
+    'lib/surface/pages/settings/settings_accel_part.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',
     # 需要整份窗口指标（insets + padding + size），无法用窄选择器。
     'lib/surface/controller/keyboard_guard.dart': '需 insets/padding/size 多项指标',
     # 需要 textScaler + disableAnimations 并据此 copyWith MediaQuery。

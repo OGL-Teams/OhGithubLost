@@ -1,0 +1,240 @@
+/// L3 展示级 · 设置页 `fonts` 段（`settings_page.dart` 的 part，共享其私有成员）。
+///
+/// v28.7：由 settings_page 按段机械切出（part-of 保持私有成员访问不变）。
+part of '../settings_page.dart';
+
+String _uiFontLabel(OgLSettings value) {
+  switch (value.uiFontId) {
+    case OgLBuiltinFonts.system:
+      return _t('uiFontSystem');
+    case OgLBuiltinFonts.ubuntuMono:
+      return 'Ubuntu Mono';
+    case OgLBuiltinFonts.mixed:
+      return _t('uiFontMixed');
+    case OgLBuiltinFonts.notoSerifSc:
+      return _t('uiFontNotoSerif');
+    case OgLBuiltinFonts.notoSansSc:
+      return _t('uiFontNotoSans');
+    case OgLBuiltinFonts.lxgwWenkai:
+      return _t('uiFontLxgw');
+    case OgLBuiltinFonts.jetbrainsMono:
+      return 'JetBrains Mono'; // 品牌名，各语言同形
+  }
+  for (final OgLCustomFont font in value.customFonts) {
+    if (font.id == value.uiFontId) {
+      return font.name;
+    }
+  }
+  return value.uiFontId;
+}
+
+/// 应用界面字体：思源宋体需先下载注册；私有字体需已在清单中注册。
+
+Future<void> _applyUiFont(String id, OgLSettings value) async {
+  try {
+    if (id == OgLBuiltinFonts.notoSerifSc) {
+      _notifier.info(_t('uiFontLoading'));
+      await OgLFontLoader.instance.ensureNotoSerifSc();
+    } else if (OgLBuiltinFonts.urlsOf(id).isNotEmpty) {
+      // ★ 其余「链接加载」内置字体（思源黑体/霞鹜文楷/JetBrains Mono）：
+      //   此前什么都没下载就写入 uiFontId → 主题编译器发现未加载只写
+      //   WARN 并回落系统字体（选了没反应）。必须先加载，失败不写入。
+      _notifier.info(_t('uiFontLoading'));
+      await OgLFontLoader.instance.ensureLoaded(OgLCustomFont(
+        id: id,
+        name: id,
+        source: OgLBuiltinFonts.urlsOf(id).first,
+      ));
+    } else {
+      for (final OgLCustomFont font in value.customFonts) {
+        if (font.id == id) {
+          _notifier.info(_t('uiFontLoading'));
+          await OgLFontLoader.instance.ensureLoaded(font);
+          break;
+        }
+      }
+    }
+    await _settings.setUiFont(id);
+  } catch (error) {
+    if (mounted) {
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+    }
+  }
+}
+
+/// 下载并注册思源宋体（设置页入口；正文随主题重建生效）。
+/// 下载并应用一个"链接加载"的内置字体（多镜像顺序尝试）。
+
+Future<void> _downloadBuiltinFont(ThemeData theme, String id) async {
+  try {
+    _notifier.info(_t('uiFontLoading'));
+    // ★ v28.4（审计 B1#9）：走多镜像顺序尝试（此前只取第一个地址，
+    //   `ensureBuiltinFont` 的镜像回退成了死代码）。
+    await OgLFontLoader.instance.ensureBuiltinFont(id);
+    await _settings.setUiFont(id);
+    if (mounted) {
+      _notifier.success(_t('uiFontDone'));
+    }
+  } catch (error) {
+    // 下载失败不假装成功：提示可改为本地导入。
+    if (mounted) {
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+    }
+  }
+}
+
+/// 私有字体管理：添加（本地文件 / 链接）与删除。
+
+Future<void> _manageCustomFonts(OgLSettings value) async {
+  final String? action = await showDialog<String>(
+    context: context,
+    builder: (BuildContext dialogContext) => SimpleDialog(
+      title: Text(_t('uiFontManage')),
+      children: <Widget>[
+        SimpleDialogOption(
+          onPressed: () => Navigator.of(dialogContext).pop('file'),
+          child: _SettingsRow(
+            leading: const Icon(OgLIcons.fileOpenOutlined),
+            title: _t('uiFontAddLocal'),
+          ),
+        ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.of(dialogContext).pop('url'),
+          child: _SettingsRow(
+            leading: const Icon(OgLIcons.link),
+            title: _t('uiFontAddUrl'),
+          ),
+        ),
+        for (final OgLCustomFont font in value.customFonts)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop('del:${font.id}'),
+            child: _SettingsRow(
+              leading: const Icon(OgLIcons.delete),
+              title: font.name,
+              subtitle: font.source,
+            ),
+          ),
+      ],
+    ),
+  );
+  if (action == null || !mounted) {
+    return;
+  }
+  if (action == 'file') {
+    await _addFontFromLocal();
+  } else if (action == 'url') {
+    await _addFontFromUrl();
+  } else if (action.startsWith('del:')) {
+    final String id = action.substring(4);
+    try {
+      await _settings.removeCustomFont(id);
+      if (mounted) {
+        _notifier.success(_t('uiFontRemoved'));
+      }
+    } catch (error) {
+      if (mounted) {
+        _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+      }
+    }
+  }
+}
+
+/// 从本地字体文件添加（.ttf / .otf）：读字节 → 落盘到应用字体目录 → 注册。
+
+Future<void> _addFontFromLocal() async {
+  try {
+    final Uint8List? bytes = await OgLFontPickers.pickFontBytes(this);
+    if (bytes == null || bytes.isEmpty) {
+      return;
+    }
+    await _registerPickedFont(bytes, source: 'local');
+  } catch (error) {
+    if (mounted) {
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+    }
+  }
+}
+
+/// 从链接添加：下载字节 → 落盘 → 注册。
+
+Future<void> _addFontFromUrl() async {
+  final TextEditingController controller = TextEditingController();
+  final String? url = await showDialog<String>(
+    context: context,
+    builder: (BuildContext dialogContext) => AlertDialog(
+      title: Text(_t('uiFontAddUrl')),
+      content: TextField(
+        controller: controller,
+        keyboardType: TextInputType.url,
+        decoration: InputDecoration(hintText: 'https://…'),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(_t('cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop('ok'),
+          child: Text(_t('ok')),
+        ),
+      ],
+    ),
+  );
+  // ★ 先读出文本并立即释放 controller，再判断取消 / mounted —— 此前
+  //   `url != 'ok'` 和 `!mounted` 两条 return 都在 dispose 之前，每次取消
+  //   对话框都泄漏一个 controller。
+  final String link = controller.text.trim();
+  controller.dispose();
+  if (url != 'ok' || !mounted) {
+    return;
+  }
+  if (link.isEmpty) {
+    return;
+  }
+  try {
+    _notifier.info(_t('uiFontLoading'));
+    final OgLCustomFont probe = OgLCustomFont(
+      id: 'pending',
+      name: link,
+      source: link,
+    );
+    final Uint8List bytes = await OgLFontLoader.instance.bytesOf(probe);
+    await _registerPickedFont(bytes, source: link);
+  } catch (error) {
+    if (mounted) {
+      _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));
+    }
+  }
+}
+
+/// 注册：落盘 → 设置清单 → FontLoader 加载 → 提示。
+
+Future<void> _registerPickedFont(
+  Uint8List bytes, {
+  required String source,
+}) async {
+  final String id =
+      sha1.convert(utf8.encode(source)).toString().substring(0, 16);
+  final Directory dir = await OgLFontLoader.instance.privateFontsDirectory();
+  final String ext = source.toLowerCase().endsWith('.otf') ? '.otf' : '.ttf';
+  final File file = File('${dir.path}${Platform.pathSeparator}$id$ext');
+  await file.writeAsBytes(bytes, flush: true);
+  final String name = source.split(Platform.pathSeparator).last.split('/').last;
+  final OgLCustomFont font = OgLCustomFont(
+    id: id,
+    name: name.isEmpty ? id : name,
+    source: source,
+    filePath: file.path,
+  );
+  await OgLFontLoader.instance.ensureLoaded(font);
+  await _settings.upsertCustomFont(font);
+  if (mounted) {
+    _notifier.success(_t('uiFontDone'));
+  }
+}
+
+/// **代码与文件**分组：高亮 / 高亮主题 / （自定义配色）/ 换行 / 代码字号 / 排序。
+///
+/// 层级：**依赖主题的子项紧跟父项并缩进** —— 选到"自定义"高亮主题时，
+/// 7 个色值行才出现在父项（高亮主题）正下方，缩进一级
+/// （[OgLSettingsIndent.step]）并用紧凑行，归属一眼可见。

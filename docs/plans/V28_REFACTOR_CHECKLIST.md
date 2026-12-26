@@ -94,3 +94,10 @@
 - [x] 测试静态断言改读拆分后文件（ui_regression、shared_element）；perf_audit 例外条目随回退移除
 - [x] 门禁全通过；24 个垃圾 release（promo/CI-cat）改标 prerelease
 - [ ] 未做（下批）：`ix_download.dart` / `repo_file_service.dart` / `net_dns.dart` / `gh_api.dart` 大件拆件；`SettingsSectionPage` 并入 settings/；`repo_page` 余下 1159 行
+
+## L. settings_page 用 part 机械拆分（2026-12-26，随 28.7.0）
+- [x] `settings_page.dart` 2979 → **918 行**；7 个并列段 part：appearance / code / fonts / network / storage / accel / about
+- [x] part-of 保持私有成员访问（无 import 改写，纯机械按方法边界切割，不经子代理重写）
+- [x] 段文件补 `/// L3 展示级 ·` 头（contract_audit）；perf_audit 登记 accel part 的 MarkdownBody 例外
+- [x] size_audit 基线 2979→918（只降）；settings/README.md 写明段表与约定
+- [ ] 未做：view/widgets 再分组、ix_download/repo_file_service/net_dns 大件拆件、下轮 part 化 repo_page 余下 1159 行

@@ -23,8 +23,8 @@ LIB = ROOT / 'lib'
 BASELINE = {
     'lib/surface/pages/repo_page.dart': (5905, 400),
     # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
-    # v28.5：设置分组展开态持久化（readUiPref/writeUiPref，+5 行）。
-    'lib/surface/pages/settings_page.dart': (2979, 500),
+    # v28.7：按段 part 拆分（918 行）；上限收紧到新基线（只降不升）。
+    'lib/surface/pages/settings_page.dart': (918, 500),
     'lib/domain/gh/gh_api.dart': (1021, 400),
     'lib/domain/gh/repo_file_service.dart': (1892, 600),
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
