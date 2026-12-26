@@ -248,54 +248,12 @@ extension on _SettingsPageState {
   /// 这一层负责把它呈现给用户。
 
   Future<void> _showFullLicense() async {
-    String text = '';
-    try {
-      text = await rootBundle.loadString('LICENSE');
-    } catch (error) {
-      OgLAppLog.instance.add(
-        '许可',
-        '读取 LICENSE 失败：$error',
-        severity: OgLNoticeSeverity.warning,
-      );
-    }
-    if (!mounted) {
-      return;
-    }
-    await _showOgLDialog<void>(
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-          '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
-        ),
-        content: ConstrainedBox(
-          // ★ 不写死 `height: 460`：小屏（如 480×800 的设备、被系统放大
-          //   字体、或横屏）上 460 会超出 AlertDialog 可用高度，直接溢出。
-          //   按视口比例给上限，宽度同样受约束，内容内部自己滚。
-          constraints: BoxConstraints(
-            maxWidth: _dialogWidth(context),
-            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-          ),
-          child: text.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(OgLSpace.sm),
-                  child: Text(_t('licenseTextMissing')),
-                )
-              : SingleChildScrollView(
-                  child: SelectableText(
-                    text,
-                    style: const TextStyle(
-                      fontFamily: kOglMonoFamily,
-                      fontSize: OgLFont.monoSm,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_tc('close')),
-          ),
-        ],
+    // ★ v28.12：许可全文改为**本地排版页**（唯一有效文本 = 随包 LICENSE，
+    //   Apache-2.0 全文 + NC-2.0 STRICT 附录）。此前是弹窗里一大段等宽原文，
+    //   窄屏/大字号下可读性差，且看不出条款结构。
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => const LicensePage(),
       ),
     );
   }

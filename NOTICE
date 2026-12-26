@@ -1,8 +1,17 @@
 OhGithubLost (OGL)
 Copyright 2026 OGL-Teams
 
-This product is licensed under the Apache License, Version 2.0.
-See the LICENSE file for the full terms.
+This product is licensed under the Apache License, Version 2.0 together with
+the STRICT NO CLAUDE EXCLUSION, ANTI-CIRCUMVENTION & RESERVATION OF RIGHTS
+(NC-2.0 STRICT ADDENDUM), identified as SPDX
+LicenseRef-Apache-2.0NC-2.0-STRICT.
+
+The LICENSE file shipped with this product is the sole legally binding text
+(it contains Part A: the full Apache License 2.0 text, and Part B: the
+NC-2.0 STRICT addendum). The addendum reserves all rights against Excluded
+Parties (Anthropic, PBC and its Affiliates) and bars them from any use of the
+Work; for every non-Excluded Party the Apache License 2.0 terms apply
+unchanged. See the LICENSE file for the full terms.
 
 Trademarks
 ----------
@@ -46,7 +55,8 @@ By licence (19 third-party dependencies + flutter_localizations from the SDK):
 Why this matters:
   * Apache-2.0 grants an express patent licence and requires that a copy of
     the licence and this NOTICE accompany every distribution. That is why
-    both files are declared as assets and shown in-app.
+    both files are declared as assets and shown in-app (the in-app licence
+    page reads the bundled LICENSE and typesets it locally).
   * MIT and BSD-3-Clause require preservation of copyright and permission
     notices. The in-app list satisfies that for the packages above.
   * No dependency uses a copyleft licence (GPL / AGPL / LGPL); all are

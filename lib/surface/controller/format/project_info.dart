@@ -44,11 +44,13 @@ abstract final class OgLProjectInfo {
   /// 议题地址。
   static const String issuesUrl = '$repositoryUrl/issues';
 
-  /// 本项目许可标识。
-  static const String licenseId = 'Apache-2.0';
+  /// 本项目许可标识（SPDX `LicenseRef-…`：Apache-2.0 加 NC-2.0 STRICT 附录；
+  /// 因含附加排除条款，不是 OSI 认可的 Apache-2.0 本身）。
+  static const String licenseId = 'LicenseRef-Apache-2.0NC-2.0-STRICT';
 
   /// 本项目许可名称。
-  static const String licenseName = 'Apache License 2.0';
+  static const String licenseName =
+      'Apache-2.0 + STRICT NO CLAUDE ADDENDUM (NC-2.0)';
 
   /// 本项目许可地址。
   ///
@@ -56,6 +58,10 @@ abstract final class OgLProjectInfo {
   /// `licenseId` 一起换了、值却漏改。任何一处将来用它生成「查看许可」链接，
   /// 都会把用户送到一份**与实际许可无关**的全文。许可标识、名称、地址三者
   /// 必须同时改，由新增测试锁死（见 `test/surface/license_meta_test.dart`）。
+  ///
+  /// v28.12：许可证改为「Apache-2.0 全文 + NC-2.0 STRICT 附录」，**唯一有效
+  /// 法律文本是随包分发的 `LICENSE`**（不是这里的外链）—— 关于页/许可页
+  /// 的「查看许可」应读随包 `LICENSE` 并本地排版，不再把用户送到 apache.org。
   static const String licenseUrl =
       'https://www.apache.org/licenses/LICENSE-2.0';
 }

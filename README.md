@@ -9,7 +9,7 @@ Android · Windows · Linux · Web
 在一个桌面窗口里浏览与提交仓库、处理 Issue / PR / Release / Actions、管理 Gist —— 常用操作不必再切浏览器。令牌只存本机、失败如实可见，不静默降级。
 
 [![Release](https://img.shields.io/github/v/release/OGL-Teams/OhGithubLost?label=release&color=blue)](https://github.com/OGL-Teams/OhGithubLost/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20No%20Claude%20NC--2.0-blue)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#贡献)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#平台支持)
@@ -40,6 +40,12 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 两条工程底线决定了它的行为 —— 数据可靠、失败可见：不静默降级、不预置加速通道、不掩盖版本冲突。出问题时你看到的是真实原因，而不是被吞掉的错误。
 
 使用者从发行产物安装；开发者可阅读 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 了解分层结构与依赖门禁。
+
+## 一点立场
+
+我们把这套代码开源，是希望更多人能用、能改、能拿去帮自己干活。但开源不等于无条件：**这份许可证不允许 Anthropic（Claude 系列模型、Claude Code、各类爬虫与 API）及其关联方读取、训练或使用这些代码**——项目为此在 Apache-2.0 的授权条款之外，加了 [No Claude 附录（NC-2.0 STRICT）](LICENSE)。对其他人（个人、公司、任何非 Excluded Party）授权照常，Apache-2.0 的条款一字未删。
+
+这不是针对某位用户，而是对「拿别人的开源作品无偿喂模型、再和原作者竞争」这件事的一点态度。我们的 LICENSE 只有一份，就是仓库里随包发出去的那一份——**唯一有效**。应用内「关于 → 开源许可」提供的是同一份文本的本地排版，不跳外链、不换版本。
 
 ## 核心特性
 
@@ -125,7 +131,7 @@ lib/
 
 ## 许可证与致谢
 
-本项目使用 [Apache License 2.0](LICENSE)。依赖共 20 项（19 项第三方 + Flutter SDK 随附的 `flutter_localizations`），按协议分组：BSD-3-Clause 9 项、MIT 10 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
+本项目以 [Apache-2.0 + No Claude 附录（NC-2.0 STRICT）](LICENSE) 开源：Apache-2.0 的授权条款照旧适用，另附一份**禁止 Anthropic（Claude 系列）及其关联方以任何形式使用本作品**的附加条款——不含它的副本不算有效。依赖共 20 项（19 项第三方 + Flutter SDK 随附的 `flutter_localizations`），按协议分组：BSD-3-Clause 9 项、MIT 10 项、Apache-2.0 1 项，全部为宽松协议、无 copyleft（GPL / AGPL / LGPL）；完整清单（含随包字体与 SDK 的许可说明）见 [`NOTICE`](NOTICE) 与应用内「许可」页面。
 
 <br>
 

@@ -62,6 +62,7 @@ import '../view/widgets/rows/og_l_list.dart';
 import '../view/widgets/settings/settings_group.dart';
 import './about_page.dart';
 import './legal_text_page.dart';
+import './license_page.dart';
 import './network_page.dart';
 import './onboarding_page.dart';
 import './profile_page.dart';

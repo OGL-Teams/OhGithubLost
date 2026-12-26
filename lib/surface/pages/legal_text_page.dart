@@ -10,8 +10,8 @@
 /// 不去碰 i18n 的全局状态。
 ///
 /// ## 效力声明
-/// 唯一具有法律效力的是仓库根目录 LICENSE（Apache License 2.0，英文原文）；
-/// 译本仅供理解。这一条在页面顶部常驻显示。
+/// 唯一具有法律效力的是随包分发的 LICENSE（Apache-2.0 全文 + No Claude 附录
+/// NC-2.0 STRICT，英文原文）；译本仅供理解。这一条在页面顶部常驻显示。
 library;
 
 import 'dart:async';
@@ -106,7 +106,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
       appBar: OgLAppBar(title: Text(_t('legalText'))),
       body: ListView(
         children: OgLRevealList.of(context, <Widget>[
-          // ── 权威声明：唯一具法律效力的是仓库根目录 LICENSE 全文 ──
+          // ── 权威声明：唯一具法律效力的是随包 LICENSE 全文（含 NC 附录）──
           Container(
             width: double.infinity,
             margin: const EdgeInsets.fromLTRB(

@@ -35,6 +35,7 @@ import '../view/tokens/og_l_space.dart';
 import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import '../view/widgets/rows/og_l_md3_row.dart';
+import 'license_page.dart';
 
 /// 取 `about_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -319,18 +320,22 @@ class AboutPage extends StatelessWidget {
                     OgLMd3Row(
                       title: _t('license'),
                       subtitle:
-                          '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
+                          '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}\n${OgLI18n.instance.t('settings', 'licenseEntryHint')}',
+                      subtitleMaxLines: 3,
                       leading: const OgLTonalIcon(OgLIcons.gavelOutlined),
-                      // 许可全文有链接却没给出口：点开即看官方原文。
-                      onTap: OgLProjectInfo.licenseUrl.isEmpty
-                          ? null
-                          : () => _openUrl(context, OgLProjectInfo.licenseUrl),
-                      trailing: OgLProjectInfo.licenseUrl.isEmpty
-                          ? null
-                          : const Icon(
-                              OgLIcons.openExternal,
-                              size: OgLIconSize.md,
-                            ),
+                      // ★ v28.12：唯一有效文本是随包 LICENSE（含 NC 附录），
+                      //   不再把用户送去 apache.org 看一份与项目实际许可不同的
+                      //   原文 —— 点开即本地排版的全文页。
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) =>
+                              const LicensePage(),
+                        ),
+                      ),
+                      trailing: const Icon(
+                        OgLIcons.chevronRight,
+                        size: OgLIconSize.md,
+                      ),
                     ),
                   ],
                 ),
@@ -523,6 +528,11 @@ class AboutPage extends StatelessWidget {
         OgLMd3Row(
           title: _t('licenseWhyNoCopyleft'),
           leading: const Icon(OgLIcons.verifiedOutlined),
+        ),
+        const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
+        OgLMd3Row(
+          title: _t('licenseWhyNoClaude'),
+          leading: const Icon(OgLIcons.blockOutlined),
         ),
         const Divider(height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
         OgLMd3Row(

@@ -9,7 +9,7 @@ Android · Windows · Linux · Web
 Browse and commit repositories, handle Issues / PRs / Releases / Actions, and manage Gists in one desktop window — without switching to a browser tab for routine work. Tokens stay on your machine; failures are reported as they are, never silently swallowed.
 
 [![Release](https://img.shields.io/github/v/release/OGL-Teams/OhGithubLost?label=release&color=blue)](https://github.com/OGL-Teams/OhGithubLost/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20No%20Claude%20NC--2.0-blue)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 [![Issues](https://img.shields.io/github/issues/OGL-Teams/OhGithubLost)](https://github.com/OGL-Teams/OhGithubLost/issues)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational)](#platform-support)
@@ -41,6 +41,12 @@ OhGithubLost (OGL) brings everyday GitHub work into a local app window: reposito
 Two engineering rules govern its behavior — data reliability and visible failures: no silent degradation, no bundled acceleration proxies, no hiding merge conflicts. When something fails you see the real cause, not a swallowed error.
 
 Users install from release artifacts; developers can read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the layer structure and dependency gates.
+
+## A position we hold
+
+We open-source this code because we want more people to use it, change it, and make it work for them. Open source is not unconditional, though: **this licence does not allow Anthropic (the Claude models, Claude Code, its crawlers and APIs) or its affiliates to read, train on, or use this code** — so on top of the Apache-2.0 grant, the project carries the [No Claude addendum (NC-2.0 STRICT)](LICENSE). Everyone else (an individual, a company, any non-Excluded Party) is licensed as usual; not a word of Apache-2.0 was removed.
+
+This is not aimed at any individual user. It is just a position on "feeding other people's open-source work into a model for free, then competing with its authors". There is exactly one LICENSE — the one shipped in this repository — and it is **the only binding text**. Settings → About → Licences shows a locally typeset copy of that same text: no external link, no other version.
 
 ## Features
 
@@ -126,7 +132,7 @@ First-time users: [`docs/guides/USAGE.md`](docs/guides/USAGE.md) covers sign-in,
 
 ## License and acknowledgements
 
-Licensed under the [Apache License 2.0](LICENSE). There are 20 runtime dependencies (19 third-party + `flutter_localizations` from the SDK), grouped by licence: 9 BSD-3-Clause, 10 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
+This project is open source under [Apache-2.0 + the No Claude addendum (NC-2.0 STRICT)](LICENSE): the Apache-2.0 terms apply as before, with an added clause that bars Anthropic (the Claude family) and its affiliates from using this work in any way — a copy without that addendum is not a valid licence. There are 20 runtime dependencies (19 third-party + `flutter_localizations` from the SDK), grouped by licence: 9 BSD-3-Clause, 10 MIT, 1 Apache-2.0 — all permissive, with no copyleft (GPL / AGPL / LGPL) dependency; the full list (including bundled font and SDK licence notes) lives in [`NOTICE`](NOTICE) and the in-app Licenses page.
 
 <br>
 
