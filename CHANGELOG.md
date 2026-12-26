@@ -10,6 +10,16 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.12.0（2026-12-26 · 正式版）
+
+> 许可证升级为 Apache-2.0 + No Claude 附录（NC-2.0 STRICT）；新增本地排版许可全文页。
+
+### 变更 / Changed
+
+- `LICENSE` = Apache-2.0 全文 + NC-2.0 STRICT ADDENDUM（Part A / Part B）；SPDX `LicenseRef-Apache-2.0NC-2.0-STRICT`。
+- 关于页 / 设置页许可入口 → 本地排版许可页（`OgLLicensePage`），不再外链。
+- NOTICE / README / 38 语种文案同步；README 新增「一点立场」。
+
 ## 28.11.0（2026-12-26 · 正式版）
 
 > 纯结构整理：base/disk 存储组归入 storage/，无功能变化。
