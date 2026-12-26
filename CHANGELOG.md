@@ -10,6 +10,16 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.8.0（2026-12-26 · 正式版）
+
+> 纯结构整理：repo_page / ix_download 安全切分 part，无功能变化。
+
+### 变更 / Changed
+
+- `repo_page.dart` 1159→956（`repo/repo_page_{meta,actions}_part.dart`）。
+- `ix_download.dart` 1681→1078（`domain/ix/ix/ix_download_{ranged,finish,export}_part.dart`）。
+- 安全规则：不含 setState/@override/super/dispose/static/实例字段；测试同步读 part。
+
 ## 28.7.0（2026-12-26 · 正式版）
 
 > 纯结构整理：设置页按段 part 拆分，无功能变化。
