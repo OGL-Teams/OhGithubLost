@@ -91,7 +91,7 @@
   "language": "Tongue",
   "legalLanguages": "Legal text tongue",
   "legalText": "Legal text (many tongues)",
-  "legalTextEmpty": "Nary a text in this tongue yet; the LICENSE at the repository root (Apache-2.0 + No Claude addendum, English original) holds sway.",
+  "legalTextEmpty": "Nary a text in this tongue yet; the LICENSE shipped with the app (Apache-2.0 + No Claude addendum, English original) holds sway.",
   "licenseCopy": "Copy the whole text",
   "licenseEntryHint": "Read the shipped licence (locally typeset)",
   "licenseFullTitle": "Full text o' the licence",
