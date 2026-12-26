@@ -169,4 +169,7 @@ abstract final class OgLDomainEvents {
 
   /// 网络健康变化：`{online, dnsOk, lastError, via}`。
   static const String netHealthChanged = 'net.healthChanged';
+
+  /// 扩展信任裁决告警：`{modId, reason}`（第三方 Mod：放行但必须告警）。
+  static const String modTrustWarning = 'mod.trustWarning';
 }

@@ -1493,6 +1493,11 @@ class RepoFileService {
       );
     }
     final String baseTree = await _treeShaOfCommit(fullName, headSha);
+    if (baseTree.isEmpty) {
+      // ★ 审计 b1b P1：`base_tree` 为空会让新树不含既有文件 —— 一次提交
+      //   删光仓库。gh_api.commitFiles 有这道防线，_commitRaw 漏了，这里补齐。
+      throw const GhAuthException('无法读取基线树 SHA，已中止提交（防止清空仓库）');
+    }
 
     final List<Map<String, Object?>> entries = <Map<String, Object?>>[];
     for (final _Transfer t in upserts) {
@@ -1523,6 +1528,10 @@ class RepoFileService {
         blob.jsonObject ?? const <String, dynamic>{},
         'sha',
       );
+      if (blobSha.isEmpty) {
+        // ★ 审计 b1b P1：空 blob sha 入树会把该路径写成无效条目。
+        throw const GhAuthException('创建 blob 未返回 SHA，已中止提交');
+      }
       entries.add(<String, Object?>{
         'path': t.to,
         'mode': t.mode,
@@ -1550,6 +1559,9 @@ class RepoFileService {
     ));
     final String treeSha =
         GhJson.str(tree.jsonObject ?? const <String, dynamic>{}, 'sha');
+    if (treeSha.isEmpty) {
+      throw const GhAuthException('创建 tree 未返回 SHA，已中止提交');
+    }
 
     final GhResponse commit = await client.send(GhRequest(
       path: '/repos/$fullName/git/commits',

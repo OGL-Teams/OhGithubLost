@@ -312,6 +312,12 @@ class GhAuthService extends ChangeNotifier {
     if (_guestMode) {
       return null;
     }
+    // ★ 审计 b1c #6 根因：令牌已失效（expired）时，账号元数据仍在磁盘上，
+    //   但对外必须视为「未登录」——否则页面会拿失效令牌发请求（必 401）、
+    //   并把「已登录」的空态/CTA 判断全部算错。
+    if (_state == GhAuthState.expired) {
+      return null;
+    }
     return await _store.read(activeKey);
   }
 

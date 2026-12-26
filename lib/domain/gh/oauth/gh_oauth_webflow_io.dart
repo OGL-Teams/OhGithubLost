@@ -115,6 +115,17 @@ Future<String> startWebFlow({
         return;
       }
       response.headers.contentType = ContentType.html;
+      // ★ 审计 b1b P1：登录已经结束（成功/取消/超时）之后到达的回调
+      //   不能再回「授权成功」页——那会让用户以为又一次授权成功。浏览器
+      //   重试、书签重访都可能触发。
+      if (codeCompleter.isCompleted) {
+        respond(
+          response,
+          410,
+          _page('本次登录已结束，请回到应用重新发起', 'err'),
+        );
+        return;
+      }
       final String? err = uri.queryParameters['error'];
       final String? code = uri.queryParameters['code'];
       final String? gotState = uri.queryParameters['state'];

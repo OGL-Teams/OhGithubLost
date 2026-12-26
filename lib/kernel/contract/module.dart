@@ -130,6 +130,7 @@ class KernelContext {
     required this.bridges,
     required this.warnings,
     this.probes,
+    this.extensionVerdict,
   });
 
   /// 类型化依赖容器。
@@ -149,6 +150,13 @@ class KernelContext {
   /// 有了它，各层就能在**注册阶段**把自己的自检项挂上去
   /// （如底座的 DNS 自检、中枢的设备信息自检），而内核仍然不认识这些概念。
   final KernelProbeRegistry? probes;
+
+  /// 扩展信任裁决（可空：内核未传入时为 `null`）。
+  ///
+  /// 由内核注入 `bootLoader.evaluateExtension`；模块（Mod 宿主）在装载
+  /// 第三方扩展前调用它，按裁决决定「放行 / 放行并告警 / 拒绝」。
+  /// 形如 `(allowLoad, mustWarnBus)` 的最小投影；契约层不依赖 boot 的类型。
+  final ({bool allowLoad, bool mustWarnBus}) Function()? extensionVerdict;
 }
 
 /// OGL 模块契约：所有层级模块的统一生命周期入口。

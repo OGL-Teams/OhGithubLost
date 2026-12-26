@@ -655,6 +655,11 @@ class GhContent extends GhRecord {
     final size = GhJson.integer(json, 'size');
     final isDirectory = type == 'dir';
     final hasBody = encoded.isNotEmpty;
+    // ★ 审计 b1b P1：响应**缺** `content` 键（被截断 / 服务端省略字段）与
+    //   「`content` 为空串且 `size == 0` 的真实空文件」是两回事。此前两者
+    //   都落到 text=''，写链路会把它当成"远端确实是空文件"，D1 兜底分支
+    //   也分辨不出「截断」。只有键存在才认作真实空文件。
+    final bool hasContentKey = json.containsKey('content');
     // ★ 空文件（content=="" 且 size==0）是**真实存在**的文件：内容是
     //   空串而不是"未知"。text 仍用 null 表示"没拿到"，但空文件要有
     //   sha 且 size==0 的事实留给 read() 区分——否则写链路把它当
@@ -665,7 +670,7 @@ class GhContent extends GhRecord {
       size: size,
       text: hasBody
           ? GhContent.decodeContent(encoded, encoding)
-          : (!isDirectory && size == 0 ? '' : null),
+          : (!isDirectory && hasContentKey && size == 0 ? '' : null),
       isDirectory: isDirectory,
       downloadUrl: GhJson.strOrNull(json, 'download_url'),
       htmlUrl: GhJson.strOrNull(json, 'html_url'),

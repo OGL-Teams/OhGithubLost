@@ -476,6 +476,19 @@ class BootLoader {
     if (manifest == null) {
       return null;
     }
+    // ★ 审计 b1a #2 复核（v28.13）：`modules` 为空是**契约内的设计**——
+    //   核心模块是 AOT 产物，没有目录文件可做逐文件指纹，构建期源码指纹
+    //   聚合进 `coreDigest`（由清单签名覆盖）。所以这里**不能 fail-closed**
+    //   （否则每个正式版都会启动失败）。改为：显式留痕，说明本次没有
+    //   目录级校验对象，让排障者一眼看出"不是漏了校验，而是没有对象"。
+    if (manifest.modules.isEmpty) {
+      diagnostics.info(
+        'BOOT',
+        '延后模块完整性校验：清单未声明模块条目（AOT 核心由 coreDigest 覆盖，'
+            '无逐文件指纹对象）',
+        code: 'OGL-BOOT-001',
+      );
+    }
     final IntegrityReport integrity;
     try {
       integrity = await verifier.verifyModules(

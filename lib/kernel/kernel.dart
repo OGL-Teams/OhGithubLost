@@ -318,6 +318,11 @@ class OgLKernel {
       bridges: bridges,
       warnings: warnings,
       probes: probes,
+      extensionVerdict: () {
+        final TrustDecision d =
+            bootLoader.evaluateExtension(ExtensionKind.thirdPartyMod);
+        return (allowLoad: d.allowLoad, mustWarnBus: d.mustWarnBus);
+      },
     );
 
     // ★ 装配/启动期的错误统一转成 KernelBootException：lifecycle 抛的是

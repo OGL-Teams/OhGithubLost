@@ -65,7 +65,32 @@ const String kOgLAppVersion = '28.12.0';
 /// 由 CI（`tool/boot_manifest.py`）生成并 Ed25519 签名，见 `.github/signing/`。
 const String kOgLBootManifestJson = String.fromEnvironment('OGL_BOOT_MANIFEST');
 
-void main() async {
+void main() {
+  // ★ 审计 b1a #3（v28.13）：zone 级未捕获异常此前没有捕获点——异步回调里
+  //   抛出的错误既不走 FlutterError.onError 也不一定进 platformDispatcher.onError，
+  //   会静默消失。这里把整个启动主体放进 runZonedGuarded 统一落盘（走
+  //   OgLLogFile → 已脱敏）+ 通知中心。
+  runZonedGuarded(
+    () {
+      unawaited(_ogLMainBody());
+    },
+    (Object error, StackTrace stack) {
+      try {
+        OgLLogFile.line('崩溃', 'zone 未捕获异常：$error\n$stack', level: 'ERR');
+        OgLNoticeCenter.instance.report(
+          title: '未捕获异常',
+          detail: error.toString(),
+          severity: OgLNoticeSeverity.critical,
+        );
+      } catch (_) {
+        // 崩溃上报自身失败不能再抛（否则递归）。
+      }
+    },
+  );
+}
+
+// 原 main 主体（由上面的 runZonedGuarded 包裹执行）。
+Future<void> _ogLMainBody() async {
   // ★ 启动耗时埋点：进程开始 → 首帧渲染完成。
   //   没有这个数字，"冷启动优化"就只能靠感觉；有了它，每次改动的影响可对比。
   final Stopwatch bootWatch = Stopwatch()..start();

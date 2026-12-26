@@ -56,7 +56,23 @@ class ModLayerModule extends OgLModule {
         ModPermGateway(
           platformAvailable: PlatformCapabilityRegistry.instance.isAvailable,
         );
-    final ModHost host = ModHost(gateway: gateway, clock: _clock);
+    // ★ 审计 b1a #1：把内核的扩展信任裁决接进宿主（此前 evaluateExtension
+    //   全仓零消费）。契约层只给两个布尔的最小投影，mod 层不 import boot 类型。
+    final ({bool allowLoad, bool mustWarnBus}) Function()? verdict =
+        context.extensionVerdict;
+    final ModHost host = ModHost(
+      gateway: gateway,
+      clock: _clock,
+      extensionVerdict: verdict == null
+          ? null
+          : () {
+              final ({bool allowLoad, bool mustWarnBus}) v = verdict();
+              return TrustVerdict(
+                allowLoad: v.allowLoad,
+                mustWarnBus: v.mustWarnBus,
+              );
+            },
+    );
     _host = host;
     context.di.register<ModPermGateway>(gateway);
     context.di.register<ModHost>(host);

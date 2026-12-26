@@ -273,6 +273,12 @@ class _DiscoverPageState extends State<DiscoverPage>
       label: _t('issuesFeed'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
       loader: () async {
+        // ★ 审计 b1c #5：未登录时直接返回空——此前游客进「议题」分类会发
+        //   `author:@me` 搜索，必 401（与「动态」分类的修复对齐）。
+        final account = await widget.surface.domain.auth.activeAccount();
+        if (account == null) {
+          return <Map<String, dynamic>>[];
+        }
         final String? starredQuery = await _starredReposQuery();
         final List<Map<String, dynamic>> mine = await widget.surface.domain.api
             .searchIssues('is:issue is:open author:@me', sort: 'created');
@@ -812,6 +818,15 @@ class _DiscoverPageState extends State<DiscoverPage>
         Expanded(
           child: OgLRefreshIndicator(
             onRefresh: () async {
+              // ★ 审计 b1c #8：此前「先 clear 再请求」——刷新失败会把已有
+              //   列表清空成空态。改为快照 → 刷新 → 失败回滚。
+              final List<GhRepo> prevRepos = List<GhRepo>.of(_repos);
+              final Map<String, String> prevReadme =
+                  Map<String, String>.of(_readmeOf);
+              final Map<String, String?> prevVersion =
+                  Map<String, String?>.of(_versionOf);
+              final int prevPage = _repoPage;
+              final bool prevDone = _repoDone;
               _repoGeneration++; // ★ B6-A-01：作废在途旧页请求
               _repos.clear();
               _readmeOf.clear();
@@ -823,6 +838,16 @@ class _DiscoverPageState extends State<DiscoverPage>
               //   列表永久卡在骨架（与分类分支 1068 行同一坑）。
               _repoLoading = false;
               await _loadMoreRepos();
+              if (_repoError != null && _repos.isEmpty) {
+                _repos.addAll(prevRepos);
+                _readmeOf.addAll(prevReadme);
+                _versionOf.addAll(prevVersion);
+                _repoPage = prevPage;
+                _repoDone = prevDone;
+                if (mounted) {
+                  setState(() {});
+                }
+              }
             },
             child: _repos.isEmpty && _repoLoading
                 ? const OgLSearchSkeletonList(
