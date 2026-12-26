@@ -750,11 +750,13 @@ class RepositoryCache implements ConsistencyCache {
             data: <String, Object?>{'key': intent.key.encode()},
           );
         }
-        final CacheEntry? entry = verified == null
-            ? null
-            : await _entryOf(intent.key, verified);
+        final CacheEntry entry = await _entryOf(
+          intent.key,
+          verified ?? RemoteDocument(content: content, sha: written.sha),
+        );
         try {
-          if (entry != null) {
+          // 只有回读校验通过才落盘；未通过时上面的 entry 仅供本次返回值。
+          if (verified != null) {
             await _saveLocal(entry);
           }
         } catch (error) {
