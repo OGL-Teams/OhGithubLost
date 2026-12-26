@@ -166,11 +166,23 @@ class OgLKernel {
   BootResult? _bootResult;
   KernelReport? _report;
 
+  /// 热挂载的模块表（`模块 ID → 模块`，保持挂载顺序；v28.13 批 3-A）。
+  ///
+  /// 与 `bus` 的模块表分开维护：`bus` 在 `boot()` 后封存（禁止再注册），
+  /// 而热挂载发生在启动之后，不能再走 `bus.register`。
+  final Map<String, OgLModule> _mounted = <String, OgLModule>{};
+
   /// 引导结果（未启动时为 `null`）。
   BootResult? get bootResult => _bootResult;
 
   /// 启动报告（未启动时为 `null`）。
   KernelReport? get report => _report;
+
+  /// 已热挂载的模块 ID（按挂载顺序，只读）。
+  List<String> get mountedModuleIds => List<String>.unmodifiable(_mounted.keys);
+
+  /// 某模块是否处于热挂载状态。
+  bool isMounted(String moduleId) => _mounted.containsKey(moduleId);
 
   /// 是否处于安全模式。
   bool get safeMode => _bootResult?.safeMode ?? false;
@@ -312,18 +324,7 @@ class OgLKernel {
     } on KernelModuleBusError catch (error) {
       throw KernelBootException('模块拓扑排序失败：${error.message}', cause: error);
     }
-    final context = KernelContext(
-      di: di,
-      diagnostics: diagnostics,
-      bridges: bridges,
-      warnings: warnings,
-      probes: probes,
-      extensionVerdict: () {
-        final TrustDecision d =
-            bootLoader.evaluateExtension(ExtensionKind.thirdPartyMod);
-        return (allowLoad: d.allowLoad, mustWarnBus: d.mustWarnBus);
-      },
-    );
+    final KernelContext context = _newContext();
 
     // ★ 装配/启动期的错误统一转成 KernelBootException：lifecycle 抛的是
     //   KernelStartupError extends Error（不是 Exception），DI/桥的 Error
@@ -372,10 +373,172 @@ class OgLKernel {
     return report;
   }
 
+  /// 构造模块上下文；[scope] 非空时注入模块作用域（热挂载专用）。
+  KernelContext _newContext({DiScope? scope}) => KernelContext(
+        di: di,
+        diagnostics: diagnostics,
+        bridges: bridges,
+        warnings: warnings,
+        probes: probes,
+        extensionVerdict: () {
+          final TrustDecision d =
+              bootLoader.evaluateExtension(ExtensionKind.thirdPartyMod);
+          return (allowLoad: d.allowLoad, mustWarnBus: d.mustWarnBus);
+        },
+        scope: scope,
+      );
+
+  /// 热挂载一个模块（v28.13 批 3-A）：`onRegister` → `onStart` → 登记模块表。
+  ///
+  /// 口径与取舍：
+  /// - **同 id 重复挂载抛 [StateError]**：这是调用方的编程错误（不是可恢复的
+  ///   业务失败），抛异常比返回 `bool` 更难被静默忽略；与 `boot()` 对重复
+  ///   启动的处理（抛 [KernelBootException]）保持同一风格。
+  /// - **已由 `boot()` 装配的模块同样拒绝**：那些模块归 `bus` / `lifecycle`
+  ///   管，走 `shutdown()` 统一停止，不混进热挂载表。
+  /// - **封存只约束全局/层命名空间注册，不约束模块作用域**：`boot()` 之后
+  ///   `di` / `bus` / `bridges` / `probes` 均已封存，热挂载模块只能通过
+  ///   `context.di.registerInScope(context.scope!, ...)`（或
+  ///   `registerFactoryInScope` / `registerCleanup`）在**自己的作用域**里
+  ///   注册服务；`di.seal()` 对全局 `register` 的拒绝不变。
+  /// - 注册或启动失败：尽力 `onStop` + 释放作用域，不计入模块表，抛
+  ///   [KernelBootException]。
+  /// - 不要求内核已 `boot()`：shutdown 之后或未启动的内核也能直接 mount。
+  Future<void> mount(OgLModule module) async {
+    final ModuleDescriptor descriptor = module.descriptor;
+    final String id = descriptor.id;
+    if (_mounted.containsKey(id)) {
+      throw StateError('模块已热挂载，禁止重复 mount(): $id');
+    }
+    if (bus.byId(id) != null) {
+      throw StateError('模块已由 boot() 装配，禁止重复 mount(): $id');
+    }
+    if (!descriptor.isWellFormed) {
+      throw KernelBootException('模块描述符不符合规范: $id');
+    }
+    final DiScope scope = DiScope.forModule(id);
+    final KernelContext context = _newContext(scope: scope);
+    try {
+      await module.onRegister(context);
+      await module.onStart();
+    } catch (error) {
+      // 回滚：启动半途失败也可能已占用资源，先尽力 onStop 再释放作用域。
+      await _tryStopQuietly(module);
+      _releaseScopeQuietly(scope);
+      diagnostics.error(
+        'KERNEL',
+        '模块热挂载失败: $id',
+        code: 'OGL-KERNEL-207',
+        data: <String, Object?>{'error': '$error', 'scope': scope.id},
+      );
+      throw KernelBootException('模块热挂载失败（$id）：$error', cause: error);
+    }
+    _mounted[id] = module;
+    diagnostics.info(
+      'KERNEL',
+      '模块热挂载: $id',
+      code: 'OGL-KERNEL-205',
+      data: <String, Object?>{
+        'version': descriptor.version,
+        'layer': descriptor.layer.key,
+        'scope': scope.id,
+      },
+    );
+  }
+
+  /// 卸载一个热挂载模块：`onStop` → 释放作用域 → 移出模块表。
+  ///
+  /// - 未挂载的 id：**安全空操作**（卸载常在 teardown 里无条件调用）；
+  /// - 仍有其它已挂载模块 `requires` 它：抛 [StateError]（不留悬空依赖）；
+  /// - `onStop` / 清理回调异常只记 warn：卸载必须把作用域与模块表清干净，
+  ///   不能因单个回调抛错留下半卸载的脏状态；
+  /// - 卸载后同 id 可再次 [mount]（热插拔）。
+  Future<void> unmount(String moduleId) => _unmountModule(moduleId);
+
+  Future<void> _unmountModule(String moduleId, {bool force = false}) async {
+    final OgLModule? module = _mounted[moduleId];
+    if (module == null) {
+      diagnostics.info(
+        'KERNEL',
+        '卸载未挂载模块（忽略）: $moduleId',
+        code: 'OGL-KERNEL-206',
+        data: <String, Object?>{'module': moduleId, 'ignored': true},
+      );
+      return;
+    }
+    if (!force) {
+      final List<String> dependents = <String>[
+        for (final OgLModule other in _mounted.values)
+          if (other.descriptor.id != moduleId &&
+              other.descriptor.requires.contains(moduleId))
+            other.descriptor.id,
+      ];
+      if (dependents.isNotEmpty) {
+        throw StateError(
+          '仍有已挂载模块依赖 $moduleId：${dependents.join('、')}（请先卸载它们）',
+        );
+      }
+    }
+    // 逆序停止：把该模块排在模块表里已挂载模块之后（后挂先停）。
+    await _tryStopQuietly(module);
+    _releaseScopeQuietly(DiScope.forModule(moduleId));
+    _mounted.remove(moduleId);
+    diagnostics.info(
+      'KERNEL',
+      '模块热卸载: $moduleId',
+      code: 'OGL-KERNEL-206',
+      data: <String, Object?>{'scope': DiScope.forModule(moduleId).id},
+    );
+  }
+
+  /// 尽力调用模块 `onStop()`（回滚 / 卸载路径专用）：异常只记 warn，
+  /// 不覆盖原始错误、不阻断后续释放。
+  Future<void> _tryStopQuietly(OgLModule module) async {
+    try {
+      await module.onStop();
+    } catch (error) {
+      diagnostics.warn(
+        'KERNEL',
+        '模块 onStop 异常（${module.descriptor.id}）：$error',
+        code: 'OGL-KERNEL-207',
+        data: <String, Object?>{'module': module.descriptor.id},
+      );
+    }
+  }
+
+  /// 释放作用域并把清理回调异常转为 warn（卸载 / 回滚路径专用）。
+  void _releaseScopeQuietly(DiScope scope) {
+    try {
+      di.releaseScope(scope);
+    } on KernelDiError catch (error) {
+      diagnostics.warn(
+        'KERNEL',
+        '释放模块作用域异常（${scope.id}）：${error.message}',
+        code: 'OGL-KERNEL-207',
+        data: <String, Object?>{'scope': scope.id},
+      );
+    }
+  }
+
   /// 停止内核（逆序、幂等）。
+  ///
+  /// ★ 审计 b1a P1 修复：此前 `_bootResult` 在 shutdown 后不清空，`boot()`
+  ///   首行的 `if (_report != null || _bootResult != null)` 会永远拒绝重启，
+  ///   内核成了一次性对象。现在 shutdown 同时清空 `_bootResult` 并复位
+  ///   容器 / 总线 / 桥 / 自检表 / 生命周期状态，之后可重新 `boot()` 或 `mount()`。
   Future<void> shutdown() async {
+    // 热挂载模块先按挂载逆序卸载（force：shutdown 不能被依赖检查挡住）。
+    for (final String id in _mounted.keys.toList().reversed) {
+      await _unmountModule(id, force: true);
+    }
     await lifecycle.stopAll();
     _report = null;
+    _bootResult = null;
+    di.reset();
+    bus.reset();
+    bridges.reset();
+    probes.clear();
+    lifecycle.reset();
     diagnostics.info('KERNEL', '内核已停止', code: 'OGL-KERNEL-002');
   }
 

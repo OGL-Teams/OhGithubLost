@@ -131,10 +131,20 @@ class KernelContext {
     required this.warnings,
     this.probes,
     this.extensionVerdict,
+    this.scope,
   });
 
   /// 类型化依赖容器。
   final KernelDi di;
+
+  /// 模块作用域（可空；v28.13 批 3-A）。
+  ///
+  /// - `boot()` 装配阶段为 `null`（所有模块共用一个上下文，注册走全局键）；
+  /// - 热挂载（`OgLKernel.mount`）阶段由内核注入
+  ///   `DiScope.forModule(moduleId)`：模块应通过
+  ///   `context.di.registerInScope(scope, ...)` 注册自己的服务，卸载时由
+  ///   `releaseScope(scope)` 整体释放（见 `di.dart` 的作用域不变量）。
+  final DiScope? scope;
 
   /// 诊断中枢（日志 / 阶段耗时 / 模块状态）。
   final KernelDiagnostics diagnostics;

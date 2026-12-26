@@ -143,6 +143,12 @@ class KernelLifecycle {
     }
   }
 
+  /// 清空状态表与已启动列表（**仅供内核 `shutdown()` 的重启场景**）。
+  void reset() {
+    _states.clear();
+    _started.clear();
+  }
+
   /// 逆序停止全部已启动模块（幂等）。
   Future<void> stopAll() async {
     final errors = await _stopReverse();

@@ -21,8 +21,20 @@ CI 构建时执行（build.yml 的 `manifest` 任务）；本地可手工执行�
   `test/kernel/boot_release_chain_test.dart`。
 
 模块条目说明：核心模块是 AOT 编译产物，运行时没有目录文件可指纹比对，
-故 `modules` 为空列表；构建期源码指纹聚合进 `coreDigest`（签名覆盖）。
+故 `modules` 默认是空列表；构建期源码指纹聚合进 `coreDigest`（签名覆盖）。
 逐模块目录指纹机制保留给有真实文件落地的扩展包（Mod / 主题）。
+
+v28.13 批3-C：`modules[]` 增加**资产型（逐文件指纹）条目**，由扫描
+`assets/modules/`（若存在）生成，每条：
+
+    {"id": "asset.<相对路径，/ → .>", "kind": "asset",
+     "path": "<相对 assets/ 的路径>", "sha256": "<64 位小写 hex>",
+     "size": <int>, "layer": "mod", "version": "<appVersion>"}
+
+Dart 侧 schema 与校验见 `docs/guides/BOOT_TRUST_CHAIN.md` §2.4。
+`assets/modules/` 不存在时 `modules` 仍为 `[]`，字节输出与旧版本完全一致
+（schema 未升版，旧安装不受影响）。`layer` / `version` 为兼容字段
+（CI 的 `tool/verify_boot_define.py` 要求条目含这五项非空字符串）。
 """
 import argparse
 import base64
@@ -62,6 +74,43 @@ def directory_fingerprint(root: str) -> str:
     return sha256_hex(bytes(buffer))
 
 
+def scan_module_assets(repo_root: str, subdir: str = 'assets/modules') -> list:
+    """扫描 `assets/modules/` 生成资产型模块条目（逐文件指纹）。
+
+    目录不存在或为空 → 返回空列表（保持 `modules: []`，发布字节不变）。
+    条目按相对路径排序（确定性输出）；`path` 相对 `assets/`。
+    """
+    root = os.path.join(repo_root, subdir)
+    if not os.path.isdir(root):
+        return []
+    rels = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            rels.append(os.path.relpath(full, root).replace(os.sep, '/'))
+    rels.sort()
+    entries = []
+    for rel in rels:
+        full = os.path.join(root, rel)
+        with open(full, 'rb') as handle:
+            data = handle.read()
+        # path 相对 `assets/`（Dart 侧按 `assets/<path>` 读字节）。
+        prefix = subdir.strip('/')
+        if prefix.startswith('assets/'):
+            prefix = prefix[len('assets/'):]
+        asset_path = '%s/%s' % (prefix, rel) if prefix else rel
+        entries.append({
+            'id': 'asset.' + rel.replace('/', '.'),
+            'kind': 'asset',
+            'layer': 'mod',
+            'path': asset_path,
+            'sha256': sha256_hex(data),
+            'size': len(data),
+        })
+    return entries
+
+
 def read_pubspec_version(repo_root: str) -> str:
     with open(os.path.join(repo_root, 'pubspec.yaml'), encoding='utf-8') as handle:
         for line in handle:
@@ -70,7 +119,8 @@ def read_pubspec_version(repo_root: str) -> str:
     raise SystemExit('无法从 pubspec.yaml 读取版本号')
 
 
-def build_payload(repo_root: str, version: str, build_id: str) -> dict:
+def build_payload(repo_root: str, version: str, build_id: str,
+                  modules_dir: str = 'assets/modules') -> dict:
     layer_dirs = ['lib/kernel', 'lib/base', 'lib/domain', 'lib/surface']
     core = {d: directory_fingerprint(os.path.join(repo_root, d)) for d in layer_dirs}
     # ★ B8-B-01：平台门面与组合根也必须进签名覆盖范围——
@@ -80,13 +130,18 @@ def build_payload(repo_root: str, version: str, build_id: str) -> dict:
         os.path.join(repo_root, 'lib/platform'))
     core['lib/main.dart'] = sha256_hex(
         open(os.path.join(repo_root, 'lib/main.dart'), 'rb').read())
+    modules = scan_module_assets(repo_root, modules_dir)
+    for entry in modules:
+        # 兼容字段：CI 的 verify_boot_define.py 要求 id/layer/path/sha256/version
+        # 五项均为非空字符串；资产型条目的真实校验字段是 path/sha256/size。
+        entry['version'] = version
     return {
         'schema': 1,
         'appVersion': version,
         'buildId': build_id,
         'generatedAt': datetime.datetime.now(
             datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'modules': [],
+        'modules': modules,
         'coreDigest': sha256_hex(canonical_json(core).encode('utf-8')),
     }
 
@@ -110,6 +165,9 @@ def main() -> int:
     parser.add_argument('--key', default='.github/signing/ogl-boot-ed25519.key')
     parser.add_argument('--out', default='dart_define.json')
     parser.add_argument('--repo-root', default='.')
+    parser.add_argument('--modules-dir', default='assets/modules',
+                        help='资产型模块条目扫描目录（相对 repo-root；'
+                             '不存在则 modules 保持为空）')
     args = parser.parse_args()
 
     if not os.path.exists(args.key):
@@ -120,7 +178,8 @@ def main() -> int:
             % args.key)
 
     version = args.version.strip() or read_pubspec_version(args.repo_root)
-    payload = build_payload(args.repo_root, version, args.build_id)
+    payload = build_payload(args.repo_root, version, args.build_id,
+                            args.modules_dir)
     signature = sign_payload(payload, args.key)
 
     manifest = dict(payload)
@@ -142,6 +201,7 @@ def main() -> int:
     print('OK appVersion=%s buildId=%s' % (version, args.build_id))
     print('signature=%s...' % signature[:24])
     print('canonical-bytes=%d' % len(canonical_json(payload).encode('utf-8')))
+    print('modules=%d' % len(payload['modules']))
     return 0
 
 

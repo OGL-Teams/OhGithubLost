@@ -76,4 +76,10 @@ class KernelBridgeRegistry {
     }
     _sealed = true;
   }
+
+  /// 清空桥表并解除封存（**仅供内核 `shutdown()` 的重启场景**）。
+  void reset() {
+    _bridges.clear();
+    _sealed = false;
+  }
 }

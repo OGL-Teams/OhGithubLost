@@ -172,11 +172,15 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
       // ★ 6B P0：topics 必须单独 PUT /topics（PATCH /repos 会静默忽略）。
       // ★ F11：回填以 PUT /topics 的返回值为准——`updated` 是 PATCH 时的旧快照，
       //   拿它的 topics 回填会把刚保存的新值又盖回旧值（用户看到「保存后丢了」）。
+      // ★ 审计 b2c #31（v28.13）：改名与 topics 同一次保存时，topics 的 PUT
+      //   必须打到**新** fullName 上；此前仍用旧 `_full` → 405/404。
+      final String afterFull =
+          updated.fullName.isEmpty ? _full : updated.fullName;
       List<String>? savedTopics;
       if (_topicsKnown) {
         // ★ v28.4（审计 A#12）：话题保存走领域端口（DomainResult 结果化）。
         final tr = await widget.surface.domain.repoPorts
-            .updateTopics(_full, _topicsValue);
+            .updateTopics(afterFull, _topicsValue);
         if (tr.isOk) {
           savedTopics = tr.valueOrNull;
         } else {

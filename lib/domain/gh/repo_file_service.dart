@@ -475,12 +475,23 @@ class RepoFileService {
         }
         token._check();
         _emit(onProgress, RepoFilePhase.uploading, 0, 1, target);
-        await api.putContent(
+        // ★ 审计 b2b #8（v28.13）：探测→PUT 之间是窗口区（PUT contents 无 sha
+        //   时是"创建或覆盖"语义，服务端**不会**拒绝覆盖）。改为带分支基线
+        //   的 commitFiles（CAS）：head 在探测后被推进 → 直接冲突失败而不是
+        //   静默覆盖别人刚建的同名文件。
+        final String headSha = await _headShaOf(fullName, ref);
+        if (headSha.isEmpty) {
+          return _singleFailure(
+            target,
+            _RepoFileFailure('server', '无法读取分支顶端提交，已中止创建'),
+          );
+        }
+        await api.commitFiles(
           fullName,
-          target, // ★ 原始路径：putContent 内部统一单次编码（此前二次编码 → 404）
-          content: content,
-          message: message ?? 'create: $target',
           branch: ref,
+          upserts: <String, String>{target: content},
+          message: message ?? 'create: $target',
+          expectedHeadSha: headSha,
         );
         _emit(onProgress, RepoFilePhase.committing, 1, 1, target);
         _emit(onProgress, RepoFilePhase.done, 1, 1, '');

@@ -27,7 +27,8 @@ BASELINE = {
     'lib/surface/pages/settings_page.dart': (918, 500),
     'lib/domain/gh/gh_api.dart': (1021, 400),
     # v28.13：审计 b1b 补 base_tree/blob/tree 空值守卫（+12 行）。
-    'lib/domain/gh/repo_file_service.dart': (1904, 600),
+    # v28.13：审计 b2b #8（create 走 commitFiles CAS，+11 行）。
+    'lib/domain/gh/repo_file_service.dart': (1915, 600),
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
     # v28.5：下载通知 titleKey（5 处 push，+4 行）。
         # v28.8：分片/收尾/导出三段 part（安全规则，无 protected/static）+1078 行。

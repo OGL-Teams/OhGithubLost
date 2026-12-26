@@ -130,10 +130,34 @@ class ModPackageInstaller {
     }
     // ★ 审计 A#9：记忆已接受贡献，宿主 disable→enable 时自动回填。
     host.rememberSlots(manifest.id, accepted);
-    final bool enabled = host.enable(manifest.id);
+    // ★ v28.13：清单声明 entry 时先读取入口源码，交由宿主在隔离沙箱中执行；
+    //   失败/超时/权限拒绝由宿主 fail-closed 拒绝启用（此处仅读文件）。
+    bool enabled;
+    final String? entryPath = manifest.entry;
+    String? entrySource;
+    if (entryPath == null) {
+      enabled = host.enable(manifest.id);
+    } else {
+      try {
+        entrySource = await File('${pkg.rootDir}/$entryPath').readAsString();
+      } catch (_) {
+        entrySource = null;
+      }
+      if (entrySource == null) {
+        errors.add('OGL-MOD-521 入口文件不可读：$entryPath');
+      }
+      enabled = await host.enableWithSandbox(
+        manifest.id,
+        entrySource: entrySource,
+      );
+    }
     if (!enabled) {
-      // 启用失败（宿主已销毁等）：回滚登记与已注册贡献，不留半装状态。
-      errors.add('OGL-MOD-520 宿主启用失败：${manifest.id}');
+      // 启用失败（宿主已销毁 / 入口沙箱失败等）：回滚登记与已注册贡献，不留半装状态。
+      if (entryPath == null) {
+        errors.add('OGL-MOD-520 宿主启用失败：${manifest.id}');
+      } else if (entrySource != null) {
+        errors.add('OGL-MOD-526 入口沙箱执行失败、超时或被拒绝：${manifest.id}');
+      }
       host.remove(manifest.id);
       registry.unregisterMod(manifest.id);
     }

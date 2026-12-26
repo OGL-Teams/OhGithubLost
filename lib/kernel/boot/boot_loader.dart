@@ -367,17 +367,20 @@ class BootLoader {
             //   核心模块是 AOT 编译产物，运行时没有目录文件可指纹比对
             //   （见 tool/boot_manifest.py 的说明）。这里如实写出来，
             //   避免日志被读成「模块完整性已校验」。
-            ? (manifest.modules.isEmpty
-                ? '清单未声明模块条目：本阶段无校验对象（见 tool/boot_manifest.py）'
-                : '${integrity.verifiedCount} 个模块通过')
+            ? (integrity.skipReason != null
+                ? 'skippedModules=${integrity.skippedModules} / '
+                    '${integrity.skipReason}（见 tool/boot_manifest.py）'
+                : '${integrity.verifiedCount} 个模块通过'
+                    '${integrity.skippedModules == 0 ? '' : '，跳过 ${integrity.skippedModules} 个'}')
             : '失败: ${integrity.failedModuleIds.join(', ')}',
       ));
 
       for (final failure in integrity.failures) {
-        excluded.add(failure.entry.id);
+        final label = _moduleLabel(failure.entry);
+        excluded.add(label);
         diagnostics.error(
           'BOOT',
-          '官方模块完整性校验失败，拒绝装载: ${failure.entry.id}',
+          '官方模块完整性校验失败，拒绝装载: $label',
           code: BootWarningCodes.moduleIntegrityFailed,
           data: <String, Object?>{
             'path': failure.entry.path,
@@ -388,7 +391,7 @@ class BootLoader {
         );
         warnings.report(
           code: BootWarningCodes.moduleIntegrityFailed,
-          subject: 'module:${failure.entry.id}',
+          subject: 'module:$label',
           severity: TrustSeverity.danger,
           message: '官方模块完整性校验失败，已拒绝装载并进入安全模式'
               '（${failure.reason ?? '未知原因'}）',
@@ -481,12 +484,13 @@ class BootLoader {
     //   聚合进 `coreDigest`（由清单签名覆盖）。所以这里**不能 fail-closed**
     //   （否则每个正式版都会启动失败）。改为：显式留痕，说明本次没有
     //   目录级校验对象，让排障者一眼看出"不是漏了校验，而是没有对象"。
-    if (manifest.modules.isEmpty) {
+    if (manifest.modules.isEmpty && manifest.invalidModuleItems.isEmpty) {
       diagnostics.info(
         'BOOT',
-        '延后模块完整性校验：清单未声明模块条目（AOT 核心由 coreDigest 覆盖，'
-            '无逐文件指纹对象）',
+        '延后模块完整性校验：清单未声明模块条目（skippedModules=0；'
+            'AOT 核心由 coreDigest 覆盖，无逐文件指纹对象，属设计内）',
         code: 'OGL-BOOT-001',
+        data: <String, Object?>{'skippedModules': 0},
       );
     }
     final IntegrityReport integrity;
@@ -518,9 +522,10 @@ class BootLoader {
     }
     // 正常路径：逐条上报（与首帧前路径同一事件码 / 通知链），再回传统计。
     for (final failure in integrity.failures) {
+      final label = _moduleLabel(failure.entry);
       diagnostics.error(
         'BOOT',
-        '官方模块完整性校验失败（延后，已阻断进入正常功能）: ${failure.entry.id}',
+        '官方模块完整性校验失败（延后，已阻断进入正常功能）: $label',
         code: BootWarningCodes.moduleIntegrityFailed,
         data: <String, Object?>{
           'path': failure.entry.path,
@@ -531,7 +536,7 @@ class BootLoader {
       );
       warnings.report(
         code: BootWarningCodes.moduleIntegrityFailed,
-        subject: 'module:${failure.entry.id}',
+        subject: 'module:$label',
         severity: TrustSeverity.danger,
         message: '官方模块完整性校验失败（延后校验）：应用已阻断进入正常功能'
             '（${failure.reason ?? '未知原因'}）',
@@ -550,10 +555,16 @@ class BootLoader {
         'verified': integrity.verifiedCount,
         'total': integrity.results.length,
         'allPassed': integrity.allPassed,
+        'skippedModules': integrity.skippedModules,
+        if (integrity.skipReason != null) 'skipReason': integrity.skipReason,
       },
     );
     return integrity;
   }
+
+  /// 失败条目的可读标签：畸形占位条目没有 id，用下标标识（`#3`）。
+  static String _moduleLabel(BootModuleEntry entry) =>
+      entry.id.isEmpty ? '#${entry.index}' : entry.id;
 
   BootResult _refuse(
     List<BootStage> stages, {

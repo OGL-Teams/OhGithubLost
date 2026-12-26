@@ -12,16 +12,21 @@
 ///   `disable` / `remove` 会撤销该 Mod 的全部 slot 贡献。**`enable` 不回填**：
 ///   slot 注册由安装器（`mod_package_installer.dart`）在安装时完成，停用后再次
 ///   启用需重新安装（保持状态机最小、避免宿主反向读包）。
+/// - **入口沙箱（v28.13）**：清单声明 `entry` 的 Mod，启用前必须经
+///   [enableWithSandbox] 在隔离 Isolate 中执行声明式入口（逐条经网关裁决）；
+///   失败 / 超时 / 权限拒绝 → 不启用并写 `OgLLogFile` 诊断。
 ///
-/// 本最小版不含隔离 Isolate、包导入器、UI slot 渲染与配额限流（见
-/// `docs/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
+/// 本最小版不含包导入器（见 `mod_package_installer.dart`）、UI slot 渲染与配额
+/// 限流（见 `docs/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
 library;
 
 import 'package:flutter/foundation.dart';
 
 import '../kernel/contract/event_bus.dart';
+import '../kernel/log/og_l_log_file.dart';
 import 'mod_manifest.dart';
 import 'mod_permission.dart';
+import 'mod_sandbox.dart';
 import 'mod_slot.dart';
 
 /// Mod 状态事件名（`ModHost` 发出的 `state` 字符串）。
@@ -81,6 +86,7 @@ class ModHost extends ChangeNotifier {
     DateTime Function()? clock,
     ModSlotRegistry? slots,
     this.extensionVerdict,
+    this.sandboxTimeout = const Duration(seconds: 5),
   })  : gateway = gateway ?? ModPermGateway(),
         slots = slots ?? ModSlotRegistry.instance,
         _clock = clock ?? DateTime.now;
@@ -101,6 +107,12 @@ class ModHost extends ChangeNotifier {
 
   final DateTime Function() _clock;
   final Map<String, ModEntry> _entries = <String, ModEntry>{};
+
+  /// 入口沙箱超时（清单 `entry` 非空时生效）。
+  final Duration sandboxTimeout;
+
+  /// 已通过入口沙箱校验的 Mod（`manifest.entry != null` 时同步 [enable] 的前置）。
+  final Map<String, bool> _entryVerified = <String, bool>{};
 
   /// 安装期登记的 slot 贡献（供 disable → enable 恢复；remove 时清除）。
   final Map<String, List<ModSlotContribution>> _slotMemory =
@@ -154,6 +166,7 @@ class ModHost extends ChangeNotifier {
       });
     }
     gateway.register(manifest);
+    _entryVerified.remove(manifest.id);
     _entries[manifest.id] = ModEntry(
       manifest: manifest,
       enabled: false,
@@ -165,6 +178,9 @@ class ModHost extends ChangeNotifier {
   }
 
   /// 启用 Mod（幂等：已启用时直接返回 `true`，不重复发事件）。
+  ///
+  /// 清单声明了 `entry` 时，必须先用 [enableWithSandbox] 在隔离沙箱中跑通入口
+  /// （本同步方法在未通过校验时 fail-closed 拒绝并写日志）。
   bool enable(String modId) {
     if (_disposed) {
       return false;
@@ -175,6 +191,15 @@ class ModHost extends ChangeNotifier {
     }
     if (entry.enabled) {
       return true;
+    }
+    final String? entryPath = entry.manifest.entry;
+    if (entryPath != null && _entryVerified[modId] != true) {
+      OgLLogFile.line(
+        'MOD',
+        '入口未通过沙箱校验，拒绝启用：$modId（entry=$entryPath）',
+        level: 'WARN',
+      );
+      return false;
     }
     _entries[modId] = entry.copyWith(enabled: true);
     // ★ 审计 A#9：disable 已撤销贡献，enable 按安装期记忆回填（消除单向状态机）。
@@ -191,6 +216,66 @@ class ModHost extends ChangeNotifier {
     _emit(modId, ModHostState.enabled);
     _notify();
     return true;
+  }
+
+  /// 启用 Mod；若清单声明了 `entry`，先在隔离 Isolate 沙箱中执行入口
+  /// （调用方负责读好入口源码传入 [entrySource]），失败/超时/权限拒绝 →
+  /// 不启用并写 `OgLLogFile` 诊断。无 `entry` 的 Mod 等价于同步 [enable]。
+  ///
+  /// 能力仍是**默认拒绝**：入口里 `log` / `emit` / `probe` 需要宿主事先通过
+  /// `gateway.grant` 授予对应能力（已登记即可授予，不要求先启用）。
+  Future<bool> enableWithSandbox(
+    String modId, {
+    String? entrySource,
+  }) async {
+    if (_disposed) {
+      return false;
+    }
+    final ModEntry? entry = _entries[modId];
+    if (entry == null) {
+      return false;
+    }
+    if (entry.enabled) {
+      return true;
+    }
+    final String? entryPath = entry.manifest.entry;
+    if (entryPath == null) {
+      return enable(modId);
+    }
+    if (entrySource == null) {
+      OgLLogFile.line(
+        'MOD',
+        '入口文件不可读，拒绝启用：$modId（entry=$entryPath）',
+        level: 'WARN',
+      );
+      return false;
+    }
+    final ModSandbox sandbox = ModSandbox(
+      timeout: sandboxTimeout,
+      enabled: !kIsWeb,
+    );
+    final ModSandboxReport report = await sandbox.run(
+      gateway: gateway,
+      modId: modId,
+      entrySource: entrySource,
+    );
+    if (_disposed) {
+      return false;
+    }
+    if (!report.ok) {
+      OgLLogFile.line(
+        'MOD',
+        '入口沙箱执行失败，拒绝启用：$modId entry=$entryPath ${report.summary}',
+        level: 'WARN',
+      );
+      return false;
+    }
+    _entryVerified[modId] = true;
+    final bool ok = enable(modId);
+    if (!ok) {
+      _entryVerified.remove(modId);
+    }
+    return ok;
   }
 
   /// 停用 Mod（幂等：已停用时直接返回 `true`）。
@@ -211,6 +296,7 @@ class ModHost extends ChangeNotifier {
       return true;
     }
     _entries[modId] = entry.copyWith(enabled: false);
+    _entryVerified.remove(modId);
     gateway.revokeAll(modId);
     slots.unregisterMod(modId);
     _emit(modId, ModHostState.disabled);
@@ -224,6 +310,7 @@ class ModHost extends ChangeNotifier {
       return false;
     }
     final ModEntry? removed = _entries.remove(modId);
+    _entryVerified.remove(modId);
     // 即便登记记录已不存在也清一次贡献（防御孤儿贡献残留）。
     slots.unregisterMod(modId);
     if (removed == null) {

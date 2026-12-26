@@ -111,6 +111,16 @@ class KernelModuleBus {
     _sealed = true;
   }
 
+  /// 清空模块表与能力索引并解除封存（**仅供内核 `shutdown()` 的重启场景**）。
+  ///
+  /// 与 `KernelDi.reset()` 同口径：不是运行期的「解除封存」后门，
+  /// 只是让 shutdown 之后的下一次 `boot()` 能从干净状态重新装配。
+  void reset() {
+    _modules.clear();
+    _capabilities.clear();
+    _sealed = false;
+  }
+
   /// 校验依赖图（缺失依赖与循环依赖都会抛出异常）。
   void verify() {
     final missing = <String>[];

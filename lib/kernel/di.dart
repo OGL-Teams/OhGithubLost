@@ -6,6 +6,41 @@
 /// - **可诊断**：支持导出已注册键清单，进入启动报告。
 library;
 
+/// 作用域标识（v28.13 批 3-A）：模块级私有服务命名空间。
+///
+/// 与「层命名空间」（`registerIn('base', ...)` 的 `String scope`）共用
+/// [_ServiceKey.scope] 这一个字段，但语义与封存口径不同：
+/// - 层命名空间：装配期（`boot` 的 `onRegister`）注册，受全局封存约束；
+/// - 模块作用域（[DiScope]）：热挂载模块在 `mount` 时注册，
+///   **不受全局封存限制**（见 [KernelDi.registerInScope]），
+///   卸载时由 [KernelDi.releaseScope] 整体释放。
+///
+/// 模块作用域的 id 统一带 `module:` 前缀（[DiScope.forModule]），
+/// 层命名空间不得使用该前缀，避免两套命名空间相撞。
+class DiScope {
+  /// 创建作用域。
+  const DiScope(this.id);
+
+  /// 由模块 ID 构造模块作用域（id 形如 `module:base.net`）。
+  factory DiScope.forModule(String moduleId) =>
+      DiScope('$modulePrefix$moduleId');
+
+  /// 模块作用域 id 前缀。
+  static const String modulePrefix = 'module:';
+
+  /// 作用域 id（写入 [_ServiceKey.scope]）。
+  final String id;
+
+  @override
+  bool operator ==(Object other) => other is DiScope && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => id;
+}
+
 /// 依赖容器错误。
 class KernelDiError extends Error {
   /// 创建错误。
@@ -89,6 +124,15 @@ class KernelDi {
   /// 解析服务；未注册时抛出 [KernelDiError]。
   T resolve<T extends Object>({String? tag}) {
     final key = _ServiceKey(T, tag);
+    return _resolveKey<T>(key, missingMessage: '未注册的服务: $key');
+  }
+
+  /// 按服务键解析（实例优先，其次惰性工厂并缓存；[resolve] 与
+  /// [resolveInScope] 共用同一套循环依赖检测与类型校验）。
+  T _resolveKey<T extends Object>(
+    _ServiceKey key, {
+    required String missingMessage,
+  }) {
     final instance = _instances[key];
     if (instance is T) {
       return instance;
@@ -118,7 +162,7 @@ class KernelDi {
         _resolving.remove(key);
       }
     }
-    throw KernelDiError('未注册的服务: $key');
+    throw KernelDiError(missingMessage);
   }
 
   /// 解析服务；未注册时返回 `null`。
@@ -169,6 +213,136 @@ class KernelDi {
         for (final _ServiceKey key in _instances.keys)
           if (key.scope == scope) key.toString(),
       ]..sort();
+
+  // ───────────────────────────────────────────────────────────────────────
+  // ★ v28.13 批 3-A：模块作用域 DI（热挂载 / 卸载）
+  //
+  // 不变量：
+  // 1. 全局键（scope == null）与层命名空间（registerIn）仍受 `seal()` 约束
+  //    ——「启动完成后禁止再注册全局服务」这条既有约束**不放宽**；
+  // 2. 模块作用域（DiScope，id 带 `module:` 前缀）**不受全局封存限制**：
+  //    热挂载发生在 boot 之后，此时容器已封存，若作用域注册也被封存拦下，
+  //    mount 就没有任何合法的服务注册路径；
+  // 3. 作用域内的键与全局键互相隔离：`resolve<T>()` 永远看不到作用域实例，
+  //    必须用 `resolveInScope(scope, ...)` 显式声明来源作用域；
+  // 4. `releaseScope(scope)` 释放该作用域下的全部实例 / 工厂 / 清理回调，
+  //    且只动该作用域的键（不误伤全局与其它作用域）。
+  // ───────────────────────────────────────────────────────────────────────
+
+  /// 在该作用域销毁时需要执行的清理回调（按登记顺序逆序执行）。
+  final Map<String, List<void Function()>> _cleanups =
+      <String, List<void Function()>>{};
+
+  /// 在模块作用域注册一个现成实例（**不受全局封存限制**）。
+  ///
+  /// 除封存口径外与 [register] 完全一致（重复拒绝 / `replace`）。
+  void registerInScope<T extends Object>(
+    DiScope scope,
+    T instance, {
+    String? tag,
+    bool replace = false,
+  }) {
+    final _ServiceKey key = _ServiceKey(T, tag, scope.id);
+    _ensureAbsent(key, replace: replace);
+    _instances[key] = instance;
+  }
+
+  /// 在模块作用域注册惰性工厂（**不受全局封存限制**）。
+  void registerFactoryInScope<T extends Object>(
+    DiScope scope,
+    T Function(KernelDi di) factory, {
+    String? tag,
+    bool replace = false,
+  }) {
+    final _ServiceKey key = _ServiceKey(T, tag, scope.id);
+    _ensureAbsent(key, replace: replace);
+    _factories[key] = factory;
+  }
+
+  /// 从模块作用域解析；未注册时抛 [KernelDiError]（不回落到全局键）。
+  T resolveInScope<T extends Object>(DiScope scope, {String? tag}) {
+    final _ServiceKey key = _ServiceKey(T, tag, scope.id);
+    return _resolveKey<T>(
+      key,
+      missingMessage: '作用域 ${scope.id} 未注册服务: $key',
+    );
+  }
+
+  /// 从模块作用域解析；未注册时返回 `null`。
+  T? tryResolveInScope<T extends Object>(DiScope scope, {String? tag}) {
+    final _ServiceKey key = _ServiceKey(T, tag, scope.id);
+    if (_instances.containsKey(key) || _factories.containsKey(key)) {
+      return _resolveKey<T>(
+        key,
+        missingMessage: '作用域 ${scope.id} 未注册服务: $key',
+      );
+    }
+    return null;
+  }
+
+  /// 该作用域是否已注册（含惰性工厂）。
+  bool containsInScope<T extends Object>(DiScope scope, {String? tag}) {
+    final _ServiceKey key = _ServiceKey(T, tag, scope.id);
+    return _instances.containsKey(key) || _factories.containsKey(key);
+  }
+
+  /// 登记作用域清理回调（如关闭 `StreamController` / 释放原生句柄）。
+  ///
+  /// 不引入反射：容器不认识「可 dispose 的类型」，由调用方在注册期显式登记。
+  /// 同样**不受全局封存限制**（与 [registerInScope] 同口径）。
+  void registerCleanup(DiScope scope, void Function() cleanup) {
+    final List<void Function()> list =
+        _cleanups[scope.id] ??= <void Function()>[];
+    list.add(cleanup);
+  }
+
+  /// 释放一个作用域的**全部**实例、惰性工厂与清理回调。
+  ///
+  /// - 清理回调按登记顺序**逆序**执行（后建先毁）；
+  /// - 单个回调异常不阻断其余回调：全部跑完后若有异常，汇总抛
+  ///   [KernelDiError]（调用方如 `unmount` 会捕获并记 warn，不吞不炸穿）；
+  /// - 该作用域之外的键（全局 / 其它作用域 / 层命名空间）不受影响；
+  /// - 对空作用域调用是幂等空操作。
+  void releaseScope(DiScope scope) {
+    final List<_ServiceKey> scopedKeys = <_ServiceKey>[
+      ..._instances.keys.where((_ServiceKey key) => key.scope == scope.id),
+      ..._factories.keys.where((_ServiceKey key) => key.scope == scope.id),
+    ];
+    for (final _ServiceKey key in scopedKeys) {
+      _instances.remove(key);
+      _factories.remove(key);
+      _resolving.remove(key);
+    }
+    final List<void Function()>? callbacks = _cleanups.remove(scope.id);
+    if (callbacks == null || callbacks.isEmpty) {
+      return;
+    }
+    final List<String> errors = <String>[];
+    for (final void Function() cleanup in callbacks.reversed) {
+      try {
+        cleanup();
+      } catch (error) {
+        errors.add('$error');
+      }
+    }
+    if (errors.isNotEmpty) {
+      throw KernelDiError(
+        '作用域 ${scope.id} 释放时清理回调异常: ${errors.join('; ')}',
+      );
+    }
+  }
+
+  /// 清空容器并解除封存（**仅供内核 `shutdown()` 的重启场景**）。
+  ///
+  /// 不是「解除封存」的通用后门：不带 reset 的 unseal 不存在，
+  /// 运行期仍然无法绕过 `seal()` 注册全局服务。
+  void reset() {
+    _instances.clear();
+    _factories.clear();
+    _resolving.clear();
+    _cleanups.clear();
+    _sealed = false;
+  }
 
   /// 封存容器：启动完成后调用，此后任何注册都会抛出异常。
   void seal() {
