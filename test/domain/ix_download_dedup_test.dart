@@ -82,8 +82,13 @@ void main() {
 
   group('IxDownloadManager 状态机契约（源码断言）', () {
     test('裁决失败/await 窗口/retry 兜底/辅助表/速率', () {
-      final String source =
-          File('lib/domain/ix/ix_download.dart').readAsStringSync();
+      // v28.8：按段 part 拆到 lib/domain/ix/ix/（源码断言读全部）。
+      final String source = <String>[
+        'lib/domain/ix/ix_download.dart',
+        'lib/domain/ix/ix/ix_download_ranged_part.dart',
+        'lib/domain/ix/ix/ix_download_finish_part.dart',
+        'lib/domain/ix/ix/ix_download_export_part.dart',
+      ].map((String f) => File(f).readAsStringSync()).join('\n');
       expect(source, contains("'重名裁决失败，拒绝覆盖既有文件"),
           reason: 'C-03 裁决异常必须置 failed + 留痕');
       expect(source,
