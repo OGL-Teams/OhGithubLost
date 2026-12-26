@@ -351,10 +351,13 @@ void main() {
 
       expect(outcome.ok, isTrue);
       expect(outcome.sha, 'sha-r1', reason: '回执 sha 来自写入响应');
+      // ★ 审计 b2a #1（v28.13）：回读不一致时**不落**本地缓存条目——
+      //   旧行为把「本地内容 + 远端 sha」写成缓存，会成为下次编辑的基线，
+      //   若服务端做了行尾/编码转换会被静默覆盖。直接丢弃，下次读回源。
       expect(
         await cache.localCount(),
-        1,
-        reason: '本地缓存回退为写入内容，等待下次读取自愈',
+        0,
+        reason: '回读校验未通过：不写入本地缓存（下次读取回源）',
       );
     });
 
