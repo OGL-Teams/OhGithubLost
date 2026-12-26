@@ -101,3 +101,8 @@
 - [x] 段文件补 `/// L3 展示级 ·` 头（contract_audit）；perf_audit 登记 accel part 的 MarkdownBody 例外
 - [x] size_audit 基线 2979→918（只降）；settings/README.md 写明段表与约定
 - [ ] 未做：view/widgets 再分组、ix_download/repo_file_service/net_dns 大件拆件、下轮 part 化 repo_page 余下 1159 行
+
+## M. repo_page 用 part 机械拆分（2026-12-26，随 28.8.0）
+- [x] `repo_page.dart` 1159 → **465 行**；3 个 part：`repo_page_{meta,actions,lifecycle}_part.dart`（extension on `_RepoPageState`）
+- [x] 机械切割脚本 `/tmp/part_split_common.py`（成员边界 + 括号配平，可复用于其他 State 页）
+- [x] 基线 1159→465；repo/README 段表；门禁 34 支 + i18n_scan 全通过

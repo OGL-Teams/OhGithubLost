@@ -21,7 +21,8 @@ LIB = ROOT / 'lib'
 # 存量基线（行数）——只许下降。达到目标后从表中删除。
 # 值为 `(当前基线上限, 重构目标)`：`--report` 会打印离目标还差多少。
 BASELINE = {
-    'lib/surface/pages/repo_page.dart': (5905, 400),
+    # v28.8：按段 part 拆分后 465 行（基线收紧）。
+    'lib/surface/pages/repo_page.dart': (465, 400),
     # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
     # v28.7：按段 part 拆分（918 行）；上限收紧到新基线（只降不升）。
     'lib/surface/pages/settings_page.dart': (918, 500),

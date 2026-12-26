@@ -14,6 +14,9 @@
 | `repo_actions_tab.dart` | Actions 标签（`RepoActionsTab`） |
 | `repo_branch_sheet.dart` | 分支选择底部面板（`RepoBranchSheet`） |
 | `repo_settings_tab.dart` | 仓库设置标签（`RepoSettingsTab` + `RepoSettingsTabState`） |
+| `repo_page_meta_part.dart` | 仓库页 part：元信息条 / 分支条 / 洞察 / star 列表（`extension on _RepoPageState`） |
+| `repo_page_actions_part.dart` | 仓库页 part：star / 下载 zip / 搜索 / fork / 浏览器 / 克隆链接 / 分支选择与改名删名 |
+| `repo_page_lifecycle_part.dart` | 仓库页 part：权限预载 / star 预载 / owner 头像预载 / 打开用户页 |
 | `code/repo_code_tab.dart` | 代码标签（`RepoCodeTab` + `RepoCodeTabState`：目录列表 / README / 打开与导航） |
 | `code/repo_code_ops.dart` | 代码标签的文件操作（`RepoCodeOps`：新建 / 删除 / 重命名 / 下载 / 详情 / 长按菜单），宿主能力经回调显式传入 |
 | `code/repo_code_viewer.dart` | 代码标签的查看件（`repoCodeFileHeader` / `repoCodeFileViewer` / `repoCodeReadmeTile`、`RepoCodeMedia`、`RepoReadmeImagePlan`） |
