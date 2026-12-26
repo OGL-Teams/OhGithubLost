@@ -29,7 +29,8 @@ BASELINE = {
     'lib/domain/gh/repo_file_service.dart': (1892, 600),
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
     # v28.5：下载通知 titleKey（5 处 push，+4 行）。
-    'lib/domain/ix/ix_download.dart': (1681, 600),
+        # v28.8：分片/收尾/导出三段 part（安全规则，无 protected/static）+1078 行。
+    'lib/domain/ix/ix_download.dart': (1078, 600),
     'lib/surface/pages/search_page.dart': (1987, 600),
     # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
     # v28.5：里程碑 CRUD 弹窗接线（+47 行）。

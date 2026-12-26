@@ -29,6 +29,9 @@ import 'ix_notify.dart';
 export 'download/ix_download_types.dart';
 
 part 'download/ix_download_integrity.dart';
+part 'ix/ix_download_export_part.dart';
+part 'ix/ix_download_finish_part.dart';
+part 'ix/ix_download_ranged_part.dart';
 
 IxDownloadErrorKind _kindOfFailure(Object error) {
   if (error is DownloadUnsupported) {
@@ -300,6 +303,30 @@ class IxDownloadManager extends ChangeNotifier {
   /// 下载/移除仍会让它只增不减 → 超过上限淘汰最旧条目（Map 迭代序即插入序）。
   static const int _kMaxRetrySavePaths = 64;
 
+  static String _taskId(
+    String url,
+    String fileName,
+    IxDownloadCategory category,
+  ) =>
+      '${category.folder}:$fileName#$url';
+
+  /// 取路径的最后一段（`/` 与 `\` 都算分隔符；空串安全）。
+  ///
+  /// 重名裁决用：后端返回的是**完整路径**，中枢只关心文件名。
+  /// 文件级纯函数，便于单测。
+
+  static String _lastSegmentOf(String path) {
+    if (path.isEmpty) {
+      return '';
+    }
+    final int slash = path.lastIndexOf('/');
+    final int back = path.lastIndexOf('\\');
+    final int cut = slash > back ? slash : back;
+    return cut < 0 ? path : path.substring(cut + 1);
+  }
+
+  /// 加入一个下载任务。
+
   /// 已请求「暂停」的分片任务（取消令牌后据此标记 paused 而非 canceled）。
   final Set<String> _pausedIds = <String>{};
 
@@ -369,28 +396,6 @@ class IxDownloadManager extends ChangeNotifier {
   /// 旧实现直接用 `background_downloader` 的 `taskId`；现在由本层派生，
   /// 因为 **Web 上没有那个库**。语义保持一致：同一条附件重复下载命中同一个
   /// id，页面据此复用同一条记录。
-  static String _taskId(
-    String url,
-    String fileName,
-    IxDownloadCategory category,
-  ) =>
-      '${category.folder}:$fileName#$url';
-
-  /// 取路径的最后一段（`/` 与 `\` 都算分隔符；空串安全）。
-  ///
-  /// 重名裁决用：后端返回的是**完整路径**，中枢只关心文件名。
-  /// 文件级纯函数，便于单测。
-  static String _lastSegmentOf(String path) {
-    if (path.isEmpty) {
-      return '';
-    }
-    final int slash = path.lastIndexOf('/');
-    final int back = path.lastIndexOf('\\');
-    final int cut = slash > back ? slash : back;
-    return cut < 0 ? path : path.substring(cut + 1);
-  }
-
-  /// 加入一个下载任务。
   Future<IxDownloadTask> enqueue({
     required String url,
     required String fileName,
@@ -608,374 +613,6 @@ class IxDownloadManager extends ChangeNotifier {
   }
 
   /// 用分片引擎跑一个任务；不支持 / 失败则回退单连接。
-  Future<void> _runRanged({
-    required String id,
-    required int connections,
-  }) async {
-    final IxDownloadTask? snap = _snapshots[id];
-    final IxDownloadSpec? spec = _specs[id];
-    if (snap == null || spec == null) return;
-    // ★ 单飞守卫 + 回合制：resume/retry 双击或对 running 任务再 resume
-    //   会创建第二个引擎 fetch，两个 fetch 并发写同一 targetPath。
-    //   旧 token 先取消（暂停语义），并**把回合号 +1**——旧轮回调看到
-    //   自己的回合号过期就全部静默退出，绝不再写状态（否则会把新一轮
-    //   刚写的 running 打回 canceled，界面与实际背道而驰）。
-    if (_rangeTokens.containsKey(id)) {
-      _rangeTokens[id]?.cancel();
-      _rangeTokens.remove(id);
-    }
-    final int myRound = (_roundOf[id] ?? 0) + 1;
-    _roundOf[id] = myRound;
-    final DownloadEngine engine = _engine!;
-    final List<String> candidates = _urlCandidates[id] ?? <String>[spec.url];
-    final DownloadCancelToken token = engine.newCancelToken();
-    _rangeTokens[id] = token;
-
-    // 按优先级逐个探测：命中第一个"可并发分片"的地址就停（**静默降级**）。
-    Uri? uri;
-    DownloadProbe probe = const DownloadProbe(supportsRange: false);
-    String? reachable;
-    for (final String candidate in candidates) {
-      final Uri parsed = Uri.parse(candidate);
-      DownloadProbe current;
-      try {
-        current = await engine.probe(
-          parsed,
-          headers: spec.headers.isEmpty ? null : spec.headers,
-        );
-      } catch (error) {
-        // 该通道不可用 → 静默试下一个（不打扰用户；**留 debug 痕**，
-        // 否则排查「为什么没走加速」时没有任何线索）。
-        _diagnostics?.debug(
-          'DL',
-          '候选地址不可用，已跳过：$candidate（$error）',
-          code: 'OGL-DL-202-D',
-          data: <String, Object?>{'taskId': id},
-        );
-        continue;
-      }
-      reachable ??= candidate;
-      if (current.supportsRange &&
-          current.total != null &&
-          current.total! > 0) {
-        uri = parsed;
-        probe = current;
-        break;
-      }
-    }
-
-    // ★ 探测是 async 的（最长 15s）：
-    //   1) 这期间被新一轮 resume/retry 接管（_roundOf 已变）→ **直接退出**，
-    //      绝不能用过期 token 再起一个 fetch 并发写同一 targetPath，也不能
-    //      把新回合刚写的 running 进度清零；
-    //   2) 任务已被移除 → 退出（否则 `_snapshots[id] = ...` 会把条目写回"复活"）。
-    if (_roundOf[id] != myRound) {
-      return;
-    }
-    if (!_snapshots.containsKey(id)) {
-      // 只摘自己的 token：新回合可能已把 _rangeTokens[id] 换成新 token，
-      // 旧回合删它会令 pause/cancel 变成空操作。
-      _rangeTokens.remove(id);
-      return;
-    }
-
-    // A-1：探测（15s 超时窗口）期间用户可能点了取消 / 暂停——
-    //   快照状态已变，这里必须中止，绝不能把"已取消"覆盖回 running
-    //   （回退单连接同样要受此闸门约束）。
-    final IxDownloadTask beforeRun = _snapshots[id] ?? snap;
-    if (beforeRun.status != IxDownloadStatus.queued &&
-        beforeRun.status != IxDownloadStatus.running) {
-      _diagnostics?.debug(
-        'DL',
-        '分片启动中止（探测期间状态已变更）：${beforeRun.status.name}',
-        code: 'OGL-DL-206-D',
-        data: <String, Object?>{'taskId': id},
-      );
-      if (_roundOf[id] == myRound) {
-        _rangeTokens.remove(id);
-      }
-      return;
-    }
-
-    if (uri == null) {
-      // 没有一个地址可并发分片：回退单连接（优先用最后一个可达地址）。
-      await _fallbackToSingle(
-        id,
-        spec,
-        url: reachable ?? candidates.first,
-        reason: '无可分片通道（探测结果 $probe）',
-        code: 'OGL-DL-201',
-        round: myRound,
-      );
-      return;
-    }
-
-    _snapshots[id] = beforeRun.copyWith(
-      status: IxDownloadStatus.running,
-      // ★ 分片引擎**每次都是从 0 重新拉**（暂停 / 失败后临时分片已被清掉），
-      //   所以这里必须把已收字节一起归零：留着上一轮的数字，界面会在
-      //   "重新下载"的头几秒里显示一个根本不属于本次下载的假进度。
-      received: 0,
-      total: probe.total!,
-      error: null,
-    );
-    _touchTasksCache();
-    _safeNotify();
-
-    try {
-      await engine.fetch(
-        DownloadRequest(
-          url: uri,
-          targetPath: snap.savePath,
-          total: probe.total!,
-          headers: spec.headers,
-          connections: connections,
-        ),
-        cancel: token,
-        onProgress: (int received, int total) =>
-            _applyRangeProgress(id, received, total, round: myRound),
-      );
-      _applyRangeProgress(id, probe.total!, probe.total!, round: myRound);
-      // 先校验完整性再宣告完成（校验不过则判失败，且不导出到 SAF）。
-      await _finishTask(id);
-    } on DownloadCanceled {
-      // 回合校验（A-2）：这枚 token 已被新一轮接管（resume/retry），
-      // 旧轮的一切回调必须静默退出——绝不能用旧轮的取消覆盖新轮的 running。
-      if (_roundOf[id] != myRound) {
-        return;
-      }
-      _applyStatus(
-        id,
-        _pausedIds.contains(id)
-            ? IxDownloadStatus.paused
-            : IxDownloadStatus.canceled,
-      );
-    } on DownloadUnsupported catch (error) {
-      // ★ 引擎说"我不行"（**文件太小**开不出第二片 / 服务端不支持 Range）
-      //   —— 这**不是下载失败**。契约（`download_engine.dart`）写得很清楚：
-      //   「目标不支持（或暂时无法）分片下载：调用方应回退到普通单连接下载」。
-      //   旧实现把它当失败上报：于是「多线程下载」一开，**所有小于 1 MB 的
-      //   文件必然"下载失败"**（文件与网络其实都没问题）。
-      //   回合校验（A-2 同款）：旧轮回退不能劫持新一轮。
-      if (_roundOf[id] != myRound) {
-        return;
-      }
-      await _fallbackToSingle(
-        id,
-        spec,
-        url: uri.toString(),
-        reason: '分片不可用（${error.reason}）',
-        code: 'OGL-DL-203',
-        round: myRound,
-      );
-    } catch (error) {
-      // 回合校验（A-2 同款）：旧一轮 fetch 的迟到失败绝不能把新一轮
-      // 刚写入的 running 覆盖成 failed（违反"过期回调必须丢弃"）。
-      if (_roundOf[id] != myRound) {
-        return;
-      }
-      // 服务端**忽略 Range**（回 200 而不是 206）：同属"不支持分片"，
-      // 一样回退单连接，而不是把用户这次下载判死。
-      if (error is DownloadHttpException && error.statusCode == 200) {
-        await _fallbackToSingle(
-          id,
-          spec,
-          url: uri.toString(),
-          reason: '服务端忽略 Range（HTTP 200 而非 206）',
-          code: 'OGL-DL-204',
-          round: myRound,
-        );
-      } else {
-        // 分片失败**不静默**：记事件码并置失败（可重试）。
-        _diagnostics?.error(
-          'DL',
-          '多连接下载失败：$uri（$error）',
-          code: 'OGL-DL-202',
-          data: <String, Object?>{'connections': connections},
-        );
-        final IxDownloadTask? current = _snapshots[id];
-        if (current != null) {
-          _snapshots[id] = current.copyWith(
-            status: IxDownloadStatus.failed,
-            error: IxDownloadError(
-              _kindOfFailure(error),
-              '$error',
-              code: 'OGL-DL-202',
-            ),
-          );
-          _touchTasksCache();
-          _safeNotify();
-          notifications?.push(
-            level: IxNotificationLevel.warning,
-            title: '下载失败',
-            message: '${_fileNameOf(current)}：$error',
-            titleKey: 'downloadFailed',
-            code: 'OGL-DL-202',
-            source: 'download',
-            subject: id,
-          );
-        }
-      }
-    } finally {
-      // ★ 只有当代回合有权清理：被取代的旧回合在 await 后 return 时也会走
-      //   finally，若无条件 remove 会把**新回合**的取消令牌删掉 → 之后
-      //   pause/cancel 变成 no-op（引擎继续写盘，界面显示已取消）。
-      if (_roundOf[id] == myRound) {
-        _rangeTokens.remove(id);
-        _pausedIds.remove(id);
-      }
-    }
-  }
-
-  /// 回退到**库的单连接任务**（同一 taskId，页面无感：状态回到"排队中"，
-  /// 随后由库的更新事件继续推进）。
-  ///
-  /// ## 为什么必须回退，而不是判失败
-  /// 见 [DownloadUnsupported] 的契约语义：分片引擎在"文件太小 / 服务端不支持
-  /// Range"时会明确说"我不行"，这**不是**下载失败。回退用的是同一条
-  /// taskId，因此进度、暂停、重试、完整性校验都照旧。
-  ///
-  /// ## 自己的失败也要兜住
-  /// 本方法是 `_runRanged` 的收尾，而 `_runRanged` 是 fire-and-forget
-  /// （`unawaited(_runRanged(...))`）——这里若抛出，会变成无人处理的异步错误。
-  Future<void> _fallbackToSingle(
-    String id,
-    IxDownloadSpec spec, {
-    required String url,
-    required String reason,
-    required String code,
-    required int round,
-  }) async {
-    // ★ C-08：旧回合的 fallback 不得覆盖新回合的 savePath，
-    //   也不得为一个已经重启的任务重复入队。
-    if (_disposed || _roundOf[id] != round || _snapshots[id] == null) {
-      return;
-    }
-    // 从分片路径上摘下来：此后 pause / resume / retry 都走库的那条路。
-    _rangeTokens.remove(id);
-    _rangeConnections.remove(id);
-    try {
-      final IxDownloadSpec fallback = spec.copyWith(url: url);
-      final String path = await _backend.pathFor(fallback);
-      // ★ await 之后回合可能已被取代（用户重试 / 再次入队）：
-      //   旧回合的回退不得覆盖新回合的 savePath，也不得重复入队。
-      if (_disposed || _roundOf[id] != round || _snapshots[id] == null) {
-        return;
-      }
-      final IxDownloadTask? current = _snapshots[id];
-      if (current == null) {
-        // 任务已被移除：绝不写回（否则会把移除过的任务"复活"）。
-        return;
-      }
-      if (current.status != IxDownloadStatus.queued &&
-          current.status != IxDownloadStatus.running) {
-        // 等待 pathFor 期间被暂停/取消：不再重新入队。
-        return;
-      }
-      _diagnostics?.info(
-        'DL',
-        '${spec.fileName}：$reason，已回退单连接下载',
-        code: code,
-        data: <String, Object?>{'taskId': id, 'url': url},
-      );
-      _snapshots[id] = current.copyWith(
-        savePath: path,
-        status: IxDownloadStatus.queued,
-        // 单连接重来时进度从 0 起算：留着上一次分片的数字会显示成
-        // "已经下了一半"的假进度（实际库那边才刚开始）。
-        received: 0,
-        total: 0,
-        bytesPerSecond: 0,
-      );
-      _touchTasksCache();
-      _safeNotify();
-      await _backend.enqueue(fallback);
-      _libRound[id] = _backend.roundOf(id);
-    } catch (error) {
-      _diagnostics?.error(
-        'DL',
-        '回退单连接失败：${spec.fileName}（$error）',
-        code: 'OGL-DL-205',
-        data: <String, Object?>{'taskId': id, 'url': url},
-      );
-      final IxDownloadTask? current = _snapshots[id];
-      if (current != null) {
-        _snapshots[id] = current.copyWith(
-          status: IxDownloadStatus.failed,
-          error: IxDownloadError(
-            _kindOfFailure(error),
-            '$error',
-            code: 'OGL-DL-205',
-          ),
-        );
-        _touchTasksCache();
-        _safeNotify();
-      }
-    }
-  }
-
-  /// 分片进度 → 快照（含速率估算；节流通知与库路径一致）。
-  void _applyRangeProgress(
-    String id,
-    int received,
-    int total, {
-    required int round,
-  }) {
-    // ★ B4-A-03：进度回调同样受回合制守卫——此前只有四条终态分支校验，
-    //   旧轮回调可把新一轮 paused/canceled 打回 running（原则 22）。
-    if (_roundOf[id] != round) {
-      return;
-    }
-    final IxDownloadTask? snap = _snapshots[id];
-    if (snap == null) {
-      return;
-    }
-    final DateTime now = DateTime.now();
-    final ({DateTime at, int received})? last = _lastSample[id];
-    double speed = snap.bytesPerSecond;
-    if (last != null) {
-      final int ms = now.difference(last.at).inMilliseconds;
-      // ★ C-09：新回合 received 从 0 重来，旧采样值是上一轮的较大值，
-      //   直接相减会得到**负速率**并让进度回跳。先按回合对齐采样基准。
-      final int previous = last.received <= received ? last.received : 0;
-      if (ms >= 400) {
-        speed = (received - previous) * 1000 / ms;
-        if (speed < 0) {
-          speed = 0; // 数据无价：速率不许为负
-        }
-        _lastSample[id] = (at: now, received: received);
-      }
-    } else {
-      _lastSample[id] = (at: now, received: received);
-    }
-    // ★ 1批C P1-3：进度事件不得把 paused/canceled 写回 running。
-    _snapshots[id] = snap.copyWith(
-      status: snap.status == IxDownloadStatus.queued ||
-              snap.status == IxDownloadStatus.running
-          ? IxDownloadStatus.running
-          : snap.status,
-      received: received,
-      total: total,
-      bytesPerSecond: speed,
-    );
-    _touchTasksCache();
-    _notifyThrottled();
-  }
-
-  /// 平台不支持的操作用户点了怎么办：**如实留痕，不改状态**。
-  ///
-  /// 典型场景：Web 上点了"暂停"——浏览器正在下载的字节不受页面控制。
-  /// 这里绝不做"看起来暂停了"的假动作（那才是真正的欺骗）。
-  void _rejectUnsupported(String id, String operation) {
-    _diagnostics?.warn(
-      'DL',
-      '${_snapshots[id]?.fileName ?? id}：Web 平台不支持$operation',
-      code: 'OGL-DL-501',
-      data: <String, Object?>{'taskId': id},
-    );
-  }
-
-  /// 暂停。
   Future<void> pause(String id) async {
     final DownloadCancelToken? token = _rangeTokens[id];
     if (token != null) {
@@ -1325,226 +962,11 @@ class IxDownloadManager extends ChangeNotifier {
   /// 期望摘要（sha256 小写十六进制）→ 任务 id。
   final Map<String, String> _expectedSha256 = <String, String>{};
 
-  Future<_IntegrityOutcome> _verifyIntegrity(String id) =>
-      _verifyIntegrityImpl(this, id);
-
-  /// 下载真正结束的收尾：**先校验，再宣告完成**。
-  ///
-  /// 顺序很重要：校验不通过时必须**跳过 SAF 导出**，否则被替换的文件会落到
-  /// 用户可见的目录里。
-  Future<void> _finishTask(String id) async {
-    // ★ 顶层兜底：本方法是 fire-and-forget（`unawaited(_finishTask(id))`），
-    //   完整性校验分支里的 `_backend.deleteFile` 抛错时**无人处理**——
-    //   表现为「下载完成了但状态卡在下载中」。这里兜住并如实置失败。
-    try {
-      await _finishTaskInner(id);
-    } catch (error) {
-      _diagnostics?.error(
-        'DL',
-        '下载收尾异常：${_snapshots[id]?.fileName ?? id}（$error）',
-        code: 'OGL-DL-407',
-        data: <String, Object?>{'taskId': id},
-      );
-      final IxDownloadTask? snap = _snapshots[id];
-      if (snap != null) {
-        _snapshots[id] = snap.copyWith(
-          status: IxDownloadStatus.failed,
-          error: IxDownloadError(IxDownloadErrorKind.unknown, '$error'),
-        );
-        _touchTasksCache();
-        _safeNotify();
-      }
-    }
-  }
-
-  /// 正在收尾的任务 id：`_onEvent` 与 `_runRanged` 可能并发进入，
-  /// 仅靠 status 判断挡不住（校验是 await，两个调用都能通过检查）。
   final Set<String> _finishing = <String>{};
 
   /// ★ 1C P1-1：每次入队/重试/恢复递增的尝试号。收尾（完整性校验）期间任务
   ///   可能被移除并以同 id 重新入队（savePath 相同），仅比 savePath 挡不住
   ///   旧一轮的校验把新任务标成已完成。
-  final Map<String, int> _attempt = <String, int>{};
-  int _bumpAttempt(String id) => _attempt[id] = (_attempt[id] ?? 0) + 1;
-
-  Future<void> _finishTaskInner(String id) async {
-    final int myAttempt = _attempt[id] ?? 0;
-    final String key = '$id#$myAttempt';
-    // ★ 幂等守卫（双保险）：
-    //   ① 已完成 → 直接返回；
-    //   ② 正在收尾 → 直接返回（**这个才是并发安全的**：校验要 await，
-    //      两个入口会同时通过 status 检查，导致同一成品被重复校验/导出）。
-    if (_snapshots[id]?.status == IxDownloadStatus.completed ||
-        !_finishing.add(key)) {
-      return;
-    }
-    try {
-      await _finishTaskBody(id, myAttempt);
-    } finally {
-      _finishing.remove(key);
-    }
-  }
-
-  bool _staleAttempt(String id, int attempt) =>
-      (_attempt[id] ?? 0) != attempt || !_snapshots.containsKey(id);
-
-  Future<void> _finishTaskBody(String id, int attempt) async {
-    // ★ 1批C P1-2：记录本轮目标文件；校验期间若任务被移除并重新入队
-    //   （同 id 新 savePath），旧轮不得改写新任务状态/删新文件。
-    final String? pathAtStart = _snapshots[id]?.savePath;
-    final _IntegrityOutcome outcome = await _verifyIntegrity(id);
-    final IxDownloadTask? nowSnap = _snapshots[id];
-    if (_staleAttempt(id, attempt) ||
-        nowSnap == null ||
-        nowSnap.savePath != pathAtStart) {
-      return;
-    }
-    if (outcome == _IntegrityOutcome.unreadable) {
-      // ★ 读不到成品（瞬时 IO / 权限延迟）：不删文件、不谎称「坏文件已删除」，
-      //   如实告知「无法读取成品，未能校验」，保留 savePath 供手动重试。
-      final IxDownloadTask? snap = _snapshots[id];
-      if (snap != null) {
-        _snapshots[id] = snap.copyWith(
-          status: IxDownloadStatus.failed,
-          error: const IxDownloadError(
-            IxDownloadErrorKind.unknown,
-            '无法读取已下载文件，未能完成校验（文件已保留，可稍后重试）',
-            code: 'OGL-DL-408',
-          ),
-        );
-        _touchTasksCache();
-        _safeNotify();
-        notifications?.push(
-          level: IxNotificationLevel.warning,
-          title: '下载校验未完成',
-          message: '${_fileNameOf(snap)}：无法读取已下载文件，文件已保留',
-          titleKey: 'downloadFailed',
-          code: 'OGL-DL-408',
-          source: 'download',
-          subject: id,
-        );
-      }
-      return;
-    }
-    if (outcome == _IntegrityOutcome.mismatch) {
-      final IxDownloadTask? snap = _snapshots[id];
-      if (snap != null) {
-        // ★ C-14：校验不匹配的成品必须删，但删除**可能失败**（读不到文件 /
-        //   权限 / Web 无本地成品）。旧文案无条件宣称「已删除」是误导——
-        //   按实际结果分别表述，绝不谎称。
-        bool deleted = false;
-        try {
-          await _backend.deleteFile(id, path: snap.savePath);
-          deleted = true;
-        } catch (_) {
-          deleted = false;
-        }
-        final String detail =
-            deleted ? '完整性校验未通过，坏文件已删除，可重试' : '完整性校验未通过，坏文件未能删除，请先检查存储后重试';
-        _snapshots[id] = snap.copyWith(
-          status: IxDownloadStatus.failed,
-          error: IxDownloadError(
-            IxDownloadErrorKind.integrity,
-            // ★ 用已算好的人话（含"坏文件是否已删除"），不再用英文占位符
-            //   'integrityMismatch'（下载页直接显示 errorText，用户会看到标识符）。
-            detail,
-            code: 'OGL-DL-403',
-          ),
-        );
-        _touchTasksCache();
-        _safeNotify();
-        notifications?.push(
-          level: IxNotificationLevel.danger,
-          title: '下载失败',
-          message: '${_fileNameOf(snap)}：$detail',
-          titleKey: 'downloadFailed',
-          code: 'OGL-DL-403',
-          source: 'download',
-          subject: id,
-        );
-      }
-      return;
-    }
-    _applyStatus(id, IxDownloadStatus.completed); // 内部会触发 SAF 导出。
-    unawaited(_fillCompletedSize(id));
-    final IxDownloadTask? done = _snapshots[id];
-    if (done != null) {
-      notifications?.push(
-        level: IxNotificationLevel.info,
-        title: '下载完成',
-        message: _fileNameOf(done),
-        titleKey: 'downloadDone',
-        source: 'download',
-        subject: id,
-      );
-    }
-  }
-
-  /// 成品文件名（通知用；从路径取末段，无法解析时退回任务名）。
-  String _fileNameOf(IxDownloadTask task) {
-    final List<String> parts = task.savePath.split('/');
-    return parts.isEmpty ? task.fileName : parts.last;
-  }
-
-  /// 下载完成后，把成品**导出**到用户授权的 SAF 文件夹（存储②档）。
-  ///
-  /// - 只在 ② 档（`safDir`）生效；① 档直接写公共目录、③ 档无处可导；
-  /// - **绝不抛出**：导出失败不影响"下载已完成"这个事实，只在日志留痕；
-  /// - Web：`_exporter` 的实现（SAF）在该平台不适用，导出自然返回 `false`，
-  ///   这里不做额外判断（能力判定属于导出实现自己的职责）。
-  Future<void> _maybeExportToSaf(String id) async {
-    if (_disposed) {
-      // 管理器已回收：不再触碰导出实现（它是装配根注入的对象，
-      // 此刻可能正在被释放）。成品已在磁盘上，晚一步导出没有意义。
-      return;
-    }
-    final StorageExporter? exporter = _exporter;
-    if (exporter == null) {
-      return;
-    }
-    if (!_backend.canReadLocalFile) {
-      // Web：没有本地成品可导出（成品在浏览器下载目录）。
-      return;
-    }
-    if (!_exportedToSaf.add(id)) {
-      return;
-    }
-    final IxDownloadTask? snap = _snapshots[id];
-    if (snap == null) {
-      return;
-    }
-    try {
-      final bool ok = await exporter.export(
-        localPath: snap.savePath,
-        fileName: snap.fileName,
-      );
-      if (!ok) {
-        _exportedToSaf.remove(id);
-        return;
-      }
-      _diagnostics?.info(
-        'DL',
-        '已导出到所选文件夹：${snap.fileName}',
-        code: 'OGL-DL-301',
-      );
-      // ★ 导出成功后必须把 id 移出去重表：taskId 由 url+文件名派生，同一附件
-      //   「下载 → 导出 → 从列表移除 → 再下载」会复用同一个 id；旧实现只在
-      //   失败路径移除，于是第二次 `add(id)` 返回 false，成品**永不导出**。
-      _exportedToSaf.remove(id);
-    } catch (error) {
-      // 兑现文档承诺的「只在日志留痕」：旧实现完全静默，导出失败时
-      // 用户看不到、排查也没有入口。
-      _diagnostics?.warn(
-        'DL',
-        '导出到所选文件夹失败：${snap.fileName}（$error）',
-        code: 'OGL-DL-301',
-        data: <String, Object?>{'taskId': id},
-      );
-      _exportedToSaf.remove(id);
-    }
-  }
-
-  /// 把后端事件映射成对外快照（进度节流）。
   void _onEvent(IxDownloadEvent event) {
     final String id = event.id;
     final IxDownloadTask? snap = _snapshots[id];
@@ -1638,31 +1060,6 @@ class IxDownloadManager extends ChangeNotifier {
   ///
   /// 库对小文件可能一次进度事件都不发 → 界面会一直显示 "0 B"（截图实证）。
   /// Web：后端返回 `null`（拿不到），保持未知——**不编造**。
-  Future<void> _fillCompletedSize(String id) async {
-    try {
-      final IxDownloadTask? snap = _snapshots[id];
-      if (snap == null) {
-        return;
-      }
-      final int? size = await _backend.completedSize(id, path: snap.savePath);
-      final IxDownloadTask? fresh = _snapshots[id];
-      if (size == null || fresh == null) {
-        return;
-      }
-      _snapshots[id] = fresh.copyWith(received: size, total: size);
-      _touchTasksCache();
-      _safeNotify();
-    } catch (error) {
-      // 不允许静默：按事件码上报到通知中心。
-      _diagnostics?.warn(
-        'DOWNLOAD',
-        '下载完成后无法读取文件大小',
-        code: 'OGL-DL-101',
-        data: <String, Object?>{'taskId': id, 'error': '$error'},
-      );
-    }
-  }
-
   @override
   void dispose() {
     // ★ 先把 `_disposed` 立起来（**最开头**）：从这一刻起所有通知都走
