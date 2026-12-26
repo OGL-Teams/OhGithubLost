@@ -7,7 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/og_l_space.dart';
+import '../../tokens/og_l_space.dart';
 
 /// MD3 列表行。
 class OgLMd3Row extends StatelessWidget {

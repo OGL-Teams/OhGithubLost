@@ -38,7 +38,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/rows/og_l_list.dart';
 import './download_manager_page.dart';
 import './repo/code/repo_code_tab.dart';
 import './repo/repo_actions_tab.dart';

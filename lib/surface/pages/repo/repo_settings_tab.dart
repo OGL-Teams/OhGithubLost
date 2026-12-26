@@ -19,7 +19,7 @@ import '../../view/async/async_view.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/og_l_list.dart';
+import '../../view/widgets/rows/og_l_list.dart';
 import '../../view/widgets/settings/settings_group.dart';
 import './repo_shared.dart';
 

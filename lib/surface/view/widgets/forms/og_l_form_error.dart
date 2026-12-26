@@ -7,9 +7,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/og_l_icons.dart';
-import '../tokens/og_l_radius.dart';
-import '../tokens/og_l_space.dart';
+import '../../tokens/og_l_icons.dart';
+import '../../tokens/og_l_radius.dart';
+import '../../tokens/og_l_space.dart';
 
 /// 表单错误卡片。
 class OgLFormErrorCard extends StatelessWidget {

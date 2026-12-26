@@ -12,7 +12,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/tokens/og_l_window_widths.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/rows/og_l_list.dart';
 
 /// 设置子页。
 ///

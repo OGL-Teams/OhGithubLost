@@ -37,7 +37,7 @@ ALLOW = {
     # 通知宿主自身的窄列表。
     'lib/surface/controller/notice_center.dart': '通知宿主自身的窄列表',
     # `MarkdownBody` 在 Column 里必须 shrinkWrap（父级无界）。
-    'lib/surface/view/widgets/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
+    'lib/surface/view/widgets/content/readme_view.dart': 'MarkdownBody 位于无界父级，必须 shrinkWrap',
     'lib/surface/pages/settings_page.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',
     # v28.7：设置页按段拆为 part 文件（part of settings_page.dart），同属弹窗内有限正文。
     'lib/surface/pages/settings/settings_accel_part.dart': '协议/说明正文用 MarkdownBody（弹窗内、内容有限），必须 shrinkWrap',

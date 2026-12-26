@@ -32,9 +32,9 @@ import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/code_editor_field.dart';
-import '../view/widgets/og_l_form_error.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/editor/code_editor_field.dart';
+import '../view/widgets/forms/og_l_form_error.dart';
+import '../view/widgets/rows/og_l_list.dart';
 import './download_manager_page.dart';
 import './og_l_app.dart';
 

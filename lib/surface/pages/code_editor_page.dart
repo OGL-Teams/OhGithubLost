@@ -31,8 +31,8 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/code_editor_field.dart';
-import '../view/widgets/code_editor_toolbar.dart';
+import '../view/widgets/editor/code_editor_field.dart';
+import '../view/widgets/editor/code_editor_toolbar.dart';
 
 /// 取 `code_editor_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(

@@ -17,7 +17,7 @@ import '../../view/tokens/file_icons.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/og_l_list.dart';
+import '../../view/widgets/rows/og_l_list.dart';
 
 /// 取 `search_page` 分片文案。
 String ogLSearchT(String key, [Map<String, Object?>? args]) =>

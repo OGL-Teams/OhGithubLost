@@ -15,8 +15,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/og_l_icons.dart';
-import '../tokens/og_l_space.dart';
+import '../../tokens/og_l_icons.dart';
+import '../../tokens/og_l_space.dart';
 
 /// 代码编辑器工具栏：一排低频操作（撤销 / 重做 / 查找 / 换行 / 字号 / 预览）。
 class OgLCodeEditorToolbar extends StatelessWidget {

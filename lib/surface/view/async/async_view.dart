@@ -10,7 +10,7 @@ import '../motion/animations.dart';
 import '../tokens/og_l_icons.dart';
 import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
-import '../widgets/og_l_list.dart';
+import '../widgets/rows/og_l_list.dart';
 import 'async_source.dart';
 
 /// 取 `shell` 分片文案。

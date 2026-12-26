@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../tokens/og_l_space.dart';
-import '../tokens/og_l_window_widths.dart';
+import '../../tokens/og_l_space.dart';
+import '../../tokens/og_l_window_widths.dart';
 
 /// 表单内容内边距：
 /// - 宽度 ≤ 600dp：左右各 [OgLSpace.lg]；

@@ -7,12 +7,12 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-import '../tokens/og_l_font.dart';
-import '../tokens/og_l_icons.dart';
-import '../tokens/og_l_radius.dart';
-import '../tokens/og_l_space.dart';
-import 'og_l_list.dart';
+import '../../theme.dart';
+import '../../tokens/og_l_font.dart';
+import '../../tokens/og_l_icons.dart';
+import '../../tokens/og_l_radius.dart';
+import '../../tokens/og_l_space.dart';
+import '../rows/og_l_list.dart';
 
 /// 变更文件行：无补丁时只是一行（`OgLListRow`），有补丁时可展开看分色 diff。
 class OgLDiffFileTile extends StatelessWidget {

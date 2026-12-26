@@ -37,7 +37,7 @@ import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 import '../../view/tokens/og_l_window_widths.dart';
-import '../../view/widgets/discover_rows.dart';
+import '../../view/widgets/rows/discover_rows.dart';
 import '../issue_page.dart';
 import '../pull_page.dart';
 import '../repo_page.dart';

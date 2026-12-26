@@ -47,7 +47,7 @@ ALLOW = {
     'lib/surface/view/theme.dart': ('组件级主题 —— 设计令牌的唯一来源', {'字面色', '裸 BorderRadius', '裸曲线', '裸动画时长', '裸 fontSize', '裸 EdgeInsets'}),
     'lib/surface/view/tokens/file_icons.dart': ('文件类型图标色（GitHub 语言色，属数据）', {'字面色'}),
     'lib/surface/view/tokens/og_l_code_palette.dart': ('代码配色色板（用户可选外观，属数据）', {'字面色'}),
-    'lib/surface/view/widgets/code_editor_field.dart': ('代码高亮配色（语法着色，属数据）', {'字面色'}),
+    'lib/surface/view/widgets/editor/code_editor_field.dart': ('代码高亮配色（语法着色，属数据）', {'字面色'}),
     'lib/surface/view/boot_splash.dart': ('首帧占位屏 —— 渲染时主题尚未编译，只能字面色/字号', {'字面色', '裸 fontSize'}),
     'lib/surface/view/motion/shader_warmup.dart': ('着色器预热 —— 离屏绘制，用户不可见', {'字面色', '自绘控件'}),
     'lib/surface/view/motion/motion.dart': ('动效档位表 —— 时长/曲线唯一来源', {'裸动画时长', '裸曲线'}),
@@ -114,7 +114,7 @@ COLOR_NEUTRAL = {'Colors.transparent'}
 # ★ v17.2 R-MD3-1 自绘例外：语法高亮是**领域数据渲染**（把 token 流画成彩色文字），
 #   不是控件造型；MD3 无对应物，故登记豁免并写明理由。
 PAINT_EXEMPT = {
-    'lib/surface/view/widgets/code_editor_field.dart':
+    'lib/surface/view/widgets/editor/code_editor_field.dart':
         '语法高亮渲染器：领域数据渲染（token→彩色片段），非控件造型',
 }
 

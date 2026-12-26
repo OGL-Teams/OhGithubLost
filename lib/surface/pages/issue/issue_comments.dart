@@ -16,7 +16,7 @@ import '../../core/i18n/og_l_i18n.dart';
 import '../../view/motion/animations.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/readme_view.dart';
+import '../../view/widgets/content/readme_view.dart';
 import './issue_meta.dart';
 
 /// 评论正文超过该长度时默认折叠（点「展开全文」才完整渲染）。

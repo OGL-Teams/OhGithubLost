@@ -20,8 +20,8 @@ import '../../view/async/async_view.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/og_l_md3_row.dart';
-import '../../view/widgets/scroll_aware_action.dart';
+import '../../view/widgets/actions/scroll_aware_action.dart';
+import '../../view/widgets/rows/og_l_md3_row.dart';
 import './repo_shared.dart';
 
 class RepoBranchesTab extends StatefulWidget {

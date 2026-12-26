@@ -29,8 +29,8 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/anim/anim_preload.dart';
-import '../view/widgets/discover_rows.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/rows/discover_rows.dart';
+import '../view/widgets/rows/og_l_list.dart';
 import './github_notifications_page.dart';
 
 /// 取 `notifications_page` 分片文案。

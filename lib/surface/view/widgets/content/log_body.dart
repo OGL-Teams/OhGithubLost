@@ -17,9 +17,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../motion/animations.dart';
-import '../theme.dart';
-import '../tokens/og_l_font.dart';
+import '../../motion/animations.dart';
+import '../../theme.dart';
+import '../../tokens/og_l_font.dart';
 
 /// 分块日志体。
 class OgLLogBody extends StatefulWidget {

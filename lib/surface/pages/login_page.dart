@@ -23,9 +23,9 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/og_l_form_error.dart';
-import '../view/widgets/og_l_form_padding.dart';
-import '../view/widgets/og_l_list.dart';
+import '../view/widgets/forms/og_l_form_error.dart';
+import '../view/widgets/forms/og_l_form_padding.dart';
+import '../view/widgets/rows/og_l_list.dart';
 import './onboarding_page.dart';
 import './repo_page.dart';
 

@@ -13,7 +13,7 @@ import '../../surface_bridge.dart';
 import '../../types.dart';
 import '../../view/motion/animations.dart';
 import '../../view/tokens/og_l_icons.dart';
-import '../../view/widgets/og_l_md3_row.dart';
+import '../../view/widgets/rows/og_l_md3_row.dart';
 import '../commit_page.dart';
 import './repo_shared.dart';
 

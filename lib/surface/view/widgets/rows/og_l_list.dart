@@ -9,9 +9,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-import '../tokens/og_l_radius.dart';
-import '../tokens/og_l_space.dart';
+import '../../theme.dart';
+import '../../tokens/og_l_radius.dart';
+import '../../tokens/og_l_space.dart';
 
 /// 音调（语义色组合）。
 enum OgLTone {

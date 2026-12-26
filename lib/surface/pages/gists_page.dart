@@ -21,8 +21,8 @@ import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_space.dart';
-import '../view/widgets/og_l_list.dart';
-import '../view/widgets/scroll_aware_action.dart';
+import '../view/widgets/actions/scroll_aware_action.dart';
+import '../view/widgets/rows/og_l_list.dart';
 import './gist_detail_page.dart';
 import './new_gist_page.dart';
 

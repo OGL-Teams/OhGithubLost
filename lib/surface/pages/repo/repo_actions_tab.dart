@@ -16,7 +16,7 @@ import '../../view/motion/animations.dart';
 import '../../view/theme.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/og_l_md3_row.dart';
+import '../../view/widgets/rows/og_l_md3_row.dart';
 import '../action_run_page.dart';
 import '../workflow_dispatch_page.dart';
 import './repo_shared.dart';

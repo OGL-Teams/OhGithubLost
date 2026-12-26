@@ -22,8 +22,8 @@ import '../../../view/theme.dart';
 import '../../../view/tokens/og_l_font.dart';
 import '../../../view/tokens/og_l_icons.dart';
 import '../../../view/tokens/og_l_space.dart';
-import '../../../view/widgets/code_editor_field.dart';
-import '../../../view/widgets/readme_view.dart';
+import '../../../view/widgets/content/readme_view.dart';
+import '../../../view/widgets/editor/code_editor_field.dart';
 import '../repo_shared.dart';
 
 /// README / Markdown 图片的取法参数（基址 + 加速前缀 + 认证头）。
