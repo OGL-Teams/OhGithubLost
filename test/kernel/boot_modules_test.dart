@@ -226,8 +226,8 @@ void main() {
       expect(reasons[0], contains('id'));
       // 缺 sha256 的条目仍是资产型（有 size）→ sha256 格式非法。
       expect(reasons[1], contains('sha256'));
-      // 缺 size 的条目退化为目录型 → 结构不完整。
-      expect(reasons[2], contains('不完整'));
+      // 缺 size 的资产型条目 → assetValidationIssue 报 size 非法。
+      expect(reasons[2], contains('size'));
     });
 
     test('字段类型错误（size 为字符串）', () async {
