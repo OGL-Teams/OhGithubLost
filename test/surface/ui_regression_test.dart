@@ -19,8 +19,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ohgithublost/surface/view/widgets/code_editor_toolbar.dart';
-import 'package:ohgithublost/surface/view/widgets/discover_rows.dart';
+import 'package:ohgithublost/surface/view/widgets/editor/code_editor_toolbar.dart';
+import 'package:ohgithublost/surface/view/widgets/rows/discover_rows.dart';
 
 /// 取装饰框的左侧边框（[BoxBorder] 基类没有 `left`，需先收窄成 [Border]）。
 // ★ 批 9 · B14：上面三组测试都只 new 组件，页面若弃用它们测试照样绿。
@@ -403,7 +403,7 @@ void main() {
         // ★ UI 审查 P3 收敛：等宽字号令牌 / 宽屏限宽 / Enter 防重。
         for (final String f in <String>[
           'lib/surface/pages/commit_page.dart',
-          'lib/surface/view/widgets/code_editor_field.dart',
+          'lib/surface/view/widgets/editor/code_editor_field.dart',
         ]) {
           final String src = File(f).readAsStringSync();
           expect(src.contains('fontSize: 12') || src.contains('fontSize: 13'),

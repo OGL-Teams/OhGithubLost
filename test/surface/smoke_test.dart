@@ -12,7 +12,7 @@ import 'package:ohgithublost/surface/controller/state/async_controller.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/pages/og_l_app.dart';
 import 'package:ohgithublost/surface/view/async/async_view.dart';
-import 'package:ohgithublost/surface/view/widgets/readme_view.dart';
+import 'package:ohgithublost/surface/view/widgets/content/readme_view.dart';
 
 /// 把 zh 分片注入 i18n 内核（测试环境读不到 assets）。
 void _loadZh() {

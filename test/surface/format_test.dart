@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/surface/controller/format/gh_format.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
-import 'package:ohgithublost/surface/view/widgets/readme_view.dart';
+import 'package:ohgithublost/surface/view/widgets/content/readme_view.dart';
 
 void main() {
   // 这些纯函数的中文来自 `common` 分片，测试里把 zh 分片注入内核。
