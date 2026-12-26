@@ -13,7 +13,7 @@ library;
 import 'dart:async';
 
 import '../base/base_bridge.dart';
-import '../base/disk/og_l_storage.dart';
+import '../base/disk/storage/og_l_storage.dart';
 import '../base/net/net_bridge.dart';
 import '../base/net/net_transport.dart';
 import '../base/net/transport/net_read_cache.dart';

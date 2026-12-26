@@ -44,7 +44,7 @@ DART_IO_RE = re.compile(r"^\s*import\s+['\"]dart:io['\"]", re.M)
 PLATFORM_IO_ALLOW = {
     'base/disk/app_dirs_fs_io.dart',
     'base/disk/platform_io_impl.dart',
-    'base/disk/og_l_storage_saf_io.dart',
+    'base/disk/storage/og_l_storage_saf_io.dart',
     'domain/sys/sys_platform_io.dart',
     'domain/gh/gh_oauth_io.dart',
     'domain/ix/ix_action_logs.dart',

@@ -17,7 +17,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ohgithublost/base/disk/app_dirs.dart';
-import 'package:ohgithublost/base/disk/og_l_storage.dart';
+import 'package:ohgithublost/base/disk/storage/og_l_storage.dart';
 import 'package:ohgithublost/domain/ix/ix_download.dart';
 
 void main() {

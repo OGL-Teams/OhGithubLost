@@ -22,7 +22,7 @@ import '../base/disk/app_dirs.dart';
 import '../base/disk/disk_cache.dart';
 import '../base/disk/disk_guard.dart';
 import '../base/disk/disk_store.dart';
-import '../base/disk/og_l_storage.dart';
+import '../base/disk/storage/og_l_storage.dart';
 import '../base/log/log_dirs.dart';
 import '../base/net/net_bridge.dart';
 import '../base/net/net_dns.dart';

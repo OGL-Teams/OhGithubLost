@@ -22,7 +22,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-import 'app_dirs.dart';
+import '../app_dirs.dart';
 import 'og_l_storage_saf_io.dart';
 
 /// 落盘模式（三档，按优先级）。
