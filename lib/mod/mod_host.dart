@@ -91,7 +91,7 @@ class ModHost extends ChangeNotifier {
   ///   形同虚设。宿主在登记 Mod 时调用它：`mustWarnBus` 的裁决（第三方
   ///   Mod）向领域事件总线发一条告警；`allowLoad == false` 的裁决拒绝登记。
   ///   为 null（单测/未注入）时按「第三方 Mod：放行 + 告警」处理。
-  final TrustVerdict? extensionVerdict;
+  final TrustVerdict Function()? extensionVerdict;
 
   /// 与宿主绑定的权限网关（上层仅通过它校验/授权）。
   final ModPermGateway gateway;
