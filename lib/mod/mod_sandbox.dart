@@ -101,6 +101,15 @@ class ModSandboxInstructionOutcome {
   /// 是否真正执行了动作（拒绝/仅 probe 时为 `false`）。
   final bool executed;
 
+  /// JSON 安全值。
+  Map<String, Object?> toJson() => <String, Object?>{
+        'index': index,
+        'op': op,
+        'allowed': allowed,
+        'reason': reason,
+        'executed': executed,
+      };
+
   @override
   String toString() =>
       'ModSandboxInstructionOutcome(#$index, $op, allowed=$allowed, '

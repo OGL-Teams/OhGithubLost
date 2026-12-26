@@ -209,9 +209,12 @@ void main() {
   group('非法条目必须被拒且报告里有原因（不静默丢）', () {
     test('缺少 id / sha256 / size 的条目', () async {
       final missingId = Map<String, Object?>.from(_assetEntry())..remove('id');
+      // 三个条目必须用不同 id：同 id 会先命中「重复 id」分支，测不到各字段校验。
       final missingSha = Map<String, Object?>.from(_assetEntry())
+        ..['id'] = 'asset.mod.sha'
         ..remove('sha256');
       final missingSize = Map<String, Object?>.from(_assetEntry())
+        ..['id'] = 'asset.mod.size'
         ..remove('size');
 
       final report = await _verifier().verifyModules(
