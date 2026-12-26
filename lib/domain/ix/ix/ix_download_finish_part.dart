@@ -37,11 +37,6 @@ extension on IxDownloadManager {
     }
   }
 
-  /// 正在收尾的任务 id：`_onEvent` 与 `_runRanged` 可能并发进入，
-  /// 仅靠 status 判断挡不住（校验是 await，两个调用都能通过检查）。
-
-  final Map<String, int> _attempt = <String, int>{};
-
   int _bumpAttempt(String id) => _attempt[id] = (_attempt[id] ?? 0) + 1;
 
   Future<void> _finishTaskInner(String id) async {

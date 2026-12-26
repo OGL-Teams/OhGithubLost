@@ -303,6 +303,9 @@ class IxDownloadManager extends ChangeNotifier {
   /// 下载/移除仍会让它只增不减 → 超过上限淘汰最旧条目（Map 迭代序即插入序）。
   static const int _kMaxRetrySavePaths = 64;
 
+  /// 收尾尝试号（并发收尾守卫）。
+  final Map<String, int> _attempt = <String, int>{};
+
   static String _taskId(
     String url,
     String fileName,
