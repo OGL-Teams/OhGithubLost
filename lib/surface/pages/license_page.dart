@@ -38,18 +38,18 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
         args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')));
 
 /// 许可全文页（属性：纯展示，无网络/写操作）。
-class LicensePage extends StatefulWidget {
+class OgLLicensePage extends StatefulWidget {
   /// 创建页面。
-  const LicensePage({this.showDisclaimer = true, super.key});
+  const OgLLicensePage({this.showDisclaimer = true, super.key});
 
   /// 是否显示顶部「唯一有效文本」声明条（默认显示）。
   final bool showDisclaimer;
 
   @override
-  State<LicensePage> createState() => _LicensePageState();
+  State<OgLLicensePage> createState() => _LicensePageState();
 }
 
-class _LicensePageState extends State<LicensePage> {
+class _LicensePageState extends State<OgLLicensePage> {
   /// 加载状态。
   bool _loading = true;
 

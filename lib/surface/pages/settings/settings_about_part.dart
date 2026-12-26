@@ -253,7 +253,7 @@ extension on _SettingsPageState {
     //   窄屏/大字号下可读性差，且看不出条款结构。
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) => const LicensePage(),
+        builder: (BuildContext context) => const OgLLicensePage(),
       ),
     );
   }

@@ -329,7 +329,7 @@ class AboutPage extends StatelessWidget {
                       onTap: () => Navigator.of(context).push<void>(
                         MaterialPageRoute<void>(
                           builder: (BuildContext context) =>
-                              const LicensePage(),
+                              const OgLLicensePage(),
                         ),
                       ),
                       trailing: const Icon(

@@ -50,7 +50,7 @@ abstract final class OgLProjectInfo {
 
   /// 本项目许可名称。
   static const String licenseName =
-      'Apache-2.0 + STRICT NO CLAUDE ADDENDUM (NC-2.0)';
+      'Apache-2.0 + No Claude STRICT Addendum (NC-2.0)';
 
   /// 本项目许可地址。
   ///
