@@ -191,7 +191,6 @@ class KernelContext {
   /// 环境自检注册表（受限视图：不可 remove/seal/clear，由内核在 boot 注入）。
   ///
   /// 单测直接构造 [KernelContext] 时保留原对象以便夹具传 probe。
-  @override
   final KernelProbeRegistry? probes;
 
   /// 扩展信任裁决（可空：内核未传入时为 `null`）。
@@ -221,15 +220,15 @@ class KernelContext {
 /// `registerInScope` / `registerFactoryInScope` / `registerCleanup` 强制绑定
 /// 本模块的作用域（传别的 scope 直接抛错）。
 class KernelScopedDi extends KernelDi {
-  KernelScopedDi(this._inner, this.scope);
+  KernelScopedDi(this._inner, this._scope);
 
   final KernelDi _inner;
-  final DiScope? scope;
+  final DiScope? _scope;
 
-  void _checkScope(DiScope target) {
-    if (scope == null || target != scope) {
+  void _checkScope(DiScope scope) {
+    if (_scope == null || scope != _scope) {
       throw KernelDiError(
-        '模块只能操作自己的作用域 ${scope?.id ?? '(未分配)'}，收到 ${target.id}',
+        '模块只能操作自己的作用域 ${_scope?.id ?? '(未分配)'}，收到 ${scope.id}',
       );
     }
   }
@@ -266,75 +265,70 @@ class KernelScopedDi extends KernelDi {
 
   @override
   void registerIn<T extends Object>(
-    String scopeName,
+    String scope,
     T instance, {
     String? tag,
     bool replace = false,
   }) =>
-      _inner.registerIn<T>(scopeName, instance, tag: tag, replace: replace);
+      _inner.registerIn<T>(scope, instance, tag: tag, replace: replace);
 
   @override
-  T resolveFrom<T extends Object>(String scopeName, {String? tag}) =>
-      _inner.resolveFrom<T>(scopeName, tag: tag);
+  T resolveFrom<T extends Object>(String scope, {String? tag}) =>
+      _inner.resolveFrom<T>(scope, tag: tag);
 
   @override
-  List<String> describeScope(String scopeName) =>
-      _inner.describeScope(scopeName);
+  List<String> describeScope(String scope) => _inner.describeScope(scope);
 
   @override
   void registerInScope<T extends Object>(
-    DiScope target,
+    DiScope scope,
     T instance, {
     String? tag,
     bool replace = false,
   }) {
-    _checkScope(target);
-    _inner.registerInScope<T>(target, instance, tag: tag, replace: replace);
+    _checkScope(scope);
+    _inner.registerInScope<T>(scope, instance, tag: tag, replace: replace);
   }
 
   @override
   void registerFactoryInScope<T extends Object>(
-    DiScope target,
+    DiScope scope,
     T Function(KernelDi di) factory, {
     String? tag,
     bool replace = false,
   }) {
-    _checkScope(target);
-    _inner.registerFactoryInScope<T>(
-      target,
-      factory,
-      tag: tag,
-      replace: replace,
-    );
+    _checkScope(scope);
+    _inner.registerFactoryInScope<T>(scope, factory,
+        tag: tag, replace: replace);
   }
 
   @override
-  T resolveInScope<T extends Object>(DiScope target, {String? tag}) {
-    _checkScope(target);
-    return _inner.resolveInScope<T>(target, tag: tag);
+  T resolveInScope<T extends Object>(DiScope scope, {String? tag}) {
+    _checkScope(scope);
+    return _inner.resolveInScope<T>(scope, tag: tag);
   }
 
   @override
-  T? tryResolveInScope<T extends Object>(DiScope target, {String? tag}) {
-    _checkScope(target);
-    return _inner.tryResolveInScope<T>(target, tag: tag);
+  T? tryResolveInScope<T extends Object>(DiScope scope, {String? tag}) {
+    _checkScope(scope);
+    return _inner.tryResolveInScope<T>(scope, tag: tag);
   }
 
   @override
-  bool containsInScope<T extends Object>(DiScope target, {String? tag}) {
-    _checkScope(target);
-    return _inner.containsInScope<T>(target, tag: tag);
+  bool containsInScope<T extends Object>(DiScope scope, {String? tag}) {
+    _checkScope(scope);
+    return _inner.containsInScope<T>(scope, tag: tag);
   }
 
   @override
-  void registerCleanup(DiScope target, void Function() cleanup) {
-    _checkScope(target);
-    _inner.registerCleanup(target, cleanup);
+  void registerCleanup(DiScope scope, void Function() cleanup) {
+    _checkScope(scope);
+    _inner.registerCleanup(scope, cleanup);
   }
 
   @override
-  void releaseScope(DiScope target) =>
-      throw KernelDiError('模块不得自行释放作用域: ${target.id}');
+  void releaseScope(DiScope scope) =>
+      throw KernelDiError('模块不得自行释放作用域: ${scope.id}');
 
   @override
   List<String> describe() => _inner.describe();
@@ -357,18 +351,18 @@ class KernelScopedBridgeRegistry extends KernelBridgeRegistry {
   bool get isSealed => _inner.isSealed;
 
   @override
-  void register<T extends Object>(String key, T bridge) {
-    if (key != layerKey) {
-      throw KernelBridgeError('模块只能注册本层桥 $layerKey，收到 $key');
+  void register<T extends Object>(String layerKey, T bridge) {
+    if (layerKey != this.layerKey) {
+      throw KernelBridgeError('模块只能注册本层桥 ${this.layerKey}，收到 $layerKey');
     }
-    _inner.register<T>(key, bridge);
+    _inner.register<T>(layerKey, bridge);
   }
 
   @override
-  T resolve<T extends Object>(String key) => _inner.resolve<T>(key);
+  T resolve<T extends Object>(String layerKey) => _inner.resolve<T>(layerKey);
 
   @override
-  bool isRegistered(String key) => _inner.isRegistered(key);
+  bool isRegistered(String layerKey) => _inner.isRegistered(layerKey);
 
   @override
   Map<String, Object> get snapshot => _inner.snapshot;

@@ -62,6 +62,7 @@ class BootStage {
         if (deferred) 'deferred': true,
       };
 
+  @override
   String toString() {
     final String suffix = deferred
         ? ' DEFERRED'
