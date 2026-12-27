@@ -10,6 +10,17 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 28.14.0（2026-12-27）
+
+- 下载：分片合并/收尾阶段检查取消令牌；探测 403/404 不再当可达地址；回退后回写任务地址；重试清 verified；完成尺寸回填加回合守卫；入队失败回滚登记
+  Downloads: cancel token now honoured during merge/part tail; a 403/404 probe is no longer treated as reachable; fallback writes the new URL back; retry clears `verified`; completed-size fill is round-guarded; failed enqueue rolls back
+- 字体与通知：私有字体目录多候选（修 Android 不可写）；首次发送系统通知前请求权限
+  Fonts & notifications: multi-candidate private font directory (fixes Android); notification permission requested before the first notification
+- 磁盘/网络：草稿自动清理；platform_io 列目录容错；存储加载单飞与 SAF 回退；磁盘守护滑动窗口 + 写失败巡检
+  Disk/net: draft pruning; tolerant directory listing; single-flight storage load and SAF fallback; sliding-window disk guard with write-failure patrol
+- 工程：CI 接入 `gate_runner --fatal`（补齐 4 支致命门禁与 i18n 死键）；本地字体 id 按路径哈希；系统通知初始化单飞
+  Engineering: CI runs `gate_runner --fatal` (adds 4 fatal gates + i18n dead keys); local font ids are path-hashed; single-flight system notifier init
+
 ## 28.13.0（2026-12-27）
 
 - 内核化三件：模块热挂载/卸载（作用域 DI）、Mod 入口 Isolate 沙箱、逐模块 sha256 指纹校验
