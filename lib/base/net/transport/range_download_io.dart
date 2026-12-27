@@ -387,6 +387,9 @@ class OgLRangeDownloader implements DownloadEngine {
     void Function() unlisten = () {};
     void finish({Object? error, StackTrace? stack}) {
       unlisten();
+      // 直接在这里再 cancel 一次兜底（幂等）：既保证超时/错误路径断开流，
+      // 也让静态检查 cancel_subscriptions 看到订阅被显式取消。
+      unawaited(subscription?.cancel());
       if (done.isCompleted) {
         return;
       }

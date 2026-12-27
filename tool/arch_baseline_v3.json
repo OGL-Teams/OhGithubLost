@@ -7,62 +7,50 @@
     "version": "v28.0.0",
     "layers": {
       "kernel": {
-        "files": 29,
-        "lines": 5812
+        "files": 30,
+        "lines": 7457
       },
       "base": {
         "files": 33,
-        "lines": 7971
+        "lines": 8604
       },
       "platform": {
         "files": 8,
-        "lines": 725
+        "lines": 791
       },
       "domain": {
-        "files": 56,
-        "lines": 16427
+        "files": 61,
+        "lines": 17265
       },
       "surface": {
-        "files": 131,
-        "lines": 50456
+        "files": 150,
+        "lines": 54302
       },
       "mod": {
-        "files": 6,
-        "lines": 1596
+        "files": 9,
+        "lines": 3236
       },
       "contract": {
         "files": 4,
-        "lines": 370
+        "lines": 375
       }
     },
     "root": {
       "files": 1,
-      "lines": 719
+      "lines": 858
     },
     "top_files": [
       {
-        "file": "lib/surface/pages/settings_page.dart",
-        "lines": 2968
-      },
-      {
-        "file": "lib/surface/pages/search_page.dart",
-        "lines": 1987
-      },
-      {
         "file": "lib/domain/gh/repo_file_service.dart",
-        "lines": 1892
-      },
-      {
-        "file": "lib/domain/ix/ix_download.dart",
-        "lines": 1678
+        "lines": 1915
       },
       {
         "file": "lib/surface/pages/issue_page.dart",
-        "lines": 1383
+        "lines": 1430
       },
       {
         "file": "lib/base/net/net_dns.dart",
-        "lines": 1285
+        "lines": 1298
       },
       {
         "file": "lib/surface/settings.dart",
@@ -70,37 +58,54 @@
       },
       {
         "file": "lib/base/disk/disk_cache.dart",
-        "lines": 1161
+        "lines": 1236
       },
       {
-        "file": "lib/surface/pages/repo_page.dart",
-        "lines": 1159
+        "file": "lib/surface/pages/search/search_discover.dart",
+        "lines": 1229
+      },
+      {
+        "file": "lib/domain/ix/ix_download.dart",
+        "lines": 1224
       },
       {
         "file": "lib/domain/gh/gh_client.dart",
-        "lines": 1145
+        "lines": 1193
+      },
+      {
+        "file": "lib/surface/pages/repo/repo_settings_tab.dart",
+        "lines": 1151
+      },
+      {
+        "file": "lib/surface/pages/about_page.dart",
+        "lines": 1115
       }
     ],
     "tests": {
-      "files": 85,
-      "cases": 752
+      "files": 94,
+      "cases": 830
     },
-    "domain_result_files": 3,
+    "domain_result_files": 8,
     "domain_result_paths": [
       "lib/domain/contract/contract.dart",
       "lib/domain/contract/page_result.dart",
-      "lib/surface/controller/action_runner.dart"
+      "lib/domain/domain_bridge.dart",
+      "lib/domain/gh/ports/gh_repo_ports.dart",
+      "lib/domain/gh/ports/repo_ports.dart",
+      "lib/surface/controller/state/action_runner.dart",
+      "lib/surface/pages/new_release_page.dart",
+      "lib/surface/pages/repo/repo_settings_tab.dart"
     ],
-    "event_bus_subs": 4,
-    "event_bus_emits": 6,
+    "event_bus_subs": 7,
+    "event_bus_emits": 10,
     "form_pages": 5,
     "page_kit": {
       "scaffold": 5,
       "async_section": 0
     },
-    "semantics": 34,
+    "semantics": 35,
     "live_region": 7,
-    "set_state": 230,
-    "map_dynamic": 236
+    "set_state": 248,
+    "map_dynamic": 262
   }
 }
