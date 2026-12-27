@@ -188,6 +188,12 @@ class DraftStore extends ChangeNotifier {
         );
         await _store.write(_keyOf(key), jsonEncode(record.toJson()));
         notifyListeners();
+        // ★ 审计 b2a：机会性清理（过期 + 单账号超量）。失败不影响本次保存。
+        try {
+          await prune();
+        } catch (error) {
+          _diagnostics.warn('DRAFT', '保存后清理草稿失败：$error', code: 'OGL-DRAFT-005');
+        }
         return record;
       });
 
@@ -237,6 +243,53 @@ class DraftStore extends ChangeNotifier {
 
   /// 草稿数量（UI 角标数据源）。
   Future<int> count() async => (await all()).length;
+
+  /// 单账号最多保留的草稿数（审计 b2a：此前完全没有清理，只会无限膨胀）。
+  static const int maxDraftsPerAccount = 100;
+
+  /// 草稿最长保留时间。
+  static const Duration maxDraftAge = Duration(days: 30);
+
+  /// 清理过期与超量的草稿（按账号分组，保留最新的 [maxDraftsPerAccount] 条）。
+  ///
+  /// 返回被删除的条数。**不抛异常**（清理失败只记诊断，不影响保存）。
+  Future<int> prune({DateTime? now}) async {
+    final DateTime cutoff = (now ?? DateTime.now()).subtract(maxDraftAge);
+    final List<DraftRecord> records = await all();
+    final Map<String, List<DraftRecord>> byAccount =
+        <String, List<DraftRecord>>{};
+    int removed = 0;
+    for (final DraftRecord r in records) {
+      if (r.updatedAt.isBefore(cutoff)) {
+        try {
+          await _store.remove(_keyOf(r.key));
+          removed++;
+        } catch (error) {
+          _diagnostics.warn('DRAFT', '清理过期草稿失败：$error', code: 'OGL-DRAFT-005');
+        }
+        continue;
+      }
+      (byAccount[r.key.scope.accountId] ??= <DraftRecord>[]).add(r);
+    }
+    for (final List<DraftRecord> list in byAccount.values) {
+      if (list.length <= maxDraftsPerAccount) {
+        continue;
+      }
+      list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      for (final DraftRecord old in list.skip(maxDraftsPerAccount)) {
+        try {
+          await _store.remove(_keyOf(old.key));
+          removed++;
+        } catch (error) {
+          _diagnostics.warn('DRAFT', '清理超量草稿失败：$error', code: 'OGL-DRAFT-005');
+        }
+      }
+    }
+    if (removed > 0) {
+      notifyListeners();
+    }
+    return removed;
+  }
 
   /// 只清某一个账号的草稿（**移除账号**时调用）。
   ///

@@ -27,6 +27,8 @@
 /// 2. **重入闸门**：[onLog] 抛出前检查 `_emitting`，自身写日志期间不计数。
 library;
 
+import 'dart:async';
+
 import '../../kernel/diagnostics.dart';
 import '../../kernel/log/og_l_log_file.dart';
 import 'disk_journal.dart';
@@ -42,6 +44,7 @@ class DiskGuard implements KernelLogSink {
     this.writeFailureThreshold = degradedWriteFailures,
     this.pendingThreshold = 10,
     this.cooldown = const Duration(seconds: 60),
+    this.failureWindow = const Duration(seconds: 60),
   });
 
   /// 写失败累计阈值。
@@ -52,6 +55,9 @@ class DiskGuard implements KernelLogSink {
 
   /// 同一门禁码的重复告警冷却时间。
   final Duration cooldown;
+
+  /// 写失败计数的滑动窗口（审计 b2a #19：此前单调递增永不清零）。
+  final Duration failureWindow;
 
   /// 写失败累计达此值即视为降级门禁。
   static const int degradedWriteFailures = 3;
@@ -64,7 +70,8 @@ class DiskGuard implements KernelLogSink {
   WriteJournal? _journal;
 
   bool _emitting = false;
-  int _writeFailures = 0;
+  final List<DateTime> _writeFailureTimes = <DateTime>[];
+  DateTime? _lastAutoCheck;
   int _warnCount = 0;
   int _errorCount = 0;
   int _journalPending = -1;
@@ -72,8 +79,16 @@ class DiskGuard implements KernelLogSink {
   final Map<String, DateTime> _lastEmit = <String, DateTime>{};
   final List<String> _activeIssues = <String>[];
 
-  /// 写失败累计次数。
-  int get writeFailures => _writeFailures;
+  /// 写失败次数（**仅最近 [failureWindow] 内**，滑动窗口）。
+  int get writeFailures {
+    _pruneFailureTimes();
+    return _writeFailureTimes.length;
+  }
+
+  void _pruneFailureTimes() {
+    final DateTime cutoff = DateTime.now().subtract(failureWindow);
+    _writeFailureTimes.removeWhere((DateTime t) => t.isBefore(cutoff));
+  }
 
   /// 磁盘相关告警（warn）累计次数。
   int get warnCount => _warnCount;
@@ -126,9 +141,26 @@ class DiskGuard implements KernelLogSink {
     } else if (entry.level == KernelLogLevel.error) {
       _errorCount++;
       if (_isWriteFailure(entry)) {
-        _writeFailures++;
+        _writeFailureTimes.add(DateTime.now());
+        _pruneFailureTimes();
+        // ★ 审计 b2a #19：写失败后不再等下一次手动巡检——节流触发一次
+        //   check()（最多每 cooldown 一次），让门禁状态及时更新。
+        _maybeAutoCheck();
       }
     }
+  }
+
+  void _maybeAutoCheck() {
+    if (_emitting || _diagnostics == null) {
+      return;
+    }
+    final DateTime now = DateTime.now();
+    final DateTime? last = _lastAutoCheck;
+    if (last != null && now.difference(last) < cooldown) {
+      return;
+    }
+    _lastAutoCheck = now;
+    unawaited(check());
   }
 
   /// 巡检：把硬盘运行时降级信号写入诊断中枢（warn + `OGL-DISK-G0x`）。
@@ -174,14 +206,15 @@ class DiskGuard implements KernelLogSink {
       );
     }
 
-    if (_writeFailures >= writeFailureThreshold) {
+    final int recentFailures = writeFailures;
+    if (recentFailures >= writeFailureThreshold) {
       issues.add('OGL-DISK-G02');
       _emit(
         diagnostics,
         'OGL-DISK-G02',
-        '写失败累计超阈值：$_writeFailures 次（阈值 $writeFailureThreshold）',
+        '写失败累计超阈值：$recentFailures 次（阈值 $writeFailureThreshold）',
         <String, Object?>{
-          'writeFailures': _writeFailures,
+          'writeFailures': recentFailures,
           'threshold': writeFailureThreshold,
         },
       );
@@ -209,7 +242,7 @@ class DiskGuard implements KernelLogSink {
   Map<String, Object?> snapshot() => <String, Object?>{
         'healthy': isHealthy,
         'issues': List<String>.of(_activeIssues),
-        'writeFailures': _writeFailures,
+        'writeFailures': writeFailures,
         'warnCount': _warnCount,
         'errorCount': _errorCount,
         'journalPending': _journalPending,

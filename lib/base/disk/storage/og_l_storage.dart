@@ -112,6 +112,9 @@ abstract final class OgLStorage {
   /// 是否已从磁盘读过 SAF 配置。
   static bool _safLoaded = false;
 
+  /// 连续导出失败次数（≥2 判定 SAF 授权已被回收 → 清掉授权）。
+  static int _safExportFailures = 0;
+
   /// 已知的 SAF 目录 URI（未授权 = `null`）。
   static String? get safTreeUri => _safUri;
 
@@ -123,8 +126,21 @@ abstract final class OgLStorage {
     if (_safLoaded) {
       return;
     }
-    _safLoaded = true;
-    _safUri = await OgLSafBridge.loadConfig();
+    // ★ 审计 b2a #17（v28.13）：此前先置 `_safLoaded = true` 再 await，
+    //   并发的第二次调用立刻返回但 `_safUri` 仍是 null → `plan()` 误判
+    //   internal。改为 single-flight：共享同一个 in-flight Future。
+    await (_loadFuture ??= _loadSafConfig());
+  }
+
+  static Future<void>? _loadFuture;
+
+  static Future<void> _loadSafConfig() async {
+    try {
+      _safUri = await OgLSafBridge.loadConfig();
+      _safLoaded = true;
+    } finally {
+      _loadFuture = null;
+    }
   }
 
   /// 记录 / 清除 SAF 授权（`null` = 清除）。返回是否成功持久化。
@@ -173,10 +189,23 @@ abstract final class OgLStorage {
     if (!await OgLSafBridge.localFileExists(localPath)) {
       return false;
     }
-    return OgLSaf.pasteLocalFile(
+    final bool ok = await OgLSaf.pasteLocalFile(
       srcPath: localPath,
       treeUri: uri,
       fileName: fileName,
     );
+    if (!ok) {
+      // ★ 审计 b2a #17（v28.13）：导出失败常见于系统回收了 SAF 授权；
+      //   此前不清状态，plan() 继续宣称 safDir / 用户可见 → 每次都静默失败。
+      //   保守处理：连续失败即清授权（下次 plan() 回落 internal 并让用户重选）。
+      _safExportFailures++;
+      if (_safExportFailures >= 2) {
+        _safExportFailures = 0;
+        await setSafTreeUri(null);
+      }
+    } else {
+      _safExportFailures = 0;
+    }
+    return ok;
   }
 }

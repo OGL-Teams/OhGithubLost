@@ -120,12 +120,19 @@ class OgLSystemNotifier {
     }
   }
 
-  /// 初始化（幂等）。返回是否可用。
-  Future<bool> _ensureInit() async {
+  /// 初始化 in-flight Future（单飞；审计 b4b #9）。
+  Future<bool>? _initFuture;
+
+  /// 初始化（幂等、单飞）。返回是否可用。
+  Future<bool> _ensureInit() {
     if (_initialized) {
-      return !_unavailable;
+      return Future<bool>.value(!_unavailable);
     }
-    _initialized = true;
+    return _initFuture ??= _doInit();
+  }
+
+  Future<bool> _doInit() async {
+    _unavailable = false;
     try {
       final InitializationSettings settings = _initializationSettings();
       final bool? ok = await _plugin.initialize(settings: settings);
@@ -139,6 +146,7 @@ class OgLSystemNotifier {
         );
         return false;
       }
+      _initialized = true;
       return true;
     } catch (error) {
       _unavailable = true;
@@ -149,6 +157,10 @@ class OgLSystemNotifier {
         severity: OgLNoticeSeverity.warning,
       );
       return false;
+    } finally {
+      // 只清单飞栅栏；失败时 `_initialized` 保持 false → 下次调用可重试
+      //（旧实现失败一次即 `_unavailable` 永久不可用）。
+      _initFuture = null;
     }
   }
 

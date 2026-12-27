@@ -81,6 +81,13 @@ class IoDiskFileStore implements DiskFileStore {
     return r'\\?\' + native;
   }
 
+  /// Windows 设备保留名（`CON` / `NUL` / `COM1` …，带扩展名同样非法）。
+  static const Set<String> _kWinReserved = <String>{
+    'CON', 'PRN', 'AUX', 'NUL', //
+    'COM1', 'COM2', 'COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9',
+    'LPT1', 'LPT2', 'LPT3', 'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9',
+  };
+
   /// 把仓库相对路径解析为绝对路径，并执行安全校验。
   ///
   /// `relative` 为空表示根目录本身（仅 [list] 允许）。
@@ -91,6 +98,19 @@ class IoDiskFileStore implements DiskFileStore {
     final path = InMemoryFileStore.normalize(relative);
     if (path.split('/').contains('..')) {
       throw ArgumentError.value(relative, 'path', '路径不得包含 ..（防目录穿越）');
+    }
+    // ★ 审计 b2a #16（v28.13）：Windows 下非法字符与设备保留名此前不校验，
+    //   落盘会被系统拒绝并归成莫名其妙的 server 失败。只在 Windows 校验，
+    //   不影响其它平台既有行为（Linux 上 `a:b` 是合法文件名）。
+    if (Platform.isWindows && path.isNotEmpty) {
+      for (final String seg in path.split('/')) {
+        if (seg.isEmpty ||
+            RegExp(r'[<>:"|?*]').hasMatch(seg) ||
+            _kWinReserved.contains(seg.split('.').first.toUpperCase())) {
+          throw ArgumentError.value(
+              relative, 'path', 'Windows 下非法或保留的文件名：$seg');
+        }
+      }
     }
     return path.isEmpty ? _root : '$_root/$path';
   }
@@ -319,13 +339,19 @@ class IoDiskFileStore implements DiskFileStore {
         if (entity is! File) {
           continue;
         }
-        final name = entity.uri.pathSegments.isEmpty
-            ? entity.path
-            : entity.uri.pathSegments.last;
-        if (_isInternalName(name)) {
-          continue; // 残骸与收纳索引不算条目。
+        // ★ 审计 b2a #16（v28.13）：`entity.uri.pathSegments.last` 对含 `%`
+        //   或非 ASCII 的文件名会抛 FormatException，一个坏名字就能让整个
+        //   `list()` 崩（journal/草稿/缓存全部无法枚举）。改用文件系统路径
+        //   取 basename（不走 URI 解析），并逐条 try/catch 跳过坏项。
+        try {
+          final String name = _baseNameOf(entity.path);
+          if (_isInternalName(name)) {
+            continue; // 残骸与收纳索引不算条目。
+          }
+          names.add(name);
+        } on Object {
+          continue;
         }
-        names.add(name);
       }
     }
     // 被收纳的条目：名字在索引里，不在目录里——也要如实列出来。
@@ -343,6 +369,13 @@ class IoDiskFileStore implements DiskFileStore {
     }
     names.sort();
     return names;
+  }
+
+  /// 取路径最后一段（不依赖 URI 解析，坏文件名不会抛）。
+  static String _baseNameOf(String path) {
+    final String p = path.replaceAll(r'\', '/');
+    final int i = p.lastIndexOf('/');
+    return i < 0 ? p : p.substring(i + 1);
   }
 
   /// 清扫上次中断留下的临时文件。

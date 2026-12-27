@@ -101,9 +101,13 @@ jobs:
           python3 tool/gate_i18n_shards.py --fatal || echo "FAIL: gate_i18n_shards" >> /tmp/strict_failures.txt
         if: always()
 
-      # WARN 级门禁（不阻断，只输出提示；经 gate_runner 汇总）
-      - name: WARN gates (advisory)
-        run: python3 tool/gate_runner.py --category size --category state --level warn
+      # 统一门禁（审计 b4c P1-1/P1-2）：以前只跑 size/state 两类 WARN，
+      # 导致 gate_manifest 里 34 支门禁中的 event_codes / contract_diff /
+      # contrast / domain_result / i18n_dead 从未在 CI 跑过。这里直接跑
+      # gate_runner 全量（warn 级只告警不阻断）。
+      - name: All gates via gate_runner
+        run: >-
+          python3 tool/gate_runner.py --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
         if: always()
 
       # 版本一致性：`lib/main.dart` 的 kOgLAppVersion 必须与 pubspec 一致。

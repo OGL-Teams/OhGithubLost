@@ -589,6 +589,10 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
           (notice.delivery == OgLNoticeDelivery.allChannels ||
               notice.severity == OgLNoticeSeverity.critical)) {
         _emitSystemNotice(notice);
+        // ★ 审计 b4b #11（v28.13）：后台此前发完一条就 return，第二条起
+        //   一直积压到回前台（两个下载都失败时只看到一条系统通知）。
+        //   继续在帧末 _drain，把队列里的可系统投递项全部排空。
+        _scheduleDrain();
       } else {
         // 放回队首，回前台再展示（保持顺序）。
         OgLNoticeCenter.instance.requeueFront(notice);

@@ -145,11 +145,14 @@ extension on _SettingsPageState {
 
   Future<void> _addFontFromLocal() async {
     try {
-      final Uint8List? bytes = await OgLFontPickers.pickFontBytes(this);
-      if (bytes == null || bytes.isEmpty) {
+      final OgLPickedFont? picked = await OgLFontPickers.pickFont(this);
+      if (picked == null || picked.bytes.isEmpty) {
         return;
       }
-      await _registerPickedFont(bytes, source: 'local');
+      // ★ 审计 b4a #1（v28.13）：此前 source 固定写 'local'，id = sha1('local')
+      //   对每个本地字体都相同 → 第二次导入覆盖第一个的字体文件与设置项。
+      //   这里用「选中路径」作为来源（id = sha1(路径)），并用文件名作为显示名。
+      await _registerPickedFont(picked.bytes, source: picked.path);
     } catch (error) {
       if (mounted) {
         _notifier.warning(_t('uiFontFailed', {'error': ogLUserError(error)}));

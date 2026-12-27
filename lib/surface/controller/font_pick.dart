@@ -15,11 +15,20 @@ import 'package:flutter/material.dart';
 import '../core/i18n/og_l_i18n.dart';
 
 /// 字体文件取件辅助（设置页私有字体）。
-abstract final class OgLFontPickers {
+abstract final
+
+    /// 选中的字体：字节 + 来源路径（id 用路径哈希，避免多个本地字体同 id 相互覆盖）。
+    class OgLPickedFont {
+  const OgLPickedFont({required this.bytes, required this.path});
+  final Uint8List bytes;
+  final String path;
+}
+
+class OgLFontPickers {
   /// 让用户输入本机字体文件路径（.ttf / .otf），读出字节。
   ///
   /// 返回 `null` = 用户取消；文件不存在或非字体扩展名抛异常（调用方提示）。
-  static Future<Uint8List?> pickFontBytes(State state) async {
+  static Future<OgLPickedFont?> pickFont(State state) async {
     final BuildContext context = state.context;
     if (!context.mounted) {
       return null;
@@ -70,6 +79,11 @@ abstract final class OgLFontPickers {
     if (!file.existsSync()) {
       throw StateError('文件不存在：$path');
     }
-    return file.readAsBytes();
+    final Uint8List bytes = await file.readAsBytes();
+    return OgLPickedFont(bytes: bytes, path: path);
   }
+
+  /// 兼容旧调用：只取字节。
+  static Future<Uint8List?> pickFontBytes(State state) async =>
+      (await pickFont(state))?.bytes;
 }
