@@ -150,7 +150,7 @@ class SurfaceBridge {
       }
       // ★ 6 P2-6：写盘失败如实返回 false（当前会话仍可写，但重启会丢授权）。
       // ★ 审计 b3b #13：返回值分不出「取消」与「写盘失败」，失败在此留痕。
-      final bool saved = OgLStorage.setSafTreeUri(uri);
+      final bool saved = await OgLStorage.setSafTreeUri(uri);
       if (!saved) {
         OgLAppLog.instance.add(
           '存储',
@@ -697,7 +697,7 @@ class SurfaceLayerModule extends OgLModule {
         'disk': _gateSnapshot<DiskGuard>(context),
       },
       // 分页快照（进程级）同样按账号隔离：切号时经事件统一清理（审计 b3c #2）。
-      onAccountSwitched: () => PagedController<Object>.clearCaches(),
+      onAccountSwitched: () => PagedController.clearCaches(),
     );
     context.bridges.register(ModuleLayer.surface.key, bridge);
     // ★ 2批A P1-2：启动时把持久化的下载并发推给管理器（否则重启后

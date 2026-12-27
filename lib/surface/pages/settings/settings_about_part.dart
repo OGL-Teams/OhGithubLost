@@ -53,11 +53,12 @@ extension on _SettingsPageState {
       _notifier.warning(_t('starLoginFirst'));
       return;
     }
+    final String login = account.login;
     final bool? confirmed = await _showOgLDialog<bool>(
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(_t('donateHeart')),
         content: Text(
-          _t('donateDesc1', {'login': account.login}) +
+          _t('donateDesc1', {'login': login}) +
               _t('donateDesc2', {'repo': OgLProjectInfo.repoFullName}) +
               _t('donateDesc3'),
         ),
