@@ -841,7 +841,7 @@ class _IssuePageState extends State<IssuePage> {
       });
       // ★ 批2C #7：提示改为「里程碑 · 已更新」（既有键拼接，不新增 i18n 键）。
       OgLNotifier.of(context).info(
-        _t('milestone') + ' · ' + OgLI18n.instance.t('common', 'updated'),
+        '${_t('milestone')} · ${OgLI18n.instance.t('common', 'updated')}',
       );
     }
   }

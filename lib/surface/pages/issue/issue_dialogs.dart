@@ -352,7 +352,7 @@ class _OgLIssueMilestonesDialogState extends State<OgLIssueMilestonesDialog> {
       widget.onChanged();
       // ★ 批2C #7：操作成功的提示带上动作语义（既有键拼接，不新增 i18n 键）。
       OgLNotifier.of(context).info(
-        _t('milestone') + ' · ' + OgLI18n.instance.t('common', 'updated'),
+        '${_t('milestone')} · ${OgLI18n.instance.t('common', 'updated')}',
       );
       await _fetch();
       return true;
