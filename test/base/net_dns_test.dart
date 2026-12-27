@@ -345,7 +345,16 @@ void main() {
       final system = _FakeResolver(id: 'system');
       final service = DnsService(systemResolver: system);
 
-      expect(await service.resolve('::1'), <String>['::1']);
+      // 回环/内网字面量一律拒绝（SSRF 防护，批2A #13）。
+      await expectLater(
+        service.resolve('::1'),
+        throwsA(isA<DnsException>()),
+      );
+      // 公网 IPv6 字面量直接返回，不做查询。
+      expect(
+        await service.resolve('2001:4860:4860::8888'),
+        <String>['2001:4860:4860::8888'],
+      );
       expect(system.calls, 0, reason: 'IPv6 字面量无需解析');
 
       // 关键回归：'example.com:8080' 含冒号但**不是** IP，

@@ -36,7 +36,10 @@ String _reason(String key) {
   // ★ 审计 b3c #12：`OgLI18n.t` 缺键时返回键名本身 —— 新错误类写错 userKey
   //   会把 `errorFoo` 这种裸键名直接糊到用户脸上。缺键一律回落通用文案。
   if (value.isEmpty || value == key) {
-    return i18n.t('shell', 'errorUnknown');
+    final String fallback = i18n.t('shell', 'errorUnknown');
+    // 兜底键本身也可能没有译文（单测 / 分片尚未加载）：此时退回原键名，
+    // 至少保持「不同错误可区分」，不把三种错误糊成同一个字符串。
+    return (fallback.isNotEmpty && fallback != 'errorUnknown') ? fallback : key;
   }
   return value;
 }

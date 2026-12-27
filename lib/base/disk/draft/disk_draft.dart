@@ -265,10 +265,11 @@ class DraftStore extends ChangeNotifier {
     final String? keepName = keep == null ? null : _keyOf(keep);
     int removed = 0;
     for (final DraftRecord r in records) {
-      if (_keyOf(r.key) == keepName) {
-        continue;
-      }
+      final bool isKeep = _keyOf(r.key) == keepName;
       if (r.updatedAt.isBefore(cutoff)) {
+        if (isKeep) {
+          continue; // 正在保存的这一条：既不删，也不参与后续配额。
+        }
         try {
           if (await _deleteIfStale(r, expiredBefore: cutoff)) {
             removed++;
@@ -278,6 +279,7 @@ class DraftStore extends ChangeNotifier {
         }
         continue;
       }
+      // ★ 配额统计必须把 keep 也算进去：它只是「本轮不删」，不是「不占名额」。
       (byAccount[r.key.scope.accountId] ??= <DraftRecord>[]).add(r);
     }
     for (final List<DraftRecord> list in byAccount.values) {
@@ -286,6 +288,9 @@ class DraftStore extends ChangeNotifier {
       }
       list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       for (final DraftRecord old in list.skip(maxDraftsPerAccount)) {
+        if (_keyOf(old.key) == keepName) {
+          continue; // 本轮不删 keep（它的串行区仍被 save 持有）。
+        }
         try {
           if (await _deleteIfStale(old)) {
             removed++;
