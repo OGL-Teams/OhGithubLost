@@ -73,7 +73,8 @@ class OgLPageScaffold extends StatelessWidget {
   /// AppBar 左侧（默认返回箭头）。
   final Widget? leading;
 
-  /// 下拉刷新回调（提供时自动包 [OgLRefreshIndicator] 并让内容可滚）。
+  /// 下拉刷新回调（提供时包 [OgLRefreshIndicator]；若 body 自己不是
+  /// 滚动视图，请同时把 [scrollable] 置 true，否则下拉刷新触发不了）。
   final Future<void> Function()? onRefresh;
 
   /// 底部固定栏（可选）。
@@ -98,6 +99,10 @@ class OgLPageScaffold extends StatelessWidget {
   final bool resizeToAvoidBottomInset;
 
   /// 是否把 body 包进 `SingleChildScrollView`（body 本身是 ListView 时保持 false）。
+  ///
+  /// 与 [onRefresh] 同时给出时也生效（★ 审计 b3b #29：此前两者同时给出
+  /// 就不包滚动视图，下拉刷新永远触发不了）；滚动视图带
+  /// `AlwaysScrollableScrollPhysics`，内容不满一屏也能下拉。
   final bool scrollable;
 
   @override
@@ -108,8 +113,13 @@ class OgLPageScaffold extends StatelessWidget {
     Widget content = resolvedPadding == null
         ? body
         : Padding(padding: resolvedPadding, child: body);
-    if (scrollable && onRefresh == null) {
-      content = SingleChildScrollView(child: content);
+    if (scrollable) {
+      // ★ 审计 b3b #29：不再只在 `onRefresh == null` 时包滚动视图 ——
+      //   `scrollable: true` + `onRefresh` 同时给出时下拉刷新此前触发不了。
+      content = SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: content,
+      );
     }
     // 限宽居中：宽屏下长行难读（协议 §3 的宽屏限宽）。
     content = Align(

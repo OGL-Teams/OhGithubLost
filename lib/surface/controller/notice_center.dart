@@ -79,6 +79,7 @@ class OgLNotice {
     this.severity = OgLNoticeSeverity.warning,
     this.delivery = OgLNoticeDelivery.auto,
     this.createdAt,
+    this.repeat = 1,
   });
 
   /// 标题（一行说清发生了什么）。
@@ -95,6 +96,22 @@ class OgLNotice {
 
   /// 上报时间（[OgLNoticeCenter.report] 填入，历史列表显示 `HH:mm`；可空）。
   final DateTime? createdAt;
+
+  /// 同一通知在去重窗口内重复上报的次数（首次为 1）。
+  ///
+  /// ★ 审计 b3a #4：重复命中不再「直接 return」丢事件 —— 计数 + 落盘留痕，
+  /// 事后能回溯「同一件事发生了 N 次」。
+  final int repeat;
+
+  /// 复制一份并让 [repeat] + 1（其余字段不变）。
+  OgLNotice repeated() => OgLNotice(
+        title: title,
+        detail: detail,
+        severity: severity,
+        delivery: delivery,
+        createdAt: createdAt,
+        repeat: repeat + 1,
+      );
 }
 
 /// 全局通知中心（单例）。
@@ -121,10 +138,20 @@ class OgLNoticeCenter extends ChangeNotifier {
   /// 待展示队列（只读视图）。
   List<OgLNotice> get pending => List<OgLNotice>.unmodifiable(_pending);
 
+  /// 去重时间窗：只合并「正在展示 / 刚展示 N 秒内」的同一条通知。
+  ///
+  /// ★ 审计 b3a #4：此前无时间窗（只查最近 20 条历史），同一会话里第 2 次
+  /// 真实发生的同名事件（两个文件下载失败等）被**既不展示也不落盘**地丢掉，
+  /// 事后无法回溯「到底发生了 N 次」。
+  // motion-allow: 去重时间窗（等待语义，不是动画时长）
+  static const Duration _dedupeWindow = Duration(seconds: 5);
+
   /// 上报一条通知。
   ///
-  /// 去重：相同的 `title + detail` 已在队列里时不再重复入队
-  /// （避免同一个异常每帧上报刷屏），**也不重复落盘**。
+  /// 去重：相同的 `title + detail` 正在队列里 / 在 [_dedupeWindow] 内刚展示
+  /// 过时**合并计数**（[OgLNotice.repeat] +1）并写一条「重复 N 次」的磁盘
+  /// 日志，不再新增一条待展示项（避免同一个异常每帧上报刷屏）；超出时间窗
+  /// 的同名事件按**一次新的真实事件**正常入队并落盘。
   ///
   /// [delivery]：投递方式；**当前所有调用点都走默认的 [OgLNoticeDelivery.auto]**
   /// （参数尚未接线，见该枚举的说明）。
@@ -134,21 +161,30 @@ class OgLNoticeCenter extends ChangeNotifier {
     OgLNoticeSeverity severity = OgLNoticeSeverity.warning,
     OgLNoticeDelivery delivery = OgLNoticeDelivery.auto,
   }) {
-    // 去重在前：相同的 `title + detail` 已在待展示队列里时，**直接返回** ——
-    // 既不再入队，也不重复落盘。否则同一个异常每帧上报会把磁盘日志刷爆，
-    // 而队列里其实只有一条（旧实现先落盘再去重，重复条目照样写盘）。
-    for (final existing in _pending) {
+    // ① 队列里已有同一条：合并计数 + 留痕（不再静默 return）。
+    for (int i = 0; i < _pending.length; i++) {
+      final OgLNotice existing = _pending[i];
       if (existing.title == title && existing.detail == detail) {
+        _mergeRepeat(pendingIndex: i, merged: existing.repeated());
         return;
       }
     }
-    // 已展示过的同类通知也纳入去重：横幅/弹窗展示期间 _pending 已清空，
-    // 此前只查 _pending 会让同一异常反复冒头（刷屏 + 历史重复）。
-    // 只查最近 20 条，保持 O(20) 常数开销。
-    for (final OgLNotice recent in _history.take(20)) {
-      if (recent.title == title && recent.detail == detail) {
-        return;
+    // ② 最近展示过的同一条（时间窗内）：同样合并计数 + 留痕。
+    //    只查最近 20 条，保持 O(20) 常数开销。
+    final DateTime now = DateTime.now();
+    final int window = _history.length > 20 ? 20 : _history.length;
+    for (int i = 0; i < window; i++) {
+      final OgLNotice recent = _history[i];
+      if (recent.title != title || recent.detail != detail) {
+        continue;
       }
+      final DateTime? at = recent.createdAt;
+      if (at != null && now.difference(at) > _dedupeWindow) {
+        continue; // 超出时间窗：按一次新的真实事件处理（下面照常入队 + 落盘）。
+      }
+      _history[i] = recent.repeated();
+      _logRepeat(_history[i]);
+      return;
     }
     // 落盘在后：走到这里的都是**新的**通知；它可能因为"正在弹窗"而延后
     // 展示，但绝不允许丢失（磁盘留痕）。
@@ -180,6 +216,36 @@ class OgLNoticeCenter extends ChangeNotifier {
       _history.removeLast();
     }
     notifyListeners();
+  }
+
+  /// 队列里的同一条通知合并计数（并同步历史里的那一条）。
+  void _mergeRepeat({required int pendingIndex, required OgLNotice merged}) {
+    _pending[pendingIndex] = merged;
+    // 历史里通常也存着同一条（同一时刻入队）：一并更新计数，保持两边一致。
+    for (int i = 0; i < _history.length; i++) {
+      final OgLNotice h = _history[i];
+      if (h.title == merged.title && h.detail == merged.detail) {
+        _history[i] = merged;
+        break;
+      }
+    }
+    _logRepeat(merged);
+  }
+
+  /// 重复命中时的磁盘留痕（只按 2 的幂次写盘，既留痕又不刷爆日志）。
+  void _logRepeat(OgLNotice notice) {
+    final int n = notice.repeat;
+    if (n < 2 || (n & (n - 1)) != 0) {
+      return;
+    }
+    final String text = notice.detail == null || notice.detail!.isEmpty
+        ? notice.title
+        : '${notice.title}：${notice.detail}';
+    OgLLogFile.line(
+      _t('notification'),
+      '$text（重复 $n 次）', // i18n-allow: 日志正文
+      level: notice.severity == OgLNoticeSeverity.critical ? 'ERR' : 'WARN',
+    );
   }
 
   /// 取走最早的一条（宿主消费用）。
@@ -721,6 +787,25 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
     _drainRetries = 0;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool severe = notice.severity == OgLNoticeSeverity.critical;
+    // 横幅存活期间 `_showing` 必须保持 true：否则下一条在**下一帧**就被
+    // `_drain` 取走并 clearMaterialBanners()，刚显示这条活不过一帧（审计
+    // b3a #2：启动期多条告警实际只有最后一条被看到）。推进队列改挂到
+    // 「4 秒计时器」与「手动关闭」两个出口上。
+    void advance() {
+      _bannerTimer?.cancel();
+      _bannerTimer = null;
+      if (!mounted) {
+        return;
+      }
+      // ★ 审计 b3a #6：宿主/信使可能在横幅存活期内被卸载（主题/语言切换
+      //   会重建 MaterialApp）—— 回调不得打在已 dispose 的 messenger 上。
+      if (messenger.mounted) {
+        messenger.clearMaterialBanners();
+      }
+      _showing = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
+    }
+
     // 顶部小横条：MaterialBanner 天然贴 Scaffold 顶部（AppBar 下方），
     // 不遮挡底部导航与主操作；4 秒后自动收起，也可手动关闭。
     // 一次只留一条横幅：MaterialBanner 会排队/叠加，3 条同时显示时
@@ -749,18 +834,14 @@ class _OgLNoticeHostState extends State<OgLNoticeHost>
             color:
                 severe ? scheme.onErrorContainer : scheme.onSecondaryContainer,
           ),
-          onPressed: messenger.hideCurrentMaterialBanner,
+          // 手动关闭也要推进队列（下一条才不会被永久卡住）。
+          onPressed: advance,
         ),
       ],
     ));
-    // 先取消上一条的计时器：否则旧计时器会把新横幅提前收起；
-    // 宿主销毁后回调仍会打到已释放的 messenger。
+    // 先取消上一条的计时器：否则旧计时器会把新横幅提前收起。
     _bannerTimer?.cancel();
-    _bannerTimer = Timer(const Duration(seconds: 4), () {
-      messenger.clearMaterialBanners();
-    });
-    _showing = false;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
+    _bannerTimer = Timer(const Duration(seconds: 4), advance);
   }
 
   @override

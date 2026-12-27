@@ -201,6 +201,10 @@ class FormController<T> extends ChangeNotifier implements FormSource {
       case FormSubmitOk():
         _submitError = null;
         _fieldErrors.clear();
+        // ★ 审计 b3a #14：提交成功即把当前值记为新基线（等价 markClean）——
+        //   否则 `dirty` 永不复位，`PopScope(canPop: !dirty)` 会在**已保存**
+        //   的页面上继续弹「放弃修改」确认（误判有未保存改动）。
+        _base = _value;
       case FormSubmitRejected(
           :final String message,
           :final Map<String, String> fieldErrors

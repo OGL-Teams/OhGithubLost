@@ -6,7 +6,9 @@
 /// 安全约定：
 /// - 图标只认白名单（未知名字回落 [OgLIcons.infoOutline]），不接受任意 codePoint；
 /// - 按钮动作只通过 [onAction] 回调交给宿主（`openUrl` 的 https 校验在注册表已做）；
-/// - 文本若声明 `i18nKey: true`（`分片.键`）或写成 `i18n:分片:键` 则查表（失败回落字面量）；
+/// - 文本**只有**声明 `i18nKey: true` 才查表（`分片.键` 或 `i18n:分片:键`；
+///   失败回落字面量）—— 注册表只认可 `i18nKey: true` 的文本，桥不擅自翻译
+///   纯字面量（★ 审计 b3b #26）；
 /// - 递归深度上限 [kOgLModNodeMaxDepth]（与注册表上限一致，防御性兜底）。
 library;
 
@@ -23,6 +25,20 @@ const int kOgLModNodeMaxDepth = 8;
 
 /// Mod 描述树图标白名单。
 abstract final class OgLModIconMap {
+  /// 白名单名称集合（与 [resolve] 的 switch 一一对应）。
+  static const Set<String> names = <String>{
+    'star',
+    'code',
+    'link',
+    'folder',
+    'description',
+    'label',
+    'info',
+  };
+
+  /// 是否为白名单图标名。
+  static bool isKnown(String? name) => name != null && names.contains(name);
+
   /// 名称 → 语义图标；未知名称一律回落 [OgLIcons.infoOutline]。
   static IconData resolve(String? name) {
     switch (name) {
@@ -100,7 +116,10 @@ class OgLModSlotNodeView extends StatelessWidget {
         );
       case 'text':
         final String raw = '${node['text'] ?? ''}';
-        final bool asKey = node['i18nKey'] == true || raw.startsWith('i18n:');
+        // ★ 审计 b3b #26：只有声明 `i18nKey: true` 的文本才查表。此前
+        //   `raw.startsWith('i18n:')` 也会自动翻译 —— 与注册表的校验口径
+        //   不一致：Mod 提交以 `i18n:` 开头的**纯字面量**会被擅自改写。
+        final bool asKey = node['i18nKey'] == true;
         final String text = asKey ? _resolveI18n(raw) : raw;
         return Text(
           text,
@@ -118,7 +137,17 @@ class OgLModSlotNodeView extends StatelessWidget {
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         );
       case 'icon':
-        return Icon(OgLModIconMap.resolve(node['name'] as String?));
+        final String? iconName = node['name'] as String?;
+        if (!OgLModIconMap.isKnown(iconName)) {
+          // ★ 审计 b3b #27：未登记的图标名此前静默回落 info 图标、不留痕 ——
+          //   Mod 作者无从发现写错了名字（与未知节点同口径记事件码）。
+          OgLLogFile.line(
+            'MOD',
+            '[OGL-MOD-603] 未登记的图标名已回落默认图标：name=$iconName',
+            level: 'WARN',
+          );
+        }
+        return Icon(OgLModIconMap.resolve(iconName));
       case 'spacer':
         final Object? size = node['size'];
         final double height = size is num

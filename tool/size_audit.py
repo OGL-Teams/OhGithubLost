@@ -24,7 +24,10 @@ BASELINE = {
     'lib/surface/pages/repo_page.dart': (5905, 400),
     # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
     # v28.7：按段 part 拆分（918 行）；上限收紧到新基线（只降不升）。
-    'lib/surface/pages/settings_page.dart': (918, 500),
+    # audit15 批3B #1/#3/#9/#14：重置按落盘结果分流提示、分组展开偏好改
+    # 「唯一 '1' 才采用 + 串行写」、选择行尾值加 Flexible 省略、返回键 tooltip
+    # 语义修正（+26 行）→ 944 实测。
+    'lib/surface/pages/settings_page.dart': (944, 500),
     'lib/domain/gh/gh_api.dart': (1032, 400),
     # v28.13：审计 b1b 补 base_tree/blob/tree 空值守卫（+12 行）。
     # v28.13：审计 b2b #8（create 走 commitFiles CAS，+11 行）。

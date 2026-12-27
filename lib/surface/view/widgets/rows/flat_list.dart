@@ -53,19 +53,3 @@ class OgLSectionHeader extends StatelessWidget {
     );
   }
 }
-
-/// 把若干行拼成「行 → 分隔线 → 行」的平铺列表片段。
-///
-/// 所有调用方共用它，间距只有一处定义；不会再出现同一页面里 8/12/16
-/// 混用或某一组多一圈圆角的情况。
-List<Widget> ogLFlatRows(List<Widget> rows) {
-  final List<Widget> out = <Widget>[];
-  for (int i = 0; i < rows.length; i++) {
-    out.add(rows[i]);
-    if (i != rows.length - 1) {
-      out.add(const Divider(
-          height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg));
-    }
-  }
-  return out;
-}

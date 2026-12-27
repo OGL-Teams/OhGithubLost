@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../kernel/contract/error_model.dart';
 import '../../../kernel/contract/trace.dart';
 
 /// 一次写操作的结果分类（给页面做 UI 分流：刷新 / 关弹窗 / 提示）。
@@ -46,12 +47,16 @@ class ActionRunner extends ChangeNotifier {
   ///
   /// - [label]：用于日志/调试的中文名（不直接上屏）；
   /// - [timeout]：单次操作超时（默认 20s，超时记 [ActionOutcome.timeout]）；
-  /// - [busyGuard]：可选的外部忙判据（例如页面级 `_busy`）。
+  /// - [busyGuard]：可选的外部忙判据（例如页面级 `_busy`）；
+  /// - [holdBusyOnTimeout]：超时后是否继续持有 busy（见字段说明）；
+  /// - [onLateResult]：超时后原请求最终落地时的回调。
   ActionRunner({
     required this.label,
     // motion-allow: 操作超时阈值（等待语义，非动画时长）
     this.timeout = const Duration(seconds: 20),
     bool Function()? busyGuard,
+    this.holdBusyOnTimeout = false,
+    this.onLateResult,
   }) : _busyGuard = busyGuard;
 
   /// 中文标签。
@@ -59,6 +64,18 @@ class ActionRunner extends ChangeNotifier {
 
   /// 超时。
   final Duration timeout;
+
+  /// 超时后是否继续持有 busy，直到原请求真正落地。
+  ///
+  /// ★ 审计 b3a #3：`Future.timeout` 只放弃**等待**，不取消原请求 —— 弱网下
+  /// `dispatchWorkflow` 超时后原写请求仍在服务端在途，busy 立刻放开就能被
+  /// 再点一次（同一工作流被触发两次）。**非幂等写操作**应置 true：期间
+  /// 再点只得到 [ActionOutcome.ignored]；原请求落地后经 [onLateResult] 告知
+  /// 页面核对结果（可能已成功）。
+  final bool holdBusyOnTimeout;
+
+  /// 超时后原请求最终落地时的回调：`(value, error)` 二者恰有一个非空。
+  final void Function(Object? value, Object? error)? onLateResult;
 
   final bool Function()? _busyGuard;
   bool _busy = false;
@@ -82,12 +99,17 @@ class ActionRunner extends ChangeNotifier {
     }
     _busy = true;
     _notify();
+    Future<T>? pending;
+    bool keepBusy = false;
     try {
       // ★ v28.4（审计 A#14）：用户动作开一条追踪上下文，日志/事件可串起来。
-      final T value = await OgLTrace.runAsync(
+      // ★ 审计 b3a #3：先拿到**未超时**的原始 Future：`.timeout` 只放弃等待，
+      //   超时后还要靠它等原请求真正落地（[holdBusyOnTimeout]）。
+      pending = OgLTrace.runAsync(
         OgLTrace.newId(),
-        () => action().timeout(timeout),
+        action,
       );
+      final T value = await pending.timeout(timeout);
       if (_disposed) {
         return ActionOutcome.failed;
       }
@@ -99,14 +121,36 @@ class ActionRunner extends ChangeNotifier {
       return ActionOutcome.success;
     } on TimeoutException {
       onError?.call(const _ActionTimeout());
+      final Future<T>? late = pending;
+      if (holdBusyOnTimeout && late != null) {
+        // 原请求仍在途：busy 保持到它落地（防重复触发），落地后再报结果。
+        keepBusy = true;
+        unawaited(_settleLate(late));
+      }
       return ActionOutcome.timeout;
     } on Object catch (error) {
       onError?.call(error);
       return ActionOutcome.failed;
     } finally {
-      _busy = false;
-      _notify();
+      if (!keepBusy) {
+        _busy = false;
+        _notify();
+      }
     }
+  }
+
+  /// 超时后等原请求真正落地：放开 busy 并经 [onLateResult] 告知页面。
+  Future<void> _settleLate(Future<Object?> late) async {
+    Object? value;
+    Object? error;
+    try {
+      value = await late;
+    } on Object catch (e) {
+      error = e;
+    }
+    _busy = false;
+    _notify();
+    onLateResult?.call(value, error);
   }
 
   void _notify() {
@@ -123,9 +167,26 @@ class ActionRunner extends ChangeNotifier {
 }
 
 /// 超时占位异常（不暴露 Dart 的 TimeoutException 细节）。
-class _ActionTimeout implements Exception {
+///
+/// ★ 审计 b3c #3：实现 [OgLError] 契约（`userKey: errorTimeout`），
+/// `ogLUserError` 会最先命中 `OgLError` 分支 —— 此前它只是个普通
+/// `Exception`，被关键词兜底 `contains('timeout')` 翻译成「网络连接失败，
+/// 请检查网络后重试」，把本地 20s 写操作超时误报成网络故障。
+class _ActionTimeout with OgLErrorMixin implements OgLError {
   const _ActionTimeout();
 
   @override
-  String toString() => 'ActionRunner.timeout';
+  String get code => 'OGL-UI-408';
+
+  @override
+  OgLErrorDomain get errorDomain => OgLErrorDomain.ui;
+
+  @override
+  String get userKey => 'errorTimeout';
+
+  @override
+  bool get retryable => true;
+
+  @override
+  String get message => 'ActionRunner.timeout';
 }

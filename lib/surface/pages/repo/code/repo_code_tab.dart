@@ -580,11 +580,15 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
             //（`allowMalformed`）会产出乱码，保存后就是"用乱码覆盖原文件" ——
             // 这是数据损坏路径，必须拦在入口。
             OgLMd3Row(
-              enabled: ogLCanEditAsText(kind),
+              // ★ 审计 b3a #1：文本可编辑性按**扩展名白名单**判定（`unknown`
+              //   里的 .zip/.pdf 等二进制不得进编辑器 —— 保存会用乱码覆盖原文件）。
+              enabled: ogLCanEditAsText(kind, path: entry.path),
               leading: const Icon(OgLIcons.editOutlined),
               title: OgLI18n.instance.t('common', 'openInEditor'),
-              subtitle: ogLCanEditAsText(kind) ? null : repoT('binaryNoEdit'),
-              onTap: ogLCanEditAsText(kind)
+              subtitle: ogLCanEditAsText(kind, path: entry.path)
+                  ? null
+                  : repoT('binaryNoEdit'),
+              onTap: ogLCanEditAsText(kind, path: entry.path)
                   ? () {
                       Navigator.of(sheetContext).pop();
                       unawaited(_openEditor(entry));

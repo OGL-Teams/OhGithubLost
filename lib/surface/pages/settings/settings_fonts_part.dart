@@ -87,8 +87,9 @@ extension on _SettingsPageState {
   /// 私有字体管理：添加（本地文件 / 链接）与删除。
 
   Future<void> _manageCustomFonts(OgLSettings value) async {
-    final String? action = await showDialog<String>(
-      context: context,
+    // ★ 审计 b3b #10：走统一弹窗入口（动效档位 0 下零时长 = 立即打开），
+    //   不再这里手写 showDialog 绕过动效档位。
+    final String? action = await _showOgLDialog<String>(
       builder: (BuildContext dialogContext) => SimpleDialog(
         title: Text(_t('uiFontManage')),
         children: <Widget>[
@@ -164,8 +165,8 @@ extension on _SettingsPageState {
 
   Future<void> _addFontFromUrl() async {
     final TextEditingController controller = TextEditingController();
-    final String? url = await showDialog<String>(
-      context: context,
+    // ★ 审计 b3b #10：统一走 _showOgLDialog（与其它设置弹窗同一动效档位）。
+    final String? url = await _showOgLDialog<String>(
       builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(_t('uiFontAddUrl')),
         content: TextField(
@@ -194,6 +195,8 @@ extension on _SettingsPageState {
       return;
     }
     if (link.isEmpty) {
+      // ★ 审计 b3b #11：点「确定」但没填内容时此前零反馈（用户以为没反应）。
+      _notifier.warning(OgLI18n.instance.t('common', 'linkInvalid'));
       return;
     }
     try {
@@ -212,6 +215,21 @@ extension on _SettingsPageState {
     }
   }
 
+  /// 从本地路径 / URL 取字体文件名（去 query，最后一个路径段）。
+  ///
+  /// ★ 审计 b3b #11：此前 `source.split('/').last` 会把 `?raw=1` 这类 query
+  ///   带进显示名（`NotoSerifSC.otf?raw=1`，还会把设置行挤溢出），大写
+  ///   `.OTF` 也落成 `.ttf`。这里统一按 URI 路径段 + 小写判断 + 限长。
+  String _fontFileNameOf(String source) {
+    final Uri? uri = Uri.tryParse(source);
+    final String fromUri =
+        uri == null || uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
+    final String base = fromUri.isNotEmpty
+        ? fromUri
+        : source.split(Platform.pathSeparator).last.split('/').last;
+    return base.length > 60 ? base.substring(0, 60) : base;
+  }
+
   /// 注册：落盘 → 设置清单 → FontLoader 加载 → 提示。
 
   Future<void> _registerPickedFont(
@@ -221,11 +239,10 @@ extension on _SettingsPageState {
     final String id =
         sha1.convert(utf8.encode(source)).toString().substring(0, 16);
     final Directory dir = await OgLFontLoader.instance.privateFontsDirectory();
-    final String ext = source.toLowerCase().endsWith('.otf') ? '.otf' : '.ttf';
+    final String name = _fontFileNameOf(source);
+    final String ext = name.toLowerCase().endsWith('.otf') ? '.otf' : '.ttf';
     final File file = File('${dir.path}${Platform.pathSeparator}$id$ext');
     await file.writeAsBytes(bytes, flush: true);
-    final String name =
-        source.split(Platform.pathSeparator).last.split('/').last;
     final OgLCustomFont font = OgLCustomFont(
       id: id,
       name: name.isEmpty ? id : name,

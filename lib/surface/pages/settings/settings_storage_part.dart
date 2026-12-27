@@ -29,10 +29,26 @@ extension on _SettingsPageState {
 
   Future<void> _showStorage() async {
     // 每次都**重新探测**（用户可能刚在系统设置里改过权限）。
-    final String mode = await widget.surface.appStorageMode();
-    final ({String path, bool visible}) info =
-        await widget.surface.appStorageInfo();
-    final String? saf = await widget.surface.safTreeUri();
+    // ★ 审计 b3b #6：任一探测抛错时对话框永远不弹（用户看到「点了没反应」）
+    //   —— 三个探测各自兜底，失败字段用「未知」占位，确保对话框总能打开。
+    String mode = '';
+    var info = (path: _t('unknown'), visible: false);
+    String? saf;
+    try {
+      mode = await widget.surface.appStorageMode();
+    } catch (_) {
+      mode = '';
+    }
+    try {
+      info = await widget.surface.appStorageInfo();
+    } catch (_) {
+      info = (path: _t('unknown'), visible: false);
+    }
+    try {
+      saf = await widget.surface.safTreeUri();
+    } catch (_) {
+      saf = null;
+    }
     if (!mounted) {
       return;
     }
@@ -114,12 +130,16 @@ extension on _SettingsPageState {
     if (!mounted) {
       return;
     }
-    if (status == OgLPermissionStatus.granted) {
+    if (status == OgLPermissionStatus.granted ||
+        status == OgLPermissionStatus.notRequired) {
       _notifier.success(_t('storageAllFilesGranted'));
-    } else {
-      // 未拿到授权 → 下载落点受限，属"需要用户留意"，用告警语气而不是普通提示。
+    } else if (status == OgLPermissionStatus.unsupported) {
+      // 平台不支持 → 下载落点受限，属"需要用户留意"，用告警语气。
       _notifier.warning(OgLI18n.instance.t('shell', 'storageHintModern'));
     }
+    // ★ 审计 b3b #13：needsUserAction 里含「用户自己取消系统弹窗 / 设置页」——
+    //   取消不是系统限制，不再一律报「受限」告警（保持安静，用户回到设置页
+    //   仍能看到当前档位）。
   }
 
   /// 选一个文件夹（SAF）并持久化授权。
@@ -133,7 +153,9 @@ extension on _SettingsPageState {
     if (ok) {
       _notifier.success(_t('storageModeSaf'));
     } else {
-      _notifier.warning(OgLI18n.instance.t('shell', 'storageHintModern'));
+      // ★ 审计 b3b #13：用户取消系统选择器同样是 false —— 不再当作「系统
+      //   受限」告警；如实告知当前仍在私有目录（写盘失败已在装配根留痕）。
+      _notifier.info(_t('storageModeInternal'));
     }
   }
 
@@ -183,7 +205,15 @@ extension on _SettingsPageState {
   /// 落盘并发连接数（选择弹窗已收口到 [_SettingsChoiceRow]）。
 
   Future<void> _applyDownloadConnections(int picked) async {
-    await widget.surface.setDownloadConnections(picked);
+    // ★ 审计 b3b #4：底层写盘可能抛错 —— 此前未捕获且无条件弹成功。
+    try {
+      await widget.surface.setDownloadConnections(picked);
+    } catch (error) {
+      if (mounted) {
+        _notifier.warning(_t('actionFailed', {'error': ogLUserError(error)}));
+      }
+      return;
+    }
     if (mounted) {
       // 并发数已落盘生效 → 成功语气（不是普通说明）。
       _notifier.success(

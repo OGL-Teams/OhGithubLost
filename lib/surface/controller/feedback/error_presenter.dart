@@ -27,7 +27,19 @@ import '../../core/i18n/og_l_i18n.dart';
 import '../../types.dart';
 import '../notice_center.dart';
 
-String _reason(String key) => OgLI18n.instance.t('shell', key);
+final RegExp _kAuthStatusCode = RegExp(r'\b(401|403)\b');
+final RegExp _kNotFoundStatusCode = RegExp(r'\b404\b');
+
+String _reason(String key) {
+  final OgLI18n i18n = OgLI18n.instance;
+  final String value = i18n.t('shell', key);
+  // ★ 审计 b3c #12：`OgLI18n.t` 缺键时返回键名本身 —— 新错误类写错 userKey
+  //   会把 `errorFoo` 这种裸键名直接糊到用户脸上。缺键一律回落通用文案。
+  if (value.isEmpty || value == key) {
+    return i18n.t('shell', 'errorUnknown');
+  }
+  return value;
+}
 
 /// 把任意异常翻译成**面向用户**的一句话，并把原始异常写入日志。
 ///
@@ -109,6 +121,11 @@ String ogLUserError(
   }
 
   // ── 关键词兜底（跨包 / 系统异常，例如 SocketException）───────────────
+  // ★ 审计 b3c #12：`StateError` 是**本地状态**错误（如 `token vault locked`），
+  //   不是网络 / 认证故障 —— 不参与下面的关键词猜测。
+  if (error is StateError) {
+    return _reason('errorUnknown');
+  }
   // i18n-allow: 这些是**匹配用关键词**，不是界面文案。
   final String lower = error.toString().toLowerCase();
   if (lower.contains('socket') ||
@@ -118,14 +135,13 @@ String ogLUserError(
       lower.contains('dns')) {
     return _reason('errorNetwork');
   }
-  if (lower.contains('401') ||
-      lower.contains('403') ||
-      lower.contains('auth') ||
-      lower.contains('permission') ||
-      lower.contains('token')) {
+  // ★ 审计 b3a #30：状态码按**词边界**匹配，并去掉 `auth` / `token` /
+  //   `permission` 这类宽词 —— 任意异常文案里带 token / 权限字样都会被
+  //   误译成「没有权限，请检查令牌」，把用户指去改一个没问题的令牌。
+  if (_kAuthStatusCode.hasMatch(lower)) {
     return _reason('errorAuth');
   }
-  if (lower.contains('404') || lower.contains('not found')) {
+  if (_kNotFoundStatusCode.hasMatch(lower) || lower.contains('not found')) {
     return _reason('errorNotFound');
   }
   return _reason('errorUnknown');

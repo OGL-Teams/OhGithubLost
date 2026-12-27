@@ -20,6 +20,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../kernel/log/og_l_log_file.dart';
 import '../controller/feedback/clipboard_x.dart';
 import '../controller/feedback/notifier.dart';
 import '../controller/format/project_info.dart';
@@ -72,6 +73,8 @@ class _LicensePageState extends State<OgLLicensePage> {
       text = await rootBundle.loadString('LICENSE');
     } catch (e) {
       error = e.toString();
+      // ★ 审计 b3b #21：资源读取失败留痕（带事件码），事后能回溯原因。
+      OgLLogFile.line('许可', '读取 LICENSE 资源失败：$e', level: 'WARN');
     }
     if (!mounted) {
       return;
@@ -81,6 +84,16 @@ class _LicensePageState extends State<OgLLicensePage> {
       _text = text;
       _error = error;
     });
+  }
+
+  /// 错误态重试（★ 审计 b3b #21：此前只剩静态一句话，读取临时失败时
+  /// 页面成为死路，只能退出重进）。
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    unawaited(_load());
   }
 
   Future<void> _copy() async {
@@ -96,6 +109,10 @@ class _LicensePageState extends State<OgLLicensePage> {
     }
     if (ok) {
       OgLNotifier.of(context).info(OgLI18n.instance.t('common', 'copied'));
+    } else {
+      // ★ 审计 b3b #22：复制失败此前完全静默（用户以为已复制）。
+      OgLNotifier.of(context)
+          .warning(OgLI18n.instance.t('common', 'copyFailed'));
     }
   }
 
@@ -121,7 +138,22 @@ class _LicensePageState extends State<OgLLicensePage> {
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(OgLSpace.lg),
-                      child: Text(_t('licenseTextMissing')),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            _t('licenseTextMissing'),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: OgLSpace.md),
+                          FilledButton.tonal(
+                            onPressed: _retry,
+                            child: Text(
+                              OgLI18n.instance.t('common', 'retry'),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : _body(theme),

@@ -52,18 +52,26 @@ class OgLModSlotSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, Object?>> nodes =
-        surface.modSlotNodes('settings.section');
-    if (nodes.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return OgLSettingsGroup(
-      children: <Widget>[
-        OgLModSlotView(
-          nodes: nodes,
-          onAction: _dispatchAction,
-        ),
-      ],
+    // ★ 审计 b3c #1：此前只在 build 时读一次快照，Mod 装/卸/启停后设置页
+    //   slot 不刷新。监听桥的 `modSlotsRevision`（`mod.stateChanged` 递增）
+    //   重读快照。
+    return ListenableBuilder(
+      listenable: surface.modSlotsRevision,
+      builder: (BuildContext context, Widget? _) {
+        final List<Map<String, Object?>> nodes =
+            surface.modSlotNodes('settings.section');
+        if (nodes.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return OgLSettingsGroup(
+          children: <Widget>[
+            OgLModSlotView(
+              nodes: nodes,
+              onAction: _dispatchAction,
+            ),
+          ],
+        );
+      },
     );
   }
 }

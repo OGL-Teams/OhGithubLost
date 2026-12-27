@@ -442,37 +442,38 @@ class IxTaskRunner extends ChangeNotifier {
       stopwatch.stop();
       _running = false;
       if (!started) {
+        // 拒绝执行：只复位进度，不留「任务结束」报告与日志（异常由外层原样上抛）。
         _progress = IxTaskProgress(
           done: 0,
           total: plan.count,
           cancelled: _cancelRequested,
         );
         notifyListeners();
-        rethrow; // 拒绝执行：不留"任务结束"记录，异常原样上抛
+      } else {
+        final report = IxTaskReport(
+          title: plan.title,
+          results: results,
+          channel: decision.channel,
+          elapsed: stopwatch.elapsed,
+          cancelled: _cancelRequested,
+        );
+        _lastReport = report;
+        _progress = IxTaskProgress(
+          done: results.length,
+          total: plan.count,
+          cancelled: _cancelRequested,
+        );
+        _diagnostics?.info(
+          'IX',
+          '批量任务结束：${plan.title}',
+          code: 'OGL-IX-002',
+          data: <String, Object?>{
+            'summary': report.summary,
+            'ms': stopwatch.elapsedMilliseconds,
+          },
+        );
+        notifyListeners();
       }
-      final report = IxTaskReport(
-        title: plan.title,
-        results: results,
-        channel: decision.channel,
-        elapsed: stopwatch.elapsed,
-        cancelled: _cancelRequested,
-      );
-      _lastReport = report;
-      _progress = IxTaskProgress(
-        done: results.length,
-        total: plan.count,
-        cancelled: _cancelRequested,
-      );
-      _diagnostics?.info(
-        'IX',
-        '批量任务结束：${plan.title}',
-        code: 'OGL-IX-002',
-        data: <String, Object?>{
-          'summary': report.summary,
-          'ms': stopwatch.elapsedMilliseconds,
-        },
-      );
-      notifyListeners();
     }
 
     return _lastReport!;

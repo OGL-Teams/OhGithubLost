@@ -452,7 +452,10 @@ extension on _SettingsPageState {
       url.dispose();
       return;
     }
-    final String? error = ogLValidateAccelBaseUrl(url.text);
+    // ★ 审计 b3b #12：校验内部会 trim，但落盘此前存的是**未 trim 的原始
+    //   输入** —— 数据与校验口径不一致（列表副标题带首尾空格）。统一归一化。
+    final String rawUrl = url.text.trim();
+    final String? error = ogLValidateAccelBaseUrl(rawUrl);
     if (error != null) {
       name.dispose();
       url.dispose();
@@ -463,7 +466,7 @@ extension on _SettingsPageState {
         name.text.trim().isEmpty ? _t('customChannel') : name.text.trim();
     final String id = 'custom-${DateTime.now().millisecondsSinceEpoch}';
     await widget.surface.upsertAccelChannel(
-      OgLAccelChannel(id: id, name: label, baseUrl: url.text),
+      OgLAccelChannel(id: id, name: label, baseUrl: rawUrl),
     );
     name.dispose();
     url.dispose();

@@ -147,9 +147,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// 读分组展开偏好（`group.<id>`；无记录沿用默认「界面」一组）。
+  ///
+  /// ★ 审计 b3b #9：多个分组同时为 '1'（并发写 / 崩溃遗留）时不再让
+  /// 「最后一个」胜出 —— 唯一 '1' 才采用，多个时取第一个并清掉其余。
   Future<void> _loadOpenGroup() async {
-    String open = _openGroup;
-    for (final String id in <String>[
+    const List<String> ids = <String>[
       'account',
       'interface',
       'code',
@@ -157,20 +159,29 @@ class _SettingsPageState extends State<SettingsPage> {
       'about',
       'logs',
       'danger',
-    ]) {
-      if (await widget.surface.readUiPref('group.$id') == '1') open = id;
+    ];
+    final List<String> open = <String>[];
+    for (final String id in ids) {
+      if (await widget.surface.readUiPref('group.$id') == '1') {
+        open.add(id);
+      }
     }
-    if (mounted && open != _openGroup) setState(() => _openGroup = open);
+    final String pick = open.isEmpty ? _openGroup : open.first;
+    for (final String extra in open.skip(1)) {
+      await widget.surface.writeUiPref('group.$extra', '0');
+    }
+    if (mounted && pick != _openGroup) setState(() => _openGroup = pick);
   }
 
-  /// 打开别的分组：写 `group.<id>`（新的 '1'、原来的 '0'）。
+  /// 打开别的分组：先清 `group.<prev>` 再置 `group.<id>`（**串行**；此前用
+  /// `unawaited` 并发写，两个分组会同时留下 '1'）。
   Future<void> _openGroupPref(String id) async {
     final String prev = _openGroup;
     if (id == prev) {
       return;
     }
     setState(() => _openGroup = id);
-    unawaited(widget.surface.writeUiPref('group.$prev', '0'));
+    await widget.surface.writeUiPref('group.$prev', '0');
     await widget.surface.writeUiPref('group.$id', '1');
   }
 
@@ -252,7 +263,13 @@ class _SettingsPageState extends State<SettingsPage> {
     await widget.surface
         .setDownloadConnections(_settings.settings.downloadConnections);
     if (mounted) {
-      _notifier.success(_t('resetDone'));
+      // ★ 审计 b3b #1：写盘失败只记 lastError 不抛异常 → 按结果分流提示。
+      final String? shownMsg = _settings.lastError;
+      if (shownMsg == null) {
+        _notifier.success(_t('resetDone'));
+      } else {
+        _notifier.warning(_t('actionFailed', {'error': shownMsg}));
+      }
     }
   }
 
@@ -545,7 +562,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     return IconButton(
       icon: const Icon(OgLIcons.arrowBack),
-      tooltip: _tc('close'),
+      // ★ 审计 b3b #14：读屏提示不能是「关闭」；不新增键，复用既有「返回」键。
+      tooltip: OgLI18n.instance.t('action_run_page', 'back'),
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }
@@ -712,11 +730,18 @@ class _SettingsChoiceRow<T> extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          // ★ 审计 b3b #3：valueLabel 可能很长（自定义字体名 / DNS 名），窄屏或
+          //   大字号下无 Flexible + 省略会 RenderFlex overflow。
           if (valueLabel != null)
-            Text(
-              valueLabel!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                valueLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           const SizedBox(width: OgLSpace.xxs),

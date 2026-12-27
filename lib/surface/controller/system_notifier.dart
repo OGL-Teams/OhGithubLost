@@ -165,33 +165,64 @@ class OgLSystemNotifier {
     }
   }
 
-  /// 是否已尝试过「请求通知权限」（只试一次，不骚扰用户）。
+  /// 是否已确认「通知权限已授予」（只确认一次，不再打扰用户）。
   bool _permissionChecked = false;
+
+  /// 已尝试请求通知权限的次数（有界：被拒绝时不无限重弹）。
+  int _permissionAttempts = 0;
+
+  /// 最多尝试请求几次通知权限。
+  static const int _maxPermissionAttempts = 3;
 
   /// ★ 审计 b4b #10（v28.14）：Android 13+ 默认拒绝 POST_NOTIFICATIONS，
   ///   `flutter_local_notifications` 的 show 会静默 no-op（不抛），导致
   ///   「后台下载完成 / 严重错误」的通知在默认安装上永远不显示，而
   ///   `available` 仍是 true。首次展示前按平台请求一次通知权限。
+  ///
+  /// ★ 审计 b3a #16：标志必须**在确认已授权之后**才置位。此前在请求前就
+  ///   钉死 `_permissionChecked = true`：Android 13 上首次系统通知恰好发生在
+  ///   后台时 `requestNotificationsPermission()` 弹不了窗、直接返回 false，
+  ///   标志却已钉死 → 此后整个进程生命周期再也不会请求通知权限，后台系统
+  ///   通知全部静默 no-op。现在未授权不置位（下次展开展示时再试一次，最多
+  ///   [_maxPermissionAttempts] 次）并留痕。
   Future<void> _ensureNotificationPermission() async {
     if (_permissionChecked) {
       return;
     }
-    _permissionChecked = true;
     if (defaultTargetPlatform != TargetPlatform.android) {
+      _permissionChecked = true;
       return;
     }
+    if (_permissionAttempts >= _maxPermissionAttempts) {
+      return;
+    }
+    _permissionAttempts++;
     try {
       final AndroidFlutterLocalNotificationsPlugin? android =
           _plugin.resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
       if (android == null) {
+        _permissionChecked = true;
         return;
       }
       final bool? enabled = await android.areNotificationsEnabled();
       if (enabled == true) {
+        _permissionChecked = true;
         return;
       }
       await android.requestNotificationsPermission();
+      // 再查一次真实状态：只有确实授权了才把标志钉死（后台弹不出窗时
+      // 这里仍是 false，下次展示还能再试）。
+      final bool? now = await android.areNotificationsEnabled();
+      if (now == true) {
+        _permissionChecked = true;
+        return;
+      }
+      OgLLogFile.line(
+        'UI',
+        '通知权限未授予（第 $_permissionAttempts 次尝试）：后台通知暂不可见',
+        level: 'WARN',
+      );
     } catch (error) {
       OgLLogFile.line('UI', '请求通知权限失败：$error', level: 'WARN');
     }

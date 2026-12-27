@@ -63,6 +63,10 @@ class OgLBackGuard {
   ///
   /// - [atHome]：当前是否已在首页 tab（**且壳已可见**：引导页 / 登录门
   ///   阶段不算"在首页"，判定见调用方）；
+  /// - [shellVisible]：四页导航壳是否已真正可见。为 false 时（引导页 /
+  ///   登录门 / 启动检查）「回首页 tab」是空操作 —— 此时返回键直接走
+  ///   「再按一次退出」链路，否则用户在这些页面上根本退不出应用
+  ///   （★ 审计 b3c #7）；
   /// - [drawerOpen]：是否有抽屉/面板开着（本应用当前无抽屉，调用方恒传
   ///   `false` / 不可达状态；保留参数以备将来接入侧边面板）；
   /// - [now]：当前时间（测试注入，避免依赖真实时钟）。
@@ -70,17 +74,22 @@ class OgLBackGuard {
     required bool atHome,
     required DateTime now,
     bool drawerOpen = false,
+    bool shellVisible = true,
   }) {
     if (drawerOpen) {
       _armedAt = null;
       return OgLBackAction.closeDrawer;
     }
-    if (!atHome) {
+    if (!atHome && shellVisible) {
       _armedAt = null;
       return OgLBackAction.goHome;
     }
     final DateTime? armedAt = _armedAt;
-    if (armedAt != null && now.difference(armedAt) <= exitWindow) {
+    if (armedAt != null &&
+        // ★ 审计 b3a #20：差值可能为负（系统时钟回拨 / NTP 校时）——
+        //   `difference <= exitWindow` 对负差值恒真，一次误按就直接退出。
+        !now.isBefore(armedAt) &&
+        now.difference(armedAt) <= exitWindow) {
       _armedAt = null;
       return OgLBackAction.exit;
     }

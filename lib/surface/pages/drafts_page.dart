@@ -135,11 +135,12 @@ class _DraftsPageState extends State<DraftsPage> {
       );
     } catch (error) {
       // ★ 5B P2-11：磁盘失败必留痕 + 如实可见（此前未捕获异常）。
-      OgLAppLog.instance.add(
-          'Drafts', '${_t('deleted')} · ${ogLUserError(error)}',
+      // ★ 审计 b3c #13：同一次失败只翻译一次（ogLUserError 已落一次日志）。
+      final String reason = ogLUserError(error);
+      OgLAppLog.instance.add('Drafts', '${_t('deleted')} · $reason',
           severity: OgLNoticeSeverity.critical);
       if (mounted) {
-        OgLNotifier.of(context).warning(ogLUserError(error));
+        OgLNotifier.of(context).warning(reason);
       }
       return;
     }
@@ -151,10 +152,7 @@ class _DraftsPageState extends State<DraftsPage> {
 
   /// 批量删除所选草稿：逐条删、失败计数，结束后汇总提示。
   Future<void> _deleteSelected() async {
-    final List<GhDraft> rows = _controller().data ?? const <GhDraft>[];
-    final List<GhDraft> picked = rows
-        .where((GhDraft draft) => _selection.isSelected(_keyOf(draft)))
-        .toList(growable: false);
+    List<GhDraft> picked = _pickedDrafts();
     if (picked.isEmpty) {
       return;
     }
@@ -165,6 +163,13 @@ class _DraftsPageState extends State<DraftsPage> {
       actionText: OgLI18n.instance.t('common', 'delete'),
     );
     if (confirmed != true || !mounted) {
+      return;
+    }
+    // ★ 审计 b3b #25：确认期间列表可能已变（草稿被提交清掉 / 别处删除）——
+    //   重新按最新行过滤，避免对已不存在的草稿再删一次并计入 failed。
+    picked = _pickedDrafts();
+    if (picked.isEmpty) {
+      _selection.exitMode();
       return;
     }
     int failed = 0;
@@ -195,8 +200,22 @@ class _DraftsPageState extends State<DraftsPage> {
       _selection.exitMode();
       OgLNotifier.of(context).info(_t('deleted'));
     } else {
-      OgLNotifier.of(context).warning(lastError ?? _t('draftGone'));
+      // ★ 审计 b3b #25：此前只报最后一条原因，用户不知道删掉了几条。
+      //   如实给出「成功 / 总数」（不新增 i18n 键，复用既有文案拼装）。
+      final int done = picked.length - failed;
+      OgLNotifier.of(context).warning(
+        '${_t('deleted')} $done/${picked.length} · '
+        '${lastError ?? _t('draftGone')}',
+      );
     }
+  }
+
+  /// 当前选中的草稿（按最新列表过滤）。
+  List<GhDraft> _pickedDrafts() {
+    final List<GhDraft> rows = _controller().data ?? const <GhDraft>[];
+    return rows
+        .where((GhDraft draft) => _selection.isSelected(_keyOf(draft)))
+        .toList(growable: false);
   }
 
   /// 在编辑器中打开该草稿（带上草稿内容与**它起草时的基线**）。
@@ -213,10 +232,11 @@ class _DraftsPageState extends State<DraftsPage> {
       );
     } catch (error) {
       // ★ 5B P2-11：读草稿失败必留痕 + 如实可见。
-      OgLAppLog.instance.add('Drafts', ogLUserError(error),
-          severity: OgLNoticeSeverity.critical);
+      final String reason = ogLUserError(error);
+      OgLAppLog.instance
+          .add('Drafts', reason, severity: OgLNoticeSeverity.critical);
       if (mounted) {
-        OgLNotifier.of(context).warning(ogLUserError(error));
+        OgLNotifier.of(context).warning(reason);
       }
       return;
     }
@@ -269,8 +289,8 @@ class _DraftsPageState extends State<DraftsPage> {
         actions: <Widget>[
           TextButton(
             onPressed: () {
-              unawaited(ogLCopyText(draft.content, tag: '复制内容'));
               Navigator.of(dialogContext).pop();
+              unawaited(_copyDraft(draft));
             },
             child: Text(_t('copyContent')),
           ),
@@ -292,6 +312,24 @@ class _DraftsPageState extends State<DraftsPage> {
         ],
       ),
     );
+  }
+
+  /// 复制草稿正文：按真实结果提示，tag 走 i18n。
+  ///
+  /// ★ 审计 b3b #24：此前 `unawaited(ogLCopyText(...))` 不看返回值、无提示，
+  /// 且 tag 是硬编码中文。
+  Future<void> _copyDraft(GhDraft draft) async {
+    final bool copied =
+        await ogLCopyText(draft.content, tag: _t('copyContent'));
+    if (!mounted) {
+      return;
+    }
+    if (copied) {
+      OgLNotifier.of(context).info(OgLI18n.instance.t('common', 'copied'));
+    } else {
+      OgLNotifier.of(context)
+          .warning(OgLI18n.instance.t('common', 'copyFailed'));
+    }
   }
 
   /// 选择态顶栏动作：全选/取消全选 · 删除所选 · 退出选择。

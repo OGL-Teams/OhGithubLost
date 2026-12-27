@@ -83,6 +83,13 @@ extension on _SettingsPageState {
 
   /// 落盘 DNS 服务器选择（选择弹窗已收口到 [_SettingsChoiceRow]）。
 
+  /// DNS 落盘失败的通用文案（★ 审计 b3b #7：模式 / DoH / 选服务器失败与
+  /// 「自定义 IP 无效」无关，此前一律报「自定义 DNS 无效」把用户指去改 IP）。
+  String get _dnsApplyFailed => _t(
+        'actionFailed',
+        {'error': OgLI18n.instance.t('shell', 'errorUnknown')},
+      );
+
   Future<void> _applyDnsServer(String serverId) async {
     final bool ok = await widget.surface.setDnsServer(serverId);
     if (!mounted) {
@@ -91,7 +98,7 @@ extension on _SettingsPageState {
     if (ok) {
       _notifier.success(_t('dnsSaved'));
     } else {
-      _notifier.warning(_t('dnsCustomInvalid'));
+      _notifier.warning(_dnsApplyFailed);
     }
   }
 
@@ -105,7 +112,7 @@ extension on _SettingsPageState {
     if (ok) {
       _notifier.success(_t('dnsSaved'));
     } else {
-      _notifier.warning(_t('dnsCustomInvalid'));
+      _notifier.warning(_dnsApplyFailed);
     }
   }
 
@@ -117,7 +124,7 @@ extension on _SettingsPageState {
       return;
     }
     if (!ok) {
-      _notifier.warning(_t('dnsCustomInvalid'));
+      _notifier.warning(_dnsApplyFailed);
     }
   }
 
@@ -182,7 +189,10 @@ extension on _SettingsPageState {
     final String dohText = doh.text.trim();
     ip.dispose();
     doh.dispose();
-    if (ok != true) {
+    if (ok != true || !mounted) {
+      // ★ 审计 b3b #8：对话框返回时设置页路由可能已被移除（深层链接 /
+      //   外部 popUntil）—— 未判 mounted 就用 deactivated 的 context 查
+      //   ScaffoldMessenger 会抛。这里统一提前返回。
       return;
     }
     // ★ 输入校验与底座同口径（归一化/DoH 仅 https）：此前零校验直接
@@ -213,7 +223,8 @@ extension on _SettingsPageState {
       if (dohOk && ipOk) {
         _notifier.success(_t('dnsCustomSaved'));
       } else {
-        _notifier.warning(_t('dnsCustomInvalid'));
+        // 校验已通过、底座仍拒绝写盘：报通用失败（不是「输入无效」）。
+        _notifier.warning(_dnsApplyFailed);
       }
     }
   }

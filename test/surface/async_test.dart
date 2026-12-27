@@ -107,14 +107,24 @@ void main() {
     expect(c.softError, isNull);
   });
 
-  test('并发抑制：重入不产生第二个请求', () async {
+  // ★ 审计15 批3（b3c #4 / b3a #7）：在途期间的再次 load 会**排队重放**，
+  // 且返回的 Future 要等到「重放的那次」结束才完成（RefreshIndicator 不再
+  // 一闪而过）。因此这里断言的是「同一时刻只允许一个请求在途」，而不是
+  // 「永远只有一个请求」—— 首轮结束后排队的那个会再跑一次。
+  test('并发抑制：重入不并发（排队的一次在首轮结束后重放并完成 Future）', () async {
     int calls = 0;
+    int inFlight = 0;
+    int peak = 0;
     final Completer<int> gate = Completer<int>();
     final AsyncController<int> c = AsyncController<int>(
       label: '测试',
       loader: () {
         calls += 1;
-        return gate.future;
+        inFlight += 1;
+        if (inFlight > peak) {
+          peak = inFlight;
+        }
+        return gate.future.whenComplete(() => inFlight -= 1);
       },
       isEmpty: (int value) => false,
     );
@@ -122,7 +132,8 @@ void main() {
     final Future<void> second = c.load();
     gate.complete(5);
     await Future.wait(<Future<void>>[first, second]);
-    expect(calls, 1);
+    expect(peak, 1, reason: '同一时刻只允许一个请求在途');
+    expect(calls, 2, reason: '排队的那次在首轮结束后重放');
     expect(c.data, 5);
   });
 

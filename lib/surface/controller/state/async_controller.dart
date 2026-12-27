@@ -69,6 +69,15 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   /// 排队中的一次重载是否忽略世代（`reset()` 换代后仍需重放）。
   bool _reloadQueuedAcrossReset = false;
 
+  /// 每次真正发起请求时自增的「票据」：旧请求落地时**只有票据仍归自己**
+  /// 才能改共享的 `_loading`（★ 审计 b3a #11）。
+  int _loadTicket = 0;
+
+  /// 排队等待者（★ 审计 b3c #4 / b3a #7）：`load()` 在在途期间被再次触发时
+  /// 返回它的 future —— 调用方（`RefreshIndicator`）要等到**重放的那次**结束
+  /// 才收起指示器（此前立刻返回 → 下拉圈一闪而过，用户以为刷新没反应）。
+  Completer<void>? _reloadCompleter;
+
   /// 已释放标记：`dispose()` 之后**不再通知**。
   ///
   /// 消费方常在切换上下文时 `dispose()` 旧控制器（如搜索页换模式），
@@ -120,6 +129,8 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   @override
   void dispose() {
     _disposed = true;
+    // 排队等待者不能永远挂着（调用方 await 的 Future 必须有归宿）。
+    _completeQueued(_reloadCompleter);
     super.dispose();
   }
 
@@ -155,7 +166,7 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     if (_loading) {
       _reloadQueued = true;
       _reloadQueuedAcrossReset = false;
-      return;
+      return (_reloadCompleter ??= Completer<void>()).future;
     }
     _loading = true;
     _reloadQueued = false;
@@ -163,15 +174,18 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     _notify();
 
     final int gen = _generation;
+    final int ticket = ++_loadTicket;
     final DateTime started = DateTime.now();
     T? value;
     Object? loadError;
+    bool superseded = false;
     try {
       await Future<void>.delayed(loadDebounce);
       if (_disposed || gen != _generation) {
-        return;
+        superseded = true;
+      } else {
+        value = await loader();
       }
-      value = await loader();
     } catch (error) {
       loadError = error;
     } finally {
@@ -181,10 +195,20 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
         await Future<void>.delayed(minLoadingDuration - shown);
       }
     }
-    if (_disposed || gen != _generation) {
+    if (_disposed) {
+      return;
+    }
+    if (superseded || gen != _generation) {
       // 释放或已换数据维度：在途结果一律丢弃（连日志也不写）。
-      // 但排队中的刷新不能被这代"吞掉"（见 [_replayQueuedReload]）。
-      _loading = false;
+      // ★ 审计 b3a #11：**不得**无条件清 `_loading` —— `reset()` 之后紧接着
+      //   发起的 new load 才是 `_loading` 的主人，只有票据仍归本次请求才清。
+      // ★ 审计 b3a #12：旧世代也必须走同一条出口去重放排队中的刷新（此前
+      //   防抖窗口内早退，`reset()` 搬过去的 `_reloadQueuedAcrossReset`
+      //   永远不会被重放，页面停在空态）。
+      if (ticket == _loadTicket) {
+        _loading = false;
+        _notify();
+      }
       _replayQueuedReload();
       return;
     }
@@ -208,8 +232,14 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
         });
       }
     } finally {
-      _loading = false;
-      _everLoaded = true;
+      if (ticket == _loadTicket) {
+        _loading = false;
+      }
+      // ★ 审计 b3a #13：`_everLoaded` 只在**成功**时置位 —— 此前失败也置位，
+      //   `loadIfNeeded()` 因此在首屏失败后永远不再重试（只能手点重试）。
+      if (loadError == null) {
+        _everLoaded = true;
+      }
       _notify();
       // 在途期间的显式刷新：此刻重放一次（排队的不再丢）。
       _replayQueuedReload();
@@ -217,14 +247,39 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
   }
 
   /// 在途请求结束后重放排队中的刷新（同一时刻只排一次）。
+  ///
+  /// 排队等待者的 future 在**重放那次结束**后才完成（★ 审计 b3c #4）。
   void _replayQueuedReload() {
+    if (_loading) {
+      return; // 有在途请求：它结束时还会再调本方法重放
+    }
+    final Completer<void>? queued = _reloadCompleter;
     if (_disposed) {
+      _completeQueued(queued);
       return;
     }
     if (_reloadQueued || _reloadQueuedAcrossReset) {
       _reloadQueued = false;
       _reloadQueuedAcrossReset = false;
-      unawaited(load());
+      if (identical(_reloadCompleter, queued)) {
+        _reloadCompleter = null;
+      }
+      unawaited(load().whenComplete(() => _completeQueued(queued)));
+      return;
+    }
+    _completeQueued(queued);
+  }
+
+  /// 完成排队等待者（幂等；只清掉自己那一个 completer）。
+  void _completeQueued(Completer<void>? queued) {
+    if (queued == null) {
+      return;
+    }
+    if (identical(_reloadCompleter, queued)) {
+      _reloadCompleter = null;
+    }
+    if (!queued.isCompleted) {
+      queued.complete();
     }
   }
 

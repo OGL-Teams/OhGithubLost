@@ -33,8 +33,9 @@ extension on _SettingsPageState {
 
   /// 预览当前动效档位：用一张临时卡片做一次入场动画。
 
-  Future<void> _previewMotion() => showDialog<void>(
-        context: context,
+  // ★ 审计 b3b #10：走统一弹窗入口（接动效档位；档位 0 零时长 = 立即打开），
+  // 不再手写 showDialog 绕过档位。
+  Future<void> _previewMotion() => _showOgLDialog<void>(
         builder: (BuildContext dialogContext) => AlertDialog(
           title: Text(_t('motionPreview')),
           content: OgLReveal(

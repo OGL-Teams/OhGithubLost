@@ -125,9 +125,20 @@ class _ProfilePageState extends State<ProfilePage> {
     if (!mounted) {
       return;
     }
+    _resetDraftCount();
     unawaited(_accountsC().load());
     unawaited(_loadDraftCount());
     unawaited(_backfillAvatar());
+  }
+
+  /// 草稿按账号分域：切号 / 登出时先把角标归零。
+  ///
+  /// ★ 审计 b3b #17：`_loadDraftCount` 读取失败时会保留上一个值 —— 若不先
+  /// 清零，切号后一次读取失败就会继续显示**上一个账号**的草稿数。
+  void _resetDraftCount() {
+    if (_draftCount != 0 && mounted) {
+      setState(() => _draftCount = 0);
+    }
   }
 
   /// 给当前账号补拉一次头像地址。
@@ -190,11 +201,13 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _refresh() async {
+    // 草稿按账号分域：切号/移除不会触发 draftsChanged，角标需主动重算，
+    // 且先清零（读取失败时不能沿用上一个账号的数字）。
+    _resetDraftCount();
     await _accountsC().load();
     // 会话里的账号信息必须跟着切换走，否则中枢层仍认为自己还是旧账号。
     await widget.surface.domain.session.refreshAccount();
     await widget.onAccountsChanged();
-    // 草稿按账号分域：切号/移除不会触发 draftsChanged，角标需主动重算。
     unawaited(_loadDraftCount());
   }
 
@@ -216,18 +229,35 @@ class _ProfilePageState extends State<ProfilePage> {
       );
       // 多用户安全：缓存不含账号维度（分页快照 / 仓库缓存都不含），
       // 切换后必须**清空所有缓存**，避免"用 B 账号看到 A 账号的私有数据"。
-      await widget.surface.clearAllCaches();
-      clearOgLRepoPageCaches();
+      // ★ 审计 b3b #16：清缓存失败不能把「已切换成功」报成切换失败，也不能
+      //   跳过 _refresh()（会话 / 登录门 / 草稿角标都要跟着切号刷新）。
+      try {
+        await widget.surface.clearAllCaches();
+        clearOgLRepoPageCaches();
+      } catch (error) {
+        final String shownMsg = ogLUserError(error);
+        OgLAppLog.instance.add(
+          _t('accounts'),
+          _t('switchFailed', {'error': shownMsg}),
+          severity: OgLNoticeSeverity.warning,
+        );
+        if (mounted) {
+          OgLNotifier.of(context)
+              .warning(_t('switchFailed', {'error': shownMsg}));
+        }
+      }
       await _refresh();
     } catch (error) {
+      // ★ 审计 b3c #13：同一次失败只翻译一次（ogLUserError 自己已落日志）。
+      final String shownMsg = ogLUserError(error);
       OgLAppLog.instance.add(
         _t('accounts'),
-        _t('switchFailed', {'error': ogLUserError(error)}),
+        _t('switchFailed', {'error': shownMsg}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('switchFailed', {'error': ogLUserError(error)}));
+            .warning(_t('switchFailed', {'error': shownMsg}));
       }
     }
   }
@@ -255,14 +285,15 @@ class _ProfilePageState extends State<ProfilePage> {
       );
       await _refresh();
     } catch (error) {
+      final String shownMsg = ogLUserError(error);
       OgLAppLog.instance.add(
         _t('accounts'),
-        _t('removeFailed', {'error': ogLUserError(error)}),
+        _t('removeFailed', {'error': shownMsg}),
         severity: OgLNoticeSeverity.critical,
       );
       if (mounted) {
         OgLNotifier.of(context)
-            .warning(_t('removeFailed', {'error': ogLUserError(error)}));
+            .warning(_t('removeFailed', {'error': shownMsg}));
       }
     }
   }
@@ -314,6 +345,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final AsyncController<List<GhAccount>> controller = _accountsC();
     final List<GhAccount> accounts = controller.data ?? const <GhAccount>[];
     final GhAccount? active = _activeOf(accounts);
+    final GhAccount? logoutTarget = _currentOf(accounts);
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(
@@ -469,14 +501,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: OgLSpace.md),
                     OutlinedButton.icon(
-                      onPressed: _activeId == null || accounts.isEmpty
+                      // ★ 审计 b3b #15：启用条件改判「激活账号是否真在列表里」——
+                      //   此前只看 _activeId / accounts 非空，账号在别处被移除后
+                      //   按钮可点但回调里 _currentOf 为 null → 静默无动作。
+                      onPressed: logoutTarget == null
                           ? null
-                          : () async {
-                              final GhAccount? current = _currentOf(accounts);
-                              if (current != null) {
-                                await _remove(current);
-                              }
-                            },
+                          : () => _remove(logoutTarget),
                       icon: const Icon(OgLIcons.logout),
                       label: Text(_t('logout')),
                       style: OutlinedButton.styleFrom(

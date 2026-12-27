@@ -90,7 +90,31 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   String? _selectedPath;
 
   /// ★ v28.2：触发提交走标准写操作执行器（防重入 + 超时 + 结果分流）。
-  final ActionRunner _triggerRunner = ActionRunner(label: 'dispatchWorkflow');
+  ///
+  /// ★ 审计 b3a #3：触发工作流**非幂等**（点了就真的在服务端跑一次），
+  /// 超时只是「没等到结果」——原请求仍在途。此前超时立刻放开 busy，弱网下
+  /// 再点一次会**重复触发同一工作流**。现在 busy 保持到原请求真正落地。
+  late final ActionRunner _triggerRunner = ActionRunner(
+    label: 'dispatchWorkflow',
+    holdBusyOnTimeout: true,
+    onLateResult: _onLateDispatch,
+  );
+
+  /// 超时后原请求最终落地（审计 b3a #3）：如实告知结果，别让用户以为
+  /// 「超时 = 一定没触发」而再点一次。
+  void _onLateDispatch(Object? value, Object? error) {
+    if (!mounted) {
+      return;
+    }
+    if (error != null) {
+      _notifier.warning(
+        _t('triggerFailedNoDispatch', {'error': ogLUserError(error)}),
+      );
+      return;
+    }
+    OgLAppLog.instance.result('Actions', _t('triggered'), widget.fullName);
+    _notifier.success(_t('triggered'));
+  }
 
   /// 提交是否在途：**唯一来源**是 [ActionRunner.busy]（页面不再自持 `_busy`）。
   /// 按钮禁用 / 列表点击锁定 / 「触发中…」态都读这一处。
@@ -464,14 +488,16 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
         }
       },
       onError: (Object error) {
+        // ★ 审计 b3c #13：日志与上屏用**同一句**人话（只调一次 ogLUserError，
+        //   它自己已落一次 failure 日志），别把同一次失败写两遍。
+        final String shownMsg = ogLUserError(error);
         OgLAppLog.instance.add(
           'Actions',
-          _t('triggerFailed', {'error': ogLUserError(error)}),
+          _t('triggerFailed', {'error': shownMsg}),
           severity: OgLNoticeSeverity.critical,
         );
         if (mounted) {
-          _notifier.warning(
-              _t('triggerFailedNoDispatch', {'error': ogLUserError(error)}));
+          _notifier.warning(_t('triggerFailedNoDispatch', {'error': shownMsg}));
         }
       },
     );

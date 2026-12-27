@@ -545,8 +545,16 @@ Future<void> _ogLMainBody() async {
     // ★ 必须走 addPostFrameCallback：`runApp` 只 scheduleFrame，microtask
     //   通常先于首帧栅格化排空；直接调用会让最重的逐文件 sha256 I/O
     //   与首帧绘制竞争，违背「移出冷启动关键路径」的设计。
+    //
+    // ★ 审计 b3c #8：周期门禁定时器句柄。fail-closed（校验失败 → 换成
+    //   失败页）之后必须把它取消：失败页已在屏上，后台不该再每 30 秒采集
+    //   一层门禁并往**已不可见的宿主**写告警 / 耗电。
+    Timer? runtimeGateTimer;
     OgLStartupIdle.run(
-      () => _verifyDeferredIntegrityLater(kernel),
+      () => _verifyDeferredIntegrityLater(
+        kernel,
+        stopBackground: () => runtimeGateTimer?.cancel(),
+      ),
       label: '延后完整性校验',
     );
     // 兜底预热排在安全校验之后（可选任务不该挡住 fail-closed 校验）。
@@ -618,7 +626,7 @@ Future<void> _ogLMainBody() async {
     );
     // 周期巡检：单次检查的窗口增量恒为 0（prev=now），只有周期调用才能
     // 让 G01–G03 真正触发并反映到 degraded。
-    Timer.periodic(const Duration(seconds: 30), (_) {
+    runtimeGateTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       unawaited(runRuntimeGates());
     });
 
@@ -702,7 +710,10 @@ Future<void> _ogLMainBody() async {
 /// 信任语义（与 `BootLoader.deferModuleIntegrity` 的注释配套）：
 /// 延后只是把重 I/O 移出冷启动关键路径，**不是跳过**——校验照跑，
 /// 失败照旧 fail-closed（模块已装配，无法事后排除，只能替换界面）。
-Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
+Future<void> _verifyDeferredIntegrityLater(
+  OgLKernel kernel, {
+  void Function()? stopBackground,
+}) async {
   try {
     // ★ 必须带超时：挂起不等于通过。此前裸 await，若校验永不返回既不入
     //   catch 也不入失败分支，正常界面一直可交互（实为 fail-open）。
@@ -731,6 +742,7 @@ Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
       severity: OgLNoticeSeverity.critical,
     );
     OgLStartupIdle.abort();
+    stopBackground?.call();
     runApp(OgLBootFailureApp(
       message: '模块完整性校验未通过，应用已停止加载以保护数据安全。\n'
           '请重新安装官方发布的版本。',
@@ -743,6 +755,7 @@ Future<void> _verifyDeferredIntegrityLater(OgLKernel kernel) async {
       severity: OgLNoticeSeverity.critical,
     );
     OgLStartupIdle.abort();
+    stopBackground?.call();
     runApp(OgLBootFailureApp(
       message: '模块完整性校验未完成，应用已停止加载以保护数据安全。\n'
           '请重新安装官方发布的版本。',

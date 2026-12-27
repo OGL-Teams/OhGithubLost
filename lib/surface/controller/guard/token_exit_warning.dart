@@ -94,7 +94,11 @@ Future<bool> ogLGuardTokenExitDownload(
   }
   final Uri? uri = Uri.tryParse(url);
   final String host = (uri?.host ?? '').trim().toLowerCase();
-  if (ogLIsGitHubDownloadHost(host)) {
+  // ★ 审计 b3a #19：白名单只判 host 不判 scheme —— `http://github.com/...`
+  //   会把 `Authorization` 头（令牌）明文发出去。只有 **https** 才放行，
+  //   明文 http 一律走警告（令牌禁止明文出设备）。
+  final bool secureScheme = uri != null && uri.scheme.toLowerCase() == 'https';
+  if (secureScheme && ogLIsGitHubDownloadHost(host)) {
     return true;
   }
   final bool proceed = await showOgLTokenExitWarning(

@@ -142,7 +142,9 @@ class AboutPage extends StatelessWidget {
     }
     return IconButton(
       icon: const Icon(OgLIcons.arrowBack),
-      tooltip: OgLI18n.instance.t('common', 'close'),
+      // ★ 审计 b3b #14：返回箭头配「关闭」读屏提示语义冲突；common 分片没有
+      //   back 键（不新增 i18n 键），复用既有的「返回」键。
+      tooltip: OgLI18n.instance.t('action_run_page', 'back'),
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }

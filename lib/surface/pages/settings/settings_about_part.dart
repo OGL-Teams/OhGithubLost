@@ -35,7 +35,17 @@ extension on _SettingsPageState {
   /// 已 star 时不重复操作，直接给出提示（幂等，不制造"操作了但没变化"的疑惑）。
 
   Future<void> _donateStar() async {
-    final GhAccount? account = await widget.surface.domain.auth.activeAccount();
+    // ★ 审计 b3b #5：读当前账号也会失败（存储 / 安全存储异常）—— 此前这句
+    //   在 try 之外，失败就是一条未捕获异常：点「捐赠一颗心」毫无反应。
+    final GhAccount? account;
+    try {
+      account = await widget.surface.domain.auth.activeAccount();
+    } catch (error) {
+      if (mounted) {
+        _notifier.warning(_t('actionFailed', {'error': ogLUserError(error)}));
+      }
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -101,6 +111,23 @@ extension on _SettingsPageState {
     _notifier.success(_t('copiedLogLines', {'count': lines.length}));
   }
 
+  /// 打开「我的」页（账户切换 / 移除 / 退出登录都在那里）。
+  void _openProfile() {
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => ProfilePage(
+            surface: widget.surface,
+            report: widget.report,
+            // 账户变更后本页已监听 auth 通知（_refreshAccount），
+            // 这里再显式重建一次账户 Future，双保险。
+            onAccountsChanged: () async => _refreshAccount(),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// ★ 单层进入式：根页**只有入口**，没有任何折叠组。
   /// 点分类 → SettingsSectionPage（子页内部分组可折叠）。
   /// 子页只是展示容器，不复制状态。
@@ -149,12 +176,34 @@ extension on _SettingsPageState {
                     ),
                   );
                 }
+                // ★ 审计 b3b #2：读取异常时 `connectionState == done` 且
+                //   `data == null` —— 此前直接落成「未登录」且丢掉账户管理入口。
+                //   必须先判 hasError，给出错误行 + 重试。
+                if (snapshot.hasError) {
+                  return _SettingsRow(
+                    title: _t('errorLoad', {
+                      'error': ogLUserError(snapshot.error!),
+                    }),
+                    leading: Icon(
+                      OgLIcons.errorOutline,
+                      color: theme.colorScheme.error,
+                    ),
+                    trailing: IconButton(
+                      tooltip: OgLI18n.instance.t('common', 'retry'),
+                      icon: const Icon(OgLIcons.refresh),
+                      onPressed: _refreshAccount,
+                    ),
+                  );
+                }
                 final GhAccount? account = snapshot.data;
                 if (account == null) {
                   return _SettingsRow(
                     title: _t('notLoggedIn'),
                     subtitle: _t('notLoggedInHint'),
                     leading: const Icon(OgLIcons.key),
+                    // 未登录也保留进「我的」页的入口（那里能接入令牌）。
+                    trailing: const Icon(OgLIcons.chevronRight),
+                    onTap: _openProfile,
                   );
                 }
                 return _SettingsRow(
@@ -165,19 +214,7 @@ extension on _SettingsPageState {
                   // 账户管理（切换 / 移除 / 退出）在「个人」页——
                   // 此前这条不可点、也无跳转，用户找不到退出登录入口。
                   trailing: const Icon(OgLIcons.chevronRight),
-                  onTap: () => unawaited(
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (BuildContext context) => ProfilePage(
-                          surface: widget.surface,
-                          report: widget.report,
-                          // 账户变更后本页已监听 auth 通知（_refreshAccount），
-                          // 这里再显式重建一次账户 Future，双保险。
-                          onAccountsChanged: () async => _refreshAccount(),
-                        ),
-                      ),
-                    ),
-                  ),
+                  onTap: _openProfile,
                 );
               },
             ),

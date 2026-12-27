@@ -155,6 +155,11 @@ class PagedController<T> extends ChangeNotifier {
   /// 刷新排队标记：刷新请求在途时置位，当前请求结束后**重放**。
   bool _refreshQueued = false;
 
+  /// 排队等待者（★ 审计 b3c #4 / b3a #7）：`refresh()` 在在途期间被再次
+  /// 触发时返回它的 future —— `RefreshIndicator` 要等到**重放的那次**结束
+  /// 才收起下拉圈（此前立刻返回 `Future.value()`，指示器一闪而过）。
+  Completer<void>? _refreshCompleter;
+
   /// 请求代次：每次刷新 +1；过期响应（旧代次）一律丢弃。
   ///
   /// 修掉两个真实竞态：切「打开 / 已关闭 / 全部」时在途请求未结束 →
@@ -189,6 +194,8 @@ class PagedController<T> extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    // 排队等待者不能永远挂着。
+    _completeQueued(_refreshCompleter);
     super.dispose();
   }
 
@@ -222,8 +229,9 @@ class PagedController<T> extends ChangeNotifier {
     _generation++;
     if (loading) {
       // 在途请求未结束：**排队重放**，而不是静默丢弃这次刷新。
+      // ★ 返回的是"重放那次完成才 resolve"的 future（审计 b3c #4）。
       _refreshQueued = true;
-      return Future<void>.value();
+      return (_refreshCompleter ??= Completer<void>()).future;
     }
     return _load(force: _shouldForce, reset: true);
   }
@@ -250,6 +258,11 @@ class PagedController<T> extends ChangeNotifier {
         return;
       }
     }
+    // ★ 审计 b3a #8：reset 分支在请求**之前**就把游标重置为第 1 页；
+    //   失败时必须回滚（否则 items 还是旧的多页内容、游标却回到 1，
+    //   下一次 loadMore 会重复请求第 1 页）。
+    final int prevPage = _page;
+    final bool prevDone = done;
     if (reset) {
       // ★ 3批B P1-1：loading 必须在 await onManualRefresh 之前置位，
       //   否则等待期间 loadMore / 二次 refresh 可进入同一代并发写数据。
@@ -264,7 +277,12 @@ class PagedController<T> extends ChangeNotifier {
         } catch (e) {
           loading = false;
           error = ogLUserError(e);
+          // ★ 审计 b3a #9：失败也要置 `_everFailed`（否则下一次 refresh 以
+          //   force=false 进入，可能命中 6 秒旧快照而不回源），并重放排队
+          //   中的刷新（此前直接 return，排队的那次被丢掉）。
+          _everFailed = true;
           _notify();
+          _replayQueuedRefresh();
           return;
         }
       }
@@ -311,14 +329,44 @@ class PagedController<T> extends ChangeNotifier {
       }
       error = ogLUserError(e);
       _everFailed = true;
+      // ★ 审计 b3a #8：失败回滚游标（items 仍是旧内容，游标必须与之一致）。
+      if (reset) {
+        _page = prevPage;
+        done = prevDone;
+      }
     } finally {
       loading = false;
       _notify();
-      if (_refreshQueued && !_disposed) {
-        // 在途请求结束后重放排队中的刷新（快速操作不再被吞掉）。
-        _refreshQueued = false;
-        unawaited(refresh());
-      }
+      _replayQueuedRefresh();
+    }
+  }
+
+  /// 重放在途期间排队的那次刷新；等待者在其**结束**后才拿到结果。
+  void _replayQueuedRefresh() {
+    final Completer<void>? queued = _refreshCompleter;
+    if (_disposed || !_refreshQueued) {
+      _refreshQueued = false;
+      _completeQueued(queued);
+      return;
+    }
+    // 在途请求结束后重放排队中的刷新（快速操作不再被吞掉）。
+    _refreshQueued = false;
+    if (identical(_refreshCompleter, queued)) {
+      _refreshCompleter = null;
+    }
+    unawaited(refresh().whenComplete(() => _completeQueued(queued)));
+  }
+
+  /// 完成排队等待者（幂等；只清掉自己那一个 completer）。
+  void _completeQueued(Completer<void>? queued) {
+    if (queued == null) {
+      return;
+    }
+    if (identical(_refreshCompleter, queued)) {
+      _refreshCompleter = null;
+    }
+    if (!queued.isCompleted) {
+      queued.complete();
     }
   }
 }

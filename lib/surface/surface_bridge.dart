@@ -37,6 +37,7 @@ import '../mod/mod_slot.dart';
 import './controller/feedback/download_proxy.dart';
 import './controller/guard/accel.dart';
 import './controller/notice_center.dart';
+import './controller/state/paged_controller.dart';
 import './controller/theme/theme_compiler.dart';
 import './core/i18n/og_l_i18n.dart';
 import './facade/downloads_facade.dart';
@@ -57,7 +58,10 @@ class SurfaceBridge {
     this.uiPrefs,
     this.storageRoot,
     this.runtimeGateSnapshotOf,
-  });
+    this.onAccountSwitched,
+  }) {
+    modSlotsRevision = ValueNotifier<int>(0);
+  }
 
   /// 下载子门面（下载能力唯一入口：转发到 `domain.downloads`）。
   late final DownloadsFacade downloads = DownloadsFacade(
@@ -142,10 +146,19 @@ class SurfaceBridge {
     pickSafOf: () async {
       final String? uri = await OgLSaf.pickDirectory();
       if (uri == null) {
-        return false;
+        return false; // 用户取消（不是失败）—— 调用方不得据此报「系统受限」
       }
       // ★ 6 P2-6：写盘失败如实返回 false（当前会话仍可写，但重启会丢授权）。
-      return OgLStorage.setSafTreeUri(uri);
+      // ★ 审计 b3b #13：返回值分不出「取消」与「写盘失败」，失败在此留痕。
+      final bool saved = OgLStorage.setSafTreeUri(uri);
+      if (!saved) {
+        OgLAppLog.instance.add(
+          '存储',
+          'SAF 文件夹授权写盘失败（重启后会恢复为私有目录）',
+          severity: OgLNoticeSeverity.warning,
+        );
+      }
+      return saved;
     },
     // ★ 2批A P2-3：透传写盘结果（失败时调用方要能提示「重启后授权会复活」）。
     clearSafOf: () async => OgLStorage.setSafTreeUri(null),
@@ -186,6 +199,18 @@ class SurfaceBridge {
   /// 运行时门禁快照（供设置/关于页与健康中心展示；未注入时为空）。
   Map<String, Object?> get runtimeGateSnapshot =>
       runtimeGateSnapshotOf?.call() ?? const <String, Object>{};
+
+  /// 切号时展示层自己的缓存清理（由装配根注入 `PagedController.clearCaches`）
+  ///
+  /// ★ 审计 b3c #2：桥不能反向依赖页面，而分页快照的清理在页面层 —— 以闭包
+  ///   注入，让 `accountSwitched` 事件能统一收口「切号必须清空所有缓存」。
+  final VoidCallback? onAccountSwitched;
+
+  /// Mod slot 快照的变更信号（`mod.stateChanged` → 自增）。
+  ///
+  /// ★ 审计 b3c #1：Mod 装 / 卸 / 启停后设置页 slot 会立即重读快照
+  ///   （此前 `modStateChanged` 零订阅者，界面不刷新）。
+  late final ValueNotifier<int> modSlotsRevision;
 
   /// 界面偏好 KV（**纯展示层状态**：分组展开状态等）。
   ///
@@ -671,6 +696,8 @@ class SurfaceLayerModule extends OgLModule {
         'net': _gateSnapshot<NetGuard>(context),
         'disk': _gateSnapshot<DiskGuard>(context),
       },
+      // 分页快照（进程级）同样按账号隔离：切号时经事件统一清理（审计 b3c #2）。
+      onAccountSwitched: () => PagedController<Object>.clearCaches(),
     );
     context.bridges.register(ModuleLayer.surface.key, bridge);
     // ★ 2批A P1-2：启动时把持久化的下载并发推给管理器（否则重启后
@@ -684,6 +711,58 @@ class SurfaceLayerModule extends OgLModule {
       // ★ 审计 b2b #14（v28.13）：切号只清读缓存、不清限流表 —— 账号 A
       //   额度耗尽后切到 B 仍会被「额度已耗尽」拦住。与清缓存按钮同口径。
       bridge.domain.client.resetRateLimitStateForAccountSwitch();
+      // ★ 审计 b3c #2：切号清缓存收口到事件（仓库缓存 + 页面分页快照）。
+      //   此前靠调用方自觉（登录页 / 个人页手工成对调用），游客模式切换、
+      //   移除账号后自动换号等路径漏清 → 6 秒 TTL 内仍能命中上一账号的
+      //   私有快照（「用 B 账号看到 A 账号的数据」）。
+      unawaited(() async {
+        try {
+          await bridge.cache?.purge();
+        } catch (error) {
+          OgLAppLog.instance.add(
+            '缓存',
+            '切换账号后清空仓库缓存失败：$error',
+            severity: OgLNoticeSeverity.warning,
+          );
+        }
+        bridge.onAccountSwitched?.call();
+      }());
+    });
+    // ★ 审计 b3c #1：`modTrustWarning` 此前**零订阅者** —— 第三方 Mod
+    //   「放行但必须告警」的裁决在总线上发出后无声消失。现在必须可见（通知
+    //   中心 + 应用日志）。
+    OgLDomainBus.instance.on(OgLDomainEvents.modTrustWarning,
+        (DomainEvent event) {
+      final String modId = '${event.payload['modId'] ?? '-'}';
+      final String reason = '${event.payload['reason'] ?? '-'}';
+      // 文案复用既有分片键（不新增 i18n 键）：about_page.trustWarnings = 信任告警。
+      final String title = OgLI18n.instance.t('about_page', 'trustWarnings');
+      final String detail = '$modId · $reason';
+      OgLNoticeCenter.instance.report(
+        title: title,
+        detail: detail,
+        severity: OgLNoticeSeverity.warning,
+      );
+      OgLAppLog.instance.add(
+        title,
+        detail,
+        severity: OgLNoticeSeverity.warning,
+      );
+    });
+    // ★ 审计 b3c #1：`modStateChanged` 此前零订阅者 —— Mod 装/卸/启停后设置页
+    //   slot 不刷新。这里只递增一个信号，`OgLModSlotSection` 监听它重读快照。
+    OgLDomainBus.instance.on(OgLDomainEvents.modStateChanged, (DomainEvent _) {
+      bridge.modSlotsRevision.value++;
+    });
+    // ★ 审计 b3c #1：`cacheInvalidated` 此前零订阅者（只读缓存失效无人记录）。
+    OgLDomainBus.instance.on(OgLDomainEvents.cacheInvalidated,
+        (DomainEvent event) {
+      context.diagnostics.info(
+        'CACHE',
+        '只读缓存已失效（读者下次访问将回源）', // i18n-allow: 诊断日志正文
+        code: 'OGL-SURFACE-002',
+        data: <String, Object?>{'scope': event.payload['scope']},
+      );
     });
     // 设置里的下载并发变了 → 立即推给下载管理器（与 setDownloadConnections 同口径）。
     OgLDomainBus.instance.on(OgLDomainEvents.settingsChanged,

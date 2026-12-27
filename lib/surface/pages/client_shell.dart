@@ -185,16 +185,18 @@ class _OgLClientShellState extends State<OgLClientShell> {
         await navigator.maybePop();
         return;
       }
-      // `atHome` 只在**真正的壳**（四页导航已可见）里才算成立：引导页 /
-      // 启动检查 / 登录门阶段 `_tab` 仍是 home，但壳还没构建（[_buildShell]
-      // 提前 return，没有 tab bar）——此时不能按"已在首页"处理，
-      // 否则登录门上的返回键会直接进入「再按一次退出」链路。
-      final bool atHome = _tab == OgLShellTab.home &&
-          _onboardingDone &&
-          _checked &&
-          (_accountId != null || _guest);
+      // 壳是否已真正可见（四页导航在树里）：引导页 / 启动检查 / 登录门
+      // 阶段壳还没构建（[_buildShell] 提前 return，没有 tab bar）。
+      final bool pendingLogin = _accountId?.startsWith('pending-') ?? false;
+      final bool gateShowing = (_accountId == null ||
+              pendingLogin ||
+              widget.surface.domain.auth.state == GhAuthState.expired) &&
+          !_guest;
+      final bool shellVisible = _onboardingDone && _checked && !gateShowing;
+      final bool atHome = shellVisible && _tab == OgLShellTab.home;
       final OgLBackAction action = _backGuard.decide(
         atHome: atHome,
+        shellVisible: shellVisible,
         drawerOpen: _scaffoldKey.currentState?.isDrawerOpen ?? false,
         now: DateTime.now(),
       );
@@ -256,16 +258,14 @@ class _OgLClientShellState extends State<OgLClientShell> {
 
   @override
   Widget build(BuildContext context) {
-    // ★ F-13 / G-11：不再全局硬编码 `canPop: false`。
-    // 只有当**上方还有可退路由**时才置 true —— 此时返回键应交给该路由自己的
-    // PopScope 处理（含 dirty 表单确认），系统预测性返回手势也能 1:1 跟手；
-    // 壳本身是根路由（navigator 无可退项）时才置 false，由 [_handleBack]
-    // 接管「回上一个 tab / 双击退出」状态机。
-    // 注：push 子路由不会重建本 widget；但子路由在栈顶时由它自己的 PopScope
-    // 接管返回，本壳的 canPop 不参与，故此处取值不会造成手势被吞。
-    final bool navigatorCanPop = Navigator.maybeOf(context)?.canPop() ?? false;
+    // ★ 审计 b3c #6：`canPop` 此前取 `Navigator.maybeOf(context)?.canPop()`
+    //   —— 那是 **build 期的栈快照**，而 NavigatorState 不会让壳随路由栈
+    //   变化重建：子路由被 pop 走后残留的 `canPop: true` 会让根路由的
+    //   popDisposition 变成 bubble → Android 直接 finish()，一次误按就退出
+    //   应用（绕过「再按一次退出」）。恒 `canPop: false`，把「上方还有可退
+    //   路由吗」交给 [_handleBack] 每次现算（它内部已有 maybePop 分支）。
     return PopScope(
-      canPop: navigatorCanPop,
+      canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop) {
           return;

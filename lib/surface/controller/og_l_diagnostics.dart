@@ -25,7 +25,13 @@ String _snippet(String? text) {
   if (text == null || text.isEmpty) return '-';
   final String clean = text
       .replaceAll(RegExp(r'Bearer\s+[A-Za-z0-9._\-]+'), 'Bearer ***')
-      .replaceAll(RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+'), r'$1_***');
+      // ★ 审计 b3a #23：`replaceAll(Pattern, String)` **不做 `$1` 捕获组展开**
+      //   （会把脱敏结果写成字面量 `$1_***`，丢掉令牌类型前缀）—— 必须用
+      //   `replaceAllMapped`。
+      .replaceAllMapped(
+        RegExp(r'\b(gh[pousr]|github_pat)_[A-Za-z0-9_]+'),
+        (Match m) => '${m[1]}_***',
+      );
   final String oneLine = clean.replaceAll(RegExp(r'\s+'), ' ').trim();
   return oneLine.length > 160 ? '${oneLine.substring(0, 160)}…' : oneLine;
 }
