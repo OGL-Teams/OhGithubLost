@@ -306,7 +306,7 @@ class OgLFontLoader {
     // ★ 审计 b4b #15（v28.14）：此前只取 HOME/USERPROFILE/当前目录 ——
     //   Android 上 HOME 通常未设置、当前目录为 `/`（只读）→ 建目录抛
     //   FileSystemException，私有字体（本地导入 / 链接字体 / 内置宋体）全部
-    //   失败。改为候选链：HOME → 系统临时目录 → /data/local/tmp → 当前目录，
+    //   失败。改为候选链：HOME → /data/local/tmp → 应用私有目录 → 当前目录，
     //   取**第一个能真实建目录并写入探针**的。
     //   （surface 不得 import base/disk，故这里自带路径解析；读写双方共用。）
     final List<String> candidates = <String>[];
@@ -315,13 +315,10 @@ class OgLFontLoader {
     if (home != null && home.isNotEmpty) {
       candidates.add(home);
     }
-    try {
-      candidates.add(Directory.systemTemp.path);
-    } catch (_) {
-      // systemTemp 在某些受限环境可能抛异常：忽略，走后续候选。
-    }
-    candidates.add(Directory.current.path);
+    // Android 上应用可写的私有位置（不需要额外权限；字体缓存不应放
+    // 临时目录）。不判平台：路径不存在/不可写时探针会直接跳过它。
     candidates.add('/data/local/tmp');
+    candidates.add(Directory.current.path);
     for (final String base in candidates) {
       final Directory dir = Directory(
         '$base${Platform.pathSeparator}.ohgithublost'
