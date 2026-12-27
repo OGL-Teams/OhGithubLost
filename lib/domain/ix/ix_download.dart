@@ -238,10 +238,12 @@ bool _canDownloadTransition(IxDownloadStatus from, IxDownloadStatus to) {
     return true; // 同值重发（幂等通知）合法。
   }
   return switch (from) {
+    // ★ queued → completed 合法：小文件可能来不及发 running 就直接完成。
     IxDownloadStatus.queued => to == IxDownloadStatus.running ||
         to == IxDownloadStatus.paused ||
         to == IxDownloadStatus.canceled ||
-        to == IxDownloadStatus.failed,
+        to == IxDownloadStatus.failed ||
+        to == IxDownloadStatus.completed,
     IxDownloadStatus.running => to == IxDownloadStatus.paused ||
         to == IxDownloadStatus.canceled ||
         to == IxDownloadStatus.failed ||
