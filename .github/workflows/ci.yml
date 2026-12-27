@@ -65,6 +65,20 @@ jobs:
           flutter pub get || echo "FAIL: flutter pub get（依赖解析失败，多为 pub.dev 网络瞬态；重跑即可）" >> /tmp/strict_failures.txt
         if: always()
 
+      # ★ 统一门禁（审计 b4c P1-1/P1-2）：gate_runner 跑 gate_manifest 全部 34 支
+      #   （warn 级只告警不阻断）。与 flutter 步骤同 job：其中 build.dart_syntax /
+      #   build.format 依赖 dart，audits 分片 job 没有 dart 环境。
+      - name: All gates via gate_runner
+        run: >-
+          python3 tool/gate_runner.py --only build.dart_syntax,build.format --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ★ Dart 语法门禁：全仓可解析（本地 analyze 会跳过缺依赖文件，这里兜底）。
+      - name: Dart syntax audit
+        run: >-
+          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
+        if: always()
+
       # 格式护栏：修「fork 那份 diff 78% 文件被触碰、53% 是空白漂移」类问题。
       # 必须在 analyze 之前跑——空行/缩进不统一会让后续 review 全是噪音。
       # 用 CI 镜像里自带的 `dart format --set-exit-if-changed`（不读
@@ -188,7 +202,7 @@ jobs:
           # Docs audit
           python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
 
-      - name: Audits shard 1 (7 gates)
+      - name: Audits shard 1 (5 gates)
         shell: bash
         run: |
           set -u
@@ -197,8 +211,6 @@ jobs:
           # Surface sublayer audit
           python3 tool/surface_audit.py --fatal || echo "FAIL: surface_audit" >> /tmp/strict_failures.txt
 
-          # All gates via gate_runner
-          python3 tool/gate_runner.py --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
 
           # Motion coverage audit
           python3 tool/motion_coverage_audit.py --fatal || echo "FAIL: motion_coverage_audit" >> /tmp/strict_failures.txt
@@ -209,8 +221,6 @@ jobs:
           # Log fidelity audit
           python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
 
-          # Dart syntax audit
-          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
 
           # Chart self-test
           python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
