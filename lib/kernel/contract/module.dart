@@ -337,7 +337,7 @@ class KernelScopedDi extends KernelDi {
   void seal() => throw KernelDiError('模块不得封存 DI 容器');
 
   @override
-  void resetForShutdown() => throw KernelDiError('模块不得重置 DI 容器');
+  List<String> resetForShutdown() => throw KernelDiError('模块不得重置 DI 容器');
 }
 
 /// 桥注册表的模块受限视图（只放行本层桥注册与跨层桥读取，封死 seal/reset）。

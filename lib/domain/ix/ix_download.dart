@@ -1104,9 +1104,9 @@ class IxDownloadManager extends ChangeNotifier {
       if (curRound != null && event.round != curRound) {
         return;
       }
-    } else if (curRound != null && curRound > 0) {
-      return;
     }
+    // ★ 注意：round == 0 表示事件源未标代次（库单连接任务 / 测试假后端），
+    //   不能当作「旧代」丢弃——早先版本这样写会吞掉全部库事件。
     final IxDownloadStatus? status = event.status;
     if (status != null) {
       if (status == IxDownloadStatus.completed) {
