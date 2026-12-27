@@ -221,9 +221,10 @@ class BootLoader {
 
     // ── Stage 0（读取）:引导清单 ────────────────────────────────────────
     final readWatch = Stopwatch()..start();
-    final Uint8List? bytes;
+    Uint8List? bytes;
     try {
-      bytes = await fileSystem.readBytes(manifestPath);
+      final List<int>? raw = await fileSystem.readBytes(manifestPath);
+      bytes = raw == null ? null : Uint8List.fromList(raw);
     } catch (error) {
       readWatch.stop();
       stages.add(BootStage(

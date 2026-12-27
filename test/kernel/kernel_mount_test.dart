@@ -283,7 +283,7 @@ void main() {
       di.register<String>('global');
       di.registerInScope<String>(scope, 'a');
       di.seal();
-      di.reset();
+      di.resetForShutdown();
       expect(di.isSealed, isFalse);
       expect(di.describe(), isEmpty);
       expect(di.containsInScope<String>(scope), isFalse);

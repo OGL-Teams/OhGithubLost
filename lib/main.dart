@@ -38,6 +38,7 @@ import 'kernel/boot/release_trust_root.dart';
 import 'kernel/boot/trust_policy.dart';
 import 'kernel/boot/trust_warnings.dart';
 import 'kernel/contract/disk_store.dart';
+import 'kernel/contract/event_bus.dart';
 import 'kernel/contract/module.dart';
 import 'kernel/di.dart';
 import 'kernel/diagnostics.dart';

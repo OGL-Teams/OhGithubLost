@@ -168,7 +168,7 @@ class _RepoBranchSheetState extends State<RepoBranchSheet> {
                       size: OgLIconSize.sm,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: OgLSpace.xs),
+                    const SizedBox(width: OgLSpace.xxs),
                     Expanded(
                       child: Text(
                         repoT('loadMore', <String, Object?>{

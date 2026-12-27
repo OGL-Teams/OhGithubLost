@@ -5,7 +5,6 @@
 library;
 
 import 'contract/module.dart';
-import 'diagnostics.dart';
 
 /// 桥注册错误。
 class KernelBridgeError extends Error {
