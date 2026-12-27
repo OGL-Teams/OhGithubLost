@@ -50,7 +50,14 @@ extension on IxDownloadManager {
         );
         continue;
       }
-      reachable ??= candidate;
+      // ★ 审计 b4b #3（v28.14）：`reachable` 此前只看「探测没抛异常」，
+      //   于是 403/404 的失效签名地址也会被选中，回退单连接时用的正是那个
+      //   403 地址（下载必败）。只有 2xx 的探测结果才算可达。
+      final int? status = current.statusCode;
+      final bool ok = status == null || (status >= 200 && status < 300);
+      if (ok) {
+        reachable ??= candidate;
+      }
       if (current.supportsRange &&
           current.total != null &&
           current.total! > 0) {
@@ -95,6 +102,9 @@ extension on IxDownloadManager {
 
     if (uri == null) {
       // 没有一个地址可并发分片：回退单连接（优先用最后一个可达地址）。
+      // ★ 审计 b4b #3：没有任何 2xx 可达地址时不再硬选 `candidates.first`
+      //   （那个地址探测已经 403/404 了）——直接用首选地址按失败告诉用户，
+      //   避免「回退到必败地址 → 一个含糊的下载失败」。
       await _fallbackToSingle(
         id,
         spec,
@@ -253,6 +263,11 @@ extension on IxDownloadManager {
     _rangeConnections.remove(id);
     try {
       final IxDownloadSpec fallback = spec.copyWith(url: url);
+      // ★ 审计 b4b #4（v28.14）：回退时此前只改局部 fallback，没有回写
+      //   `_specs[id]` —— 之后 retry()/resume() 仍用旧的（不可分片/403 的）
+      //   首选地址，重试永远走同一条死路。这里回写，并清掉旧候选表。
+      _specs[id] = fallback;
+      _urlCandidates.remove(id);
       final String path = await _backend.pathFor(fallback);
       // ★ await 之后回合可能已被取代（用户重试 / 再次入队）：
       //   旧回合的回退不得覆盖新回合的 savePath，也不得重复入队。

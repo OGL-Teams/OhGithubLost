@@ -191,7 +191,17 @@ class IoDownloadBackend implements IxDownloadBackend {
     _tasks[spec.id] = task;
     _idsByLibraryId[task.taskId] = spec.id;
     _rounds[spec.id] = (_rounds[spec.id] ?? 0) + 1;
-    await _downloader.enqueue(task);
+    try {
+      await _downloader.enqueue(task);
+    } catch (error) {
+      // ★ 审计 b4b #8（v28.14）：入队失败此前不回滚 —— `hasLiveTask(id)`
+      //   恒为 true，用户 resume() 不会重新入队而是对不存在的库任务
+      //   空转，界面永远卡在「排队中」。失败就把登记撤掉再抛。
+      _tasks.remove(spec.id);
+      _idsByLibraryId.remove(task.taskId);
+      _rounds[spec.id] = (_rounds[spec.id] ?? 1) - 1;
+      rethrow;
+    }
   }
 
   /// 是否还有**活跃**的库任务。

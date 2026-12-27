@@ -848,6 +848,10 @@ class IxDownloadManager extends ChangeNotifier {
         bytesPerSecond: 0,
         // ★ 显式清空上一次的失败原因（哨兵语义：只有显式 null 才清）。
         error: null,
+        // ★ 审计 b4b #6（v28.14）：重试时也要清上一轮的完整性结论
+        //   （verified），否则校验失败后重试成功的新任务仍挂着
+        //   verified=false（无 sha256 的资源会永远显示「校验失败」）。
+        verified: null,
       );
       _touchTasksCache();
       _safeNotify();

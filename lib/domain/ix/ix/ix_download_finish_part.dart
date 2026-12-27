@@ -172,9 +172,19 @@ extension on IxDownloadManager {
       if (snap == null) {
         return;
       }
-      final int? size = await _backend.completedSize(id, path: snap.savePath);
+      final String savePathAtStart = snap.savePath;
+      final int attemptAtStart = _attempt[id] ?? 0;
+      final int? size = await _backend.completedSize(id, path: savePathAtStart);
       final IxDownloadTask? fresh = _snapshots[id];
       if (size == null || fresh == null) {
+        return;
+      }
+      // ★ 审计 b4b #7（v28.14）：await 期间任务可能被「重试」换了新回合
+      //   （attempt 递增）或状态已不是 completed —— 旧文件的大小不能写进
+      //   新回合的任务（否则新任务明明是 0 字节也显示「已完成 N 字节」）。
+      if ((_attempt[id] ?? 0) != attemptAtStart ||
+          fresh.status != IxDownloadStatus.completed ||
+          fresh.savePath != savePathAtStart) {
         return;
       }
       _snapshots[id] = fresh.copyWith(received: size, total: size);

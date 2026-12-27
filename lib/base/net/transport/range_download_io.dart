@@ -188,13 +188,25 @@ class OgLRangeDownloader implements DownloadEngine {
       //   kernel/contract/download_engine.dart），而此前 finally 只删分片，
       //   长度不符或 addStream 抛错时会把一个残缺的 target 留在磁盘上 ——
       //   中控回退到库任务时用的还是同一个路径。
+      // ★ 审计 b4b #1（v28.14）：合并阶段此前完全不看取消令牌 —— 用户在
+      //   「最后一片已收完、正在合并」的窗口里点暂停/取消，fetch() 仍会
+      //   正常返回并把任务标成 completed。这里在合并前后都查一次。
+      if (cancel?.isCancelled ?? false) {
+        throw const DownloadCanceled();
+      }
       final IOSink sink = target.openWrite();
       try {
         for (final File part in parts) {
+          if (cancel?.isCancelled ?? false) {
+            throw const DownloadCanceled();
+          }
           await sink.addStream(part.openRead());
         }
       } finally {
         await sink.close();
+      }
+      if (cancel?.isCancelled ?? false) {
+        throw const DownloadCanceled();
       }
       final int written = await target.length();
       if (written != request.total) {
@@ -295,8 +307,16 @@ class OgLRangeDownloader implements DownloadEngine {
       await sink.close();
     }
     if (got != range.length) {
+      // 取消时流可能提前结束：此时长度不符是取消的副作用，判「已取消」
+      // 而不是「分片长度不符」（否则界面显示 failed 而非 paused/canceled）。
+      if (cancel?.isCancelled ?? false) {
+        throw const DownloadCanceled();
+      }
       // 长度不符：这一片不可信（由调用方删除全部分片）。
       throw DownloadHttpException('分片 $range 长度不符：$got != ${range.length}');
+    }
+    if (cancel?.isCancelled ?? false) {
+      throw const DownloadCanceled();
     }
   }
 

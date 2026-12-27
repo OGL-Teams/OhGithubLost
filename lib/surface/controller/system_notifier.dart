@@ -16,6 +16,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../kernel/log/og_l_log_file.dart';
 import '../core/i18n/og_l_i18n.dart';
 import './notice_center.dart';
 import 'feedback/error_presenter.dart';
@@ -164,12 +165,45 @@ class OgLSystemNotifier {
     }
   }
 
+  /// 是否已尝试过「请求通知权限」（只试一次，不骚扰用户）。
+  bool _permissionChecked = false;
+
+  /// ★ 审计 b4b #10（v28.14）：Android 13+ 默认拒绝 POST_NOTIFICATIONS，
+  ///   `flutter_local_notifications` 的 show 会静默 no-op（不抛），导致
+  ///   「后台下载完成 / 严重错误」的通知在默认安装上永远不显示，而
+  ///   `available` 仍是 true。首次展示前按平台请求一次通知权限。
+  Future<void> _ensureNotificationPermission() async {
+    if (_permissionChecked) {
+      return;
+    }
+    _permissionChecked = true;
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    try {
+      final AndroidFlutterLocalNotificationsPlugin? android =
+          _plugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (android == null) {
+        return;
+      }
+      final bool? enabled = await android.areNotificationsEnabled();
+      if (enabled == true) {
+        return;
+      }
+      await android.requestNotificationsPermission();
+    } catch (error) {
+      OgLLogFile.line('UI', '请求通知权限失败：$error', level: 'WARN');
+    }
+  }
+
   /// 发送一条系统通知。失败只留痕，不抛。
   Future<void> show({required String title, String? body}) async {
     try {
       if (!await _ensureInit()) {
         return;
       }
+      await _ensureNotificationPermission();
       // ★ 按平台给 NotificationDetails：此前无条件只填 `android:`，
       //   iOS/macOS/Linux/Windows 上插件会因缺少对应平台配置而抛错 →
       //   被 catch 吞成一条日志，用户后台收不到通知（与文件头的

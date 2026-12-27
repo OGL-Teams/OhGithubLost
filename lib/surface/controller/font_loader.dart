@@ -282,19 +282,62 @@ class OgLFontLoader {
   /// 供设置页写入私有字体（[ensureLoaded] 与此处共用同一目录规则）。
   Future<Directory> privateFontsDirectory() => _privateFontsDir();
 
+  Future<Directory>? _fontsDirCache;
+
   Future<Directory> _privateFontsDir() async {
-    // 独立使用用户主目录下的 .ohgithublost/fonts：surface 不得直接 import
-    // base/disk，故这里自带路径解析；读写双方共用此规则。HOME 在部分平台
-    // 缺失时回退 USERPROFILE / 当前目录。
-    final String home = Platform.environment['HOME'] ??
-        Platform.environment['USERPROFILE'] ??
-        Directory.current.path;
-    final Directory dir =
-        Directory('$home${Platform.pathSeparator}.ohgithublost'
-            '${Platform.pathSeparator}fonts');
-    if (!await dir.exists()) {
-      await dir.create(recursive: true);
+    final Future<Directory>? cached = _fontsDirCache;
+    if (cached != null) {
+      return cached;
     }
-    return dir;
+    final Future<Directory> f = _resolvePrivateFontsDir();
+    _fontsDirCache = f;
+    try {
+      return await f;
+    } catch (_) {
+      // 解析失败（如只读目录）：不缓存失败结果，下次重试。
+      if (identical(_fontsDirCache, f)) {
+        _fontsDirCache = null;
+      }
+      rethrow;
+    }
+  }
+
+  Future<Directory> _resolvePrivateFontsDir() async {
+    // ★ 审计 b4b #15（v28.14）：此前只取 HOME/USERPROFILE/当前目录 ——
+    //   Android 上 HOME 通常未设置、当前目录为 `/`（只读）→ 建目录抛
+    //   FileSystemException，私有字体（本地导入 / 链接字体 / 内置宋体）全部
+    //   失败。改为候选链：HOME → 系统临时目录 → /data/local/tmp → 当前目录，
+    //   取**第一个能真实建目录并写入探针**的。
+    //   （surface 不得 import base/disk，故这里自带路径解析；读写双方共用。）
+    final List<String> candidates = <String>[];
+    final String? home =
+        Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
+    if (home != null && home.isNotEmpty) {
+      candidates.add(home);
+    }
+    try {
+      candidates.add(Directory.systemTemp.path);
+    } catch (_) {
+      // systemTemp 在某些受限环境可能抛异常：忽略，走后续候选。
+    }
+    candidates.add(Directory.current.path);
+    candidates.add('/data/local/tmp');
+    for (final String base in candidates) {
+      final Directory dir = Directory(
+        '$base${Platform.pathSeparator}.ohgithublost'
+        '${Platform.pathSeparator}fonts',
+      );
+      try {
+        await dir.create(recursive: true);
+        final File probe =
+            File('${dir.path}${Platform.pathSeparator}.ogl_probe');
+        await probe.writeAsString('ok', flush: true);
+        await probe.delete();
+        return dir;
+      } catch (_) {
+        // 这个候选不可写：试下一个。
+      }
+    }
+    throw FileSystemException('没有可写的私有字体目录（已尝试 ${candidates.length} 个候选）');
   }
 }
