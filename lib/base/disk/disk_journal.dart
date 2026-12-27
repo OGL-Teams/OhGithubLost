@@ -272,7 +272,11 @@ class WriteJournal {
         final int attempts = record.attempts + 1;
         if (attempts >= maxAttempts) {
           // 已在串行区内：直接走内部实现，避免再次入队自等待。
-          await _abandonLocked(id, '重试 $attempts 次仍未成功：$error');
+          await _abandonLocked(
+            id,
+            '重试 $attempts 次仍未成功：$error',
+            attempts: attempts,
+          );
           return;
         }
         await _write(record.copyWith(
@@ -309,7 +313,9 @@ class WriteJournal {
   Future<void> abandon(String id, String reason) =>
       _serial<void>(id, () => _abandonLocked(id, reason));
 
-  Future<void> _abandonLocked(String id, String reason) async {
+  /// [attempts] 为本次递增后的尝试次数（★ 批2A #6：此前放弃时没有把递增后
+  /// 的 attempts 写回，落盘 attempts 比 `lastError` 里的「重试 N 次」少 1）。
+  Future<void> _abandonLocked(String id, String reason, {int? attempts}) async {
     final record = await _read(id);
     if (record == null) {
       return;
@@ -317,6 +323,7 @@ class WriteJournal {
     await _write(record.copyWith(
       status: JournalStatus.abandoned,
       lastError: reason,
+      attempts: attempts,
     ));
     _diagnostics.warn(
       'JOURNAL',

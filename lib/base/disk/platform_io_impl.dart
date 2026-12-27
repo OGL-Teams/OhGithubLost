@@ -19,6 +19,7 @@
 /// 这组行为由 `test/base/platform_io_test.dart` 锁定 —— 改实现前先看那组用例。
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -174,6 +175,26 @@ class IoDiskFileStore implements DiskFileStore {
   /// 收纳索引文件名（位于应用根目录，记录「原路径 → 收纳包」）。
   static const String tooLongIndexName = '.ogl_toolong.json';
 
+  /// 索引读改写的串行队列尾（★ 批2A #9）。
+  ///
+  /// [_packTooLong] / [_deletePacked] 都是「读全表 → 改 → 写全表」的读改写，
+  /// 此前无互斥：并发写两个超长路径时，后写者会用旧快照覆盖前者的索引项，
+  /// 被覆盖的条目随后被 `_index()` 视为不存在（KV / Journal / 草稿静默消失）。
+  Future<void> _indexTail = Future<void>.value();
+
+  /// 在索引互斥内执行 [action]（按调用顺序串行）。
+  Future<T> _serialOnIndex<T>(Future<T> Function() action) {
+    final Completer<T> result = Completer<T>();
+    _indexTail = _indexTail.then((_) async {
+      try {
+        result.complete(await action());
+      } catch (error, stack) {
+        result.completeError(error, stack);
+      }
+    });
+    return result.future;
+  }
+
   /// 收纳索引：`相对路径 → 收纳包绝对路径`。
   Future<Map<String, String>> _index() async {
     try {
@@ -213,7 +234,11 @@ class IoDiskFileStore implements DiskFileStore {
   ///
   /// 放在**最近可用的父目录**：从目标父目录逐级向上退，直到
   /// `目录/包名` 的长度落在安全范围内。包内保留**完整相对路径**。
-  Future<bool> _packTooLong(String relative, String content) async {
+  Future<bool> _packTooLong(String relative, String content) =>
+      // ★ 批2A #9：索引读改写在互斥内进行，并发写不丢索引项。
+      _serialOnIndex(() => _packTooLongLocked(relative, content));
+
+  Future<bool> _packTooLongLocked(String relative, String content) async {
     try {
       final Random rnd = Random.secure();
       final String hex = List<String>.generate(
@@ -288,7 +313,10 @@ class IoDiskFileStore implements DiskFileStore {
   }
 
   /// 删除收纳条目（连同它的包；包为空即删）。
-  Future<void> _deletePacked(String relative) async {
+  Future<void> _deletePacked(String relative) =>
+      _serialOnIndex(() => _deletePackedLocked(relative));
+
+  Future<void> _deletePackedLocked(String relative) async {
     try {
       final Map<String, String> index = await _index();
       final String norm = InMemoryFileStore.normalize(relative);
@@ -365,7 +393,11 @@ class IoDiskFileStore implements DiskFileStore {
       if (rest.isEmpty || rest.contains('/')) {
         continue;
       }
-      names.add(rest);
+      // ★ 批2A #10：同名文件既在磁盘又在索引里时此前会列两次
+      //   （待同步计数虚高 / 草稿重复）。
+      if (!names.contains(rest)) {
+        names.add(rest);
+      }
     }
     names.sort();
     return names;
@@ -577,6 +609,12 @@ class PlatformStorage {
   /// 同进程内的第二次装配（诊断 / 重入场景）直接复用，不再重复探测。
   static PlatformStorage? _opened;
 
+  /// 缓存对应的 `folder` 与在途装配（★ 批2A #5：缓存键必须含 `folder`，
+  /// 且并发 `open()` 要合并成一次）。
+  static String? _openedFolder;
+  static Future<PlatformStorage>? _opening;
+  static String? _openingFolder;
+
   /// 打开平台存储。
   ///
   /// [folder] 为应用私有根目录下的子目录名。
@@ -586,10 +624,37 @@ class PlatformStorage {
     String folder = 'ohgithublost',
     String? rootOverride,
   }) async {
-    final PlatformStorage? cached = _opened;
-    if (cached != null && rootOverride == null) {
-      return cached;
+    if (rootOverride == null) {
+      final PlatformStorage? cached = _opened;
+      if (cached != null && _openedFolder == folder) {
+        return cached;
+      }
+      final Future<PlatformStorage>? opening = _opening;
+      if (opening != null && _openingFolder == folder) {
+        return opening;
+      }
+      final Future<PlatformStorage> task = _openImpl(folder, null);
+      _opening = task;
+      _openingFolder = folder;
+      try {
+        final PlatformStorage result = await task;
+        _opened = result;
+        _openedFolder = folder;
+        return result;
+      } finally {
+        if (identical(_opening, task)) {
+          _opening = null;
+          _openingFolder = null;
+        }
+      }
     }
+    return _openImpl(folder, rootOverride);
+  }
+
+  static Future<PlatformStorage> _openImpl(
+    String folder,
+    String? rootOverride,
+  ) async {
     final root = rootOverride ?? await _resolveDefaultRoot(folder);
     final normalized = IoDiskFileStore._normalizeRoot(root);
 
@@ -608,9 +673,6 @@ class PlatformStorage {
       kv: IoDiskKv(root: normalized),
       vault: SecureDiskVault(),
     );
-    if (rootOverride == null) {
-      _opened = result;
-    }
     return result;
   }
 

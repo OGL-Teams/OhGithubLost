@@ -202,6 +202,14 @@ class _GistDetailPageState extends State<GistDetailPage> {
   }
 
   Future<void> _editFile(_GistFile file) async {
+    // ★ 批2C #2：截断文件（内容可能只是前半截）**不得编辑**——保存会把
+    //   截断文本整份写回远端、永久覆盖原文件。入口再拦一次（按钮也已禁用）。
+    if (file.truncated) {
+      if (mounted) {
+        OgLNotifier.of(context).warning(_t('truncatedWarning'));
+      }
+      return;
+    }
     // P1-3：请求放进对话框内，失败保留输入；成功才 pop。
     final TextEditingController controller = TextEditingController(
       text: file.content,
@@ -628,8 +636,12 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                       ),
                                     IconButton(
                                       icon: const Icon(OgLIcons.editOutlined),
-                                      tooltip: _t('edit'),
-                                      onPressed: _busy
+                                      // ★ 批2C #2：截断文件禁用编辑（提示语见
+                                      //   卡片上的 truncatedWarning）。
+                                      tooltip: file.truncated
+                                          ? _t('truncatedWarning')
+                                          : _t('edit'),
+                                      onPressed: _busy || file.truncated
                                           ? null
                                           : () => unawaited(_editFile(file)),
                                     ),

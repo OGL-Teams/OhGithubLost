@@ -303,7 +303,10 @@ class ModLoader {
   static final RegExp _windowsDrive = RegExp(r'^[A-Za-z]:');
 
   static String _normalizeRoot(String path) {
-    String root = path.trim();
+    // ★ 批2B #7：统一成 `/`。Windows 上 `Directory.list` 回的是 `C:\...` 形式，
+    //   此前 _relativeTo 用写死的 `/` 做前缀匹配永远失败，每条文件都被判
+    //   「路径逃逸」（OGL-MOD-504）→ 整个包加载失败。
+    String root = _posix(path.trim());
     if (root.isEmpty) {
       return '';
     }
@@ -313,16 +316,19 @@ class ModLoader {
     return root;
   }
 
+  static String _posix(String path) => path.replaceAll(r'\', '/');
+
   static String _relativeTo(String rootPath, String entityPath) {
-    if (entityPath == rootPath) {
+    final String entity = _posix(entityPath);
+    if (entity == rootPath) {
       return '';
     }
     final String prefix = '$rootPath/';
-    if (!entityPath.startsWith(prefix)) {
+    if (!entity.startsWith(prefix)) {
       // 越界（理论上不会发生）：返回原路径，由 isSafeRelativePath 拒绝。
       return entityPath;
     }
-    return entityPath.substring(prefix.length);
+    return entity.substring(prefix.length);
   }
 
   static ModLoadResult _fail(

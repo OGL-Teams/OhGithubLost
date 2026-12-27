@@ -79,7 +79,9 @@ final class OgLSoLoudAudio implements OgLAudioCapability {
     double volume = 1.0,
     void Function(Object error)? onError,
   }) async {
-    if (_failed) {
+    // ★ 批2B #9：已 dispose 的引擎不再走 init→deinit 的空转（此前只判
+    //   `_failed`，每次 dispose 后调用都要白做一轮引擎重建）。
+    if (_failed || _disposed) {
       return false;
     }
     final SoLoud soloud = SoLoud.instance;

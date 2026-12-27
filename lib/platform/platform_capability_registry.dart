@@ -13,6 +13,7 @@
 library;
 
 import '../contract/capability.dart';
+import 'platform.dart';
 
 /// 能力探针：向平台实现询问「此刻该能力是否真的可用」（握手用）。
 ///
@@ -133,15 +134,68 @@ class PlatformCapabilityRegistry {
     for (final MapEntry<String, String> e in defaults.entries) {
       registerKnown(e.key, available: true, source: e.value);
     }
-    // ★ 审计 b1a #7：v3 新增 14 条能力必须全部在登记表里有明确结论，
-    //   `describe` 不再是 unknown（unknown 仍会被网关按 unavailable 拒绝）。
-    //   默认全部登记为 available:false（source: 'unverified'）：不凭空放行，
-    //   由 `probeAll()` 握手写回真实可用性。此前这 14 条根本未登记，
-    //   与 `OgLCapabilities.all`（22 条）口径分裂。
+    // ★ 批2B #1：v3 新增 14 条能力里，凡是**本仓库宿主自身已在执行**的
+    //   能力，登记为可用并给出宿主消费方；确认未实现的（录音 / 系统分享 /
+    //   系统通知 / 删除本地数据 / Mod 私有目录 / 代理出网 / 写 Issue /
+    //   写仓库）保持 `available: false`，由 [PlatformHostCapabilities]
+    //   记录「未实现原因」，网关据此拒绝（不再永远停在 unverified）。
+    //
+    //   可用项的判据（按当前平台）：
+    //   - `window.setTitle`：仅桌面端（`ogLWindow.isDesktop` 的窗口实现）；
+    //   - `file.pick` / `clipboard.read` / `clipboard.write`：由 FilePicker /
+    //     Clipboard 插件实现（运行时探针 registerProbe 可再收紧）；
+    //   - 其余为宿主自身能力（读取账号 / 搜索 / ui.page / task.background），
+    //     由本仓库的领域层与页面层执行。
+    for (final MapEntry<String, String> e
+        in PlatformHostCapabilities.available.entries) {
+      if (!defaults.containsKey(e.key)) {
+        registerKnown(e.key, available: true, source: e.value);
+      }
+    }
     for (final OgLCapabilityDescriptor d in OgLCapabilities.all) {
-      if (!defaults.containsKey(d.id)) {
-        registerKnown(d.id, available: false, source: 'unverified');
+      if (!defaults.containsKey(d.id) &&
+          !PlatformHostCapabilities.available.containsKey(d.id)) {
+        registerKnown(d.id, available: false, source: 'unimplemented');
       }
     }
   }
+}
+
+/// 宿主已实现 / 未实现的 v3 能力清单（★ 批2B #1：把「登记为 false 但永远
+/// 没人探针」改为**明确的事实登记**）。
+///
+/// 此前 14 条 v3 能力全部 `available: false, source: 'unverified'`，而全仓
+/// 没有任何 `registerProbe` 调用 → `probeAll()` 返回空表 → 这 14 条在
+/// 生产上永远是 unavailable，任何 Mod 声明其中之一都被 `platform_unavailable`
+/// 拒绝，即使已授权。现在：
+/// - 宿主自身已在执行的能力 → 直接登记可用（见 [available]）；
+/// - 确认本版不支持的 → 登记不可用并写明原因（见 [unimplemented]）；
+/// - 平台相关项（如桌面窗口标题 / 文件选择器）按当前平台判定。
+abstract final class PlatformHostCapabilities {
+  /// 本版宿主已实现的能力 → 提供方说明（登记为可用）。
+  static Map<String, String> get available {
+    final bool desktop = ogLWindow.isDesktop;
+    return <String, String>{
+      if (desktop) OgLCapabilities.windowSetTitle: 'window_capability',
+      OgLCapabilities.filePick: 'file_picker',
+      OgLCapabilities.clipboardRead: 'clipboard',
+      OgLCapabilities.clipboardWrite: 'clipboard',
+      OgLCapabilities.uiPage: 'surface',
+      OgLCapabilities.taskBackground: 'surface_idle',
+      OgLCapabilities.accountRead: 'domain_account',
+      OgLCapabilities.searchRead: 'domain_search',
+    };
+  }
+
+  /// 本版确认**未实现**的能力 → 原因（登记为不可用，网关拒绝时据此可查）。
+  static const Map<String, String> unimplemented = <String, String>{
+    OgLCapabilities.audioRecord: '录音能力未在本版宿主实现',
+    OgLCapabilities.shareText: '系统分享面板未在本版宿主实现',
+    OgLCapabilities.notifyShow: 'Mod 触发的系统通知未在本版宿主实现',
+    OgLCapabilities.storageDelete: 'Mod 删除本地数据未在本版宿主实现',
+    OgLCapabilities.fsModDir: 'Mod 私有目录未在本版宿主实现',
+    OgLCapabilities.netProxy: 'Mod 代理出网未在本版宿主实现',
+    OgLCapabilities.issueWrite: 'Mod 写 Issue 未在本版宿主实现',
+    OgLCapabilities.repoWrite: 'Mod 写仓库未在本版宿主实现',
+  };
 }

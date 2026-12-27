@@ -66,10 +66,6 @@ class _Md1Row extends StatelessWidget {
   /// 整行点击（可空）。
   final VoidCallback? onTap;
 
-  /// 整行长按（可空）。
-
-  /// 是否可交互。
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -211,12 +207,17 @@ class _IssuePageState extends State<IssuePage> {
     }
   }
 
+  /// 详情请求代次（★ 批2C #13）：初始化与里程碑对话框改动可能各发一次，
+  /// 早发的旧数据晚到不得覆盖新结果。
+  int _detailRev = 0;
+
   /// 拉取一次 Issue 详情并回填本地镜像与编辑态字段。
   Future<void> _loadIssueDetail() async {
+    final int rev = ++_detailRev;
     try {
       final Map<String, dynamic>? detail =
           await widget.surface.domain.api.issue(widget.fullName, _number);
-      if (!mounted || detail == null) {
+      if (!mounted || detail == null || rev != _detailRev) {
         return;
       }
       setState(() {
@@ -230,6 +231,9 @@ class _IssuePageState extends State<IssuePage> {
         _locked = detail['locked'] == true;
       });
     } catch (error) {
+      if (rev != _detailRev) {
+        return; // 已被更新的请求取代：过期错误不外发
+      }
       final String msg = ogLUserError(error);
       if (mounted) {
         OgLNotifier.of(context).warning(msg);
@@ -566,91 +570,105 @@ class _IssuePageState extends State<IssuePage> {
         if (!candidates.contains(login)) login,
     ];
     final Set<String> chosen = <String>{..._assignees};
-    final List<String>? target = await ogLShowDialog<List<String>>(
+    // ★ 批2C #6：改为与 `_manageLabels` 同构——**弹窗内原地写**：`_dialogBusy`
+    //   经 ValueListenableBuilder 驱动按钮/勾选禁用，成功才 pop，失败留在弹窗
+    //   保留用户勾选。此前 `_dialogBusy.value` 读的是没人监听的 notifier
+    //   （永远 false），且弹窗先关再写，失败后用户得重选一遍。
+    Future<bool> saveInDialog(BuildContext dialogContext) async {
+      final List<String> target = chosen.toList();
+      final bool unchanged = target.length == _assignees.length &&
+          target.every(_assignees.contains);
+      if (unchanged && dialogContext.mounted) {
+        Navigator.of(dialogContext).pop(true);
+        return true;
+      }
+      final bool ok = await _runWrite(
+        // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
+        '议题',
+        _t('assigneesUpdated'),
+        '#$_number',
+        () => widget.surface.domain.api.updateIssueAssignees(
+          widget.fullName,
+          _number,
+          assignees: target,
+        ),
+        dialogBusy: _dialogBusy,
+      );
+      if (ok && mounted) {
+        setState(() => _assignees = target);
+        OgLNotifier.of(context).info(_t('assigneesUpdated'));
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext).pop(true);
+        }
+      }
+      return ok;
+    }
+
+    await ogLShowDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) => StatefulBuilder(
         builder: (BuildContext context, StateSetter setLocal) {
-          return AlertDialog(
-            title: Text(_t('assignees')),
-            content: SizedBox(
-              width: double.maxFinite,
-              child: all.isEmpty
-                  ? Text(_t('assigneesHint'))
-                  // ★ perf_audit 禁止 shrinkWrap：有界高度 + 滚动列（内容少时高度自适应）。
-                  : ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight:
-                            MediaQuery.sizeOf(dialogContext).height * 0.5,
-                      ),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            for (final String login in all)
-                              CheckboxListTile(
-                                value: chosen.contains(login),
-                                dense: true,
-                                title: Text(login),
-                                onChanged: _dialogBusy.value
-                                    ? null
-                                    : (bool? value) {
-                                        setLocal(() {
-                                          if (value ?? false) {
-                                            chosen.add(login);
-                                          } else {
-                                            chosen.remove(login);
-                                          }
-                                        });
-                                      },
-                              ),
-                          ],
+          return ValueListenableBuilder<bool>(
+            valueListenable: _dialogBusy,
+            builder: (BuildContext context, bool busy, Widget? _) =>
+                AlertDialog(
+              title: Text(_t('assignees')),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: all.isEmpty
+                    ? Text(_t('assigneesHint'))
+                    // ★ perf_audit 禁止 shrinkWrap：有界高度 + 滚动列（内容少时高度自适应）。
+                    : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight:
+                              MediaQuery.sizeOf(dialogContext).height * 0.5,
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              for (final String login in all)
+                                CheckboxListTile(
+                                  value: chosen.contains(login),
+                                  dense: true,
+                                  title: Text(login),
+                                  onChanged: busy
+                                      ? null
+                                      : (bool? value) {
+                                          setLocal(() {
+                                            if (value ?? false) {
+                                              chosen.add(login);
+                                            } else {
+                                              chosen.remove(login);
+                                            }
+                                          });
+                                        },
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(false),
+                  child: Text(_t('cancel')),
+                ),
+                FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () => unawaited(saveInDialog(dialogContext)),
+                  child: Text(_t('save')),
+                ),
+              ],
             ),
-            actions: <Widget>[
-              TextButton(
-                onPressed: _dialogBusy.value
-                    ? null
-                    : () => Navigator.of(dialogContext).pop(),
-                child: Text(_t('cancel')),
-              ),
-              FilledButton(
-                onPressed: _dialogBusy.value
-                    ? null
-                    : () => Navigator.of(dialogContext).pop(chosen.toList()),
-                child: Text(_t('save')),
-              ),
-            ],
           );
         },
       ),
     );
-    if (target == null || !mounted) {
-      return;
-    }
-    final bool unchanged =
-        target.length == _assignees.length && target.every(_assignees.contains);
-    if (unchanged) {
-      return;
-    }
-    final bool ok = await _runWrite(
-      // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
-      '议题',
-      _t('assigneesUpdated'),
-      '#$_number',
-      () => widget.surface.domain.api.updateIssueAssignees(
-        widget.fullName,
-        _number,
-        assignees: target,
-      ),
-      dialogBusy: _dialogBusy,
-    );
-    if (ok && mounted) {
-      setState(() => _assignees = target);
-      OgLNotifier.of(context).info(_t('assigneesUpdated'));
-    }
   }
 
   /// 里程碑管理（★ 审计 B1#1/#2：列表 / 新建 / 改名 / 关闭重开 / 删除）。
@@ -665,8 +683,26 @@ class _IssuePageState extends State<IssuePage> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) => OgLIssueMilestonesDialog(
-        load: () =>
-            widget.surface.domain.api.milestones(widget.fullName, state: 'all'),
+        // ★ 批2C #8：管理里程碑对话框同样要拉全（分页循环），
+        //   此前只拿第 1 页 100 条，删不到/改不到更早的里程碑。
+        load: () async {
+          final List<Map<String, dynamic>> all = <Map<String, dynamic>>[];
+          const int perPage = 100;
+          for (int page = 1; page <= 10; page++) {
+            final List<Map<String, dynamic>> chunk =
+                await widget.surface.domain.api.milestones(
+              widget.fullName,
+              state: 'all',
+              perPage: perPage,
+              page: page,
+            );
+            all.addAll(chunk);
+            if (chunk.length < perPage) {
+              break;
+            }
+          }
+          return all;
+        },
         create: (String title) async {
           await widget.surface.domain.api.createMilestone(
             widget.fullName,
@@ -699,7 +735,21 @@ class _IssuePageState extends State<IssuePage> {
     }
     final List<Map<String, dynamic>> list;
     try {
-      list = await widget.surface.domain.api.milestones(widget.fullName);
+      // ★ 批2C #8：里程碑清单分页拉全（每页 100，与 `_manageLabels` 同写法）——
+      //   此前只取第 1 页，>100 个里程碑时第 101 个之后既看不到也选不到。
+      list = <Map<String, dynamic>>[];
+      const int perPage = 100;
+      for (int page = 1; page <= 10; page++) {
+        if (!mounted) {
+          break;
+        }
+        final List<Map<String, dynamic>> chunk = await widget.surface.domain.api
+            .milestones(widget.fullName, perPage: perPage, page: page);
+        list.addAll(chunk);
+        if (chunk.length < perPage) {
+          break;
+        }
+      }
     } catch (error) {
       if (mounted) {
         OgLNotifier.of(context).warning(ogLUserError(error));
@@ -766,7 +816,8 @@ class _IssuePageState extends State<IssuePage> {
     final bool ok = await _runWrite(
       // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
       '议题',
-      _t('milestone'),
+      // ★ 批2C #7：日志动作不再只写名词「里程碑」，用既有键组合出动作语义。
+      _t('milestone') + OgLI18n.instance.t('common', 'updated'),
       '#$_number',
       () => widget.surface.domain.api.setIssueMilestone(
         widget.fullName,
@@ -788,7 +839,10 @@ class _IssuePageState extends State<IssuePage> {
         }
         _issue = next;
       });
-      OgLNotifier.of(context).info(_t('milestone'));
+      // ★ 批2C #7：提示改为「里程碑 · 已更新」（既有键拼接，不新增 i18n 键）。
+      OgLNotifier.of(context).info(
+        _t('milestone') + ' · ' + OgLI18n.instance.t('common', 'updated'),
+      );
     }
   }
 
@@ -1191,7 +1245,11 @@ class _IssuePageState extends State<IssuePage> {
         ],
       ),
       body: OgLRefreshIndicator(
-        onRefresh: () => _commentsC().load(),
+        // ★ 批2C #1：下拉刷新此前只重拉评论——状态 / 标题 / 正文 / 标签 /
+        //   指派 / 评论数都来自详情接口，别处改动后刷新看不到。两者一起刷。
+        onRefresh: () => Future.wait<void>(
+          <Future<void>>[_commentsC().load(), _loadIssueDetail()],
+        ),
         child: CustomScrollView(
           controller: _scroll,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

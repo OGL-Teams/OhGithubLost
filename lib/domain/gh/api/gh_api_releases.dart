@@ -20,6 +20,22 @@ mixin GhApiReleasesMixin on GhApiBase {
     return list.map(GhRelease.fromJson).toList();
   }
 
+  /// 按 tag 取单个发布（`GET /repos/{owner}/{repo}/releases/tags/{tag}`）。
+  ///
+  /// ★ 批2C #3：发布详情页此前"刷新"只取列表第 1 页（per_page=30）再按 tag
+  ///   查找，不属于前 30 条的发布永远刷不到任何更新，而且界面无任何提示。
+  ///   单 tag 端点一次命中，与发布在列表中的位置无关。
+  Future<GhRelease?> releaseByTag(String fullName, String tag) async {
+    final response = await client.getObject(
+      '/repos/$fullName/releases/tags/${Uri.encodeComponent(tag)}',
+      label: 'GET release by tag',
+    );
+    if (response == null) {
+      return null;
+    }
+    return GhRelease.fromJson(response);
+  }
+
   /// 创建发布。
   Future<GhRelease> createRelease(
     String fullName, {

@@ -359,7 +359,7 @@ class ModPermGateway {
 
   /// 纯函数裁决（**绝不抛出**；任何异常 → 拒绝）。
   ///
-  /// 判定顺序：未登记 → 能力未知 → 未声明 → 未授予 → 允许。
+  /// 判定顺序：未登记 → 能力未知 → 未声明 → 未授予 → 平台不可用 → 允许。
   ModPermDecision check(
     String modId,
     String capability, {
@@ -391,20 +391,23 @@ class ModPermGateway {
           resource: resource,
         );
       }
+      // ★ 批2B #5：先判授权快照、再判平台事实。此前平台可用性排在「未授予」
+      //   之前，于是没被授权的 Mod 拿到的拒绝原因是 platform_unavailable，
+      //   既误报「平台不支持」，又让未授权方能借原因探测宿主能力。
+      if (!(_grants[modId]?.contains(capability) ?? false)) {
+        return ModPermDecision.deny(
+          modId,
+          capability,
+          ModPermReason.notGranted,
+          resource: resource,
+        );
+      }
       final bool Function(String)? availableFn = platformAvailable;
       if (availableFn != null && !availableFn(capability)) {
         return ModPermDecision.deny(
           modId,
           capability,
           ModPermReason.platformUnavailable,
-          resource: resource,
-        );
-      }
-      if (!(_grants[modId]?.contains(capability) ?? false)) {
-        return ModPermDecision.deny(
-          modId,
-          capability,
-          ModPermReason.notGranted,
           resource: resource,
         );
       }

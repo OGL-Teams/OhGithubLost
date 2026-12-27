@@ -220,4 +220,11 @@ abstract final class OgLDomainEvents {
 
   /// 扩展信任裁决告警：`{modId, reason}`（第三方 Mod：放行但必须告警）。
   static const String modTrustWarning = 'mod.trustWarning';
+
+  /// Mod 声明式入口 `emit` 指令放行后转发的事件（★ 批2B #12）。
+  ///
+  /// `type` 恒为本常量；载荷 `{modId, event, payload}`——其中 `event` 是被
+  /// 允许的 Mod 自有事件名（`mod.<name>` 且非宿主保留）。总线上的单一种类
+  /// 便于未使用常量的 `emit` 对账（arch.event_codes）。
+  static const String modEntryEmitted = 'mod.entryEmitted';
 }

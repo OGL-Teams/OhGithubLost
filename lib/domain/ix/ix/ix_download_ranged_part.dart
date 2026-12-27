@@ -20,7 +20,9 @@ extension on IxDownloadManager {
       _rangeTokens[id]?.cancel();
       _rangeTokens.remove(id);
     }
-    final int myRound = (_roundOf[id] ?? 0) + 1;
+    // ★ 批2B #2：回合号取自全局单调源，不复用（_roundOf 被 remove 清掉后
+    //   旧回合的号也不会再发出去）。
+    final int myRound = ++_roundSeq;
     _roundOf[id] = myRound;
     final DownloadEngine engine = _engine!;
     final List<String> candidates = _urlCandidates[id] ?? <String>[spec.url];
@@ -226,7 +228,7 @@ extension on IxDownloadManager {
       // ★ 只有当代回合有权清理：被取代的旧回合在 await 后 return 时也会走
       //   finally，若无条件 remove 会把**新回合**的取消令牌删掉 → 之后
       //   pause/cancel 变成 no-op（引擎继续写盘，界面显示已取消）。
-      if (_roundOf[id] == myRound) {
+      if (_roundOf[id] == myRound && identical(_rangeTokens[id], token)) {
         _rangeTokens.remove(id);
         _pausedIds.remove(id);
       }

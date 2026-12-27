@@ -166,13 +166,27 @@ class DiskGuard implements KernelLogSink {
   /// 巡检：把硬盘运行时降级信号写入诊断中枢（warn + `OGL-DISK-G0x`）。
   ///
   /// 幂等且**有冷却**：同一门禁码在 [cooldown] 内只报一次。
-  Future<void> check() async {
+  Future<void> check() {
+    // ★ 批2A #3：串行化巡检。此前 [_maybeAutoCheck]（由 onLog 同步触发）与
+    //   外部 `guard.check()` 可并发，后完成的旧巡检会把 [_activeIssues]
+    //   覆盖成自己的快照（门禁 issue 列表回退/丢项）。这里把每次巡检排到
+    //   队尾，保证最后一次跑的才是最新状态。
+    final Future<void> task = _checkTail.then((_) => _runCheck());
+    _checkTail = task.catchError((Object _) {});
+    return task;
+  }
+
+  Future<void> _checkTail = Future<void>.value();
+
+  Future<void> _runCheck() async {
     final KernelDiagnostics? diagnostics = _diagnostics;
-    _checkedAt = DateTime.now();
 
     // ── 信号 1：日志落盘不可用（证据链本身断了） ──────────────────
     final bool logFileEnabled = OgLLogFile.isEnabled;
     final String? logFileError = OgLLogFile.lastError;
+
+    // ★ 批2A #3：G04 也要进 issues（此前只 _emit 未入表 → 快照仍报健康）。
+    final List<String> issues = <String>[];
 
     // ── 信号 2：journal pending 积压 ─────────────────────────────
     int pending = _journalPending;
@@ -181,6 +195,7 @@ class DiskGuard implements KernelLogSink {
         pending = await _journal!.pendingCount();
       } catch (error) {
         pending = -1;
+        issues.add('OGL-DISK-G04');
         _emit(
           diagnostics,
           'OGL-DISK-G04',
@@ -190,8 +205,6 @@ class DiskGuard implements KernelLogSink {
       }
     }
     _journalPending = pending;
-
-    final List<String> issues = <String>[];
 
     if (!logFileEnabled && logFileError != null) {
       issues.add('OGL-DISK-G01');
@@ -236,6 +249,9 @@ class DiskGuard implements KernelLogSink {
     _activeIssues
       ..clear()
       ..addAll(issues);
+    // ★ 批2A #3：巡检时间在**结尾**写（此前在开头，await 期间读到的
+    //   checkedAt 早于结果判定）。
+    _checkedAt = DateTime.now();
   }
 
   /// 门禁状态快照（上层经层桥读取；必须可 JSON 序列化）。
@@ -300,7 +316,9 @@ class DiskGuard implements KernelLogSink {
   ///   用户连点 3 次「保存」就误报磁盘降级（OGL-DISK-G02）。
   static const Set<String> _writeFailureCodes = <String>{
     'OGL-CONS-206',
-    'OGL-CONS-004-ERR',
+    // ★ 批2A #4：移出 `OGL-CONS-004-ERR`（周期性缓存淘汰失败不是写入失败，
+    //   把它算进 G02「写失败累计超阈值」会淹没真正的落盘失败）。它仍计入
+    //   [errorCount]。
   };
 
   static bool _isWriteFailure(KernelLogEntry entry) {
@@ -320,6 +338,8 @@ class DiskGuard implements KernelLogSink {
         return true;
       }
     }
-    return entry.tag == 'CACHE' || entry.tag == 'DISK';
+    // ★ 批2A #4：兜底不再按 tag 一刀切（任何未列码的 CACHE/DISK error 都被
+    //   当成"落盘失败"与注释「只认真正的落盘失败」不符）。只认显式白名单。
+    return false;
   }
 }

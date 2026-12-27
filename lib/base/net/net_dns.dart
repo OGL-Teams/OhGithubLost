@@ -466,7 +466,15 @@ class UdpDnsResolver implements DnsResolver {
     if (response == null) {
       throw DnsException('${server.label} 无响应（超时）');
     }
-    return DnsWireCodec.parseAnswers(response, expectId: queryId);
+    final List<String> answers =
+        DnsWireCodec.parseAnswers(response, expectId: queryId);
+    // ★ 批2A #13：明文 UDP 与 DoH 同口径过滤（污染应答不得当"解析成功"）。
+    final List<String> safe = answers
+        .where((String ip) =>
+            ip.contains(':') ? !ogLIsBlockedLiteralIp(ip) : ogLIsSafeIpv4(ip))
+        .toList();
+    if (answers.isNotEmpty && safe.isEmpty) throw DnsException('禁止直连：$answers');
+    return safe;
   }
 }
 
@@ -822,7 +830,7 @@ class DnsService {
   /// 系统解析了"——摘要里只说"解析成功"会把回退这件事藏起来。
   String? get lastResolvedVia => _lastVia;
   String? _lastVia;
-
+  int _policyGeneration = 0; // 批2A #2：策略代次（见 `_remember`）
   /// 清空解析缓存并作废在途解析（设置页「清除 DNS 缓存」用）。
   ///
   /// 同时清掉 `lastResolvedVia`，避免界面继续展示已经作废的解析通道。
@@ -830,6 +838,7 @@ class DnsService {
     cache.clear();
     _inFlight.clear();
     _lastVia = null;
+    _policyGeneration++; // 批2A #2：作废在途旧策略解析
   }
 
   /// 本平台是否支持自定义 DNS（明文 UDP / DoH）。
@@ -922,6 +931,7 @@ class DnsService {
       cache.clear();
       _inFlight.clear(); // 策略变了，在途的旧策略解析结果不再可信
       _lastVia = null;
+      _policyGeneration++; // ★ 批2A #2：作废在途旧策略解析
       _diagnostics?.info(
         'DNS',
         'DNS 策略已更新，旧的解析缓存已作废：'
@@ -1004,7 +1014,8 @@ class DnsService {
     // 注意：**不能用 `contains(':')` 判断**——那会把 `host:port` 这类输入
     // 误当成 IP 直接返回，于是"解析成功"了一个根本连不上的地址。
     if (DnsPlatform.isIpLiteral(host)) {
-      return <String>[host];
+      if (ogLIsBlockedLiteralIp(host)) throw DnsException('不安全的 IPv6：$host');
+      return <String>[host]; // 批2A #13
     }
 
     final cached = cache.get(host);
@@ -1025,7 +1036,7 @@ class DnsService {
     if (pending != null) {
       return pending;
     }
-    final Future<List<String>> task = _resolveUncached(host);
+    final Future<List<String>> task = _resolveUncached(host, _policyGeneration);
     _inFlight[host] = task;
     try {
       return await task;
@@ -1039,7 +1050,7 @@ class DnsService {
   }
 
   /// 实际的解析路径（缓存未命中时）；由 [resolve] 用 in-flight 表包裹。
-  Future<List<String>> _resolveUncached(String host) async {
+  Future<List<String>> _resolveUncached(String host, int gen) async {
     if (policy.mode == NetDnsMode.system || !supportsCustomDns) {
       // Web：自定义 DNS 入口不在本平台生效（浏览器不给裸 socket）。
       // 若用户确实选了自定义，这里**一次性留痕**并如实走系统解析——
@@ -1056,13 +1067,13 @@ class DnsService {
         );
       }
       final addresses = await _attempt(systemResolver, host);
-      _remember(host, addresses, systemResolver.id);
+      _remember(host, addresses, systemResolver.id, gen);
       return addresses;
     }
 
     try {
       final resolution = await _resolveCustom(host);
-      _remember(host, resolution.addresses, resolution.serverId);
+      _remember(host, resolution.addresses, resolution.serverId, gen);
       return resolution.addresses;
     } catch (error) {
       if (!policy.fallbackToSystem) {
@@ -1076,7 +1087,7 @@ class DnsService {
         data: <String, Object?>{'error': '$error'},
       );
       final addresses = await _attempt(systemResolver, host);
-      _remember(host, addresses, 'system(fallback)');
+      _remember(host, addresses, 'system(fallback)', gen);
       return addresses;
     }
   }
@@ -1085,7 +1096,9 @@ class DnsService {
   KernelEnvironmentProbe probe({String sampleHost = 'api.github.com'}) =>
       DnsProbe(service: this, sampleHost: sampleHost);
 
-  void _remember(String host, List<String> addresses, String serverId) {
+  void _remember(
+      String host, List<String> addresses, String serverId, int gen) {
+    if (gen != _policyGeneration) return; // 批2A #2：策略已变，旧答案不回写缓存
     _lastVia = serverId;
     cache.put(
       host,

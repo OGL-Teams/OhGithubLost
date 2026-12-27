@@ -32,12 +32,15 @@ BASELINE = {
     # v28：download.stateChanged 事件发射（_emitState + 两处调用）→ 1677。
     # v28.5：下载通知 titleKey（5 处 push，+4 行）。
         # v28.8：分片/收尾/导出三段 part（安全规则，无 protected/static）+1078 行。
-    'lib/domain/ix/ix_download.dart': (1085, 600),
+    # audit15 批2B #2：全局单增回合号源（_roundSeq，+9 行）。
+    'lib/domain/ix/ix_download.dart': (1094, 600),
     'lib/surface/pages/search_page.dart': (1987, 600),
     # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
     # v28.5：里程碑 CRUD 弹窗接线（+47 行）。
     'lib/surface/pages/issue_page.dart': (1627, 600),
-    'lib/base/net/net_dns.dart': (1284, 600),
+    # audit15 批2A #2/#13：策略代次（在途旧策略解析不回写缓存）+ 明文 UDP /
+    # IPv6 字面量地址过滤（与 DoH 同口径，+13 行）。
+    'lib/base/net/net_dns.dart': (1298, 600),
     'lib/surface/settings.dart': (1253, 60),
     # v28.13：审计 b2a D5/D3 修复（回读不造假 + 重读失败归 server，+20 行）。
     'lib/base/disk/disk_cache.dart': (1184, 600),

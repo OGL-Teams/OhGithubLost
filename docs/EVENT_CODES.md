@@ -27,6 +27,7 @@
 | `settings.changed` (`settingsChanged`) | `OgLDomainEvents.settingsChanged` | `changedKeys`(List\<String\>) | `lib/surface/settings.dart:OgLSettingsController.apply`（914 行） | `lib/surface/surface_bridge.dart` 订阅：`changedKeys` 含 `downloadConnections` 时同步下载并发 | 设置已归一化并落盘；只带实际变化的键，订阅者按 `changedKeys` 精准响应，避免整页重建 |
 | `mod.stateChanged` (`modStateChanged`) | `OgLDomainEvents.modStateChanged` | `modId`(String) · `state`(String，`ModHostState` 常量） | `lib/mod/mod_host.dart:ModHost._emit`（198 行） | 无订阅者（现状；宿主 `dispose` 后不再发射） | Mod 启停/移除状态变化；现状只发射无订阅者（见 §5） |
 | `mod.trustWarning` (`modTrustWarning`) | `OgLDomainEvents.modTrustWarning` | `modId`(String) · `reason`(String) | `lib/mod/mod_host.dart:ModHost.registerManifest`（150 行） | 无订阅者（现状） | 扩展信任裁决要求「放行并告警」时发射（第三方 Mod 登记）；由 `TrustPolicy.evaluate(thirdPartyMod)` 的 `mustWarnBus` 驱动 |
+| `mod.entryEmitted` (`modEntryEmitted`) | `OgLDomainEvents.modEntryEmitted` | `modId`(String) · `event`(String，Mod 自有事件名 `mod.<name>`) · `payload`(Map，可选) | `lib/mod/mod_sandbox.dart:ModSandbox._arbitrate`（emit 分支） | 无订阅者（现状） | Mod 声明式入口的 `emit` 指令经权限网关放行后转发到领域总线；事件名限于 Mod 自有命名空间（宿主保留事件一律拒绝，防伪造） |
 | `net.health.changed` (`netHealthChanged`) | `OgLDomainEvents.netHealthChanged` | `host`(String) · `ok`(bool) | `lib/base/net/net_bridge.dart:NetBridge.runSelfTest`（188 行） | `lib/surface/surface_bridge.dart` 订阅：`ok == false` 时记 warning 日志 | 网络自检（DNS → TCP → TLS → HTTPS）结果；仅主动自检发射，不是后台周期探测 |
 
 > 说明：`surface_bridge.dart` 的订阅写全为 `OgLDomainBus.instance.on(OgLDomainEvents.<常量>, …)`；

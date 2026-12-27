@@ -149,6 +149,13 @@ class OgLRangeDownloader implements DownloadEngine {
         File('${request.targetPath}.part$i'),
     ];
     int received = 0;
+    // ★ 批2A #16：只清**本次 fetch 创建**的文件。目标/分片在本轮开始前就已
+    //   存在（重试复用上一轮保存路径、或上一轮单连接已把内容落盘）时，
+    //   失败/取消不得把并非本次产生的内容删掉。
+    final bool targetExistedBefore = await target.exists();
+    final List<bool> partExistedBefore = <bool>[
+      for (final File p in parts) await p.exists(),
+    ];
 
     bool merged = false;
     Object? firstFailure;
@@ -215,8 +222,8 @@ class OgLRangeDownloader implements DownloadEngine {
       merged = true;
       return written;
     } finally {
-      if (!merged) {
-        // 合并没成功：target 是半成品，一并清掉（失败不留半成品）。
+      if (!merged && !targetExistedBefore) {
+        // 合并没成功：target 是本次产生的半成品，一并清掉（失败不留半成品）。
         try {
           if (await target.exists()) {
             await target.delete();
@@ -225,13 +232,17 @@ class OgLRangeDownloader implements DownloadEngine {
           // 清理失败不改变结论：本次下载已经失败，上层会如实报错。
         }
       }
-      for (final File part in parts) {
-        if (await part.exists()) {
-          try {
+      for (int i = 0; i < parts.length; i++) {
+        final File part = parts[i];
+        if (partExistedBefore[i]) {
+          continue; // 本轮之前就存在：不是本次产物，不动它。
+        }
+        try {
+          if (await part.exists()) {
             await part.delete();
-          } catch (_) {
-            // 清理失败不影响主流程（下次同名任务会重建）。
           }
+        } catch (_) {
+          // 清理失败不影响主流程（下次同名任务会重建）。
         }
       }
     }

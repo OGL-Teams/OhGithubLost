@@ -307,7 +307,17 @@ class _UserPageState extends State<UserPage> {
       ),
     );
     if (changed == true && mounted) {
-      await _reposC().load();
+      // ★ 批2C #16：仓库里做了写操作（star/fork）返回时，用户主页的统计数
+      //   （star 数 / 仓库数）也会变，且 `/users/{u}` 有 60s 只读缓存——
+      //   先失效缓存，再同时刷新仓库列表与资料卡（与 `_refresh` 同口径）。
+      await widget.surface.domain.api.invalidateReadCache();
+      if (!mounted) {
+        return;
+      }
+      await Future.wait<void>(<Future<void>>[
+        _reposC().load(),
+        _profileC().load(),
+      ]);
     }
   }
 

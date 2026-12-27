@@ -219,8 +219,13 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   }
 
   /// 浏览器里的文件页地址（私有仓库需要登录，故只作兜底）。
-  String get _htmlUrl =>
-      'https://github.com/${widget.fullName}/blob/${widget.branch}/${widget.path}';
+  ///
+  /// ★ 批2C #10：与 [_rawUrl] 同口径做百分号编码（分支名与路径按 `/` 分段
+  /// 编码）——此前直接字符串拼接，分支/路径含空格、`#`、`?`、CJK 时链接
+  /// 会被截断或打开错误文件。
+  String get _htmlUrl => 'https://github.com/${widget.fullName}/blob/'
+      '${Uri.encodeComponent(widget.branch)}/'
+      '${widget.path.split('/').map(Uri.encodeComponent).join('/')}';
 
   @override
   Widget build(BuildContext context) {

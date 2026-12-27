@@ -87,19 +87,26 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
   }
 
   /// 下拉刷新：重取当前 tag 的发布数据（找不到就保留当前内容）。
+  ///
+  /// ★ 批2C #3：此前只取列表第 1 页（per_page=30）再按 tag 找 —— 不属于前
+  ///   30 条的发布刷新永远无效且没有任何提示。改用单 tag 端点
+  ///   `GET /repos/{o}/{r}/releases/tags/{tag}`，并按 release id 回填。
   Future<void> _refresh() async {
     try {
-      final List<GhRelease> list = await widget.surface.domain.api
-          .releases(widget.fullName, perPage: 30);
-      for (final GhRelease r in list) {
-        if (r.tagName == _release.tagName) {
-          if (!mounted) {
-            return;
-          }
-          setState(() => _release = r);
-          return;
+      final GhRelease? fresh = await widget.surface.domain.api
+          .releaseByTag(widget.fullName, _release.tagName);
+      if (fresh == null) {
+        if (mounted) {
+          _notifier.warning(
+            _t('updateFailed', {'error': _t('viewFileDetail')}),
+          );
         }
+        return;
       }
+      if (!mounted) {
+        return;
+      }
+      setState(() => _release = fresh);
     } catch (error) {
       // ★ 4批C P2-3：刷新失败如实提示，保留当前内容。
       if (mounted) {
@@ -563,6 +570,14 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
+        // ★ 批2C #11：删除 / 编辑在途时不得返回——否则页面 pop 出旧
+        //   `_changed=false`，刚删掉的发布仍留在列表里（点击即 404）。
+        if (_busy) {
+          if (mounted) {
+            _notifier.info(_t('delete'));
+          }
+          return;
+        }
         if (!didPop && mounted) {
           Navigator.of(context).pop(_changed);
         }

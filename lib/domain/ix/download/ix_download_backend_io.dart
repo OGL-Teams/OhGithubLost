@@ -191,6 +191,7 @@ class IoDownloadBackend implements IxDownloadBackend {
     _tasks[spec.id] = task;
     _idsByLibraryId[task.taskId] = spec.id;
     _rounds[spec.id] = (_rounds[spec.id] ?? 0) + 1;
+    _touchRound(spec.id);
     try {
       await _downloader.enqueue(task);
     } catch (error) {
@@ -253,11 +254,33 @@ class IoDownloadBackend implements IxDownloadBackend {
     _forget(id);
   }
 
-  /// 忘记某任务（终态 / 取消后）：清 `_tasks` 与反向表，`_rounds` 保留（代次只增）。
+  /// 待回收的旧代次上限（★ 批2B #13）。
+  ///
+  /// `_rounds` 此前只增不减（taskId 由 url+文件名派生，随会话无界增长）。
+  /// 清掉会引入「旧代事件冒充新代」的风险，因此改为**限额 + 只删最旧的**：
+  /// 刚被清理的代次不可能还有迟到事件（事件只来自当前活跃任务）。
+  static const int _maxRememberedRounds = 256;
+  final Map<String, int> _roundsOrder = <String, int>{};
+  int _roundsTick = 0;
+
+  void _touchRound(String id) {
+    final int tick = ++_roundsTick;
+    _roundsOrder.remove(id);
+    _roundsOrder[id] = tick;
+    while (_roundsOrder.length > _maxRememberedRounds) {
+      final String oldest = _roundsOrder.keys.first;
+      _roundsOrder.remove(oldest);
+      _rounds.remove(oldest);
+    }
+  }
+
+  /// 忘记某任务（终态 / 取消后）：清 `_tasks` 与反向表；`_rounds` 按[限额]
+  /// 保留（代次仍只增，只把最老的代次回收掉）。
   void _forgetByTaskId(String taskId) {
     final String? id = _idsByLibraryId.remove(taskId);
     if (id != null) {
       _tasks.remove(id);
+      _touchRound(id);
     }
   }
 
@@ -267,6 +290,7 @@ class IoDownloadBackend implements IxDownloadBackend {
     if (taskId != null && _idsByLibraryId[taskId] == id) {
       _idsByLibraryId.remove(taskId);
     }
+    _touchRound(id);
   }
 
   @override

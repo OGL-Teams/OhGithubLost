@@ -164,12 +164,30 @@ class IxActionLogs {
   ///
   /// 纯 Dart（`archive`），Web 上同样可用——没有理由为此写两遍。
   static Map<String, String> _decodeZip(List<int> bytes) {
-    final Archive archive = ZipDecoder().decodeBytes(bytes);
-    // ★ zip bomb 防护：条目数 + 解压后总字节都要有上限。此前
-    //   `decodeBytes` 一次性解压全部条目、无任何上限，恶意 zip 可瞬间 OOM。
+    // ★ 批2B #8：此前 `ZipDecoder().decodeBytes(bytes)` 先把全部条目解压进
+    //   内存，条目数 / 总字节的检查都在解压**之后**——对 OOM 无效（恶意 zip
+    //   仍可瞬间撑爆），且坏 zip 会抛出 `archive` 包的异常而非本类异常。
+    //   现在改为 `decodeStream` 逐条流式读取，**读之前**先按 ZIP 头声明的
+    //   大小挡一次，读的时候再按实际字节数挡一次（声明大小可伪造）。
+    final ZipDecoder decoder = ZipDecoder();
+    Archive archive;
+    try {
+      archive = decoder.decodeStream(InputStream(bytes));
+    } on Object catch (error) {
+      throw IxActionLogsException('日志压缩包无法解析：${error.runtimeType}');
+    }
     if (archive.files.length > _maxZipEntries) {
       throw IxActionLogsException(
         '日志压缩包条目过多（${archive.files.length}，上限 $_maxZipEntries）',
+      );
+    }
+    int declaredTotal = 0;
+    for (final ArchiveFile file in archive.files) {
+      declaredTotal += file.size;
+    }
+    if (declaredTotal > _maxUnzippedBytes) {
+      throw IxActionLogsException(
+        '日志压缩包解压后过大（超过 ${_maxUnzippedBytes ~/ (1024 * 1024)} MB）',
       );
     }
     int total = 0;
@@ -178,8 +196,20 @@ class IxActionLogs {
       if (!file.isFile || !file.name.toLowerCase().endsWith('.txt')) {
         continue;
       }
+      if (file.size > _perEntryBytes || total + file.size > _maxUnzippedBytes) {
+        throw IxActionLogsException(
+          '日志压缩包解压后过大（超过 ${_maxUnzippedBytes ~/ (1024 * 1024)} MB）',
+        );
+      }
+      final List<int> raw;
+      try {
+        raw = file.readBytes() ?? <int>[];
+      } on Object catch (error) {
+        throw IxActionLogsException(
+          '日志压缩包条目无法解压：${error.runtimeType}',
+        );
+      }
       // ★ 1批C P1-5：解压后按**实际**字节复核（zip 头声明大小可伪造）。
-      final List<int> raw = file.content as List<int>;
       total += raw.length;
       if (raw.length > _perEntryBytes || total > _maxUnzippedBytes) {
         throw IxActionLogsException(

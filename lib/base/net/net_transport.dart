@@ -106,6 +106,28 @@ bool ogLIsBlockedLiteralIp(String host) {
       final int b = groups[6] & 0xff;
       return _isBlockedIpv4(a, b);
     }
+    // ★ 批2A #15：下面三类是 IPv4 地址的 IPv6 载体，同属"禁止直连"面。
+    // 6to4 `2002:AABB:CCDD::/48`：内嵌 IPv4 在高 32 位（groups[1]+groups[2]）。
+    if (groups[0] == 0x2002) {
+      final int a = (groups[1] >> 8) & 0xff;
+      final int b = groups[1] & 0xff;
+      return _isBlockedIpv4(a, b);
+    }
+    // Teredo `2001:0000::/32`（隧道服务，客户端地址不可信）。
+    if (groups[0] == 0x2001 && groups[1] == 0x0000) {
+      return true;
+    }
+    // NAT64 `64:ff9b::/96`：尾部 32 位就是目标 IPv4。
+    if (groups[0] == 0x0064 &&
+        groups[1] == 0xff9b &&
+        groups[2] == 0 &&
+        groups[3] == 0 &&
+        groups[4] == 0 &&
+        groups[5] == 0) {
+      final int a = (groups[6] >> 8) & 0xff;
+      final int b = groups[6] & 0xff;
+      return _isBlockedIpv4(a, b);
+    }
     return false;
   }
   return false;
@@ -119,7 +141,12 @@ bool _isBlockedIpv4(int a, int b) {
       (a == 172 && b >= 16 && b <= 31) ||
       (a == 192 && b == 168) ||
       (a == 169 && b == 254) ||
-      (a == 100 && b >= 64 && b <= 127);
+      (a == 100 && b >= 64 && b <= 127) ||
+      // ★ 批2A #15：保留/特殊用途段——192.0.0.0/24（IETF 协议分配）、
+      // 198.18.0.0/15（基准测试）、224.0.0.0/4（组播）、240.0.0.0/4（保留）。
+      (a == 192 && b == 0) ||
+      (a == 198 && (b == 18 || b == 19)) ||
+      a >= 224;
 }
 
 /// 把 IPv6 文本展开成 8 个 16 位分组；含 `::` 压缩与尾部 IPv4 映射写法。

@@ -414,6 +414,15 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
       return;
     }
     if (ref != _loadedRef && (_selectedPath ?? '').isNotEmpty) {
+      // ★ 批2C #4：目标 ref 变了必须重载表单，而重载会清空已填参数并按
+      //   YAML 默认值重建 → 此前静默把用户输入换成默认值后直接触发。
+      //   这里先确认（已有输入时），用户拒绝就取消本次触发。
+      if (_formHasUserInput) {
+        final bool? reload = await ogLConfirmDiscardChanges(context);
+        if (reload != true || !mounted) {
+          return;
+        }
+      }
       await _loadForm(_selectedPath!);
       if (!mounted) {
         return;
@@ -479,6 +488,33 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
   /// [OgLNotifier.warning] 失败与"被拦下"（权限不足、目标不存在、写回失败…）。
   OgLNotifier get _notifier => OgLNotifier(ScaffoldMessenger.of(context));
 
+  /// 动态表单（`_form*`）里是否已有用户输入（与 YAML 默认值不同）。
+  bool get _formHasUserInput {
+    for (final _WfInput input in _form) {
+      switch (input.type) {
+        case 'choice':
+          final String fallback =
+              input.options.isEmpty ? '' : input.options.first;
+          final String current = _formChoice[input.name] ?? fallback;
+          if (current != (input.defaultValue ?? fallback)) {
+            return true;
+          }
+        case 'boolean':
+          final bool current = _formBool[input.name] ?? false;
+          if (current != (input.defaultValue == 'true')) {
+            return true;
+          }
+        default:
+          final TextEditingController? controller = _formText[input.name];
+          if (controller != null &&
+              controller.text != (input.defaultValue ?? '')) {
+            return true;
+          }
+      }
+    }
+    return false;
+  }
+
   /// 表单是否已输入内容（任一输入与初始值不同）。
   bool get _dirty {
     if (_ref.text != widget.defaultBranch || _inputs.text.trim().isNotEmpty) {
@@ -520,9 +556,13 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
     final ThemeData theme = Theme.of(context);
     return PopScope(
       // 返回时若表单已输入内容，先确认再离开 —— 不允许静默丢弃。
-      canPop: !_dirty,
+      // ★ 批2C #5：触发请求在途时同样禁止返回（否则结果被丢弃、无提示）。
+      canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (didPop) {
+          return;
+        }
+        if (_busy) {
           return;
         }
         final bool? leave = await _confirmDiscard();

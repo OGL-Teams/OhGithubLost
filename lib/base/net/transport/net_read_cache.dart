@@ -56,9 +56,20 @@ class CacheTransport implements NetTransport, HttpReadCache {
     this.maxEntries = 64,
     this.maxAge = const Duration(minutes: 5),
     bool Function(NetRequest request)? cacheable,
-  }) : _cacheable = cacheable ?? _defaultCacheable {
+  }) : _userCacheable = cacheable ?? _defaultCacheable {
     _inner = inner;
   }
+
+  /// 调用方注入的可缓存判定。
+  final bool Function(NetRequest request) _userCacheable;
+
+  /// 可缓存性判定 = 传输层底线（不带任何敏感头）**且** 调用方策略。
+  ///
+  /// ★ 批2A #12：注入自定义 `cacheable` 时此前会整条替换掉底线，于是
+  ///   `cookie` / `x-api-key` / `proxy-authorization` 等敏感头既不在拒绝
+  ///   集合、也不进缓存键 → 响应会按"无凭据"键在 TTL 内跨账号命中。
+  bool _cacheable(NetRequest request) =>
+      !ogLCarriesSensitiveHeader(request.headers) && _userCacheable(request);
 
   /// 内层传输（`late final`：初始化列表里要引用 [maxEntries] 做断言，
   /// 故放构造体赋值）。
@@ -69,8 +80,6 @@ class CacheTransport implements NetTransport, HttpReadCache {
 
   /// 条目有效期。
   final Duration maxAge;
-
-  final bool Function(NetRequest request) _cacheable;
 
   /// 插入序（LRU 淘汰用）：键 → 条目（Map 迭代序 = 插入序）。
   final Map<String, _CacheEntry> _entries = <String, _CacheEntry>{};
@@ -93,13 +102,18 @@ class CacheTransport implements NetTransport, HttpReadCache {
   static String _keyOf(NetRequest request) {
     final String accept =
         request.headers['accept'] ?? request.headers['Accept'] ?? '';
-    // ★ 2批C P1-2：凭据摘要进键（只存摘要不存明文），不同账号不互命中。
-    final String auth = request.headers.entries
+    // ★ 2批C P1-2 + 批2A #12：**全部敏感头**的值摘要进键（只存摘要不存
+    //   明文），不同凭据（含 cookie / x-api-key / proxy-authorization）
+    //   不互命中。
+    final List<String> sensitive = request.headers.entries
         .where((MapEntry<String, String> e) =>
-            e.key.toLowerCase() == 'authorization')
-        .map((MapEntry<String, String> e) => e.value)
-        .join();
-    final String raw = '${request.method.verb}\n${request.url}\n$accept\n$auth';
+            kOgLNetSensitiveHeaders.contains(e.key.toLowerCase()))
+        .map(
+            (MapEntry<String, String> e) => '${e.key.toLowerCase()}=${e.value}')
+        .toList()
+      ..sort();
+    final String raw =
+        '${request.method.verb}\n${request.url}\n$accept\n${sensitive.join('&')}';
     return sha256.convert(utf8.encode(raw)).toString();
   }
 

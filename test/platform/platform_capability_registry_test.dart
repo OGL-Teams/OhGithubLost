@@ -26,7 +26,12 @@ void main() {
       }
       expect(registry.sourceOf(OgLCapabilities.storageRead), 'app_dirs+kv');
       expect(registry.sourceOf(OgLCapabilities.audioPlay), 'platform_audio');
-      expect(registry.availableIds.length, 8);
+      // v3 新增的宿主能力（ui.page / task.background / account.read / search.read /
+      // file.pick 等）按平台实际登记为可用；未实现的 8 条登记为不可用。
+      expect(registry.availableIds.length, greaterThanOrEqualTo(8));
+      for (final String id in PlatformHostCapabilities.unimplemented.keys) {
+        expect(registry.isAvailable(id), isFalse, reason: id);
+      }
     });
 
     test('registerKnown 忽略未登记能力（不凭空放行，describe 为 unknown）', () {

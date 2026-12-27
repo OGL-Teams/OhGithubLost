@@ -136,12 +136,21 @@ abstract final class OgLStorage {
 
   static Future<void> _loadSafConfig() async {
     try {
-      _safUri = await OgLSafBridge.loadConfig();
+      final String? loaded = await OgLSafBridge.loadConfig();
+      // ★ 批2A #8：加载期间用户可能已经选了新目录（setSafTreeUri 写了盘
+      //   并置 _safExplicit）——旧配置不得覆盖它。
+      if (!_safExplicit) {
+        _safUri = loaded;
+      }
       _safLoaded = true;
     } finally {
       _loadFuture = null;
     }
   }
+
+  /// 本进程内是否已被显式设置过（`setSafTreeUri`）。为 true 时，
+  /// 仍在途的旧配置加载结果一律丢弃（★ 批2A #8）。
+  static bool _safExplicit = false;
 
   /// 记录 / 清除 SAF 授权（`null` = 清除）。返回是否成功持久化。
   ///
@@ -149,6 +158,9 @@ abstract final class OgLStorage {
   ///   如实告知「重启后需重新授权」。
   static Future<bool> setSafTreeUri(String? uri) async {
     _safLoaded = true;
+    _safExplicit = true;
+    // 作废在途加载：它的结果已过时，完成后也不会再覆盖 _safUri。
+    _loadFuture = null;
     _safUri = (uri == null || uri.isEmpty) ? null : uri;
     return OgLSafBridge.saveConfig(_safUri);
   }

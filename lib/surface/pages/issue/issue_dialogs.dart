@@ -212,38 +212,8 @@ class OgLIssueLabelsDialogState extends State<OgLIssueLabelsDialog> {
   }
 }
 
-/// 指派人编辑对话框（登录名逗号分隔；PATCH 全量替换）。
-class OgLIssueAssigneesDialog extends StatelessWidget {
-  const OgLIssueAssigneesDialog({
-    required this.controller,
-    required this.busy,
-    required this.onSave,
-    super.key,
-  });
-
-  final TextEditingController controller;
-  final ValueListenable<bool> busy;
-  final void Function(BuildContext) onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    return _busyPopScope(
-        busy,
-        AlertDialog(
-          title: Text(_t('assignees')),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: _t('assigneesHint'),
-            ),
-          ),
-          actions: <Widget>[
-            _dialogCancelButton(busy),
-            _dialogSaveButton(busy, onSaved: () => onSave(context)),
-          ],
-        ));
-  }
-}
+// ★ 批2C #15：未使用的 `OgLIssueAssigneesDialog`（登录名逗号输入）已删除——
+//   指派人为「候选多选」，页面用内联的弹窗实现（见 issue_page._manageAssignees）。
 
 /// 编辑评论对话框。
 class OgLIssueEditCommentDialog extends StatelessWidget {
@@ -380,7 +350,10 @@ class _OgLIssueMilestonesDialogState extends State<OgLIssueMilestonesDialog> {
         return false;
       }
       widget.onChanged();
-      OgLNotifier.of(context).info(_t('milestone'));
+      // ★ 批2C #7：操作成功的提示带上动作语义（既有键拼接，不新增 i18n 键）。
+      OgLNotifier.of(context).info(
+        _t('milestone') + ' · ' + OgLI18n.instance.t('common', 'updated'),
+      );
       await _fetch();
       return true;
     } catch (error) {

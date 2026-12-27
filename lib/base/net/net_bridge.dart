@@ -77,9 +77,14 @@ class NetBridge implements NetTransport {
             : actual.startsWith('system')
                 ? '系统解析'
                 : actual;
-    return via == (policy.preferDoh ? 'DoH' : '明文 UDP')
-        ? '$configured · 实际：$via'
-        : '$configured · ⚠ 已回退到：$via';
+    // ★ 批2A #1：`lastResolvedVia` 存的是**服务商 id**（alidns / cloudflare /
+    //   custom / system(fallback)），此前拿它和 'DoH'/'明文 UDP' 比 → 自定义
+    //   模式只要解析成功就恒显示「⚠ 已回退」，真实用的是用户选的服务商。
+    //   现在：实际服务商属于当前策略的服务器 id（且不是回退标记）⇒ 未回退；
+    //   只有值不是策略内服务器（或 `system*`）时才提示回退。
+    final bool fallback = actual.startsWith('system') ||
+        !policy.servers.any((DnsServer server) => server.id == actual);
+    return fallback ? '$configured · ⚠ 已回退到：$via' : '$configured · 实际：$via';
   }
 
   /// 设置页：内置 DNS 服务器（id → 展示名）。

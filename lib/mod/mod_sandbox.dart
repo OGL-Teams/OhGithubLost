@@ -34,6 +34,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
 
+import '../kernel/contract/event_bus.dart';
 import '../kernel/log/og_l_log_file.dart';
 import 'mod_permission.dart';
 
@@ -114,6 +115,28 @@ class ModSandboxInstructionOutcome {
   String toString() =>
       'ModSandboxInstructionOutcome(#$index, $op, allowed=$allowed, '
       'reason=$reason, executed=$executed)';
+}
+
+/// Mod 入口 `emit` 是否落在**宿主保留给 Mod 的命名空间**（`mod.<name>`）。
+///
+/// 契约：事件名必须是 `mod.` 前缀且冒号后至少一段；宿主自有事件
+/// （`mod.stateChanged` / `mod.trustWarning` / `account.switched` …）一律拒绝，
+/// 防 Mod 伪造宿主事件。
+bool isModOwnedEvent(String event) {
+  if (!event.startsWith('mod.') || event.length <= 4) {
+    return false;
+  }
+  const Set<String> reserved = <String>{
+    OgLDomainEvents.modStateChanged,
+    OgLDomainEvents.modTrustWarning,
+  };
+  return !reserved.contains(event) && !event.contains(' ');
+}
+
+/// 沙箱内 `emit` 目标事件名不在 Mod 自有的 `mod.<name>` 命名空间（内部信号）。
+class ModSandboxEmitRejected implements Exception {
+  /// 创建信号。
+  const ModSandboxEmitRejected();
 }
 
 /// 沙箱未登记指令/拒绝时使用的稳定原因。
@@ -667,11 +690,26 @@ class ModSandbox {
           modId,
           ModCapability.uiSlot,
           () async {
+            final String event = instruction.event ?? '';
+            // ★ 批2B #12：此前 emit 只进 `emitted` 列表，宿主什么也收不到。
+            //   现在真的发到领域总线——但**只允许 Mod 自己的命名空间**
+            //   （`mod.*` 且下划线以外的段），防止 Mod 伪造 `mod.stateChanged`
+            //   这类宿主事件（其余宿主事件如 `account.switched` 不受影响）。
+            if (!isModOwnedEvent(event)) {
+              throw const ModSandboxEmitRejected();
+            }
             final ModSandboxExecution? hook = onExecute;
             if (hook != null) {
               await hook(instruction);
             }
-            final String event = instruction.event ?? '';
+            OgLDomainBus.emit(
+              OgLDomainEvents.modEntryEmitted,
+              <String, Object?>{
+                'modId': modId,
+                'event': event,
+                if (instruction.payload != null) 'payload': instruction.payload,
+              },
+            );
             emitted.add(event);
             executed = true;
             return true;

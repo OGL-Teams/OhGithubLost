@@ -189,8 +189,9 @@ class DraftStore extends ChangeNotifier {
         await _store.write(_keyOf(key), jsonEncode(record.toJson()));
         notifyListeners();
         // ★ 审计 b2a：机会性清理（过期 + 单账号超量）。失败不影响本次保存。
+        // ★ 批2A #7：`keep: key`——此刻正持有该键的串行区，清理不得再等它。
         try {
-          await prune();
+          await prune(keep: key);
         } catch (error) {
           _diagnostics.warn('DRAFT', '保存后清理草稿失败：$error', code: 'OGL-DRAFT-005');
         }
@@ -253,17 +254,25 @@ class DraftStore extends ChangeNotifier {
   /// 清理过期与超量的草稿（按账号分组，保留最新的 [maxDraftsPerAccount] 条）。
   ///
   /// 返回被删除的条数。**不抛异常**（清理失败只记诊断，不影响保存）。
-  Future<int> prune({DateTime? now}) async {
+  ///
+  /// [keep]：调用方正持有该键的串行区（[save] 内调用时传自己的键），清理
+  /// 一律不动它——否则会在同键队列上自等待，且刚保存的内容不该被清理。
+  Future<int> prune({DateTime? now, CacheKey? keep}) async {
     final DateTime cutoff = (now ?? DateTime.now()).subtract(maxDraftAge);
     final List<DraftRecord> records = await all();
     final Map<String, List<DraftRecord>> byAccount =
         <String, List<DraftRecord>>{};
+    final String? keepName = keep == null ? null : _keyOf(keep);
     int removed = 0;
     for (final DraftRecord r in records) {
+      if (_keyOf(r.key) == keepName) {
+        continue;
+      }
       if (r.updatedAt.isBefore(cutoff)) {
         try {
-          await _store.remove(_keyOf(r.key));
-          removed++;
+          if (await _deleteIfStale(r, expiredBefore: cutoff)) {
+            removed++;
+          }
         } catch (error) {
           _diagnostics.warn('DRAFT', '清理过期草稿失败：$error', code: 'OGL-DRAFT-005');
         }
@@ -278,8 +287,9 @@ class DraftStore extends ChangeNotifier {
       list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       for (final DraftRecord old in list.skip(maxDraftsPerAccount)) {
         try {
-          await _store.remove(_keyOf(old.key));
-          removed++;
+          if (await _deleteIfStale(old)) {
+            removed++;
+          }
         } catch (error) {
           _diagnostics.warn('DRAFT', '清理超量草稿失败：$error', code: 'OGL-DRAFT-005');
         }
@@ -290,6 +300,34 @@ class DraftStore extends ChangeNotifier {
     }
     return removed;
   }
+
+  /// 在草稿自身的串行区内**复核**后删除（★ 批2A #7）。
+  ///
+  /// 此前 prune 对 `all()` 快照直接 `_store.remove`，与并发的 [save] 竞态：
+  /// 快照里某条是旧记录，但此刻该键刚被写入新内容，于是新草稿被按快照
+  /// 整条删掉（用户输入丢失）。现在走同键队列，锁内读回最新记录：
+  /// 若快照之后被重新保存过（`updatedAt` / `revision` 变了）就放弃删除；
+  /// [expiredBefore] 非空时还要求它确实早于截止时刻。
+  Future<bool> _deleteIfStale(
+    DraftRecord snapshot, {
+    DateTime? expiredBefore,
+  }) =>
+      _ordered<bool>(snapshot.key, () async {
+        final DraftRecord? current = await _loadUnlocked(snapshot.key);
+        if (current == null) {
+          return false;
+        }
+        if (current.updatedAt != snapshot.updatedAt ||
+            current.revision != snapshot.revision) {
+          return false; // 快照之后被重新保存过：这是新内容。
+        }
+        if (expiredBefore != null &&
+            !current.updatedAt.isBefore(expiredBefore)) {
+          return false;
+        }
+        await _store.remove(_keyOf(snapshot.key));
+        return true;
+      });
 
   /// 只清某一个账号的草稿（**移除账号**时调用）。
   ///

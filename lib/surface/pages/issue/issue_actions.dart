@@ -28,7 +28,7 @@ Future<String> ogLIssueOverflowAction({
         context: context,
         builder: (BuildContext sheetContext) => SafeArea(
           top: false,
-          // ★ 7批C P1-2：横屏/大字号下 5 项菜单会超过面板上限，必须可滚。
+          // ★ 7批C P1-2：横屏/大字号下多项目菜单会超过面板上限，必须可滚。
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

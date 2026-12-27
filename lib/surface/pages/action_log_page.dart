@@ -90,6 +90,9 @@ class ActionLogPage extends StatefulWidget {
 class _ActionLogPageState extends State<ActionLogPage> {
   AsyncController<Map<String, String>>? _logs;
   AsyncController<List<Map<String, dynamic>>>? _jobs;
+
+  /// 结论表最近一次加载是否失败（★ 批2C #12：失败时如实可见 + 刷新可重试）。
+  bool _jobsFailed = false;
   final TextEditingController _query = TextEditingController();
   String _filter = '';
   Timer? _debounce;
@@ -144,12 +147,18 @@ class _ActionLogPageState extends State<ActionLogPage> {
     final controller = AsyncController<List<Map<String, dynamic>>>(
       label: _t('title'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
+      // ★ 批2C #12：不再用 `catch (_) => const []` 把失败伪装成"空结论表"
+      //   （整页永久灰点、刷新按钮也不重试）。失败置 `_jobsFailed` 并如实
+      //   返回空表（结论按未知灰点降级展示），刷新按钮会再次尝试。
       loader: () async {
         try {
-          return await widget.surface.domain.api
+          final List<Map<String, dynamic>> jobs = await widget
+              .surface.domain.api
               .workflowRunJobs(widget.fullName, widget.runId);
+          _jobsFailed = false;
+          return jobs;
         } catch (_) {
-          // 失败可见性：结论列整体按"未知"呈现（灰点），并在日志区照常展示。
+          _jobsFailed = true;
           return const <Map<String, dynamic>>[];
         }
       },
@@ -355,7 +364,20 @@ class _ActionLogPageState extends State<ActionLogPage> {
           IconButton(
             icon: const Icon(OgLIcons.refresh),
             tooltip: _t('reload'),
-            onPressed: () => _logsC().load(),
+            // ★ 批2C #12：刷新同时重拉 jobs 结论表（此前只刷 logs，jobs 一次
+            //   失败后整页永远没有结论）。
+            onPressed: () {
+              unawaited(Future.wait<void>(<Future<void>>[
+                _logsC().load(),
+                _jobsC().load(),
+              ]));
+              if (_jobsFailed) {
+                // 既有键拼接（不新增 i18n 键）：如实提示结论表暂不可用 + 可重试。
+                OgLNotifier.of(context).warning(
+                  '${_t('title')} · ${OgLI18n.instance.t('common', 'retry')}',
+                );
+              }
+            },
           ),
         ],
       ),

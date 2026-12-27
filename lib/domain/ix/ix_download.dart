@@ -277,6 +277,15 @@ class IxDownloadManager extends ChangeNotifier {
   /// 回合号不是当前值，就说明它已被取代——一切状态写入必须静默退出。
   final Map<String, int> _roundOf = <String, int>{};
 
+  /// ★ 批2B #2：全管理器单调递增的回合号源。
+  ///
+  /// 此前新回合 = `(_roundOf[id] ?? 0) + 1`，而 [remove] / [clearFinished]
+  /// 会把 `_roundOf[id]` 整条删掉 → 同一 id 重新入队后回合号又从 1 开始，
+  /// 与仍在收尾的旧回合（也是 1）相等：旧回合的取消分支会把新任务打成
+  /// 「已取消」并删掉新回合的取消令牌（之后暂停/取消变 no-op）。
+  /// 改成全局单增号后回合号永不复用，守卫的单调性前提成立。
+  int _roundSeq = 0;
+
   /// 走分片引擎的任务 → 并发数（重试用同一份参数）。
   final Map<String, int> _rangeConnections = <String, int>{};
 

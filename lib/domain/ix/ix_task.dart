@@ -385,6 +385,10 @@ class IxTaskRunner extends ChangeNotifier {
       },
     );
 
+    // ★ 批2B #10：通道校验失败（拒绝执行）时不得在 finally 里留下一条
+    //   「批量任务结束：成功0/跳过0/失败0」的正常收尾记录（事后排查会误以为
+    //   任务跑过）；只有真正开始执行了才写报告。
+    bool started = false;
     try {
       // 通道切换必须发生在**第一个请求之前**，且失败即整体失败——
       // 否则用户以为走的是镜像，实际走了直连。
@@ -413,6 +417,7 @@ class IxTaskRunner extends ChangeNotifier {
       if (applier != null) {
         await applier(decision);
       }
+      started = true;
 
       for (final item in plan.items) {
         if (_cancelRequested) {
@@ -436,6 +441,15 @@ class IxTaskRunner extends ChangeNotifier {
     } finally {
       stopwatch.stop();
       _running = false;
+      if (!started) {
+        _progress = IxTaskProgress(
+          done: 0,
+          total: plan.count,
+          cancelled: _cancelRequested,
+        );
+        notifyListeners();
+        rethrow; // 拒绝执行：不留"任务结束"记录，异常原样上抛
+      }
       final report = IxTaskReport(
         title: plan.title,
         results: results,

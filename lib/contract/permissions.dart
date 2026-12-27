@@ -3,10 +3,15 @@
 /// ## 与能力（`lib/contract/capability.dart`）的分工
 /// - **能力**（`storage.delete` / `audio.record` …）描述「Mod 想做什么」，
 ///   风险等级挂在能力描述符上；
-/// - **权限串**（`permission.*`）描述「用户/宿主授权的那一张凭据」，是
-///   授权快照（`ModPermGateway`）与审计记录的键。
+/// - **权限串**（`permission.*`）描述「用户/宿主授权的那一张凭据」。
 ///
-/// 本文件是权限串的**唯一事实来源**：新增权串先在此登记，再由网关 / 设置页引用；
+/// ★ 批2B #11：当前运行期**授权快照的键是能力 id**（`ModPermGateway` 的
+///   `_grants` 以 `OgLCapabilities` 的 id 为键，审计记录的 `capability`
+///   也是能力 id），不是本表的 `permission.*` 串。本表因此是**预留/展示
+///   层口径**（设置页分类、将来的用户授权 UI 用），改它不会改变任何裁决；
+///   新增 dangerous 能力时仍须以 `capability.dart` 为准。
+///
+/// 本文件是权限串的**唯一事实来源**：新增权限串先在此登记；
 /// 未登记的权限串一律视为未知（`isKnownPermission == false`，默认拒绝）。
 /// 纯常量与纯函数，不 import 任何库（`contract` 层禁止 Flutter 与 `dart:io`）。
 library;

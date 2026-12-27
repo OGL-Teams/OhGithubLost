@@ -70,6 +70,12 @@ abstract final class IxActionLogsHttp {
         final HttpClientRequest followUp =
             await client.getUrl(next).timeout(_connectTimeout);
         followUp.persistentConnection = false;
+        // ★ 批2B #3：后续跳同样**禁自动跟随**。此前只设了 persistentConnection，
+        //   followRedirects 是默认 true → 第 2 跳起 dart:io 会自己跟 Location，
+        //   绕开本循环的「只允许 https + 拒绝回环/私网/元数据主机」校验
+        //   （第一跳校验过的地址再回一个 302 即可把请求打到内网/降级）。
+        followUp.followRedirects = false;
+        followUp.maxRedirects = 0;
         // 重定向后续跳**不携带任何凭证头**（签名地址自带授权）。
         followUp.headers.set('accept', '*/*');
         response = await followUp.close().timeout(_receiveTimeout);

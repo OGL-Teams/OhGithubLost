@@ -311,6 +311,10 @@ class ModHost extends ChangeNotifier {
     }
     final ModEntry? removed = _entries.remove(modId);
     _entryVerified.remove(modId);
+    // ★ 批2B #6：记住的 slot 贡献必须随 remove 一起清掉。此前漏清 → 安装失败
+    //   回滚（host.remove + registry.unregisterMod）后贡献仍被"记住"，同一个
+    //   modId 再次登记并 enable 时会把已卸载/已拒装的 slot 树回填上屏。
+    _slotMemory.remove(modId);
     // 即便登记记录已不存在也清一次贡献（防御孤儿贡献残留）。
     slots.unregisterMod(modId);
     if (removed == null) {
