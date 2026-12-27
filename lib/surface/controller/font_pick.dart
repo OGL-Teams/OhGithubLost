@@ -14,17 +14,15 @@ import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 
-/// 字体文件取件辅助（设置页私有字体）。
-abstract final
-
-    /// 选中的字体：字节 + 来源路径（id 用路径哈希，避免多个本地字体同 id 相互覆盖）。
-    class OgLPickedFont {
+/// 选中的字体：字节 + 来源路径（id 用路径哈希，避免多个本地字体同 id 相互覆盖）。
+class OgLPickedFont {
   const OgLPickedFont({required this.bytes, required this.path});
   final Uint8List bytes;
   final String path;
 }
 
-class OgLFontPickers {
+/// 字体文件取件辅助（设置页私有字体）。
+abstract final class OgLFontPickers {
   /// 让用户输入本机字体文件路径（.ttf / .otf），读出字节。
   ///
   /// 返回 `null` = 用户取消；文件不存在或非字体扩展名抛异常（调用方提示）。

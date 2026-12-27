@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/base/disk/disk_store.dart';
 import 'package:ohgithublost/base/disk/disk_types.dart';
 import 'package:ohgithublost/base/disk/draft/disk_draft.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
