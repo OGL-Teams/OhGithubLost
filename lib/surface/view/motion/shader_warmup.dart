@@ -32,9 +32,18 @@ abstract final class OgLShaderWarmUp {
   static bool _ran = false;
   static bool _running = false;
 
+  /// 外层调用方超时后标记「已放弃本轮」（审计 b4a #10）：
+  /// 在途 `_run` 的每个阶段前检查，避免与启动失败页争抢栅格线程。
+  static bool _abandoned = false;
+
   /// 是否已成功执行过（本进程）。**只有成功才为 true** ——
   /// 持久化标记必须据此写入，不能据「跑过」写。
   static bool get hasRun => _ran;
+
+  /// 放弃当前预热（超时路径由组合根调用）。
+  static void abandon() {
+    _abandoned = true;
+  }
 
   /// 完成回调（毫秒）。
   static void Function(int elapsedMs)? onDone;
@@ -92,7 +101,7 @@ abstract final class OgLShaderWarmUp {
   static Future<bool> _run({required bool reportProgress}) async {
     // ★ 互斥置位放在 _run 内部：此前只在 runBlocking 里置 _running，
     //   scheduleTask 合并跑的路径没有保护（两个并发任务会各跑一遍）。
-    if (_ran || _running) {
+    if (_ran || _running || _abandoned) {
       return false;
     }
     _running = true;
@@ -104,6 +113,11 @@ abstract final class OgLShaderWarmUp {
     bool ok = false;
     try {
       for (int i = 0; i < stageCount; i++) {
+        // ★ 审计 b4a #10：外层超时已切到失败页 → 立刻停止后续光栅化，
+        //   不再与失败页争抢栅格线程。
+        if (_abandoned) {
+          throw TimeoutException('着色器预热已被超时放弃', deadline);
+        }
         // 用单调时钟（watch.elapsed）而非墙上时钟：系统时间被回拨时
         // DateTime 差值会变大，内层时限会失效。
         final Duration left = deadline - watch.elapsed;
@@ -117,10 +131,23 @@ abstract final class OgLShaderWarmUp {
         final ui.Picture picture = recorder.endRecording();
         // 真正光栅化才会触发该阶段对应的着色器编译。单段也受总体时限约束。
         try {
-          final ui.Image image = await picture
-              .toImage(size.width.toInt(), size.height.toInt())
-              .timeout(left);
-          image.dispose();
+          // ★ 审计 b4b #5：`.timeout(left)` 超时后 `await` 的结果被丢弃，
+          //   但迟到的 `ui.Image` 是原生句柄、不会自行回收。挂载迟到清理，
+          //   正常路径则立即 dispose（幂等：用 `_disposed` 标志防重复释放）。
+          final Future<ui.Image> imageFuture =
+              picture.toImage(size.width.toInt(), size.height.toInt());
+          bool disposed = false;
+          void disposeLate(ui.Image img) {
+            if (disposed) {
+              return;
+            }
+            disposed = true;
+            img.dispose();
+          }
+
+          imageFuture.then(disposeLate, onError: (Object _) {});
+          await imageFuture.timeout(left);
+          disposeLate(await imageFuture); // 已完成：立即释放；超时由 then 兜底。
         } finally {
           // 超时/异常时也要释放 Picture（此前只在正常路径 dispose）。
           picture.dispose();

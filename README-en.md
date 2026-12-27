@@ -63,7 +63,7 @@ This is not aimed at any individual user. It is just a position on "feeding othe
 | --- | --- | --- |
 | Android | Supported | 4-ABI APKs (arm64-v8a / armeabi-v7a / x86_64 / universal) + AAB |
 | Windows | Source-supported (currently Android artifacts only) | x64 / arm64 |
-| Linux | Supported | x64 / arm64; deb / AppImage (plus rpm on x64); **glibc ≥ 2.35** |
+| Linux | Source-supported (currently Android artifacts only) | Source: x64 / arm64, **glibc ≥ 2.35**; no Linux installers are published at the moment |
 | Web | Supported | <https://oghapp.344977.xyz/> (dart2wasm primary, dart2js fallback) |
 | macOS / iOS | Discontinued | Last supported release: v5.3.0 |
 
@@ -71,16 +71,16 @@ Not supported: 32-bit desktop, musl-libc, Windows 7 / 8.1.
 
 ## Install
 
-Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases). Every artifact ships as both `.zip` and `.7z` (max compression) — either works.
+Download from [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases). Current artifacts are Android only; every artifact ships as both `.zip` and `.7z` (max compression) — either works.
 
 | Platform | File | Install |
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` / `OGL-<version>-Android.universal-APK.zip` | Unzip and install the APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | Run `oghl.exe` from the unzipped folder |
-| Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`, `ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage` (plus `ohgithublost-<version>-1.x86_64.rpm` on x64) | `sudo dpkg -i *.deb` or `sudo rpm -i *.rpm`; AppImage runs directly (no FUSE needed) |
+| Linux | No installers are published at the moment (deb / rpm / AppImage are no longer produced) | Source-supported; see Platform support and Build from source |
 | Web | Use online | <https://oghapp.344977.xyz/> |
 
-`<version>` looks like `v27.0.0` in `OGL-` assets; Linux packages omit the `v` (e.g. `ohgithublost_27.0.0_amd64.deb`); `<arch>` looks like `x64` / `arm64`.
+`<version>` looks like `v27.0.0` in `OGL-` assets; `<arch>` looks like `x64` / `arm64`.
 
 ## Build from source
 

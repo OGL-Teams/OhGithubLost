@@ -16,9 +16,15 @@ extension on IxDownloadManager {
     // ★ 顶层兜底：本方法是 fire-and-forget（`unawaited(_finishTask(id))`），
     //   完整性校验分支里的 `_backend.deleteFile` 抛错时**无人处理**——
     //   表现为「下载完成了但状态卡在下载中」。这里兜住并如实置失败。
+    final int myAttempt = _bumpAttempt(id);
     try {
-      await _finishTaskInner(id);
+      await _finishTaskInner(id, myAttempt);
     } catch (error) {
+      // ★ 审计 b4c #4：顶层 catch 此前既不比对 attempt 也不比对 savePath，
+      //   旧轮收尾抛异常会把新一轮（retry 后）的任务误标成 failed。
+      if (_staleAttempt(id, myAttempt)) {
+        return;
+      }
       _diagnostics?.error(
         'DL',
         '下载收尾异常：${_snapshots[id]?.fileName ?? id}（$error）',
@@ -39,8 +45,7 @@ extension on IxDownloadManager {
 
   int _bumpAttempt(String id) => _attempt[id] = (_attempt[id] ?? 0) + 1;
 
-  Future<void> _finishTaskInner(String id) async {
-    final int myAttempt = _attempt[id] ?? 0;
+  Future<void> _finishTaskInner(String id, int myAttempt) async {
     final String key = '$id#$myAttempt';
     // ★ 幂等守卫（双保险）：
     //   ① 已完成 → 直接返回；
@@ -69,6 +74,21 @@ extension on IxDownloadManager {
     if (_staleAttempt(id, attempt) ||
         nowSnap == null ||
         nowSnap.savePath != pathAtStart) {
+      return;
+    }
+    // ★ 审计 b4a #2：校验窗口（读文件 + SHA-256）里用户点了取消 / 暂停——
+    //   pause / cancel 已把状态写成 paused / canceled（并递增尝试号）。
+    //   这里必须放行退出：绝不能在收尾阶段把 canceled 覆盖成 completed，
+    //   更不能把成品导出到用户可见的 SAF 目录并弹「下载完成」通知。
+    //   只放行 running / queued（与分片引擎的状态闸门同口径）。
+    if (nowSnap.status != IxDownloadStatus.running &&
+        nowSnap.status != IxDownloadStatus.queued) {
+      _diagnostics?.debug(
+        'DL',
+        '收尾校验期间状态已变更（${nowSnap.status.name}），放弃宣告完成',
+        code: 'OGL-DL-414',
+        data: <String, Object?>{'taskId': id},
+      );
       return;
     }
     if (outcome == _IntegrityOutcome.unreadable) {
@@ -111,9 +131,18 @@ extension on IxDownloadManager {
         } catch (_) {
           deleted = false;
         }
+        // ★ 审计 b4c #3：await 之后必须复检回合——期间用户可能已 retry，
+        //   此时旧轮的快照不能再写回覆盖新回合（连 received/total/error 都是旧的）。
+        if (_staleAttempt(id, attempt)) {
+          return;
+        }
+        final IxDownloadTask? current = _snapshots[id];
+        if (current == null || current.savePath != snap.savePath) {
+          return;
+        }
         final String detail =
             deleted ? '完整性校验未通过，坏文件已删除，可重试' : '完整性校验未通过，坏文件未能删除，请先检查存储后重试';
-        _snapshots[id] = snap.copyWith(
+        _snapshots[id] = current.copyWith(
           status: IxDownloadStatus.failed,
           error: IxDownloadError(
             IxDownloadErrorKind.integrity,
@@ -128,13 +157,20 @@ extension on IxDownloadManager {
         notifications?.push(
           level: IxNotificationLevel.danger,
           title: '下载失败',
-          message: '${_fileNameOf(snap)}：$detail',
+          message: '${_fileNameOf(current)}：$detail',
           titleKey: 'downloadFailed',
           code: 'OGL-DL-403',
           source: 'download',
           subject: id,
         );
       }
+      return;
+    }
+    // ★ 审计 b4a #2：真正改写状态前最后一道闸门（校验通过才到这，
+    //   若期间已被取消/暂停则绝不导出 SAF、绝不弹完成通知）。
+    if (_staleAttempt(id, attempt) ||
+        nowSnap.status != IxDownloadStatus.running &&
+            nowSnap.status != IxDownloadStatus.queued) {
       return;
     }
     _applyStatus(id, IxDownloadStatus.completed); // 内部会触发 SAF 导出。

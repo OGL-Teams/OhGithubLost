@@ -371,9 +371,14 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
       );
       return;
     }
+    // ★ 审计 b4c #9：retry 返回是否**真的**重新入队；按实际成功数汇总，
+    //   不再无条件宣称"已重试 n 项"（spec 已清 / 被忽略时应如实减少）。
+    int retried = 0;
     for (final IxDownloadTask task in failed) {
       try {
-        await surface.retryDownload(task.id);
+        if (await surface.retryDownload(task.id)) {
+          retried++;
+        }
       } on Object catch (_) {
         // 单条重试失败不能让整批中断；落日志由中枢层处理。
         OgLAppLog.instance.add('下载', '重试失败，继续处理下一项：${task.fileName}',
@@ -384,8 +389,11 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
       OgLDownloadNotice.instance.show(
         context,
         surface,
-        message: _t('retriedCount', {'n': failed.length}),
-        kind: DownloadNoticeKind.success,
+        message: retried > 0
+            ? _t('retriedCount', {'n': retried})
+            : _t('noFailedToRetry'),
+        kind:
+            retried > 0 ? DownloadNoticeKind.success : DownloadNoticeKind.info,
       );
     }
   }
@@ -546,8 +554,9 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                   IconButton(
                     tooltip: _t('retry'),
                     icon: const Icon(OgLIcons.refresh),
-                    onPressed: () =>
-                        unawaited(widget.surface.retryDownload(task.id)),
+                    onPressed: () async {
+                      await widget.surface.retryDownload(task.id);
+                    },
                   ),
                 if (active || task.status == IxDownloadStatus.queued || paused)
                   IconButton(

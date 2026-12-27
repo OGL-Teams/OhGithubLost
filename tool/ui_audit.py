@@ -120,7 +120,12 @@ PAINT_EXEMPT = {
 
 
 def rel(p: Path) -> str:
-    return str(p.relative_to(ROOT)).replace('\\', '/')
+    # ★ 审计 audit15 批5 #12：支持 `--lib <临时副本>` 时仍输出 `lib/...` 形状的相对
+    #   路径 —— ALLOW / PAINT_EXEMPT 的键是 `lib/...`，否则整份豁免表失效。
+    try:
+        return str(p.relative_to(LIB.parent)).replace('\\', '/')
+    except ValueError:
+        return str(p).replace('\\', '/')
 
 
 def allow_entry(relpath: str):
@@ -217,9 +222,13 @@ def scan() -> list[tuple[str, str, int, str]]:
 
 
 def main() -> int:
+    global LIB
     ap = argparse.ArgumentParser()
     ap.add_argument('--fatal', action='store_true')
+    ap.add_argument('--lib', default='', help='扫描根目录（默认仓库 lib/；门禁自测传临时副本）')
     args = ap.parse_args()
+    if args.lib:
+        LIB = Path(args.lib).resolve()
 
     dart_files = sorted(LIB.rglob('*.dart'))
     if not dart_files:

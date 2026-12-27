@@ -75,7 +75,10 @@ abstract final class OgLStartupIdle {
     // 首帧绘制完成后再延迟一小段：既避开首帧，又不主动 scheduleFrame 空转耗电。
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future<void>.delayed(_kIdleDelay);
-      if (_aborted || _queue.isEmpty) {
+      // ★ 审计 b4a #8①：`_armed` 此前只置 true、从不复位——若回调被错过
+      //   或延迟窗内队列被清空，后续 run() 永远无法重新调度，队列永久停摆。
+      _armed = false;
+      if (_aborted || _queue.isEmpty || _draining || _finished) {
         return;
       }
       OgLAppLog.instance.add(
@@ -95,13 +98,16 @@ abstract final class OgLStartupIdle {
     try {
       while (!_aborted && _queue.isNotEmpty) {
         final _Task item = _queue.removeAt(0);
+        bool timedOut = false;
         try {
           await _invoke(item.task, item.label).timeout(
             _kTaskTimeout,
             onTimeout: () {
+              timedOut = true;
               OgLAppLog.instance.add(
                 '启动',
-                '空闲任务超时：${item.label} · ${_kTaskTimeout.inSeconds}s（已放弃该项）',
+                '空闲任务超时：${item.label} · ${_kTaskTimeout.inSeconds}s'
+                    '（已放弃等待，原任务仍在后台运行，队列停止串行以保证不并发）',
                 severity: OgLNoticeSeverity.warning,
               );
             },
@@ -113,6 +119,13 @@ abstract final class OgLStartupIdle {
             '空闲任务异常：${item.label} · $error',
             severity: OgLNoticeSeverity.warning,
           );
+        }
+        // ★ 审计 b4a #8②：`.timeout` 只放弃等待，原任务仍在后台跑。
+        //   若继续下一项就打破了"串行"承诺，可能与失控任务并发写共享状态
+        //   （PlatformCapabilityRegistry / ModHost）。留痕并停止后续排队任务。
+        if (timedOut && !_aborted) {
+          abort();
+          break;
         }
         // 让出约一帧再跑下一项，避免队列自己变成新的卡顿源。
         await Future<void>.delayed(_kYield);

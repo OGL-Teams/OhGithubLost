@@ -227,6 +227,37 @@ class IxDownloadTask {
       );
 }
 
+/// 下载状态的合法迁移白名单（审计 b4c #1）。
+///
+/// 此前 `_applyStatus` 不做任何校验：`pause()`/`resume()`/`cancel()` 在
+/// 按钮快照与异步落地之间竞态时，能把 `completed`/`failed`/`canceled`
+/// 改写成任意状态（完成记录被抹掉、失败被打回"下载中"）。这里把它收敛成
+/// 一条可单测的纯规则：终态只能经 `retry` 回到 `queued`。
+bool _canDownloadTransition(IxDownloadStatus from, IxDownloadStatus to) {
+  if (from == to) {
+    return true; // 同值重发（幂等通知）合法。
+  }
+  return switch (from) {
+    IxDownloadStatus.queued => to == IxDownloadStatus.running ||
+        to == IxDownloadStatus.paused ||
+        to == IxDownloadStatus.canceled ||
+        to == IxDownloadStatus.failed,
+    IxDownloadStatus.running => to == IxDownloadStatus.paused ||
+        to == IxDownloadStatus.canceled ||
+        to == IxDownloadStatus.failed ||
+        to == IxDownloadStatus.completed,
+    IxDownloadStatus.paused => to == IxDownloadStatus.queued ||
+        to == IxDownloadStatus.running ||
+        to == IxDownloadStatus.canceled ||
+        to == IxDownloadStatus.failed,
+    // 终态：只有「重新入队」（retry）能离开。
+    IxDownloadStatus.completed ||
+    IxDownloadStatus.failed ||
+    IxDownloadStatus.canceled =>
+      to == IxDownloadStatus.queued,
+  };
+}
+
 /// 下载管理器（展示层唯一入口；内部委托平台后端）。
 class IxDownloadManager extends ChangeNotifier {
   /// 创建管理器。
@@ -288,6 +319,13 @@ class IxDownloadManager extends ChangeNotifier {
 
   /// 走分片引擎的任务 → 并发数（重试用同一份参数）。
   final Map<String, int> _rangeConnections = <String, int>{};
+
+  /// 每个任务**当前在途的分片 fetch Future**（审计 b4a #1）。
+  ///
+  /// 新一轮回合在写同一个目标文件之前先 `await` 它：旧回合的取消不是瞬时的
+  /// （进程内还要关闭 socket / 删除临时分片），不等就可能两个 fetch
+  /// 并发写同一个 `targetPath`。
+  final Map<String, Future<void>> _roundFetches = <String, Future<void>>{};
 
   /// 每个任务当前**库入队代次**（= 后端 `roundOf`）：事件代次不符即丢弃。
   /// 重试/重新入队后库会补发上一代的 canceled/failed 事件——
@@ -624,13 +662,43 @@ class IxDownloadManager extends ChangeNotifier {
     );
   }
 
+  /// ★ 审计 b4c #1：终态（已完成 / 失败 / 已取消）任务不再接受
+  ///   pause / resume / cancel —— 此前这些入口能把终态改写成
+  ///   paused / running / canceled（完成记录被抹掉、失败被打成"下载中"）。
+  ///   返回 true = 本次请求整体 no-op（已留 debug 痕）。
+  bool _terminalBlocked(String id, String action) {
+    final IxDownloadTask? snap = _snapshots[id];
+    if (snap == null) {
+      return false; // 未知 id 保持原有行为（交后端/上层自行判定）。
+    }
+    final IxDownloadStatus st = snap.status;
+    if (st != IxDownloadStatus.completed &&
+        st != IxDownloadStatus.failed &&
+        st != IxDownloadStatus.canceled) {
+      return false;
+    }
+    _diagnostics?.debug(
+      'DL',
+      '终态任务忽略$action请求（当前 ${st.name}）：${snap.fileName}',
+      code: 'OGL-DL-412',
+      data: <String, Object?>{'taskId': id},
+    );
+    return true;
+  }
+
   /// 用分片引擎跑一个任务；不支持 / 失败则回退单连接。
   Future<void> pause(String id) async {
+    if (_terminalBlocked(id, '暂停')) {
+      return;
+    }
     final DownloadCancelToken? token = _rangeTokens[id];
     if (token != null) {
       // 分片任务：取消当前分片连接即"暂停"（重试会重新分片拉取）。
       _pausedIds.add(id);
       token.cancel();
+      // ★ 审计 b4a #2：收尾（完整性校验）有窗口——递增尝试号让在途的
+      //   `_finishTask` 立刻变成"过期回合"，不能再把状态改回 completed。
+      _bumpAttempt(id);
       _applyStatus(id, IxDownloadStatus.paused);
       return;
     }
@@ -639,6 +707,8 @@ class IxDownloadManager extends ChangeNotifier {
       return;
     }
     await _backend.pause(id);
+    // ★ 审计 b4a #2：同上，暂停即作废在途收尾。
+    _bumpAttempt(id);
     _applyStatus(id, IxDownloadStatus.paused);
   }
 
@@ -647,6 +717,9 @@ class IxDownloadManager extends ChangeNotifier {
   /// 分片任务没有"库队列"可恢复：重新起一次分片拉取（分片临时文件已在失败时清理，
   /// 因此是**从头发起**；换来的是不出现"假装在续传"的错位文件）。
   Future<void> resume(String id) async {
+    if (_terminalBlocked(id, '继续')) {
+      return;
+    }
     // ★ 只有**本来就在跑分片**的任务才重启分片引擎。
     //   普通单连接库任务（_rangeConnections 里没有记录）必须走
     //   _backend.resume() 续传；此前只要 _specs 里有记录就抢跑
@@ -712,10 +785,16 @@ class IxDownloadManager extends ChangeNotifier {
   /// Web：浏览器已经开始的那次下载**无法被页面中止**（如实告知），
   /// 这里只把任务标记为已取消，不再让它出现在"进行中"。
   Future<void> cancel(String id) async {
+    if (_terminalBlocked(id, '取消')) {
+      return;
+    }
     final DownloadCancelToken? token = _rangeTokens[id];
     if (token != null) {
       _pausedIds.remove(id);
       token.cancel();
+      // ★ 审计 b4a #2：取消即作废在途收尾（否则校验通过后会把 canceled
+      //   覆盖成 completed 并把成品导出到 SAF）。
+      _bumpAttempt(id);
       _applyStatus(id, IxDownloadStatus.canceled);
       return;
     }
@@ -723,6 +802,8 @@ class IxDownloadManager extends ChangeNotifier {
       _rejectUnsupported(id, '中止浏览器下载（仅标记为已取消）');
     }
     await _backend.cancel(id);
+    // ★ 审计 b4a #2：同上。
+    _bumpAttempt(id);
     _applyStatus(id, IxDownloadStatus.canceled);
   }
 
@@ -823,7 +904,11 @@ class IxDownloadManager extends ChangeNotifier {
   }
 
   /// 重试（重新入队）。
-  Future<void> retry(String id) async {
+  ///
+  /// 返回 `true` = 这次重试**真的生效**（已重新入队 / 已发起分片回合）；
+  /// `false` = 被忽略（spec 已清、任务仍在跑）——调用方（如「重试全部失败」）
+  /// 据此按实际成功数汇总，不再一律宣称"已重试 n 项"（审计 b4c #9）。
+  Future<bool> retry(String id) async {
     final IxDownloadSpec? spec = _specs[id];
     if (spec == null) {
       // ★ B4-A-05：静默 return 会让页面「撤销移除」点击毫无反馈。
@@ -832,7 +917,7 @@ class IxDownloadManager extends ChangeNotifier {
         '重试请求落在已不存在的任务上（spec 已清）：$id',
         code: 'OGL-DL-409',
       );
-      return;
+      return false;
     }
     final IxDownloadTask? snap = _snapshots[id];
     if (snap != null &&
@@ -845,7 +930,7 @@ class IxDownloadManager extends ChangeNotifier {
         code: 'OGL-DL-410',
         data: <String, Object?>{'taskId': id},
       );
-      return;
+      return false;
     }
     if (snap != null) {
       _lastSample.remove(id); // 新一轮从 0 开始：旧采样会让速率计算失真
@@ -868,12 +953,15 @@ class IxDownloadManager extends ChangeNotifier {
     final int? connections = _rangeConnections[id];
     if (connections != null && _engine != null && _backend.supportsRanged) {
       _pausedIds.remove(id);
-      await _runRanged(id: id, connections: connections);
-      return;
+      // ★ 审计 b4c #9：这里**不再 await 整个分片回合**（那要等下载跑完才返回，
+      //   页面「重试全部失败」会一直挂着）；只负责发起，返回"是否真的发起"。
+      unawaited(_runRanged(id: id, connections: connections));
+      return true;
     }
     try {
       await _backend.enqueue(spec);
       _libRound[id] = _backend.roundOf(id);
+      return true;
     } catch (error) {
       // ★ C-15：重试时后端入队异常（库未初始化 / 权限 / 磁盘）不得让
       //   任务永远停在 queued —— 置 failed + 留痕，页面如实可见。
@@ -920,6 +1008,9 @@ class IxDownloadManager extends ChangeNotifier {
     _urlCandidates.remove(id);
     _exportedToSaf.remove(id);
     _libRound.remove(id); // 库任务代次表（与 clearFinished 对齐，防 id 复用串代）
+    // ★ 审计 b4c #7：逐表对齐一个都不能漏——此前 `_attempt` 只增不减，
+    //   每个用过的 id 永久留一条，长会话里无界累积。
+    _attempt.remove(id);
     _safeNotify();
   }
 
@@ -950,14 +1041,27 @@ class IxDownloadManager extends ChangeNotifier {
       _expectedSha256.remove(id);
       _urlCandidates.remove(id);
       _exportedToSaf.remove(id);
+      _attempt.remove(id); // ★ 审计 b4c #7：与 remove() 逐表对齐（此前漏清）
     }
     _touchTasksCache();
     _safeNotify();
   }
 
-  void _applyStatus(String id, IxDownloadStatus status) {
+  bool _applyStatus(String id, IxDownloadStatus status) {
     final IxDownloadTask? snap = _snapshots[id];
     if (snap != null) {
+      // ★ 审计 b4c #1：状态机只走白名单（终态不可被 pause/resume/cancel
+      //   改写）。不合法者留 debug 痕并 no-op，绝不静默改状态。
+      if (!_canDownloadTransition(snap.status, status)) {
+        _diagnostics?.debug(
+          'DL',
+          '拒绝非法状态迁移：${snap.status.name} → ${status.name}'
+              '（${snap.fileName}）',
+          code: 'OGL-DL-411',
+          data: <String, Object?>{'taskId': id},
+        );
+        return false;
+      }
       _snapshots[id] = snap.copyWith(status: status);
       _touchTasksCache();
       _safeNotify();
@@ -965,7 +1069,9 @@ class IxDownloadManager extends ChangeNotifier {
       if (status == IxDownloadStatus.completed) {
         unawaited(_maybeExportToSaf(id));
       }
+      return true;
     }
+    return false;
   }
 
   void _emitState(String id, IxDownloadStatus status) => OgLDomainBus.emit(
@@ -991,11 +1097,15 @@ class IxDownloadManager extends ChangeNotifier {
     }
     // ★ 代次守卫：只认当前这一轮入队的事件。迟到的旧代事件
     //   （被 cancel 的旧库任务补发的 canceled/failed）直接丢弃。
+    // ★ 审计 b4c #8：未标代次（round == 0）的事件不等于无效——已有 `_libRound`
+    //   时按「不匹配」处理（此前 round == 0 整条跳过代次校验）。
+    final int? curRound = _libRound[id];
     if (event.round > 0) {
-      final int? cur = _libRound[id];
-      if (cur != null && event.round != cur) {
+      if (curRound != null && event.round != curRound) {
         return;
       }
+    } else if (curRound != null && curRound > 0) {
+      return;
     }
     final IxDownloadStatus? status = event.status;
     if (status != null) {
@@ -1004,6 +1114,19 @@ class IxDownloadManager extends ChangeNotifier {
         //   `_finishTask`（先校验完整性，再宣告完成、导出 SAF）；
         //   它内部的幂等守卫保证只走一次。
         unawaited(_finishTask(id));
+        return;
+      }
+      // ★ 审计 b4c #8：状态事件必须有终态守卫——已完成的任务不得被迟到 /
+      //   未标代次的事件降回 failed / paused / canceled（还会推一条假失败
+      //   通知）。只有 `completed` 这一种终态在这里值得放行（见上），其余
+      //   一律丢弃并留 debug 痕。
+      if (snap.status == IxDownloadStatus.completed) {
+        _diagnostics?.debug(
+          'DL',
+          '已完成任务忽略迟到状态事件：${status.name}（${snap.fileName}）',
+          code: 'OGL-DL-413',
+          data: <String, Object?>{'taskId': id, 'round': event.round},
+        );
         return;
       }
       final IxDownloadError? err = _errorOfDescription(event.error);
@@ -1087,8 +1210,13 @@ class IxDownloadManager extends ChangeNotifier {
       token.cancel();
     }
     _rangeTokens.clear();
+    _roundFetches.clear();
     _subscription?.cancel();
     _backend.dispose();
+    // ★ 审计 b4b #2：`DownloadEngine.close()` 是全仓零调用的契约方法——
+    //   `OgLRangeDownloader` 自建的 `HttpClient` 连接池因此永不释放。管理器
+    //   是引擎的所有者（装配根注入一个专用实例），回收时负责关闭。
+    _engine?.close();
     super.dispose();
   }
 }

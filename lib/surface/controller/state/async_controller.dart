@@ -289,6 +289,13 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     if (_error == null) {
       return;
     }
+    // ★ 审计 b4c #18：**从未成功加载过**时错误态是唯一的恢复入口（错误页 +
+    //   重试按钮）。清掉它会得到 `hasLoaded == false && error == null` →
+    //   `AsyncView` 落进骨架分支（无错误、无重试、永远"加载中"）。
+    //   首屏失败只能靠重试离开，这里直接 no-op。
+    if (!_loadedOk && _data == null) {
+      return;
+    }
     _error = null;
     _notify();
   }

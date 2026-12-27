@@ -24,6 +24,8 @@ extension on IxDownloadManager {
     //   旧回合的号也不会再发出去）。
     final int myRound = ++_roundSeq;
     _roundOf[id] = myRound;
+    // ★ 审计 b4a #1：记下上一回合的 fetch Future（下面在起本轮 fetch 前 await 它）。
+    final Future<void>? previousFetch = _roundFetches[id];
     final DownloadEngine engine = _engine!;
     final List<String> candidates = _urlCandidates[id] ?? <String>[spec.url];
     final DownloadCancelToken token = engine.newCancelToken();
@@ -84,6 +86,25 @@ extension on IxDownloadManager {
       return;
     }
 
+    // ★ 审计 b4a #1：写同一 targetPath 之前，先等**上一回合的 fetch 彻底退出**。
+    //   取消现在会立刻 abort 在途连接（`OgLCancelListenerToken`），等待通常只有
+    //   几十毫秒；不等待就会出现两个 fetch 并发写同一个目标文件。
+    if (previousFetch != null) {
+      try {
+        await previousFetch;
+      } catch (_) {
+        // 旧回合的失败与新回合无关。
+      }
+      // 等待期间用户可能又点了暂停 / 取消，或第三个回合接管：重新过一遍闸门。
+      if (_roundOf[id] != myRound) {
+        return;
+      }
+      if (!_snapshots.containsKey(id)) {
+        _rangeTokens.remove(id);
+        return;
+      }
+    }
+
     // A-1：探测（15s 超时窗口）期间用户可能点了取消 / 暂停——
     //   快照状态已变，这里必须中止，绝不能把"已取消"覆盖回 running
     //   （回退单连接同样要受此闸门约束）。
@@ -131,18 +152,36 @@ extension on IxDownloadManager {
     _safeNotify();
 
     try {
-      await engine.fetch(
+      final Future<void> fetchFuture = engine.fetch(
         DownloadRequest(
           url: uri,
           targetPath: snap.savePath,
           total: probe.total!,
           headers: spec.headers,
           connections: connections,
+          // ★ 审计 b4a #1：把回合号交给引擎，临时分片按回合隔离
+          //   （`<目标>.part<round>_<i>`），旧回合的清理不会再删新回合的分片。
+          round: myRound,
         ),
         cancel: token,
         onProgress: (int received, int total) =>
             _applyRangeProgress(id, received, total, round: myRound),
       );
+      // 下一回合要等这次 fetch 彻底退出（见 _runRanged 开头）。
+      _roundFetches[id] = fetchFuture;
+      try {
+        await fetchFuture;
+      } finally {
+        if (identical(_roundFetches[id], fetchFuture)) {
+          _roundFetches.remove(id);
+        }
+      }
+      // ★ 审计 b4a #2：收尾（完整性校验 / SHA-256）有窗口，期间用户点了
+      //   取消或暂停——绝不能再宣告 completed（否则"取消"的成品仍会导出到
+      //   SAF 并弹"下载完成"通知）。
+      if (token.isCancelled) {
+        throw const DownloadCanceled();
+      }
       _applyRangeProgress(id, probe.total!, probe.total!, round: myRound);
       // 先校验完整性再宣告完成（校验不过则判失败，且不导出到 SAF）。
       await _finishTask(id);
@@ -150,6 +189,13 @@ extension on IxDownloadManager {
       // 回合校验（A-2）：这枚 token 已被新一轮接管（resume/retry），
       // 旧轮的一切回调必须静默退出——绝不能用旧轮的取消覆盖新轮的 running。
       if (_roundOf[id] != myRound) {
+        return;
+      }
+      // ★ 审计 b4a #2：只有**确实被取消**（pause/cancel 调过 token.cancel()）
+      //   才改写状态。收尾（完整性校验）窗口里 pause/cancel 已经把状态写成
+      //   paused/canceled 并递增了尝试号；此时若不分青红皂白再 `_applyStatus`，
+      //   就会在"已完成"等非法迁移上触发 OGL-DL-411 噪音。
+      if (!token.isCancelled) {
         return;
       }
       _applyStatus(
@@ -231,6 +277,12 @@ extension on IxDownloadManager {
       if (_roundOf[id] == myRound && identical(_rangeTokens[id], token)) {
         _rangeTokens.remove(id);
         _pausedIds.remove(id);
+        // ★ 审计 b4c #6：成功收口的任务不再留着 `_rangeConnections` 条目——
+        //   否则 `connectionsOf()` 对已完成任务仍报「N 线程」，`resume()`
+        //   也会把陈旧表项当成"本来是分片任务"。
+        if (_snapshots[id]?.status == IxDownloadStatus.completed) {
+          _rangeConnections.remove(id);
+        }
       }
     }
   }
@@ -306,6 +358,12 @@ extension on IxDownloadManager {
       await _backend.enqueue(fallback);
       _libRound[id] = _backend.roundOf(id);
     } catch (error) {
+      // ★ 审计 b4c #5：`await _backend.enqueue(fallback)` 失败后同样要过回合闸门——
+      //   同函数上面两处都复检了，只有这里漏：用户"暂停/重试"接管后，
+      //   旧轮的迟到异常会把新回合打成 failed（假失败）。
+      if (_disposed || _roundOf[id] != round) {
+        return;
+      }
       _diagnostics?.error(
         'DL',
         '回退单连接失败：${spec.fileName}（$error）',

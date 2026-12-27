@@ -306,6 +306,11 @@ Future<void> _ogLMainBody() async {
     surfaceModule,
   ];
 
+  // ★ 审计 b4a #10：`.timeout` 只放弃等待，不取消底层 Future。超时后必须
+  //   主动关停内核（并阻止在途 `onRegister/onStart` 继续装配），否则后台
+  //   仍会注册定时器 / 启动重放并往已显示的失败页写状态；完整性校验
+  //   也不再被 `_aborted` 屏蔽。
+  bool bootAborted = false;
   try {
     OgLAppLog.instance.step('启动', '内核引导（${modules.length} 个模块）…');
     // ★ 批 9 交叉 X-04：真实装配必须到齐 L1/L2/L3 三座层桥。
@@ -318,7 +323,13 @@ Future<void> _ogLMainBody() async {
         ModuleLayer.domain.key,
         ModuleLayer.surface.key,
       },
-    ).timeout(const Duration(seconds: 15));
+    ).timeout(const Duration(seconds: 15), onTimeout: () {
+      bootAborted = true;
+      throw TimeoutException('内核引导超过 15 秒', const Duration(seconds: 15));
+    });
+    if (bootAborted) {
+      return;
+    }
     lap('内核引导');
     OgLAppLog.instance.result(
       '启动',
@@ -462,7 +473,12 @@ Future<void> _ogLMainBody() async {
       try {
         warmed = await OgLShaderWarmUp.runBlocking(level: warmLevel).timeout(
           OgLShaderWarmUp.deadline + const Duration(seconds: 10),
-          onTimeout: () => false,
+          onTimeout: () {
+            // ★ 审计 b4a #10：`.timeout` 不取消底层 Future；标记放弃，
+            //   让在途预热在下一阶段前退出，不与失败页争抢栅格线程。
+            OgLShaderWarmUp.abandon();
+            return false;
+          },
         );
       } catch (error) {
         OgLAppLog.instance.failure('启动', '着色器预热', error);
@@ -599,24 +615,37 @@ Future<void> _ogLMainBody() async {
     //   diagnostics.warn → 既有 OgLDiagnosticsNoticeSink → 通知中心 + 磁盘日志，
     //   与 CI 离线门禁互补（用户设备上此刻的真实状态）。组合根允许直接取
     //   两层 guard；展示层仍只经 SurfaceBridge。
+    // ★ 审计 b4a #9：周期门禁（30s）与空闲队列共用同一入口；加防重入，
+    //   单次门禁（含磁盘探针 IO）超过 30s 时不再叠加并发执行（DiskGuard
+    //   持有 _warnCount/_errorCount/_emitting 等可变字段）。
+    bool gatesInFlight = false;
     Future<void> runRuntimeGates() async {
-      // 两层 guard 在各自 Module.onRegister 里注册；取不到视为尚未装配，跳过。
-      for (final Object Function() lookup in <Object Function()>[
-        () => kernel.di.resolve<NetGuard>(),
-        () => kernel.di.resolve<DiskGuard>(),
-      ]) {
-        try {
-          final Object guard = lookup();
-          if (guard is NetGuard) {
-            await guard.check();
-          } else if (guard is DiskGuard) {
-            await guard.check();
+      if (gatesInFlight) {
+        return;
+      }
+      gatesInFlight = true;
+      try {
+        // 两层 guard 在各自 Module.onRegister 里注册；取不到视为尚未装配，跳过。
+        for (final Object Function() lookup in <Object Function()>[
+          () => kernel.di.resolve<NetGuard>(),
+          () => kernel.di.resolve<DiskGuard>(),
+        ]) {
+          try {
+            final Object guard = lookup();
+            if (guard is NetGuard) {
+              await guard.check();
+            } else if (guard is DiskGuard) {
+              await guard.check();
+            }
+          } on KernelDiError {
+            // 模块未注册（如安全模式隔离）——不是门禁失败，跳过。
+          } catch (error) {
+            diagnostics.warn('GATE', '运行时门禁巡检异常：$error',
+                code: 'OGL-RUNTIME-G00');
           }
-        } on KernelDiError {
-          // 模块未注册（如安全模式隔离）——不是门禁失败，跳过。
-        } catch (error) {
-          diagnostics.warn('GATE', '运行时门禁巡检异常：$error', code: 'OGL-RUNTIME-G00');
         }
+      } finally {
+        gatesInFlight = false;
       }
     }
 
@@ -697,6 +726,21 @@ Future<void> _ogLMainBody() async {
       severity: OgLNoticeSeverity.critical,
     );
     OgLStartupIdle.abort();
+    // ★ 审计 b4a #10：超时只是放弃等待（`kernel.boot` 底层仍在后台跑），
+    //   主动关停内核以撤销已注册的订阅 / 定时器 / 重放，防止后台继续装配
+    //   并往失败页写状态；之后照常跑一次延后完整性校验（fail-closed）。
+    if (bootAborted) {
+      try {
+        await kernel.shutdown().timeout(const Duration(seconds: 5));
+      } catch (shutdownError) {
+        OgLAppLog.instance.add(
+          '启动',
+          '超时后关停内核未完成：$shutdownError',
+          severity: OgLNoticeSeverity.warning,
+        );
+      }
+      unawaited(_verifyDeferredIntegrityLater(kernel));
+    }
     // ★ 用户只看到人话：堆栈进日志（上一行已写 ERR），不进失败页。
     runApp(const OgLBootFailureApp(
       message: '启动流程出现未预期异常，已停止加载。\n'

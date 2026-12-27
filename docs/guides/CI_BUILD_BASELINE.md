@@ -21,9 +21,12 @@
 | 其余 10 余项 Python 门禁 | 各 0~1s |
 | **步骤合计** | **96s** |
 
-结论：**CI 本来就快**，瓶颈不在质量门。任何"拆分 CI job""并行跑门禁"
-的改动都是负收益（额外调度开销 > 门禁本身）。
-`ui-shots` 产物被 `release-verify.yml` 消费，也不能把上传拆走。
+结论（已按 2026-12-27 的现状更新，audit15 批5 #8）：单 job 串行时期的步骤合计
+只有 96s，真正的墙钟在 setup（安装 Flutter 15s）+ checkout。**2026-12-27 起已把
+只读门禁拆成 `audits` 4 片矩阵（shard 0–3，共 28 个步骤）**，与 quality job 的
+Flutter 步骤并行 —— 这条拆分已落地，请勿按旧结论改回去。
+`ui-shots` 产物由 `ci.yml` 自己上传存档（保留 14 天），**`release-verify.yml` 并不
+消费它**：发布核验的 `ui-shots` job 自己跑测试、自己产 `ui-shots-<tag>`。
 
 ### Build（`build.yml`，当前 Android-only 5 腿，run 42716766965 与 42834046744）
 
@@ -42,11 +45,11 @@
 
 | 改动 | 针对的问题 | 预期 |
 |---|---|---|
-| `build.yml` 缓存 `~/.gradle/{caches,wrapper}` + `ANDROID_SDK_ROOT/{ndk,cmake}` | 每腿重下 Gradle 依赖与 **~2GB NDK**；本次还出现 `Error on ZipFile unknown archive` 损坏下载导致整腿作废 | 第二次起每腿省 2~4 分钟，且绕开重复下载 |
+| `build.yml` 只缓存 `~/.gradle/caches/modules-2`、`~/.gradle/wrapper/dists` 与 `~/.gradle/caches/build-cache-1`（仅 AAB 腿独占 save）；`restore-keys` 只回退**同一 `FLUTTER_VERSION`** 内的依赖哈希 | 每腿重下 Gradle 依赖；SDK 的 `ndk` / `cmake` **禁止缓存**（见下节「第二次失败」：4078 MB、tar 权限错误、5 腿全白下载），`ci_config_audit.py` 强制 | 第二次起每腿省 2~4 分钟 |
 | `build.yml` 缓存 arm64 两腿的 Flutter SDK（路径用 `~`） | Windows 124s / Linux 27s 的 clone 与首次工具编译每次重来 | 命中后跳过 `git clone` |
 | `build.yml` 产物压缩并行化 | 85s 串行 | ~15s |
 | `build.yml` push 加 `paths-ignore` | 纯文档提交（v12.5.1 / v12.5.2 的 `changed/` 归档）也跑 Android 5 腿矩阵 | 这类推送完全不触发 Build |
-| `ci.yml` 缓存 `.dart_tool/package_config.json` | 依赖树重复解析 | 数秒 |
+| ~~`ci.yml` 缓存 `.dart_tool/package_config.json`~~（audit15 批5 #13 **已移除**） | 命中收益约等于 0：`flutter pub get` 本就会重写该文件，`~/.pub-cache` 未缓存；`restore-keys: pubspec-` 裸前缀还会恢复不匹配的解析结果；`pubspec.lock` 被忽略、依赖无锁 | 去掉一条骗人的缓存 |
 | `web.yml` 缓存 `~/.pub-cache` 与 `.dart_tool` | wasm/js 双构建各解析一遍依赖 | 数秒~数十秒 |
 | `tool/ci_config_audit.py` 接进质量门 | 缓存键/路径/并行压缩写坏只有跑一次 7 分钟才发现 | 离线 0.1s 拦下 |
 
@@ -56,8 +59,9 @@
   外部 fork PR 拿不到仓库 secrets，build 整条跳过（不判红）；`workflow_dispatch` 不受 paths 过滤（正式发布照常全平台）。
 - `.github/workflows/**`、`lib/`、`tool/`、`pubspec.yaml` 不在忽略列表：
   改到构建配置本身**必然**触发 Build 验证。
-- 缓存键绑定 `FLUTTER_VERSION` + 「去掉 `version:` 行后的 pubspec sha256 前 16 位」（发版改版本号不再冷缓存），
-  并带 `restore-keys` 前缀回退；依赖变更不会用到旧缓存。
+- 缓存键绑定 `FLUTTER_VERSION` + 「去掉 `version:` 行后的 pubspec sha256 前 16 位」（发版改版本号不再冷缓存）；
+  `restore-keys` 只允许「同 `FLUTTER_VERSION` + 任意依赖哈希」这一层回退（**禁止**无版本段的裸前缀，
+  否则升级 Flutter 会加载上一版的 Gradle/AGP/Kotlin 制品与编译缓存）。`ci_config_audit.py` 强制。
 - 缓存路径不许写死平台专属绝对路径（Windows arm64 的 HOME 与 Linux 不同），
   一律用 `~` 或 `env.*`——由 `ci_config_audit.py` 强制。
 - 并行压缩的 `wait` **必须逐个取退出码**：`wait` 不带参数只返回最后一个

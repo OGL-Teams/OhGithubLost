@@ -62,7 +62,7 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 | --- | --- | --- |
 | Android | 支持 | 4 架构 APK（arm64-v8a / armeabi-v7a / x86_64 / universal）+ AAB |
 | Windows | 源码支持（当前仅发布 Android 产物） | x64 / arm64 |
-| Linux | 源码支持（当前仅发布 Android 产物） | x64 / arm64；deb / AppImage（x64 另有 rpm）；**glibc ≥ 2.35** |
+| Linux | 源码支持（当前仅发布 Android 产物） | 源码：x64 / arm64，**glibc ≥ 2.35**；当前不发布 Linux 安装包 |
 | Web | 支持 | <https://oghapp.344977.xyz/> (dart2wasm 主载，dart2js 兜底) |
 | macOS / iOS | 弃用 | 最后支持版本 v5.3.0 |
 
@@ -70,16 +70,16 @@ OhGithubLost（简称 OGL）把 GitHub 的日常操作收进一个本地应用�
 
 ## 安装
 
-从 [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases) 下载。除 Linux 安装包（deb / rpm / AppImage）外，每个产物同时提供 `.zip` 与 `.7z`（极限压缩），任选其一。
+从 [**Releases**](https://github.com/OGL-Teams/OhGithubLost/releases) 下载。当前发布产物只有 Android；每个产物同时提供 `.zip` 与 `.7z`（极限压缩），任选其一。
 
 | 平台 | 文件 | 安装 |
 | --- | --- | --- |
 | Android | `OGL-<version>-Android.<abi>.zip` / `.AAB.zip` / `OGL-<version>-Android.universal-APK.zip` | 解压后安装 APK |
 | Windows | `OGL-<version>-Windows.<arch>.zip` | 运行解压目录下的 `oghl.exe` |
-| Linux | `ohgithublost_<version>_amd64.deb` / `ohgithublost_<version>_arm64.deb`、`ohgithublost-<version>-amd64.AppImage` / `-arm64.AppImage`（x64 另有 `ohgithublost-<version>-1.x86_64.rpm`） | `sudo dpkg -i *.deb` 或 `sudo rpm -i *.rpm`；AppImage 直接运行（无需 FUSE） |
+| Linux | 当前不发布安装包（deb / rpm / AppImage 均不再生成） | 源码支持，见「平台支持」与「从源码构建」 |
 | Web | 在线访问 | <https://oghapp.344977.xyz/> |
 
-`<version>` 在 `OGL-` 前缀资产中形如 `v27.0.0`；Linux 安装包与 AppImage 不含 `v`（形如 `ohgithublost_27.0.0_amd64.deb`）；`<arch>` 形如 `x64` / `arm64`。
+`<version>` 在 `OGL-` 前缀资产中形如 `v27.0.0`；`<arch>` 形如 `x64` / `arm64`。
 
 ## 从源码构建
 

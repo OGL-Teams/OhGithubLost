@@ -45,7 +45,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 ## 1c. 架构门禁（v28 新增，统一清单 `tool/gate_manifest.json`）
 
 统一入口：`python3 tool/gate_runner.py [--category arch|style|content|build|size|state] [--only <id>] [--json] [--fatal] [--upgrade-warn]`，
-或 `tool/gates.sh`。清单 **33 支**（v28 30 支 + v3 Phase 0 3 支），级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
+或 `tool/gates.sh`。清单 **34 支**（以 `python3 tool/gate_runner.py --list` 为准：v28 30 支 + v3 Phase 0 3 支 + `arch.domain_result` 1 支），级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
 
 | 名称 / Name | 命令 / Command | 扫描什么 / Scans | 判据 / Criterion | 分级 |
 | --- | --- | --- | --- | --- |
@@ -60,7 +60,11 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | DomainResult 覆盖 / domain_result | `python3 tool/domain_result_coverage.py --fatal` | `lib/domain`、`lib/surface` 中 `Future<DomainResult` 出现处 | `Future<DomainResult` ≥ 5 且覆盖 ≥ 2 文件；输出 `DomainResult 覆盖：N 处 / M 文件` | fatal |
 | 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 22 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
 
-> 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步（`arch_audit`、`gate_i18n_shards` 已进 `ci.yml`；WARN 汇总步 `gate_runner --category size --category state --level warn`）。
+> 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步。
+> 当前 CI 里没有「WARN 汇总步」：warn 级门禁（`size.arch_snapshot` / `size.warn` / `state.pages` /
+> `content.i18n_dead`）分别落在 `audits` shard 2（`arch_snapshot --check`）与 `gate_of_gates` 间接执行
+> （`warn_audit` / `state_audit` / `i18n_dead_keys`）。`gate_runner --category size --category state --level warn`
+> 是**本地**可用的等价汇总命令（`tool/gates.sh size` 等）。
 
 ## 2. 辅助检查与工具 / Supporting checks
 
@@ -78,18 +82,30 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 
 ## 3. CI 实际执行顺序 / CI execution order
 
-`.github/workflows/ci.yml` 的 quality job 按顺序执行门禁（每步失败写入 `/tmp/strict_failures.txt`，
-终审统一 fail）：`layer_audit` → `surface_audit` → `contract_audit` → `gate_of_gates` → `facade_audit` →
-`action_pin_audit` → `motion_coverage_audit` → `ci_config_audit` → `version_sync` →
-`i18n_scan --check` → `motion_audit` → `ui_audit` → `perf_audit` → `ux_copy_audit` →
-`log_fidelity_audit` → `size_audit` → `i18n_key_audit` → `readme_fact_audit` →
-`dart_syntax_audit` → `voice_audit` → `legal_audit` → `docs_audit` → `stats_chart --selftest` →
-`inject_platform_spec_selftest` → `dart format` → `sort_imports --dry-run --fatal` →
-`check_content --check` → `flutter analyze` → `flutter test` → 严格模式终审。
+`.github/workflows/ci.yml` 分两组（每步失败写入 `/tmp/strict_failures.txt`，各自终审统一 fail）：
 
-`build.yml`（发布构建）额外执行：Android ABI 产物版本号护栏（`aapt dump badging`）、
+**quality job**（有 dart 环境）：`flutter pub get` → `gate_runner --only build.dart_syntax,build.format`
+（= `dart_syntax_audit --fatal` + `dart format --language-version=3.6 --set-exit-if-changed --output=none lib test`）
+→ `sort_imports --dry-run --fatal` → `check_content --check` → `flutter analyze --fatal-infos --fatal-warnings`
+→ `flutter test --reporter expanded` → 严格模式终审 → 上传 `ui-shots` 截图（`if-no-files-found: warn`）。
+
+**audits 分片**（只读门禁，4 片并行，无 dart）：
+
+| 分片 | 门禁 |
+| --- | --- |
+| shard 0 | `layer_audit` / `gate_i18n_shards` / `action_pin_audit` / `i18n_scan --check` / `ux_copy_audit` / `readme_fact_audit` / `docs_audit` |
+| shard 1 | `surface_audit` / `motion_coverage_audit` / `motion_audit` / `log_fidelity_audit` / `stats_chart --selftest` |
+| shard 2 | `contract_audit` / `gate_of_gates` / `ci_config_audit` / `ui_audit` / `size_audit` / `arch_snapshot --check` / `voice_audit` / `inject_platform_spec_selftest` |
+| shard 3 | `arch_audit` / `facade_audit` / `version_sync` / `perf_audit` / `i18n_key_audit` / `legal_audit` / `contract_diff_audit` / `domain_result_coverage` |
+
+`contrast_audit` / `event_code_audit` / `warn_audit` / `state_audit` / `i18n_dead_keys` 由 `gate_of_gates` 间接执行。
+`audit15 批5 #1`：`contract_diff_audit` / `domain_result_coverage`（fatal）与 `arch_snapshot --check`（warn）
+此前只在 manifest 登记、CI 从不执行，现已分别进 shard 3 / shard 2。
+
+`build.yml`（发布构建）额外执行：Android 版本护栏（APK 用 `aapt dump badging` 读 `versionName` +
+`versionCode`；AAB 腿读 `build/app/outputs/bundle/release/output-metadata.json`）、
 网络权限护栏（UTF-16LE 扫描 `INTERNET` 等）、`verify_apk_cert.py`、
-`verify_boot_define.py dart_define.json`（Android arm64-v8a + Linux x64 两腿）。
+`verify_boot_define.py dart_define.json`（apk 腿）、发布 job 的产物按名单对账（11 个目录 × zip/7z）。
 
 本地最小自检 / Minimal local self-check：
 

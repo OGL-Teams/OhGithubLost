@@ -546,7 +546,7 @@ class SurfaceBridge {
   Future<void> resumeDownload(String id) => downloads.resume(id);
 
   /// 重试某个失败下载。
-  Future<void> retryDownload(String id) => downloads.retry(id);
+  Future<bool> retryDownload(String id) => downloads.retry(id);
 
   /// ★ C-05：撤销「移除」——把快照原样放回列表。
   /// `remove()` 已清 spec/快照，`retry(id)` 找不到记录是死路；

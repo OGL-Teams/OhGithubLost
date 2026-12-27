@@ -253,7 +253,7 @@
         "tool/ci_config_audit.py",
         "--fatal"
       ],
-      "desc": "workflow 缓存/权限/并行压缩"
+      "desc": "workflow 缓存键/回退键/权限最小化/超时/并行压缩/签名指纹对账"
     },
     {
       "id": "build.action_pin",
@@ -313,7 +313,7 @@
         "tool/gate_of_gates.py",
         "--fatal"
       ],
-      "desc": "元门禁：13 支门禁在错 CWD 下仍有能力且可被反例拦下"
+      "desc": "元门禁：22 支门禁在错 CWD 下仍有能力且可被反例拦下（含 v28 与 v3 契约/事件码门禁）"
     },
     {
       "id": "size.audit",

@@ -41,11 +41,11 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.47.5'
-  # dart2wasm 现代浏览器覆盖率已经 ≥ 95%，CI 同时产出 js 兜底主要给
-  # 老 Safari / 没有 wasm GC 的浏览器用。双构建使 CI 时间 +50%~80%、
-  # artifact 体积 +50%（~7 MB → ~10 MB），但避免单一产物策略失败时
-  # 整体不可用。关闭后只走 dart2js 单构建（旧行为）。
-  WASM_SUPPORTED: 'true'
+# ★ 审计 audit15 批5 #23：这里原有一个 `WASM_SUPPORTED: 'true'` 开关，全仓没有
+#   任何 step/if 引用它 —— 运维把它改成 'false' 想回退到 dart2js 单构建时毫无
+#   效果（Build wasm / Publish to app/wasm 都无条件执行）。既然单构建回退路径
+#   从未实现，就不要留一个骗人的死配置：一律双构建（dart2wasm 主载 +
+#   dart2js 兜底，两者对旧浏览器的取舍见下方「双构建策略」注释）。
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
   build-web:
     name: build web
     runs-on: ubuntu-latest
-    timeout-minutes: 30  # 单构建（dart2js），wasm 待 transitive dep 升级
+    timeout-minutes: 45  # 双构建（dart2wasm 主载 + dart2js 兜底）——30 分钟只够单构建
     # 推送 app/ 走 PAT（secrets.OGL_WEB_PUSH_TOKEN），GITHUB_TOKEN 只需只读。
     permissions:
       contents: read

@@ -70,6 +70,7 @@ class DownloadRequest {
     required this.total,
     this.headers = const <String, String>{},
     this.connections = 4,
+    this.round = 0,
   });
 
   /// 源地址。
@@ -86,6 +87,14 @@ class DownloadRequest {
 
   /// 并发连接数。
   final int connections;
+
+  /// 回合号（调用方全局单调递增；0 = 未标记）。
+  ///
+  /// 实现方据此把临时文件按**回合**隔离（`<目标>.part<round>_<i>`）：
+  /// 上一回合的取消不是瞬时的（在途 HTTP 可能还要几十毫秒才退出），
+  /// 若两回合共用同一批 `.partN`，旧回合的清理会删掉新回合正在写的内容
+  /// （审计 b4a #1）。
+  final int round;
 }
 
 /// 下载引擎（硬件层实现，逻辑层只认这个接口）。

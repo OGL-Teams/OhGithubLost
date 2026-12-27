@@ -256,8 +256,41 @@ class _RepoPageState extends State<RepoPage> {
   /// [OgLNotifier.warning] 失败与"被拦下"（权限不足、目标不存在、写回失败…）。
   OgLNotifier get _notifier => OgLNotifier(ScaffoldMessenger.of(context));
 
+  /// 写操作（星标 / fork）前的登录判定。
+  ///
+  /// ★ 审计 b4c #16：游客态 / 无激活账号时直接发请求只会吃 401，再被翻译成
+  ///   「令牌失效/未授权」——用户以为应用坏了。这里前置拦下并如实说"先登录"。
+  ///   读取账号本身也可能失败（安全存储异常），同样要兜住并留痕。
+  Future<bool> _ensureSignedIn(String message) async {
+    GhAccount? account;
+    try {
+      account = await widget.surface.domain.auth.activeAccount();
+    } catch (error) {
+      if (mounted) {
+        _notifier
+            .warning(repoT('actionFailed', {'error': ogLUserError(error)}));
+      }
+      return false;
+    }
+    if (!mounted) {
+      return false;
+    }
+    if (widget.surface.domain.auth.isGuest || account == null) {
+      _notifier.warning(message);
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _toggleStar() async {
     if (_starBusy) {
+      return;
+    }
+    if (!await _ensureSignedIn(
+        OgLI18n.instance.t('settings', 'starLoginFirst'))) {
+      return;
+    }
+    if (!mounted) {
       return;
     }
     _starGeneration++;
@@ -376,6 +409,13 @@ class _RepoPageState extends State<RepoPage> {
 
   Future<void> _fork() async {
     if (_forkBusy) {
+      return;
+    }
+    // ★ 审计 b4c #16：fork 是写操作，游客态先拦下（否则只能吃 401）。
+    if (!await _ensureSignedIn(OgLI18n.instance.t('settings', 'notLoggedIn'))) {
+      return;
+    }
+    if (!mounted) {
       return;
     }
     // ★ 前置校验：GitHub 不允许 fork 自己的仓库（返回 422，且此前错误被

@@ -16,6 +16,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# ★ 审计 audit15 批5 #22：Flutter 版本此前在 4 支 workflow 各写一遍，本文件还
+#   直接写死 flutter-version —— 升版漏改一处就让 CI 与发布产物用不同 SDK。
+#   现在统一走 env 引用，由 tool/readme_fact_audit.py 断言全部 workflow 一致。
+env:
+  FLUTTER_VERSION: '3.47.5'
+
 # ★ 严格模式（2026-11-07）：所有审计步骤继续执行，失败全部收集，最后统一 fail。
 # 旧版某一步 fail 后后续步骤全部跳过，一次只暴露一个错误——
 # 现在每步都跑完，报告里能看到全部问题，修复者一次改完而不是挤牙膏。
@@ -30,30 +36,21 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
-          flutter-version: '3.47.5'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
-      # ★ 缓存依赖解析结果（2026-11-10 加）：CI 实测总 96s，其中
-      #   「静态分析」15s +「单元测试」40s 占 55s。两次运行之间 pubspec
-      #   往往没变，.dart_tool/package_config.json 可直接复用，
-      #   省掉依赖树的重复解析（多语言分片多时这一项并不便宜）。
-      - name: Hash dependency manifest
-        # 与 build.yml 同款：去掉 version 行再哈希（发版改版本号不使缓存失效）。
-        id: deps
-        shell: bash
-        run: |
-          H=$(grep -v '^version:' pubspec.yaml | sha256sum | cut -c1-16)
-          echo "hash=$H" >> "$GITHUB_OUTPUT"
-
-      - name: Cache .dart_tool
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .dart_tool/package_config.json
-          key: pubspec-${{ steps.deps.outputs.hash }}
-          restore-keys: |
-            pubspec-
-
+      # ★ 审计 audit15 批5 #13：此处原有一个 `.dart_tool/package_config.json`
+      #   缓存（2026-11-10 加），`restore-keys: pubspec-` 是裸前缀回退，可命中
+      #   任意旧哈希的条目；而紧随其后的 `flutter pub get` 本来就会重写这份
+      #   package_config，`~/.pub-cache` 又不在缓存里 —— 命中收益约等于 0，
+      #   还会把与当前 pubspec 不匹配的解析结果恢复进来。
+      #   另外 `.gitignore` 忽略了 `pubspec.lock`（依赖解析没有锁文件），缓存键
+      #   只能哈希 pubspec.yaml：同一 commit 两次构建的传递依赖版本不保证一致。
+      #   收益与保证都拿不到，故删掉这一步（`flutter pub get` 每次全新解析，
+      #   与本地行为一致），不再保留一条骗人的「省解析」缓存。
+      #   要恢复可复现解析：先提交 pubspec.lock，再把哈希改成
+      #   hashFiles('pubspec.yaml','pubspec.lock') 并加回精确键（不带 restore-keys）。
       - name: Flutter version
         run: flutter --version
 
@@ -65,28 +62,19 @@ jobs:
           flutter pub get || echo "FAIL: flutter pub get（依赖解析失败，多为 pub.dev 网络瞬态；重跑即可）" >> /tmp/strict_failures.txt
         if: always()
 
-      # ★ 统一门禁（审计 b4c P1-1/P1-2）：gate_runner 跑 gate_manifest 全部 34 支
-      #   （warn 级只告警不阻断）。与 flutter 步骤同 job：其中 build.dart_syntax /
-      #   build.format 依赖 dart，audits 分片 job 没有 dart 环境。
+      # ★ 统一门禁入口（审计 b4c P1-1/P1-2）：本步只跑依赖 dart 的 2 支
+      #   （build.dart_syntax = dart_syntax_audit；build.format = dart format
+      #   --language-version=3.6 --output=none --set-exit-if-changed lib test）。
+      #   gate_manifest 的其余 32 支在 audits 分片 job 逐个执行，其中 5 支由
+      #   gate_of_gates 间接跑（contrast / event_code / warn / state / i18n_dead）。
+      #   34 支的 CI 落点：shard0 7 + shard1 4 + shard2 6 + shard3 8 + 本 job 2
+      #   + gate_of_gates 间接 5，包含 arch.contract_diff / arch.domain_result /
+      #   size.arch_snapshot —— 这 3 支此前只在 manifest 登记、CI 从不执行。
+      #   audit15 批5 #7：原先紧随其后的 Dart syntax audit / Format check 两步与
+      #   本步命令完全重复（同一检查跑两遍、失败还写两条不同标签），已删除。
       - name: All gates via gate_runner
         run: >-
           python3 tool/gate_runner.py --only build.dart_syntax,build.format --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ Dart 语法门禁：全仓可解析（本地 analyze 会跳过缺依赖文件，这里兜底）。
-      - name: Dart syntax audit
-        run: >-
-          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # 格式护栏：修「fork 那份 diff 78% 文件被触碰、53% 是空白漂移」类问题。
-      # 必须在 analyze 之前跑——空行/缩进不统一会让后续 review 全是噪音。
-      # 用 CI 镜像里自带的 `dart format --set-exit-if-changed`（不读
-      # `analysis_options.yaml`，避免 flutter_lints 解析失败误杀）。
-      # 范围 `lib test`：源码 + widget 测试都要格式化一致。
-      - name: Format check
-        run: >-
-          dart format --language-version=3.6 --set-exit-if-changed --output=none lib test || echo "FAIL: dart format" >> /tmp/strict_failures.txt
         if: always()
 
       # ── C-12：import 规范化纳入门禁（有工具无门禁 → 严格模式步）。
@@ -152,7 +140,10 @@ jobs:
         with:
           name: ui-shots
           path: build/ui_shots/*.png
-          if-no-files-found: error
+          # ★ audit15 批5 附注：本步是 if: always() 的产物存档 —— pub get 失败或
+          #   flutter test 崩在建截图之前时目录为空，原先会再红一次并把无关的
+          #   "no files found" 混进失败列表（真实原因已由 Quality 终审汇总）。
+          if-no-files-found: warn
           retention-days: 14
 
 
@@ -225,7 +216,7 @@ jobs:
           # Chart self-test
           python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
 
-      - name: Audits shard 2 (7 gates)
+      - name: Audits shard 2 (8 gates)
         shell: bash
         run: |
           set -u
@@ -246,13 +237,16 @@ jobs:
           # Size audit
           python3 tool/size_audit.py --fatal || echo "FAIL: size_audit" >> /tmp/strict_failures.txt
 
+          # Arch snapshot（audit15 批5 #1：manifest 有登记、此前 CI 从不执行）
+          python3 tool/arch_snapshot.py --check || echo "FAIL: arch_snapshot" >> /tmp/strict_failures.txt
+
           # Voice audit
           python3 tool/voice_audit.py --fatal || echo "FAIL: voice_audit" >> /tmp/strict_failures.txt
 
           # Platform spec self-test
           python3 tool/inject_platform_spec_selftest.py || echo "FAIL: inject_platform_spec_selftest" >> /tmp/strict_failures.txt
 
-      - name: Audits shard 3 (6 gates)
+      - name: Audits shard 3 (8 gates)
         shell: bash
         run: |
           set -u
@@ -275,6 +269,12 @@ jobs:
 
           # Legal audit
           python3 tool/legal_audit.py --fatal || echo "FAIL: legal_audit" >> /tmp/strict_failures.txt
+
+          # Contract diff（audit15 批5 #1：fatal 契约门禁此前从未在 CI 执行）
+          python3 tool/contract_diff_audit.py --fatal || echo "FAIL: contract_diff_audit" >> /tmp/strict_failures.txt
+
+          # DomainResult coverage（audit15 批5 #1：fatal 实接门禁此前从未在 CI 执行）
+          python3 tool/domain_result_coverage.py --fatal || echo "FAIL: domain_result_coverage" >> /tmp/strict_failures.txt
 
       - name: Final gate (shard ${{ matrix.shard }})
         if: always()

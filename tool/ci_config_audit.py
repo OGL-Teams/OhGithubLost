@@ -45,6 +45,95 @@ def doc_all_steps(doc: dict) -> list[dict]:
     return out
 
 
+# ★ 审计 audit15 批5 #6：manifest 的 desc 写了「workflow 缓存/权限/并行压缩」，
+#   而权限此前一条都没查。现在把「显式 permissions + 最小 write 面 + 每个 job
+#   有 timeout-minutes」变成真规则；write 只允许下面这 3 个已登记的场景。
+WRITE_ALLOW = {
+    ('stats.yml', '<workflow>'): 'stats 分支归档提交（独立分支）',
+    ('i18n_translate.yml', 'collect'): 'collect 汇总翻译后推回分支',
+    ('build.yml', 'release'): 'release 创建 GitHub Release',
+}
+
+
+def permission_writes(perms) -> list[str]:
+    """返回权限映射里值为 write 的 scope 列表（非映射返回空）。"""
+    if not isinstance(perms, dict):
+        return []
+    return sorted(k for k, v in perms.items() if str(v) == 'write')
+
+
+def check_permissions_and_timeouts(path, doc, issues: list[str]) -> None:
+    top = doc.get('permissions')
+    if top is None:
+        issues.append(f'{path.name}: 缺少顶层 permissions（默认权限过宽，必须显式最小化）')
+    else:
+        for scope in permission_writes(top):
+            if (path.name, '<workflow>') not in WRITE_ALLOW:
+                issues.append(f'{path.name}: 顶层权限 {scope}: write 不在白名单'
+                              f'（只在 job 级提权，见 WRITE_ALLOW）')
+    for job_name, job in doc.get('jobs', {}).items():
+        if not isinstance(job, dict):
+            continue
+        if job.get('timeout-minutes') in (None, ''):
+            issues.append(f'{path.name}/{job_name}: 缺少 timeout-minutes'
+                          f'（挂死会烧满 runner 6h 上限）')
+        for scope in permission_writes(job.get('permissions')):
+            if (path.name, job_name) not in WRITE_ALLOW:
+                issues.append(f'{path.name}/{job_name}: 权限 {scope}: write 不在白名单'
+                              f'（{"; ".join(f"{f}/{j}" for f, j in WRITE_ALLOW)}）')
+
+
+def check_restore_keys(path, job_name, step, issues: list[str]) -> None:
+    """★ #14：restore-keys 是前缀回退 —— 少写版本段就会跨 Flutter 版本 / 跨依赖
+    哈希命中旧缓存（build-cache-1 里还有上一版编译产物）。每条回退键都必须
+    带上 FLUTTER_VERSION 或 pubspec 哈希。"""
+    with_block = step.get('with') or {}
+    rk = with_block.get('restore-keys')
+    if not rk:
+        return
+    for line in str(rk).splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if not any(tok in line for tok in ('FLUTTER_VERSION', 'pubspec', 'hash')):
+            issues.append(
+                f'{path.name}/{job_name}/{step.get("name")}: restore-keys 回退键 {line!r} '
+                f'未绑定 FLUTTER_VERSION / pubspec 哈希（跨版本命中旧缓存）')
+
+
+def check_release_keys(issues: list[str]) -> None:
+    """★ #21：发布信任根的指纹/公钥此前是「手抄几份」。这里对账：
+    `.github/signing/README.md` 的 SHA256 与 release-verify.yml 的 EXPECT_CERT；
+    README 记录的内嵌公钥与 verify_boot_define.py、release_trust_root.dart。"""
+    signing = ROOT / '.github' / 'signing' / 'README.md'
+    rv = WF / 'release-verify.yml'
+    boot = ROOT / 'tool' / 'verify_boot_define.py'
+    trust = ROOT / 'lib' / 'kernel' / 'boot' / 'release_trust_root.dart'
+    if not (signing.exists() and rv.exists()):
+        return
+    readme = signing.read_text(encoding='utf-8')
+    rv_text = rv.read_text(encoding='utf-8')
+    m_readme = re.search(r'\|\s*SHA256\s*\|\s*`([0-9A-Fa-f:]+)`', readme)
+    m_wf = re.search(r"EXPECT_CERT\s*=\s*'([0-9a-fA-F]{64})'", rv_text)
+    if m_readme and m_wf:
+        a = m_readme.group(1).replace(':', '').lower()
+        b = m_wf.group(1).lower()
+        if a != b:
+            issues.append('签名证书指纹不一致：.github/signing/README.md（%s…）'
+                          '≠ release-verify.yml EXPECT_CERT（%s…）' % (a[:12], b[:12]))
+    m_readme_key = re.search(r'\|\s*公钥（内嵌应用）\s*\|[^\n]*`([A-Za-z0-9+/]{43}=)`', readme)
+    if m_readme_key and boot.exists():
+        m_boot = re.search(r"PUBLIC_KEY_B64\s*=\s*'([^']+)'", boot.read_text(encoding='utf-8'))
+        if m_boot and m_boot.group(1) != m_readme_key.group(1):
+            issues.append('引导公钥不一致：.github/signing/README.md ≠ tool/verify_boot_define.py')
+        if trust.exists():
+            m_trust = re.search(r"kOgLReleasePublicKeyBase64\s*=\s*'([^']+)'",
+                                trust.read_text(encoding='utf-8'))
+            if m_trust and m_trust.group(1) != m_readme_key.group(1):
+                issues.append('引导公钥不一致：.github/signing/README.md ≠ '
+                              'lib/kernel/boot/release_trust_root.dart（轮换漏改）')
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--fatal', action='store_true', help='有问题时退出 1')
@@ -66,6 +155,9 @@ def main() -> int:
             issues.append(f'{path.name}: 缺少 jobs 段')
             continue
 
+        # 权限最小化 / 每个 job 必须有超时（#6）
+        check_permissions_and_timeouts(path, doc, issues)
+
         # 缓存步骤检查
         for job_name, job in doc['jobs'].items():
             if not isinstance(job, dict):
@@ -77,6 +169,7 @@ def main() -> int:
                 if not uses.startswith('actions/cache'):
                     continue
                 with_block = step.get('with') or {}
+                check_restore_keys(path, job_name, step, issues)
                 paths = with_block.get('path') or ''
                 key = str(with_block.get('key', ''))
                 # 2) 缓存路径不得写死平台专属绝对路径（runner 路径不同）。
@@ -158,12 +251,15 @@ def main() -> int:
                     f'（后台行 {len(bg)}/{len(zip_lines)}，逐PID wait {len(pid_waits)}，'
                     f'外层 wait {outer_wait}）')
 
+    # 发布信任根（证书指纹 / 引导公钥）跨文件对账（#21）
+    check_release_keys(issues)
+
     if issues:
         print('CI 配置自检：发现 %d 处问题' % len(issues))
         for issue in issues:
             print('  -', issue)
         return 1 if args.fatal else 0
-    print('CI 配置自检通过：%d 个 workflow，缓存键/路径/并行压缩均合规'
+    print('CI 配置自检通过：%d 个 workflow，缓存键/回退键/权限最小化/超时/并行压缩/签名指纹均合规'
           % len(files))
     return 0
 

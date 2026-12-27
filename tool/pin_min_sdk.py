@@ -23,10 +23,12 @@ MARKER = ' // OGL_PLATFORM_SPEC minSdk'
 
 
 def patch_kotlin(path: str, min_sdk: int) -> bool:
+    """注入/替换 minSdk。返回 True = 目标已达成（新注入或此前已注入），
+    False = **找不到 minSdk 声明**（模板写法变化，必须让调用方失败）。"""
     text = open(path, encoding='utf-8').read()
     if MARKER in text:
         print(f'  [已存在] minSdk（{path}）')
-        return False
+        return True
     # Kotlin DSL：`minSdk = flutter.minSdkVersion`（新模板）
     new, n1 = re.subn(
         r'minSdk\s*=\s*flutter\.minSdkVersion',
@@ -67,7 +69,14 @@ def main() -> int:
     if not os.path.isfile(args.gradle):
         print(f'[跳过] {args.gradle} 不存在（android/ 未生成）')
         return 0
-    return 0 if patch_kotlin(args.gradle, args.min_sdk) else 0
+    # ★ 审计 audit15 批5 #3：此前两条分支都返回 0 —— 未命中（模板把
+    #   `minSdk = flutter.minSdkVersion` 换种写法）时静默成功，CI 全绿而
+    #   minSdk 退回随 SDK 浮动的值。未命中必须非零退出（build.yml 的
+    #   `|| exit 1` 才真正生效）。
+    if patch_kotlin(args.gradle, args.min_sdk):
+        return 0
+    print('  [fatal] minSdk 未能钉死：请检查模板写法并更新本脚本的正则', file=sys.stderr)
+    return 1
 
 
 if __name__ == '__main__':

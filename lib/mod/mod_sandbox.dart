@@ -139,6 +139,12 @@ class ModSandboxEmitRejected implements Exception {
   const ModSandboxEmitRejected();
 }
 
+/// 沙箱已超时 / 被宿主取消时用于中止在途仲裁的内部信号（审计 b4a #11）。
+class ModSandboxCanceled implements Exception {
+  /// 创建信号。
+  const ModSandboxCanceled();
+}
+
 /// 沙箱未登记指令/拒绝时使用的稳定原因。
 abstract final class ModSandboxReason {
   /// 未知指令一律拒绝（宿主兜底）。
@@ -429,6 +435,9 @@ class ModSandbox {
       );
     }
     final Completer<ModSandboxReport> completer = Completer<ModSandboxReport>();
+    // ★ 审计 b4a #11：finish() 先立标志，让已在 `_arbitrate` 里的指令
+    //   在下一个 await 之前/之后立刻退出，不再向领域总线发事件或写盘。
+    bool finished = false;
     _pending = completer;
     final ReceivePort inbox = ReceivePort();
     final ReceivePort errorPort = ReceivePort();
@@ -459,9 +468,10 @@ class ModSandbox {
     }
 
     void finish(ModSandboxReport report) {
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         return;
       }
+      finished = true;
       timer?.cancel();
       _forceFinish = null;
       _isolate?.kill(priority: Isolate.immediate);
@@ -481,6 +491,9 @@ class ModSandbox {
     };
 
     Future<void> handleRequest(ModSandboxInstruction instruction) async {
+      if (finished) {
+        return;
+      }
       ModSandboxInstructionOutcome outcome;
       try {
         outcome = await _arbitrate(
@@ -489,6 +502,7 @@ class ModSandbox {
           instruction: instruction,
           logs: logs,
           emitted: emitted,
+          isFinished: () => finished,
         );
       } catch (_) {
         outcome = ModSandboxInstructionOutcome(
@@ -498,7 +512,7 @@ class ModSandbox {
           reason: ModPermReason.internalError,
         );
       }
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         return;
       }
       outcomes.add(outcome);
@@ -511,7 +525,7 @@ class ModSandbox {
     }
 
     inbox.listen((Object? raw) {
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         return;
       }
       if (raw is! Map<Object?, Object?>) {
@@ -561,7 +575,7 @@ class ModSandbox {
     });
 
     errorPort.listen((Object? raw) {
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         return;
       }
       String detail = 'unknown';
@@ -575,7 +589,7 @@ class ModSandbox {
     });
 
     timer = Timer(timeout, () {
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         return;
       }
       errors.add('OGL-MOD-540 入口执行超时（${timeout.inMilliseconds} ms）');
@@ -590,13 +604,13 @@ class ModSandbox {
         errorsAreFatal: true,
         debugName: 'mod-sandbox-$modId',
       );
-      if (completer.isCompleted) {
+      if (finished || completer.isCompleted) {
         spawned.kill(priority: Isolate.immediate);
       } else {
         _isolate = spawned;
       }
     } catch (error) {
-      if (!completer.isCompleted) {
+      if (!finished && !completer.isCompleted) {
         errors.add('OGL-MOD-546 沙箱启动失败：${error.runtimeType}');
         finish(snapshot());
       }
@@ -638,7 +652,11 @@ class ModSandbox {
     required ModSandboxInstruction instruction,
     required List<String> logs,
     required List<String> emitted,
+    required bool Function() isFinished,
   }) async {
+    if (isFinished()) {
+      throw const ModSandboxCanceled();
+    }
     final String op = instruction.op;
     if (op == 'log') {
       bool executed = false;
@@ -650,6 +668,10 @@ class ModSandbox {
             final ModSandboxExecution? hook = onExecute;
             if (hook != null) {
               await hook(instruction);
+            }
+            // ★ 审计 b4a #11：await 钩子期间可能已超时 / 被宿主取消。
+            if (isFinished()) {
+              throw const ModSandboxCanceled();
             }
             final String line = instruction.message ?? '';
             logs.add(line);
@@ -701,6 +723,11 @@ class ModSandbox {
             final ModSandboxExecution? hook = onExecute;
             if (hook != null) {
               await hook(instruction);
+            }
+            // ★ 审计 b4a #11：await 钩子期间可能已超时 / 被宿主取消，
+            //   绝不能再向领域总线发事件（副作用越界承诺）。
+            if (isFinished()) {
+              throw const ModSandboxCanceled();
             }
             OgLDomainBus.emit(
               OgLDomainEvents.modEntryEmitted,

@@ -20,6 +20,12 @@
     python3 tool/gate_runner.py --list           # 列出门禁
     python3 tool/gate_runner.py --json           # 机器可读结果
     python3 tool/gate_runner.py --upgrade-warn   # 把 warn 级也当 fatal（预演"全部转正"）
+
+## 退出码
+    0  无 fatal 失败（或未带 --fatal）
+    1  --fatal 且有 fatal 失败
+    2  用法错误：--only 的 id 未登记 / --category 未知 / 筛选后空选集
+       （空选集不是「通过」，静默放行会让门禁从 CI 绿里消失）
 """
 from __future__ import annotations
 
@@ -103,13 +109,35 @@ def main(argv: list[str]) -> int:
         return 0
 
     sel = gates
+    # ★ 审计 audit15 批5 #2：筛选参数拼错 / 选中集为空时必须报错，绝不静默
+    #   「0 支 → PASS」放行（那是唯一能让门禁从 CI 绿里消失的路径）。
+    known_ids = {g['id'] for g in gates}
+    known_cats = {g['category'] for g in gates}
     if a.category:
+        bad_cats = [c for c in a.category if c not in known_cats]
+        if bad_cats:
+            print('错误：--category 未知类别 %s（可选：%s）'
+                  % (', '.join(bad_cats), ', '.join(CATEGORIES)), file=sys.stderr)
+            return 2
         sel = [g for g in sel if g['category'] in a.category]
     if a.only:
         want = {x.strip() for x in a.only.split(',') if x.strip()}
+        unknown = sorted(want - known_ids)
+        if unknown:
+            print('错误：--only 里有未登记的门禁 id：%s（用 --list 查看全部 %d 支）'
+                  % (', '.join(unknown), len(gates)), file=sys.stderr)
+            return 2
+        if not want:
+            print('错误：--only 为空（逗号分隔 id，如 --only build.dart_syntax,build.format）',
+                  file=sys.stderr)
+            return 2
         sel = [g for g in sel if g['id'] in want]
     if a.level != 'all':
         sel = [g for g in sel if g['level'] == a.level]
+    if (a.only or a.category or a.level != 'all') and not sel:
+        print('错误：筛选条件（--only / --category / --level）没有选中任何门禁；'
+              '空选集不等于通过，拒绝返回 0。', file=sys.stderr)
+        return 2
 
     results = []
     for g in sel:

@@ -217,8 +217,12 @@ class _LoginPageState extends State<LoginPage> {
     String? previousActive;
     String? promotedId;
     bool verified = false;
+    // ★ 审计 b4c #17：记住登录前是否为游客态——失败回滚要恢复它
+    //   （游客态下 previousActive 恒为 null，回滚分支否则什么都不做）。
+    bool wasGuest = false;
     try {
       try {
+        wasGuest = auth.isGuest;
         previousActive = await auth.activeAccountId();
       } on Object catch (error) {
         OgLAppLog.instance.add(_t('signIn'), '读取当前激活账号失败：$error');
@@ -229,7 +233,9 @@ class _LoginPageState extends State<LoginPage> {
               id: pendingId,
               login: OgLI18n.instance.t('login', 'pendingSuffix')),
           token);
-      await auth.switchTo(pendingId);
+      // ★ 审计 b4c #10：占位账号只有登录流程自己能切（域层默认拒绝 pending-*），
+      //   且此时状态记 signingIn 而不是 signedIn。
+      await auth.switchTo(pendingId, allowPending: true);
 
       if (mounted) {
         setState(() {
@@ -295,6 +301,11 @@ class _LoginPageState extends State<LoginPage> {
         // 顺序：先恢复激活态，避免 removeAccount 把 activeKey 清成"最旧账号"。
         if (previousActive != null && previousActive != pendingId) {
           await auth.switchTo(previousActive);
+        } else if (wasGuest) {
+          // ★ 审计 b4c #17：游客态登录失败要恢复游客身份——`switchTo(pending)`
+          //   已清掉 `_guestMode`，不回滚就会「外壳仍在游客主壳、域层 isGuest
+          //   却是 false / state 为 signedOut」的两边分叉。
+          auth.markGuest();
         }
         await auth.removeAccount(pendingId);
         if (promotedId != null && promotedId != previousActive) {

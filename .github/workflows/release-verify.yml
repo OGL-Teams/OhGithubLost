@@ -47,6 +47,11 @@ concurrency:
   group: release-verify
   cancel-in-progress: false
 
+# ★ 审计 audit15 批5 #22：Flutter 版本统一走 env 引用（tool/readme_fact_audit.py
+#   断言 .github/workflows/*.yml 的版本彼此一致，升版漏改一处即红）。
+env:
+  FLUTTER_VERSION: '3.47.5'
+
 jobs:
   # ---------------------------------------------------------------------------
   # 解析目标 Release
@@ -379,8 +384,14 @@ jobs:
   # ---------------------------------------------------------------------------
   ios:
     name: verify ios
-    # 已停止非 Android 平台构建：核验作业一并停用。
-    if: ${{ false && inputs.include_ios }}
+    # ★ 审计 audit15 批5 #19：此前缺 `needs: resolve`（其它 4 个 job 都有），却在
+    #   下面用 needs.resolve.outputs.tag —— 一旦启用就会拿空 TAG 去 download。
+    #   另外原来的 `if: ${{ false && inputs.include_ios }}` 让头部声明的
+    #   include_ios 输入成了死开关：现在由 inputs.include_ios 直接决定
+    #   （默认 false = 跳过）；5.6.0 起不再发布 iOS 产物，Job 内对无产物
+    #   有明确的跳过路径。
+    needs: resolve
+    if: ${{ inputs.include_ios }}
     runs-on: macos-latest
     timeout-minutes: 30
     env:
@@ -440,7 +451,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
-          flutter-version: '3.47.5'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - name: Install dependencies
@@ -449,7 +460,12 @@ jobs:
         run: flutter test --reporter expanded
       - name: Generate screenshots
         shell: bash
+        # ★ 审计 audit15 批5 #20：ci.yml 的 Unit tests 同时注入
+        #   OGL_SCREENSHOT_TOKEN + OGL_SCREENSHOTS，而这里原先只给
+        #   OGL_SCREENSHOTS —— 同一条截图矩阵在发布核验里恒为脚本化假件，
+        #   两份产物不可比。令牌缺失/失效时测试自动回落假件，不阻塞核验。
         env:
+          OGL_SCREENSHOT_TOKEN: ${{ secrets.OGL_SCREENSHOT_TOKEN }}
           OGL_SCREENSHOTS: '1'
         run: |
           set -euo pipefail

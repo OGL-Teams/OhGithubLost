@@ -340,8 +340,13 @@ jobs:
       #   hosted runner 每腿独立 VM，无法可靠缓存 —— 接受这一成本，
       #   靠「预装 CMake」与 Gradle CDN 降低其失败率。
       #
-      # 键的设计：绑定 FLUTTER_VERSION + pubspec.yaml，并带 restore-keys
-      #   前缀回退 —— 依赖变更不会用到旧缓存，版本递进也能命中旧缓存。
+      # 键的设计：绑定 FLUTTER_VERSION + pubspec.yaml；restore-keys 只保留
+      #   「同 FLUTTER_VERSION + 任意依赖哈希」这一层回退（依赖小改动仍能命中
+      #   同版本缓存）。★ audit15 批5 #14：原先还有一条
+      #   `android-gradle-${runner.os}-` 的裸前缀回退 —— 会把**上一版 Flutter**
+      #   的 Gradle/AGP/Kotlin 制品（含 build-cache-1 编译产物）加载回来，是
+      #   「升级后莫名 Redeclaration / incompatible metadata」的经典来源，已删。
+      #   tool/ci_config_audit.py 现在会检查每条 restore-keys 都绑定版本/哈希。
       - name: Hash dependency manifest
         # ★ 发版会改 pubspec 的 version 行 —— 若缓存键哈希整份 pubspec，
         #   每次发版 Gradle 缓存都失效（v26.3.2 AAB 腿 575s 即冷缓存）。
@@ -364,7 +369,6 @@ jobs:
           key: android-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
           restore-keys: |
             android-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
-            android-gradle-${{ runner.os }}-
 
 
       - name: Cache Flutter SDK (arm64)
@@ -492,19 +496,29 @@ jobs:
           printf '%s' "$OGL_ANDROID_KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -3
 
-      # ★ 预装 CMake（防御性）。个别插件含原生代码，Gradle 会在构建中途用 SDK
-      # Manager 下载 cmake；若恰逢网络截断会报 "Archive is not a ZIP archive"
-      # 整条腿失败（run 36872184715 实证）。这里提前装好，失败不阻塞
-      # （构建时 Gradle 还会自行重试）。
+      # ★ 预装 CMake。个别插件含原生代码，Gradle 会在构建中途用 SDK Manager
+      #   下载 cmake；若恰逢网络截断会报 "Archive is not a ZIP archive" 整条腿
+      #   失败（run 36872184715 实证）。这里提前装好。
       - name: Preinstall CMake
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
-        # ★ 2026-11-07 严格模式：CMake 预装失败不再静默跳过（Gradle 的自动
-        #   重试留作兜底，但预装失败必须可见——否则构建在几分钟后才以一条
-        #   不相干的错误失败，排查方向被带偏）。
+        # ★ 2026-11-07 严格模式 + audit15 批5 #5：原来的命令是
+        #   `sdkmanager ... >/dev/null 2>&1 && echo 完成 || echo 未完成（不阻塞）`
+        #   —— 两条分支都 exit 0，与本注释「预装失败必须可见」正好相反（一个
+        #   永不失败、还把输出丢掉的步骤）。现在失败即红，并把 sdkmanager
+        #   日志尾部打到 job 日志里便于诊断。
         shell: bash
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" >/dev/null 2>&1 \
-            && echo 'CMake 预装完成' || echo 'CMake 预装未完成（不阻塞）'
+          set -uo pipefail
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          LOG="$RUNNER_TEMP/cmake_install.log"
+          yes 2>/dev/null | "$SDKM" --install "cmake;3.22.1" > "$LOG" 2>&1
+          RC=${PIPESTATUS[1]:-1}
+          tail -5 "$LOG" || true
+          if [ "$RC" -ne 0 ] || ! ls -d "$ANDROID_HOME"/cmake/* >/dev/null 2>&1; then
+            echo "::error::CMake 3.22.1 预装失败（sdkmanager rc=$RC，日志 $LOG）"
+            exit 1
+          fi
+          echo 'CMake 预装完成'
 
       # ★ 预编译着色器（SkSL bundle）：Skia 平台（Windows / Linux）在首次
       #   绘制新图元时会**运行时编译**着色器，表现为"动画/滚动第一帧卡一下"。
@@ -608,11 +622,14 @@ jobs:
           done
 
       - name: Check Android version name
-        # ★ 针对"发布出来却是 0.1.0"的事故加的硬护栏：
-        # 逐个 APK 读它的 versionName，与输入框的 version_name 比对，不一致即失败。
+        # ★ 针对「发布出来却是 0.1.0」的事故加的硬护栏：逐个 APK 读 versionName
+        # 与 versionCode，与输入框的 version_name / version_number 比对，不一致
+        # 即失败（audit15 批5 #15：此前只读 versionName，versionCode 在任何腿、
+        # 任何脚本里都没有被回读）。
         if: matrix.build == 'apk' && github.event_name == 'workflow_dispatch'
         env:
           WANT: ${{ inputs.version_name }}
+          WANT_NUM: ${{ inputs.version_number }}
         shell: bash
         run: |
           set -euo pipefail
@@ -623,14 +640,46 @@ jobs:
           found=0
           for APK in build/app/outputs/flutter-apk/*.apk; do
             found=1
-            GOT="$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
-            echo "APK=$APK versionName=$GOT 期望=$WANT"
+            BADGE="$("$AAPT" dump badging "$APK" 2>/dev/null)"
+            GOT="$(printf '%s\n' "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
+            CODE="$(printf '%s\n' "$BADGE" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
+            echo "APK=$APK versionName=$GOT versionCode=$CODE 期望=$WANT/$WANT_NUM"
             if [ "$GOT" != "$WANT" ]; then
               echo "::error::APK versionName 与发布版本不一致：$GOT != $WANT（$APK）"
               exit 1
             fi
+            if [ "$CODE" != "$WANT_NUM" ]; then
+              echo "::error::APK versionCode 与发布版本不一致：$CODE != $WANT_NUM（$APK）"
+              exit 1
+            fi
           done
           [ "$found" = "1" ] || { echo '::error::未找到 APK 产物'; exit 1; }
+
+      - name: Check Android version (appbundle)
+        # ★ audit15 批5 #15：AAB（真正上架商店的产物）此前完全不校验版本。
+        #   AGP 把 versionCode / versionName 写进 output-metadata.json，直接读它。
+        if: matrix.build == 'appbundle' && github.event_name == 'workflow_dispatch'
+        env:
+          WANT: ${{ inputs.version_name }}
+          WANT_NUM: ${{ inputs.version_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          META="build/app/outputs/bundle/release/output-metadata.json"
+          [ -f "$META" ] || { echo "::error::未找到 $META，无法回读 AAB 版本"; exit 1; }
+          python3 - "$META" "$WANT" "$WANT_NUM" <<'PY'
+          import json, sys
+          meta, want_name, want_code = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          els = json.load(open(meta, encoding='utf-8')).get('elements') or []
+          assert els, 'output-metadata.json 没有 elements'
+          for e in els:
+              got_name, got_code = str(e.get('versionName')), int(e.get('versionCode'))
+              print('AAB=%s versionName=%s versionCode=%s 期望=%s/%s'
+                    % (e.get('outputFile'), got_name, got_code, want_name, want_code))
+              assert got_name == want_name, 'AAB versionName 不一致：%s != %s' % (got_name, want_name)
+              assert got_code == want_code, 'AAB versionCode 不一致：%s != %s' % (got_code, want_code)
+          print('AAB 版本护栏通过')
+          PY
 
       - name: Check Android permissions
         # 注意：矩阵里 Android 腿的 build 值是 apk / appbundle（不是 'android'）；
@@ -652,12 +701,20 @@ jobs:
         run: python3 tool/verify_boot_define.py dart_define.json
 
       - name: Upload debug symbols
-        if: always()
+        # ★ audit15 批5 #17：原先 `if: always()` + `if-no-files-found: warn` ——
+        #   非 dispatch（smoke/push）构建不传 --split-debug-info，必然产出 warn；
+        #   失败腿还可能传上半成品 symbols，而 release job 对 dist/*/ 全量打包，
+        #   残缺符号包会变成正式 Release 资产。现在只在 dispatch 的成功腿上传，
+        #   缺文件即 error。
+        if: >-
+          success() &&
+          github.event_name == 'workflow_dispatch' &&
+          matrix.build != 'linux'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: symbols-${{ matrix.label }}
           path: build/symbols
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Upload artifacts
@@ -707,10 +764,11 @@ jobs:
       CH: ${{ inputs.channel }}
       VNUM: ${{ inputs.version_number }}
     steps:
-      # ★ 必须签出仓库：下面的 Linux 打包要跑 `tool/linux_packages.py`。
-      #   此前**没有这一步**，工作目录是空的，于是脚本永远找不到；
-      #   而打包步骤带 `|| true`，把错误整个吞掉了 —— 结果是 README 承诺的
-      #   deb / rpm / AppImage **从未真正发布过**（v5.6.0、v6.0.0、v6.2.0 均无）。
+      # ★ 必须签出仓库：下面的「生成发布说明」要读 `release_notes/v<版本>.md`。
+      #   历史说明（audit15 批5 #18）：本 job 曾计划跑 `tool/linux_packages.py`
+      #   出 deb / rpm / AppImage，但该脚本**已不在仓库里**，非 Android 平台构建
+      #   也已停用（plan job 的 ENABLE_OTHER_PLATFORMS = False）—— 当前发布物只有
+      #   Android 5 腿 + 5 份 symbols + boot-manifest（见产物对账步里的名单）。
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download all artifacts
@@ -731,7 +789,8 @@ jobs:
           # 5.6.0 起：**只提供压缩包 release**——不再直传 APK / AAB / 平台目录。
           # 每条产物同时出 **zip** 与 **7z** 两种，且都用**极限压缩**
           # （zip -9 / 7z -mx=9），尽量把体积压到最小。
-          # 例外：Linux 走**裸放**的 deb / rpm / AppImage（见上一步）。
+          # 当前发布面仅 Android：5 条构建腿 + 5 份 symbols + boot-manifest
+          # （共 11 个目录），每个目录出 zip / 7z 两件 —— 末尾按名单逐个对账。
           cd dist
           # ★ 并行压缩（2026-11-10 加）：实测串行 85s —— 每个目录依次跑
           #   `zip -9` 与 `7z -mx=9`（极限压缩本就吃 CPU），8 个目录排成一列。
@@ -762,11 +821,42 @@ jobs:
 
           echo '=== 最终产物（仅压缩包） ==='
           ls -la out/
-          # Android-only 预期资产：11 个目录（5 腿 + 5 symbols + boot-manifest）× zip/7z = 22 件
-          N=$(ls out | wc -l)
-          if [ "$N" -ne 22 ]; then
-            echo "::warning::产物件数 $N 与 Android-only 预期 22 件不符（请核对腿/符号包/boot-manifest）"
+          # ★ 审计 audit15 批5 #16：原先件数不符只发 ::warning:: —— 少发/多发一件
+          #   照样走发布（fail_on_unmatched_files 只保证 pattern 命中，不保证数量）。
+          #   现在按发布矩阵逐个点名对账（每次 dispatch 都是这 5 条 Android 腿），
+          #   缺件或件数不符一律 exit 1。
+          NEEDS=(
+            "Android · arm64-v8a"
+            "Android · armeabi-v7a"
+            "Android · x86_64"
+            "Android · universal-APK"
+            "Android · AAB"
+            "symbols-Android · arm64-v8a"
+            "symbols-Android · armeabi-v7a"
+            "symbols-Android · x86_64"
+            "symbols-Android · universal-APK"
+            "symbols-Android · AAB"
+            "boot-manifest"
+          )
+          missing=""
+          EXPECT=0
+          for n in "${NEEDS[@]}"; do
+            for ext in zip 7z; do
+              EXPECT=$((EXPECT + 1))
+              f="out/OGL-v${VN}-${n}.${ext}"
+              [ -f "$f" ] || missing="${missing} ${f};"
+            done
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::缺少发布产物（预期 ${EXPECT} 件，${#NEEDS[@]} 个目录）：${missing}"
+            exit 1
           fi
+          N=$(ls out | wc -l)
+          if [ "$N" -ne "$EXPECT" ]; then
+            echo "::error::产物件数 $N ≠ 预期 ${EXPECT} 件（${#NEEDS[@]} 个目录 × zip/7z）；实际：$(ls out | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "产物对账通过：${N} 件（${#NEEDS[@]} 个目录 × zip/7z）"
 
       - name: Compute tag
         id: tag
@@ -831,8 +921,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG 已存在，拒绝覆盖；如需重发请先手动删除该 Release。"
+          set -uo pipefail
+          [ -n "$TAG" ] || { echo '::error::tag 为空，拒绝发布'; exit 1; }
+          # ★ 审计 audit15 批5 #4：原先 `if gh release view "$TAG" >/dev/null 2>&1`
+          #   把 gh 的**任何**非零退出（缺 gh、token 失效、限流、5xx、网络抖动）
+          #   都当成「Release 不存在」直接放行；而下一步 softprops/action-gh-release
+          #   遇到同名 Release 是**更新**而不是新建 —— 一次瞬时 API 错误就会改写
+          #   线上已发布的资产与正文（不可逆发布事故）。现在三态判定：只有明确的
+          #   404 才允许继续，其它任何错误一律 ::error:: + exit 1（fail-closed）。
+          ERR="$(mktemp)"
+          OUT=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -q .tag_name 2>"$ERR")
+          RC=$?
+          if [ "$RC" -eq 0 ]; then
+            echo "::error::Release $TAG 已存在（tag_name=${OUT}），拒绝覆盖；如需重发请先手动删除该 Release。"
+            exit 1
+          fi
+          if grep -qE 'HTTP 404|Not Found|release not found' "$ERR"; then
+            echo "Release $TAG 不存在（明确 404），继续创建。"
+          else
+            echo "::error::无法确认 Release $TAG 是否存在（gh api 非 404 失败，rc=$RC）：$(cat "$ERR")"
             exit 1
           fi
 

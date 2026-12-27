@@ -72,6 +72,33 @@ int _cacheEpoch = 0;
 /// 快照有效期：过期即回源。
 const Duration _kPageCacheTtl = Duration(seconds: 6);
 
+/// 进程级快照上限（审计 b4b #1，与 `CacheTransport._entries` 的 LRU 对齐）。
+///
+/// 键按目录 / 分支动态生成（`code:owner/repo:branch:path`），长会话浏览多个
+/// 仓库与目录时条目单调增长；此前 6s TTL 只在读路径判、过期条目永不移除。
+const int _kMaxRecentPages = 32;
+
+/// 写入前顺手做 TTL + 条数淘汰（过期不删 + 无上限 = 持有型内存膨胀）。
+void _pruneRecentPages(DateTime now) {
+  if (_recentPage.isEmpty) {
+    return;
+  }
+  _recentPage.removeWhere(
+    (String key, _CachedPage page) => now.difference(page.at) >= _kPageCacheTtl,
+  );
+  while (_recentPage.length > _kMaxRecentPages) {
+    String oldestKey = _recentPage.keys.first;
+    DateTime oldestAt = _recentPage[oldestKey]!.at;
+    for (final MapEntry<String, _CachedPage> e in _recentPage.entries) {
+      if (e.value.at.isBefore(oldestAt)) {
+        oldestKey = e.key;
+        oldestAt = e.value.at;
+      }
+    }
+    _recentPage.remove(oldestKey);
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 分页控制器
 // ─────────────────────────────────────────────────────────────────────────────
@@ -210,6 +237,15 @@ class PagedController<T> extends ChangeNotifier {
   /// 之后一律按"显式"处理（用户下拉刷新 / 写后重载，必须真的回源）。
   bool get _shouldForce => _everLoaded || _everFailed;
 
+  /// 是否**至少成功加载过一次**（与 `AsyncController.hasLoaded` 同口径）。
+  ///
+  /// ★ 审计 b4c #20：首屏加载期间 `items` 也是空的，页面若直接用
+  /// `items.isEmpty` 判空态，会先闪一屏「暂无内容」再出数据。
+  bool get hasLoaded => _everLoaded;
+
+  /// 是否「加载成功且结果为空」（**空态只看这个**，别看 `items.isEmpty`）。
+  bool get isEmptyResult => _everLoaded && items.isEmpty;
+
   Future<void> loadMore() => _load(force: false);
 
   /// 清掉错误提示（用户已读 / 关闭了 soft error 条）而不重新发请求。
@@ -316,8 +352,10 @@ class PagedController<T> extends ChangeNotifier {
       //   页面显示成空（"刷新了还是空白"）。下次重建直接回源，由真实
       //   响应决定空态；snapshot 只用于"确实拿到过数据"的秒开。
       if (key != null && items.isNotEmpty && _snapshotEligible) {
+        final DateTime now = DateTime.now();
+        _pruneRecentPages(now);
         _recentPage[key] = _CachedPage(
-          DateTime.now(),
+          now,
           List<Object?>.of(items),
           done,
           _page,

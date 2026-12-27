@@ -595,6 +595,9 @@ class GhClient {
   /// ★ 1批A P2-1：此前混在 invalidateHttpReadCache 里，导致每次写成功/
   ///   下拉刷新都会清掉限流闸门与次限流冷却。
   void resetRateLimitStateForAccountSwitch() {
+    // ★ 审计 b4a #6：切号后，切号前发出的在途响应不得把旧账号的额度 / 冷却
+    //   写回新账号（否则刚登录就提示"额度耗尽"）。
+    _rateEpoch++;
     _rateLimits.clear();
     _cooldownUntil.clear();
     _lastRateLimit = null;
@@ -736,6 +739,10 @@ class GhClient {
     return null;
   }
 
+  /// 账号 / 限流状态纪元（审计 b4a #6）：每次切号递增，
+  /// 在途响应回写限流表前比对，过期一律丢弃。
+  int _rateEpoch = 0;
+
   GhRateLimit? _lastRateLimit;
 
   /// 按资源类别维护的最近额度（`core` / `search` / `graphql`…）。
@@ -841,6 +848,9 @@ class GhClient {
     }
 
     await _semaphore.acquire();
+    // ★ 审计 b4a #6：在真正发请求前捕获限流纪元；所有 await 之后的
+    //   限流表写入都受它守卫（与 cacheAccount / cacheEpoch 同口径）。
+    final int rateEpoch = _rateEpoch;
     try {
       final token = await _auth.activeToken();
       // ★ B5-A-09：游客（无令牌）请求的 401 是「未登录」，不是「令牌失效」
@@ -887,7 +897,9 @@ class GhClient {
           final Duration capped = wait > const Duration(minutes: 15)
               ? const Duration(minutes: 15)
               : wait;
-          _cooldownUntil[resource] = DateTime.now().add(capped);
+          if (rateEpoch == _rateEpoch) {
+            _cooldownUntil[resource] = DateTime.now().add(capped);
+          }
           throw GhRateLimitException(
             message: '触发次要限流，建议退避后重试',
             retryAfter: capped,
@@ -898,7 +910,8 @@ class GhClient {
       }
 
       final rateLimit = GhRateLimit.fromHeaders(netResponse.headers);
-      if (rateLimit != null) {
+      // ★ 审计 b4a #6：切号期间迟到的响应只照常返回，不污染新账号限流表。
+      if (rateLimit != null && rateEpoch == _rateEpoch) {
         _lastRateLimit = rateLimit;
         _rateLimits[rateLimit.resource] = rateLimit;
       }
@@ -959,6 +972,7 @@ class GhClient {
           request,
           carriedToken: carriedToken,
           tokenAccount: tokenAccount,
+          rateEpoch: rateEpoch,
         );
         return response;
       } catch (error) {
@@ -1046,6 +1060,7 @@ class GhClient {
     GhRequest request, {
     required bool carriedToken,
     required String? tokenAccount,
+    required int rateEpoch,
   }) async {
     final status = response.statusCode;
     if (status >= 200 && status < 300) {
@@ -1082,8 +1097,10 @@ class GhClient {
         // 此前会掉到下面的"权限不足"，把限流误报成权限问题（误导排查方向）。
         if (status == 429 || retryAfter != null) {
           // 记入冷却（缺省 60s），避免立刻重撞同一个限流窗口。
-          _cooldownUntil[resourceOfPath(request.path)] =
-              DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
+          if (rateEpoch == _rateEpoch) {
+            _cooldownUntil[resourceOfPath(request.path)] =
+                DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
+          }
           throw GhRateLimitException(
             message: '触发次要限流，建议退避后重试',
             retryAfter: retryAfter ?? const Duration(seconds: 60),
@@ -1104,7 +1121,9 @@ class GhClient {
               DateTime.now().add(const Duration(seconds: 60));
           // ★ 审计 b1b #4：主限流 403 也必须写冷却表，
           //   否则代理剥离 x-ratelimit-limit 时 _rateLimits 为空，下一个请求仍直发撞限流。
-          _cooldownUntil[resourceOfPath(request.path)] = resetAt;
+          if (rateEpoch == _rateEpoch) {
+            _cooldownUntil[resourceOfPath(request.path)] = resetAt;
+          }
           throw GhRateLimitException(
             message: '额度耗尽',
             resetAt: resetAt,
@@ -1112,8 +1131,10 @@ class GhClient {
         }
         if (body403lc.contains('abuse') ||
             body403lc.contains('secondary rate limit')) {
-          _cooldownUntil[resourceOfPath(request.path)] =
-              DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
+          if (rateEpoch == _rateEpoch) {
+            _cooldownUntil[resourceOfPath(request.path)] =
+                DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
+          }
           throw GhRateLimitException(
             message: '触发 GitHub 滥用拦截（稍等片刻即可恢复）',
             retryAfter: retryAfter ?? const Duration(seconds: 60),

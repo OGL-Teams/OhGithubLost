@@ -188,7 +188,10 @@ class NetBridge implements NetTransport {
 
   /// 运行一次网络自检（DNS → TCP → TLS → HTTPS 全链路），返回可读报告。
   Future<String> runSelfTest({String host = 'api.github.com'}) async {
-    final String report = await NetSelfTest.run(host);
+    // ★ 审计 b4a #12：设置页「网络体检」此前直接调 `NetSelfTest.run`，
+    //   绕过了传输层使用的单飞合并 + 30s TTL 缓存（`cachedOrRun`）——
+    //   重复点击 / 多入口同时触发会各跑一份完整链路。
+    final String report = await NetSelfTest.cachedOrRun(host);
     // ★ 架构升级 v2：网络自检结果作为领域事件发布（订阅者无需轮询诊断）。
     OgLDomainBus.emit(OgLDomainEvents.netHealthChanged, <String, Object?>{
       'host': host,

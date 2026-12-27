@@ -7,7 +7,9 @@
 ///
 /// ## 为什么每片写独立临时文件（而不是共用一个 `RandomAccessFile`）
 /// 项目早期正是"多 worker 共用一个文件句柄并发定位写入"，导致偶发**错位写坏**。
-/// 这里改为每片各写 `<目标>.partN`，全部成功后再顺序合并：
+/// 这里改为每片各写 `<目标>.partN`（带回合号：`<目标>.part<round>_<i>`，
+/// 见 [DownloadRequest.round] —— 上一回合的临时文件与新回合互不覆盖），
+/// 全部成功后再顺序合并：
 /// - 没有共享可写状态 → 不存在错位竞争；
 /// - 任一分片失败/取消 → 删掉所有分片，**不留半成品**（不会把坏文件当成功）。
 ///
@@ -87,12 +89,56 @@ abstract final class OgLChunkPlan {
 /// 取消令牌（实现契约；暂停 / 取消都走它）。
 ///
 /// 纯内存标志位，**不含平台代码**，因此两个平台的实现都可以直接复用。
-class OgLRangeCancelToken implements DownloadCancelToken {
+///
+/// ★ 审计 b4a #1：只有标志位时，`cancel()` 不会打断**在途 I/O** ——
+///   引擎要等下一个 chunk（最长 `_kIdleTimeout`=20s）或等响应头（最长 30s）
+///   才看得到取消。管理器却在取消后**立刻**起新一回合写同一个目标文件。
+///   因此这里额外提供 [OgLCancelListenerToken]：取消时同步回调，让实现
+///   立刻 `abort()` 在途请求 / 取消响应流订阅。
+class OgLRangeCancelToken implements OgLCancelListenerToken {
   bool _canceled = false;
+  final Set<void Function()> _listeners = <void Function()>{};
 
   @override
   bool get isCancelled => _canceled;
 
   @override
-  void cancel() => _canceled = true;
+  void cancel() {
+    if (_canceled) {
+      return;
+    }
+    _canceled = true;
+    // 先快照再回调：回调里可能注销自己（`unlisten`），不能在迭代中改集合。
+    final List<void Function()> listeners = _listeners.toList();
+    _listeners.clear();
+    for (final void Function() listener in listeners) {
+      try {
+        listener();
+      } catch (_) {
+        // 取消回调自身异常不得阻断其它回调（取消必须尽力而为）。
+      }
+    }
+  }
+
+  @override
+  void Function() addCancelListener(void Function() action) {
+    if (_canceled) {
+      // 已取消：立即执行（调用方据此在注册那一刻就退出，不会挂住）。
+      action();
+      return () {};
+    }
+    _listeners.add(action);
+    return () => _listeners.remove(action);
+  }
+}
+
+/// **可中断**的取消令牌（[DownloadCancelToken] 的可选增强）。
+///
+/// 实现方（引擎）在关键在途点注册回调；令牌 `cancel()` 时同步执行，
+/// 用来 `abort()` HTTP 请求、取消流订阅，把"取消"从"置位"变成"打断"。
+abstract interface class OgLCancelListenerToken implements DownloadCancelToken {
+  /// 注册「取消时立刻执行」的回调，返回注销函数（幂等）。
+  ///
+  /// 若令牌**已经**取消，[action] 会被立即同步执行一次。
+  void Function() addCancelListener(void Function() action);
 }

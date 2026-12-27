@@ -33,6 +33,11 @@ def scan():
                      % (','.join(ARCHIVE_DIRS), n_arch, ARCHIVE_LIMIT))
 
     ver = pubspec_version()
+    # ★ 审计 audit15 批5 #24：当前 pubspec 版本必须有 release_notes —— 缺文件时
+    #   发布 job 只会 warning 退回自动模板，Release 页就成了信息量最少的兜底稿。
+    #   （同处只校验「releases.json 的 tag 都有 release_notes」这一个方向。）
+    if ver is not None and not (ROOT / 'release_notes' / ('v%s.md' % ver)).exists():
+        errs.append('release_notes/v%s.md 缺失（pubspec 版本 %s 没有发布说明）' % (ver, ver))
     for name in ('ARCHITECTURE.md', 'QUALITY_STANDARD.md', 'SURFACE_LAYERING.md',
                  'DESIGN_CONSTITUTION.md'):
         p = DOCS / name
@@ -78,6 +83,18 @@ def scan():
                         continue
                     if not (notes_dir / ('%s.md' % tag)).exists():
                         errs.append('release_notes 缺 %s.md（changed/releases.json 有该 tag）' % tag)
+                # ★ 台账方向 #24：releases.json 的最大正式 tag 落后 pubspec 时只提示
+                #   （台账靠 refresh_releases.py 在有 token 时刷新，离线重生成会失真）。
+                if ver is not None:
+                    def _key(t: str):
+                        m = re.match(r'^v(\d+(?:\.\d+)*)$', t)
+                        return tuple(int(x) for x in m.group(1).split('.')) if m else None
+                    stable = [k for k in rels if _key(k)]
+                    if stable:
+                        newest = max(stable, key=_key)
+                        if _key(newest) < _key('v' + ver):
+                            notes.append('台账待同步：changed/releases.json 最新正式版 %s 落后 pubspec v%s'
+                                         % (newest, ver))
 
     for p in DOCS.rglob('*.md'):
         if any(part in ARCHIVE_DIRS for part in p.parts):

@@ -1,11 +1,13 @@
 /// L1 硬件层 · 多连接分片下载的**原生实现**。
 ///
 /// 本文件是 `OgLRangeDownloader` 的真实实现：`dart:io HttpClient` 发 Range 请求，
-/// 每片写独立的 `<目标>.partN`，成功后顺序合并；由 `range_download.dart` 导出。
+/// 每片写独立的 `<目标>.part<回合>_<i>`（无回合时 `<目标>.partN`），
+/// 成功后顺序合并；由 `range_download.dart` 导出。
 ///
 /// 允许 `import 'dart:io'`：这正是实现文件。
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import '../../../kernel/contract/download_engine.dart';
@@ -46,6 +48,17 @@ class OgLRangeDownloader implements DownloadEngine {
 
   /// 每片最小字节（比它小的文件不值得分片）。
   static const int minChunkBytes = 1 << 20;
+
+  /// 每条目标路径上**最新**的分片回合号（审计 b4a #1）。
+  ///
+  /// 只有最新回合有资格合并 / 删除目标文件：旧回合即使还在收尾
+  /// （取消不是瞬时的），也不得把新回合的产物冲掉。
+  final Map<String, int> _targetRound = <String, int>{};
+
+  /// 本次请求是否仍是该目标路径上的最新回合（未标回合恒为 true）。
+  bool _isLatestRound(DownloadRequest request) =>
+      request.round <= 0 ||
+      (_targetRound[request.targetPath] ?? 0) <= request.round;
 
   @override
   Future<DownloadProbe> probe(
@@ -144,17 +157,33 @@ class OgLRangeDownloader implements DownloadEngine {
       throw const DownloadUnsupported('分片数不足（文件太小或并发不足）');
     }
     final File target = File(request.targetPath);
+    // ★ 审计 b4a #1：临时分片按**回合**隔离。上一回合的取消不是瞬时的
+    //   （在途 HTTP 可能还要几十毫秒才退出），此前两回合共用同一批
+    //   `<目标>.partN`：旧回合的清理会删掉新回合正在写的内容，合并阶段的
+    //   `addStream(part.openRead())` 于是报文件不存在 / 长度不符。
+    //   `round <= 0`（未标记回合）沿用旧命名，保持既有语义。
+    final bool perRound = request.round > 0;
+    final String partPrefix = perRound
+        ? '${request.targetPath}.part${request.round}_'
+        : '${request.targetPath}.part';
     final List<File> parts = <File>[
-      for (int i = 0; i < plan.length; i++)
-        File('${request.targetPath}.part$i'),
+      for (int i = 0; i < plan.length; i++) File('$partPrefix$i'),
     ];
     int received = 0;
+    // 记下本回合是这条目标路径上最新的一回合：只有最新一回合有资格清理
+    // 目标文件（旧回合的 finally 不得删掉新回合正在合并的成品）。
+    if (perRound && request.round >= (_targetRound[request.targetPath] ?? 0)) {
+      _targetRound[request.targetPath] = request.round;
+    }
     // ★ 批2A #16：只清**本次 fetch 创建**的文件。目标/分片在本轮开始前就已
     //   存在（重试复用上一轮保存路径、或上一轮单连接已把内容落盘）时，
     //   失败/取消不得把并非本次产生的内容删掉。
+    //
+    // 逐回合隔离的分片名不可能属于别人（回合号在进程内不复用），因此
+    // 直接视为"本次产物"；未标回合的旧命名仍按存在性判定。
     final bool targetExistedBefore = await target.exists();
     final List<bool> partExistedBefore = <bool>[
-      for (final File p in parts) await p.exists(),
+      for (final File p in parts) perRound ? false : await p.exists(),
     ];
 
     bool merged = false;
@@ -201,6 +230,11 @@ class OgLRangeDownloader implements DownloadEngine {
       if (cancel?.isCancelled ?? false) {
         throw const DownloadCanceled();
       }
+      // ★ 审计 b4a #1：这条目标路径已被更新的回合接管 → 不再合并
+      //   （否则旧回合会把新回合的成品覆盖成自己的内容）。
+      if (!_isLatestRound(request)) {
+        throw const DownloadCanceled();
+      }
       final IOSink sink = target.openWrite();
       try {
         for (final File part in parts) {
@@ -222,8 +256,10 @@ class OgLRangeDownloader implements DownloadEngine {
       merged = true;
       return written;
     } finally {
-      if (!merged && !targetExistedBefore) {
+      if (!merged && !targetExistedBefore && _isLatestRound(request)) {
         // 合并没成功：target 是本次产生的半成品，一并清掉（失败不留半成品）。
+        // ★ 审计 b4a #1：已被更新回合接管的旧回合不得碰目标文件——
+        //   那可能是新回合刚写好的成品。
         try {
           if (await target.exists()) {
             await target.delete();
@@ -266,6 +302,7 @@ class OgLRangeDownloader implements DownloadEngine {
       headers,
       range: 'bytes=${range.start}-${range.end}',
       timeout: _kResponseTimeout,
+      cancel: cancel,
     );
     if (response.statusCode != HttpStatus.partialContent) {
       await response.drain<void>();
@@ -306,14 +343,17 @@ class OgLRangeDownloader implements DownloadEngine {
     final IOSink sink = part.openWrite();
     int got = 0;
     try {
-      await for (final List<int> chunk in response.timeout(_kIdleTimeout)) {
-        if (cancel?.isCancelled ?? false) {
-          throw const DownloadCanceled();
-        }
-        sink.add(chunk);
-        got += chunk.length;
-        onBytes(chunk.length);
-      }
+      // ★ 审计 b4a #1：读体改用可打断的订阅——取消令牌一旦置位就立刻
+      //   取消订阅并抛 DownloadCanceled，不再等下一个 chunk / 空闲超时。
+      await _pumpBody(
+        response,
+        cancel: cancel,
+        onChunk: (List<int> chunk) {
+          sink.add(chunk);
+          got += chunk.length;
+          onBytes(chunk.length);
+        },
+      );
     } finally {
       await sink.close();
     }
@@ -331,6 +371,62 @@ class OgLRangeDownloader implements DownloadEngine {
     }
   }
 
+  /// 把响应体逐块交给 [onChunk]，**可被取消令牌立刻打断**（审计 b4a #1）。
+  ///
+  /// 为什么不用 `await for`：`await for` 的取消只有"等到下一个事件"这一条路
+  /// ——服务端挂起时 `cancel()` 要等满 `_kIdleTimeout`（20s）才生效。改用
+  /// 显式订阅后，令牌置位那一刻就 `subscription.cancel()` 并抛
+  /// [DownloadCanceled]，管理器得以立刻起新回合（不再与旧回合并发写盘）。
+  Future<void> _pumpBody(
+    HttpClientResponse response, {
+    required void Function(List<int> chunk) onChunk,
+    DownloadCancelToken? cancel,
+  }) {
+    final Completer<void> done = Completer<void>();
+    StreamSubscription<List<int>>? subscription;
+    void Function() unlisten = () {};
+    void finish({Object? error, StackTrace? stack}) {
+      unlisten();
+      if (done.isCompleted) {
+        return;
+      }
+      if (error != null) {
+        done.completeError(error, stack);
+      } else {
+        done.complete();
+      }
+    }
+
+    if (cancel?.isCancelled ?? false) {
+      finish(error: const DownloadCanceled());
+      return done.future;
+    }
+    final DownloadCancelToken? token = cancel;
+    if (token is OgLCancelListenerToken) {
+      // 注册与订阅之间没有 await：取消不可能插进来（单线程事件循环）。
+      unlisten = token.addCancelListener(() {
+        final StreamSubscription<List<int>>? current = subscription;
+        if (current != null) {
+          unawaited(current.cancel());
+        }
+        finish(error: const DownloadCanceled());
+      });
+    }
+    subscription = response.timeout(_kIdleTimeout).listen(
+      (List<int> chunk) {
+        if (done.isCompleted) {
+          return;
+        }
+        onChunk(chunk);
+      },
+      onError: (Object error, StackTrace stack) =>
+          finish(error: error, stack: stack),
+      onDone: finish,
+      cancelOnError: true,
+    );
+    return done.future;
+  }
+
   /// 发一个带手工重定向守卫的请求（第7批A P2-2）。
   ///
   /// dart:io 自动重定向会原样重发全部头——跨主机时等于把凭证送给第三方，
@@ -342,8 +438,12 @@ class OgLRangeDownloader implements DownloadEngine {
     Map<String, String>? headers, {
     String? range,
     required Duration timeout,
+    DownloadCancelToken? cancel,
     int redirectsLeft = 3,
   }) async {
+    if (cancel?.isCancelled ?? false) {
+      throw const DownloadCanceled();
+    }
     final HttpClientRequest req = method == 'HEAD'
         ? await _client.headUrl(url)
         : await _client.getUrl(url);
@@ -354,7 +454,30 @@ class OgLRangeDownloader implements DownloadEngine {
     if (range != null) {
       req.headers.set(HttpHeaders.rangeHeader, range);
     }
-    final HttpClientResponse response = await req.close().timeout(timeout);
+    // ★ 审计 b4a #1：取消令牌 → 立刻 abort 在途请求。
+    //   此前取消要等响应头超时（最长 30s）才被看见。
+    void Function() unlisten = () {};
+    final DownloadCancelToken? token = cancel;
+    if (token is OgLCancelListenerToken) {
+      unlisten = token.addCancelListener(() {
+        try {
+          req.abort(const DownloadCanceled());
+        } catch (_) {
+          // 请求已经结束（来不及 abort）：无影响，由调用方的取消检查兜住。
+        }
+      });
+    }
+    final HttpClientResponse response;
+    try {
+      response = await req.close().timeout(timeout);
+    } on Object {
+      if (cancel?.isCancelled ?? false) {
+        throw const DownloadCanceled();
+      }
+      rethrow;
+    } finally {
+      unlisten();
+    }
     final int status = response.statusCode;
     if (status < 300 || status >= 400) {
       return response;
@@ -378,6 +501,7 @@ class OgLRangeDownloader implements DownloadEngine {
       headers,
       range: range,
       timeout: timeout,
+      cancel: cancel,
       redirectsLeft: redirectsLeft - 1,
     );
   }

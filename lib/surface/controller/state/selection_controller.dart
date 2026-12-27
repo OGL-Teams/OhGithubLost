@@ -41,21 +41,34 @@ class SelectionController<T> extends ChangeNotifier {
   bool isSelected(T id) => _selected.contains(id);
 
   /// 切换 [id] 的选中态；未指定 [selectionMode] 时「选中即进入选择态」。
+  ///
+  /// ★ 审计 b4c #22：不变量 `_selectionMode || _selected.isEmpty`
+  ///   （选择态关掉时不得残留看不见的已选条目）。
   void toggle(T id, {bool? selectionMode}) {
     if (_selected.remove(id)) {
       if (selectionMode != null) {
         _selectionMode = selectionMode;
+        if (!_selectionMode) {
+          // 关掉选择态：其余已选条目一起清空（否则批量操作会作用在
+          // 界面上已看不见的选中项上）。
+          _selected.clear();
+        }
       }
     } else {
+      // 选中一个条目必然处于选择态（传 selectionMode: false 也不能造出
+      // 「不是选择态却有已选」的状态）。
       _selected.add(id);
-      _selectionMode = selectionMode ?? true;
+      _selectionMode = true;
     }
     _notify();
   }
 
-  /// 选中 [id]（不改选择态）。
+  /// 选中 [id]（同时进入选择态）。
+  ///
+  /// ★ 审计 b4c #22：此前不改选择态 → `select(1)` 能造出「不是选择态但已选 1 项」。
   void select(T id) {
-    if (_selected.add(id)) {
+    if (_selected.add(id) || !_selectionMode) {
+      _selectionMode = true;
       _notify();
     }
   }
@@ -75,6 +88,10 @@ class SelectionController<T> extends ChangeNotifier {
       list.forEach(_selected.remove);
     } else {
       _selected.addAll(list);
+      // ★ 审计 b4c #22：全选即进入选择态（维持 `_selectionMode || _selected.isEmpty`）。
+      if (_selected.isNotEmpty) {
+        _selectionMode = true;
+      }
     }
     _notify();
   }

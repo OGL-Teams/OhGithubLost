@@ -13,6 +13,9 @@
 ///   由内核抛出 `KernelBootException`；
 /// - **安全模式**（部分官方模块被排除）返回 `succeeded == true && safeMode == true`，
 ///   被排除模块的 ID 由 `excludedModules` 给出，内核据此过滤模块清单。
+///   **仅即时校验模式可达**：延后模式（`deferModuleIntegrity`）下首帧前不校验，
+///   失败时模块已装配，走"替换失败界面"这条更严格的路径，所以
+///   `safeMode` 恒为 `false`、`integrityDeferred == true`（审计 b4c #29）。
 library;
 
 import 'dart:convert';
@@ -83,13 +86,26 @@ class BootResult {
     this.integrity,
     this.failureReason,
     this.excludedModules = const <String>[],
+    this.integrityDeferred = false,
   });
 
   /// 是否允许继续启动。
   final bool succeeded;
 
   /// 是否进入安全模式（存在被排除的官方模块）。
+  ///
+  /// ★ 审计 b4c #29：本标记**只在即时校验模式**（`deferModuleIntegrity == false`）
+  ///   可达。延后模式下官方模块完整性校验移到首帧后，失败时模块已装配、
+  ///   无法事后排除，走的是"替换失败界面"这条**更严格**的路径（见
+  ///   `BootLoader.verifyDeferredModules`），因此延后模式恒为 `false`。
+  ///   需要区分「未校验」与「校验通过」的调用方看 [integrityDeferred]。
   final bool safeMode;
+
+  /// 官方模块完整性校验是否被延后到首帧之后（见 `BootLoader.deferModuleIntegrity`）。
+  ///
+  /// 为 `true` 时 [integrity] 必为 `null`（首帧前的结论是"尚未校验"），
+  /// 组合根必须消费 `verifyDeferredModules` 的结果。
+  final bool integrityDeferred;
 
   /// 阶段结果（按执行顺序）。
   final List<BootStage> stages;
@@ -204,6 +220,12 @@ class BootLoader {
   /// 执行五阶段引导序列。
   Future<BootResult> run() async {
     final stages = <BootStage>[];
+    // ★ 审计 b4c #28：每次 run 都从"无延后清单 / 签名未通过"出发。此前
+    //   `_deferredManifest` 只在成功解析时赋值、`_refuse` 不清 → 本次 run 被
+    //   拒后 `verifyDeferredModules` 会拿**上一次**的清单去校验并正常返回
+    //   `IntegrityReport`（可能 allPassed），fail-closed 契约在多次 run 场景失效。
+    _deferredManifest = null;
+    _signatureValid = false;
 
     // ★ 审计 b1a P2-27：请求了旁路却因非 debug 构建被降级 → 显式告警。
     if (bypassRequested && !developmentBypass) {
@@ -373,6 +395,8 @@ class BootLoader {
       duration: signatureWatch.elapsed,
       detail: signatureValid ? null : '签名无效或缺失',
     ));
+    // 两条路径（即时 / 延后）共用同一份签名结论，`verifyDeferredModules` 读它。
+    _signatureValid = signatureValid;
     if (!signatureValid) {
       if (!developmentBypass) {
         return _refuse(
@@ -406,7 +430,6 @@ class BootLoader {
     final excluded = <String>[];
     bool safeMode = false;
     if (deferModuleIntegrity) {
-      _signatureValid = signatureValid;
       stages.add(BootStage(
         name: 'boot.modules',
         ok: true,
@@ -498,6 +521,7 @@ class BootLoader {
       code: 'OGL-BOOT-001',
       data: <String, Object?>{
         'safeMode': safeMode,
+        'integrityDeferred': deferModuleIntegrity,
         'excluded': excluded,
         'warnings': warnings.count,
         'signatureValid': signatureValid,
@@ -507,6 +531,7 @@ class BootLoader {
     return BootResult(
       succeeded: true,
       safeMode: safeMode,
+      integrityDeferred: deferModuleIntegrity,
       manifest: manifest,
       // 延后模式下首帧前的结论是"尚未校验"（null）——组合根必须随后调用
       // [verifyDeferredModules] 补上，绝不允许把 null 当"通过"展示。
@@ -653,6 +678,10 @@ class BootLoader {
     required TrustSeverity severity,
     required String subject,
   }) {
+    // ★ 审计 b4c #28：拒绝路径显式清零延后校验的输入（陈旧的清单/签名结论
+    //   绝不能让 `verifyDeferredModules` 当作本次 run 的结果去校验）。
+    _deferredManifest = null;
+    _signatureValid = false;
     diagnostics.error(
       'BOOT',
       '引导拒绝启动: $reason',

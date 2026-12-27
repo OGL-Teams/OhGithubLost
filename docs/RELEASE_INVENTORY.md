@@ -6,6 +6,13 @@
 本文件由工具从发布元数据生成，列出全部已发布版本与文档覆盖情况；不手工编辑版本行。
 This file is generated from release metadata; version rows are not edited by hand.
 
+> ⚠️ **待同步（audit15 批5 #24）**：本台账数据源 `changed/releases.json` 的最新正式版是
+> **v27.2.0**，而 `pubspec.yaml` 已是 **v28.14.0**（落后 15 个版本）。补齐需要带 token 跑
+> `python3 tool/refresh_releases.py` → `python3 changed/generate_posts.py` →
+> `python3 tool/gen_release_inventory.py`；本轮不重生成台账，只在此标注。
+> 门禁侧已加：`tool/docs_audit.py` 要求 `release_notes/v<pubspec 版本>.md` 必须存在，
+> 并对「releases.json 最大正式 tag 落后 pubspec」发 NOTE。
+
 ## 发布列表 / Release list
 
 共 97 个版本（含预发布）。正式版产物 19–39 件（以表为准）。

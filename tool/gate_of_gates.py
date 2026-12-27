@@ -125,8 +125,13 @@ def negative_tests() -> list[str]:
         # 3) ui_audit：注入自绘（CustomPainter）与禁组件名，必须失败
         #   （★ v17.2 纯 MD3 化的两条新规则必须被元验证覆盖，
         #    否则「规则写了但没人验证它真能拦」＝假绿）。
-        probe = ROOT / 'lib' / 'surface' / 'view' / '__gate_probe__.dart'
-        probe.write_text(
+        #   ★ 审计 audit15 批5 #12：此前**直接往工作树**写
+        #     lib/surface/view/__gate_probe__.dart 再 unlink —— 门禁脚本修改被审计
+        #     源码树，进程被超时/信号打断就会留下野文件（其它门禁/编辑器会扫到）。
+        #     现在把整份 lib/ 复制到临时目录，用 `ui_audit.py --lib <副本>` 跑。
+        probe_root = Path(tmp) / 'probe-lib'
+        shutil.copytree(ROOT / 'lib', probe_root)
+        (probe_root / 'surface' / 'view' / '__gate_probe__.dart').write_text(
             "import 'package:flutter/material.dart';\n"
             "class _Probe extends CustomPainter {\n"
             "  @override\n"
@@ -135,16 +140,14 @@ def negative_tests() -> list[str]:
             "Widget probe() => const OgLGlassContainer(child: SizedBox());\n",
             encoding='utf-8',
         )
-        try:
-            proc = subprocess.run(
-                [sys.executable, str(TOOLS / 'ui_audit.py'), '--fatal'],
-                cwd=tmp, capture_output=True, text=True, timeout=120,
-            )
-            if proc.returncode == 0:
-                problems.append(
-                    'ui_audit 对注入的自绘/禁组件仍返回 0（R-MD3 规则失效）')
-        finally:
-            probe.unlink(missing_ok=True)
+        proc = subprocess.run(
+            [sys.executable, str(TOOLS / 'ui_audit.py'), '--fatal',
+             '--lib', str(probe_root)],
+            cwd=tmp, capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode == 0:
+            problems.append(
+                'ui_audit 对注入的自绘/禁组件仍返回 0（R-MD3 规则失效）')
     return problems
 
 

@@ -89,6 +89,9 @@ abstract final class ModPermReason {
   /// 未授予（已声明但用户/宿主未授权，或已撤销）。
   static const String notGranted = 'not_granted';
 
+  /// 授权已过期（TTL 租约到期；见 `ModPermGateway.grant` 的 `ttl`）。
+  static const String expired = 'expired';
+
   /// 写前审计不可用（钩子抛错）；写入类能力因此拒绝执行。
   static const String auditUnavailable = 'audit_unavailable';
 
@@ -291,7 +294,14 @@ class ModPermGateway {
   final bool Function(String capability)? platformAvailable;
 
   final Map<String, ModManifest> _manifests = <String, ModManifest>{};
-  final Map<String, Set<String>> _grants = <String, Set<String>>{};
+
+  /// 授权表：`modId → capability → 过期时间（null = 永久）`。
+  ///
+  /// ★ 审计 b4c #23：此前是 `Map<String, Set<String>>`，一次 `grant` 终身有效，
+  ///   没有"权限过期"概念。现在每条授权可带 TTL（[grant] 的 `ttl` 参数），
+  ///   `check` 对过期条目按 `expired` 拒绝（默认拒绝语义不变）。
+  final Map<String, Map<String, DateTime?>> _grants =
+      <String, Map<String, DateTime?>>{};
 
   /// 登记 Mod 清单（同 id 重登记会清空其全部授权：manifest 变化 → 旧授权失效）。
   void register(ModManifest manifest) {
@@ -314,7 +324,15 @@ class ModPermGateway {
   /// 授予能力：只接受「目录已登记 ∩ 清单已声明」的能力；返回本次实际授予集合。
   ///
   /// 未登记 Mod / 未声明能力不会被授予（默认拒绝），不会抛异常。
-  Set<String> grant(String modId, Set<String> capabilities) {
+  ///
+  /// [ttl] 为 `null`（默认）= 永久授权（直到 revoke / 停用 / 卸载）；
+  /// 给出则为**租约式临时授权**，过期后 [check] 直接按 `expired` 拒绝。
+  /// 对已带 TTL 的能力再 `grant` 一次会重置到期时间。
+  Set<String> grant(
+    String modId,
+    Set<String> capabilities, {
+    Duration? ttl,
+  }) {
     final ModManifest? manifest = _manifests[modId];
     if (manifest == null) {
       return const <String>{};
@@ -328,7 +346,12 @@ class ModPermGateway {
     if (accepted.isEmpty) {
       return const <String>{};
     }
-    _grants.putIfAbsent(modId, () => <String>{}).addAll(accepted);
+    final DateTime? expiresAt = ttl == null ? null : DateTime.now().add(ttl);
+    final Map<String, DateTime?> grants =
+        _grants.putIfAbsent(modId, () => <String, DateTime?>{});
+    for (final String capability in accepted) {
+      grants[capability] = expiresAt;
+    }
     return Set<String>.unmodifiable(accepted);
   }
 
@@ -339,23 +362,39 @@ class ModPermGateway {
 
   /// 撤销指定的若干能力（幂等）。
   void revoke(String modId, Set<String> capabilities) {
-    final Set<String>? grants = _grants[modId];
+    final Map<String, DateTime?>? grants = _grants[modId];
     if (grants == null) {
       return;
     }
-    grants.removeAll(capabilities);
+    grants.removeWhere(
+        (String capability, DateTime? _) => capabilities.contains(capability));
     if (grants.isEmpty) {
       _grants.remove(modId);
     }
   }
 
-  /// 某 Mod 当前已授予的能力（只读快照）。
-  Set<String> grantsOf(String modId) =>
-      Set<String>.unmodifiable(_grants[modId] ?? const <String>{});
+  /// 某 Mod 当前**有效**已授予的能力（只读快照；过期条目不算）。
+  Set<String> grantsOf(String modId) {
+    final Map<String, DateTime?>? grants = _grants[modId];
+    if (grants == null) {
+      return const <String>{};
+    }
+    final DateTime now = DateTime.now();
+    return Set<String>.unmodifiable(<String>{
+      for (final MapEntry<String, DateTime?> entry in grants.entries)
+        if (entry.value == null || now.isBefore(entry.value!)) entry.key,
+    });
+  }
 
-  /// 某能力是否已授予该 Mod。
-  bool isGranted(String modId, String capability) =>
-      _grants[modId]?.contains(capability) ?? false;
+  /// 某能力是否**当前有效**地授予了该 Mod（过期即 false）。
+  bool isGranted(String modId, String capability) {
+    final Map<String, DateTime?>? grants = _grants[modId];
+    if (grants == null || !grants.containsKey(capability)) {
+      return false;
+    }
+    final DateTime? expiresAt = grants[capability];
+    return expiresAt == null || DateTime.now().isBefore(expiresAt);
+  }
 
   /// 纯函数裁决（**绝不抛出**；任何异常 → 拒绝）。
   ///
@@ -394,11 +433,23 @@ class ModPermGateway {
       // ★ 批2B #5：先判授权快照、再判平台事实。此前平台可用性排在「未授予」
       //   之前，于是没被授权的 Mod 拿到的拒绝原因是 platform_unavailable，
       //   既误报「平台不支持」，又让未授权方能借原因探测宿主能力。
-      if (!(_grants[modId]?.contains(capability) ?? false)) {
+      final Map<String, DateTime?>? grants = _grants[modId];
+      if (grants == null || !grants.containsKey(capability)) {
         return ModPermDecision.deny(
           modId,
           capability,
           ModPermReason.notGranted,
+          resource: resource,
+        );
+      }
+      // ★ 审计 b4c #23：TTL 租约到期即拒绝（默认拒绝语义，`check` 保持纯函数：
+      //   只读判定、不在这里改写授权表）。
+      final DateTime? expiresAt = grants[capability];
+      if (expiresAt != null && !DateTime.now().isBefore(expiresAt)) {
+        return ModPermDecision.deny(
+          modId,
+          capability,
+          ModPermReason.expired,
           resource: resource,
         );
       }

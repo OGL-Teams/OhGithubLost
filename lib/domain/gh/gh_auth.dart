@@ -124,7 +124,11 @@ class GhAccount {
   final DateTime? addedAt;
 
   /// 是否为该账号配置了写权限（`repo`）。
-  bool get canWrite => scopes.isEmpty || scopes.contains('repo');
+  ///
+  /// ★ 审计 b4c #13：**默认拒绝**——作用域未知（`scopes` 为空，例如令牌式登录
+  ///   没有回填作用域）不再默认放行。此前 `scopes.isEmpty` 返回 true，等于
+  ///   "未知 ⇒ 可写"，fine-grained PAT 缺 `repo` 也会被当成可写。
+  bool get canWrite => scopes.contains('repo');
 
   /// 序列化（**不含令牌**）。
   Map<String, Object?> toJson() => <String, Object?>{
@@ -242,6 +246,21 @@ class GhAuthService extends ChangeNotifier {
       if (raw == null) {
         continue;
       }
+      // ★ 审计 b4c #11：崩溃 / 被杀 / 回滚失败的 `pending-*` 占位账号不得
+      //   出现在账号列表里（用户会看到一条「登录中…」并可切过去）。令牌
+      //   保留在保险库不动（不静默删凭据），但这里必须留痕。
+      if (key.startsWith('${accountPrefix}pending-')) {
+        _diagnostics?.warn(
+          'AUTH',
+          '跳过未完成的占位账号（登录未收敛）：'
+              '${key.substring(accountPrefix.length)}',
+          code: 'OGL-AUTH-104',
+          data: <String, Object?>{
+            'accountId': key.substring(accountPrefix.length),
+          },
+        );
+        continue;
+      }
       try {
         result.add(GhAccount.fromJson(jsonDecode(raw) as Map<String, dynamic>));
       } catch (error) {
@@ -302,9 +321,10 @@ class GhAuthService extends ChangeNotifier {
     );
     if (await activeAccountId() == account.id) {
       _setState(GhAuthState.signedIn);
-    } else {
-      notifyListeners();
     }
+    // ★ 审计 b4c #15：已是 signedIn 时 `_setState` 同值短路不通知，覆盖更新
+    //   已激活账号的元数据（头像/昵称）后界面会停在旧数据 → 这里无条件通知。
+    notifyListeners();
   }
 
   /// 当前账号 ID（未设置返回 `null`）。
@@ -341,6 +361,13 @@ class GhAuthService extends ChangeNotifier {
 
   /// 从磁盘刷新一次认证状态（启动时调用）。
   Future<void> refreshState() async {
+    // ★ 审计 b4c #2：`expired` 是**会话级粘性终态**——401 判定令牌失效后，
+    //   读盘不得把它冲回 signedOut（进而被下一次刷新"复活"成 signedIn）。
+    //   只有显式动作能离开：`switchTo` / `saveAccount`（已激活）→ signedIn、
+    //   `markGuest` → guest、`markSignedOut` → signedOut。
+    if (_state == GhAuthState.expired) {
+      return;
+    }
     // ★ guest 是会话级显式状态：`activeAccountId()` 在游客态恒为 null，
     //   若不先返回会把 guest 冲成 signedOut（而 isGuest 仍为 true → 永久不一致）。
     if (_guestMode) {
@@ -368,6 +395,12 @@ class GhAuthService extends ChangeNotifier {
   /// 标记为令牌失效（由 401 统一出口调用）。
   void markExpired([String reason = '令牌无效或已过期']) {
     if (_state == GhAuthState.expired) {
+      return;
+    }
+    // ★ 审计 b4c #14：游客态没有"活跃令牌"，不该被判成令牌失效——
+    //   否则会造出 `expired && isGuest` 的不一致组合（外壳按 guest 走、
+    //   域层按 expired 走，两边各自得出结论）。不变量：expired ⇒ ¬guest。
+    if (_guestMode) {
       return;
     }
     _diagnostics?.warn(
@@ -403,12 +436,37 @@ class GhAuthService extends ChangeNotifier {
   ///
   /// **切换前校验令牌存在**：切到一个没有令牌的账号，
   /// 只会让用户以为"登录了"却处处 401。
-  Future<bool> switchTo(String id) async {
+  ///
+  /// ★ 审计 b4c #10：另加两条前置——
+  /// ① 拒绝 `pending-*` 占位账号（崩溃残留，外壳按"未登录"处理，切过去会
+  ///    出现「已登录却停在登录页」）；只有登录流程自身（`allowPending: true`）
+  ///    能切它，且此时状态记 `signingIn` 而不是 `signedIn`；
+  /// ② 拒绝元数据缺失的账号（`switchTo` 会宣称 signedIn 而
+  ///    `activeAccount()` 返回 null，出现「已登录却处处无账号」）。
+  Future<bool> switchTo(String id, {bool allowPending = false}) async {
+    if (id.startsWith('pending-') && !allowPending) {
+      _diagnostics?.warn(
+        'AUTH',
+        '拒绝切到登录中的占位账号（pending-*）',
+        code: 'OGL-AUTH-103',
+        data: <String, Object?>{'accountId': id},
+      );
+      return false;
+    }
     if (!await hasToken(id)) {
       _diagnostics?.warn(
         'AUTH',
         '拒绝切到无令牌的账号',
         code: 'OGL-AUTH-102',
+        data: <String, Object?>{'accountId': id},
+      );
+      return false;
+    }
+    if (!allowPending && await _store.read('$accountPrefix$id') == null) {
+      _diagnostics?.warn(
+        'AUTH',
+        '拒绝切到元数据缺失的账号',
+        code: 'OGL-AUTH-105',
         data: <String, Object?>{'accountId': id},
       );
       return false;
@@ -421,7 +479,9 @@ class GhAuthService extends ChangeNotifier {
       code: 'OGL-AUTH-002',
       data: <String, Object?>{'accountId': id},
     );
-    _setState(GhAuthState.signedIn);
+    _setState(
+      id.startsWith('pending-') ? GhAuthState.signingIn : GhAuthState.signedIn,
+    );
     // ★ 审计 b1b #11：已在 signedIn 态切号时 _setState 会同值短路不 notify，
     //   这里无条件通知 ChangeNotifier 订阅者（如 client_shell 的 auth.state 监听）。
     notifyListeners();
@@ -502,11 +562,41 @@ class GhAuthService extends ChangeNotifier {
   }
 
   /// 清空所有账号与其令牌（"退出全部"）。
+  ///
+  /// ★ 审计 b4c #12：不再逐条 `removeAccount`——那会为每个"当前账号"走一次
+  ///   自动 switchTo（N 次 `signedIn` + N 条 `accountSwitched` 事件 + 反复清
+  ///   缓存，登录门与主壳来回抖动）。这里一次性删干净，只在结尾落一次 signedOut。
   Future<int> removeAll() async {
     final list = await accounts();
-    for (final account in list) {
-      await removeAccount(account.id);
+    if (list.isEmpty) {
+      _accountsCache = null;
+      _setState(GhAuthState.signedOut);
+      return 0;
     }
+    try {
+      await _store.remove(activeKey);
+      for (final account in list) {
+        // 顺序同 removeAccount：先删令牌，再删元数据（失败不留隐形令牌）。
+        await _vault.deleteSecret('$secretPrefix${account.id}');
+        await _store.remove('$accountPrefix${account.id}');
+      }
+      _diagnostics?.info(
+        'AUTH',
+        '已清空全部账号',
+        code: 'OGL-AUTH-004',
+        data: <String, Object?>{'count': list.length},
+      );
+    } finally {
+      // 即便中途失败：缓存已不可信，下一次读取必须重扫。
+      _accountsCache = null;
+    }
+    _guestMode = false;
+    _setState(GhAuthState.signedOut);
+    notifyListeners();
+    OgLDomainBus.emit(OgLDomainEvents.accountSwitched, <String, Object?>{
+      'accountId': null,
+      'isGuest': false,
+    });
     return list.length;
   }
 }

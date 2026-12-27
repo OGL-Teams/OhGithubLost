@@ -11,6 +11,7 @@
 /// 成 `Uint8List` 后注册，路径差异收敛在 [bytesOf]。
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -151,21 +152,31 @@ class OgLFontLoader {
       final List<String> candidates = OgLBuiltinFonts.urlsOf(font.id);
       final List<String> sources =
           candidates.isEmpty ? <String>[font.source] : candidates;
+      // ★ 审计 b4b #4：connectionTimeout 只管建连，发完请求头后若服务端
+      //   挂起，getUrl / close / 读体三处都不设限时 → Future 永不完成，
+      //   `_inFlight[font.id]` 永久占位，之后所有重试都复用这个挂起的
+      //   Future（字体加载永久卡在加载中）。统一加读超时，失败自动试下一镜像。
+      // ui-allow: timeout —— 网络字体下载读超时，非动画时长
+      // motion-allow: 网络字体下载读超时上限，非动画时长
+      const Duration kFontReadTimeout = Duration(seconds: 30);
       Object? lastError;
       for (final String source in sources) {
         final HttpClient client = HttpClient()
           ..connectionTimeout = const Duration(seconds: 20);
         try {
           final HttpClientRequest request =
-              await client.getUrl(Uri.parse(source));
-          final HttpClientResponse response = await request.close();
+              await client.getUrl(Uri.parse(source)).timeout(kFontReadTimeout);
+          final HttpClientResponse response =
+              await request.close().timeout(kFontReadTimeout);
           if (response.statusCode != 200) {
+            await response.drain<void>().catchError((Object _) {});
             throw StateError('字体下载失败：HTTP ${response.statusCode}');
           }
           const int maxBytes = 64 * 1024 * 1024;
           final BytesBuilder builder = BytesBuilder(copy: false);
           int total = 0;
-          await for (final List<int> chunk in response) {
+          await for (final List<int> chunk
+              in response.timeout(kFontReadTimeout)) {
             total += chunk.length;
             if (total > maxBytes) {
               throw StateError('字体下载超出大小上限');

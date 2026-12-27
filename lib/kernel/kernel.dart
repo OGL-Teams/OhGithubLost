@@ -56,6 +56,7 @@ class KernelReport {
     required this.services,
     required this.trustWarnings,
     required this.logTail,
+    this.integrityDeferred = false,
   });
 
   /// 生成时间。
@@ -64,8 +65,12 @@ class KernelReport {
   /// 应用版本。
   final String appVersion;
 
-  /// 是否处于安全模式。
+  /// 是否处于安全模式（**仅即时校验模式可达**；见 [BootResult.safeMode]）。
   final bool safeMode;
+
+  /// 官方模块完整性校验是否延后到首帧之后（见 [BootResult.integrityDeferred]）。
+  /// 为 `true` 时 `safeMode` 恒为 `false`——两者是互斥的两种信任路径。
+  final bool integrityDeferred;
 
   /// 引导摘要（单行）。
   final String bootSummary;
@@ -96,6 +101,7 @@ class KernelReport {
         'generatedAt': generatedAt.toIso8601String(),
         'appVersion': appVersion,
         'safeMode': safeMode,
+        'integrityDeferred': integrityDeferred,
         'boot': bootSummary,
         'stages': stages.map((stage) => stage.toJson()).toList(),
         'moduleStates': moduleStates,
@@ -224,7 +230,16 @@ class OgLKernel {
     }
     _report = null;
     _bootResult = null;
-    di.resetForShutdown();
+    // ★ 审计 b4c #32：resetForShutdown 现在会先跑完未执行的清理回调并回传异常；
+    //   不吞掉（此前整条路径静默丢清理、只留一条泛化 warn）。
+    final List<String> cleanupErrors = di.resetForShutdown();
+    if (cleanupErrors.isNotEmpty) {
+      diagnostics.warn(
+        'KERNEL',
+        '启动失败回滚时 DI 清理回调异常：${cleanupErrors.join('; ')}',
+        code: 'OGL-KERNEL-207',
+      );
+    }
     bus.reset();
     bridges.reset();
     probes.clear();
@@ -377,6 +392,7 @@ class OgLKernel {
       generatedAt: DateTime.now(),
       appVersion: appVersion,
       safeMode: bootResult.safeMode,
+      integrityDeferred: bootResult.integrityDeferred,
       bootSummary: bootResult.toSummary(),
       stages: bootResult.stages,
       moduleStates: lifecycle.states,
@@ -562,7 +578,14 @@ class OgLKernel {
     await lifecycle.stopAll();
     _report = null;
     _bootResult = null;
-    di.resetForShutdown();
+    final List<String> cleanupErrors = di.resetForShutdown();
+    if (cleanupErrors.isNotEmpty) {
+      diagnostics.warn(
+        'KERNEL',
+        '关闭时 DI 清理回调异常：${cleanupErrors.join('; ')}',
+        code: 'OGL-KERNEL-207',
+      );
+    }
     bus.reset();
     bridges.reset();
     probes.clear();

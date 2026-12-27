@@ -114,6 +114,20 @@ class ModHost extends ChangeNotifier {
   /// 已通过入口沙箱校验的 Mod（`manifest.entry != null` 时同步 [enable] 的前置）。
   final Map<String, bool> _entryVerified = <String, bool>{};
 
+  /// ★ 审计 b4a #3 / b4c #25：每个 modId 的**意图代次**。
+  ///
+  /// `enableWithSandbox` 的 `await sandbox.run(...)` 最长 `sandboxTimeout`（5s），
+  /// 期间用户可能点停用 / 卸载 / 重新登记；仅靠 `_disposed` 会把旧入口的
+  /// 通过结论记到新清单上，或与用户最后一次操作相反地启用 Mod。
+  /// disable / remove / registerManifest 都 `++`，await 后对不上就放弃。
+  final Map<String, int> _intentGen = <String, int>{};
+
+  /// 同一 modId 的在途 `enableWithSandbox`（单飞：并发调用共享同一 Future）。
+  final Map<String, Future<bool>> _enabling = <String, Future<bool>>{};
+
+  /// 在途的入口沙箱（disable / remove / dispose 时立刻 cancel）。
+  final Map<String, ModSandbox> _runningSandboxes = <String, ModSandbox>{};
+
   /// 安装期登记的 slot 贡献（供 disable → enable 恢复；remove 时清除）。
   final Map<String, List<ModSlotContribution>> _slotMemory =
       <String, List<ModSlotContribution>>{};
@@ -167,6 +181,7 @@ class ModHost extends ChangeNotifier {
     }
     gateway.register(manifest);
     _entryVerified.remove(manifest.id);
+    _intentGen[manifest.id] = (_intentGen[manifest.id] ?? 0) + 1;
     _entries[manifest.id] = ModEntry(
       manifest: manifest,
       enabled: false,
@@ -201,6 +216,7 @@ class ModHost extends ChangeNotifier {
       );
       return false;
     }
+    _intentGen[modId] = (_intentGen[modId] ?? 0) + 1;
     _entries[modId] = entry.copyWith(enabled: true);
     // ★ 审计 A#9：disable 已撤销贡献，enable 按安装期记忆回填（消除单向状态机）。
     final List<ModSlotContribution>? remembered = _slotMemory[modId];
@@ -227,20 +243,26 @@ class ModHost extends ChangeNotifier {
   Future<bool> enableWithSandbox(
     String modId, {
     String? entrySource,
-  }) async {
+  }) {
     if (_disposed) {
-      return false;
+      return Future<bool>.value(false);
     }
     final ModEntry? entry = _entries[modId];
     if (entry == null) {
-      return false;
+      return Future<bool>.value(false);
     }
     if (entry.enabled) {
-      return true;
+      return Future<bool>.value(true);
     }
     final String? entryPath = entry.manifest.entry;
     if (entryPath == null) {
-      return enable(modId);
+      return Future<bool>.value(enable(modId));
+    }
+    // ★ 审计 b4a #3：并发调用共享同一次沙箱执行（避免各起一个 Isolate、
+    //   各跑一遍入口并各发一次领域事件）。
+    final Future<bool>? pending = _enabling[modId];
+    if (pending != null) {
+      return pending;
     }
     if (entrySource == null) {
       OgLLogFile.line(
@@ -248,18 +270,47 @@ class ModHost extends ChangeNotifier {
         '入口文件不可读，拒绝启用：$modId（entry=$entryPath）',
         level: 'WARN',
       );
-      return false;
+      return Future<bool>.value(false);
     }
+    final Future<bool> task = _enableWithSandboxBody(
+      modId,
+      entryPath: entryPath,
+      entrySource: entrySource,
+    );
+    _enabling[modId] = task;
+    return task.whenComplete(() {
+      if (identical(_enabling[modId], task)) {
+        _enabling.remove(modId);
+      }
+    });
+  }
+
+  Future<bool> _enableWithSandboxBody(
+    String modId, {
+    required String entryPath,
+    required String entrySource,
+  }) async {
+    final int gen = _intentGen[modId] ?? 0;
     final ModSandbox sandbox = ModSandbox(
       timeout: sandboxTimeout,
       enabled: !kIsWeb,
     );
-    final ModSandboxReport report = await sandbox.run(
-      gateway: gateway,
-      modId: modId,
-      entrySource: entrySource,
-    );
-    if (_disposed) {
+    _runningSandboxes[modId] = sandbox;
+    final ModSandboxReport report;
+    try {
+      report = await sandbox.run(
+        gateway: gateway,
+        modId: modId,
+        entrySource: entrySource,
+      );
+    } finally {
+      if (identical(_runningSandboxes[modId], sandbox)) {
+        _runningSandboxes.remove(modId);
+      }
+    }
+    // ★ 审计 b4a #3 / b4c #25：await 期间 disable / remove / dispose /
+    //   registerManifest 都可能改变意图或换掉入口记录——对不上就放弃。
+    if (_disposed || gen != (_intentGen[modId] ?? 0)) {
       return false;
     }
     if (!report.ok) {
@@ -291,8 +342,21 @@ class ModHost extends ChangeNotifier {
     if (entry == null) {
       return false;
     }
+    // ★ 审计 b4a #3 / #11：不管当前是否已启用，都作废在途的启用意图并
+    //   中止正在跑的入口沙箱（否则「启用 → 停用」最终仍被启用）。
+    _intentGen[modId] = (_intentGen[modId] ?? 0) + 1;
+    _runningSandboxes.remove(modId)?.cancel();
     if (!entry.enabled) {
-      slots.unregisterMod(modId);
+      // ★ 审计 b4c #26：已停用的 Mod 再点停用不是纯空操作——`gateway` 是公开
+      //   字段，授权可以绕过 `host.grant` 直接发出去，这里必须一并撤销；
+      //   确实撤掉过 grant / slot 时才做一次状态同步（真幂等，不产生噪声）。
+      final bool hadGrants = gateway.grantsOf(modId).isNotEmpty;
+      gateway.revokeAll(modId);
+      final bool slotsRemoved = slots.unregisterMod(modId);
+      if (hadGrants || slotsRemoved) {
+        _emit(modId, ModHostState.disabled);
+        _notify();
+      }
       return true;
     }
     _entries[modId] = entry.copyWith(enabled: false);
@@ -309,6 +373,9 @@ class ModHost extends ChangeNotifier {
     if (_disposed) {
       return false;
     }
+    // ★ 审计 b4a #3 / #11：卸载即作废在途启用意图并中止沙箱。
+    _intentGen[modId] = (_intentGen[modId] ?? 0) + 1;
+    _runningSandboxes.remove(modId)?.cancel();
     final ModEntry? removed = _entries.remove(modId);
     _entryVerified.remove(modId);
     // ★ 批2B #6：记住的 slot 贡献必须随 remove 一起清掉。此前漏清 → 安装失败
@@ -317,10 +384,13 @@ class ModHost extends ChangeNotifier {
     _slotMemory.remove(modId);
     // 即便登记记录已不存在也清一次贡献（防御孤儿贡献残留）。
     slots.unregisterMod(modId);
+    // ★ 审计 b4c #24：网关注销必须在「宿主里查不到记录」的早退**之前**——
+    //   否则任何「网关有、宿主无」的偏差都会让 remove 变成空操作，已卸载的
+    //   Mod 仍能通过 check()（注销 + 撤权的承诺在异常路径上不成立）。
+    gateway.unregister(modId);
     if (removed == null) {
       return false;
     }
-    gateway.unregister(modId);
     _emit(modId, ModHostState.removed);
     _notify();
     return true;
@@ -342,6 +412,21 @@ class ModHost extends ChangeNotifier {
       return;
     }
     _disposed = true;
+    // ★ 审计 b4a #11：宿主销毁后不留下仍在跑的入口沙箱。
+    for (final ModSandbox sandbox in _runningSandboxes.values) {
+      sandbox.cancel();
+    }
+    _runningSandboxes.clear();
+    _enabling.clear();
+    // ★ 审计 b4c #27：销毁宿主 = 生命周期终止，必须把运行期授权与 slot 贡献
+    //   一并撤销（`gateway` 是公开字段，销毁后仍可被持有者调用 check/run；
+    //   不撤权等于"停用即撤权"的承诺在 dispose 路径上失效）。
+    for (final String modId in _entries.keys) {
+      gateway.revokeAll(modId);
+      slots.unregisterMod(modId);
+    }
+    _slotMemory.clear();
+    _entryVerified.clear();
     super.dispose();
   }
 

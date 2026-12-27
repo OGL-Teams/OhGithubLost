@@ -58,7 +58,7 @@ class DownloadsFacade {
   /// 暂停 / 继续 / 重试 / 取消 / 移除。
   final Future<void> Function(String id) pauseOf;
   final Future<void> Function(String id) resumeOf;
-  final Future<void> Function(String id) retryOf;
+  final Future<bool> Function(String id) retryOf;
   final Future<void> Function(IxDownloadTask task) restoreOf;
   final Future<void> Function(String id) cancelOf;
   final Future<void> Function(String id) removeOf;
@@ -79,7 +79,7 @@ class DownloadsFacade {
   Future<void> resume(String id) => resumeOf(id);
 
   /// 重试某个失败下载。
-  Future<void> retry(String id) => retryOf(id);
+  Future<bool> retry(String id) => retryOf(id);
 
   /// 撤销「移除」——把快照原样放回列表。
   Future<void> restore(IxDownloadTask task) => restoreOf(task);

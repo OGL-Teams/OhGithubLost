@@ -13,6 +13,7 @@
 /// - **任何异常都不阻断读取**：读失败 → 当作未命中（并留痕，不静默）。
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -41,6 +42,27 @@ class GhReadCache {
 
   int? _epochMemo;
 
+  /// ★ 审计 b4a #5：`clear()` / `put()` 共用同一把异步互斥，
+  ///   串行化「纪元校验 → 拼键 → 写盘」与「递增纪元 → 删除旧纪元条目」，
+  ///   避免旧纪元条目在 clear() 列举 key 之后才写入而永久残留。
+  Future<void>? _mutationTail;
+
+  Future<T> _serialized<T>(Future<T> Function() action) {
+    final Future<void>? previous = _mutationTail;
+    final Completer<void> gate = Completer<void>();
+    _mutationTail = gate.future;
+    return Future<T>.sync(() async {
+      if (previous != null) {
+        try {
+          await previous;
+        } catch (_) {
+          // 前序失败不阻断本操作（尾链以 complete() 收口，永不 reject）。
+        }
+      }
+      return action();
+    }).whenComplete(gate.complete);
+  }
+
   Future<int> _epoch({bool refresh = false}) async {
     if (!refresh && _epochMemo != null) {
       return _epochMemo!;
@@ -64,12 +86,16 @@ class GhReadCache {
   /// 当前缓存纪元（测试/写回守卫用）。
   Future<int> epochNow() => _epoch();
 
-  Future<String> _key(
+  /// 拼键；[epoch] 由调用方一次性捕获并贯穿所有 await（审计 b4a #4）。
+  ///
+  /// 此前 `_key` 内部现读 `_epochMemo`：校验用旧纪元、拼键却可能拿到
+  /// `clear()` 刚写的新纪元，把旧账号 / 旧纪元的响应写进新纪元的缓存条目。
+  String _key(
     String path,
     Map<String, String> query,
     String account,
-  ) async {
-    final int epoch = await _epoch();
+    int epoch,
+  ) {
     final String raw = '$account\n$path\n${_canonicalQuery(query)}';
     final String digest =
         sha256.convert(utf8.encode(raw)).toString().substring(0, 32);
@@ -100,7 +126,7 @@ class GhReadCache {
       // ★ 传入 account 时用它（发请求时捕获的身份），不再现取——
       //   否则"读缓存→发请求→写缓存"期间切号会把 A 的数据写进 B 的键。
       final String acct = account ?? await _accountOrGuest();
-      final String key = await _key(path, query, acct);
+      final String key = _key(path, query, acct, await _epoch());
       final String? raw = await store.read(key);
       if (raw == null) {
         return null;
@@ -141,29 +167,34 @@ class GhReadCache {
     String link = '',
     String? account,
     int? expectedEpoch,
-  }) async {
-    try {
-      if ((await _epoch(refresh: true)) != expectedEpoch) {
-        return;
-      }
-      final String acct = account ?? await _accountOrGuest();
-      final String key = await _key(path, query, acct);
-      await store.write(
-        key,
-        jsonEncode(<String, Object?>{
-          'at': DateTime.now().millisecondsSinceEpoch,
-          'body': body,
-          'link': link,
-        }),
-      );
-    } catch (error) {
-      _diagnostics?.warn(
-        'CACHE',
-        '写入只读缓存失败：$error',
-        code: 'OGL-RC-003',
-      );
-    }
-  }
+  }) =>
+      _serialized(() async {
+        try {
+          // ★ 审计 b4a #4：纪元只读一次并贯穿到拼键——此前校验用旧纪元、
+          //   `_key` 内再读 `_epochMemo` 可能在 await 间隙被 clear() 换掉，
+          //   把旧响应写进新纪元的缓存表项。
+          final int epoch = await _epoch(refresh: true);
+          if (epoch != expectedEpoch) {
+            return;
+          }
+          final String acct = account ?? await _accountOrGuest();
+          final String key = _key(path, query, acct, epoch);
+          await store.write(
+            key,
+            jsonEncode(<String, Object?>{
+              'at': DateTime.now().millisecondsSinceEpoch,
+              'body': body,
+              'link': link,
+            }),
+          );
+        } catch (error) {
+          _diagnostics?.warn(
+            'CACHE',
+            '写入只读缓存失败：$error',
+            code: 'OGL-RC-003',
+          );
+        }
+      });
 
   /// 当前账号（无账号时 'guest'）。供发送层在请求开始时捕获一次身份。
   Future<String> accountOrGuest() => _accountOrGuest();
@@ -190,32 +221,39 @@ class GhReadCache {
   ///   而且每次写后失效都涨纪元，条目数随历史 GET 无限累积（磁盘无界增长）。
   /// ★ 审计 b1b #25：旧纪元键带固定 `_prefix.$oldEpoch.` 前缀，可按纪元批量删除，
   ///   不必每次全量枚举 KV 所有键（O(旧纪元条目数) 而非 O(KV 全量)）。
-  Future<void> clear() async {
-    try {
-      final int previousEpoch = _epochMemo ?? await _epoch(refresh: true);
-      final int next = previousEpoch + 1;
-      await store.write(_epochKey, '$next');
-      _epochMemo = next;
-      // ★ 审计 b1b #25：优先按旧纪元前缀批量删，避免跨实例/重启导致 epochMemo 落后
-      //   时漏删；仅当没有可推断的旧纪元时才退化为全量前缀扫描。
-      final List<String> keys = await store.keys();
-      final String stalePrefix = '$_prefix.$previousEpoch.';
-      final List<String> stale = <String>[
-        for (final String key in keys)
-          if (key.startsWith(stalePrefix)) key,
-      ];
-      final Iterable<String> targets = stale.isEmpty
-          ? keys.where((String k) => k.startsWith('$_prefix.'))
-          : stale;
-      for (final String key in targets) {
-        await store.remove(key);
-      }
-    } catch (error) {
-      _diagnostics?.warn(
-        'CACHE',
-        '清空只读缓存失败：$error',
-        code: 'OGL-RC-005',
-      );
-    }
-  }
+  Future<void> clear() => _serialized(() async {
+        try {
+          final int previousEpoch = _epochMemo ?? await _epoch(refresh: true);
+          final int next = previousEpoch + 1;
+          await store.write(_epochKey, '$next');
+          _epochMemo = next;
+          // ★ 审计 b4a #5：枚举**所有** `<n < next>` 的旧纪元条目并删除。
+          //   此前只删 `$_prefix.$previousEpoch.`，若两个 clear() 并发都读到
+          //   同一 previousEpoch、或 put() 在列 key 之后才写旧纪元，旧条目
+          //   就永久残留（含私有仓库正文，磁盘无界增长）。
+          final List<String> keys = await store.keys();
+          final Iterable<String> targets = keys.where((String key) {
+            if (!key.startsWith('$_prefix.')) {
+              return false;
+            }
+            final int dot = key.indexOf('.', '$_prefix.'.length);
+            if (dot < 0) {
+              return true;
+            }
+            final int? n = int.tryParse(
+              key.substring('$_prefix.'.length, dot),
+            );
+            return n == null || n < next;
+          });
+          for (final String key in targets) {
+            await store.remove(key);
+          }
+        } catch (error) {
+          _diagnostics?.warn(
+            'CACHE',
+            '清空只读缓存失败：$error',
+            code: 'OGL-RC-005',
+          );
+        }
+      });
 }

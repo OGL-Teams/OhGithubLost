@@ -152,8 +152,16 @@ class KernelDi {
     required String missingMessage,
   }) {
     final instance = _instances[key];
-    if (instance is T) {
-      return instance;
+    if (instance != null) {
+      if (instance is T) {
+        return instance;
+      }
+      // ★ 审计 b4c #30：键**已注册但类型不符**不得再报成"未注册"——
+      //   那会让 `contains()/describe()` 说"有"、报错说"没有"，掩盖真实
+      //   的类型不匹配（例如 `register<Object>` 后 `resolve<Foo>`）。
+      throw KernelDiError(
+        '服务类型不匹配: $key（实际 ${instance.runtimeType}，请求 $T）',
+      );
     }
     final factory = _factories[key];
     if (factory != null) {
@@ -183,7 +191,10 @@ class KernelDi {
     throw KernelDiError(missingMessage);
   }
 
-  /// 解析服务；未注册时返回 `null`。
+  /// 解析服务；**未注册**时返回 `null`。
+  ///
+  /// ★ 审计 b4c #30：键已注册但类型不符时抛 [KernelDiError]（不再静默 null）——
+  /// 静默 null 会把真实的类型不匹配掩盖成「没注册」。
   T? tryResolve<T extends Object>({String? tag}) {
     final key = _ServiceKey(T, tag);
     if (_instances.containsKey(key) || _factories.containsKey(key)) {
@@ -226,8 +237,14 @@ class KernelDi {
   T resolveFrom<T extends Object>(String scope, {String? tag}) {
     final _ServiceKey key = _ServiceKey(T, tag, scope);
     final Object? instance = _instances[key];
-    if (instance is T) {
-      return instance;
+    if (instance != null) {
+      if (instance is T) {
+        return instance;
+      }
+      // ★ 审计 b4c #30：已注册但类型不符不再误报「层未注册」。
+      throw KernelDiError(
+        '服务类型不匹配: $key（实际 ${instance.runtimeType}，请求 $T）',
+      );
     }
     throw KernelDiError('层 $scope 未注册服务: $key');
   }
@@ -338,11 +355,28 @@ class KernelDi {
   /// 释放一个作用域的**全部**实例、惰性工厂与清理回调。
   ///
   /// - 清理回调按登记顺序**逆序**执行（后建先毁）；
+  /// - ★ 审计 b4c #31：回调在**实例仍可解析**时先跑完（"先关消费者再关生产者"），
+  ///   之后再删实例/工厂；此前先删实例 → 回调里读同作用域协作者会拿到
+  ///   [KernelDiError]，被吞成一条 warn，清理事实上做不完整；
   /// - 单个回调异常不阻断其余回调：全部跑完后若有异常，汇总抛
   ///   [KernelDiError]（调用方如 `unmount` 会捕获并记 warn，不吞不炸穿）；
   /// - 该作用域之外的键（全局 / 其它作用域 / 层命名空间）不受影响；
   /// - 对空作用域调用是幂等空操作。
   void releaseScope(DiScope scope) {
+    // 先摘掉"作用域活着"的标记（回调里不得再注册新的作用域服务），
+    // 但实例/工厂保留到回调跑完。
+    _activeScopes.remove(scope.id);
+    final List<void Function()>? callbacks = _cleanups.remove(scope.id);
+    final List<String> errors = <String>[];
+    if (callbacks != null && callbacks.isNotEmpty) {
+      for (final void Function() cleanup in callbacks.reversed) {
+        try {
+          cleanup();
+        } catch (error) {
+          errors.add('$error');
+        }
+      }
+    }
     final List<_ServiceKey> scopedKeys = <_ServiceKey>[
       ..._instances.keys.where((_ServiceKey key) => key.scope == scope.id),
       ..._factories.keys.where((_ServiceKey key) => key.scope == scope.id),
@@ -351,19 +385,6 @@ class KernelDi {
       _instances.remove(key);
       _factories.remove(key);
       _resolving.remove(key);
-    }
-    final List<void Function()>? callbacks = _cleanups.remove(scope.id);
-    _activeScopes.remove(scope.id);
-    if (callbacks == null || callbacks.isEmpty) {
-      return;
-    }
-    final List<String> errors = <String>[];
-    for (final void Function() cleanup in callbacks.reversed) {
-      try {
-        cleanup();
-      } catch (error) {
-        errors.add('$error');
-      }
     }
     if (errors.isNotEmpty) {
       throw KernelDiError(
@@ -378,17 +399,35 @@ class KernelDi {
   /// 运行期仍然无法绕过 `seal()` 注册全局服务。
   /// ★ 审计 b1a #11：改为包内私有，内核通过 [resetForShutdown] 调用，
   ///   模块与业务代码不再能拿 `di.reset()` 在运行期解除封存。
-  void _reset() {
+  List<String> _reset() {
+    // ★ 审计 b4c #32：直接 clear 会**丢掉未执行的清理回调**（关流、释放句柄），
+    //   且不留痕。这里先按逆序把待清理回调跑完（此刻实例仍可解析），
+    //   再把容器清空；异常汇总返回给调用方（内核侧降成 warn），不吞不炸。
+    final List<String> errors = <String>[];
+    final List<MapEntry<String, List<void Function()>>> pending =
+        _cleanups.entries.toList(growable: false).reversed.toList();
+    for (final MapEntry<String, List<void Function()>> entry in pending) {
+      for (final void Function() cleanup in entry.value.reversed) {
+        try {
+          cleanup();
+        } catch (error) {
+          errors.add('${entry.key}: $error');
+        }
+      }
+    }
     _instances.clear();
     _factories.clear();
     _resolving.clear();
     _cleanups.clear();
     _activeScopes.clear();
     _sealed = false;
+    return errors;
   }
 
   /// 内核 shutdown 重启专用出口（同库 `kernel.dart` 可见，业务层不可见）。
-  void resetForShutdown() => _reset();
+  ///
+  /// 返回未能完成的清理回调错误（空列表 = 全部清理成功 / 无待清理项）。
+  List<String> resetForShutdown() => _reset();
 
   /// 封存容器：启动完成后调用，此后任何注册都会抛出异常。
   void seal() {

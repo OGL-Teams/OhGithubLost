@@ -5,14 +5,25 @@
   R1 语言数量：README / README-en 的 "N 种界面语言" 与 badge `i18n-N` 必须等于
      `assets/i18n` 的语言目录数（与 `OgLI18n.locales` 一致，i18n_scan 已守）。
   R2 禁止未完成占位：README 中不得出现 "截图待补" / "Screenshots pending"。
-  R3 版本号：README 若声明 Flutter 版本，必须与 CI 的 FLUTTER_VERSION 一致。
+  R3 版本号：README 若声明 Flutter 版本，必须与 CI 的 FLUTTER_VERSION 一致；
+     且**全部** `.github/workflows/*.yml` 声明的 Flutter 版本必须彼此一致
+     （★ 审计 audit15 批5 #22：此前只取 ci.yml/build.yml 里第一个匹配，
+     build/web/release-verify 之间的版本漂移无人校验）。
 """
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+WF = ROOT / '.github' / 'workflows'
+# 版本声明的两种写法：顶层 env `FLUTTER_VERSION: 'x'` 与
+# `flutter-version: 'x'`（后者写 `${{ env.FLUTTER_VERSION }}` 时不算声明）。
+FLUTTER_DECL = (
+    re.compile(r"FLUTTER_VERSION:\s*'([^']+)'"),
+    re.compile(r"flutter-version:\s*'([^']+)'"),
+)
 
 
 def locales_count():
@@ -20,23 +31,28 @@ def locales_count():
 
 
 def ci_flutter():
-    for name in ('ci.yml', 'build.yml'):
-        p = ROOT / '.github' / 'workflows' / name
-        if not p.exists():
-            continue
-        m = re.search(r"FLUTTER_VERSION:\s*'([^']+)'", p.read_text(encoding='utf-8'))
-        if m:
-            return m.group(1)
-        m = re.search(r"flutter-version:\s*'([^']+)'", p.read_text(encoding='utf-8'))
-        if m:
-            return m.group(1)
-    return None
+    """返回 (version, errs)：跨 workflow 收集 Flutter 版本并断言一致。"""
+    found: list[tuple[str, str]] = []
+    for p in sorted(WF.glob('*.yml')) if WF.exists() else []:
+        text = p.read_text(encoding='utf-8')
+        for rx in FLUTTER_DECL:
+            for m in rx.finditer(text):
+                found.append((p.name, m.group(1)))
+    if not found:
+        return None, ['未在 .github/workflows/*.yml 找到 Flutter 版本声明（FLUTTER_VERSION / flutter-version）']
+    versions = {v for _, v in found}
+    if len(versions) > 1:
+        detail = ', '.join('%s=%s' % (n, v) for n, v in found)
+        return (Counter(v for _, v in found).most_common(1)[0][0],
+                ['workflow 间 Flutter 版本不一致（升版必须全部同步）：' + detail])
+    return versions.pop(), []
 
 
 def scan():
     errs = []
     n = locales_count()
-    flutter = ci_flutter()
+    flutter, wf_errs = ci_flutter()
+    errs.extend(wf_errs)
     for name in ('README.md', 'README-en.md'):
         p = ROOT / name
         if not p.exists():

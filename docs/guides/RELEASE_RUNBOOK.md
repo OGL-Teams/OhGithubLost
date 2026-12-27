@@ -104,11 +104,22 @@ macOS / iOS 自 5.6.0 起弃用（最后 v5.3.0）。
 
 - 标签计算 `tag`：stable → `v<version_name>`；beta/alpha → `v<version_name>-<channel>`（版本名已含通道则不重复）。
 - `prerelease: ${{ inputs.channel != 'stable' }}`，`draft: false`，`body_path: notes.md`。
-- 产物：Android 的 APK / AAB 加 `OGL-v<VN>-` 前缀原样上传；Linux deb / AppImage 裸放（rpm 仅 x64）；
-  其余每目录出 `OGL-v<VN>-<label>.zip`（`zip -9`）与 `.7z`（`7z -mx=9`）双份，极限压缩。
+- 产物：每个产物目录出 `OGL-v<VN>-<label>.zip`（`zip -9`）与 `.7z`（`7z -mx=9`）双份，极限压缩。
+  当前发布面仅 Android：5 条构建腿 + 5 份 symbols + boot-manifest 共 11 个目录 × 2 = 22 件，
+  release job 末尾**按目录名逐个对账**，缺件或件数不符直接失败（不再只是 warning）。
+  Linux 安装包（deb / rpm / AppImage）不再生成：`tool/linux_packages.py` 已不在仓库，
+  非 Android 平台构建也已停用（`plan` job 的 `ENABLE_OTHER_PLATFORMS = False`）。
 - Android 腿发布前重签：`zipalign -p -f 4` → `apksigner sign --v1-signing-enabled true --v2-signing-enabled true`，
   逐包跑 `python3 tool/verify_apk_cert.py --apk "$APK" --keystore "$KS"`；
-  版本号护栏逐个 APK 比对 `aapt dump badging` 的 `versionName` 与 `inputs.version_name`。
+  版本号护栏逐个 APK 比对 `aapt dump badging` 的 `versionName` / `versionCode` 与 `inputs.version_name` /
+  `inputs.version_number`；AAB 腿另立一步读 `build/app/outputs/bundle/release/output-metadata.json` 比对同两项。
+- 发布覆盖守卫：`gh api repos/<repo>/releases/tags/<tag>` 三态判定 —— 成功＝已存在（拒绝）；
+  明确 404＝不存在（继续）；其它错误一律 fail-closed 退出（旧版把任何非零退出都当"不存在"）。
+
+> 已知并接受的风险（audit15 批5 #25）：发布签名用的是仓库固定的 debug 风格 keystore，
+> 口令为公开的 `android`（见 `.github/signing/README.md`）—— 任何持有该公开 keystore 的人
+> 都能签出与官方同证书、可覆盖安装的 APK。当前按「个人分发 · 低信任场景」接受；
+> 治理方向是换非 debug 的 release keystore 并把口令放进 Secret。
 - 引导清单注入校验（Android arm64-v8a 腿）：
 
 ```bash
@@ -134,7 +145,7 @@ job 与判据 / Jobs and criteria：
 | `android` | 下载 `OGL-*-Android.*.zip`（5.6.0 起只发压缩包）；解包后 4 个 APK + ≥1 AAB；证书 SHA256 `3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b`；`versionName` 等于 tag 去 `v`；含 `android.permission.INTERNET`；zip/AAB `testzip()` 为 None；AAB 含 `BundleConfig.pb` |
 | `linux` | `OGL-<tag>-Linux.x64.zip`（ELF machine=62）；`OGL-<tag>-Linux.arm64.zip`（=183）；可执行文件名为 `ohgithublost` 且有执行位 |
 | `windows` | `OGL-<tag>-Windows.x64.zip`（PE machine=0x8664）；`OGL-<tag>-Windows.arm64.zip`（0xAA64）；`ohgithublost.exe` |
-| `macos` / `ios` | 5.6.0 起不再发布 Apple 产物：无匹配资产时如实跳过；历史产物核验 `.app` / `Info.plist` / `lipo -archs`；未签名属预期，`strict_apple_signed=true` 时未签名即失败；`include_ios` 默认跳过 |
+| `macos` / `ios` | 5.6.0 起不再发布 Apple 产物：无匹配资产时如实跳过；历史产物核验 `.app` / `Info.plist` / `lipo -archs`；未签名属预期，`strict_apple_signed=true` 时未签名即失败；`include_ios` 默认跳过。`linux` / `windows` / `macos` 三个 job 目前 `if: false`（非 Android 平台构建已停用）；`ios` 由 `include_ios` 控制（默认 false），已补 `needs: resolve` |
 | `ui-shots` | `flutter test --reporter expanded` 全量；`OGL_SCREENSHOTS=1 flutter test test/screenshots/screenshot_matrix_test.dart`；截屏 ≥ 2 张（竖屏 + 横屏）；产物 `ui-shots-<tag>` 保留 30 天 |
 
 产物期望数 / Expected asset count：`resolve` 步骤打印 `产物共 N 个`，应与 `out/*` 上传清单一致；
@@ -150,7 +161,10 @@ job 与判据 / Jobs and criteria：
    - `versionName` 护栏失败 → 核对 dispatch 的 `version_name` 与 `pubspec.yaml`；重跑 `version_sync.py --fix`。
    - 引导清单注入测试失败 → 检查 `dart_define.json` 的 `OGL_BOOT_MANIFEST` 非空、签名可被 `kOgLReleasePublicKey` 验证。
    - 发布正文用了自动模板 → 补 `release_notes/v<version>.md` 后用 `gh release edit <tag> --notes-file release_notes/v<version>.md` 修正。
-   - Linux 安装包（deb/rpm/AppImage）未生成 → 检查 `tool/linux_packages.py` 存在且 `actions/checkout` 已执行。
+   - 产物对账失败（缺件 / 件数不符）→ 看 release job「Package artifacts」步的 `::error::` 清单，
+     核对缺失的构建腿 / symbols / boot-manifest；缺 symbols 常见于对应腿构建失败或未走 dispatch。
+   - 发布覆盖守卫报「无法确认 Release 是否存在」→ 是 `gh api` 的非 404 失败（token / 限流 / 网络），
+     按提示重跑即可；守卫是 fail-closed，不会在无法确认时覆盖线上 Release。
 4. 回滚：GitHub Release 本身不提供原子回滚；需删除错误 tag/Release 并重跑 dispatch。
    错误 tag 清理：`gh release delete <tag> --yes && git tag -d <tag> && git push --delete origin <tag>`（**破坏性操作**，先确认无用户已下载）。
 
@@ -165,10 +179,13 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test --reporter expanded
 ```
 
-CI 的 quality job 还跑 `layer_audit / surface_audit / contract_audit / gate_of_gates / facade_audit /
-action_pin_audit / motion_coverage_audit / ci_config_audit / version_sync / i18n_scan --check /
-motion_audit / ui_audit / perf_audit / ux_copy_audit / log_fidelity_audit / size_audit /
-i18n_key_audit / readme_fact_audit / dart_syntax_audit / voice_audit / legal_audit / docs_audit /
-stats_chart --selftest / inject_platform_spec_selftest / dart format --set-exit-if-changed /
-sort_imports --dry-run --fatal / check_content --check`；`contrast_audit` 由 `gate_of_gates` 间接执行；
-全部门禁详见 [`GATES_REFERENCE.md`](GATES_REFERENCE.md)。
+CI（`.github/workflows/ci.yml`）分两组执行门禁：quality job 跑 `gate_runner --only
+build.dart_syntax,build.format`（= `dart_syntax_audit --fatal` + `dart format --set-exit-if-changed`）、
+`sort_imports --dry-run --fatal`、`check_content --check`、`flutter analyze`、`flutter test`；
+`audits` 4 片矩阵（shard 0–3）跑其余只读门禁（含 `layer_audit` / `surface_audit` / `contract_audit` /
+`gate_of_gates` / `facade_audit` / `action_pin_audit` / `motion_coverage_audit` / `ci_config_audit` /
+`version_sync` / `i18n_scan --check` / `motion_audit` / `ui_audit` / `perf_audit` / `ux_copy_audit` /
+`log_fidelity_audit` / `size_audit` / `arch_snapshot --check` / `i18n_key_audit` / `readme_fact_audit` /
+`voice_audit` / `legal_audit` / `docs_audit` / `contract_diff_audit` / `domain_result_coverage` /
+`stats_chart --selftest` / `inject_platform_spec_selftest`），`contrast_audit` 等 5 支由 `gate_of_gates`
+间接执行；全部门禁与 CI 落点详见 [`GATES_REFERENCE.md`](GATES_REFERENCE.md)。

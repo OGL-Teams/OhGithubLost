@@ -36,7 +36,9 @@ BASELINE = {
     # v28.5：下载通知 titleKey（5 处 push，+4 行）。
         # v28.8：分片/收尾/导出三段 part（安全规则，无 protected/static）+1078 行。
     # audit15 批2B #2：全局单增回合号源（_roundSeq，+9 行）。
-    'lib/domain/ix/ix_download.dart': (1094, 600),
+    # audit15 批4-A #1/#2 + b4c #3-#9 + b4b #2：回合 fetch 串行、终态守卫、
+    #   限流/事件/表清理与 engine.close（+128 行）→ 1222 实测。
+    'lib/domain/ix/ix_download.dart': (1222, 600),
     'lib/surface/pages/search_page.dart': (1987, 600),
     # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
     # v28.5：里程碑 CRUD 弹窗接线（+47 行）。
@@ -46,7 +48,8 @@ BASELINE = {
     'lib/base/net/net_dns.dart': (1298, 600),
     'lib/surface/settings.dart': (1253, 60),
     # v28.13：审计 b2a D5/D3 修复（回读不造假 + 重读失败归 server，+20 行）。
-    'lib/base/disk/disk_cache.dart': (1184, 600),
+    # audit15 批4-A #7/#13：purge 串行化 / 写序调整 / 强制清空（+48 行）→ 1232 实测。
+    'lib/base/disk/disk_cache.dart': (1232, 600),
     # v28 F10：GhRepo 新增 subscribersCount 字段（真正关注者）。
     'lib/domain/gh/gh_models.dart': (1042, 600),
 }

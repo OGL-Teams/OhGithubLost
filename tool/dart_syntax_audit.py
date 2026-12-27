@@ -14,6 +14,7 @@
 用法：python3 tool/dart_syntax_audit.py --fatal
 """
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -22,6 +23,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIRS = ['lib', 'test']
+
+
+def language_version() -> str:
+    """★ 审计 audit15 批5 #22：Dart 语言版本单一来源 = `tool/gate_manifest.json`
+    里 `build.format` 的 `--language-version=X`（此前 3.6 散在 ci.yml、
+    gate_manifest、本脚本三处，升级语言版本漏改一处就会两套解析口径）。"""
+    try:
+        data = json.loads((ROOT / 'tool' / 'gate_manifest.json').read_text(encoding='utf-8'))
+        for gate in data.get('gates', []):
+            if gate.get('id') != 'build.format':
+                continue
+            for arg in gate.get('cmd', []):
+                m = re.match(r'^--language-version=(.+)$', str(arg))
+                if m:
+                    return m.group(1)
+    except Exception:  # noqa: BLE001 —— 读不到 manifest 时退回既有常量
+        pass
+    return '3.6'
 
 
 def find_dart() -> str | None:
@@ -53,8 +72,8 @@ def main() -> int:
     for path in files:
         rel = str(path.relative_to(ROOT)).replace('\\', '/')
         r = subprocess.run(
-            [dart, 'format', '--language-version=3.6', '--output=none',
-             str(path)],
+            [dart, 'format', '--language-version=' + language_version(),
+             '--output=none', str(path)],
             capture_output=True, text=True,
         )
         out = (r.stdout or '') + (r.stderr or '')

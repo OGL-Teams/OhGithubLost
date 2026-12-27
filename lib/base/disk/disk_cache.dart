@@ -521,23 +521,31 @@ class RepositoryCache implements ConsistencyCache {
 
   /// 清空全部本地缓存（schema 升级 / 用户手动清理），返回清理条目数。
   Future<int> purge() async {
-    var removed = 0;
-    for (final meta in await _scanMetas()) {
-      if (await _evictIfStale(meta.encoded, meta.fetchedAt)) {
-        removed++;
+    // ★ 审计 b4a #5：全局串行化 purge / purgeOrphans —— 切号清缓存期间
+    //   页面可能仍在写缓存，不串行就会出现「blob 已写、索引未落 →
+    //   purgeOrphans 当成孤儿删掉 → 索引随后指向不存在的 blob」。
+    return _purgeSerial(() async {
+      var removed = 0;
+      for (final meta in await _scanMetas()) {
+        // ★ 审计 b4c #13：`purge()` 语义是「清空」，不能沿用 prune 的
+        //   "熟数据保留"判断——扫描后被并发刷新的条目也必须删掉，
+        //   否则切号后下一个账号可在同一进程内命中旧条目。
+        if (await _evictIfStale(meta.encoded, meta.fetchedAt, force: true)) {
+          removed++;
+        }
       }
-    }
-    // 补一刀：清掉一切"没有索引引用"的孤儿内容文件——
-    // 它们来自 `_saveLocal` / `_evictEncoded` 中断在半路（blob 已写、索引未动）
-    // 或坏索引被清理的时刻。没有这一步，这些文件会永远占着磁盘。
-    removed += await purgeOrphans();
-    _diagnostics.info(
-      'CACHE',
-      '缓存已清空',
-      code: 'OGL-CONS-003',
-      data: <String, Object?>{'removed': removed},
-    );
-    return removed;
+      // 补一刀：清掉一切"没有索引引用"的孤儿内容文件——
+      // 它们来自 `_saveLocal` / `_evictEncoded` 中断在半路（blob 已写、索引未动）
+      // 或坏索引被清理的时刻。没有这一步，这些文件会永远占着磁盘。
+      removed += await purgeOrphans();
+      _diagnostics.info(
+        'CACHE',
+        '缓存已清空',
+        code: 'OGL-CONS-003',
+        data: <String, Object?>{'removed': removed},
+      );
+      return removed;
+    });
   }
 
   /// 清掉孤儿 blob（无索引引用的内容文件），返回删除数量。
@@ -545,35 +553,64 @@ class RepositoryCache implements ConsistencyCache {
   /// 与 [purge] 的区别：本方法**只删孤儿**，不触碰仍被索引引用的有效缓存。
   /// 判定依据是"文件名是否出现在现存索引集合中"——反向（索引在、文件丢）
   /// 由 [_loadLocal] 在读取时自愈。
-  Future<int> purgeOrphans() async {
-    final referenced = <String>{
-      for (final meta in await _scanMetas()) blobNameOf(meta.encoded),
-    };
-    var removed = 0;
-    for (final name in await _blobs.list('cache')) {
-      if (!name.endsWith('.txt')) {
-        continue; // 只认 blob 的命名习惯，其它文件一律不动（保守）。
-      }
-      if (referenced.contains(name)) {
-        continue;
-      }
-      await _blobs.delete('$_blobPrefix$name');
-      removed++;
-    }
-    if (removed > 0) {
-      _diagnostics.info(
-        'CACHE',
-        '孤儿缓存文件已清理',
-        code: 'OGL-CONS-004',
-        data: <String, Object?>{'removed': removed},
-      );
-    }
-    return removed;
-  }
+  Future<int> purgeOrphans() => _purgeSerial(() async {
+        final referenced = <String>{
+          for (final meta in await _scanMetas()) blobNameOf(meta.encoded),
+        };
+        var removed = 0;
+        for (final name in await _blobs.list('cache')) {
+          if (!name.endsWith('.txt')) {
+            continue; // 只认 blob 的命名习惯，其它文件一律不动（保守）。
+          }
+          if (referenced.contains(name)) {
+            continue;
+          }
+          // ★ 审计 b4a #7：删除前**复核索引仍无该 blob 的引用**——
+          //   若 `_saveLocal` 刚写完 blob、索引正要落盘，复核会看到索引条目
+          //   并放过这个 blob，避免"刚写成功就被 purgeOrphans 删掉"。
+          //   blob 名是 sha256(encoded)，故按现存索引的 blobNameOf 集合复核。
+          final bool stillReferenced = (await _scanMetas()).any(
+            (_LocalMeta meta) => blobNameOf(meta.encoded) == name,
+          );
+          if (stillReferenced) {
+            continue;
+          }
+          await _blobs.delete('$_blobPrefix$name');
+          removed++;
+        }
+        if (removed > 0) {
+          _diagnostics.info(
+            'CACHE',
+            '孤儿缓存文件已清理',
+            code: 'OGL-CONS-004',
+            data: <String, Object?>{'removed': removed},
+          );
+        }
+        return removed;
+      });
 
   // ───────────────────────── 内部实现 ─────────────────────────
 
   final _KeyedMutex _mutex = _KeyedMutex();
+
+  /// ★ 审计 b4a #7：`purge` / `purgeOrphans` 的全局串行尾链（单飞互斥）。
+  Future<void>? _purgeTail;
+
+  Future<T> _purgeSerial<T>(Future<T> Function() action) {
+    final Future<void>? previous = _purgeTail;
+    final Completer<void> gate = Completer<void>();
+    _purgeTail = gate.future;
+    return Future<T>.sync(() async {
+      if (previous != null) {
+        try {
+          await previous;
+        } catch (_) {
+          // 前序失败不阻断本操作（尾链以 complete() 收口，永不 reject）。
+        }
+      }
+      return action();
+    }).whenComplete(gate.complete);
+  }
 
   bool _mutexWired = false;
 
@@ -1071,8 +1108,12 @@ class RepositoryCache implements ConsistencyCache {
 
   Future<void> _saveLocal(CacheEntry entry) async {
     final encoded = entry.key.encode();
-    await _blobs.writeText(_blobPathOf(encoded), entry.content);
+    // ★ 审计 b4a #7：先写索引再写 blob。反过来时若两阶段之间发生
+    //   `purgeOrphans`，刚写好的 blob 会被当成孤儿删掉 → 索引指向不存在的
+    //   内容；先立索引后，孤儿清理会看见引用而放过它（读取端 `_loadLocal`
+    //   已有"blob 缺失即清脏索引"的自愈逻辑，不会把半成品当命中）。
     await _index.write(_metaKeyOf(encoded), jsonEncode(entry.toJson()));
+    await _blobs.writeText(_blobPathOf(encoded), entry.content);
     _maybePrune();
   }
 
@@ -1166,14 +1207,21 @@ class RepositoryCache implements ConsistencyCache {
   ///
   /// 判定依据是 `fetchedAt` 是否**晚于**扫描时看到的那一版：
   /// 晚了 ⇒ 数据已更新 ⇒ 放弃本次淘汰。
-  Future<bool> _evictIfStale(String encoded, DateTime scannedAt) async {
+  Future<bool> _evictIfStale(
+    String encoded,
+    DateTime scannedAt, {
+    bool force = false,
+  }) async {
     var removed = false;
     await _mutex.run(encoded, () async {
-      final decoded = CacheKey.decode(encoded);
-      if (decoded != null) {
-        final fresh = await _loadLocal(decoded);
-        if (fresh != null && fresh.fetchedAt.isAfter(scannedAt)) {
-          return; // 已被并发写刷新 —— 不淘汰。
+      // ★ 审计 b4c #13：purge 走 force=true，忽略"熟数据保留"判断。
+      if (!force) {
+        final decoded = CacheKey.decode(encoded);
+        if (decoded != null) {
+          final fresh = await _loadLocal(decoded);
+          if (fresh != null && fresh.fetchedAt.isAfter(scannedAt)) {
+            return; // 已被并发写刷新 —— 不淘汰。
+          }
         }
       }
       await _evictEncoded(encoded);

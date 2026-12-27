@@ -156,6 +156,9 @@ class _ScrollAwareActionState extends State<ScrollAwareAction>
   /// 子控件沿滑动轴的尺寸（首帧测量后得到）。
   double? _extent;
 
+  /// 帧末测量回调是否已排入（审计 b4b #3：build 每帧无条件登记闭包）。
+  bool _measureScheduled = false;
+
   @override
   void initState() {
     super.initState();
@@ -374,7 +377,16 @@ class _ScrollAwareActionState extends State<ScrollAwareAction>
       ),
     );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    // ★ 审计 b4b #3：此前 build() 无条件往 binding 追加一个捕获 this 的帧末
+    //   闭包，一帧内多次 setState 会堆积多份无用 _measure，且在帧末前持有
+    //   可能已卸载的 State。改为同帧去重；回调自带 mounted 守卫。
+    if (!_measureScheduled) {
+      _measureScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _measureScheduled = false;
+        _measure();
+      });
+    }
 
     return SlideTransition(
       position: slide,

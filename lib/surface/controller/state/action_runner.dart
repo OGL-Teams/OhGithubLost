@@ -110,8 +110,10 @@ class ActionRunner extends ChangeNotifier {
         action,
       );
       final T value = await pending.timeout(timeout);
+      // ★ 审计 b4c #21：页面已卸载 = 谁都不再听结果，**任何页面回调都不调**；
+      //   但操作本身确实成功了，结果如实记 `success`（此前错报成 failed）。
       if (_disposed) {
-        return ActionOutcome.failed;
+        return ActionOutcome.success;
       }
       if (shouldFail != null && shouldFail(value)) {
         onError?.call(value ?? 'rejected');
@@ -120,7 +122,9 @@ class ActionRunner extends ChangeNotifier {
       onSuccess?.call(value);
       return ActionOutcome.success;
     } on TimeoutException {
-      onError?.call(const _ActionTimeout());
+      if (!_disposed) {
+        onError?.call(const _ActionTimeout());
+      }
       final Future<T>? late = pending;
       if (holdBusyOnTimeout && late != null) {
         // 原请求仍在途：busy 保持到它落地（防重复触发），落地后再报结果。
@@ -129,7 +133,11 @@ class ActionRunner extends ChangeNotifier {
       }
       return ActionOutcome.timeout;
     } on Object catch (error) {
-      onError?.call(error);
+      // ★ 审计 b4c #21：dispose 后与成功分支同一口径——不回调页面（避免
+      //   "setState after dispose"/使用失效 context）。
+      if (!_disposed) {
+        onError?.call(error);
+      }
       return ActionOutcome.failed;
     } finally {
       if (!keepBusy) {
@@ -150,7 +158,10 @@ class ActionRunner extends ChangeNotifier {
     }
     _busy = false;
     _notify();
-    onLateResult?.call(value, error);
+    // ★ 审计 b4c #21：页面已卸载时不回调迟到结果（同成功/失败分支口径）。
+    if (!_disposed) {
+      onLateResult?.call(value, error);
+    }
   }
 
   void _notify() {
