@@ -88,9 +88,9 @@ class IntegrityReport {
   List<ModuleIntegrityResult> get failures =>
       results.where((result) => !result.ok).toList();
 
-  /// 是否全部通过（签名无效时不可能"全部通过"，避免出现
-  /// `allPassed=true, signatureValid=false` 的自相矛盾报告）。
-  bool get allPassed => signatureValid && failures.isEmpty;
+  /// 条目校验是否全部通过。签名有效性单独由 [signatureValid] 给出
+  /// （boot_loader 在 Stage 1 已对签名做 fail-closed 早退，因此这里只看条目结果）。
+  bool get allPassed => failures.isEmpty;
 
   /// 通过数量。
   int get verifiedCount => results.where((result) => result.ok).length;

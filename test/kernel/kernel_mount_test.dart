@@ -164,6 +164,7 @@ void main() {
     test('作用域注册不受全局封存限制，全局 register 仍被拒（原不变量不变）', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.hot');
+      di.activateScope(scope.id);
       di.seal();
       expect(di.isSealed, isTrue);
 
@@ -194,6 +195,7 @@ void main() {
     test('resolveInScope 未注册抛 KernelDiError；tryResolveInScope 返回 null', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.missing');
+      di.activateScope(scope.id);
       expect(
         () => di.resolveInScope<String>(scope),
         throwsA(isA<KernelDiError>()),
@@ -213,6 +215,7 @@ void main() {
     test('registerInScope 重复拒绝 / replace 覆盖，tag 区分同类型多实例', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.tag');
+      di.activateScope(scope.id);
       di.registerInScope<String>(scope, 'first');
       di.registerInScope<String>(scope, 'second', tag: 'second');
       expect(di.resolveInScope<String>(scope), 'first');
@@ -228,7 +231,9 @@ void main() {
     test('releaseScope 只释放自己的作用域，清理回调逆序执行且幂等', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.a');
+      di.activateScope(scope.id);
       final DiScope other = _scopeOf('mod.b');
+      di.activateScope(other.id);
       di.register<String>('global');
       di.registerInScope<String>(scope, 'a');
       di.registerInScope<String>(other, 'b');
@@ -259,6 +264,7 @@ void main() {
     test('清理回调异常不阻断其余回调，汇总抛 KernelDiError', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.boom');
+      di.activateScope(scope.id);
       final List<String> cleaned = <String>[];
       di.registerCleanup(scope, () {
         cleaned.add('first');
@@ -280,6 +286,7 @@ void main() {
     test('reset 清空全部作用域并解除封存（shutdown 重启场景）', () {
       final KernelDi di = KernelDi();
       final DiScope scope = _scopeOf('mod.a');
+      di.activateScope(scope.id);
       di.register<String>('global');
       di.registerInScope<String>(scope, 'a');
       di.seal();
