@@ -205,16 +205,35 @@ class OgLKernel {
   /// 注册期失败回滚：逆序停止已注册模块（★ 2批B P1-2）。
   Future<void> _rollbackRegistered(List<OgLModule> registered) async {
     for (final OgLModule module in registered.reversed) {
-      try {
-        await module.onStop();
-      } catch (error) {
-        diagnostics.error(
-          'KERNEL',
-          '注册失败回滚时停止模块异常（${module.descriptor.id}）：$error',
-          code: 'OGL-KERNEL-204',
-        );
-      }
+      await _tryStopQuietly(module);
     }
+  }
+
+  /// ★ 审计 b1a #12：boot 装配/封存/启动期失败时，把内核复位成"未启动态"，
+  ///   避免留下已封存 DI / 半注册生命周期 / 未解封总线的脏状态；
+  ///   这样组合根可展示失败页，也可以重新 boot()，而不是永久卡死。
+  Future<void> _rollbackBootAfterAssembly() async {
+    try {
+      await lifecycle.stopAll();
+    } on Object catch (error) {
+      diagnostics.warn(
+        'KERNEL',
+        '启动失败回滚停止模块异常：$error',
+        code: 'OGL-KERNEL-204',
+      );
+    }
+    _report = null;
+    _bootResult = null;
+    di.resetForShutdown();
+    bus.reset();
+    bridges.reset();
+    probes.clear();
+    lifecycle.reset();
+    diagnostics.warn(
+      'KERNEL',
+      '启动失败，内核已回滚到未启动态',
+      code: 'OGL-KERNEL-204',
+    );
   }
 
   Future<KernelReport> boot(List<OgLModule> modules,
@@ -293,7 +312,9 @@ class OgLKernel {
     final Set<String> declared = <String>{
       for (final BootModuleEntry entry
           in bootResult.manifest?.modules ?? const <BootModuleEntry>[])
-        entry.id,
+        // ★ 审计 b1a #1：资产型条目是逐文件指纹对象（id 形如 asset.<路径>），
+        //   不是运行期装配的模块，不得触发「清单声明但未提供」误报。
+        if (!entry.isAssetEntry) entry.id,
     };
     final Set<String> provided = <String>{
       for (final OgLModule module in modules) module.descriptor.id,
@@ -339,13 +360,16 @@ class OgLKernel {
       probes.seal();
       await lifecycle.startAll(ordered);
     } on KernelStartupError catch (error) {
+      await _rollbackBootAfterAssembly();
       throw KernelBootException(
         '模块装配/启动失败（${error.moduleId}）：${error.message}',
         cause: error,
       );
     } on KernelBootException {
+      await _rollbackBootAfterAssembly();
       rethrow;
     } on Object catch (error) {
+      await _rollbackBootAfterAssembly();
       throw KernelBootException('模块装配/启动失败：$error', cause: error);
     }
 
@@ -374,7 +398,8 @@ class OgLKernel {
   }
 
   /// 构造模块上下文；[scope] 非空时注入模块作用域（热挂载专用）。
-  KernelContext _newContext({DiScope? scope}) => KernelContext(
+  KernelContext _newContext({DiScope? scope, String? layerKey}) =>
+      KernelContext(
         di: di,
         diagnostics: diagnostics,
         bridges: bridges,
@@ -386,6 +411,7 @@ class OgLKernel {
           return (allowLoad: d.allowLoad, mustWarnBus: d.mustWarnBus);
         },
         scope: scope,
+        layerKey: layerKey,
       );
 
   /// 热挂载一个模块（v28.13 批 3-A）：`onRegister` → `onStart` → 登记模块表。
@@ -417,7 +443,9 @@ class OgLKernel {
       throw KernelBootException('模块描述符不符合规范: $id');
     }
     final DiScope scope = DiScope.forModule(id);
-    final KernelContext context = _newContext(scope: scope);
+    di.activateScope(scope.id);
+    final KernelContext context =
+        _newContext(scope: scope, layerKey: descriptor.layer.key);
     try {
       await module.onRegister(context);
       await module.onStart();
@@ -534,7 +562,7 @@ class OgLKernel {
     await lifecycle.stopAll();
     _report = null;
     _bootResult = null;
-    di.reset();
+    di.resetForShutdown();
     bus.reset();
     bridges.reset();
     probes.clear();

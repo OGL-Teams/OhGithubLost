@@ -163,19 +163,26 @@ abstract class GhApiBase implements CacheRemote {
   /// 让**只读端点缓存**整体失效（下拉刷新 / 写后重读 / 切换账号时调用）。
   ///
   /// ★ 席 C：同时失效 L1 HTTP 读缓存——"用户要回源"只在这里表达一次。
+  /// ★ 审计 b1b #1：优先调用 [ConsistencyCache.clearAll] 整体清空，
+  ///   此前仅靠 256 个 `_trackedKeys` 逐条 invalidate，长会话早期读过的 key
+  ///   被挤出跟踪集后刷新不生效。无 clearAll 能力时才退回逐条失效。
   Future<void> invalidateReadCache() async {
     final ConsistencyCache? cache = _cache;
-    if (cache != null && _trackedKeys.isNotEmpty) {
-      // 逐条失效（契约只有单键 invalidate）。失败不阻断——缓存是加速层，
-      // 失效失败最多读到陈旧数据，不能因此让「刷新」整体报错。
-      for (final CacheKey key in _trackedKeys) {
-        try {
-          await cache.invalidate(key);
-        } catch (_) {
-          // 单键失效失败继续处理其余键。
+    if (cache != null) {
+      try {
+        await cache.clearAll();
+        _trackedKeys.clear();
+      } on Object catch (_) {
+        // 整套清空失败时尽力逐条失效；缓存是加速层，不阻断刷新。
+        for (final CacheKey key in _trackedKeys) {
+          try {
+            await cache.invalidate(key);
+          } catch (_) {
+            // 单键失效失败继续处理其余键。
+          }
         }
+        _trackedKeys.clear();
       }
-      _trackedKeys.clear();
     }
     await client.invalidateHttpReadCache();
     _defaultBranchMemo.clear(); // 服务端改名后备忘作废（否则仍用旧分支名）
@@ -184,7 +191,7 @@ abstract class GhApiBase implements CacheRemote {
     });
   }
 
-  /// 登记一个读取过的缓存键（有界 FIFO：超限丢最早一半；只防无界增长）。
+  /// 登记一个读取过的缓存键（有界 FIFO：超限丢最早一半；仅作 clearAll 不可用时的兜底）。
   Future<void> _trackCacheKey(CacheKey key) async {
     if (_trackedKeys.length >= _kTrackedKeysLimit) {
       final List<CacheKey> list = _trackedKeys.toList(growable: false);

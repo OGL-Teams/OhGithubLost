@@ -89,6 +89,24 @@ class KernelDi {
 
   bool _sealed = false;
 
+  /// 已激活的模块作用域 ID（热挂载 / boot 装配期登记，release 后移除）。
+  ///
+  /// 模块作用域注册不受全局 `seal()` 限制（热挂载发生在 boot 之后），
+  /// 但必须属于内核实际挂载的模块，避免对任意 `DiScope('module:any')`
+  /// 寄存服务绕过封存语义。
+  final Set<String> _activeScopes = <String>{};
+
+  /// 登记一个已挂载的作用域（由内核在 mount / boot 装配期调用）。
+  ///
+  /// 返回是否新登记；重复登记是幂等的。
+  bool activateScope(String scopeId) => _activeScopes.add(scopeId);
+
+  /// 注销一个已释放的作用域（由内核在 unmount / shutdown 调用）。
+  void deactivateScope(String scopeId) => _activeScopes.remove(scopeId);
+
+  /// 作用域是否在册（内核可据此校验注册合法性）。
+  bool isScopeActive(String scopeId) => _activeScopes.contains(scopeId);
+
   /// 容器是否已封存（封存后禁止任何注册行为）。
   bool get isSealed => _sealed;
 
@@ -193,6 +211,12 @@ class KernelDi {
     if (scope.isEmpty) {
       throw KernelDiError('层命名空间不能为空');
     }
+    // ★ 审计 b1a #8：两套命名空间不得串味——模块作用域 id 统一带 module: 前缀。
+    if (scope.startsWith(DiScope.modulePrefix)) {
+      throw KernelDiError(
+        '层命名空间不得使用模块作用域前缀 ${DiScope.modulePrefix}: $scope',
+      );
+    }
     final _ServiceKey key = _ServiceKey(T, tag, scope);
     _ensureAbsent(key, replace: replace);
     _instances[key] = instance;
@@ -233,6 +257,18 @@ class KernelDi {
   final Map<String, List<void Function()>> _cleanups =
       <String, List<void Function()>>{};
 
+  /// 校验作用域 id 与在册状态（模块作用域注册的统一前置守卫，b1a #8/#9）。
+  void _ensureScoped(DiScope scope) {
+    if (!scope.id.startsWith(DiScope.modulePrefix)) {
+      throw KernelDiError(
+        '模块作用域 id 必须以 ${DiScope.modulePrefix} 开头: ${scope.id}',
+      );
+    }
+    if (!_activeScopes.contains(scope.id)) {
+      throw KernelDiError('模块作用域未挂载或已释放: ${scope.id}');
+    }
+  }
+
   /// 在模块作用域注册一个现成实例（**不受全局封存限制**）。
   ///
   /// 除封存口径外与 [register] 完全一致（重复拒绝 / `replace`）。
@@ -242,6 +278,7 @@ class KernelDi {
     String? tag,
     bool replace = false,
   }) {
+    _ensureScoped(scope);
     final _ServiceKey key = _ServiceKey(T, tag, scope.id);
     _ensureAbsent(key, replace: replace);
     _instances[key] = instance;
@@ -254,6 +291,7 @@ class KernelDi {
     String? tag,
     bool replace = false,
   }) {
+    _ensureScoped(scope);
     final _ServiceKey key = _ServiceKey(T, tag, scope.id);
     _ensureAbsent(key, replace: replace);
     _factories[key] = factory;
@@ -291,6 +329,7 @@ class KernelDi {
   /// 不引入反射：容器不认识「可 dispose 的类型」，由调用方在注册期显式登记。
   /// 同样**不受全局封存限制**（与 [registerInScope] 同口径）。
   void registerCleanup(DiScope scope, void Function() cleanup) {
+    _ensureScoped(scope);
     final List<void Function()> list =
         _cleanups[scope.id] ??= <void Function()>[];
     list.add(cleanup);
@@ -314,6 +353,7 @@ class KernelDi {
       _resolving.remove(key);
     }
     final List<void Function()>? callbacks = _cleanups.remove(scope.id);
+    _activeScopes.remove(scope.id);
     if (callbacks == null || callbacks.isEmpty) {
       return;
     }
@@ -336,13 +376,19 @@ class KernelDi {
   ///
   /// 不是「解除封存」的通用后门：不带 reset 的 unseal 不存在，
   /// 运行期仍然无法绕过 `seal()` 注册全局服务。
-  void reset() {
+  /// ★ 审计 b1a #11：改为包内私有，内核通过 [resetForShutdown] 调用，
+  ///   模块与业务代码不再能拿 `di.reset()` 在运行期解除封存。
+  void _reset() {
     _instances.clear();
     _factories.clear();
     _resolving.clear();
     _cleanups.clear();
+    _activeScopes.clear();
     _sealed = false;
   }
+
+  /// 内核 shutdown 重启专用出口（同库 `kernel.dart` 可见，业务层不可见）。
+  void resetForShutdown() => _reset();
 
   /// 封存容器：启动完成后调用，此后任何注册都会抛出异常。
   void seal() {

@@ -126,6 +126,12 @@ abstract class ConsistencyCache {
   /// 仅失效本地缓存（D5 写后失效）。
   Future<void> invalidate(CacheKey key);
 
+  /// 失效整个本地缓存（只读端点整体刷新 / 切换账号）。
+  ///
+  /// 实现可按需高效清空（如按纪元递增 + 批量删除），避免调用方只能逐个 key
+  /// 失效而受跟踪集上限影响（审计 b1b #1）。
+  Future<void> clearAll();
+
   /// 删除（D1 / D2 / D7），失败如实返回、由用户重试。
   Future<WriteOutcome> delete(
     CacheKey key, {

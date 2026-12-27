@@ -56,6 +56,19 @@ class _CachedPage {
 /// 失效由 [PagedController.clearCaches] 统一执行（切号必须调用）。
 final Map<String, _CachedPage> _recentPage = <String, _CachedPage>{};
 
+/// 快照所属的**账号世代**（审计 audit15 b1c #1）。
+///
+/// 为什么需要：`_recentPage` 是进程级的，而键（`releases:o/r`、`code:o/r:b:`…）
+/// **不含账号**。切号时 `clearCaches()` 会被调用一次，但随后重建的标签页可能
+/// 在 6s TTL 内再次写入新账号的快照 —— 若此时另一处仍持有**旧账号**的控制器
+/// 实例（keepAlive 标签 / 栈底仓库页），它拿同一个键读到的就是**上一个账号**
+/// 的私有数据/权限快照（"用 B 账号看到 A 账号的数据"）。
+///
+/// 方案：每次 `clearCaches()` 让世代自增。控制器在构造时记下换代次，
+/// 凡是跨世代（= 切号后还没重新清过）的控制器，读快照一律不命中、写快照
+/// 一律丢弃 —— 等价于「键里带 accountId 前缀」，但不需要把账号传进每个页面。
+int _cacheEpoch = 0;
+
 /// 快照有效期：过期即回源。
 const Duration _kPageCacheTtl = Duration(seconds: 6);
 
@@ -88,11 +101,14 @@ class PagedController<T> extends ChangeNotifier {
   /// 传 `null` 表示不去重（保持原有行为，逐条追加）。
   final Object? Function(T item)? keyOf;
 
-  /// 清空所有"按目标缓存"的分页快照。
+  /// 清空所有"按目标缓存"的分页快照，并让**所有存活实例**的快照资格失效。
   ///
   /// **切换账号时必须调用**：快照里可能含上一个账号可见的私有数据
   /// （用户要求：切号清除所有缓存）。
-  static void clearCaches() => _recentPage.clear();
+  static void clearCaches() {
+    _recentPage.clear();
+    _cacheEpoch++;
+  }
 
   /// 加载器：按页码取一页数据（页码从 1 开始）。
   final Future<List<T>> Function(int page) loader;
@@ -125,6 +141,16 @@ class PagedController<T> extends ChangeNotifier {
 
   /// 已释放标记（释放后不再通知 / 不再回写）。
   bool _disposed = false;
+
+  /// 本实例被创建时的快照世代（[PagedController.clearCaches] 会自增）。
+  ///
+  /// 世代变了 = 期间清过缓存（切号 / 改名 / 清缓存）→ 本实例手上的数据属于
+  /// **上一个账号**，既不得读快照（会拿到新账号的快照串台），写回快照也会
+  /// 把旧账号的数据污染给随后重建的标签页。这类实例退化为"纯回源"。
+  final int _cacheEpochWhenCreated = _cacheEpoch;
+
+  /// 本实例是否仍有权读写进程级快照（见 [_cacheEpochWhenCreated]）。
+  bool get _snapshotEligible => _cacheEpochWhenCreated == _cacheEpoch;
 
   /// 刷新排队标记：刷新请求在途时置位，当前请求结束后**重放**。
   bool _refreshQueued = false;
@@ -179,6 +205,18 @@ class PagedController<T> extends ChangeNotifier {
 
   Future<void> loadMore() => _load(force: false);
 
+  /// 清掉错误提示（用户已读 / 关闭了 soft error 条）而不重新发请求。
+  ///
+  /// 对齐 `AsyncController.dismissError` 的口径：错误条上的「关闭」只负责
+  /// 把提示收起来，数据保持不动（`items` 仍是上一次成功的内容）。
+  void dismissError() {
+    if (error == null) {
+      return;
+    }
+    error = null;
+    _notify();
+  }
+
   Future<void> refresh() {
     // 先作废在途请求：它的响应属于"上一代"（旧筛选 / 旧快照）。
     _generation++;
@@ -196,7 +234,7 @@ class PagedController<T> extends ChangeNotifier {
     }
     final int generation = _generation;
     final String? key = cacheKey;
-    if (!force && reset && key != null) {
+    if (!force && reset && key != null && _snapshotEligible) {
       final _CachedPage? cached = _recentPage[key];
       if (cached != null &&
           DateTime.now().difference(cached.at) < _kPageCacheTtl) {
@@ -259,7 +297,7 @@ class PagedController<T> extends ChangeNotifier {
       // ★ 空结果不进快照：一次失败/瞬时空响应不该在 6 秒 TTL 内持续把
       //   页面显示成空（"刷新了还是空白"）。下次重建直接回源，由真实
       //   响应决定空态；snapshot 只用于"确实拿到过数据"的秒开。
-      if (key != null && items.isNotEmpty) {
+      if (key != null && items.isNotEmpty && _snapshotEligible) {
         _recentPage[key] = _CachedPage(
           DateTime.now(),
           List<Object?>.of(items),

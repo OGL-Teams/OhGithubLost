@@ -482,11 +482,35 @@ class _RepoPageState extends State<RepoPage> {
     }
   }
 
+  /// 拉取分支选择弹层要展示的分支（最多 5 页 × 100 = 500 个）。
+  ///
+  /// ★ audit15 b1c #13：此前只取 `perPage: 100` 一页 —— 分支数 > 100 的仓库
+  /// 只能选到按字母排在前 100 的，其余（如 `z-*`）不可见也不可选。这里按页
+  /// 拉（与 `RepoBranchesTab` 同口径的 `per_page: 100`），不满页即停。
+  static const int _kBranchPickerPageSize = 100;
+  static const int _kBranchPickerMaxPages = 5;
+
+  Future<List<GhBranch>> _fetchBranchesForPicker() async {
+    final List<GhBranch> out = <GhBranch>[];
+    for (int page = 1; page <= _kBranchPickerMaxPages; page++) {
+      final List<GhBranch> chunk = await widget.surface.domain.api.branches(
+        _full,
+        perPage: _kBranchPickerPageSize,
+        page: page,
+      );
+      out.addAll(chunk);
+      if (chunk.length < _kBranchPickerPageSize) {
+        break;
+      }
+    }
+    return out;
+  }
+
   /// 选择分支（Material 底部弹层 + 搜索）。
   Future<void> _pickBranch() async {
     List<GhBranch> branches;
     try {
-      branches = await widget.surface.domain.api.branches(_full, perPage: 100);
+      branches = await _fetchBranchesForPicker();
     } catch (error) {
       // await 之后弹通知：页面可能已退出（UI 审计 U4）。
       if (mounted) {
@@ -506,6 +530,9 @@ class _RepoPageState extends State<RepoPage> {
         branches: branches,
         current: _branch,
         defaultBranch: _repo.defaultBranch,
+        // ★ audit15 b1c #13：是否已触及拉取上限（更多分支没列出来）。
+        truncated:
+            branches.length >= _kBranchPickerPageSize * _kBranchPickerMaxPages,
       ),
     );
     if (picked == null || !mounted) {
@@ -530,6 +557,8 @@ class _RepoPageState extends State<RepoPage> {
         _branch = newName;
         _codePath = '';
         _codeInitialPath = null;
+        // 元信息条按分支取：改名后旧值属于旧分支名，先清掉再重取。
+        _clearRepoMeta();
       }
     });
     if (_branch == newName) {
@@ -547,6 +576,7 @@ class _RepoPageState extends State<RepoPage> {
         _branch = _repo.defaultBranch;
         _codePath = '';
         _codeInitialPath = null;
+        _clearRepoMeta();
       }
     });
     if (_branch == _repo.defaultBranch) {
@@ -783,6 +813,12 @@ class _RepoPageState extends State<RepoPage> {
   }
 
   /// 懒加载「最后提交 / 最新 Release」；失败静默（元信息不是主功能）。
+  ///
+  /// ★ audit15 b1c #11：
+  /// - `commits` 成功而 `releases` 失败时，此前**两个值都不写**（setState 在
+  ///   releases 之后）→ 元信息条整条空白。现在两段各自 try：谁成功写谁。
+  /// - 切分支 / 分支改名时先清掉旧分支的值（见 [_clearRepoMeta] 的调用点），
+  ///   避免新分支首屏显示旧分支的最后提交时间与 release。
   Future<void> _loadRepoMeta() async {
     final int gen = ++_metaGeneration;
     try {
@@ -794,22 +830,40 @@ class _RepoPageState extends State<RepoPage> {
       if (!mounted || gen != _metaGeneration) {
         return;
       }
+      setState(
+          () => _lastCommitAt = commits.isEmpty ? null : commits.first.date);
+    } on Object {
+      // 元信息失败不影响浏览；不弹错误、不落噪日志。
+    }
+    if (!mounted || gen != _metaGeneration) {
+      return;
+    }
+    try {
       final List<GhRelease> releases =
           await widget.surface.domain.api.releases(_full, perPage: 1);
       if (!mounted || gen != _metaGeneration) {
         return;
       }
       setState(() {
-        _lastCommitAt = commits.isEmpty ? null : commits.first.date;
         if (releases.isNotEmpty) {
           _latestReleaseTag = releases.first.tagName;
           _latestReleaseAt =
               releases.first.publishedAt ?? releases.first.createdAt;
+        } else {
+          _latestReleaseTag = '';
+          _latestReleaseAt = null;
         }
       });
     } on Object {
-      // 元信息失败不影响浏览；不弹错误、不落噪日志。
+      // 同上：Release 取不到不影响「最后提交」的展示。
     }
+  }
+
+  /// 清掉元信息条里的分支相关值（切分支 / 改名时调用，避免显示旧分支的数据）。
+  void _clearRepoMeta() {
+    _lastCommitAt = null;
+    _latestReleaseTag = '';
+    _latestReleaseAt = null;
   }
 
   /// 分支条下的仓库元信息：最后提交时间 + 最新 Release。
@@ -858,6 +912,8 @@ class _RepoPageState extends State<RepoPage> {
       _branch = next;
       _codePath = '';
       _codeInitialPath = null;
+      // 元信息条是分支相关的：先清旧分支的值，再由下面的重新拉取填回。
+      _clearRepoMeta();
     });
     OgLAppLog.instance.result('仓库', repoT('branchSwitched'), next);
     // 切换分支后「最后提交时间」是分支相关的，必须重取（B6-A P1-10）。
@@ -884,7 +940,9 @@ class _RepoPageState extends State<RepoPage> {
       return;
     }
     if (probed == null || !probed.isDirectory) {
-      // 新分支没有这个子目录：轻提示一次，留在根目录（非错误语气）。
+      // 新分支没有这个路径：轻提示一次，留在根目录（非错误语气）。
+      // ★ audit15 b1c #47：文案是「该分支下没有此路径」，对文件同样成立 ——
+      //   此前注释写「子目录」会误导（在文件视图里切分支时路径是文件）。
       _notifier.info(repoT('backToRootBecausePathMissing', <String, Object?>{
         'path': previousPath,
       }));

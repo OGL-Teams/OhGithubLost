@@ -48,9 +48,17 @@ class OgLLogBackend {
     required String prefix,
     required String stamp,
   }) async {
+    final String path = '$dir/$prefix-$stamp.log';
+    // ★ 审计 b1a #16：重复 init（重试/切目录）时若已指向同一路径，
+    //   不做无谓重开；切到不同路径前先关闭旧 sink，避免句柄泄漏与交错写。
+    if (identical(_filePath, path) && _sink != null) {
+      _dirPath = dir;
+      _prefix = prefix;
+      return null;
+    }
     try {
+      await close();
       Directory(dir).createSync(recursive: true);
-      final String path = '$dir/$prefix-$stamp.log';
       await _open(path, rotateIfNeeded: true);
       _dirPath = dir;
       _filePath = path;
@@ -76,10 +84,11 @@ class OgLLogBackend {
     }
     try {
       sink.writeln(text);
-      // 排队 flush：不阻塞调用方，但保证"写过的行"尽快落盘。
+      // 排队 flush：不阻塞调用方，捕获当时的 sink 句柄，
+      // 保证 close() 让出期间新入队的写入仍 flush 到正确句柄（b1a #15）。
       _flushTail = _flushTail.then((_) async {
         try {
-          await _sink?.flush();
+          await sink.flush();
         } catch (_) {
           // flush 失败不能反过来炸应用；错误在下次 init 时重新暴露。
         }
@@ -101,17 +110,24 @@ class OgLLogBackend {
 
   /// 等所有已排队的写入落盘（退出前 / 崩溃上报时用）。
   Future<void> flush() async {
+    await _flushTail;
     try {
       await _sink?.flush();
     } catch (_) {
       // 同上：不抛出。
     }
-    await _flushTail;
   }
 
   /// 关闭句柄（退出前调用）。
   Future<void> close() async {
-    await flush();
+    // 先等全部排队 flush 完毕，再 flush/关闭当前句柄；
+    // 期间若并发 write 追加了新任务，也由 _flushTail 覆盖（b1a #15）。
+    await _flushTail;
+    try {
+      await _sink?.flush();
+    } catch (_) {
+      // 关闭失败不影响退出。
+    }
     try {
       await _sink?.close();
     } catch (_) {
@@ -122,6 +138,7 @@ class OgLLogBackend {
   }
 
   /// 测试用：绑定一个任意 sink（不做目录探测）。
+  @visibleForTesting
   void bindForTest(String path) {
     _dayStamp = _stamp(DateTime.now());
     _sink = File(path).openWrite(mode: FileMode.write);
@@ -145,8 +162,10 @@ class OgLLogBackend {
     // 探针：先同步写一个空追加，权限不足会**在这里**就抛出，
     // 而不是等到第一次 flush 才悄悄失败。
     file.writeAsStringSync('', mode: FileMode.append, flush: true);
-    _sink = file.openWrite(mode: FileMode.append);
+    final IOSink newSink = file.openWrite(mode: FileMode.append);
+    _sink = newSink;
     _dayStamp = _stamp(DateTime.now());
+    return newSink;
   }
 
   /// 跨天时自动切到新文件（每次写入前检查，代价可忽略）。
@@ -155,7 +174,7 @@ class OgLLogBackend {
   /// 反过来的话，切换瞬间正要写的那一行会落到已关闭的旧句柄上（静默丢失）。
   /// `_open` 失败时（如磁盘满）：旧句柄保持可用（未关），日志继续写旧文件，
   /// 错误记入回调，下一条日志会再次尝试切换。
-  void ensureCurrentDay() {
+  Future<void> ensureCurrentDay() async {
     final IOSink? sink = _sink;
     final String? dir = _dirPath;
     if (sink == null || dir == null || _filePath == null) {
@@ -171,24 +190,30 @@ class OgLLogBackend {
     final String prefix =
         _prefix ?? File(_filePath!).uri.pathSegments.last.split('-').first;
     final String next = '$dir/$prefix-$today.log';
+    // 先把新句柄装好，再关闭旧句柄——不仅防丢行，也让后续写入立刻走新文件。
     try {
-      sink.flush();
-    } catch (_) {
-      // 旧句柄 flush 失败不阻断切换。
+      await _open(next);
+    } catch (error) {
+      // 切换失败：保持旧句柄继续用（不能丢日志）；下一条写入会再次尝试。
+      onError?.call('$error');
+      _rolling = false;
+      return;
     }
-    // `_open` 的函数体同步执行：返回时 `_sink` / `_dayStamp` 已切到新文件；
-    // 任何异步失败（探针写失败等）落在 future 上，由下面收尾。
-    _open(next).then((_) {
-      _filePath = next;
+    _filePath = next;
+    // 旧句柄先 flush 再 close：挂在旧句柄上的待写队列不会被截断。
+    _flushTail.then((_) async {
       try {
-        sink.close();
+        await sink.flush();
+      } catch (_) {
+        // 旧句柄 flush 失败不阻断切换。
+      }
+      try {
+        await sink.close();
       } catch (_) {
         // 旧句柄关闭失败不影响新句柄继续写。
       }
-    }).catchError((Object error) {
-      // 切换失败：保持旧句柄继续用（不能丢日志）；下一条写入会再次尝试。
-      onError?.call('$error');
-    }).whenComplete(() => _rolling = false);
+    });
+    _rolling = false;
   }
 
   static String _stamp(DateTime at) {

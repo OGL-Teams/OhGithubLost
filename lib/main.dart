@@ -200,6 +200,17 @@ Future<void> _ogLMainBody() async {
   //   信任链的失败（含事件码与 data）进程一死全丢。
   diagnostics.addSink(const OgLDiagnosticsFileSink());
   warnings.addSink(const OgLTrustNoticeSink());
+  // ★ 审计 b1a #2：领域事件订阅者抛错不得静默吞掉，统一记入诊断中枢。
+  OgLDomainBus.attachErrorDiagnostics(
+    (Object error, StackTrace stack, String type) {
+      diagnostics.error(
+        'EVENT',
+        '事件订阅者异常（$type）：$error',
+        code: 'OGL-EVENT-201',
+        data: <String, Object?>{'type': type, 'error': '$error'},
+      );
+    },
+  );
 
   // ★ R11：系统「减少动效 / 开发者选项 → 动画缩放」被关闭时，应用内的过渡与
   //   反馈动画会**静默消失**（此前应用不给任何提示，用户会以为"应用没做好"）。

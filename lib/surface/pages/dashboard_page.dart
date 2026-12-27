@@ -257,10 +257,12 @@ class _DashboardPageState extends State<DashboardPage> {
     unawaited(_resolveGuest());
     unawaited(_preloadAccountAvatar());
     // 账号变化后旧列表属于旧账号（或游客的空列表），必须重取。
+    //
+    // ★ audit15 b1c #35：此前只在 `_segment == 1` 时刷新星标段 —— 停在「我的」
+    //   段切号后，星标段里仍是**上一个账号**的星标列表（切过去也不会刷新：
+    //   `_starredDirty` 只在加/取消星时置位）。这里两个列表都无条件重取。
     unawaited(_mine.refresh());
-    if (_segment == 1) {
-      unawaited(_starred.refresh());
-    }
+    unawaited(_starred.refresh());
   }
 
   /// 游客态判定（供「新建仓库」按钮分流）：未登录时不弹创建页，

@@ -6,6 +6,9 @@ library;
 
 import 'dart:collection';
 
+import 'contract/diagnostics_redact.dart';
+import 'contract/trace.dart';
+
 /// 日志级别。
 enum KernelLogLevel {
   /// 追踪（默认关闭，verbose 时输出）。
@@ -34,6 +37,7 @@ class KernelLogEntry {
     required this.message,
     this.code,
     this.data,
+    this.traceId,
   });
 
   /// 产生时间（本地时钟）。
@@ -51,8 +55,11 @@ class KernelLogEntry {
   /// 结构化事件码（如 `OGL-BOOT-101`）。
   final String? code;
 
-  /// 结构化补充数据（必须可 JSON 序列化）。
+  /// 结构化补充数据（必须可 JSON 序列化；已脱敏）。
   final Map<String, Object?>? data;
+
+  /// 关联追踪号（与领域事件共用 `OgLTrace.current`，用于跨层串联）。
+  final String? traceId;
 
   /// 序列化（审计导出用）。
   Map<String, Object?> toJson() => <String, Object?>{
@@ -62,6 +69,7 @@ class KernelLogEntry {
         'message': message,
         if (code != null) 'code': code,
         if (data != null) 'data': data,
+        if (traceId != null) 'traceId': traceId,
       };
 
   @override
@@ -130,13 +138,16 @@ class KernelDiagnostics {
   final Map<String, String> _moduleStates = <String, String>{};
   final List<String> _sinkErrors = <String>[];
 
+  /// sink 异常记录容量上限（FIFO 淘汰，防长跑进程无界增长）。
+  static const int sinkErrorCapacity = 64;
+
   /// 是否输出 trace/debug 级日志。
   bool verbose = false;
 
   /// 日志接收方列表（只读）。
   List<KernelLogSink> get sinks => List<KernelLogSink>.unmodifiable(_sinks);
 
-  /// 接收方抛出的异常记录（**不允许静默吞掉**，见 STANDARDS S2）。
+  /// 接收方抛出的异常记录（**不允许静默吞掉**，见 STANDARDS S2；有界 FIFO）。
   List<String> get sinkErrors => List<String>.unmodifiable(_sinkErrors);
 
   /// 阶段耗时列表（按发生顺序）。
@@ -179,13 +190,20 @@ class KernelDiagnostics {
         !verbose) {
       return;
     }
+    // ★ 审计 b1a #74：诊断日志可能带凭证（error.body / 异常串），
+    //   内存 buffer 直接进入 KernelReport.toJson / 审计导出，落盘前统一脱敏；
+    //   sink 收到的是同一条已脱敏条目，不再出现两份口径。
+    final String safeMessage = ogLRedactDiagnostics(message);
+    final Map<String, Object?>? safeData =
+        data == null ? null : ogLRedactData(data) as Map<String, Object?>;
     final entry = KernelLogEntry(
       timestamp: DateTime.now(),
       level: level,
       tag: tag,
-      message: message,
+      message: safeMessage,
       code: code,
-      data: data,
+      data: safeData,
+      traceId: OgLTrace.current,
     );
     // ★ bufferCapacity <= 0（release 下 assert 不生效）时不得在空队列上
     //   removeFirst 抛 StateError —— 只跳过缓冲，照常分发 sink。
@@ -199,6 +217,10 @@ class KernelDiagnostics {
       try {
         sink.onLog(entry);
       } catch (error) {
+        // ★ 审计 b1a #75：sink 异常记录有界（FIFO），保留最近若干条。
+        if (_sinkErrors.length >= sinkErrorCapacity) {
+          _sinkErrors.removeAt(0);
+        }
         _sinkErrors.add('${sink.runtimeType}: $error');
       }
     }

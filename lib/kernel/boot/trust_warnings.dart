@@ -99,6 +99,9 @@ abstract class TrustWarningSink {
 
 /// 告警收集器（"总线告警"）。
 class TrustWarningCollector {
+  /// sink 异常记录容量上限（FIFO 淘汰，防长跑进程无界增长）。
+  static const int sinkErrorCapacity = 64;
+
   final List<BootTrustWarning> _warnings = <BootTrustWarning>[];
   final List<TrustWarningSink> _sinks = <TrustWarningSink>[];
   final List<String> _sinkErrors = <String>[];
@@ -150,6 +153,9 @@ class TrustWarningCollector {
       try {
         sink.onWarning(warning);
       } catch (error) {
+        if (_sinkErrors.length >= sinkErrorCapacity) {
+          _sinkErrors.removeAt(0);
+        }
         _sinkErrors.add('${sink.runtimeType}: $error');
       }
     }

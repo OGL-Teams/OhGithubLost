@@ -41,25 +41,34 @@ class DomainEvent {
 /// 事件回调。
 typedef DomainEventHandler = void Function(DomainEvent event);
 
+/// 一条已注册订阅的唯一令牌（解决同一 handler 重复注册时 cancel 串味）。
+class _SubscriptionEntry {
+  _SubscriptionEntry(this.type, this.handler);
+
+  final String type;
+  final DomainEventHandler handler;
+  bool cancelled = false;
+}
+
 /// 订阅句柄：取消后不再收到事件；重复 [cancel] 安全。
 class OgLEventSubscription {
-  OgLEventSubscription._(this._bus, this._type, this._handler);
+  OgLEventSubscription._(this._bus, this._entry);
 
   final EventBus _bus;
-  final String _type;
-  final DomainEventHandler _handler;
+  final _SubscriptionEntry _entry;
   bool _cancelled = false;
 
   /// 是否已取消。
-  bool get isCancelled => _cancelled;
+  bool get isCancelled => _cancelled || _entry.cancelled;
 
-  /// 取消订阅（幂等）。
+  /// 取消订阅（幂等；只移除本句柄对应的那一条注册）。
   void cancel() {
     if (_cancelled) {
       return;
     }
     _cancelled = true;
-    _bus._remove(_type, _handler);
+    _entry.cancelled = true;
+    _bus._removeEntry(_entry);
   }
 }
 
@@ -70,15 +79,21 @@ class EventBus {
   /// 订阅者异常回调（供诊断/日志接线；默认静默吞掉以免事件风暴）。
   void Function(Object error, StackTrace stack, String type)? onError;
 
-  final Map<String, List<DomainEventHandler>> _handlers =
-      <String, List<DomainEventHandler>>{};
+  final Map<String, List<_SubscriptionEntry>> _handlers =
+      <String, List<_SubscriptionEntry>>{};
 
   /// 订阅 [type] 事件（[type] 为 `*` 时接收全部事件）。
+  ///
+  /// 同一 handler 可注册多次，每次返回独立句柄；[OgLEventSubscription.cancel]
+  /// 只移除对应的那一次注册，不影响其它句柄。
   OgLEventSubscription on(String type, DomainEventHandler handler) {
-    final List<DomainEventHandler> list =
-        _handlers.putIfAbsent(type, () => <DomainEventHandler>[]);
-    list.add(handler);
-    return OgLEventSubscription._(this, type, handler);
+    final List<_SubscriptionEntry> list = _handlers.putIfAbsent(
+      type,
+      () => <_SubscriptionEntry>[],
+    );
+    final _SubscriptionEntry entry = _SubscriptionEntry(type, handler);
+    list.add(entry);
+    return OgLEventSubscription._(this, entry);
   }
 
   /// 一次性订阅：收到第一条后自动取消。
@@ -94,34 +109,40 @@ class EventBus {
   /// 发布事件：同步 fan-out；单个订阅者异常不影响其他订阅者，也不向本方法抛出。
   void emit(DomainEvent event) {
     // 拷贝快照：允许订阅者在回调里取消订阅 / 新增订阅，不影响本轮分发。
-    final List<DomainEventHandler> direct = List<DomainEventHandler>.of(
-        _handlers[event.type] ?? const <DomainEventHandler>[]);
-    final List<DomainEventHandler> all = List<DomainEventHandler>.of(
-        _handlers['*'] ?? const <DomainEventHandler>[]);
-    for (final DomainEventHandler h in direct) {
-      _safeCall(h, event);
+    final List<_SubscriptionEntry> direct = List<_SubscriptionEntry>.of(
+        _handlers[event.type] ?? const <_SubscriptionEntry>[]);
+    final List<_SubscriptionEntry> all = List<_SubscriptionEntry>.of(
+        _handlers['*'] ?? const <_SubscriptionEntry>[]);
+    for (final _SubscriptionEntry entry in direct) {
+      if (!entry.cancelled) {
+        _safeCall(entry.handler, event);
+      }
     }
-    for (final DomainEventHandler h in all) {
-      _safeCall(h, event);
+    for (final _SubscriptionEntry entry in all) {
+      if (!entry.cancelled) {
+        _safeCall(entry.handler, event);
+      }
     }
   }
 
   void _safeCall(DomainEventHandler handler, DomainEvent event) {
     try {
-      handler(event);
+      // 把事件自带的 traceId 注入订阅者上下文，使「发出 → 订阅 → 再发」
+      // 的链路能串起同一个 traceId，且订阅者抛错也走事件总线的 onError。
+      OgLTrace.run(event.traceId, () => handler(event));
     } on Object catch (error, stack) {
       onError?.call(error, stack, event.type);
     }
   }
 
-  void _remove(String type, DomainEventHandler handler) {
-    final List<DomainEventHandler>? list = _handlers[type];
+  void _removeEntry(_SubscriptionEntry entry) {
+    final List<_SubscriptionEntry>? list = _handlers[entry.type];
     if (list == null) {
       return;
     }
-    list.remove(handler);
+    list.removeWhere((_SubscriptionEntry e) => identical(e, entry));
     if (list.isEmpty) {
-      _handlers.remove(type);
+      _handlers.remove(entry.type);
     }
   }
 
@@ -129,13 +150,40 @@ class EventBus {
   int listenerCount(String type) => _handlers[type]?.length ?? 0;
 
   /// 清空全部订阅（测试 / 切换账号重建时）。
-  void clear() => _handlers.clear();
+  void clear() {
+    for (final List<_SubscriptionEntry> list in _handlers.values) {
+      for (final _SubscriptionEntry entry in list) {
+        entry.cancelled = true;
+      }
+    }
+    _handlers.clear();
+  }
 }
 
 /// 进程级默认事件总线（装配根/模块可同时自定义实例；默认用这一条）。
 abstract final class OgLDomainBus {
-  /// 全局总线实例。
-  static final EventBus instance = EventBus();
+  // ★ 审计 b1a #2：给进程级默认总线接上异常诊断回调，订阅者抛错
+  //   不再静默吞掉（STANDARDS S2），统一进 KernelDiagnostics.error。
+  static final EventBus instance = EventBus(
+    onError: (Object error, StackTrace stack, String type) {
+      // 延迟绑定：诊断中枢由组合根在 main() 中初始化后挂到总线。
+      _onBusError?.call(error, stack, type);
+    },
+  );
+
+  /// 诊断回调挂点（由组合根在 `main()` 中接 `diagnostics.error`）。
+  static void Function(Object error, StackTrace stack, String type)?
+      _onBusError;
+
+  /// 把默认总线的订阅者异常接到诊断中枢（组合根启动时调用一次）。
+  static void attachErrorDiagnostics(
+      void Function(
+        Object error,
+        StackTrace stack,
+        String type,
+      ) callback) {
+    _onBusError = callback;
+  }
 
   /// 便捷：发布一个事件（[payload] 只放 JSON 安全值）。
   static void emit(
@@ -158,7 +206,7 @@ abstract final class OgLDomainEvents {
   /// 缓存失效：`{scope, keys}`。
   static const String cacheInvalidated = 'cache.invalidated';
 
-  /// 下载状态变化：`{taskId, status, progress}`。
+  /// 下载状态变化：`{taskId, status, progress?}`（progress 可选，未上报时为 null）。
   static const String downloadStateChanged = 'download.stateChanged';
 
   /// 设置变化：`{changedKeys}`。
@@ -167,7 +215,7 @@ abstract final class OgLDomainEvents {
   /// Mod 状态变化：`{modId, state}`。
   static const String modStateChanged = 'mod.stateChanged';
 
-  /// 网络健康变化：`{online, dnsOk, lastError, via}`。
+  /// 网络健康变化：`{host, ok}`（自检目标主机与全链路是否通过）。
   static const String netHealthChanged = 'net.healthChanged';
 
   /// 扩展信任裁决告警：`{modId, reason}`（第三方 Mod：放行但必须告警）。

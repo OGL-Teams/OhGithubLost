@@ -67,10 +67,14 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
 
   /// 所有可编辑草稿（仓库名 / 描述 / 主页 / Topics / CNAME）是否有未保存改动；
   /// 可见性开关即时生效带确认，不进入草稿。CNAME 初始值未读回时非空输入也算脏。
+  ///
+  /// ★ audit15 b1c #64：名称 / 描述 / 主页按 **trim 后**比较——纯首尾空白
+  ///   不是改动（且保存时本来就会 trim），否则会误报"有未保存修改"。
   bool get _dirty =>
-      _name.text != widget.repo.name ||
-      _descriptionValue != (widget.repo.description ?? '') ||
-      _homepageValue != (widget.repo.homepage ?? '') ||
+      _name.text.trim() != widget.repo.name.trim() ||
+      (_descriptionValue ?? '').trim() !=
+          (widget.repo.description ?? '').trim() ||
+      (_homepageValue ?? '').trim() != (widget.repo.homepage ?? '').trim() ||
       _topicsValue.join(',') != _topicsOf(widget.repo).join(',') ||
       _cname.text.trim() != (_cnameInitial ?? '').trim();
 
@@ -90,10 +94,23 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
     // Pages 在 _saveBasic 里已按新路径重建；分支缓存一并作废。
     if (oldWidget.repo.fullName != widget.repo.fullName) {
       _branchesFuture = null;
+      // ★ audit15 b1c #63：改名后 CNAME 仍显示**旧仓库**的自定义域名（新仓库
+      //   可能根本没有），且 `_cnameInitial` 还是旧值 → 脏判定也失真。
+      //   这里清空并按新全名重新读回。
+      _cnameInitial = null;
+      _cname.clear();
+      unawaited(_loadCname());
     }
     // ★ 3批C P1-1：fresh 仓库对象晚到/更新时，同步「用户尚未改动」的字段，
     //   避免把旧/空 topics、description 回写覆盖服务端。
     if (oldWidget.repo != widget.repo) {
+      // ★ audit15 b1c #8/#9：`_name` 此前**没有**做"未改动同步"——服务端改名
+      //   （或详情晚到拿到另一个名字）后 `_name.text` 仍停在旧值，`_dirty`
+      //   因此恒为真 → PopScope 每次返回都弹「放弃修改？」，用户明明没改。
+      //   只在"用户没动过名称"（文本仍等于旧仓库名）时才跟随，草稿不覆盖。
+      if (_name.text == oldWidget.repo.name && widget.repo.name.isNotEmpty) {
+        _name.text = widget.repo.name;
+      }
       if (_descriptionValue == (oldWidget.repo.description ?? '')) {
         _descriptionValue = widget.repo.description ?? '';
       }
@@ -176,6 +193,25 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
       //   必须打到**新** fullName 上；此前仍用旧 `_full` → 405/404。
       final String afterFull =
           updated.fullName.isEmpty ? _full : updated.fullName;
+      // ★ audit15 b1c #58：PATCH 一旦成功，改名/描述/主页**已经生效**。
+      //   此前整段回填放在 PUT topics 之后 —— 若 topics 失败就走 catch，
+      //   界面仍显示旧名（顶部标题 via onRepoChanged 也没更新）→ 用户看到
+      //   「保存失败」但服务端其实已改名。现在 PATCH 成功即回填 + 通知父页，
+      //   topics 失败只报 topics 的失败（已有的改名不丢）。
+      OgLAppLog.instance.result('仓库', repoT('basicInfoUpdated'), _full);
+      if (mounted) {
+        setState(() {
+          // 服务端返回值回显：改名（可能被规范化）与其余字段一并刷新。
+          if (_name.text != updated.name) {
+            _name.text = updated.name;
+          }
+          _descriptionValue = updated.description ?? '';
+          _homepageValue = updated.homepage ?? '';
+          // 改名后 Pages 地址随仓库路径变化，按新路径重新拉取。
+          _pagesFuture = _loadPages(updated.fullName);
+        });
+        widget.onRepoChanged(updated);
+      }
       List<String>? savedTopics;
       if (_topicsKnown) {
         // ★ v28.4（审计 A#12）：话题保存走领域端口（DomainResult 结果化）。
@@ -187,15 +223,8 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
           throw tr.errorOrNull ?? StateError('topics');
         }
       }
-      OgLAppLog.instance.result('仓库', repoT('basicInfoUpdated'), _full);
       if (mounted) {
         setState(() {
-          // 服务端返回值回显：改名（可能被规范化）与其余字段一并刷新。
-          if (_name.text != updated.name) {
-            _name.text = updated.name;
-          }
-          _descriptionValue = updated.description ?? '';
-          _homepageValue = updated.homepage ?? '';
           if (savedTopics != null) {
             _topicsValue = savedTopics;
             _topicsKnown = true;
@@ -205,10 +234,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               _topicsKnown = true;
             }
           }
-          // 改名后 Pages 地址随仓库路径变化，按新路径重新拉取。
-          _pagesFuture = _loadPages(updated.fullName);
         });
-        widget.onRepoChanged(updated);
         OgLNotifier.of(context).success(repoT('saved'));
       }
     } catch (error) {

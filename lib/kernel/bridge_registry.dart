@@ -4,6 +4,9 @@
 /// 由调用方在 `resolve` 时声明期望类型。这样内核永远不依赖上层实现。
 library;
 
+import 'contract/module.dart';
+import 'diagnostics.dart';
+
 /// 桥注册错误。
 class KernelBridgeError extends Error {
   /// 创建错误。
@@ -75,6 +78,13 @@ class KernelBridgeRegistry {
       }
     }
     _sealed = true;
+  }
+
+  /// 校验层级键合法（供受限上下文按本模块 layer.key 注册桥时前置检查）。
+  static void checkLayerKey(String layerKey) {
+    if (layerKey.isEmpty || ModuleLayer.fromKey(layerKey) == null) {
+      throw KernelBridgeError('非法层级键: $layerKey');
+    }
   }
 
   /// 清空桥表并解除封存（**仅供内核 `shutdown()` 的重启场景**）。

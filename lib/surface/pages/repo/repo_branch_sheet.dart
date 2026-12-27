@@ -20,12 +20,19 @@ class RepoBranchSheet extends StatefulWidget {
     required this.branches,
     required this.current,
     required this.defaultBranch,
+    this.truncated = false,
     super.key,
   });
 
   final List<GhBranch> branches;
   final String current;
   final String defaultBranch;
+
+  /// 是否已触及拉取上限（还有更多分支没列出来 —— 见 audit15 b1c #13）。
+  ///
+  /// 为 true 时在列表上方如实提示"只列了这么多"，而不是让用户以为这个仓库
+  /// 只有这些分支。
+  final bool truncated;
 
   @override
   State<RepoBranchSheet> createState() => _RepoBranchSheetState();
@@ -147,6 +154,34 @@ class _RepoBranchSheetState extends State<RepoBranchSheet> {
               ),
             ),
             const Divider(height: 1),
+            // ★ audit15 b1c #13：分支数超过拉取上限时如实提示「只列了前 N 个」。
+            //   复用既有分片键 `repo.loadMore`（"加载更多（已 {count} 条）"）——
+            //   不新增 38 语种 key。
+            if (widget.truncated)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    OgLSpace.lg, OgLSpace.sm, OgLSpace.lg, 0),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      OgLIcons.infoOutline,
+                      size: OgLIconSize.sm,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: OgLSpace.xs),
+                    Expanded(
+                      child: Text(
+                        repoT('loadMore', <String, Object?>{
+                          'count': '${widget.branches.length}'
+                        }),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               child: shown.isEmpty
                   ? OgLAsyncEmptyPane(

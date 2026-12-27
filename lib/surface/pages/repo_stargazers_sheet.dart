@@ -8,6 +8,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controller/feedback/error_presenter.dart';
+import '../controller/feedback/notifier.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
@@ -71,6 +73,16 @@ class _StargazersSheetState extends State<_StargazersSheet> {
   bool _failed = false;
   int _page = 0;
 
+  /// 在途期间的**刷新**被再次触发 → 排队，本次收尾后重放一次。
+  ///
+  /// 审计 audit15 b1c #4：此前 `_load` 开头 `if (_loading) return;` 会把
+  /// 「加载中下拉刷新 / 触底加载时又拉一次刷新」直接丢弃 —— 下拉指示器
+  /// 立刻收起，实际没有重新请求。刷新（reset）优先于排队中的翻页。
+  bool _queuedRefresh = false;
+
+  /// 在途期间被压住的**翻页**请求（只在没有刷新排队时才重放）。
+  bool _queuedMore = false;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +91,12 @@ class _StargazersSheetState extends State<_StargazersSheet> {
 
   Future<void> _load({required bool reset}) async {
     if (_loading) {
+      // 在途请求尚未结束：刷新排队（优先于翻页），本次收尾后重放。
+      if (reset) {
+        _queuedRefresh = true;
+      } else {
+        _queuedMore = true;
+      }
       return;
     }
     if (!reset && !_more) {
@@ -111,7 +129,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
         _more = page.length >= _pageSize;
         _loading = false;
       });
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) {
         return;
       }
@@ -119,6 +137,37 @@ class _StargazersSheetState extends State<_StargazersSheet> {
         _loading = false;
         _failed = true;
       });
+      // 审计 audit15 b1c #4：有旧数据时失败不能静默（此前只置 `_failed`，
+      // 列表照旧、没有任何提示）。错误面板仍是"无数据可看"的兜底。
+      // 原始异常先经 ogLUserError 落日志并翻成人话（不外泄技术细节）。
+      final String reason = ogLUserError(
+        error,
+        area: '星标名录', // i18n-allow: 日志区域名
+        action: '加载星标者', // i18n-allow: 日志动作名
+      );
+      if (_users.isNotEmpty) {
+        OgLNotifier.of(context).warning(
+          _t('shell', 'failedWith', <String, Object?>{
+            'label': _t('repo', 'starred'),
+            'text': reason,
+          }),
+        );
+      }
+    } finally {
+      // 收尾：重放排队请求（刷新优先；没有刷新才轮到翻页）。
+      if (mounted) {
+        if (_queuedRefresh) {
+          _queuedRefresh = false;
+          _queuedMore = false;
+          unawaited(_load(reset: true));
+        } else if (_queuedMore) {
+          _queuedMore = false;
+          unawaited(_load(reset: false));
+        }
+      } else {
+        _queuedRefresh = false;
+        _queuedMore = false;
+      }
     }
   }
 
@@ -207,7 +256,10 @@ class _StargazersSheetState extends State<_StargazersSheet> {
     }
     if (_users.isEmpty && _failed) {
       return OgLAsyncErrorPane(
-        message: _t('common', 'empty'),
+        // ★ audit15 b1c #7：此前这里是 `common.empty`（"这里还没有内容"）——
+        //   把「加载失败」伪装成「空」（旁边就是「0 个星标」的空态），用户
+        //   分不清是失败还是真没人 star。改为既有错误文案键。
+        message: _t('shell', 'errorUnknown'),
         onRetry: () => _load(reset: true),
       );
     }

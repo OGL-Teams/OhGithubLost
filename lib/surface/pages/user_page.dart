@@ -105,6 +105,10 @@ class _UserPageState extends State<UserPage> {
   /// 关注 / 取关请求在途（闸门 + 按钮禁用并转圈，防连点发两次请求）。
   bool _followBusy = false;
 
+  /// 关注切换结束信号：`_loadFollowState` 撞上在途切换时据此等它落定再读
+  /// （而不是直接跳过 —— 见 audit15 b1c #6）。
+  Completer<void>? _followSettled;
+
   /// 读取关注态失败：按钮不会出现 —— 资料区给可重试入口，不永久沉默。
   bool _followError = false;
 
@@ -177,8 +181,17 @@ class _UserPageState extends State<UserPage> {
   /// 这次的结果直接丢弃（旧值不能覆盖新状态）。
   Future<void> _loadFollowState() async {
     if (_followBusy) {
-      // 正在切换关注态：此刻读到的可能是切换前的旧值，丢弃。
-      return;
+      // ★ audit15 b1c #6：正在切换关注态。此前直接 return（刷新被静默跳过 →
+      //   关注态可能是旧值）。现在等这次切换落定后再读一次，除非期间又有人
+      //   发起读取 / 切换（代次已变）。
+      final int revBefore = _followRev;
+      final Completer<void>? settled = _followSettled;
+      if (settled != null) {
+        await settled.future;
+      }
+      if (!mounted || revBefore != _followRev) {
+        return;
+      }
     }
     final int rev = ++_followRev;
     try {
@@ -214,6 +227,8 @@ class _UserPageState extends State<UserPage> {
     // 用户操作：作废在途的读取（它的结果属于切换前）。
     final int rev = ++_followRev;
     setState(() => _followBusy = true);
+    final Completer<void> settled = Completer<void>();
+    _followSettled = settled;
     try {
       await widget.surface.domain.api.setFollowingUser(widget.username, target);
       if (mounted && rev == _followRev) {
@@ -228,6 +243,12 @@ class _UserPageState extends State<UserPage> {
     } finally {
       if (mounted) {
         setState(() => _followBusy = false);
+      }
+      if (_followSettled == settled) {
+        _followSettled = null;
+      }
+      if (!settled.isCompleted) {
+        settled.complete();
       }
     }
   }

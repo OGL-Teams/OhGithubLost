@@ -1086,7 +1086,7 @@ class GhClient {
               DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
           throw GhRateLimitException(
             message: '触发次要限流，建议退避后重试',
-            retryAfter: retryAfter,
+            retryAfter: retryAfter ?? const Duration(seconds: 60),
             secondary: true,
           );
         }
@@ -1100,9 +1100,14 @@ class GhClient {
         //   会掉到"权限不足（缺少 repo 作用域）"——用户反复重授权无效。
         //   按 body（不区分大小写）兜底识别主限流；resetAt 只依赖 x-ratelimit-reset。
         if (body403lc.contains('rate limit exceeded')) {
+          final DateTime resetAt = _resetAtOf(response) ??
+              DateTime.now().add(const Duration(seconds: 60));
+          // ★ 审计 b1b #4：主限流 403 也必须写冷却表，
+          //   否则代理剥离 x-ratelimit-limit 时 _rateLimits 为空，下一个请求仍直发撞限流。
+          _cooldownUntil[resourceOfPath(request.path)] = resetAt;
           throw GhRateLimitException(
             message: '额度耗尽',
-            resetAt: _resetAtOf(response),
+            resetAt: resetAt,
           );
         }
         if (body403lc.contains('abuse') ||
@@ -1111,6 +1116,7 @@ class GhClient {
               DateTime.now().add(retryAfter ?? const Duration(seconds: 60));
           throw GhRateLimitException(
             message: '触发 GitHub 滥用拦截（稍等片刻即可恢复）',
+            retryAfter: retryAfter ?? const Duration(seconds: 60),
             secondary: true,
           );
         }

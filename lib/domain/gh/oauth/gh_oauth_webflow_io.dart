@@ -264,7 +264,8 @@ Future<String> _exchangeToken({
         statusCode: response.statusCode,
       );
     }
-    final String? token = decoded['access_token'] as String?;
+    final Object? rawToken = decoded['access_token'];
+    final String? token = rawToken is String ? rawToken : null;
     if (token == null || token.isEmpty) {
       OgLLogFile.line(
         '登录',
@@ -272,8 +273,11 @@ Future<String> _exchangeToken({
             '${decoded['error'] ?? ''} ${decoded['error_description'] ?? ''}',
         level: 'WARN',
       );
-      final String error = decoded['error'] as String? ?? body;
-      final String desc = decoded['error_description'] as String? ?? '';
+      final Object? rawError = decoded['error'];
+      final Object? rawDesc = decoded['error_description'];
+      final String error =
+          rawError is String && rawError.isNotEmpty ? rawError : body;
+      final String desc = rawDesc is String ? rawDesc : '';
       throw GhAuthException(
         '换取令牌失败：$error${desc.isEmpty ? '' : '（$desc）'}',
         statusCode: response.statusCode,

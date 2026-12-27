@@ -25,7 +25,7 @@ BASELINE = {
     # v28.2：设置页接入 Mod 贡献分组（+2 行）→ 2970 实测。
     # v28.7：按段 part 拆分（918 行）；上限收紧到新基线（只降不升）。
     'lib/surface/pages/settings_page.dart': (918, 500),
-    'lib/domain/gh/gh_api.dart': (1021, 400),
+    'lib/domain/gh/gh_api.dart': (1032, 400),
     # v28.13：审计 b1b 补 base_tree/blob/tree 空值守卫（+12 行）。
     # v28.13：审计 b2b #8（create 走 commitFiles CAS，+11 行）。
     'lib/domain/gh/repo_file_service.dart': (1915, 600),
@@ -40,7 +40,7 @@ BASELINE = {
     'lib/base/net/net_dns.dart': (1284, 600),
     'lib/surface/settings.dart': (1253, 60),
     # v28.13：审计 b2a D5/D3 修复（回读不造假 + 重读失败归 server，+20 行）。
-    'lib/base/disk/disk_cache.dart': (1177, 600),
+    'lib/base/disk/disk_cache.dart': (1184, 600),
     # v28 F10：GhRepo 新增 subscribersCount 字段（真正关注者）。
     'lib/domain/gh/gh_models.dart': (1042, 600),
 }

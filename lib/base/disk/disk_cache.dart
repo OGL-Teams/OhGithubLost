@@ -312,6 +312,11 @@ class RepositoryCache implements ConsistencyCache {
     return _mutex.run(key.encode(), () => _evictEncoded(key.encode()));
   }
 
+  /// ★ 审计 b1b #1：整体失效本地缓存（只读刷新 / 切号），
+  ///   避免调用方只能靠有界 `_trackedKeys` 逐条 invalidate 而漏掉早期 key。
+  @override
+  Future<int> clearAll() => purge();
+
   /// 删除（**危险操作**）：完整走 D1 / D2 / D7。
   ///
   /// 为什么**不入提交日志**：日志记录会被 [replayPending] 还原成 [WriteIntent]

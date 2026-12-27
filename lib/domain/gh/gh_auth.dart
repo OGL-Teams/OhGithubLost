@@ -422,6 +422,9 @@ class GhAuthService extends ChangeNotifier {
       data: <String, Object?>{'accountId': id},
     );
     _setState(GhAuthState.signedIn);
+    // ★ 审计 b1b #11：已在 signedIn 态切号时 _setState 会同值短路不 notify，
+    //   这里无条件通知 ChangeNotifier 订阅者（如 client_shell 的 auth.state 监听）。
+    notifyListeners();
     // ★ 架构升级 v2：通知订阅者（缓存/页面据此刷新）——事件不可变、无失败语义。
     OgLDomainBus.emit(OgLDomainEvents.accountSwitched, <String, Object?>{
       'accountId': id,

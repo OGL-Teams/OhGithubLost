@@ -294,7 +294,15 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
           setState(() => _operationStatus = status);
         },
         clearFileIf: (String path) {
-          if (_file?.path == path) {
+          // ★ audit15 b1c #22：删除**目录**时传进来的是目录路径（`a`），而打开
+          //   的文件路径是 `a/b.md` —— 此前用 `==` 判，永远不匹配，删完目录后
+          //   查看器里还留着已被删的文件。这里同时认「就是它」与「在它下面」。
+          final String? open = _file?.path;
+          if (open == null) {
+            return;
+          }
+          final String prefix = path.endsWith('/') ? path : '$path/';
+          if (open == path || open.startsWith(prefix)) {
             setState(() => _file = null);
           }
         },

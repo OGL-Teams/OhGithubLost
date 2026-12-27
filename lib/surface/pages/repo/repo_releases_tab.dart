@@ -62,7 +62,11 @@ class _RepoReleasesTabState extends State<RepoReleasesTab> {
       return list;
     },
     keyOf: (GhRelease r) => r.tagName,
-    cacheKey: 'releases:${widget.fullName}',
+    // ★ audit15 b1c #2：快照键必须含分支维度 —— 此前只有 `releases:fullName`，
+    //   而 RepoPage 切分支时会重建本标签（key 含 branchKey），新分支首屏就会
+    //   命中旧分支 6s 内写下的快照，发布列表 6s 内显示的是旧分支的数据。
+    //   口径对齐 commits / actions 的 `:${widget.branch}`。
+    cacheKey: 'releases:${widget.fullName}:${widget.branch}',
     // 必须与 loader 的 per_page 一致：否则 done 判定（list.length < pageSize）
     // 会在第一页就成立（10 < 30），列表被截断到 10 条且永远不出「加载更多」。
     pageSize: kRepoHeavyPageSize,

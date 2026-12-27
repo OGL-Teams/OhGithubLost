@@ -115,7 +115,10 @@ class GhReadCache {
       if (at is! int || body is! String) {
         return null;
       }
-      if (DateTime.now().millisecondsSinceEpoch - at > maxAge.inMilliseconds) {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      // ★ 审计 b1b #26：时钟回拨时 at > now 会使差值变负、永不过期；
+      //   写入时间在未来一律直接视为过期。
+      if (at > now || now - at > maxAge.inMilliseconds) {
         return null;
       }
       // 旧条目没有 link 字段：按空处理（等价于旧行为，不额外失败）。
@@ -140,7 +143,7 @@ class GhReadCache {
     int? expectedEpoch,
   }) async {
     try {
-      if (expectedEpoch != null && await _epoch() != expectedEpoch) {
+      if ((await _epoch(refresh: true)) != expectedEpoch) {
         return;
       }
       final String acct = account ?? await _accountOrGuest();
@@ -185,16 +188,27 @@ class GhReadCache {
   ///
   /// ★ 只递增纪元会让旧条目永久失联不删除：私密仓库的响应正文长期留盘，
   ///   而且每次写后失效都涨纪元，条目数随历史 GET 无限累积（磁盘无界增长）。
+  /// ★ 审计 b1b #25：旧纪元键带固定 `_prefix.$oldEpoch.` 前缀，可按纪元批量删除，
+  ///   不必每次全量枚举 KV 所有键（O(旧纪元条目数) 而非 O(KV 全量)）。
   Future<void> clear() async {
     try {
-      final int next = (await _epoch(refresh: true)) + 1;
+      final int previousEpoch = _epochMemo ?? await _epoch(refresh: true);
+      final int next = previousEpoch + 1;
       await store.write(_epochKey, '$next');
       _epochMemo = next;
+      // ★ 审计 b1b #25：优先按旧纪元前缀批量删，避免跨实例/重启导致 epochMemo 落后
+      //   时漏删；仅当没有可推断的旧纪元时才退化为全量前缀扫描。
       final List<String> keys = await store.keys();
-      for (final String key in keys) {
-        if (key.startsWith('$_prefix.')) {
-          await store.remove(key);
-        }
+      final String stalePrefix = '$_prefix.$previousEpoch.';
+      final List<String> stale = <String>[
+        for (final String key in keys)
+          if (key.startsWith(stalePrefix)) key,
+      ];
+      final Iterable<String> targets = stale.isEmpty
+          ? keys.where((String k) => k.startsWith('$_prefix.'))
+          : stale;
+      for (final String key in targets) {
+        await store.remove(key);
       }
     } catch (error) {
       _diagnostics?.warn(

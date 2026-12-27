@@ -133,5 +133,15 @@ class PlatformCapabilityRegistry {
     for (final MapEntry<String, String> e in defaults.entries) {
       registerKnown(e.key, available: true, source: e.value);
     }
+    // ★ 审计 b1a #7：v3 新增 14 条能力必须全部在登记表里有明确结论，
+    //   `describe` 不再是 unknown（unknown 仍会被网关按 unavailable 拒绝）。
+    //   默认全部登记为 available:false（source: 'unverified'）：不凭空放行，
+    //   由 `probeAll()` 握手写回真实可用性。此前这 14 条根本未登记，
+    //   与 `OgLCapabilities.all`（22 条）口径分裂。
+    for (final OgLCapabilityDescriptor d in OgLCapabilities.all) {
+      if (!defaults.containsKey(d.id)) {
+        registerKnown(d.id, available: false, source: 'unverified');
+      }
+    }
   }
 }

@@ -33,6 +33,9 @@ class OgLDiagnosticsFileSink implements KernelLogSink {
         buf.write(' [data 不可序列化: $error]');
       }
     }
+    if (entry.traceId != null) {
+      buf.write(' [trace=${entry.traceId}]');
+    }
     OgLLogFile.line(entry.tag, buf.toString(), level: level);
   }
 

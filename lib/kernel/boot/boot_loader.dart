@@ -16,6 +16,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 
@@ -34,6 +35,7 @@ class BootStage {
     required this.ok,
     required this.duration,
     this.detail,
+    this.deferred = false,
   });
 
   /// 阶段名（`boot.self_check` / `boot.signature` / …）。
@@ -48,17 +50,24 @@ class BootStage {
   /// 补充说明（失败原因等）。
   final String? detail;
 
+  /// 是否延后到首帧后校验（`ok: true` 时仅表示登记成功，不代表已验完）。
+  final bool deferred;
+
   /// 序列化。
   Map<String, Object?> toJson() => <String, Object?>{
         'name': name,
         'ok': ok,
         'ms': duration.inMicroseconds / 1000,
         if (detail != null) 'detail': detail,
+        if (deferred) 'deferred': true,
       };
 
-  @override
-  String toString() =>
-      '$name ${duration.inMilliseconds}ms${ok ? '' : ' FAILED${detail == null ? '' : ' ($detail)'}'}';
+  String toString() {
+    final String suffix = deferred
+        ? ' DEFERRED'
+        : (ok ? '' : ' FAILED${detail == null ? '' : ' ($detail)'}');
+    return '$name ${duration.inMilliseconds}ms$suffix';
+  }
 }
 
 /// 引导结果。
@@ -133,6 +142,8 @@ class BootLoader {
   ///
   /// [developmentBypass] 仅用于调试构建：允许清单缺失 / 未签名清单继续启动，
   /// 但**必然**产生一条 `OGL-BOOT-107` 告警，且在发布构建中必须为 `false`。
+  /// ★ 审计 b1a P2-27：记录调用方是否请求过旁路，发布构建强制降级时仍告警，
+  ///   不静默吞掉配置错误。
   BootLoader({
     required this.fileSystem,
     required this.verifier,
@@ -142,17 +153,13 @@ class BootLoader {
     this.manifestPath = 'boot/manifest.json',
     bool developmentBypass = false,
     this.deferModuleIntegrity = false,
-  }) : developmentBypass = _guardBypass(developmentBypass);
+  })  : bypassRequested = developmentBypass,
+        developmentBypass = _guardBypass(developmentBypass);
 
   /// 发布构建绝不信任调用方传来的 bypass：即使误配也强制关闭（§48 信任链不容旁路）。
   static bool _guardBypass(bool requested) {
     // ★ 2批B P2-3：仅 debug 构建允许旁路（profile 也是可分发产物）。
-    if (!kDebugMode && requested) {
-      // 不在 release 抛异常（那会让应用启动失败）；强制关闭 + 告警。
-      // 告警由 load() 中的 developmentBypass 分支产生，这里只降级为 false。
-      return false;
-    }
-    return requested;
+    return !kDebugMode && requested ? false : requested;
   }
 
   /// 文件系统（校验模块指纹用）。
@@ -176,6 +183,9 @@ class BootLoader {
   /// 是否启用开发旁路（调试构建专用）。
   final bool developmentBypass;
 
+  /// 调用方是否曾请求开发旁路（发布构建被降级时也要留痕告警）。
+  final bool bypassRequested;
+
   /// 是否**延后** Stage 2（官方模块完整性校验）到首帧之后。
   ///
   /// 为什么：Stage 2 要逐文件算 sha256（清单声明模块条目时是真实磁盘 I/O），
@@ -194,9 +204,42 @@ class BootLoader {
   Future<BootResult> run() async {
     final stages = <BootStage>[];
 
+    // ★ 审计 b1a P2-27：请求了旁路却因非 debug 构建被降级 → 显式告警。
+    if (bypassRequested && !developmentBypass) {
+      diagnostics.warn(
+        'BOOT',
+        '开发旁路请求在非 debug 构建中被拒绝并强制关闭',
+        code: BootWarningCodes.developmentBypass,
+      );
+      warnings.report(
+        code: BootWarningCodes.developmentBypass,
+        subject: 'config',
+        severity: TrustSeverity.warn,
+        message: '调用方请求了开发旁路，但发布/Profile 构建不允许旁路，已强制关闭',
+      );
+    }
+
     // ── Stage 0（读取）:引导清单 ────────────────────────────────────────
     final readWatch = Stopwatch()..start();
-    final bytes = await fileSystem.readBytes(manifestPath);
+    final Uint8List? bytes;
+    try {
+      bytes = await fileSystem.readBytes(manifestPath);
+    } catch (error) {
+      readWatch.stop();
+      stages.add(BootStage(
+        name: 'boot.manifest',
+        ok: false,
+        duration: readWatch.elapsed,
+        detail: '读取失败: $error',
+      ));
+      return _refuse(
+        stages,
+        reason: '引导清单读取失败: $error',
+        code: BootWarningCodes.manifestMissing,
+        severity: TrustSeverity.danger,
+        subject: 'manifest',
+      );
+    }
     readWatch.stop();
 
     BootManifest manifest;
@@ -302,7 +345,25 @@ class BootLoader {
 
     // ── Stage 1:清单签名 ───────────────────────────────────────────────
     final signatureWatch = Stopwatch()..start();
-    final signatureValid = await verifier.verifySignature(manifest);
+    final bool signatureValid;
+    try {
+      signatureValid = await verifier.verifySignature(manifest);
+    } catch (error) {
+      signatureWatch.stop();
+      stages.add(BootStage(
+        name: 'boot.signature',
+        ok: false,
+        duration: signatureWatch.elapsed,
+        detail: '签名校验异常: $error',
+      ));
+      return _refuse(
+        stages,
+        reason: '引导清单签名校验异常: $error',
+        code: BootWarningCodes.manifestSignatureInvalid,
+        severity: TrustSeverity.danger,
+        subject: 'manifest',
+      );
+    }
     signatureWatch.stop();
     stages.add(BootStage(
       name: 'boot.signature',
@@ -347,6 +408,7 @@ class BootLoader {
       stages.add(BootStage(
         name: 'boot.modules',
         ok: true,
+        deferred: true,
         duration: Duration.zero,
         detail: '延后校验：清单 ${manifest.modules.length} 个模块条目'
             '（首帧后逐文件指纹比对，失败将阻断进入正常功能）',
@@ -403,7 +465,9 @@ class BootLoader {
         );
       }
       safeMode = excluded.isNotEmpty;
-    } // ── Stage 3:扩展策略登记 ───────────────────────────────────────────
+    }
+
+    // ── Stage 3:扩展策略登记 ───────────────────────────────────────────
     final policyWatch = Stopwatch()..start();
     final themeDecision = policy.evaluate(ExtensionKind.thirdPartyTheme);
     final modDecision = policy.evaluate(ExtensionKind.thirdPartyMod);
@@ -475,9 +539,23 @@ class BootLoader {
     // 清单与签名结论来自最近一次 run()；_signatureValid 为 false 时
     // verifyModules 的逐条结论不变，但"指纹通过 + 签名无效"这种组合
     // 在 run() 里本就拒绝启动（非旁路），到不了这里。
+    // ★ 审计 b1a P2-24：延后模式但缺少清单（run 被拒绝 / 未跑）时不返回 null，
+    //   否则调用方会把「无职责」误读成放行；这里 fail-closed 抛错。
     final manifest = _deferredManifest;
     if (manifest == null) {
-      return null;
+      const String reason = '延后完整性校验缺少引导清单（引导未完成或被拒绝，fail-closed）';
+      diagnostics.error(
+        'BOOT',
+        reason,
+        code: BootWarningCodes.moduleIntegrityFailed,
+      );
+      warnings.report(
+        code: BootWarningCodes.moduleIntegrityFailed,
+        subject: 'manifest',
+        severity: TrustSeverity.danger,
+        message: '$reason；功能已被阻断',
+      );
+      throw StateError(reason);
     }
     // ★ 审计 b1a #2 复核（v28.13）：`modules` 为空是**契约内的设计**——
     //   核心模块是 AOT 产物，没有目录文件可做逐文件指纹，构建期源码指纹

@@ -124,17 +124,48 @@ class ModuleDescriptor {
 /// 绝不允许直接 `new` 其他层的实现（见 `docs/ARCHITECTURE.md` 依赖规则）。
 class KernelContext {
   /// 创建上下文。
-  const KernelContext({
-    required this.di,
-    required this.diagnostics,
-    required this.bridges,
-    required this.warnings,
+  ///
+  /// ★ 审计 b1a #10：当 [layerKey] 非空时，内部的 [di] / [bridges] / [probes]
+  ///   为「受限视图」——模块只能注册本层桥、只能在自己的作用域注册服务，
+  ///   无法 `reset()` / `seal()` / `clear()` 内核共享对象或伪造信任告警。
+  ///   直接构造（如单测）时不传 [layerKey]，保持完整注入对象以兼容测试夹具。
+  KernelContext({
+    required KernelDi di,
+    required KernelDiagnostics diagnostics,
+    required KernelBridgeRegistry bridges,
+    required TrustWarningCollector warnings,
     this.probes,
     this.extensionVerdict,
     this.scope,
-  });
+    String? layerKey,
+  })  : _di = di,
+        _diagnostics = diagnostics,
+        _bridges = bridges,
+        _warnings = warnings,
+        di = layerKey == null ? di : KernelScopedDi(di, scope),
+        bridges = layerKey == null
+            ? bridges
+            : KernelScopedBridgeRegistry(bridges, layerKey),
+        warnings =
+            layerKey == null ? warnings : KernelReadOnlyWarnings(warnings),
+        diagnostics = layerKey == null
+            ? diagnostics
+            : KernelReadOnlyDiagnostics(diagnostics),
+        probes = layerKey == null ? probes : null;
 
-  /// 类型化依赖容器。
+  /// 内核持有的完整 DI（仅内核内部使用）。
+  final KernelDi _di;
+
+  /// 内核持有的完整诊断中枢（仅内核内部使用）。
+  final KernelDiagnostics _diagnostics;
+
+  /// 内核持有的完整桥注册表（仅内核内部使用）。
+  final KernelBridgeRegistry _bridges;
+
+  /// 内核持有的完整信任告警收集器（仅内核内部使用）。
+  final TrustWarningCollector _warnings;
+
+  /// 类型化依赖容器（模块视图；详见 [KernelScopedDi]）。
   final KernelDi di;
 
   /// 模块作用域（可空；v28.13 批 3-A）。
@@ -146,19 +177,21 @@ class KernelContext {
   ///   `releaseScope(scope)` 整体释放（见 `di.dart` 的作用域不变量）。
   final DiScope? scope;
 
-  /// 诊断中枢（日志 / 阶段耗时 / 模块状态）。
+  /// 诊断中枢（模块视图：只读日志写入，不暴露 clear/sink 管理）。
   final KernelDiagnostics diagnostics;
 
-  /// 桥注册表（每层注册且仅注册一座桥）。
+  /// 桥注册表（模块视图：只允许注册本层桥）。
   final KernelBridgeRegistry bridges;
 
-  /// 信任告警收集器（装载第三方扩展时必须上报，见 `docs/guides/COLD_START.md`）。
+  /// 信任告警收集器（模块视图：只读，不暴露 report/clear/emit）。
+  ///
+  /// 模块需要上报扩展告警时走 `extensionVerdict` 或由内核统一上报。
   final TrustWarningCollector warnings;
 
-  /// 环境自检注册表（可空：内核未传入时为 `null`，模块需容错）。
+  /// 环境自检注册表（受限视图：不可 remove/seal/clear，由内核在 boot 注入）。
   ///
-  /// 有了它，各层就能在**注册阶段**把自己的自检项挂上去
-  /// （如底座的 DNS 自检、中枢的设备信息自检），而内核仍然不认识这些概念。
+  /// 单测直接构造 [KernelContext] 时保留原对象以便夹具传 probe。
+  @override
   final KernelProbeRegistry? probes;
 
   /// 扩展信任裁决（可空：内核未传入时为 `null`）。
@@ -167,6 +200,289 @@ class KernelContext {
   /// 第三方扩展前调用它，按裁决决定「放行 / 放行并告警 / 拒绝」。
   /// 形如 `(allowLoad, mustWarnBus)` 的最小投影；契约层不依赖 boot 的类型。
   final ({bool allowLoad, bool mustWarnBus}) Function()? extensionVerdict;
+
+  /// 内核内部取回完整 DI（用于启动期装配与释放作用域）。
+  KernelDi get kernelDi => _di;
+
+  /// 内核内部取回完整诊断中枢。
+  KernelDiagnostics get kernelDiagnostics => _diagnostics;
+
+  /// 内核内部取回完整桥注册表。
+  KernelBridgeRegistry get kernelBridges => _bridges;
+
+  /// 内核内部取回完整信任告警收集器。
+  TrustWarningCollector get kernelWarnings => _warnings;
+}
+
+/// 模块作用域内的 DI 受限视图（b1a #9/#10）。
+///
+/// 放行装配期必需的 `register` / `registerFactory` / `resolve` / `resolveFrom`
+/// 等读写，封死 `seal()` / `reset()` / `resetForShutdown()`；当 [scope] 非空时，
+/// `registerInScope` / `registerFactoryInScope` / `registerCleanup` 强制绑定
+/// 本模块的作用域（传别的 scope 直接抛错）。
+class KernelScopedDi extends KernelDi {
+  KernelScopedDi(this._inner, this.scope);
+
+  final KernelDi _inner;
+  final DiScope? scope;
+
+  void _checkScope(DiScope target) {
+    if (scope == null || target != scope) {
+      throw KernelDiError(
+        '模块只能操作自己的作用域 ${scope?.id ?? '(未分配)'}，收到 ${target.id}',
+      );
+    }
+  }
+
+  @override
+  bool get isSealed => _inner.isSealed;
+
+  @override
+  void register<T extends Object>(
+    T instance, {
+    String? tag,
+    bool replace = false,
+  }) =>
+      _inner.register<T>(instance, tag: tag, replace: replace);
+
+  @override
+  void registerFactory<T extends Object>(
+    T Function(KernelDi di) factory, {
+    String? tag,
+    bool replace = false,
+  }) =>
+      _inner.registerFactory<T>(factory, tag: tag, replace: replace);
+
+  @override
+  T resolve<T extends Object>({String? tag}) => _inner.resolve<T>(tag: tag);
+
+  @override
+  T? tryResolve<T extends Object>({String? tag}) =>
+      _inner.tryResolve<T>(tag: tag);
+
+  @override
+  bool contains<T extends Object>({String? tag}) =>
+      _inner.contains<T>(tag: tag);
+
+  @override
+  void registerIn<T extends Object>(
+    String scopeName,
+    T instance, {
+    String? tag,
+    bool replace = false,
+  }) =>
+      _inner.registerIn<T>(scopeName, instance, tag: tag, replace: replace);
+
+  @override
+  T resolveFrom<T extends Object>(String scopeName, {String? tag}) =>
+      _inner.resolveFrom<T>(scopeName, tag: tag);
+
+  @override
+  List<String> describeScope(String scopeName) =>
+      _inner.describeScope(scopeName);
+
+  @override
+  void registerInScope<T extends Object>(
+    DiScope target,
+    T instance, {
+    String? tag,
+    bool replace = false,
+  }) {
+    _checkScope(target);
+    _inner.registerInScope<T>(target, instance, tag: tag, replace: replace);
+  }
+
+  @override
+  void registerFactoryInScope<T extends Object>(
+    DiScope target,
+    T Function(KernelDi di) factory, {
+    String? tag,
+    bool replace = false,
+  }) {
+    _checkScope(target);
+    _inner.registerFactoryInScope<T>(
+      target,
+      factory,
+      tag: tag,
+      replace: replace,
+    );
+  }
+
+  @override
+  T resolveInScope<T extends Object>(DiScope target, {String? tag}) {
+    _checkScope(target);
+    return _inner.resolveInScope<T>(target, tag: tag);
+  }
+
+  @override
+  T? tryResolveInScope<T extends Object>(DiScope target, {String? tag}) {
+    _checkScope(target);
+    return _inner.tryResolveInScope<T>(target, tag: tag);
+  }
+
+  @override
+  bool containsInScope<T extends Object>(DiScope target, {String? tag}) {
+    _checkScope(target);
+    return _inner.containsInScope<T>(target, tag: tag);
+  }
+
+  @override
+  void registerCleanup(DiScope target, void Function() cleanup) {
+    _checkScope(target);
+    _inner.registerCleanup(target, cleanup);
+  }
+
+  @override
+  void releaseScope(DiScope target) =>
+      throw KernelDiError('模块不得自行释放作用域: ${target.id}');
+
+  @override
+  List<String> describe() => _inner.describe();
+
+  @override
+  void seal() => throw KernelDiError('模块不得封存 DI 容器');
+
+  @override
+  void resetForShutdown() => throw KernelDiError('模块不得重置 DI 容器');
+}
+
+/// 桥注册表的模块受限视图（只放行本层桥注册与跨层桥读取，封死 seal/reset）。
+class KernelScopedBridgeRegistry extends KernelBridgeRegistry {
+  KernelScopedBridgeRegistry(this._inner, this.layerKey);
+
+  final KernelBridgeRegistry _inner;
+  final String layerKey;
+
+  @override
+  bool get isSealed => _inner.isSealed;
+
+  @override
+  void register<T extends Object>(String key, T bridge) {
+    if (key != layerKey) {
+      throw KernelBridgeError('模块只能注册本层桥 $layerKey，收到 $key');
+    }
+    checkLayerKey(key);
+    _inner.register<T>(key, bridge);
+  }
+
+  @override
+  T resolve<T extends Object>(String key) => _inner.resolve<T>(key);
+
+  @override
+  bool isRegistered(String key) => _inner.isRegistered(key);
+
+  @override
+  Map<String, Object> get snapshot => _inner.snapshot;
+
+  @override
+  void seal({Set<String> expected = const <String>{}}) =>
+      throw KernelBridgeError('模块不得封存桥注册表');
+
+  @override
+  void reset() => throw KernelBridgeError('模块不得重置桥注册表');
+}
+
+/// 信任告警收集器的模块只读视图（封死 report/emit/clear/addSink）。
+class KernelReadOnlyWarnings extends TrustWarningCollector {
+  KernelReadOnlyWarnings(this._inner);
+
+  final TrustWarningCollector _inner;
+
+  @override
+  List<BootTrustWarning> get warnings => _inner.warnings;
+
+  @override
+  List<String> get sinkErrors => _inner.sinkErrors;
+
+  @override
+  bool get hasWarnings => _inner.hasWarnings;
+
+  @override
+  bool get hasDanger => _inner.hasDanger;
+
+  @override
+  int get count => _inner.count;
+
+  @override
+  BootTrustWarning? get mostSevere => _inner.mostSevere;
+
+  @override
+  void addSink(TrustWarningSink sink) => throw StateError('模块不得注册信任告警接收方');
+
+  @override
+  void removeSink(TrustWarningSink sink) => throw StateError('模块不得移除信任告警接收方');
+
+  @override
+  void emit(BootTrustWarning warning) => throw StateError('模块不得伪造信任告警');
+
+  @override
+  void clear() => throw StateError('模块不得清空信任告警');
+}
+
+/// 诊断中枢的模块受限视图（放行读写日志/阶段/状态，封死 clear 与 sink 管理）。
+class KernelReadOnlyDiagnostics extends KernelDiagnostics {
+  KernelReadOnlyDiagnostics(this._inner)
+      : super(
+            appVersion: _inner.appVersion,
+            bufferCapacity: _inner.bufferCapacity);
+
+  final KernelDiagnostics _inner;
+
+  @override
+  bool get verbose => _inner.verbose;
+
+  @override
+  set verbose(bool value) => _inner.verbose = value;
+
+  @override
+  List<KernelLogSink> get sinks => _inner.sinks;
+
+  @override
+  List<String> get sinkErrors => _inner.sinkErrors;
+
+  @override
+  List<KernelStageTiming> get stages => _inner.stages;
+
+  @override
+  Map<String, String> get moduleStates => _inner.moduleStates;
+
+  @override
+  List<KernelLogEntry> get logTail => _inner.logTail;
+
+  @override
+  int get errorCount => _inner.errorCount;
+
+  @override
+  void addSink(KernelLogSink sink) => throw StateError('模块不得注册诊断接收方');
+
+  @override
+  void removeSink(KernelLogSink sink) => throw StateError('模块不得移除诊断接收方');
+
+  @override
+  void log(
+    KernelLogLevel level,
+    String tag,
+    String message, {
+    String? code,
+    Map<String, Object?>? data,
+  }) =>
+      _inner.log(level, tag, message, code: code, data: data);
+
+  @override
+  void recordStage(
+    String name,
+    Duration duration, {
+    bool ok = true,
+    String? detail,
+  }) =>
+      _inner.recordStage(name, duration, ok: ok, detail: detail);
+
+  @override
+  void recordModuleState(String moduleId, String stateName) =>
+      _inner.recordModuleState(moduleId, stateName);
+
+  @override
+  void clear() => throw StateError('模块不得清空内核诊断');
 }
 
 /// OGL 模块契约：所有层级模块的统一生命周期入口。

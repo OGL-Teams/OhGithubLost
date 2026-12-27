@@ -88,8 +88,9 @@ class IntegrityReport {
   List<ModuleIntegrityResult> get failures =>
       results.where((result) => !result.ok).toList();
 
-  /// 是否全部通过。
-  bool get allPassed => failures.isEmpty;
+  /// 是否全部通过（签名无效时不可能"全部通过"，避免出现
+  /// `allPassed=true, signatureValid=false` 的自相矛盾报告）。
+  bool get allPassed => signatureValid && failures.isEmpty;
 
   /// 通过数量。
   int get verifiedCount => results.where((result) => result.ok).length;

@@ -26,8 +26,10 @@ final RegExp _awsKey = RegExp(r'\bAKIA[0-9A-Z]{16}\b');
 final RegExp _skKey = RegExp(r'\bsk-[A-Za-z0-9_-]{16,}');
 // ★ 第 7 批审查补：JSON 引号键值形态（`{"access_token":"…"}`）与
 //   `Authorization: token <secret>` —— 此前都会原样落盘。
+// ★ 审计 b1a #19：JSON 引号键值形态同时覆盖双引号与单引号
+//   （`{'access_token':'abc'}` 此前会原样落盘），并用反向引用保证引号成对。
 final RegExp _jsonSecret = RegExp(
-  r'''("[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*"\s*:\s*)"[^"]*"''',
+  r'''((?:["']?[\w-]*(?:token|password|passwd|secret|credential|private|session[_-]?key|api[_-]?key|authorization|cookie)[\w-]*["']?)\s*:\s*)(["'])([^"']*)\2''',
   caseSensitive: false,
 );
 // ★ 2批B P2-1：签名类短键单独用**词边界精确匹配**（此前 `sig` 作为子串吃掉了
@@ -37,7 +39,7 @@ final RegExp _sigSecret = RegExp(
   caseSensitive: false,
 );
 final RegExp _jsonSigSecret = RegExp(
-  r'''("(?:x-amz-signature|x-amz-sig|signature|sig)"\s*:\s*)"[^"]*"''',
+  r'''((?:["']?(?:x-amz-signature|x-amz-sig|signature|sig)["']?)\s*:\s*)(["'])([^"']*)\2''',
   caseSensitive: false,
 );
 final RegExp _authToken = RegExp(
@@ -60,8 +62,10 @@ String ogLRedactSecrets(String text) {
         // ★ Basic 必须在 _kvSecret 之前：否则 "Authorization: Basic xxx"
         //   会被 kv 规则先吃掉 "Basic"，base64 段留下（实测过）。
         .replaceAll(_basic, 'Basic ***')
-        .replaceAllMapped(_jsonSecret, (Match m) => '${m.group(1)}"***"')
-        .replaceAllMapped(_jsonSigSecret, (Match m) => '${m.group(1)}"***"')
+        .replaceAllMapped(_jsonSecret,
+            (Match m) => '${m.group(1)}${m.group(2)}***${m.group(2)}')
+        .replaceAllMapped(_jsonSigSecret,
+            (Match m) => '${m.group(1)}${m.group(2)}***${m.group(2)}')
         .replaceAllMapped(
             _sigSecret, (Match m) => '${m.group(1)}${m.group(2)}***')
         .replaceAllMapped(_authToken, (Match m) => '${m.group(1)}: ***')

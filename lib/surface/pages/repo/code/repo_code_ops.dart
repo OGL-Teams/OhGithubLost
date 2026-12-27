@@ -149,8 +149,15 @@ class RepoCodeOps {
   /// `aborted`），同一条文案只报一次，避免重复 SnackBar 淹没界面。
 
   /// 仓库文件逐项失败码 → 本地化人话（★ 3批C P1-2）。
+  ///
+  /// ★ audit15 b1c #19：此前只映射 7 个码，服务真实还会产出 `invalidRepo` /
+  /// `invalidPath` / `isDirectory` / `notDirectory` / `emptyContent` /
+  /// `treeTruncated` / `tooManyFiles` / `unsupported` / `aborted` —— 全部落
+  /// `errorUnknown`（"操作未完成，请稍后重试"），用户无法定位。这里补齐，
+  /// 全部复用既有键（不新增 i18n key）。
   String repoFileErrorLabel(String code) {
     String shell(String key) => OgLI18n.instance.t('shell', key);
+    String common(String key) => OgLI18n.instance.t('common', key);
     switch (code) {
       case 'exists':
         return repoT('alreadyExists');
@@ -164,6 +171,21 @@ class RepoCodeOps {
       case 'auth':
       case 'forbidden':
         return shell('errorAuth');
+      case 'invalidPath':
+        return common('pathInvalid');
+      case 'emptyContent':
+        return common('pathEmptyContent');
+      case 'treeTruncated':
+      case 'tooManyFiles':
+        return repoT('dirTooLarge');
+      case 'invalidRepo':
+      case 'unsupported':
+      case 'isDirectory':
+      case 'notDirectory':
+      case 'aborted':
+        // 仓库标识 / 操作类型 / 目标类型不符 / 批次被前序失败中止：
+        // 都属于"服务端拒绝了这次操作"一类，比"未知错误"更能定位。
+        return shell('errorRejected');
       default:
         return shell('errorUnknown');
     }
@@ -210,9 +232,18 @@ class RepoCodeOps {
       final String code = sep > 0 ? raw.substring(0, sep) : raw;
       byError.putIfAbsent(code, () => <String>[]).add(item.path);
     }
+    // 冲突处置弹窗只弹一次（见下）。
+    bool conflictShown = false;
     for (final MapEntry<String, List<String>> entry in byError.entries) {
       if (entry.key == 'conflict' || entry.key == 'staleSha') {
         // 基线过期 / 冲突不再只弹一句 errorConflict：走冲突处置弹窗。
+        //
+        // ★ audit15 b1c #20：一次批量里同时有 `conflict` 与 `staleSha` 两组时
+        //   此前会各弹一次 → 两个冲突对话框叠在一起。这里只弹一次。
+        if (conflictShown) {
+          continue;
+        }
+        conflictShown = true;
         unawaited(_resolveWriteConflict());
         continue;
       }
@@ -619,6 +650,9 @@ class RepoCodeOps {
       if (!mountedNow()) {
         return;
       }
+      // ★ audit15 b1c #22：目录被删 → 若正打开的文件在该目录下，也要把
+      //   查看器清掉（此前只在删单文件时调 clearFileIf）。
+      clearFileIf(entry.path);
       _notifier?.success(repoT('dirDeletedPath', {'path': entry.path}));
       await reload();
     } catch (error) {
@@ -651,26 +685,42 @@ class RepoCodeOps {
         TextEditingController(text: entry.path);
     final bool? ok = await ogLShowDialog<bool>(
       context: _ctx,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(repoT('renameFileTitle')),
-        content: TextField(
-          controller: target,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: repoT('newPath'),
-            helperText: repoT('pathCharsetHintShort'),
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(repoT('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(repoT('rename')),
-          ),
-        ],
+      // ★ audit15 b1c #21：与 `createFile` 的实时校验对齐 —— 此前确认按钮
+      //   无条件可点，用户填了非法新路径 → 对话框关闭 + 输入丢失 + 才弹提示。
+      //   现在框内实时校验（非法即禁用确认并显示原因），和新建文件同一口径。
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext _, StateSetter setLocal) {
+          final String raw = target.text.trim();
+          final String? pathError = raw.isEmpty || raw == entry.path
+              ? null
+              : ogLValidateRepoEntryPath(raw, directory: false);
+          final bool canRename = raw.isNotEmpty && pathError == null;
+          return AlertDialog(
+            title: Text(repoT('renameFileTitle')),
+            content: TextField(
+              controller: target,
+              autofocus: true,
+              onChanged: (String _) => setLocal(() {}),
+              decoration: InputDecoration(
+                labelText: repoT('newPath'),
+                helperText: repoT('pathCharsetHintShort'),
+                errorText: pathError,
+              ),
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(repoT('cancel')),
+              ),
+              FilledButton(
+                onPressed: canRename
+                    ? () => Navigator.of(dialogContext).pop(true)
+                    : null,
+                child: Text(repoT('rename')),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (ok != true || !mountedNow()) {

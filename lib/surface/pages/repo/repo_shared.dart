@@ -195,13 +195,19 @@ Widget repoPagedBody<T>(
     return const Align(
         alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4));
   }
-  // 错误优先于一切：有 error 就显示错误面板（可重试）。
+  // 错误优先于一切：**没有数据可看时**显示错误面板（可重试）。
   // 此前只判 `items.isEmpty && error != null` —— 若上一页成功、本页失败，
   // items 里还留着旧数据，错误会被"吃掉"，用户看到的是旧列表而不知请求已失败。
-  if (paged.error != null) {
+  //
+  // ★ audit15 b1c #49：翻页 / 下拉刷新失败时 `PagedController` **保留**了已加载
+  //   的 items；此前不看 items 直接把整页换成错误面板，用户已看的内容一屏消失。
+  //   现在：有数据 → 保留列表并在顶部给一条 soft error（可关闭）；没数据 →
+  //   仍是整页错误面板。
+  final bool hasRows = paged.items.isNotEmpty;
+  if (paged.error != null && !hasRows) {
     return OgLAsyncErrorPane(message: paged.error!, onRetry: paged.refresh);
   }
-  if (paged.items.isEmpty) {
+  if (!hasRows) {
     return OgLAsyncEmptyPane(
       icon: emptyIcon,
       text: emptyText,
@@ -240,11 +246,28 @@ Widget repoPagedBody<T>(
   );
   // 移动端国际惯例：滚动到距底部约一屏 1/3 时自动取下一页；
   // 仍保留下拉刷新与"加载更多"按钮（失败/手动兜底）。
+  // 顶部 soft error（#49）：有数据时刷新 / 翻页失败只提示，不夺走内容。
+  // 「关闭」走 controller.dismissError()（只清错误、不重发请求）。
+  final Widget body = paged.error == null
+      ? listView
+      : Column(
+          children: <Widget>[
+            OgLAsyncSoftErrorBar(
+              message: paged.error!,
+              onDismiss: paged.dismissError,
+            ),
+            Expanded(child: listView),
+          ],
+        );
   return OgLRefreshIndicator(
     onRefresh: paged.refresh,
     child: NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification notification) {
-        if (notification.metrics.pixels >=
+        // ★ audit15 b1c #48：翻页失败（error 非空、done 仍为 false）时此前的
+        //   自动翻页会在每次滚动里反复触发 loadMore（限流 / 断网场景持续
+        //   打请求）。有错就停手，交给尾行「加载更多」按钮显式重试。
+        if (paged.error == null &&
+            notification.metrics.pixels >=
                 notification.metrics.maxScrollExtent - 300 &&
             !paged.loading &&
             !paged.done) {
@@ -252,7 +275,7 @@ Widget repoPagedBody<T>(
         }
         return false;
       },
-      child: listView,
+      child: body,
     ),
   );
 }

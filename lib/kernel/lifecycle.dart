@@ -65,6 +65,7 @@ class KernelLifecycle {
     List<OgLModule> ordered,
     KernelContext context,
   ) async {
+    final List<OgLModule> registered = <OgLModule>[];
     for (final module in ordered) {
       final id = module.descriptor.id;
       _states[id] = ModuleState.registering;
@@ -91,12 +92,32 @@ class KernelLifecycle {
           code: 'OGL-KERNEL-201',
           data: <String, Object?>{'error': '$error', 'stack': '$stackTrace'},
         );
+        // ★ 审计 b1a #13：已成功注册的 k-1 个模块必须逆序 onStop 回滚，
+        //   它们已在 onRegister 中向 DI / 桥 / 探针注册过资源；否则遗留脏状态。
+        final rollbackErrors = <String>[];
+        for (final OgLModule done in registered.reversed) {
+          try {
+            await done.onStop();
+          } catch (rollbackError) {
+            rollbackErrors.add('${done.descriptor.id}: $rollbackError');
+          }
+        }
+        if (rollbackErrors.isNotEmpty) {
+          diagnostics.warn(
+            'KERNEL',
+            '模块注册失败回滚时停止异常',
+            code: 'OGL-KERNEL-204',
+            data: <String, Object?>{'errors': rollbackErrors},
+          );
+        }
         throw KernelStartupError(
           moduleId: id,
           message: '模块注册失败',
           cause: error,
+          rollbackErrors: rollbackErrors,
         );
       }
+      registered.add(module);
     }
   }
 

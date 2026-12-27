@@ -75,7 +75,8 @@ abstract final class OgLLogFile {
       if (error == null) {
         line(
           '日志',
-          '日志落盘已启用：${_backend.filePath}（平台=$platform 版本=$appVersion 构建=$buildMode）',
+          '日志落盘已启用：文件=${_backend.filePath == null ? '' : _backend.filePath!.split('/').last}'
+              '（平台=$platform 版本=$appVersion 构建=$buildMode）',
         );
         return;
       }
@@ -112,6 +113,7 @@ abstract final class OgLLogFile {
   static Future<void> close() => _backend.close();
 
   /// 测试用：绑定一个任意 sink（不做目录探测）。
+  @visibleForTesting
   static void bindForTest(String path) => _backend.bindForTest(path);
 
   /// 跨天时自动切到新文件（每次写入前检查，代价可忽略）。
