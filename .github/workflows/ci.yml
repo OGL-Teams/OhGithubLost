@@ -65,177 +65,6 @@ jobs:
           flutter pub get || echo "FAIL: flutter pub get（依赖解析失败，多为 pub.dev 网络瞬态；重跑即可）" >> /tmp/strict_failures.txt
         if: always()
 
-      # ── 审计段：每步失败只记录（|| echo），不中断后续；终审统一 fail ──
-
-      # 结构与多语言审计：把「四层依赖方向」「界面文案是否全部本地化」
-      # 变成**可执行的门禁**（违反即失败），而不是只写在文档里靠人记。
-      - name: Layer audit
-        run: >-
-          python3 tool/layer_audit.py --fatal || echo "FAIL: layer_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 批次 1/2 C 视角共同点名：三支旧门禁只扫 lib/surface、不解析
-      #   export、不查文件头与平台门面。补一支覆盖 lib/base / lib/domain
-      #   的结构契约审计，同类滞后以后自动暴露。
-      # ★ v17.1 L3 内部双子层门禁：view（视觉）不得依赖 controller/pages/门面，
-      #   controller 不得依赖 pages、不得实例化 view 组件，core 不得反向依赖。
-      - name: Surface sublayer audit
-        run: >-
-          python3 tool/surface_audit.py --fatal || echo "FAIL: surface_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Contract audit
-        run: >-
-          python3 tool/contract_audit.py --fatal || echo "FAIL: contract_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 架构升级 v2：分层矩阵（含 surface 不得直连 base/domain 实现）、
-      #   以及 38 语种分片逐语种校验（空值/占位符/与英文同形）。
-      - name: Arch audit (v2)
-        run: >-
-          python3 tool/arch_audit.py --fatal || echo "FAIL: arch_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: i18n shards gate
-        run: >-
-          python3 tool/gate_i18n_shards.py --fatal || echo "FAIL: gate_i18n_shards" >> /tmp/strict_failures.txt
-        if: always()
-
-      # 统一门禁（审计 b4c P1-1/P1-2）：以前只跑 size/state 两类 WARN，
-      # 导致 gate_manifest 里 34 支门禁中的 event_codes / contract_diff /
-      # contrast / domain_result / i18n_dead 从未在 CI 跑过。这里直接跑
-      # gate_runner 全量（warn 级只告警不阻断）。
-      - name: All gates via gate_runner
-        run: >-
-          python3 tool/gate_runner.py --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
-        if: always()
-
-      # 版本一致性：`lib/main.dart` 的 kOgLAppVersion 必须与 pubspec 一致。
-      # 历史上它长期停留在 7.4.0 而 pubspec 已到 9.x ——「关于」页与诊断日志
-      # 谎报版本，构建与发布流程却浑然不知。这条门禁杜绝复发。
-      - name: Gate-of-gates
-        # ★ 批 9 交叉 X-01：layer_audit / i18n_scan 曾依赖 CWD，
-        #   在 /tmp 下跑会「0 文件 → 0 违规 → 通过」。这一步把
-        #   「每支门禁确实扫到了东西」和「能拦下注入缺陷」钉成契约。
-        run: >-
-          python3 tool/gate_of_gates.py --fatal || echo "FAIL: gate_of_gates" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Facade audit
-        run: >-
-          python3 tool/facade_audit.py --fatal || echo "FAIL: facade_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Action pin audit
-        run: >-
-          python3 tool/action_pin_audit.py --fatal || echo "FAIL: action_pin_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Motion coverage audit
-        run: >-
-          python3 tool/motion_coverage_audit.py --fatal || echo "FAIL: motion_coverage_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: CI config audit
-        # ★ 自检依赖 PyYAML：runner 通常预装，但不作假设 —— 缺则显式补装，
-        #   避免「新加的门禁自己因为环境缺包而误红」。
-        run: >-
-          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --break-system-packages pyyaml;
-          python3 tool/ci_config_audit.py --fatal || echo "FAIL: ci_config_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Version sync
-        run: >-
-          python3 tool/version_sync.py || echo "FAIL: version_sync" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: i18n scan
-        run: >-
-          python3 tool/i18n_scan.py --check || echo "FAIL: i18n_scan" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Motion audit
-        run: >-
-          python3 tool/motion_audit.py --fatal || echo "FAIL: motion_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ UI 细节度门禁：设计令牌之外的字面值一律拦下。
-      #   防的是「卡片圆角 2/6/8/12/24 并存」「间距 10/20/28 散落」
-      #   「同一角色按钮两处圆角不同」这类**编译器不会报错**的问题。
-      - name: UI audit
-        run: >-
-          python3 tool/ui_audit.py --fatal || echo "FAIL: ui_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Performance audit
-        run: >-
-          python3 tool/perf_audit.py --fatal || echo "FAIL: perf_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 用户文案门禁：异常对象不得直接插进用户可见文案（技术黑话直出）。
-      - name: UX copy audit
-        run: >-
-          python3 tool/ux_copy_audit.py --fatal || echo "FAIL: ux_copy_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 日志保真：用户看人话，原始异常与堆栈必须进日志。
-      - name: Log fidelity audit
-        run: >-
-          python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ God 文件防膨胀：新增 >1500 行或超过登记基线即失败。
-      - name: Size audit
-        run: >-
-          python3 tool/size_audit.py --fatal || echo "FAIL: size_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ README 事实：语言数 / Flutter 版本 / 未完成占位必须与代码一致。
-      - name: i18n key audit
-        run: >-
-          python3 tool/i18n_key_audit.py --fatal || echo "FAIL: i18n_key_audit" >> /tmp/strict_failures.txt
-        if: always()
-      - name: README fact audit
-        run: >-
-          python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ Dart 语法门禁：全仓可解析（本地 analyze 会跳过缺依赖文件，这里兜底）。
-      - name: Dart syntax audit
-        run: >-
-          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 文档口风门禁：技术/使用/宣传三类文档各守其口风，防止串味与无证承诺。
-      - name: Voice audit
-        run: >-
-          python3 tool/voice_audit.py --fatal || echo "FAIL: voice_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 法律声明门禁：仅仓库 LICENSE 有效力，其它文案必须声明为说明性。
-      - name: Legal audit
-        run: >-
-          python3 tool/legal_audit.py --fatal || echo "FAIL: legal_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      # ★ 文档规整：考古层提醒 + 版本戳漂移 + 死链。
-      - name: Docs audit
-        run: >-
-          python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
-        if: always()
-
-      - name: Chart self-test
-        run: >-
-          python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
-        if: always()
-
-      # 平台私有文件注入器自检：必须在 CI 里守住"注入不是逃生舱"这条纪律
-      # （缺 `why` 的注入项会被拒绝；幂等性也在此验证）。
-      - name: Platform spec self-test
-        run: >-
-          python3 tool/inject_platform_spec_selftest.py || echo "FAIL: inject_platform_spec_selftest" >> /tmp/strict_failures.txt
-        if: always()
-
       # 格式护栏：修「fork 那份 diff 78% 文件被触碰、53% 是空白漂移」类问题。
       # 必须在 analyze 之前跑——空行/缩进不统一会让后续 review 全是噪音。
       # 用 CI 镜像里自带的 `dart format --set-exit-if-changed`（不读
@@ -311,4 +140,147 @@ jobs:
           path: build/ui_shots/*.png
           if-no-files-found: error
           retention-days: 14
+
+
+  # ★ 审计门禁按 4 片并行（2026-12-27 提速）：此前 27 个门禁在 quality job 里
+  #   串行执行（实测 ~27s 但加上 setup/checkout 后墙钟被拉长，且与 flutter
+  #   test 串行排队）。拆出来后只读门禁与 Flutter 步骤并行，总墙钟显著下降。
+  #   FAIL 口径与 quality 一致：写 /tmp/strict_failures.txt，最后由 audits
+  #   job 的终审一次性抛错（不遮蔽其余问题）。
+  audits:
+    name: audits ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet --break-system-packages pyyaml
+
+      - name: Audits shard 0 (7 gates)
+        shell: bash
+        run: |
+          set -u
+          touch /tmp/strict_failures.txt
+
+          # Layer audit
+          python3 tool/layer_audit.py --fatal || echo "FAIL: layer_audit" >> /tmp/strict_failures.txt
+
+          # i18n shards gate
+          python3 tool/gate_i18n_shards.py --fatal || echo "FAIL: gate_i18n_shards" >> /tmp/strict_failures.txt
+
+          # Action pin audit
+          python3 tool/action_pin_audit.py --fatal || echo "FAIL: action_pin_audit" >> /tmp/strict_failures.txt
+
+          # i18n scan
+          python3 tool/i18n_scan.py --check || echo "FAIL: i18n_scan" >> /tmp/strict_failures.txt
+
+          # UX copy audit
+          python3 tool/ux_copy_audit.py --fatal || echo "FAIL: ux_copy_audit" >> /tmp/strict_failures.txt
+
+          # README fact audit
+          python3 tool/readme_fact_audit.py --fatal || echo "FAIL: readme_fact_audit" >> /tmp/strict_failures.txt
+
+          # Docs audit
+          python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
+
+      - name: Audits shard 1 (7 gates)
+        shell: bash
+        run: |
+          set -u
+          touch /tmp/strict_failures.txt
+
+          # Surface sublayer audit
+          python3 tool/surface_audit.py --fatal || echo "FAIL: surface_audit" >> /tmp/strict_failures.txt
+
+          # All gates via gate_runner
+          python3 tool/gate_runner.py --fatal || echo "FAIL: gate_runner" >> /tmp/strict_failures.txt
+
+          # Motion coverage audit
+          python3 tool/motion_coverage_audit.py --fatal || echo "FAIL: motion_coverage_audit" >> /tmp/strict_failures.txt
+
+          # Motion audit
+          python3 tool/motion_audit.py --fatal || echo "FAIL: motion_audit" >> /tmp/strict_failures.txt
+
+          # Log fidelity audit
+          python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
+
+          # Dart syntax audit
+          python3 tool/dart_syntax_audit.py --fatal || echo "FAIL: dart_syntax_audit" >> /tmp/strict_failures.txt
+
+          # Chart self-test
+          python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt
+
+      - name: Audits shard 2 (7 gates)
+        shell: bash
+        run: |
+          set -u
+          touch /tmp/strict_failures.txt
+
+          # Contract audit
+          python3 tool/contract_audit.py --fatal || echo "FAIL: contract_audit" >> /tmp/strict_failures.txt
+
+          # Gate-of-gates
+          python3 tool/gate_of_gates.py --fatal || echo "FAIL: gate_of_gates" >> /tmp/strict_failures.txt
+
+          # CI config audit
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --break-system-packages pyyaml; python3 tool/ci_config_audit.py --fatal || echo "FAIL: ci_config_audit" >> /tmp/strict_failures.txt
+
+          # UI audit
+          python3 tool/ui_audit.py --fatal || echo "FAIL: ui_audit" >> /tmp/strict_failures.txt
+
+          # Size audit
+          python3 tool/size_audit.py --fatal || echo "FAIL: size_audit" >> /tmp/strict_failures.txt
+
+          # Voice audit
+          python3 tool/voice_audit.py --fatal || echo "FAIL: voice_audit" >> /tmp/strict_failures.txt
+
+          # Platform spec self-test
+          python3 tool/inject_platform_spec_selftest.py || echo "FAIL: inject_platform_spec_selftest" >> /tmp/strict_failures.txt
+
+      - name: Audits shard 3 (6 gates)
+        shell: bash
+        run: |
+          set -u
+          touch /tmp/strict_failures.txt
+
+          # Arch audit (v2)
+          python3 tool/arch_audit.py --fatal || echo "FAIL: arch_audit" >> /tmp/strict_failures.txt
+
+          # Facade audit
+          python3 tool/facade_audit.py --fatal || echo "FAIL: facade_audit" >> /tmp/strict_failures.txt
+
+          # Version sync
+          python3 tool/version_sync.py || echo "FAIL: version_sync" >> /tmp/strict_failures.txt
+
+          # Performance audit
+          python3 tool/perf_audit.py --fatal || echo "FAIL: perf_audit" >> /tmp/strict_failures.txt
+
+          # i18n key audit
+          python3 tool/i18n_key_audit.py --fatal || echo "FAIL: i18n_key_audit" >> /tmp/strict_failures.txt
+
+          # Legal audit
+          python3 tool/legal_audit.py --fatal || echo "FAIL: legal_audit" >> /tmp/strict_failures.txt
+
+      - name: Final gate (shard ${{ matrix.shard }})
+        if: always()
+        run: |
+          touch /tmp/strict_failures.txt
+          N=$(grep -c 'FAIL:' /tmp/strict_failures.txt 2>/dev/null || true)
+          N=${N:-0}
+          case "$N" in ''|*[!0-9]*) N=0 ;; esac
+          if [ "$N" -gt 0 ]; then
+            echo "══════════════════════════════════════"
+            echo " 审计分片 ${{ matrix.shard }}：共 $N 项失败"
+            echo "══════════════════════════════════════"
+            cat /tmp/strict_failures.txt
+            echo "══════════════════════════════════════"
+            echo "::error::审计分片 ${{ matrix.shard }} 共 $N 项失败"
+            exit 1
+          fi
+          echo "✅ 审计分片 ${{ matrix.shard }} 通过。"
 

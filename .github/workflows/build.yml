@@ -189,6 +189,20 @@ jobs:
           python3 - "${{ github.event_name }}" <<'PY' >> "$GITHUB_OUTPUT"
           import json, sys
           # ★ 仅构建 Android（用户决定停止其它平台构建）：保留 5 条 Android 腿。
+          # ★★ 多平台矩阵保留在此（Linux / Windows / macOS / iOS）。
+          #    现在**不启用**：各平台在布局上按显示器尺寸还需分别定制
+          #    （responsiveness 未完成），等布局适配完成后再恢复。
+          #    恢复方法：把下面 `ENABLE_OTHER_PLATFORMS` 改成 True 即可 ——
+          #    腿定义、平台专用步骤、release 打包均已就位，无需改其它地方。
+          ENABLE_OTHER_PLATFORMS = False
+          other = [
+            {"label":"Linux · x64","os":"ubuntu-22.04","build":"linux","args":"--release","artifact":"build/linux/x64/release/bundle"},
+            {"label":"Windows · x64","os":"windows-latest","build":"windows","args":"--release","artifact":"build/windows/x64/runner/Release"},
+            {"label":"macOS · universal","os":"macos-latest","build":"macos","args":"--release","artifact":"build/macos/Build/Products/Release"},
+            {"label":"iOS · no-codesign","os":"macos-latest","build":"ios","args":"--release --no-codesign","artifact":"build/ios/iphoneos/Runner.app"},
+            {"label":"Linux · arm64","os":"ubuntu-24.04-arm","build":"linux","args":"--release","artifact":"build/linux/arm64/release/bundle"},
+            {"label":"Windows · arm64","os":"windows-11-arm","build":"windows","args":"--release","artifact":"build/windows/arm64/runner/Release"}
+          ]
           full = [
             {"label":"Android · arm64-v8a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm64","artifact":"build/app/outputs/flutter-apk/*arm64-v8a*.apk"},
             {"label":"Android · armeabi-v7a","os":"ubuntu-latest","build":"apk","args":"--release --split-per-abi --target-platform android-arm","artifact":"build/app/outputs/flutter-apk/*armeabi-v7a*.apk"},
@@ -197,6 +211,9 @@ jobs:
             {"label":"Android · AAB","os":"ubuntu-latest","build":"appbundle","args":"--release","artifact":"build/app/outputs/bundle/release/*.aab"}
           ]
           mode = "full" if sys.argv[1] == "workflow_dispatch" else "smoke"
+          # 多平台：仅在开关打开时并入（默认关闭，布局适配后再恢复）。
+          if ENABLE_OTHER_PLATFORMS:
+              full = full + other
           # 增量：push / PR 只验 Android arm64-v8a 一条腿。
           smoke = [full[0]]
           m = full if mode == "full" else smoke
@@ -343,9 +360,11 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
+            ~/.gradle/caches/build-cache-1
+          key: android-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
           restore-keys: |
-            android-gradle-${{ env.FLUTTER_VERSION }}-
+            android-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+            android-gradle-${{ runner.os }}-
 
 
       - name: Cache Flutter SDK (arm64)
@@ -664,7 +683,8 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: android-gradle-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
+            ~/.gradle/caches/build-cache-1
+          key: android-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ steps.deps.outputs.hash }}
 
 
   # ---------------------------------------------------------------------------

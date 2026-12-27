@@ -30,7 +30,7 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 
 | 文件 | workflow name | jobs |
 | --- | --- | --- |
-| `ci.yml` | `ci` | `quality` (quality gate) |
+| `ci.yml` | `ci` | `quality` (quality gate) / `audits` (audits ${{ matrix.shard }}) |
 | `build.yml` | `build` | `manifest` / `plan` / `build` (${{ matrix.label }}) / `release` |
 | `release-verify.yml` | `release-verify` | `resolve` / `verify android` / `verify linux` / `verify windows` / `verify macos` / `verify ios` / `verify ui` |
 | `web.yml` | `web` | `build-web` |
