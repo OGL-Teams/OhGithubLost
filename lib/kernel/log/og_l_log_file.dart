@@ -113,7 +113,6 @@ abstract final class OgLLogFile {
   static Future<void> close() => _backend.close();
 
   /// 测试用：绑定一个任意 sink（不做目录探测）。
-  @visibleForTesting
   static void bindForTest(String path) => _backend.bindForTest(path);
 
   /// 跨天时自动切到新文件（每次写入前检查，代价可忽略）。

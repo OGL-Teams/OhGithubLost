@@ -134,7 +134,7 @@ class KernelContext {
     required KernelDiagnostics diagnostics,
     required KernelBridgeRegistry bridges,
     required TrustWarningCollector warnings,
-    this.probes,
+    KernelProbeRegistry? probes,
     this.extensionVerdict,
     this.scope,
     String? layerKey,
@@ -361,7 +361,6 @@ class KernelScopedBridgeRegistry extends KernelBridgeRegistry {
     if (key != layerKey) {
       throw KernelBridgeError('模块只能注册本层桥 $layerKey，收到 $key');
     }
-    checkLayerKey(key);
     _inner.register<T>(key, bridge);
   }
 

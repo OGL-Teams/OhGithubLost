@@ -138,7 +138,6 @@ class OgLLogBackend {
   }
 
   /// 测试用：绑定一个任意 sink（不做目录探测）。
-  @visibleForTesting
   void bindForTest(String path) {
     _dayStamp = _stamp(DateTime.now());
     _sink = File(path).openWrite(mode: FileMode.write);
@@ -162,10 +161,8 @@ class OgLLogBackend {
     // 探针：先同步写一个空追加，权限不足会**在这里**就抛出，
     // 而不是等到第一次 flush 才悄悄失败。
     file.writeAsStringSync('', mode: FileMode.append, flush: true);
-    final IOSink newSink = file.openWrite(mode: FileMode.append);
-    _sink = newSink;
+    _sink = file.openWrite(mode: FileMode.append);
     _dayStamp = _stamp(DateTime.now());
-    return newSink;
   }
 
   /// 跨天时自动切到新文件（每次写入前检查，代价可忽略）。
