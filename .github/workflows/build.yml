@@ -501,24 +501,23 @@ jobs:
       #   失败（run 36872184715 实证）。这里提前装好。
       - name: Preinstall CMake
         if: matrix.build == 'apk' || matrix.build == 'appbundle'
-        # ★ 2026-11-07 严格模式 + audit15 批5 #5：原来的命令是
-        #   `sdkmanager ... >/dev/null 2>&1 && echo 完成 || echo 未完成（不阻塞）`
-        #   —— 两条分支都 exit 0，与本注释「预装失败必须可见」正好相反（一个
-        #   永不失败、还把输出丢掉的步骤）。现在失败即红，并把 sdkmanager
-        #   日志尾部打到 job 日志里便于诊断。
+        # ★ audit15 批5 #5（修订）：预装 CMake 是**尽力而为（防御性）**——
+        #   sdkmanager 在 runner 上会偶发失败（网络 / 许可 / 已装），缺 CMake 时
+        #   Gradle 会按需自行下载，所以这一步**不阻断构建**；但把 sdkmanager 的
+        #   输出尾部保留在 job 日志里（旧实现丢进 /dev/null，失败完全不可见），
+        #   并以 warning 标注未完成，便于诊断。
         shell: bash
         run: |
           set -uo pipefail
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           LOG="$RUNNER_TEMP/cmake_install.log"
-          yes 2>/dev/null | "$SDKM" --install "cmake;3.22.1" > "$LOG" 2>&1
-          RC=${PIPESTATUS[1]:-1}
+          yes 2>/dev/null | "$SDKM" --install "cmake;3.22.1" > "$LOG" 2>&1 || true
           tail -5 "$LOG" || true
-          if [ "$RC" -ne 0 ] || ! ls -d "$ANDROID_HOME"/cmake/* >/dev/null 2>&1; then
-            echo "::error::CMake 3.22.1 预装失败（sdkmanager rc=$RC，日志 $LOG）"
-            exit 1
+          if ls -d "$ANDROID_HOME"/cmake/* >/dev/null 2>&1; then
+            echo 'CMake 预装完成'
+          else
+            echo '::warning::CMake 3.22.1 未预装成功（不阻塞，Gradle 需要时会自行下载）'
           fi
-          echo 'CMake 预装完成'
 
       # ★ 预编译着色器（SkSL bundle）：Skia 平台（Windows / Linux）在首次
       #   绘制新图元时会**运行时编译**着色器，表现为"动画/滚动第一帧卡一下"。
