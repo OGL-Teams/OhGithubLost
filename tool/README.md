@@ -27,6 +27,8 @@
 | `perf_audit.py` | CI 门禁：反模式扫描 |
 | `stats_chart.py` | 统计曲线自检（CI 门禁 selftest） |
 | `sort_imports.py` | import 分组排序 |
+| `gate_coverage_audit.py` | CI 门禁：manifest 的 fatal 门禁必须在 ci.yml / gate_of_gates 里真的被执行，且都有反例自测 |
+| `prepush_check.py` | 推送前自证：`sort_imports --dry-run --fatal` → `gate_runner --fatal` → 失败项修法提示 |
 | `verify_apk_cert.py` | APK 证书校验（发布后验收） |
 
 > 说明：本机运维脚本（推送 / CI 排障 / 发布触发）不入库，见本地 `_setup/`。

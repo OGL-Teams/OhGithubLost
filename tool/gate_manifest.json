@@ -313,7 +313,18 @@
         "tool/gate_of_gates.py",
         "--fatal"
       ],
-      "desc": "元门禁：22 支门禁在错 CWD 下仍有能力且可被反例拦下（含 v28 与 v3 契约/事件码门禁）"
+      "desc": "元门禁：32 支门禁在错 CWD 下仍有能力，且每支都有能打红它的反例（含 v28 与 v3 契约/事件码门禁）"
+    },
+    {
+      "id": "build.gate_coverage",
+      "category": "build",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/gate_coverage_audit.py",
+        "--fatal"
+      ],
+      "desc": "门禁覆盖元校验：manifest 的 fatal 门禁必须在 ci.yml 或 gate_of_gates 里真的被执行，且都有反例自测"
     },
     {
       "id": "size.audit",

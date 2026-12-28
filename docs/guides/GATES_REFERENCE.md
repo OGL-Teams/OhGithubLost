@@ -3,7 +3,7 @@
 > 状态 / Status：参考（Reference） · 面向技术人员 / For engineers
 > 范围 / Scope：`tool/*_audit.py`、`changed/check_content.py`、`tool/gate_of_gates.py` 及配套检查脚本
 
-> **更新时间 / Last Updated**：2026-12-24　**对应版本 / Version**：v28.0.0（v3 Phase 0 门禁 2.0 增补：event_codes / contract_diff / arch_snapshot）
+> **更新时间 / Last Updated**：2026-12-28　**对应版本 / Version**：v28.0.0（audit15 强化：新增 `build.gate_coverage` 门禁，门禁 34 → 35 支；元门禁 22 → 32 支且逐支补反例自测；`flutter analyze` 拆为独立 analyze job）
 
 本目录逐项给出：名称、扫描对象、判据、退出语义。所有参数取自各脚本 `--help` 与源码；
 未实现 `--help` 的脚本（如 `contrast_audit.py`）按源码记录。
@@ -16,7 +16,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | 分层审计 / layer | `python3 tool/layer_audit.py --fatal` | `lib/**/*.dart`（含 `platform/`），相对 import/export 目标 | `surface→domain→base→kernel` 只许向下；`platform/` 只许 kernel；装配根/类型门面 `domain/domain_bridge.dart`、`surface/surface_bridge.dart`、`surface/types.dart` 豁免；`KNOWN` 白名单为空；`--lib` 可指定根目录 | 违规>0 且 `--fatal`→**1**；扫描 0 文件→**1**（空扫即失败）；否则 0。输出「文件总数：」 |
 | 结构契约 / contract | `python3 tool/contract_audit.py --fatal` | `lib/` 四层文件头、相对 export/import、`defaultTargetPlatform`、`docs/` 活文档引用、`main.dart` 装配顺序 | ① 指向不存在文件/向上导出 ② 层级头 L0–L3 与 `platform` 前缀（豁免 `HEADER_EXEMPT`） ③ 平台判定仅 `PLATFORM_ALLOW` ④ 活 docs 中 `docs/[A-Z0-9_.-]+\.md` 引用须存在（跳过 `audit_*.md` 与占位符） ⑤ 模块装配层序单调不减 | 合计>0 且 `--fatal`→1；否则 0。输出「合计：」 |
 | 门面类型面 / facade | `python3 tool/facade_audit.py --fatal` | `lib/surface/types.dart`、`surface_bridge.dart`、`domain/domain_bridge.dart` | `types.dart` export 须带 show/hide，`SERVICE_WORDS` 服务类不得新增（基线 `IxPresign`）；bridge 公开字段类型不得越 `LEGACY_BRIDGE_FIELDS`；domain `late final` 实现类不得越 `LEGACY_DOMAIN_FIELDS` | 问题>0 且 `--fatal`→1；否则 0 |
-| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 **22 支**门禁（含 v28 新门禁 arch/i18n-shards/i18n-dead/warn/state/size/ux-copy/log-fidelity + v3 `event_code_audit`）+ 反向注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；反向验证 `layer_audit --lib <空目录>` 必须失败、`i18n_scan` 对 dict 值必须失败 | 任一问题且 `--fatal`→1；否则 0 |
+| 门禁之门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 临时空 CWD 下调用 **32 支**门禁（含 v28 新门禁 arch/i18n-shards/i18n-dead/warn/state/size/ux-copy/log-fidelity、v3 `event_code_audit`、以及 audit15 强化补齐的 contract_diff / i18n_key / legal / docs / readme_fact / voice / sort_imports / domain_result / gate_coverage）+ 在**临时仓库副本**上逐支注入反例（27 支 + 合成假仓 1 支）+ 空扫注入 | 每支 exit=0 且输出含证据关键字；禁「文件总数：0」空扫；每支反例必须让门禁返回非 0；空扫（`layer_audit --lib <空目录>`）必须失败；`SKIPPED` 3 支（`build.dart_syntax` 122s 太慢 / `build.format` 需 dart 工具链 / `build.meta` 自身递归）逐条写明原因 | 任一问题且 `--fatal`→1；否则 0 |
 | i18n 扫描 / i18n | `python3 tool/i18n_scan.py --check` | `lib/**/*.dart` 中文字面量 + `assets/i18n/` + `pubspec.yaml` | 界面文案 0 未本地化；分片键集合与 zh 一致；值必须字符串；locales/目录/pubspec 三处一致；**每个分片必须列入 `OgLI18n.pages`**（漏列运行时会回退成键名）。`--allowlist` 文件豁免；`--json` 导出清单 | `--check` 任一失败→1；通过/报告模式→0。输出「语言清单一致」 |
 | 版本一致性 / version | `python3 tool/version_sync.py`（`--fix` 用 pubspec 改写 main.dart） | `pubspec.yaml` `version:`、`lib/main.dart` `kOgLAppVersion`、`README.md`/`AGENTS.md` 前 8 行 | 正则 `^version:\s*(\d+\.\d+\.\d+)` 与 `kOgLAppVersion = '...'` 相等；文档头无 `v\d+\.\d+\.\d+` | 不一致或写死→1（有 `--fix` 则先改写再仍返回 1 提示确认）；读不到→**2**；一致→0 |
 | 内容门禁 / check_content | `python3 changed/check_content.py --check`（`--fatal` 等价别名） | `changed/_content/*.md`（跳过 `_` 开头） | 禁止行内代码、`.dart`、`lib/`、`test/`、下划线/驼峰标识符、开发流程词（CI/CD/PR/commit 等）、内部机制词（SSE/SDK/token/cache 等）、`v\d+.`、感叹号结尾、人称「我们/你/大家」；`PROPER_NOUNS` 白名单（macOS/iOS/GitHub 等） | 有可疑表述→1；无→0 |
@@ -45,7 +45,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 ## 1c. 架构门禁（v28 新增，统一清单 `tool/gate_manifest.json`）
 
 统一入口：`python3 tool/gate_runner.py [--category arch|style|content|build|size|state] [--only <id>] [--json] [--fatal] [--upgrade-warn]`，
-或 `tool/gates.sh`。清单 **34 支**（以 `python3 tool/gate_runner.py --list` 为准：v28 30 支 + v3 Phase 0 3 支 + `arch.domain_result` 1 支），级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
+或 `tool/gates.sh`。清单 **35 支**（以 `python3 tool/gate_runner.py --list` 为准：v28 30 支 + v3 Phase 0 3 支 + `arch.domain_result` 1 支 + `build.gate_coverage` 1 支），级别 `fatal`（失败阻断）/ `warn`（只提示，输出 `WARN` 行，rc=0）。
 
 | 名称 / Name | 命令 / Command | 扫描什么 / Scans | 判据 / Criterion | 分级 |
 | --- | --- | --- | --- | --- |
@@ -58,7 +58,8 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | i18n 死键 / i18n_dead | `python3 tool/i18n_dead_keys.py [--json]` | `assets/i18n/zh/*.json` 键 × `lib/**/*.dart` 字面量 | zh 分片里存在但 `lib/` 从未以字面量引用的键；动态拼接键走 `ALLOW_PREFIXES`（`netDiag` / `accelScope`）；空扫（<100 键）失败 | warn |
 | 架构度量快照 / arch_snapshot | `python3 tool/arch_snapshot.py --check`（`--write` 写基线，`--json` 可读） | `lib/**/*.dart` 七层文件数/行数、Top10 大文件、`test/**/*.dart` 用例数、`DomainResult` 覆盖文件数、`OgLDomainBus.instance.on` 订阅数 | 与 `tool/arch_baseline_v3.json` 对比：相对偏差 >20% 且绝对变化达下限（文件 ≥3 / 行 ≥250 / 其它 ≥5）即 rc=1；基线缺失 rc=1 | warn |
 | DomainResult 覆盖 / domain_result | `python3 tool/domain_result_coverage.py --fatal` | `lib/domain`、`lib/surface` 中 `Future<DomainResult` 出现处 | `Future<DomainResult` ≥ 5 且覆盖 ≥ 2 文件；输出 `DomainResult 覆盖：N 处 / M 文件` | fatal |
-| 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 22 支门禁在临时空 CWD + 反向注入 | 每支 exit=0 且输出含证据关键字；空扫必须失败；注入缺陷必须被拦 | fatal |
+| 元门禁 / gof gating | `python3 tool/gate_of_gates.py --fatal` | 32 支门禁在临时空 CWD + 反例自测（临时仓库副本上逐支注入；`SKIPPED` 3 支写明原因） | 每支 exit=0 且输出含证据关键字；空扫必须失败；每支反例必须把门禁打红 | fatal |
+| 门禁覆盖元校验 / gate_coverage | `python3 tool/gate_coverage_audit.py --fatal`（`--root DIR`、`--json` 可读） | `tool/gate_manifest.json` 的 fatal 门禁 × `.github/workflows/ci.yml`（直接调用或 `gate_runner --only <id>`）× `tool/gate_of_gates.py` 的 `GATES` / `NEGATIVES` / `SKIPPED` | manifest 每支 fatal 门禁：① 在 ci.yml 带齐 manifest 参数被执行，或在 `GATES` 里；② 在 `NEGATIVES` 里有反例，或在 `SKIPPED` 里写明原因；③ 注册表里不许有 manifest 没登记的孤儿项。输出 `门禁覆盖审计：manifest N 支（fatal M / warn K）` | fatal |
 
 > 新增门禁只需登记到 `tool/gate_manifest.json`（`id / category / level / cmd / desc`），并在 CI 加对应步。
 > 当前 CI 里没有「WARN 汇总步」：warn 级门禁（`size.arch_snapshot` / `size.warn` / `state.pages` /
@@ -82,23 +83,29 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 
 ## 3. CI 实际执行顺序 / CI execution order
 
-`.github/workflows/ci.yml` 分两组（每步失败写入 `/tmp/strict_failures.txt`，各自终审统一 fail）：
+`.github/workflows/ci.yml` 分三组（analyze 为 fail-fast 单步阻断；quality 与 audits 每步失败写入
+`/tmp/strict_failures.txt`，各自终审统一 fail）：
+
+**analyze job**（有 dart 环境，fail-fast）：`flutter pub get` → `flutter analyze --fatal-infos --fatal-warnings`
+（不写 `/tmp/strict_failures.txt`，诊断一出本 job 即红；`quality` 通过 `needs: [analyze]` 等它）。
 
 **quality job**（有 dart 环境）：`flutter pub get` → `gate_runner --only build.dart_syntax,build.format`
 （= `dart_syntax_audit --fatal` + `dart format --language-version=3.6 --set-exit-if-changed --output=none lib test`）
-→ `sort_imports --dry-run --fatal` → `check_content --check` → `flutter analyze --fatal-infos --fatal-warnings`
+→ `sort_imports --dry-run --fatal` → `check_content --check`
 → `flutter test --reporter expanded` → 严格模式终审 → 上传 `ui-shots` 截图（`if-no-files-found: warn`）。
+`flutter analyze` 已不在 quality 里重复执行（它由 analyze job 独占）。
 
 **audits 分片**（只读门禁，4 片并行，无 dart）：
 
 | 分片 | 门禁 |
 | --- | --- |
 | shard 0 | `layer_audit` / `gate_i18n_shards` / `action_pin_audit` / `i18n_scan --check` / `ux_copy_audit` / `readme_fact_audit` / `docs_audit` |
-| shard 1 | `surface_audit` / `motion_coverage_audit` / `motion_audit` / `log_fidelity_audit` / `stats_chart --selftest` |
+| shard 1 | `surface_audit` / `motion_coverage_audit` / `motion_audit` / `log_fidelity_audit` / `gate_coverage_audit` / `stats_chart --selftest` |
 | shard 2 | `contract_audit` / `gate_of_gates` / `ci_config_audit` / `ui_audit` / `size_audit` / `arch_snapshot --check` / `voice_audit` / `inject_platform_spec_selftest` |
 | shard 3 | `arch_audit` / `facade_audit` / `version_sync` / `perf_audit` / `i18n_key_audit` / `legal_audit` / `contract_diff_audit` / `domain_result_coverage` |
 
 `contrast_audit` / `event_code_audit` / `warn_audit` / `state_audit` / `i18n_dead_keys` 由 `gate_of_gates` 间接执行。
+`gate_coverage_audit`（shard 1）反查上面这张落点表是否真的覆盖了 manifest 的每支 fatal 门禁。
 `audit15 批5 #1`：`contract_diff_audit` / `domain_result_coverage`（fatal）与 `arch_snapshot --check`（warn）
 此前只在 manifest 登记、CI 从不执行，现已分别进 shard 3 / shard 2。
 
@@ -118,9 +125,12 @@ python3 changed/check_content.py --check
 
 ## 4. 已知门禁缺口 / Known gate gaps
 
-- `contrast_audit.py` 无 `argparse`，不接受 `--fatal`；始终按问题数返回 0/1。
+- `contrast_audit.py` 接受 `--fatal`（与 manifest 对齐）；即使不带 `--fatal` 也按问题数返回 0/1。
 - `i18n_shard_check.py` 内 `ROOT='/root/OhGithubLost'` 为绝对路径常量，换路径需改源码（待核实）。
-- 审计脚本共 20 支 `*_audit.py`（含 `layer` / `surface` / `contract` / `facade` / `size` / `ui` /
+- 审计脚本共 26 支 `*_audit.py`（含 `layer` / `surface` / `contract` / `facade` / `size` / `ui` /
   `perf` / `motion` / `motion_coverage` / `i18n_key` / `ux_copy` / `log_fidelity` / `docs` /
-  `voice` / `legal` / `readme_fact` / `ci_config` / `action_pin` / `dart_syntax` / `contrast`）；
+  `voice` / `legal` / `readme_fact` / `ci_config` / `action_pin` / `dart_syntax` / `contrast` /
+  `event_code` / `contract_diff` / `domain_result_coverage` 之外的 `arch` / `gate_coverage`）；
   审计所述「门禁脚本」含全部 `tool/*.py`，非仅 `*_audit.py`。
+- 推送前自证：`python3 tool/prepush_check.py`（`sort_imports --dry-run --fatal` → `gate_runner --fatal`
+  → 失败项 id + 修法提示；退出码 0/1）。

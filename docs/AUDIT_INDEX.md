@@ -1,12 +1,13 @@
 # 审计总索引（九批 + 规范专项）
 
-> 方法与批次约定见 [`AUDIT_PLAN.md`](AUDIT_PLAN.md)：每批 A/B/C 三视角并行、只审不改，主会话交叉裁决。
+> 现行执行工作流见 [`guides/AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md)（批次设计、三视角分工、cross 裁决、文件所有权派单、时间盒与 backlog）。
+> 历史批次约定见 [`AUDIT_PLAN.md`](AUDIT_PLAN.md)：每批 A/B/C 三视角并行、只审不改，主会话交叉裁决。
 > 本索引是审计记录的总账；**新增任何审计报告必须同时更新本文件**。
 > 目录职责 / Directory responsibilities：历史一次性审计（批次 / 专项 / 修复笔记）在 [`archive/`](archive/)；
 > 近期系统性审计（任务书 / 报告 / 席位子目录）在 [`audits/`](audits/)；审计方法与计划快照在 [`plans/`](plans/)；
 > 使用与运维手册在 [`guides/`](guides/)；顶层仅留长期规范与本索引（见 [`README.md`](README.md)）。
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.2.0
+> **更新时间 / Last Updated**：2026-12-28 22:42:00　**对应版本 / Version**：v28.14.0
 
 ## 汇总表
 
@@ -23,6 +24,7 @@
 | 9 | 规范专项审查（分层桥接 / UI 动效 / 门禁契约） | [`audit_spec_a.md`](archive/audit_spec_a.md) / [`b`](archive/audit_spec_b.md) / [`c`](archive/audit_spec_c.md) | [`audit_spec_cross.md`](archive/audit_spec_cross.md) | 已收口（修复记录 `audit_spec_a_c_fixed.md` / `audit_spec_b_fixed.md`；剩余见收敛总表） |
 | 10 | 发布后复查（下载 / DNS 功能） | [`postrelease_download_audit.md`](archive/postrelease_download_audit.md) / [`postrelease_dns_audit.md`](archive/postrelease_dns_audit.md) | 主会话交叉 | 已收口（12.6.1 / 12.6.2 修复） |
 | 11 | UI 全面审查（控件语义 / 动效 / 操作逻辑 / 屏幕尺寸 / 输入方式） | [`audit_ui_full.md`](archive/audit_ui_full.md) | 主会话交叉 | 部分（P1/P2 已修，真机专项按报告排期） |
+| audit15 | 强化工作流全仓审计：7 批 × 3 视角（kernel / domain / base / mod / surface / 并发 / 发布·构建·CI） | 13 份报告，见 [`audits/audit15/README.md`](audits/audit15/README.md) | 主对话逐批裁决（见 README 与 [`AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md)） | 批 1–5 已收口（P1 已修，CI 绿）；批 6、7 未执行 |
 
 ## 各批 P0 / P1 口径
 
@@ -39,9 +41,24 @@ P0/P1 计数取自各交叉报告**确证并裁决后**的口径（原始发现�
 | 7 | 1（refreshState 通知自激回归） | 多组（主题 TextStyle、字体缓存等） | — |
 | 8 | 2（B8-A-01 i18n dict 值、B8-C-01 门禁死描述）——**均由批 9 修复** | 含 B8-C-02 门禁 CWD（批 9 修复） | 可核对 15 项：已修 7 / 未修 8 |
 | 9 | 1 确证（X-01 门禁在错误 CWD 静默全绿，批 9 已修） | 报告分布 P1×16（A4/B5/C7） | 53 条原始发现（A13/B23/C17） |
+| audit15 | 0 确证（各报告均列「已核实无缺陷」小节） | ≈ 40–50 条（批 1–5 逐表计数 49 条） | 13 份报告、≈ 350 条原始发现（逐表计数 326 条）；P1 与关键 P2 已修，CI 绿 |
 
 > 批 1–7 的逐条 P0/P1 编号以各 cross 报告正文的裁决表为准；本表只给量级与要点。
 > 批 8 遗留缺口（供应链、i18n 插值转义、runtime 接线）见 `audit_b8_cross.md`「批 9 仍明确留下的缺口」。
+
+## audit15（2026-12-27 – 2026-12-28，落实强化工作流）
+
+强化工作流的规范见 [`guides/AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md)。报告归档在
+[`audits/audit15/`](audits/audit15/README.md)，批次构成与统计以该 README 为准；本节只登记路径与结论量级。
+
+| 批 | 范围 | 报告（audits/audit15/） |
+|---|---|---|
+| 1 | kernel / contract / platform；`domain/gh`；仓库页 / 搜索 / 仪表盘 / 个人页 | [`b1a_kernel.md`](audits/audit15/b1a_kernel.md) · [`b1b_domain_gh.md`](audits/audit15/b1b_domain_gh.md) · [`b1c_repo_search.md`](audits/audit15/b1c_repo_search.md) |
+| 2 | base（disk / net / log）；`domain/ix` + `mod` + `platform` + `contract`；其余 pages | [`b2a_base.md`](audits/audit15/b2a_base.md) · [`b2b_ix_mod.md`](audits/audit15/b2b_ix_mod.md) · [`b2c_pages_rest.md`](audits/audit15/b2c_pages_rest.md) |
+| 3 | `surface/controller`；`surface/view` + settings / profile / about / drafts / license；导航 · 跨层数据流 · 错误文案 | [`b3a_controller.md`](audits/audit15/b3a_controller.md) · [`b3b_view_settings.md`](audits/audit15/b3b_view_settings.md) · [`b3c_nav_flow.md`](audits/audit15/b3c_nav_flow.md) |
+| 4 | 并发与竞态；生命周期与资源泄漏；状态机与边界 | [`b4a_concurrency.md`](audits/audit15/b4a_concurrency.md) · [`b4b_lifecycle.md`](audits/audit15/b4b_lifecycle.md) · [`b4c_states.md`](audits/audit15/b4c_states.md) |
+| 5 | 发布 · 构建 · CI（`tool/*.py` 门禁脚本、`.github/workflows/*`、文档事实一致性） | [`b5_release_ci.md`](audits/audit15/b5_release_ci.md) |
+| 6 / 7 | 测试质量；工具链 · 发布 · i18n 工程化 | 未执行（见 [`backlog.md`](audits/audit15/backlog.md)） |
 
 ## v18 专项（2026-12-11）
 

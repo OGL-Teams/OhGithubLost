@@ -25,10 +25,38 @@ env:
 # ★ 严格模式（2026-11-07）：所有审计步骤继续执行，失败全部收集，最后统一 fail。
 # 旧版某一步 fail 后后续步骤全部跳过，一次只暴露一个错误——
 # 现在每步都跑完，报告里能看到全部问题，修复者一次改完而不是挤牙膏。
+#
+# ★ 静态分析拆成独立 job（analyze，fail-fast）：
+#   `flutter analyze --fatal-infos --fatal-warnings` 是反馈最快、门槛最硬的一步，
+#   原先混在 quality 的「严格模式收集」里，要等 flutter test 与全部步骤跑完才红。
+#   现在它是自己的 job：诊断一出就红，不写 /tmp/strict_failures.txt、不收集；
+#   quality 通过 `needs: [analyze]` 等它，失败即整个工作流红，且不再重复跑一遍 analyze。
 jobs:
+  analyze:
+    name: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Flutter version
+        run: flutter --version
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Static analysis
+        # fail-fast：任何 info/warning 直接让本 job 红（不收集、不兜底）。
+        run: flutter analyze --fatal-infos --fatal-warnings
+
   quality:
     name: quality gate
     runs-on: ubuntu-latest
+    needs: [analyze]
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -65,11 +93,13 @@ jobs:
       # ★ 统一门禁入口（审计 b4c P1-1/P1-2）：本步只跑依赖 dart 的 2 支
       #   （build.dart_syntax = dart_syntax_audit；build.format = dart format
       #   --language-version=3.6 --output=none --set-exit-if-changed lib test）。
-      #   gate_manifest 的其余 32 支在 audits 分片 job 逐个执行，其中 5 支由
-      #   gate_of_gates 间接跑（contrast / event_code / warn / state / i18n_dead）。
-      #   34 支的 CI 落点：shard0 7 + shard1 4 + shard2 6 + shard3 8 + 本 job 2
-      #   + gate_of_gates 间接 5，包含 arch.contract_diff / arch.domain_result /
-      #   size.arch_snapshot —— 这 3 支此前只在 manifest 登记、CI 从不执行。
+      #   manifest 共 35 支的 CI 落点：shard0 7 + shard1 5 + shard2 7 + shard3 8
+      #   + 本 job 3（gate_runner 2 支 = build.dart_syntax / build.format，
+      #   加上紧随其后的 sort_imports = build.sort_imports）
+      #   + gate_of_gates 间接 5（event_codes / contrast / warn / state / i18n_dead）。
+      #   build.gate_coverage（门禁覆盖元校验）在 shard1 执行；它反查「manifest 的
+      #   fatal 门禁是否真的在 ci.yml / gate_of_gates 里被执行」，防止再出现
+      #   「只在 manifest 登记、CI 从不执行」的假绿（audit15 批5 #1 三类）。
       #   audit15 批5 #7：原先紧随其后的 Dart syntax audit / Format check 两步与
       #   本步命令完全重复（同一检查跑两遍、失败还写两条不同标签），已删除。
       - name: All gates via gate_runner
@@ -89,10 +119,9 @@ jobs:
           python3 changed/check_content.py --check || echo "FAIL: check_content" >> /tmp/strict_failures.txt
         if: always()
 
-      - name: Static analysis
-        run: >-
-          flutter analyze --fatal-infos --fatal-warnings || echo "FAIL: flutter analyze" >> /tmp/strict_failures.txt
-        if: always()
+      # ★ 静态分析 `flutter analyze --fatal-infos --fatal-warnings` 已上移到独立
+      #   job `analyze`（fail-fast）；quality 用 needs: [analyze] 等它，
+      #   这里不再重复跑第二遍。
 
       - name: Unit tests
         # ★ 截图矩阵用真实令牌拍真实 GitHub 数据：令牌只经环境注入测试进程，
@@ -193,7 +222,7 @@ jobs:
           # Docs audit
           python3 tool/docs_audit.py --fatal || echo "FAIL: docs_audit" >> /tmp/strict_failures.txt
 
-      - name: Audits shard 1 (5 gates)
+      - name: Audits shard 1 (6 gates)
         shell: bash
         run: |
           set -u
@@ -212,6 +241,8 @@ jobs:
           # Log fidelity audit
           python3 tool/log_fidelity_audit.py --fatal || echo "FAIL: log_fidelity_audit" >> /tmp/strict_failures.txt
 
+          # Gate coverage audit（元校验：manifest fatal 门禁必须在 CI 或 gate_of_gates 里真被执行）
+          python3 tool/gate_coverage_audit.py --fatal || echo "FAIL: gate_coverage_audit" >> /tmp/strict_failures.txt
 
           # Chart self-test
           python3 tool/stats_chart.py --selftest || echo "FAIL: stats_chart" >> /tmp/strict_failures.txt

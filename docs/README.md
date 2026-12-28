@@ -5,7 +5,7 @@
 > 历史审计报告不属四型，按目录职责归档；全部审计记录的索引见 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)。
 > 状态标注 / Status marks：✅ 现行有效 · 🕒 状态快照（结论有日期，引用前先核对现状）。
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.2.0
+> **更新时间 / Last Updated**：2026-12-28 22:42:00　**对应版本 / Version**：v28.14.0
 
 ## 目录职责 / Directory responsibilities
 
@@ -46,6 +46,7 @@
 | [`OAUTH_ORG_SETUP.md`](guides/OAUTH_ORG_SETUP.md) | OAuth App 创建指引（操作） / How-to | ✅ |
 | [`I18N.md`](guides/I18N.md) | 新增文案与页面（操作） / How-to | ✅ |
 | [`GATES_REFERENCE.md`](guides/GATES_REFERENCE.md) | 门禁命令参考 / Reference | ✅ |
+| [`AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md) | 审计工作流（强化版）：批次设计 / cross 裁决 / 文件所有权派单 / 时间盒 / 归档与 backlog / How-to | ✅ |
 | [`RELEASE_RUNBOOK.md`](guides/RELEASE_RUNBOOK.md) | 发布运行手册 / How-to | ✅ |
 | [`BOOT_TRUST_CHAIN.md`](guides/BOOT_TRUST_CHAIN.md) | 引导信任链 / Reference | ✅ |
 | [`CI_BUILD_BASELINE.md`](guides/CI_BUILD_BASELINE.md) | CI 实测基线 / Status snapshot | 🕒 实测快照 |
@@ -81,6 +82,7 @@
 | [`UX_WRITING_AUDIT.md`](audits/UX_WRITING_AUDIT.md) · [`DOCS_CONTENT_AUDIT.md`](audits/DOCS_CONTENT_AUDIT.md) | UX 文案与文档内容审计 / Writing and docs audits | 🕒 |
 | [`MD3_AUDIT.md`](audits/MD3_AUDIT.md) · [`MD3_AUDIT_V2.md`](audits/MD3_AUDIT_V2.md) | MD3 合规审计 / MD3 compliance audits | 🕒 |
 | [`UI_AUDIT_B1_A_DENSITY.md`](audits/UI_AUDIT_B1_A_DENSITY.md) · [`UI_AUDIT_B1_C_CONSISTENCY.md`](audits/UI_AUDIT_B1_C_CONSISTENCY.md) · [`UX_CROSS_AUDIT/`](audits/UX_CROSS_AUDIT/) | 批 1 与 UX 交叉审计 / Batch 1 and UX cross-audit | 🕒 |
+| [`audit15/`](audits/audit15/README.md) | audit15 强化工作流全仓审计（7 批 × 3 视角，批 1–5 已收口，批 6/7 未执行） / audit15 hardened-workflow audit | 🕒 2026-12-27 – 28 |
 
 ## 审计档案 / Audit archive（`archive/`，历史记录，按契约不改写）
 

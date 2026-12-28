@@ -4,7 +4,7 @@
 > 基线：main 分支 `dfd867f`（v11.2.0，CI/Build 全绿）；质量依据
 > `docs/QUALITY_STANDARD.md`（59 条原则）+ `AGENTS.md`（分层与门禁数字）。
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.2.0
+> **更新时间 / Last Updated**：2026-12-28 22:42:00　**对应版本 / Version**：v28.14.0
 
 ## 机制
 
@@ -17,6 +17,8 @@
 | 输出格式 | 编号 `Bn-<视角>-xx` · 文件:行号 · 问题描述 · **用户可见后果** · 严重级别 P0/P1/P2 · 违反原则编号 · 是否确证（附证据） |
 | 交叉规则 | 主会话生成 `docs/audit_bN_cross.md`：**三方命中 = 确证项（优先修）**；两方命中 = 复核项；单方命中 = 待议项（需主会话亲自复读确认） |
 | 修复 | 交叉完成后由主会话统一最小侵入修复；每条修复写明"修复前 vs 修复后"行为差异；修复后跑全套门禁 + CI |
+| 修复派单（audit15 新增） | **按文件所有权派单**：同一 `.dart` 文件只允许一个修复子代理改动；任务书写明「可改文件清单 + 禁止清单」，跨报告命中同一文件的条目合并给同一代理；修前先 `rg -n` 复核行号并引用原文 |
+| 三视角裁决前置（audit15 新增） | 三视角报告**必须先出 cross 裁决再修复**：三方命中 = 确证（优先修）；两方命中 = 复核；单方命中 = 待议（主对话复读出处文件后才算确证）；矛盾修法在 cross 阶段当场裁决，修复子代理只接收确证清单 |
 | 定时检查 | 按用户要求：**不用 sleep**，release/CI 检查一律用 `minis-scheduled` 定时器 |
 
 ## 八批功能范围
@@ -41,3 +43,22 @@
 ## 推进方式
 
 每批 3 个代理结果返回后，主会话立刻做交叉、统一修复、跑门禁，然后**自动启动下一批**；用户可随时插话调整范围或中止。
+
+## audit15 执行记录（2026-12-27 – 2026-12-28）
+
+强化工作流首轮：7 批 × 3 视角设计，实际执行批 1–5（13 份报告），批 6、7 未执行。
+执行规范见 [`guides/AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md)；报告、统计与 backlog 见
+[`audits/audit15/README.md`](audits/audit15/README.md)。
+
+| 批 | 范围 | 报告 | 结论（口径见各报告正文） |
+|---|---|---|---|
+| 1 | kernel / contract / platform；`domain/gh`；仓库页 / 搜索 / 仪表盘 / 个人页 | 3 | P0 0；P1 约 28 条。重点：资产型清单条目触发误报警告、`EventBus` 未接 `onError` 静默吞异常、trace 未注入订阅者、重复订阅 cancel 残留；`switchTo` 同态短路不通知、读缓存 256 键跟踪漏失效、409/422 冲突丢失服务端原话；`PagedController` 快照键不含账号与分支、加载中下拉刷新被吞、stargazers 错误态显示为空态 |
+| 2 | base（disk / net / log）；`domain/ix` + `mod` + `platform` + `contract`；其余 pages | 3 | P0 0；P1 约 8 条。重点：`dnsSummary` 把服务商 id 当通道前缀、DNS 策略切换后在途查询把旧答案写回新缓存；14 条 v3 能力未登记/未接通、分片回合号从 `_roundOf` 读出后 `remove/clearFinished` 未清理；议题页下拉刷新只重拉评论、截断文件仍可编辑并写回、发布详情刷新只查前 30 条且失败无提示 |
+| 3 | `surface/controller`；`surface/view` + settings / profile / about / drafts / license；导航 · 跨层数据流 · 错误传播 | 3 | P0 0；P1 约 6 条。重点：通知队列连续横幅前条只显示约一帧、`ActionRunner` 超时后放开重入可重复触发写操作；settings reset 落盘失败仍报成功、about 账户行无 `hasError` 分支把读取异常判成未登录；`modTrustWarning` / `modStateChanged` / `cacheInvalidated` 事件零订阅者、版本信息与错误文案误报 |
+| 4 | 并发与竞态；生命周期与资源泄漏；状态机与边界 | 3 | P0 0；P1 约 3 条。重点：取消令牌只置标志位不打断在途 I/O、收尾校验窗口内取消/暂停被完成态覆盖；`PagedController` 快照表无上限无淘汰、`DownloadEngine.close()` 无调用点、字体下载读体无超时；`_applyStatus` 无转移白名单导致完成态被改写、`expired` 态 `activeAccountId()` 语义自相矛盾 |
+| 5 | 发布 · 构建 · CI（`tool/*.py`、`.github/workflows/*`、文档事实一致性） | 1 | P0 0；P1 4 条；另列 25 条 P2 与 15 组「已核实无缺陷」。重点：3 支 fatal 门禁登记在 manifest 但 CI 未跑、`gate_runner --only` 拼错 id 静默 PASS、`pin_min_sdk.py` 两条分支都返回 0、文档/台账版本戳落后 pubspec |
+| 6 | 测试质量 | 未执行 | 记入 [`audits/audit15/backlog.md`](audits/audit15/backlog.md) |
+| 7 | 工具链 · 发布 · 文档事实 · i18n 工程化 | 未执行 | 其「发布 · 构建 · CI」部分已由批 5 覆盖，i18n 工程化部分记入 backlog |
+
+汇总：原始发现 ≈ 350 条（逐表机械计数 326 条），P0 确证 0 条，P1 ≈ 40–50 条（逐表计数 49 条）；P1 与关键 P2 已落地修复并 CI 绿
+（`git log --grep audit15`）；剩余 P2 与未执行批次进入 backlog。
