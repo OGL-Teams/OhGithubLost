@@ -754,6 +754,21 @@ class SurfaceLayerModule extends OgLModule {
     OgLDomainBus.instance.on(OgLDomainEvents.modStateChanged, (DomainEvent _) {
       bridge.modSlotsRevision.value++;
     });
+    // ★ audit16 #1：`modEntryEmitted` 此前只有发射方（`ModSandbox` 的 emit 指令）
+    //   没有订阅者 —— 第三方 Mod 主动上报的事件会被静默丢弃。这里落一条 info
+    //   诊断日志（含 modId 与事件名），保证「发了有人看得见」。
+    OgLDomainBus.instance.on(OgLDomainEvents.modEntryEmitted,
+        (DomainEvent event) {
+      context.diagnostics.info(
+        'MOD',
+        'Mod 主动上报事件', // i18n-allow: 诊断日志正文
+        code: 'OGL-SURFACE-003',
+        data: <String, Object?>{
+          'modId': event.payload['modId'],
+          'event': event.payload['event'],
+        },
+      );
+    });
     // ★ 审计 b3c #1：`cacheInvalidated` 此前零订阅者（只读缓存失效无人记录）。
     OgLDomainBus.instance.on(OgLDomainEvents.cacheInvalidated,
         (DomainEvent event) {

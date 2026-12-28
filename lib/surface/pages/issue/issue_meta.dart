@@ -47,42 +47,6 @@ String ogLIssueRelativeTime(String iso) {
   return iso.contains('T') ? iso.split('T').first : iso;
 }
 
-/// 议题页 MD3 列表行（对齐 repo_page 批 7B 的 `_Md3Row`：ListTile，
-/// 56dp 单行 / 72dp 双行）。
-///
-/// 额外支持长按（评论操作入口）与整行禁用态。
-class OgLIssueMd1Row extends StatelessWidget {
-  /// 创建列表行。
-  const OgLIssueMd1Row(
-      {required this.title, this.leading, this.onTap, super.key});
-
-  /// 主文。
-  final String title;
-
-  /// 前置图标（可空）。
-  final Widget? leading;
-
-  /// 整行点击（可空）。
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
-      minTileHeight: 56,
-      onTap: onTap,
-      leading: leading,
-      title: Text(
-        title,
-        style: theme.textTheme.bodyLarge,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
 /// 标签 / 指派人一行摘要（详情见 AppBar 更多操作；首屏不再铺 chip 墙）。
 Widget ogLIssueMetaSummaryRow(
   ThemeData theme, {

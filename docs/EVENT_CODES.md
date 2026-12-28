@@ -25,9 +25,9 @@
 | `cache.invalidated` (`cacheInvalidated`) | `OgLDomainEvents.cacheInvalidated` | `scope`(String) · `keys`(List，可选) | `lib/domain/gh/gh_api.dart:GhApi.invalidateReadCache`（182 行） | 无订阅者（现状） | 只读端点缓存整体失效（下拉刷新 / 写后重读 / 切换账号）；失败不阻断——缓存是加速层。订阅侧待补（见 §5） |
 | `download.stateChanged` (`downloadStateChanged`) | `OgLDomainEvents.downloadStateChanged` | `taskId`(String) · `status`(String，`IxDownloadStatus.name`) · `progress`(num，可选) | `lib/domain/ix/ix_download.dart:IxDownloadManager._emitState`（1319 行） | `lib/surface/surface_bridge.dart` 订阅：`status == 'completed'` 时记结果日志 | 下载任务状态迁移（排队 / 运行 / 暂停 / 完成 / 失败）；同一任务会反复到达，订阅者须按 `status` 过滤 |
 | `settings.changed` (`settingsChanged`) | `OgLDomainEvents.settingsChanged` | `changedKeys`(List\<String\>) | `lib/surface/settings.dart:OgLSettingsController.apply`（914 行） | `lib/surface/surface_bridge.dart` 订阅：`changedKeys` 含 `downloadConnections` 时同步下载并发 | 设置已归一化并落盘；只带实际变化的键，订阅者按 `changedKeys` 精准响应，避免整页重建 |
-| `mod.stateChanged` (`modStateChanged`) | `OgLDomainEvents.modStateChanged` | `modId`(String) · `state`(String，`ModHostState` 常量） | `lib/mod/mod_host.dart:ModHost._emit`（198 行） | 无订阅者（现状；宿主 `dispose` 后不再发射） | Mod 启停/移除状态变化；现状只发射无订阅者（见 §5） |
-| `mod.trustWarning` (`modTrustWarning`) | `OgLDomainEvents.modTrustWarning` | `modId`(String) · `reason`(String) | `lib/mod/mod_host.dart:ModHost.registerManifest`（150 行） | 无订阅者（现状） | 扩展信任裁决要求「放行并告警」时发射（第三方 Mod 登记）；由 `TrustPolicy.evaluate(thirdPartyMod)` 的 `mustWarnBus` 驱动 |
-| `mod.entryEmitted` (`modEntryEmitted`) | `OgLDomainEvents.modEntryEmitted` | `modId`(String) · `event`(String，Mod 自有事件名 `mod.<name>`) · `payload`(Map，可选) | `lib/mod/mod_sandbox.dart:ModSandbox._arbitrate`（emit 分支） | 无订阅者（现状） | Mod 声明式入口的 `emit` 指令经权限网关放行后转发到领域总线；事件名限于 Mod 自有命名空间（宿主保留事件一律拒绝，防伪造） |
+| `mod.stateChanged` (`modStateChanged`) | `OgLDomainEvents.modStateChanged` | `modId`(String) · `state`(String，`ModHostState` 常量） | `lib/mod/mod_host.dart:ModHost._emit`（198 行） | `lib/surface/surface_bridge.dart` 订阅：`modSlotsRevision.value++`（设置页 Mod slot 重读） | Mod 启停/移除状态变化 |
+| `mod.trustWarning` (`modTrustWarning`) | `OgLDomainEvents.modTrustWarning` | `modId`(String) · `reason`(String) | `lib/mod/mod_host.dart:ModHost.registerManifest`（150 行） | `lib/surface/surface_bridge.dart` 订阅：记 warning/critical 到通知中心 + AppLog | 扩展信任裁决要求「放行并告警」时发射（第三方 Mod 登记）；由 `TrustPolicy.evaluate(thirdPartyMod)` 的 `mustWarnBus` 驱动 |
+| `mod.entryEmitted` (`modEntryEmitted`) | `OgLDomainEvents.modEntryEmitted` | `modId`(String) · `event`(String，Mod 自有事件名 `mod.<name>`) · `payload`(Map，可选) | `lib/mod/mod_sandbox.dart:ModSandbox._arbitrate`（emit 分支） | `lib/surface/surface_bridge.dart` 订阅：落 info 诊断日志 `OGL-SURFACE-003`（audit16 #1） | Mod 声明式入口的 `emit` 指令经权限网关放行后转发到领域总线；事件名限于 Mod 自有命名空间（宿主保留事件一律拒绝，防伪造） |
 | `net.health.changed` (`netHealthChanged`) | `OgLDomainEvents.netHealthChanged` | `host`(String) · `ok`(bool) | `lib/base/net/net_bridge.dart:NetBridge.runSelfTest`（188 行） | `lib/surface/surface_bridge.dart` 订阅：`ok == false` 时记 warning 日志 | 网络自检（DNS → TCP → TLS → HTTPS）结果；仅主动自检发射，不是后台周期探测 |
 
 > 说明：`surface_bridge.dart` 的订阅写全为 `OgLDomainBus.instance.on(OgLDomainEvents.<常量>, …)`；
@@ -90,7 +90,7 @@
 
 ## 5. 已知缺口与维护约定
 
-- 缺口一：`cache.invalidated` 与 `mod.stateChanged` 只有发射、暂无订阅者（`event_code_audit` 只校验「登记 ↔ 发射」，订阅数为 0 由 `arch_snapshot.py` 统计，不阻断本条门禁）。
+- 缺口一（已收口）：`cache.invalidated` / `mod.stateChanged` / `mod.trustWarning` / `mod.entryEmitted` 均已在 `surface_bridge.dart` 有订阅者；`event_code_audit` 只校验「登记 ↔ 发射」，订阅数为 0 由 `arch_snapshot.py` 统计，不阻断本条门禁。
 - 缺口二：`GhAuthService.markGuest` 进入游客态时尚未发射 `account.switched`（负载 `isGuest: true`）。
 - 缺口三：历史错误码仍在使用未归一的域段前缀（如 `OGL-AUTH-*` / `OGL-DNS-*` / `OGL-DL-*` / `OGL-CONS-*` / `OGL-BOOT-*` / `OGL-SURFACE-*` / `OGL-PERM-*`），逐批并入 §3 的九个域段；迁移前新旧并存。
 - 维护约定：事件名（`type`）与常量名一经登记只增不改；改负载字段必须同步 §1 与 §2 两表，并跑 `python3 tool/event_code_audit.py --fatal`。
