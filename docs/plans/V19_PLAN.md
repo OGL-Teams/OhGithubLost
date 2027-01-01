@@ -93,3 +93,15 @@ v18 把「**结构纪律**」做完了：五层边界 + 35 支门禁 + 错误语
 - audit16 的方法论结论写进 [`../guides/AUDIT_WORKFLOW.md`](../guides/AUDIT_WORKFLOW.md)：
   **跨文件结构判定用脚本，子代理只做逐文件深读与实改**，并写明子代理并发上限
   （每轮 ≤3 个、队列 ≤10），避免再次出现「排队过多、效率低」。
+
+## 7. v19-1b 流程模拟发现（2027-01-01，全 30 页逐个点击）
+
+首轮全量跑（run 53151891781）抓到 3 条真 UI 缺陷，已修 1 条、余者入账：
+
+| # | 页面 | 现象 | 处置 |
+|---|---|---|---|
+| 1 | `code_editor` | 打开查找面板后底部溢出 56px（`OgLCodeFindPanel` 的 `preferredSize` 仍按单行 40dp，而内容是「输入行 + 选项行」两行） | ✅ **已修**：`_kFindHeight = 96` / `_kReplaceRowHeight = 48`，`preferredSize` 随 replaceMode 变化 |
+| 2 | `workflow_dispatch` | 接口 404 时永远停在骨架屏（无错误态） | 待修：`AsyncController` 错误分支要渲染错误卡片 + 重试 |
+| 3 | `issue` | 评论区 0 条评论却一直显示骨架（comments 拉取失败无错误态）；状态徽章文案 "Opening…"（`openNow` 译文错误） | 错误态同上；文案已改 en `Open` / zh `打开` / zh_Hant `開啟`，其余 35 个语种里同错的值列入 v19-7 人工校对 |
+
+补充：`ui_detail_report.txt` 里 <44dp 的可点目标 47 处（SegmentedButton 40 / TextButton 40 / Tab 46 高 / 快捷 InkWell 34 高 / Switch 60×40 / code_editor 工具按钮 40），属 MD3 紧凑控件与自绘快捷按钮，是否统一抬到 48dp 待定口径。
