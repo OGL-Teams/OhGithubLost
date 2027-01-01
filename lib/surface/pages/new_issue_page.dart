@@ -213,7 +213,11 @@ class _NewIssuePageState extends State<NewIssuePage> {
                             helperText: _t('bodyHelper'),
                             errorText: _form.fieldErrors['body'],
                             alignLabelWithHint: true,
-                            prefixIcon: const Icon(OgLIcons.notes),
+                            // ★ v29 P1（V2-05）：多行框不要用 prefixIcon ——
+                            //   InputDecorator 会把 prefixIcon 在整块高度里垂直居中，
+                            //   于是「≡ 图标飘在框正中、标签贴顶」错位 80dp。
+                            //   标签已 alignLabelWithHint 贴首行，图标去掉语义不缺
+                            //   （Title 行仍有 title 图标）。
                           ),
                         ),
                       ],

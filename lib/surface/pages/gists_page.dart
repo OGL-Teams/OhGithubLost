@@ -205,6 +205,21 @@ class _GistsPageState extends State<GistsPage> {
     );
   }
 
+  /// 列表级错误的口径校正（★ v29 P2 · V1-31，不新增 i18n 键）。
+  ///
+  /// `ogLUserError` 把 404 一律说成「请求的内容已不存在」——这对**详情页**是对的，
+  /// 对**列表页**（整表没拉到）是误导。这里只把这一种说法换成通用的
+  /// `shell.errorUnknown`，其余原因原样保留。
+  String _listErrorMessage(String message) {
+    final OgLI18n i18n = OgLI18n.instance;
+    final String notFound = i18n.t('shell', 'errorNotFound');
+    if (notFound.isEmpty || message != notFound) {
+      return message;
+    }
+    final String fallback = i18n.t('shell', 'errorUnknown');
+    return fallback.isEmpty ? message : fallback;
+  }
+
   Widget _body(BuildContext context, ThemeData theme) {
     final PagedController<Map<String, dynamic>> paged = _pagedC();
     if (paged.items.isEmpty && paged.loading) {
@@ -215,7 +230,12 @@ class _GistsPageState extends State<GistsPage> {
     }
     if (paged.error != null && paged.items.isEmpty) {
       return OgLAsyncErrorPane(
-        message: paged.error!,
+        // ★ v29 P2（V1-31）：列表页原样透出 `shell.errorNotFound`
+        //   （「The requested content no longer exists.」）——那是**详情页 404**的口径，
+        //   用在整表没拉到时读起来像「某一条被删了」。列表级失败统一换既有通用键
+        //   `shell.errorUnknown`（「操作未能完成，请重试」），不新增 i18n 键；
+        //   网络/限流/权限等其它原因仍如实展示（信息不丢）。
+        message: _listErrorMessage(paged.error!),
         onRetry: paged.refresh,
       );
     }

@@ -41,6 +41,51 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
 
+/// ★ v29 P0（V2-13/V2-14）：通知中心的 `area` / `message` 来自**开发者日志**
+/// （写入侧按 i18n 政策保留中文，属合法日志上下文），但它们是**上屏标签** ——
+/// 英文界面下会把中文糊上去，缺 CJK 字形的环境还会变豆腐块。显示侧因此判一次
+/// 「能不能本地化」：认识的映射到**既有**键（不新增键），其余含 CJK 的不上屏。
+final RegExp _kCjk = RegExp('[\u4e00-\u9fff]');
+
+/// 已知日志区域名 → 既有 i18n `(分片, 键)`（表里的中文是**写入侧区域名**，
+/// 只在显示侧做匹配用、不是界面文案；写错/新增的中文区域名不在表里 → 不上屏）。
+const Map<String, (String, String)> _kAreaKeys = <String, (String, String)>{
+  // i18n-allow: 日志区域名（写入侧中文，仅匹配用）
+  '发现': ('search_page', 'discover'),
+  '登录': ('login', 'title'),
+  '网络': ('settings', 'network'),
+  // i18n-allow: 日志区域名（写入侧中文，仅匹配用）
+  '工作流': ('workflow_dispatch_page', 'title'),
+  '星标名录': ('repo', 'starred'),
+  '启动': ('about_page', 'bootDiagnostics'),
+  // i18n-allow: 日志区域名（写入侧中文，仅匹配用）
+  '加载': ('common', 'loading'),
+};
+
+/// 区域名 → 界面标签（`null` = 这个区域名不宜直接上屏，调用方省略它）。
+String? _areaLabel(String area) {
+  final OgLI18n i18n = OgLI18n.instance;
+  final (String, String)? key = _kAreaKeys[area];
+  if (key != null) {
+    final String label = i18n.t(key.$1, key.$2);
+    if (label.isNotEmpty && label != key.$2) {
+      return label;
+    }
+  }
+  // 未登记的区域名：ASCII（已是可见语言或技术名，如 "OAuth" / "Sign In"）原样；
+  // 含 CJK 的一律不上屏（没把握就别把看不懂的字糊到英文界面上）。
+  return _kCjk.hasMatch(area) ? null : area;
+}
+
+/// 条目上屏标题：含 CJK 的开发者日志正文不当标题（★ V2-13）—— 回落成已本地化的
+/// 区域名，区域名也没有时用页面标题；原始正文仍在展开详情与复制内容里。
+String _entryTitle(OgLAppLogEntry entry) {
+  if (!_kCjk.hasMatch(entry.message)) {
+    return entry.message;
+  }
+  return _areaLabel(entry.area) ?? _t('title');
+}
+
 // ── 分级预加载（页面级登记）─────────────────────────────────────────────
 // 本页是**push 出来的路由**（首页右上角铃铛），因此作用域用 `route:<id>`，
 // 由 push 方（`dashboard_page`）用同名的 `OgLAnimPreloadBoundary` 包起来：
@@ -351,7 +396,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
               builder: (BuildContext context, Widget? _) {
                 final List<String> areas = <String>[];
                 for (final OgLAppLogEntry e in OgLAppLog.instance.entries) {
-                  if (e.area.isNotEmpty && !areas.contains(e.area)) {
+                  // ★ v29 P0（V2-14）：只有能上屏（能本地化 / 本来就是 ASCII）的
+                  //   区域名才进筛选芯片，未登记的中文区域名不再当芯片标签。
+                  if (e.area.isNotEmpty &&
+                      _areaLabel(e.area) != null &&
+                      !areas.contains(e.area)) {
                     areas.add(e.area);
                   }
                 }
@@ -362,7 +411,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     _areaFilter == null ? 0 : areas.indexOf(_areaFilter!) + 1;
                 return OgLIssuesFilterChips(
                   selected: selectedIndex < 0 ? 0 : selectedIndex,
-                  labels: <String>[_t('filterAll'), ...areas],
+                  labels: <String>[
+                    _t('filterAll'),
+                    for (final String area in areas) _areaLabel(area) ?? area,
+                  ],
                   onSelect: (int index) => setState(() {
                     _areaFilter = index == 0 ? null : areas[index - 1];
                   }),
@@ -483,12 +535,18 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    // ★ V29 P0（V2-14）：副标题里的区域名走本地化标签；未登记的中文区域名
+    //   直接省略（只留时间），不让看不懂的字上屏。
+    final String? areaLabel = _areaLabel(entry.area);
+    final String meta = '${areaLabel == null ? '' : '$areaLabel · '}$timeText'
+        '${read ? '' : ' · ${_t('unread')}'}';
     return Semantics(
       // 通知开关是「可切换项」：屏幕阅读器要能念出标题与开关状态，
       // 否则用户只能看到一行文字，不知道点了会发生什么。
       toggled: OgLAppLog.instance.isRead(entry),
       button: true,
-      label: entry.message,
+      // 与可见标题一致（★ V2-13）：中文开发者日志正文不上屏时，读屏也别念中文。
+      label: _entryTitle(entry),
       child: InkWell(
         onTap: onToggle,
         // 未读行给一层极淡的主色底：不靠加粗字重也能一眼扫出未读。
@@ -518,7 +576,7 @@ class _NotificationTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        entry.message,
+                        _entryTitle(entry),
                         maxLines: expanded ? null : 3,
                         overflow: expanded ? null : TextOverflow.ellipsis,
                         style: TextStyle(
@@ -528,8 +586,7 @@ class _NotificationTile extends StatelessWidget {
                       ),
                       const SizedBox(height: OgLSpace.xxs),
                       Text(
-                        '${entry.area} · $timeText'
-                        '${read ? '' : ' · ${_t('unread')}'}',
+                        meta,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: read
                               ? theme.colorScheme.onSurfaceVariant

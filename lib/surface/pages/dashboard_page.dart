@@ -735,7 +735,9 @@ class _DashboardPageState extends State<DashboardPage> {
             return SliverList.separated(
               itemCount: p.items.length + (p.done ? 0 : 1),
               separatorBuilder: (BuildContext context, int index) =>
-                  const Divider(indent: OgLSpace.lg + 40 + OgLSpace.md),
+                  const Divider(
+                      indent: OgLSpace.lg + 40 + OgLSpace.md,
+                      endIndent: OgLSpace.lg),
               itemBuilder: (BuildContext context, int index) {
                 if (index == p.items.length) {
                   return const Padding(

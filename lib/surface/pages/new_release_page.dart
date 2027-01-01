@@ -238,7 +238,8 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   decoration: InputDecoration(
                     labelText: _t('bodyLabel'),
                     alignLabelWithHint: true,
-                    prefixIcon: const Icon(OgLIcons.notes),
+                    // ★ v29 P1（V2-09）：同 new_issue —— 多行框的 prefixIcon 会被
+                    //   垂直居中，与首行标签错位；去掉图标，标签贴首行。
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),

@@ -191,7 +191,16 @@ class _NewGistPageState extends State<NewGistPage> {
                       controller: _filename,
                       enabled: !busy,
                       decoration: InputDecoration(
-                        labelText: _t('fileName'),
+                        // ★ v29 P1（V2-01/V2-02）：原来把整句
+                        //   "Filename (include extension to determine highlight language)"
+                        //   塞进 labelText —— 浮起后一行放不下，屏幕上是
+                        //   "Filename (include extension to determine highligh…"，
+                        //   关键校验信息被省略号吃掉，而同一句话在页尾还重复了一遍。
+                        //   现在：标签用现成的短词（`repo.file` = "File"，不新增键），
+                        //   完整提示下沉到 helperText（可达多行，不再被截断），
+                        //   页尾那条重复的 Note 一并删掉。
+                        labelText: OgLI18n.instance.t('repo', 'file'),
+                        helperText: _t('fileNameHint'),
                         errorText: _form.fieldErrors['filename'],
                         prefixIcon:
                             const Icon(OgLIcons.insertDriveFileOutlined),
@@ -203,9 +212,11 @@ class _NewGistPageState extends State<NewGistPage> {
                     TextField(
                       controller: _content,
                       enabled: !busy,
-                      minLines: 8,
+                      // ★ v29 P2（V2-03）：8 行空框把版面重心顶到上半屏，
+                      //   收到 6 行（大窗仍可长到 20 行），页面留白更匀。
+                      minLines: 6,
                       maxLines:
-                          MediaQuery.sizeOf(context).height < 500 ? 8 : 20,
+                          MediaQuery.sizeOf(context).height < 500 ? 6 : 20,
                       style: const TextStyle(
                         fontFamily: kOglMonoFamily,
                         fontSize: OgLFont.monoMd,
@@ -229,8 +240,7 @@ class _NewGistPageState extends State<NewGistPage> {
                                 public: on,
                               )),
                     ),
-                    const SizedBox(height: OgLSpace.sm),
-                    Text(_t('fileNameHint'), style: theme.textTheme.bodySmall),
+                    const SizedBox(height: OgLSpace.md),
                   ],
                 ),
                 const SizedBox(height: OgLSpace.lg),

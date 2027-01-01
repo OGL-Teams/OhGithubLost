@@ -1337,6 +1337,7 @@ class _IssuePageState extends State<IssuePage> {
                       ),
                     const SizedBox(height: OgLSpace.sm),
                     const Divider(height: 1),
+                    const SizedBox(height: OgLSpace.md),
                     Row(
                       children: <Widget>[
                         Text(

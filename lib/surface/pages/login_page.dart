@@ -65,6 +65,12 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _input = TextEditingController();
   bool _busy = false;
 
+  /// 主按钮门禁：token 为空时「Sign In」必须禁用（★ v29 P1 · V1-45）。
+  ///
+  /// 此前只有 `_busy` 一个闸：空输入也能点，点下去必然得到一次失败提示。
+  /// 这里只读 `_input.text`（onChanged 会 setState 驱动重建）。
+  bool get _canSubmit => _input.text.trim().isNotEmpty;
+
   /// 正在进行的 OAuth 流程（用于「取消授权」按钮）。
   GhOAuthWebFlow? _activeOAuthFlow;
   bool _obscure = true;
@@ -365,6 +371,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final Future<void> Function()? skip = widget.onSkip;
+    final ColorScheme cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: OgLAppBar(
         title: Text(OgLI18n.instance.t('login', 'title')),
@@ -416,11 +423,13 @@ class _LoginPageState extends State<LoginPage> {
               Container(
                 padding: const EdgeInsets.all(OgLSpace.lg),
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer
-                      .withAlpha(28),
+                  // ★ v29 P1（V1-43）：提示卡原本是 `primaryContainer.withAlpha(28)`，
+                  //   在页面底色（surfaceContainerLow 级）上对比只有 1.02:1 且无描边，
+                  //   卡片边界读不出来（悬空的三行字）。改用实色阶 + 1dp 描边，
+                  //   色相语义不变（仍是中性容器，不引入新的语义色）。
+                  color: cs.surfaceContainerHigh,
                   borderRadius: OgLRadius.cMd,
+                  border: Border.all(color: cs.outlineVariant),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,6 +464,11 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: InputDecoration(
                   labelText: OgLI18n.instance.t('login', 'tokenLabel'),
                   hintText: 'ghp_… / github_pat_…',
+                  // ★ v29 P2（V1-44）：placeholder 与真实输入值原本同级（同色同重），
+                  //   空框容易被误读成"已经填了 token"。降一档：onSurfaceVariant 再淡一点。
+                  hintStyle: TextStyle(
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.75),
+                  ),
                   prefixIcon: const Icon(OgLIcons.key),
                   suffixIcon: IconButton(
                     icon: Icon(_obscure
@@ -475,14 +489,14 @@ class _LoginPageState extends State<LoginPage> {
                   await _login();
                 },
                 onChanged: (String _) {
-                  if (_error != null) {
-                    setState(() => _error = null);
-                  }
+                  // 每次输入变化都要重建：主按钮的可用性跟着 `_canSubmit` 走
+                  // （空 → 禁用，有内容 → 可点）；同时顺手清掉旧的失败提示。
+                  setState(() => _error = null);
                 },
               ),
               const SizedBox(height: OgLSpace.md),
               FilledButton(
-                onPressed: _busy ? null : _login,
+                onPressed: _busy || !_canSubmit ? null : _login,
                 child: _busy
                     ? Row(
                         mainAxisSize: MainAxisSize.min,

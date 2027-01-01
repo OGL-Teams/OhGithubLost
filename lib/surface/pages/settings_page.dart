@@ -515,12 +515,12 @@ class _SettingsPageState extends State<SettingsPage> {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Icon(
-        // 展开过的（正在看的）分组给「收起」箭头，其余给进入箭头。
-        id.isNotEmpty && id == _openGroup
-            ? OgLIcons.expandLess
-            : OgLIcons.chevronRight,
+        // v29 P1(V2-48)：一律「进入」箭头（上箭头=收起，onTap 却是导航）。
+        OgLIcons.chevronRight,
         size: OgLIconSize.sm,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: id.isNotEmpty && id == _openGroup
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurfaceVariant,
       ),
       onTap: () => _openSection(
         context,

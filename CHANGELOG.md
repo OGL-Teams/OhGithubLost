@@ -10,6 +10,23 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 29.0.0（2027-01-01）
+
+- 仓库页：横幅改单行「图标 + 紧凑数字」统计条；发布只显示版本号；Fork 按钮移到星标旁；仓库详情与个人资料信息条目全部可点跳转（语言占比条除外）
+  Repo page: single-line icon+compact-number stats bar; release shows the version only; Fork moved next to Star; every info row on repo details and user profiles is tappable except language bars
+- 发现页：重写为双列瀑布流卡片（等宽不等高；窄屏/大字号降单列；分块懒加载）
+  Discover: rewritten as a two-column waterfall of cards (equal width, unequal height; single column on narrow screens or large text; chunked lazy loading)
+- 下载管理：任务行稳定标识、完整性校验三态、失败带文字重试、清理确认、撤销条自动收起、进度条语义
+  Download manager: stable row identity, integrity check states, labelled retry, confirm before clearing, self-collapsing undo bar, progress semantics
+- 时序与缓存：设置页加载占位/失败重试、未加载成功不写盘；快照先秒开再静默回源；切号清图片缓存
+  Timing and caches: settings placeholder and retry, no write-back before a successful load; snapshot shows first then revalidates silently; image caches cleared on account switch
+- 界面分级：卡片圆角统一 12、区块标题统一层级、空态与图标令牌归位；新增 `docs/UI_GRADING.md`
+  UI grading: card radius 12, unified section-title level, empty-state and icon tokens aligned; new `docs/UI_GRADING.md`
+- 长篇说明渲染加强：畸形编码/未闭合代码块/超长文本/内嵌标签/危险链接安全处理、外链图片按宽解码、相对链接与锚点可用
+  README rendering hardened: malformed encoding, unclosed fences, oversized text, embedded tags and unsafe links handled; remote images decoded at display width; relative links and anchors work
+- 修复：编辑器查找面板溢出、议题状态标签文案、加载失败停在骨架、分隔线与对齐等视觉细节
+  Fixed: editor find-panel overflow, issue status label wording, stuck skeletons on failure, divider/alignment details
+
 ## 28.14.0（2026-12-27）
 
 - 下载：分片合并/收尾阶段检查取消令牌；探测 403/404 不再当可达地址；回退后回写任务地址；重试清 verified；完成尺寸回填加回合守卫；入队失败回滚登记

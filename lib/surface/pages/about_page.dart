@@ -288,12 +288,18 @@ class AboutPage extends StatelessWidget {
                 // 落盘路径 + 系统信息（与「检查更新」同一批：真实数据，非占位）。
                 if (surface != null) _OgLSysInfoTile(surface: surface!),
                 const SizedBox(height: OgLSpace.md),
-                OgLReveal(
-                  delay: OgLAnim.staggerOf(context, 1),
-                  child: _overview(theme, snapshot),
-                ),
+                // ★ v29 P1（V1-01）：此处原本又套了一层
+                //   `OgLReveal(delay: staggerOf(context, 1))` —— 整页 children 已经
+                //   被 `OgLRevealList.of` 逐项包过一遍，同一个子树挂两层入场动画
+                //   （外层 delay=错峰值、内层 delay=1 档）。
+                //   截图里这块正好停在 opacity 0：概览卡明明占了 148dp 高度却一个
+                //   像素都不画，读起来就是「版本号下面一大片空白」。
+                //   去掉内层，只保留列表那一层错峰（一层动画 = 一次落位）。
+                _overview(theme, snapshot),
                 const SizedBox(height: OgLSpace.lg),
-                const Divider(height: 1),
+                // 分隔线统一 32dp 内缩，与下方其余分隔线一致（★ V1-02）。
+                const Divider(
+                    height: 1, indent: OgLSpace.lg, endIndent: OgLSpace.lg),
                 Column(
                   children: <Widget>[
                     OgLMd3Row(
@@ -352,8 +358,11 @@ class AboutPage extends StatelessWidget {
                     'donateTileDesc',
                     args: <String, String>{'repo': OgLProjectInfo.repoFullName},
                   ),
-                  leading: const OgLTonalIcon(OgLIcons.favorite,
-                      tone: OgLTone.error),
+                  // ★ v29 P2（V1-03）：赞助是**正向**动作，原本用实心红心 + error 音调
+                  //   （M3 里 error = 错误/危险），既读成危险操作，也和同列三行的
+                  //   outline 中性图标不齐。改 outline 心形 + primary 音调。
+                  leading: const OgLTonalIcon(OgLIcons.favoriteOutline,
+                      tone: OgLTone.primary),
                   trailing: const Icon(
                     OgLIcons.openExternal,
                     size: OgLIconSize.md,

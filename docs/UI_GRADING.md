@@ -1,6 +1,6 @@
 # OGL · UI 分级规范（UI Grading）
 
-> 更新时间 / Last Updated：2027-01-02　**对应版本 / Version**：v28.14.0
+> 更新时间 / Last Updated：2027-01-02　**对应版本 / Version**：v29.0.0
 > 权威关系：本文件是 [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) 的**配套细则**（宪法 §五）。
 > 冲突时：宪法（MD3 单一权威）> 本文件 > 页面局部实现。本文件只描述**持续有效**的规则，
 > 不放一次性考古结论（QUALITY_STANDARD §56）。

@@ -117,7 +117,17 @@ class _DiscoverPageState extends State<DiscoverPage>
   void initState() {
     super.initState();
     _repoScroll.addListener(_onRepoScroll);
-    _feed = AsyncController<List<Map<String, dynamic>>>(
+    _feed = _makeFeedController();
+    unawaited(_feed!.load());
+    unawaited(_loadMoreRepos());
+    unawaited(_loadIssues());
+  }
+
+  /// 造一个 Feed 控制器（★ v29 P1 · V2-42：抽成方法，`_buildFeedTab` 的兜底
+  /// 失败态「重试」也能重新造一个并加载 —— 此前该分支只有骨架，控制器一旦
+  /// 没建起来，Feed tab 就永久停在加载态，既到不了空态也到不了错误态）。
+  AsyncController<List<Map<String, dynamic>>> _makeFeedController() {
+    return AsyncController<List<Map<String, dynamic>>>(
       label: _t('tabFeed'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
       loader: () async {
@@ -144,9 +154,17 @@ class _DiscoverPageState extends State<DiscoverPage>
           });
       },
     );
-    unawaited(_feed!.load());
-    unawaited(_loadMoreRepos());
-    unawaited(_loadIssues());
+  }
+
+  /// Feed 兜底失败态的「重试」：没有控制器就现造一个，然后重新加载。
+  Future<void> _retryFeed() async {
+    final AsyncController<List<Map<String, dynamic>>> controller =
+        _feed ?? _makeFeedController();
+    _feed = controller;
+    if (mounted) {
+      setState(() {});
+    }
+    await controller.load();
   }
 
   @override
@@ -728,8 +746,14 @@ class _DiscoverPageState extends State<DiscoverPage>
 
   Widget _buildFeedTab() {
     if (_feed == null) {
-      return const OgLSearchSkeletonList(
-          key: ValueKey<String>('feed-skeleton'));
+      // ★ v29 P1（V2-42）：这里原本只有一条骨架 —— 控制器没建起来就永远停在
+      //   加载态，用户看不到任何出口。改为真正的失败态：既有通用文案
+      //   （`shell.errorUnknown`，不新增 i18n 键）+ 可点的重试（现造控制器再拉）。
+      return OgLAsyncErrorPane(
+        key: const ValueKey<String>('feed-missing'),
+        message: OgLI18n.instance.t('shell', 'errorUnknown'),
+        onRetry: _retryFeed,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
