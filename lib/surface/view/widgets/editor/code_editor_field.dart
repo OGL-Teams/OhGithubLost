@@ -732,17 +732,27 @@ class OgLCodeFindPanel extends StatelessWidget implements PreferredSizeWidget {
   /// 是否只读（只读时不显示替换行）。
   final bool readOnly;
 
-  /// 单行高度。
-  static const double _kRowHeight = 40;
+  /// 查找块高度：输入行 + 选项行（**两行**，各 48dp 触控目标）。
+  ///
+  /// ★ 2027-01-01 流程模拟实测：旧值 40（单行）配两行内容 → 底部溢出 56px
+  ///   （`test/flows/ui_flow_test.dart` 的 code_editor 交互用例抓到）。
+  static const double _kFindHeight = 96;
+
+  /// 替换行高度。
+  static const double _kReplaceRowHeight = 48;
 
   @override
-  Size get preferredSize => Size(
-        double.infinity,
-        controller.value == null
-            ? 0
-            : _kRowHeight *
-                ((controller.value!.replaceMode && !readOnly) ? 2 : 1),
-      );
+  Size get preferredSize {
+    final CodeFindValue? value = controller.value;
+    if (value == null) {
+      return const Size(double.infinity, 0);
+    }
+    final bool withReplace = value.replaceMode && !readOnly;
+    return Size(
+      double.infinity,
+      _kFindHeight + (withReplace ? _kReplaceRowHeight : 0),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<CodeFindValue?>(
@@ -756,9 +766,15 @@ class OgLCodeFindPanel extends StatelessWidget implements PreferredSizeWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                SizedBox(height: _kRowHeight, child: _findRow(context, value)),
+                SizedBox(
+                  height: _kFindHeight,
+                  child: _findRow(context, value),
+                ),
                 if (value.replaceMode && !readOnly)
-                  SizedBox(height: _kRowHeight, child: _replaceRow(value)),
+                  SizedBox(
+                    height: _kReplaceRowHeight,
+                    child: _replaceRow(value),
+                  ),
               ],
             ),
           );
