@@ -250,3 +250,10 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 | **G1** `OgLTonalIcon.size` 保持 `double` | 补文档约束，默认值改走令牌 |
 | **H2** 主 CTA 上限 | 写入 §6.1 |
 | **I1** 规范文档 | 本文件 + 宪法 §五 配套链接 + 宪法 §三之五 摘要 |
+
+## 十一、触控目标与 RTL（v29 跟进）
+
+- **触控目标 ≥48dp**：禁止用 `VisualDensity.compact` 把按钮 / 分段 / IconButton 削到 40dp；主题里分段按钮显式 `minimumSize: Size(0, 48)`。头像等小对象若可点，视觉尺寸可保持 24/40dp，但命中区以 `SizedBox(width/height: OgLSpace.huge)` 包到 48×48，并配 `Semantics(button: true, label: …)`。
+- **文字缩放不得挤小按钮**：`FittedBox(scaleDown)` 只能包文字（label），不得包整颗按钮。
+- **RTL**：方向性图标用 `OgLIcons.chevronRight`（已带 `matchTextDirection: true`，RTL 自动镜像）；左右内边距用 `EdgeInsetsDirectional`，对齐用 `AlignmentDirectional`，禁止裸 `EdgeInsets.only(left/right:)` 与 `Alignment.centerLeft/Right`。
+- **可静态化检查**（建议后续进 `ui_audit`）：`rg 'VisualDensity\.compact' lib/surface` 应为 0；`rg 'EdgeInsets\.only\((left|right):' lib/surface` 应为 0。

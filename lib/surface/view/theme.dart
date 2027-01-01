@@ -540,7 +540,10 @@ ThemeData buildOgLTheme(
           (tt.labelLarge ?? const TextStyle())
               .copyWith(fontWeight: FontWeight.w500),
         ),
-        visualDensity: VisualDensity.compact,
+        // ★ v29 B6：此处原先把密度设成 compact 档，把分段控件从 48 削到
+        //   40dp（命中区实削，违反 MD3 48dp 触控目标）。现走标准密度，并用
+        //   显式 minimumSize 兜底高度 —— 段宽仍由内容决定（0 宽）。
+        minimumSize: const WidgetStatePropertyAll<Size>(Size(0, 48)),
         shape: WidgetStatePropertyAll<OutlinedBorder>(
           RoundedRectangleBorder(borderRadius: OgLRadius.cPill),
         ),

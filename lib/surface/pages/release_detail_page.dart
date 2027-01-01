@@ -713,8 +713,9 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                           'count': asset.downloadCount
                         }),
                       ),
+                      // ★ v29 B6：去掉 `VisualDensity.compact`（命中区 40 → 48dp，
+                      //   由 iconButtonTheme 的 minTouch 兜底）。
                       trailing: IconButton(
-                        visualDensity: VisualDensity.compact,
                         icon: const Icon(OgLIcons.moreHoriz,
                             size: OgLIconSize.md),
                         tooltip: _t('assetActions'),

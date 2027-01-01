@@ -429,7 +429,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: OgLSpace.md),
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(_t('noLogMatch'),
                     style: Theme.of(context).textTheme.bodySmall),
               ),
@@ -681,7 +681,7 @@ class _JobCard extends StatelessWidget {
             if (hits != null && hits.isNotEmpty)
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: OgLSpace.sm),
+                  padding: const EdgeInsetsDirectional.only(start: OgLSpace.sm),
                   child: Text(
                     '${hits.length}',
                     maxLines: 1,
@@ -694,10 +694,10 @@ class _JobCard extends StatelessWidget {
         ),
         // ★ 3.2× 大字号：状态徽标可缩放（Row 单子项在窄宽下会横向溢出）。
         subtitle: Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: OgLStatusPill(
               conclusion.isEmpty ? '—' : conclusion,
               tone: failed
@@ -731,7 +731,7 @@ class _JobCard extends StatelessWidget {
           ),
           const SizedBox(height: OgLSpace.sm),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               _t('linesCount', <String, Object?>{
                 'count': text.split('\n').length,

@@ -12,6 +12,7 @@ import 'package:ohgithublost/surface/controller/state/async_controller.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/pages/og_l_app.dart';
 import 'package:ohgithublost/surface/view/async/async_view.dart';
+import 'package:ohgithublost/surface/view/motion/animations.dart';
 import 'package:ohgithublost/surface/view/widgets/content/readme_view.dart';
 
 /// 把 zh 分片注入 i18n 内核（测试环境读不到 assets）。
@@ -149,6 +150,58 @@ void main() {
     // 原始异常不再直接展示；此处断言提示存在且不含原始文本。
     expect(find.textContaining('刷新失败演示'), findsNothing);
     expect(find.textContaining('失败'), findsWidgets);
+  });
+
+  testWidgets('AsyncView：软错误条出现/关闭不让数据区整片重播入场', (WidgetTester tester) async {
+    // ★ B6 · 动画专项 P1（报告 §2.3a-1 / §2.6 S-1）：软错条出现时，
+    //   数据区的 `OgLReveal` 曾被挪进 `Column` 的第二个子节点 → Element 换位置
+    //   → 重建 → 整片数据重播入场（每次刷新失败/关闭都闪一次）。
+    //   这里钉死新语义：软错出现与关闭后，数据区的 `OgLReveal` **还是同一个
+    //   State 实例**（没有被重建 → 不会重播）。
+    int calls = 0;
+    final AsyncController<int> c = AsyncController<int>(
+      label: '测试',
+      loader: () async {
+        calls += 1;
+        if (calls == 2) {
+          throw Exception('刷新失败演示');
+        }
+        return 1;
+      },
+      isEmpty: (int value) => false,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: <Widget>[
+              AsyncView<int>(
+                controller: c,
+                fill: false,
+                builder: (BuildContext context, int value) => Text('内容=$value'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    unawaited(c.load());
+    await _settleAsync(tester);
+    expect(find.text('内容=1'), findsOneWidget);
+    final State before = tester.state(find.byType(OgLReveal));
+
+    // 刷新失败 → 出现软错误条。
+    unawaited(c.load());
+    await _settleAsync(tester);
+    expect(find.text('内容=1'), findsOneWidget);
+    expect(tester.state(find.byType(OgLReveal)), same(before),
+        reason: '软错条出现不得重建数据区的入场包装（否则整片重播）');
+
+    // 关掉软错误条。
+    c.dismissError();
+    await _settleAsync(tester);
+    expect(tester.state(find.byType(OgLReveal)), same(before),
+        reason: '软错条消失同样不得重建数据区');
   });
 
   testWidgets('ReadmeView：Markdown 渲染成组件树', (WidgetTester tester) async {

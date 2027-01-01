@@ -170,10 +170,23 @@ class OgLRepoGitAvatar extends StatelessWidget {
     if (onTap == null) {
       return avatar;
     }
-    return InkResponse(
-      onTap: onTap,
-      radius: size,
-      child: avatar,
+    // ★ v29 B6（可达性 P0）：头像链接是**纯图标可点件**——此前命中区只有
+    //   `size`（调用点多传 24dp，手指点不中），读屏也只有一个无名字的按钮。
+    //   视觉尺寸不变（`avatar` 仍严格按 `size` 绘制），外层撑出 48×48 命中区
+    //   并把 `@login` 作为 label 交给 TalkBack。
+    return Semantics(
+      button: true,
+      label: login,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: size,
+        child: SizedBox(
+          width: OgLSpace.huge,
+          height: OgLSpace.huge,
+          child: Center(child: avatar),
+        ),
+      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/surface/view/async/progress_ring.dart';
 import 'package:ohgithublost/surface/view/motion/animations.dart';
 import 'package:ohgithublost/surface/view/motion/motion.dart';
 
@@ -241,6 +242,29 @@ void main() {
           lessThanOrEqualTo(1.0));
     });
 
+    testWidgets('减少动效：进度环退化为定量静态弧（不再无限转圈）', (WidgetTester tester) async {
+      // ★ B6 · 动画专项 P1（报告 §2.2 M0-1）：不定量进度环是无限循环动画，
+      //   与档位无关 —— 开了「减少动效」仍看到永不停止的转圈。
+      //   新语义：关闭动画时用**定量**环（Flutter 只在 value == null 才建
+      //   AnimationController），画面完全静止。
+      Future<double?> ringValueAt(int level) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: OgLMotionScope(level: level, child: const OgLProgressRing()),
+          ),
+        );
+        return tester
+            .widget<CircularProgressIndicator>(
+                find.byType(CircularProgressIndicator))
+            .value;
+      }
+
+      expect(await ringValueAt(0), isNotNull, reason: '档位 0 必须是定量静态环');
+      expect(await ringValueAt(1), isNull, reason: '正常档位沿用不定量环（Material 规范）');
+      // 收尾卸载：不定量环持有常驻 ticker，测试结束前必须让它 dispose。
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('共享元素（容器变换）只在标准档及以上启用', (WidgetTester tester) async {
       expect(OgLAnim.sharedElement(await _pumpAt(tester, 1)), isFalse);
       expect(OgLAnim.sharedElement(await _pumpAt(tester, 2)), isTrue);
@@ -285,29 +309,49 @@ void main() {
       expect(q0.transitionOffset, 0);
     });
 
-    testWidgets('MD2 错峰全档归零：staggerOf 恒为零延迟或 null（无错峰）',
+    testWidgets('错峰单调：staggerOf 超限钳制到本档上限（不再回到 0）',
         (WidgetTester tester) async {
       Future<BuildContext> pump(int level) => _pumpAt(tester, level);
 
-      // MD2（M-3）：错峰是 Expressive 体系，全档移除——
-      // staggerStep = 0 且 staggerMaxIndex = 0。
-      for (int level = 1; level <= 3; level++) {
+      // ★ B6 · 动画专项 P1：`staggerOf` 超限曾返回 `Duration.zero` —— 超限项
+      //   t=0 就起播，而紧邻的第 `staggerMaxIndex` 项要等 `step × maxIndex`
+      //   （3 档 576ms / 6 档 1920ms）才起播，于是**第 17 / 33 项比前一项先出现**，
+      //   长列表看起来"倒序乱跳"。新语义：超限项钳制到本档上限时长，
+      //   于是 `staggerOf` 随 index **单调不减**；保守档（revealAll == false）
+      //   超限仍返回 `null` = 该项直接静态渲染（不参与动画，这是 1 档的设计）。
+      for (int level = 1; level <= 6; level++) {
         final BuildContext ctx = await pump(level);
+        final OgLOAnimQuality q = OgLOAnimQuality.of(level);
+        final bool revealAll = q.revealAll;
         expect(OgLAnim.staggerOf(ctx, 0), Duration.zero,
-            reason: '档位 $level 首项应零延迟（无错峰）');
-        // 按档位表实际语义断言：MD2 全档保守（revealAll 只有档位 3 为 true）。
-        final bool revealAll = OgLOAnimQuality.of(level).revealAll;
+            reason: '档位 $level 首项零延迟');
+        final Duration? over = OgLAnim.staggerOf(ctx, 200);
         if (revealAll) {
-          expect(OgLAnim.staggerOf(ctx, 200), Duration.zero,
-              reason: '档位 $level 全覆盖：尾部也有动画（零延迟无错峰）');
+          expect(over, q.staggerStep * q.staggerMaxIndex,
+              reason: '档位 $level 超限项必须钳制到本档最大错峰时长（不是 0）');
+          // 单调性：对所有 index，后项延迟不得小于前项。
+          Duration prev = Duration.zero;
+          for (int i = 0; i <= 40; i++) {
+            final Duration? d = OgLAnim.staggerOf(ctx, i);
+            expect(d, isNotNull, reason: '档位 $level 全覆盖：第 $i 项应有延迟');
+            final Duration cur = d ?? Duration.zero;
+            if (i > 0) {
+              expect(cur >= prev, isTrue,
+                  reason: '档位 $level 第 $i 项($cur) 不应早于第 ${i - 1} 项($prev)');
+            }
+            prev = cur;
+          }
         } else {
-          expect(OgLAnim.staggerOf(ctx, 200), isNull,
-              reason: '档位 $level 保守覆盖：尾部直接静态渲染');
+          expect(over, isNull, reason: '档位 $level 保守覆盖：尾部直接静态渲染');
         }
       }
 
       final BuildContext c0 = await pump(0);
       expect(OgLAnim.staggerOf(c0, 0), isNull, reason: '静默档不参与任何入场动画');
+
+      // 负索引永远不参与动画（哪怕在拉满档）。
+      final BuildContext c6 = await pump(6);
+      expect(OgLAnim.staggerOf(c6, -1), isNull, reason: '负索引不参与入场动画');
     });
   });
 }

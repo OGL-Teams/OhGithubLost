@@ -145,7 +145,7 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
           ),
           if (body.length > kOgLCommentFoldChars)
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 onPressed: () => setState(() => _expanded = !_expanded),
                 child: Text(_expanded

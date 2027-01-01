@@ -224,7 +224,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     ),
                     if (_form.submitError != null)
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: TextButton.icon(
                           onPressed: busy ? null : _submit,
                           icon: const Icon(OgLIcons.refresh),

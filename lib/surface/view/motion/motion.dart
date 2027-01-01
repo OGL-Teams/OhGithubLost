@@ -430,6 +430,15 @@ abstract final class OgLMotion {
   /// 的档位范围一致：`tool` 与单测会校验二者同步（见 [transitionCacheCovers]）。
   static const int transitionCacheLimit = 7;
 
+  /// 整页转场里**淡入**占视觉窗口的比例（`0 < fadeShare < 1`）。
+  ///
+  /// 为什么不是 1（= 淡入与位移同窗结束）：整页 `FadeTransition` 在
+  /// `0 < opacity < 1` 的每一帧都要开一次**全屏 `saveLayer`**（整页离屏
+  /// 合成），成本与"整页缩放"同级。`opacity == 1` 时 `FadeTransition`
+  /// 直接 `paintChild`、不建图层，所以淡入只走窗口前 40%，剩下的位移阶段
+  /// 免费。见 `_OgLSlideFadeTransitionsBuilder._fadedTween`。
+  static const double fadeShare = 0.4;
+
   /// 该档位是否落在过渡主题缓存范围内（供测试与自检使用）。
   static bool transitionCacheCovers(int level) =>
       level >= 0 && level < transitionCacheLimit;
@@ -537,9 +546,15 @@ class _OgLSlideFadeTransitionsBuilder extends PageTransitionsBuilder {
   late final CurveTween _movedTween =
       CurveTween(curve: Interval(0.0, _windowEnd, curve: curve));
 
-  /// 淡入与位移**同窗结束**（不再"先亮后滑"的错位）。
-  late final CurveTween _fadedTween =
-      CurveTween(curve: Interval(0.0, _windowEnd, curve: Curves.easeOut));
+  /// 淡入只在视觉窗口的前 [OgLMotion.fadeShare] 完成（`0 → 1`），之后恒为 1
+  /// （= 不再离屏合成）。位移仍按 [_movedTween] 走满窗口（刻意不再同窗结束）。
+  late final CurveTween _fadedTween = CurveTween(
+    curve: Interval(
+      0.0,
+      _windowEnd * OgLMotion.fadeShare,
+      curve: Curves.easeOut,
+    ),
+  );
 
   @override
   Widget buildTransitions<T>(

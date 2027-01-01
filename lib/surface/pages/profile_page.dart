@@ -609,15 +609,19 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(width: OgLSpace.sm),
-            // ★ 窄屏 / 3.2× 大字号：按钮可缩放，不挤爆标题行。
+            // ★ v29 B6：此前 `FittedBox` 包的是**整颗按钮** —— 320dp + 3.2×
+            //   字号的实测把按钮等比压回 ~35dp，命中区跌破 MD3 的 48dp。
+            //   现在只让**文字**缩放（`icon` 版按钮的 label 在框架里本就是
+            //   Flexible，拿到的是有界 maxWidth）；按钮自身按
+            //   filledButtonTheme 的 minimumSize(64×48) 撑高，不挤爆标题行。
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: _addAccount,
-                  icon: const Icon(OgLIcons.add, size: OgLIconSize.sm),
-                  label: Text(_t('addAccount')),
+              child: FilledButton.tonalIcon(
+                onPressed: _addAccount,
+                icon: const Icon(OgLIcons.add, size: OgLIconSize.sm),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(_t('addAccount')),
                 ),
               ),
             ),
@@ -714,7 +718,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: OgLStatusPill(_t('currentAccount')),
                     ),
                   ),

@@ -413,7 +413,7 @@ extension on _SettingsPageState {
                           ),
                   ),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: Padding(
                       padding: const EdgeInsets.only(
                         right: OgLSpace.sm,
@@ -443,7 +443,7 @@ extension on _SettingsPageState {
           0,
         ),
         child: Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(text, style: theme.textTheme.labelLarge),
         ),
       );

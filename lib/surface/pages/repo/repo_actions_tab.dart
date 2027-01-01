@@ -159,8 +159,8 @@ class _RepoActionsTabState extends State<RepoActionsTab> {
                             'failure': repoT('runFailed'),
                           }.entries)
                             Padding(
-                              padding:
-                                  const EdgeInsets.only(right: OgLSpace.sm),
+                              padding: const EdgeInsetsDirectional.only(
+                                  end: OgLSpace.sm),
                               child: ChoiceChip(
                                 label: Text(entry.value),
                                 selected: _filter == entry.key,

@@ -868,7 +868,7 @@ class _SettingsInsetDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: OgLSpace.lg),
+        padding: const EdgeInsetsDirectional.only(start: OgLSpace.lg),
         child: OgLDivider(
           height: height,
           color: Theme.of(context).colorScheme.outlineVariant,

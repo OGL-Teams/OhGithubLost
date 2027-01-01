@@ -537,7 +537,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
               children: <Widget>[
                 if (widget.surface.isRangedDownload(task.id))
                   Padding(
-                    padding: const EdgeInsets.only(right: OgLSpace.sm),
+                    padding: const EdgeInsetsDirectional.only(end: OgLSpace.sm),
                     child: Tooltip(
                       message: _t('multiConnection'),
                       child: Icon(
@@ -597,6 +597,9 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                       child: Text(
                         errorLine,
                         maxLines: 3,
+                        // ★ v29 B6：此前 `maxLines: 3` 无 overflow → 第 4 行起
+                        //   被静默裁掉，看不出还有后文；补 ellipsis。
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.error,
                         ),

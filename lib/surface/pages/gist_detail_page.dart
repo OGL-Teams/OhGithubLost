@@ -525,7 +525,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                       if (detail.htmlUrl.isNotEmpty) ...<Widget>[
                         const SizedBox(height: OgLSpace.sm),
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: TextButton.icon(
                             onPressed: () {
                               unawaited(

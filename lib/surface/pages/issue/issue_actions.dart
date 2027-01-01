@@ -41,7 +41,7 @@ Future<String> ogLIssueOverflowAction({
                     OgLSpace.sm,
                   ),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       ogLIssueT('menu'),
                       style: Theme.of(sheetContext).textTheme.titleMedium,

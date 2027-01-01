@@ -28,6 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../../core/i18n/og_l_i18n.dart';
+import '../../async/progress_ring.dart';
 import '../../theme.dart';
 import '../../tokens/og_l_font.dart';
 import '../../tokens/og_l_radius.dart';
@@ -471,7 +472,7 @@ class _ReadmeImage extends StatelessWidget {
             bytes,
             cacheWidth: _targetWidth(context),
             fit: BoxFit.contain,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             semanticLabel: alt.isEmpty ? null : alt,
           ),
         ),
@@ -534,7 +535,7 @@ class _ReadmeImage extends StatelessWidget {
           child: Image.network(
             _url.toString(),
             fit: BoxFit.contain,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             // 外链图此前没有 cacheWidth：超大图全尺寸解码会 OOM。
             cacheWidth: _targetWidth(context),
             semanticLabel: alt.isEmpty ? null : alt,
@@ -574,17 +575,13 @@ class _ReadmeImage extends StatelessWidget {
       );
 }
 
-/// 图片加载中的小指示。
+/// 图片加载中的小指示（减少动效下由 [OgLProgressRing] 退化为静态弧）。
 class _ReadmeImageSpinner extends StatelessWidget {
   const _ReadmeImageSpinner();
 
   @override
   Widget build(BuildContext context) => const Padding(
         padding: EdgeInsets.symmetric(vertical: OgLSpace.sm),
-        child: SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        child: OgLProgressRing(size: 18, strokeWidth: 2),
       );
 }

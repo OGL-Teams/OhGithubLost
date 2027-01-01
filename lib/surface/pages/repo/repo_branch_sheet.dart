@@ -231,7 +231,7 @@ class _RepoBranchSheetState extends State<RepoBranchSheet> {
                                 Flexible(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: OgLStatusPill(repoT('defaultLabel')),
                                   ),
                                 ),

@@ -773,7 +773,7 @@ class _DiscoverPageState extends State<DiscoverPage>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: OgLSpace.lg),
+              padding: const EdgeInsetsDirectional.only(end: OgLSpace.lg),
               child: TextButton(
                 onPressed: _markingAllFeed
                     ? null

@@ -12,6 +12,7 @@ import '../tokens/og_l_radius.dart';
 import '../tokens/og_l_space.dart';
 import '../widgets/rows/og_l_list.dart';
 import 'async_source.dart';
+import 'progress_ring.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -108,20 +109,27 @@ class AsyncView<T> extends StatelessWidget {
             }
             final T value = data as T;
             final String? soft = controller.softError;
+            final Widget content = builder(context, value);
             if (soft == null) {
-              return _enterData(builder(context, value));
+              return _enterData(content);
             }
-            return Column(
-              children: <Widget>[
-                OgLAsyncSoftErrorBar(
-                  message: soft,
-                  onDismiss: controller.dismissError,
-                ),
-                if (fill)
-                  Expanded(child: _enterData(builder(context, value)))
-                else
-                  _enterData(builder(context, value)),
-              ],
+            // ★ B6 · 动画专项 P1（报告 §2.3a-1 / §2.6 S-1）：软错误条**放进
+            //   数据区内部**，外层恒为同一个 `_enterData(...)`（同一个
+            //   `OgLReveal` 实例）。此前有软错时返回 `Column[条, Expanded(数据)]`
+            //   —— 数据区的 Element 从顶层挪到 Column 第二个子节点 → 重建 →
+            //   **整片数据重播入场**；点掉软错条又重播一次（每次刷新失败都闪）。
+            //   现在只换 reveal 的 child，State（`_shown`）保留 → 不重播。
+            return _enterData(
+              Column(
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                children: <Widget>[
+                  OgLAsyncSoftErrorBar(
+                    message: soft,
+                    onDismiss: controller.dismissError,
+                  ),
+                  if (fill) Expanded(child: content) else content,
+                ],
+              ),
             );
           }
           final String? failure = controller.error;
@@ -665,16 +673,19 @@ class OgLAsyncSliver<T> extends StatelessWidget {
             //   的行为不一致。SliverMainAxisGroup 把提示条与列表并列，
             //   不破坏 SliverList 的懒加载。
             final String? soft = controller.softError;
-            if (soft == null) {
-              return list;
-            }
+            // ★ B6 · 动画专项 P1：软错条所在的外层 sliver 结构**恒为同一个**
+            //   （无软错时放一条零高占位），避免软错出现/消失时把 `SliverList`
+            //   从"顶层"挪到 `SliverMainAxisGroup` 的子节点里 —— 那会让可见行的
+            //   Element 重建，行内的 `OgLReveal` 状态丢失、整屏重播入场。
             return SliverMainAxisGroup(
               slivers: <Widget>[
                 SliverToBoxAdapter(
-                  child: OgLAsyncSoftErrorBar(
-                    message: soft,
-                    onDismiss: controller.dismissError,
-                  ),
+                  child: soft == null
+                      ? const SizedBox.shrink()
+                      : OgLAsyncSoftErrorBar(
+                          message: soft,
+                          onDismiss: controller.dismissError,
+                        ),
                 ),
                 list,
               ],
@@ -738,6 +749,7 @@ class OgLAsyncSliver<T> extends StatelessWidget {
 /// 此前 15 处各写各的：`strokeWidth` 2 / 2.5 / 默认、尺寸有的 24 有的不写，
 /// 观感不齐；默认尺寸的 `CircularProgressIndicator` 是 36dp，放进列表行
 /// 会把行高撑开。这里固定为 20dp / 2.4dp 描边（视觉重量与 16dp 图标相当）。
+/// 减少动效时由 [OgLProgressRing] 自动退化为静态弧（不再无限旋转）。
 class OgLInlineSpinner extends StatelessWidget {
   /// 创建。
   const OgLInlineSpinner({
@@ -764,11 +776,7 @@ class OgLInlineSpinner extends StatelessWidget {
         // 进度条自身的百分比语义对小尺寸行内环没有意义，整块收敛成
         // 一条「加载」公告（v28 · U5）。
         child: ExcludeSemantics(
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(strokeWidth: strokeWidth),
-          ),
+          child: OgLProgressRing(size: size, strokeWidth: strokeWidth),
         ),
       );
 }

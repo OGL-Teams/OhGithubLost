@@ -324,27 +324,40 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           if (hasOwner)
             Row(
               children: <Widget>[
-                InkWell(
-                  onTap: () => unawaited(
-                    _openUser(widget.ownerLogin),
-                  ),
-                  customBorder: const StadiumBorder(),
-                  child: ClipOval(
-                    child: widget.ownerAvatarUrl != null &&
-                            widget.ownerAvatarUrl!.isNotEmpty
-                        ? Image.network(
-                            widget.ownerAvatarUrl!,
-                            width: OgLIconSize.xl,
-                            height: OgLIconSize.xl,
-                            fit: BoxFit.cover,
-                            semanticLabel: widget.ownerLogin,
-                            errorBuilder:
-                                (BuildContext _, Object __, StackTrace? ___) =>
-                                    const Icon(OgLIcons.personOutline,
-                                        size: OgLIconSize.xl),
-                          )
-                        : const Icon(OgLIcons.personOutline,
-                            size: OgLIconSize.xl),
+                // ★ v29 B6（可达性 P0）：24dp 头像可点件 → 视觉仍是 24dp（xl），
+                //   外层撑出 48×48 命中区，并把 `@login` 作为读屏 label。
+                Semantics(
+                  button: true,
+                  label: widget.ownerLogin,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => unawaited(
+                      _openUser(widget.ownerLogin),
+                    ),
+                    customBorder: const StadiumBorder(),
+                    child: SizedBox(
+                      width: OgLSpace.huge,
+                      height: OgLSpace.huge,
+                      child: Center(
+                        child: ClipOval(
+                          child: widget.ownerAvatarUrl != null &&
+                                  widget.ownerAvatarUrl!.isNotEmpty
+                              ? Image.network(
+                                  widget.ownerAvatarUrl!,
+                                  width: OgLIconSize.xl,
+                                  height: OgLIconSize.xl,
+                                  fit: BoxFit.cover,
+                                  semanticLabel: widget.ownerLogin,
+                                  errorBuilder: (BuildContext _, Object __,
+                                          StackTrace? ___) =>
+                                      const Icon(OgLIcons.personOutline,
+                                          size: OgLIconSize.xl),
+                                )
+                              : const Icon(OgLIcons.personOutline,
+                                  size: OgLIconSize.xl),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: OgLSpace.sm),
@@ -521,7 +534,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           const SizedBox(height: OgLSpace.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               '$value',
               style: theme.textTheme.titleLarge?.copyWith(

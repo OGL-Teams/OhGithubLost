@@ -359,8 +359,9 @@ class _OgLSearchRepoCardState extends State<OgLSearchRepoCard> {
                       // ★ IN-02：动作面板必须有**可见入口**——旧实现只留
                       //   onLongPress，桌面鼠标没有长按习惯 → 事实不可达。
                       //   双入口模式对齐 issue_page 评论操作（长按 + IconButton）。
+                      // ★ v29 B6：去掉 `VisualDensity.compact`（IconButton 命中区
+                      //   被削到 40dp）；48dp 由 iconButtonTheme 的 minTouch 兜底。
                       IconButton(
-                        visualDensity: VisualDensity.compact,
                         icon: const Icon(OgLIcons.moreHoriz,
                             size: OgLIconSize.md),
                         tooltip: OgLI18n.instance.t('search_page', 'actions'),

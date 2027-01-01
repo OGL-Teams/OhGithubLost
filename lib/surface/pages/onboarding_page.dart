@@ -327,7 +327,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           if (permissionPending)
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.only(right: OgLSpace.sm),
+                padding: const EdgeInsetsDirectional.only(end: OgLSpace.sm),
                 child: Text(
                   _t('detectingPermissions'),
                   maxLines: 2,
@@ -460,7 +460,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       Text(info.rationale, style: theme.textTheme.bodySmall),
                       const SizedBox(height: OgLSpace.sm),
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: FilledButton.tonal(
                           onPressed: _busyPermission == null && !info.ready
                               ? () => _request(info)

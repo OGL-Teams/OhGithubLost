@@ -696,8 +696,9 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
                         )
                       : const Icon(OgLIcons.saveOutlined, size: OgLIconSize.md),
                   label: Text(_t('save')),
+                  // ★ v29 B6：去掉 `VisualDensity.compact`（会把 48dp 按钮削到
+                  //   40dp 命中区）；高度由 filledButtonTheme 的 minButton(64×48) 兜底。
                   style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
                     backgroundColor: _saveHighlighted
                         ? theme.colorScheme.primaryContainer
                         : theme.colorScheme.surfaceContainerHighest,

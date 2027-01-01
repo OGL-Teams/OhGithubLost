@@ -910,7 +910,7 @@ class _IssuePageState extends State<IssuePage> {
                       OgLSpace.sm,
                     ),
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         _t('commentMenu'),
                         style: Theme.of(sheetContext).textTheme.titleMedium,
@@ -1411,7 +1411,7 @@ class _IssuePageState extends State<IssuePage> {
                     ),
                     const SizedBox(height: OgLSpace.sm),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: FilledButton(
                         onPressed: (_posting || _viewerLogin.isEmpty || _locked)
                             ? null

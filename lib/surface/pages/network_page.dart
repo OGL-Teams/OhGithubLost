@@ -269,7 +269,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: OgLSpace.sm,

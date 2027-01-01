@@ -97,8 +97,18 @@ abstract final class OgLIcons {
   /// 通过（空心圆勾）。
   static const IconData checkCircleOutline = Icons.check_circle_outline;
 
-  /// 右向尖括号（进入下一级）。
-  static const IconData chevronRight = Icons.chevron_right;
+  /// 行尾尖括号（进入下一级 / 可点行尾指示）。
+  ///
+  /// ★ v29 B6（RTL）：`Icons.chevron_right` 的 `matchTextDirection` 是
+  /// `false` → `ar` / `he` 下箭头仍指向右，与"进入下一级"的方向语义相反。
+  /// 这里复用同一个字形（codePoint / 字体不变 → LTR 零视觉漂移），只把
+  /// `matchTextDirection` 置真：`Icon` 在 RTL 下自动左右镜像。
+  static const IconData chevronRight = IconData(
+    Icons.chevron_right.codePoint,
+    fontFamily: Icons.chevron_right.fontFamily,
+    fontPackage: Icons.chevron_right.fontPackage,
+    matchTextDirection: true,
+  );
 
   /// 圆点 / 状态小圆点。
   static const IconData circle = Icons.circle;

@@ -892,16 +892,16 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
                       runSpacing: OgLSpace.xxs,
                       children: <Widget>[
                         for (final String topic in _topicsValue)
-                          Chip(
-                            label: Text(topic),
-                            visualDensity: VisualDensity.compact,
-                          ),
+                          // ★ v29 B6：去掉 `VisualDensity.compact`（Chip 是高密
+                          //   度文字标签，但 compact 会连默认高度一起削掉 8dp；
+                          //   走默认密度即可，无需 minSize 兜底）。
+                          Chip(label: Text(topic)),
                       ],
                     ),
             ),
             const SizedBox(height: OgLSpace.md),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 onPressed: _busy ? null : _saveBasic,
                 child: Text(repoT('saveBasicInfo')),
@@ -1078,7 +1078,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
             ),
             const SizedBox(height: OgLSpace.sm),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.tonal(
                 onPressed: _busy ? null : _saveCname,
                 child: Text(repoT('saveCname')),

@@ -62,7 +62,7 @@ class OgLIssuesFilterChips extends StatelessWidget {
             children: <Widget>[
               for (int index = 0; index < labels.length; index++)
                 Padding(
-                  padding: const EdgeInsets.only(right: OgLSpace.sm),
+                  padding: const EdgeInsetsDirectional.only(end: OgLSpace.sm),
                   child: FilterChip(
                     key: ValueKey<String>('issues-chip-$index'),
                     label: Text(labels[index]),

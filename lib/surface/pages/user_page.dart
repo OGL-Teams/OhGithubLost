@@ -446,9 +446,9 @@ class _UserPageState extends State<UserPage> {
               ),
               child: ExcludeSemantics(
                 child: Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Padding(
-                    padding: const EdgeInsets.only(right: OgLSpace.lg),
+                    padding: const EdgeInsetsDirectional.only(end: OgLSpace.lg),
                     child: Icon(
                       OgLIcons.person,
                       size: _kCoverGlyph,

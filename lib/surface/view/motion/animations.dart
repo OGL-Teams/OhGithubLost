@@ -11,8 +11,10 @@
 ///    - 档位 `3` 拉满（淡入 + 较大位移 + 轻微缩放 + 最广错峰）。
 ///
 /// 另外：**入场动画按档位限项**。长列表里给每一项都挂动画，代价随行数线性增长，
-/// 这正是"列表滑动发涩"的常见来源；[OgLAnim.staggerOf] 对超出档位上限的序号返回
-/// `null`，[OgLReveal] 见到 `null` 就**直接渲染**（不进入动画）。
+/// 这正是"列表滑动发涩"的常见来源；[OgLAnim.staggerOf] 对超出档位上限的序号
+/// 返回 `null`（保守档 = **该项不参与动画**）或**钳制到本档最大错峰时长**
+/// （全覆盖档，保证"每个控件都动"且**顺序单调**），[OgLReveal] 见到 `null`
+/// 就直接静态渲染（不进入动画）。
 library;
 
 import 'dart:async';
@@ -117,10 +119,17 @@ abstract final class OgLAnim {
   static Duration sheetDuration(BuildContext context) =>
       quality(context).sheetDuration;
 
-  /// 列表错峰延迟；**超出本档上限返回 `null` = 该项不参与动画**。
+  /// 列表错峰延迟（**单调不减**）；超出本档错峰上限的项钳制到上限时长。
   ///
-  /// 返回 `null` 而不是"给一个很大的延迟"，是为了让调用方**立刻静态渲染**，
-  /// 避免长列表尾部一堆项同时起动画。
+  /// - 静默档 / `index < 0` → `null`（该项不参与入场动画）；
+  /// - 保守档位（`revealAll == false`，1 档）超限 → `null`（尾部直接静态渲染）；
+  /// - 全覆盖档位（`revealAll == true`）超限 → **钳制到 `step × maxIndex`**。
+  ///
+  /// ★ B6 · 动画专项 P1（报告 §2.3b / 清单 3）：超限项此前返回 [Duration.zero]，
+  ///   于是它们 t=0 就起播，而紧邻的第 `staggerMaxIndex` 项要到
+  ///   `step × maxIndex` 才起播（3 档 576ms、6 档 1920ms）——**第 17 / 33 项
+  ///   比它前一项先出现**，长列表看起来"倒序乱跳"。钳制后 `staggerOf` 随
+  ///   `index` 单调不减：尾部一批项同时出现，不会抢跑到前面去。
   static Duration? staggerOf(BuildContext context, int index) {
     final OgLOAnimQuality q = quality(context);
     if (!q.animates || index < 0) {
@@ -129,9 +138,9 @@ abstract final class OgLAnim {
     if (index <= q.staggerMaxIndex) {
       return q.staggerStep * index;
     }
-    // 超出"错峰"范围：全覆盖档位（2 / 3）**仍然参与动画**（只是不再错峰），
-    // 保证"每个控件都有动画"；只有保守档位（1）才让尾部直接静态渲染。
-    return q.revealAll ? Duration.zero : null;
+    // 超出"错峰"范围：全覆盖档位仍参与动画，但**延迟取本档上限**（不再回 0）；
+    // 保守档位让尾部直接静态渲染，避免长列表尾部一堆项同时起动画。
+    return q.revealAll ? q.staggerStep * q.staggerMaxIndex : null;
   }
 
   /// **覆盖面**：是否每个控件都参与入场动画。

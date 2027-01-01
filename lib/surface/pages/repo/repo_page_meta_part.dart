@@ -79,46 +79,52 @@ extension on _RepoPageState {
         color: scheme.surfaceContainerLow,
         borderRadius: OgLRadius.cXl,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: OgLRadius.cXl,
-          onTap: () => unawaited(_openInsights()),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              OgLSpace.md,
-              OgLSpace.sm,
-              OgLSpace.sm,
-              OgLSpace.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                OgLRepoGitAvatar(
-                  login: _repo.owner.login,
-                  avatarUrl: _repo.owner.avatarUrl,
-                  size: OgLIconSize.xl,
-                  onTap: () => unawaited(_openUser(_repo.owner.login)),
-                ),
-                const SizedBox(width: OgLSpace.sm),
-                Expanded(
-                  // 单行策略：内部按固有宽度排版，放不下就整体等比缩小
-                  //（320dp + 3.2× 字号下永不溢出，也不换行）。
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        for (int i = 0; i < stats.length; i++) ...<Widget>[
-                          if (i > 0) const SizedBox(width: OgLSpace.sm),
-                          stats[i],
+        // ★ v29 B6（无障碍）：整条 stats 卡可点进 insights，但缺 `button`
+        //   语义 → 读屏只念内容不听出「可点」。补一行 Semantics 即可（内容
+        //   仍由子节点念，不 exclude）。
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            borderRadius: OgLRadius.cXl,
+            onTap: () => unawaited(_openInsights()),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.md,
+                OgLSpace.sm,
+                OgLSpace.sm,
+                OgLSpace.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  OgLRepoGitAvatar(
+                    login: _repo.owner.login,
+                    avatarUrl: _repo.owner.avatarUrl,
+                    size: OgLIconSize.xl,
+                    onTap: () => unawaited(_openUser(_repo.owner.login)),
+                  ),
+                  const SizedBox(width: OgLSpace.sm),
+                  Expanded(
+                    // 单行策略：内部按固有宽度排版，放不下就整体等比缩小
+                    //（320dp + 3.2× 字号下永不溢出，也不换行）。
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          for (int i = 0; i < stats.length; i++) ...<Widget>[
+                            if (i > 0) const SizedBox(width: OgLSpace.sm),
+                            stats[i],
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: OgLSpace.xxs),
-                Icon(OgLIcons.chevronRight,
-                    size: OgLIconSize.sm, color: accent),
-              ],
+                  const SizedBox(width: OgLSpace.xxs),
+                  Icon(OgLIcons.chevronRight,
+                      size: OgLIconSize.sm, color: accent),
+                ],
+              ),
             ),
           ),
         ),

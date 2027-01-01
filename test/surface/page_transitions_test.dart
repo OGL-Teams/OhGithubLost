@@ -88,6 +88,45 @@ void main() {
     });
   }
 
+  for (final int level in <int>[1, 2, 3]) {
+    testWidgets('档位 $level：淡入在视觉窗口前段就结束（中段不再整页离屏合成）',
+        (WidgetTester tester) async {
+      // ★ B6 · 动画专项 P1（报告 §2.4 / R-2）：整页 `FadeTransition` 在
+      //   `0 < opacity < 1` 的每一帧都要开一次全屏 `saveLayer`。此前淡入与
+      //   位移同窗结束 → 整个视觉窗口都在付这笔钱（6 档 ≈ 255ms）。
+      //   新语义：淡入只走视觉窗口的前 `fadeShare`（0.4），之后恒为 1.0
+      //   （`opacity == 1` 时 `FadeTransition` 不建图层）→ 剩余位移阶段免费。
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (BuildContext ctx) {
+              context = ctx;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      // 路线时间线的中点：此时淡入早已完成（0.5 > window × fadeShare）。
+      // 用 Directionality 而不是 MaterialApp：不要引入路由自身的过渡动画。
+      final Widget mid = _transition(_builderFor(level), context, 0.5);
+      await tester.pumpWidget(
+        Directionality(textDirection: TextDirection.ltr, child: mid),
+      );
+      for (final Element fade in find.byType(FadeTransition).evaluate()) {
+        final FadeTransition widget = fade.widget as FadeTransition;
+        expect(widget.opacity.value, 1.0,
+            reason: '档位 $level 在时间线中点不得处于半透明（会每帧全屏 saveLayer）');
+      }
+    });
+  }
+
+  test('淡入只占视觉窗口的前一段（fadeShare 严格小于 1）', () {
+    expect(OgLMotion.fadeShare, greaterThan(0));
+    expect(OgLMotion.fadeShare, lessThan(1));
+  });
+
   test('视觉窗口逐档增大，且都小于 1（"实际运动"一定比路线时间线短）', () {
     final double w1 = OgLOAnimQuality.of(1).transitionWindow;
     final double w2 = OgLOAnimQuality.of(2).transitionWindow;

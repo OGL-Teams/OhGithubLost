@@ -847,7 +847,7 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
               padding: const EdgeInsets.fromLTRB(
                   OgLSpace.md, OgLSpace.sm, OgLSpace.md, 0),
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   _operationStatus,
                   style: theme.textTheme.bodySmall,

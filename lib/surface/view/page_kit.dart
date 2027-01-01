@@ -16,6 +16,7 @@ import './widgets/forms/og_l_form_error.dart';
 import './widgets/rows/flat_list.dart';
 import 'async/async_source.dart';
 import 'async/async_view.dart';
+import 'async/progress_ring.dart';
 import 'forms/form_source.dart';
 import 'og_l_app_bar.dart';
 import 'refresh_indicator.dart';
@@ -315,10 +316,7 @@ class OgLFormSection extends StatelessWidget {
                         }
                       },
                 icon: controller.busy
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const OgLProgressRing(size: 16, strokeWidth: 2)
                     : Icon(submitIcon ?? OgLIcons.check),
                 label: Text(
                   controller.busy
