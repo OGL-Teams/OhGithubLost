@@ -18,7 +18,7 @@ void main() {
       File('lib/surface/pages/download_task_parts.dart').readAsStringSync();
 
   test('B1：列表行带稳定 Key（绑任务 id），防插入/重排串行状态', () {
-    expect(page, contains("key: ValueKey<String>('dl-${task.id}')"),
+    expect(page, contains(r"key: ValueKey<String>('dl-${task.id}')"),
         reason: 'OgLReveal 必须有绑任务 id 的 Key（无 Key 时按位置复用 Element）');
   });
 

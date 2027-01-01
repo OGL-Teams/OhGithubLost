@@ -8,6 +8,7 @@
 /// 好让 `test/surface/discover_card_test.dart` 直接单测兜底分支。
 library;
 
+import '../../controller/format/gh_format.dart';
 import '../../types.dart';
 
 /// 卡片种类。
