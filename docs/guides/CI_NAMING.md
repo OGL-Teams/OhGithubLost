@@ -51,3 +51,8 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 `FAIL: doc_sync_gate` 进严格模式汇总）；`build.yml` release job 的 step
 `Doc sync gate (release)`（`tool/doc_sync_gate.py --release-check --fatal`，紧跟 Checkout，
 不通过即不创建 GitHub Release）。
+
+## Android 版本护栏（v29 修订）
+
+- `--split-per-abi` 时 Flutter 会给 versionCode 加 ABI 偏移：`armeabi-v7a +1000`、`arm64-v8a +2000`、`x86_64 +4000`（universal APK 不加）。`build.yml` 的「Check Android version name」按文件名推出偏移后再比对（基准 = `inputs.version_number`）。
+- AAB 的版本回读优先 `output-metadata.json`，缺失时退回 AGP 合并后的 `AndroidManifest.xml`（`merged_manifests*/release`）；两者都找不到即报错，不静默放行。

@@ -671,8 +671,18 @@ jobs:
               echo "::error::APK versionName 与发布版本不一致：$GOT != $WANT（$APK）"
               exit 1
             fi
-            if [ "$CODE" != "$WANT_NUM" ]; then
-              echo "::error::APK versionCode 与发布版本不一致：$CODE != $WANT_NUM（$APK）"
+            # ★ v29：`--split-per-abi` 时 Flutter 会按 ABI 给 versionCode 加偏移
+            #   （实测 29.0.0 基准 290000 → armeabi-v7a 291000 / arm64-v8a 292000 /
+            #   x86_64 294000；universal 不加），所以期望值 = 基准 + ABI 偏移。
+            ABI_OFFSET=0
+            case "$APK" in
+              *armeabi-v7a*) ABI_OFFSET=1000 ;;
+              *arm64-v8a*) ABI_OFFSET=2000 ;;
+              *x86_64*) ABI_OFFSET=4000 ;;
+            esac
+            WANT_CODE=$((WANT_NUM + ABI_OFFSET))
+            if [ "$CODE" != "$WANT_CODE" ]; then
+              echo "::error::APK versionCode 与发布版本不一致：$CODE != $WANT_CODE（$WANT_NUM+偏移$ABI_OFFSET，$APK）"
               exit 1
             fi
           done
@@ -688,19 +698,49 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          META="build/app/outputs/bundle/release/output-metadata.json"
-          [ -f "$META" ] || { echo "::error::未找到 $META，无法回读 AAB 版本"; exit 1; }
-          python3 - "$META" "$WANT" "$WANT_NUM" <<'PY'
-          import json, sys
-          meta, want_name, want_code = sys.argv[1], sys.argv[2], int(sys.argv[3])
-          els = json.load(open(meta, encoding='utf-8')).get('elements') or []
-          assert els, 'output-metadata.json 没有 elements'
-          for e in els:
-              got_name, got_code = str(e.get('versionName')), int(e.get('versionCode'))
-              print('AAB=%s versionName=%s versionCode=%s 期望=%s/%s'
-                    % (e.get('outputFile'), got_name, got_code, want_name, want_code))
-              assert got_name == want_name, 'AAB versionName 不一致：%s != %s' % (got_name, want_name)
-              assert got_code == want_code, 'AAB versionCode 不一致：%s != %s' % (got_code, want_code)
+          # ★ v29：AGP 8 的 Flutter 模板不再产出 output-metadata.json（实测 2027-01-01
+          #   v29.0.0 发布时缺失 → 护栏误红）。改为三级回读：
+          #   ① output-metadata.json（存在则用）→ ② 合并后的 AndroidManifest.xml
+          #   （plain XML，AGP 一定产出）→ ③ 都没有则报错，绝不静默放行。
+          python3 - "$WANT" "$WANT_NUM" <<'PY'
+          import glob, json, os, re, sys
+          want_name, want_code = sys.argv[1], int(sys.argv[2])
+          got = None  # (name, code, source)
+          meta = 'build/app/outputs/bundle/release/output-metadata.json'
+          if os.path.exists(meta):
+              els = json.load(open(meta, encoding='utf-8')).get('elements') or []
+              if els:
+                  e = els[0]
+                  got = (str(e.get('versionName')), int(e.get('versionCode')), meta)
+          if got is None:
+              pats = [
+                  'build/app/intermediates/merged_manifests*/**/AndroidManifest.xml',
+                  'build/app/intermediates/merged_manifest*/**/AndroidManifest.xml',
+                  'build/app/intermediates/packaged_manifests*/**/AndroidManifest.xml',
+              ]
+              cands = []
+              for pat in pats:
+                  cands.extend(glob.glob(pat, recursive=True))
+              cands = [p for p in cands if 'release' in p.lower()]
+              cands.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+              for p in cands:
+                  txt = open(p, encoding='utf-8', errors='replace').read()
+                  m = re.search(r'<manifest[^>]*>', txt, re.S)
+                  if not m:
+                      continue
+                  head = m.group(0)
+                  vc = re.search(r'android:versionCode="([0-9]+)"', head)
+                  vn = re.search(r'android:versionName="([^"]*)"', head)
+                  if vc and vn:
+                      got = (vn.group(1), int(vc.group(1)), p)
+                      break
+          assert got is not None, (
+              '无法回读 AAB 版本（output-metadata.json 与 merged manifest 都找不到）')
+          got_name, got_code, src = got
+          print('AAB versionName=%s versionCode=%s 期望=%s/%s 来源=%s'
+                % (got_name, got_code, want_name, want_code, src))
+          assert got_name == want_name, 'AAB versionName 不一致：%s != %s' % (got_name, want_name)
+          assert got_code == want_code, 'AAB versionCode 不一致：%s != %s' % (got_code, want_code)
           print('AAB 版本护栏通过')
           PY
 
