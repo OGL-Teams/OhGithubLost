@@ -1,0 +1,129 @@
+# ============================================================================
+# OGL · ARM64 托管 runner 测试腿（ubuntu-24.04-arm）
+#
+# 目的：在**真 ARM64 主机**上跑一遍单元测试与 UI 渲染矩阵，补上
+#       `ci.yml` 只有 x86_64 的盲区（ARM 上曾出现的 native 数值/FFI/端序差异
+#       在 x64 上永远测不出来）。
+#
+# 合规边界（GitHub Actions 使用条款）：
+#   · 本工作流只做**本仓库的构建与测试**（checkout → pub get → flutter test），
+#     不做任何常驻服务、隧道、代理或对外监听 —— 那是 AUP 明确禁止的用法；
+#   · 托管 runner 无公网入站、跑完即毁，本身也不适合当调试服务器；
+#   · 公开仓库的日志与 artifact 对外可见：**不注入任何 secret**（截图测试在
+#     无令牌时自动回落脚本化假件，见 test/screenshots/screenshot_matrix_test.dart）。
+#
+# 触发：
+#   · workflow_dispatch —— 手动跑（默认）；
+#   · push(main) —— 只在 lib/test/pubspec/tool/本文件 变更时触发；
+#   · 每周一 03:17 UTC —— 抓 SDK / 依赖漂移（arm64 上没有官方 SDK 归档，
+#     Flutter 走 git clone，上游改动只能在定时跑里暴露）。
+#
+# 为什么不用 subosito/flutter-action：该 action 在 arm64 宿主上没有官方 SDK
+# 归档（build.yml 已实证），只能 git clone；这里沿用 build.yml 的做法 + 缓存。
+# ============================================================================
+name: arm64-ci
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'analysis_options.yaml'
+      - 'tool/**'
+      - '.github/workflows/arm64-ci.yml'
+  workflow_dispatch:
+  schedule:
+    # 每周一 03:17 UTC（北京时间 11:17）—— 抓上游 SDK / 依赖漂移。
+    - cron: '17 3 * * 1'
+
+concurrency:
+  group: arm64-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.5'
+  # arm64 宿主上 git 方式安装的 Flutter SDK 位置（缓存键与 build.yml 对齐）。
+  FLUTTER_SDK_GIT_DIR: ~/flutter-sdk
+
+jobs:
+  arm64-test:
+    name: arm64-test (ubuntu-24.04-arm)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # 缓存 clone 出来的 Flutter SDK（arm64 无官方归档，首次 clone + 自编译
+      # 工具链实测 30~120s；缓存后直接跳过）。
+      - name: Cache Flutter SDK (arm64)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.FLUTTER_SDK_GIT_DIR }}
+          key: flutter-sdk-git-${{ env.FLUTTER_VERSION }}-linux-arm64
+
+      - name: Set up Flutter (arm64 host)
+        shell: bash
+        run: |
+          if [ -x "$HOME/flutter-sdk/bin/flutter" ]; then
+            echo "命中 Flutter SDK 缓存：$HOME/flutter-sdk"
+          else
+            git clone --depth 1 --branch ${{ env.FLUTTER_VERSION }} \
+              https://github.com/flutter/flutter.git "$HOME/flutter-sdk"
+          fi
+          echo "$HOME/flutter-sdk/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter version
+        run: |
+          flutter --version
+          echo "host arch: $(uname -m)"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Unit tests (arm64)
+        # OGL_SCREENSHOTS=1 让截图矩阵把页面真实渲染成 PNG 落盘（build/ui_shots/），
+        # 顺手验证 ARM 上的渲染链路。**不注入 OGL_SCREENSHOT_TOKEN**：公开仓库
+        # 的日志/产物对所有人可见，令牌绝不能经这里。
+        env:
+          OGL_SCREENSHOTS: '1'
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee /tmp/arm64_test.log
+
+      - name: Write job summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## ARM64 测试结果（ubuntu-24.04-arm）"
+            echo ""
+            echo "- runner 架构：\`$(uname -m)\`"
+            echo "- Flutter：\`${FLUTTER_VERSION}\`"
+            echo ""
+            echo "### tail（末 40 行）"
+            echo '```text'
+            tail -n 40 /tmp/arm64_test.log 2>/dev/null || echo '(无日志)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload arm64 UI screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arm64-ui-shots
+          path: build/ui_shots/*.png
+          if-no-files-found: warn
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arm64-test-log
+          path: /tmp/arm64_test.log
+          if-no-files-found: warn

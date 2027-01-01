@@ -58,14 +58,21 @@ P0/P1 计数取自各交叉报告**确证并裁决后**的口径（原始发现�
 | 3 | `surface/controller`；`surface/view` + settings / profile / about / drafts / license；导航 · 跨层数据流 · 错误文案 | [`b3a_controller.md`](audits/audit15/b3a_controller.md) · [`b3b_view_settings.md`](audits/audit15/b3b_view_settings.md) · [`b3c_nav_flow.md`](audits/audit15/b3c_nav_flow.md) |
 | 4 | 并发与竞态；生命周期与资源泄漏；状态机与边界 | [`b4a_concurrency.md`](audits/audit15/b4a_concurrency.md) · [`b4b_lifecycle.md`](audits/audit15/b4b_lifecycle.md) · [`b4c_states.md`](audits/audit15/b4c_states.md) |
 | 5 | 发布 · 构建 · CI（`tool/*.py` 门禁脚本、`.github/workflows/*`、文档事实一致性） | [`b5_release_ci.md`](audits/audit15/b5_release_ci.md) |
-| 6 / 7 | 测试质量；工具链 · 发布 · i18n 工程化 | 未执行（见 [`backlog.md`](audits/audit15/backlog.md)） |
+| 6 / 7 | 测试质量；工具链 · 发布 · i18n 工程化 | 未执行 → 转入 v19-6 / v19-7（见 [`V19_PLAN.md`](plans/V19_PLAN.md)） |
 
 ## v18 专项（2026-12-11）
 
 | 报告 | 主题 | 状态 |
 |---|---|---|
 | [`DEEP_AUDIT_2026-12-11.md`](audits/DEEP_AUDIT_2026-12-11.md) | v18 全面审计：分层真实状态、God 文件、错误语义、UI 细节、门禁盲区、宣发/仓库规整 | 进行中（P0/P1/P2 已落地，P3 分文件待续） |
-| [`V18_REFACTOR_PLAN.md`](plans/V18_REFACTOR_PLAN.md) | v18 破坏性重构计划（P0–P5 阶段、验收、回滚、度量目标） | 执行中 |
+| [`V18_REFACTOR_PLAN.md`](plans/V18_REFACTOR_PLAN.md) | v18 破坏性重构计划（P0–P5 阶段、验收、回滚、度量目标） | 已收口（P3 按分域拆分口径；P5 文档迁出转 v19-8） |
+
+## v19 专项（2026-12-30）
+
+| 报告 | 主题 | 状态 |
+|---|---|---|
+| [`V19_PLAN.md`](plans/V19_PLAN.md) | v19 下一阶段计划：运行期可信与收口（大文件 / 门面收敛 / 未接线 API / 覆盖率 / arm64 / 文档迁出 / i18n） | 进行中（v19-1 已落） |
+| [`LAYER_FIT_REPORT.md`](audits/audit16/LAYER_FIT_REPORT.md) | audit16 层级功能拟合：6 个自动判定（层间矩阵 / 桥出口 / 页面可达 / 设置字段 / 事件闭环 / GhApi 接线率），P1×1 已修 | 已结案 |
 
 ## 批外专项审计（一次性，同样需登记）
 
