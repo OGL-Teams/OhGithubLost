@@ -328,7 +328,7 @@ class _RepoBranchesTabState extends State<RepoBranchesTab> {
                                 ),
                               ],
                             )
-                          : Icon(OgLIcons.chevronRight),
+                          : const Icon(OgLIcons.chevronRight),
                     );
                   },
                   emptyIcon: OgLIcons.accountTreeOutlined,

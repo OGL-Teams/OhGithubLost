@@ -331,7 +331,7 @@ class _StargazersSheetState extends State<_StargazersSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-            trailing: Icon(OgLIcons.chevronRight),
+            trailing: const Icon(OgLIcons.chevronRight),
             onTap: login.isEmpty ? null : () => widget.onOpenUser(login),
           );
         },

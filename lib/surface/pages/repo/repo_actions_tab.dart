@@ -225,7 +225,7 @@ class _RepoActionsTabState extends State<RepoActionsTab> {
                               '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
                               '${status.isEmpty ? '—' : status}'
                               '${conclusion.isEmpty ? '' : ' / $conclusion'}',
-                          trailing: Icon(OgLIcons.chevronRight),
+                          trailing: const Icon(OgLIcons.chevronRight),
                           onTap: () => Navigator.of(context).push<void>(
                             MaterialPageRoute<void>(
                               builder: (BuildContext context) => ActionRunPage(

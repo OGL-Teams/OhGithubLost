@@ -135,7 +135,7 @@ class _RepoPullsTabState extends State<RepoPullsTab> {
                     'author': ghLogin(item),
                     'date': ghDate(item, 'created_at')
                   }),
-                  trailing: Icon(OgLIcons.chevronRight),
+                  trailing: const Icon(OgLIcons.chevronRight),
                   onTap: () => _openPull(item),
                 );
               },

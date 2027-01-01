@@ -98,7 +98,7 @@ class _RepoCommitsTabState extends State<RepoCommitsTab> {
             subtitle: '${ghCommitAuthor(commit)} · '
                 '${commit.date?.toIso8601String().split('T').first ?? ''} · '
                 '${ghShortSha(commit.sha)}',
-            trailing: Icon(OgLIcons.chevronRight),
+            trailing: const Icon(OgLIcons.chevronRight),
             onTap: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
                 builder: (BuildContext context) => CommitPage(

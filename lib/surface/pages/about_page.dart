@@ -340,7 +340,7 @@ class AboutPage extends StatelessWidget {
                               const OgLLicensePage(),
                         ),
                       ),
-                      trailing: Icon(
+                      trailing: const Icon(
                         OgLIcons.chevronRight,
                         size: OgLIconSize.md,
                       ),
