@@ -1030,8 +1030,11 @@ jobs:
           #   线上已发布的资产与正文（不可逆发布事故）。现在三态判定：只有明确的
           #   404 才允许继续，其它任何错误一律 ::error:: + exit 1（fail-closed）。
           ERR="$(mktemp)"
-          OUT=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -q .tag_name 2>"$ERR")
-          RC=$?
+          # ★ v29 修复：GitHub Actions 的默认 shell 是 `bash -e`，`OUT=$(cmd)` 在
+          #   cmd 非零时会让脚本**立即退出**（RC=$? 那行根本到不了）→ 首次发布时
+          #   这一步静默失败、连错误信息都没打。用 `|| RC=$?` 接住退出码。
+          RC=0
+          OUT=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -q .tag_name 2>"$ERR") || RC=$?
           if [ "$RC" -eq 0 ]; then
             echo "::error::Release $TAG 已存在（tag_name=${OUT}），拒绝覆盖；如需重发请先手动删除该 Release。"
             exit 1

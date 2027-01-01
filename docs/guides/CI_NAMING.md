@@ -56,3 +56,4 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 
 - `--split-per-abi` 时 Flutter 会给 versionCode 加 ABI 偏移：`armeabi-v7a +1000`、`arm64-v8a +2000`、`x86_64 +4000`（universal APK 不加）。`build.yml` 的「Check Android version name」按文件名推出偏移后再比对（基准 = `inputs.version_number`）。
 - AAB 的版本回读优先 `output-metadata.json`，缺失时退回 AGP 合并后的 `AndroidManifest.xml`（`merged_manifests*/release`）；两者都找不到即报错，不静默放行。
+- release job 的「Release 已存在」三态检查在 `bash -e` 下必须用 `|| RC=$?` 接退出码（v29 修复：`OUT=$(gh api)` 直接触发 `-e` 静默退出）。
