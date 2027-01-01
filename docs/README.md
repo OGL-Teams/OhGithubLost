@@ -34,6 +34,7 @@
 | [`CONSISTENCY.md`](CONSISTENCY.md) | 缓存一致性 D1–D9（参考） / Reference | ✅ |
 | [`AUDIT_INDEX.md`](AUDIT_INDEX.md) | 审计总账（参考） / Reference | ✅ 持续登记 |
 | [`AUDIT_PLAN.md`](AUDIT_PLAN.md) | 批次审计方法与约定 / Reference | 🕒 历史方法 |
+| [`RESERVE_API.md`](RESERVE_API.md) | 预备役 API 登记表（已实现未接线的 GhApi 方法） / Reference | ✅ 2027-01-01 |
 
 ## 使用者文档 / User-facing（`guides/`）
 

@@ -105,6 +105,7 @@ jobs:
             echo ""
             echo "- runner 架构：\`$(uname -m)\`"
             echo "- Flutter：\`${FLUTTER_VERSION}\`"
+            echo "- 结果：\`$(tail -n 1 /tmp/arm64_test.log 2>/dev/null | tr -d '\r')\`"
             echo ""
             echo "### tail（末 40 行）"
             echo '```text'
@@ -119,6 +120,7 @@ jobs:
           name: arm64-ui-shots
           path: build/ui_shots/*.png
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload test log
         if: always()
@@ -127,3 +129,4 @@ jobs:
           name: arm64-test-log
           path: /tmp/arm64_test.log
           if-no-files-found: warn
+          retention-days: 14

@@ -72,7 +72,8 @@ P0/P1 计数取自各交叉报告**确证并裁决后**的口径（原始发现�
 | 报告 | 主题 | 状态 |
 |---|---|---|
 | [`V19_PLAN.md`](plans/V19_PLAN.md) | v19 下一阶段计划：运行期可信与收口（大文件 / 门面收敛 / 未接线 API / 覆盖率 / arm64 / 文档迁出 / i18n） | 进行中（v19-1 已落） |
-| [`LAYER_FIT_REPORT.md`](audits/audit16/LAYER_FIT_REPORT.md) | audit16 层级功能拟合：6 个自动判定（层间矩阵 / 桥出口 / 页面可达 / 设置字段 / 事件闭环 / GhApi 接线率），P1×1 已修 | 已结案 |
+| [`LAYER_FIT_REPORT.md`](audits/audit16/LAYER_FIT_REPORT.md) | audit16 层级功能拟合：6 个自动判定（层间矩阵 / 桥出口 / 页面可达 / 设置字段 / 事件闭环 / GhApi 接线率），P1×1 已修 | 已结案（结案说明见 [`README.md`](audits/audit16/README.md)） |
+| [`RESERVE_API.md`](RESERVE_API.md) | 预备役 API 登记表（35 个已实现未接线的 GhApi 方法） | ✅ 唯一登记处 |
 
 ## 批外专项审计（一次性，同样需登记）
 
