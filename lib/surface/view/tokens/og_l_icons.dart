@@ -103,7 +103,10 @@ abstract final class OgLIcons {
   /// `false` → `ar` / `he` 下箭头仍指向右，与"进入下一级"的方向语义相反。
   /// 这里复用同一个字形（codePoint / 字体不变 → LTR 零视觉漂移），只把
   /// `matchTextDirection` 置真：`Icon` 在 RTL 下自动左右镜像。
-  static const IconData chevronRight = IconData(
+  // ★ 不能用 `const`：`IconData` 的构造参数里 `Icons.chevron_right.codePoint`
+  //   不是常量表达式（Dart const eval 不允许读常量对象的属性）→ 改 `final`；
+  //   调用点 `const Icon(…)` 相应去掉 const。
+  static final IconData chevronRight = IconData(
     Icons.chevron_right.codePoint,
     fontFamily: Icons.chevron_right.fontFamily,
     fontPackage: Icons.chevron_right.fontPackage,

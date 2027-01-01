@@ -69,7 +69,7 @@ extension on _SettingsPageState {
                               //   值也让界面声称走加密解析（实际明文 UDP）。
                               '${widget.surface.netSettings.isUsableDohEndpoint(value.dnsCustomDohUrl) ? ' · DoH' : ''}',
                       leading: const Icon(OgLIcons.editLocationAltOutlined),
-                      trailing: const Icon(OgLIcons.chevronRight),
+                      trailing: Icon(OgLIcons.chevronRight),
                       onTap: () => unawaited(_editCustomDns(value)),
                     ),
                   ],

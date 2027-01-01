@@ -568,7 +568,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: title,
         subtitle: subtitle,
         leading: Icon(icon),
-        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
+        trailing: Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
         onTap: onTap,
       );
 
@@ -762,7 +762,7 @@ class _SettingsChoiceRow<T> extends StatelessWidget {
               ),
             ),
           const SizedBox(width: OgLSpace.xxs),
-          const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
+          Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
         ],
       ),
       onTap: onTap ??
@@ -853,7 +853,7 @@ class _SettingsActionRow extends StatelessWidget {
         title: title,
         leading: icon == null ? null : Icon(icon),
         indent: indent,
-        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
+        trailing: Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
       );
 }

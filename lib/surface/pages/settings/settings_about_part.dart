@@ -203,7 +203,7 @@ extension on _SettingsPageState {
                     subtitle: _t('notLoggedInHint'),
                     leading: const Icon(OgLIcons.key),
                     // 未登录也保留进「我的」页的入口（那里能接入令牌）。
-                    trailing: const Icon(OgLIcons.chevronRight),
+                    trailing: Icon(OgLIcons.chevronRight),
                     onTap: _openProfile,
                   );
                 }
@@ -214,7 +214,7 @@ extension on _SettingsPageState {
                   leading: const Icon(OgLIcons.key),
                   // 账户管理（切换 / 移除 / 退出）在「个人」页——
                   // 此前这条不可点、也无跳转，用户找不到退出登录入口。
-                  trailing: const Icon(OgLIcons.chevronRight),
+                  trailing: Icon(OgLIcons.chevronRight),
                   onTap: _openProfile,
                 );
               },
@@ -313,7 +313,7 @@ extension on _SettingsPageState {
                   subtitle:
                       '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
                   leading: const Icon(OgLIcons.gavelOutlined),
-                  trailing: const Icon(OgLIcons.chevronRight),
+                  trailing: Icon(OgLIcons.chevronRight),
                   // ★ 提供**全文**，而不是只给标识：Apache-2.0 第 4 条要求
                   //   向接收者提供许可副本。此时 `LICENSE` 已打进资源，
                   //   随构建产物一起分发。

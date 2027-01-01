@@ -222,7 +222,7 @@ class _RepoReleasesTabState extends State<RepoReleasesTab> {
                         repoT('releaseAssetsCount',
                             {'count': release.assets.length}),
                       ].join(' · '),
-                      trailing: const Icon(OgLIcons.chevronRight),
+                      trailing: Icon(OgLIcons.chevronRight),
                       onTap: () => unawaited(_openDetail(release)),
                     );
                   },

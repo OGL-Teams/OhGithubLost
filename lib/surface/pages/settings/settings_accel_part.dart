@@ -150,7 +150,7 @@ extension on _SettingsPageState {
                               }))
                         : _t('notConsented'),
                     leading: const Icon(OgLIcons.gavelOutlined),
-                    trailing: const Icon(OgLIcons.chevronRight),
+                    trailing: Icon(OgLIcons.chevronRight),
                     onTap: () =>
                         unawaited(_showAccelAgreement(requireConsent: true)),
                   ),

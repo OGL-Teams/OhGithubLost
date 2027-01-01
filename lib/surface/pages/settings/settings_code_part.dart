@@ -270,7 +270,7 @@ extension on _SettingsPageState {
               ),
             ),
             const SizedBox(width: OgLSpace.sm),
-            const Icon(OgLIcons.chevronRight),
+            Icon(OgLIcons.chevronRight),
           ],
         ),
         onTap: () =>

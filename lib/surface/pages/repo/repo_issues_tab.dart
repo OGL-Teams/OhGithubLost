@@ -264,7 +264,7 @@ class _RepoIssuesTabState extends State<RepoIssuesTab> {
                                   tooltip: repoT('close'),
                                   onPressed: () => _close(number),
                                 )
-                              : const Icon(OgLIcons.chevronRight),
+                              : Icon(OgLIcons.chevronRight),
                       onTap: () => unawaited(_openIssue(item)),
                     );
                   },

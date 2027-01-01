@@ -119,7 +119,7 @@ class OgLSettingsActionRow extends StatelessWidget {
         contentPadding: kOgLSettingsRowPadding,
         leading: icon == null ? null : Icon(icon),
         title: Text(title, style: theme.textTheme.bodyLarge),
-        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
+        trailing: Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
       ),
     );
