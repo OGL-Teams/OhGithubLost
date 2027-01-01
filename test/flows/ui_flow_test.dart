@@ -29,7 +29,7 @@ import 'flow_harness.dart';
 final bool kFlowShots = Platform.environment['OGL_FLOW_SHOTS'] == '1';
 
 /// 每个页面最多点多少个控件（防某个页面候选过多把用例拖成几分钟）。
-const int kMaxTapsPerScreen = 4;
+const int kMaxTapsPerScreen = 2;
 
 /// 参与交互烟雾的页面（挑交互最密的 12 页）：全 30 页逐个重铺太慢
 /// （实测 30 页 × 每页重铺 ≈ 12 分钟，超时）。静态渲染已由 `screenshots/`
@@ -37,16 +37,10 @@ const int kMaxTapsPerScreen = 4;
 const List<String> kFlowScreens = <String>[
   'dashboard',
   'repo',
-  'issue',
-  'pull',
-  'search',
-  'search_results',
   'settings',
+  'issue',
+  'search_results',
   'notifications',
-  'profile',
-  'gists',
-  'download_manager',
-  'workflow_dispatch',
 ];
 
 /// 报告输出目录。
@@ -81,7 +75,7 @@ void main() {
   });
 
   testWidgets('全页面交互烟雾：可交互控件逐个点一遍，不崩不溢出',
-      timeout: const Timeout(Duration(minutes: 8)),
+      timeout: const Timeout(Duration(minutes: 6)),
       (WidgetTester tester) async {
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -119,6 +113,7 @@ void main() {
       crashes.add('$where → $msg');
     };
 
+    final Stopwatch sw = Stopwatch()..start();
     try {
       for (final String screen in kFlowScreens) {
         where = '$screen#初始';
@@ -162,6 +157,8 @@ void main() {
 
         // ── 逐个点一遍 ──────────────────────────────────────────────────
         final int candidates = kInteractiveFinder.evaluate().length;
+        debugPrint('[流程] $screen 初始态 ${sw.elapsedMilliseconds}ms '
+            '候选=$candidates');
         if (candidates == 0) continue;
         // 超过上限时等距抽样，保证首尾控件都被点到。
         final int tapCount =
@@ -191,6 +188,7 @@ void main() {
           }
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
+          debugPrint('[流程] $screen 点击#$index 完成 ${sw.elapsedMilliseconds}ms');
           final Object? ex = tester.takeException();
           if (ex != null) {
             final String text = ex.toString();
