@@ -10,7 +10,7 @@
 | `domain/` | 19 | GitHub 客户端与端点语义（空 / 无 / 未启用 ⇒ "没有"）、OAuth 流、冲突编排、下载、写入端点、本地深层信息守门 |
 | `surface/` | 27 | 设置容错 / i18n 完整性 / 动效分级 / 页面过渡 / 返回键 / 权限网关 / README 渲染 / 冒烟 / **UI 布局/接线源码回归锁**（批 9/批 12 扩展） |
 | `screenshots/` | 1 | UI 截屏矩阵：默认冒烟不落盘；`OGL_SCREENSHOTS=1` + `OGL_SCREENSHOT_DIR` 落盘；`OGL_SCREENSHOT_TOKEN` 合法时取真实数据（失败回落假件） |
-| `flows/` | 2 | 用户流程模拟（`ui_flow_test.dart` + 共享夹具 `flow_harness.dart`）：30 个页面逐个把可交互控件点一遍，断言不崩不溢出；1.3×/2.0× 大字号渲染不溢出；`OGL_FLOW_SHOTS=1` 落页面 PNG + `ui_detail_report.txt`（可点目标尺寸 / 无 tooltip 的 IconButton） |
+| `flows/` | 2 | 用户流程模拟（`ui_flow_test.dart` + 共享夹具 `flow_harness.dart`）：12 个交互最密页面（dashboard/repo/issue/pull/search/settings/notifications/profile/gists/download_manager/workflow_dispatch 等）把可交互控件逐个点一遍（每页 4 个抽样），断言不崩不溢出；`OGL_FLOW_SHOTS=1` 落页面 PNG + `ui_detail_report.txt`（可点目标尺寸 / 无 tooltip 的 IconButton） |
 
 ## 与门禁的关系
 
