@@ -130,6 +130,8 @@ jobs:
         env:
           OGL_SCREENSHOT_TOKEN: ${{ secrets.OGL_SCREENSHOT_TOKEN }}
           OGL_SCREENSHOTS: '1'
+          # 用户流程模拟（test/flows）：每个页面初始态 + 大字号档落 PNG。
+          OGL_FLOW_SHOTS: '1'
         run: >-
           flutter test --reporter expanded || echo "FAIL: flutter test" >> /tmp/strict_failures.txt
         if: always()
@@ -160,6 +162,18 @@ jobs:
           else
             echo "✅ 严格模式终审：全部审计通过。"
           fi
+
+      # 流程模拟产物：test/flows 的页面截图 + UI 细节报告（可点目标尺寸 /
+      # 语义标签缺失等），随 CI 上传供人工核对视觉细节。
+      - name: Upload UI flow artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-flow
+          path: |
+            build/ui_flow/*.png
+            build/ui_flow/ui_detail_report.txt
+          if-no-files-found: warn
 
       # 渲染快照产物：把主壳在 N 套主题 × N 种屏幕形态下真实渲染成 PNG 上传。
       # 这样"界面到底长什么样"第一次变成可看、可比、可回溯的事实。
