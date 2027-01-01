@@ -5,7 +5,7 @@
 > 历史审计报告不属四型，按目录职责归档；全部审计记录的索引见 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)。
 > 状态标注 / Status marks：✅ 现行有效 · 🕒 状态快照（结论有日期，引用前先核对现状）。
 
-> **更新时间 / Last Updated**：2026-12-28 22:42:00　**对应版本 / Version**：v29.0.0
+> **更新时间 / Last Updated**：2027-01-02 03:25:00　**对应版本 / Version**：v29.0.0
 
 ## 目录职责 / Directory responsibilities
 
@@ -28,6 +28,7 @@
 | [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) | 设计宪法（**纯 MD3** 视觉权威） / Design constitution | ✅ 自 v17.2.0 生效 |
 | [`MD3_PURE_REWRITE_SPEC.md`](MD3_PURE_REWRITE_SPEC.md) | 纯 MD3 重写规格（组件处置裁决 + 门禁） / Pure-MD3 rewrite spec | ✅ 自 v17.2.0 生效 |
 | [`UI_GRADING.md`](UI_GRADING.md) | UI 分级规范（字阶/间距/圆角/图标/动效/CTA 上限/行型） / UI grading spec | ✅ 自 v28.14.0 生效 |
+| [`VERSIONING.md`](VERSIONING.md) | 版本制度（三段语义、beta 命名、构建号、tag 与升版流程） / Versioning policy | ✅ 自 v29.0.0 生效 |
 | [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) | L3 内部双子层契约（view / controller / core） / L3 internal layering | ✅ 自 v17.1.0 生效 |
 | [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 质量原则（参考） / Reference | ✅ |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 架构说明（阐释+参考） / Explanation+Reference | ✅ 2026-11-19 修订（KNOWN 归零） |
@@ -97,6 +98,10 @@ i18n 一次性报告：[`i18n_delta_report.md`](archive/i18n_delta_report.md)、
 | 文件 | 内容 |
 | --- | --- |
 | [`README.md`](../README.md) | 项目介绍与功能清单 |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | 贡献指南（分支命名、提交信息、PR 要求、必需 CI） |
+| [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | 行为准则（Contributor Covenant 简版） |
+| [`SECURITY.md`](../SECURITY.md) | 安全策略（漏洞私密报告、范围、响应时限） |
+| `.github/PULL_REQUEST_TEMPLATE.md` · `.github/ISSUE_TEMPLATE/` | PR 清单与 Issue 表单 |
 | [`AGENTS.md`](../AGENTS.md) | 工程总纲（分层、门禁与量化口径） |
 | [`CHANGELOG.md`](../CHANGELOG.md) | 完整版本历史（新版本在前） |
 | [`release_notes/`](../release_notes) | 每版本一份发布说明，中英对照；索引见 [`release_notes/README.md`](../release_notes/README.md) |

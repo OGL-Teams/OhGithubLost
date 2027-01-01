@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞 / Security vulnerability
+    url: https://github.com/OGL-Teams/OhGithubLost/security/advisories/new
+    about: 经 GitHub Security Advisory 私下报告，勿开公开 Issue / Report privately via GitHub Security Advisory; do not open a public issue
+  - name: 使用说明 / Usage guide
+    url: https://github.com/OGL-Teams/OhGithubLost/blob/main/docs/guides/USAGE.md
+    about: 常见操作与排查步骤 / Common tasks and troubleshooting
+  - name: 贡献流程 / Contributing guide
+    url: https://github.com/OGL-Teams/OhGithubLost/blob/main/CONTRIBUTING.md
+    about: 分支命名、提交信息、Pull Request 要求 / Branch naming, commit messages, pull request rules

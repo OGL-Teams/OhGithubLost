@@ -29,8 +29,13 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBSPEC = ROOT / 'pubspec.yaml'
 MAIN_DART = ROOT / 'lib/main.dart'
 
-# pubspec: version: 9.1.0+90100
-PUBSPEC_RE = re.compile(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)(?:\+[0-9]+)?\s*$', re.M)
+# pubspec: version: 9.1.0+90100；预发布：version: 29.0.0-beta.1+290000
+# ★ 预发布后缀（-alpha.N / -beta.N / -rc.N，见 docs/VERSIONING.md §二）随版本名
+#   一并捕获，参与与 main.dart 的比对 —— `kOgLAppVersion` 写的是**完整版本串**
+#   （预发布期即 `29.0.0-beta.1`），不是剥掉后缀的三段号。
+PUBSPEC_RE = re.compile(
+    r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?)'
+    r'(?:\+[0-9]+)?\s*$', re.M)
 # main.dart: const String kOgLAppVersion = '9.1.0';
 MAIN_RE = re.compile(r"^const String kOgLAppVersion = '([^']+)';", re.M)
 # 头部自述里写死的版本号（如 "· v12.5.2"）

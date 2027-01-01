@@ -119,7 +119,16 @@ jobs:
 
           EXPECT_CERT = '3fcadb03954d74a92b736ce66969c51fb1d9052f1ccbc6fb84fd00080e33ab0b'
           tag = os.environ['TAG']
-          expect_version = re.sub(r'-(beta|alpha|rc)$', '', re.sub(r'^v', '', tag))
+          # ★ v29 版本制度（docs/VERSIONING.md §四）：tag = `v` + 版本名，预发布的
+          #   通道与序号就写在版本名里（`v29.0.0-beta.1`），APK 的 versionName 是
+          #   `--build-name=<dispatch 的 version_name>` 灌进去的**完整版本名**。
+          #   候选集 = {tag 去 v 的完整串} ∪ {剥掉旧式裸通道后缀后的串（`v29.0.0-beta`）}；
+          #   正式版 `v29.0.0` 仍只有唯一候选 `29.0.0`，与旧版行为一致。
+          body = re.sub(r'^v', '', tag)
+          expect_versions = [body]
+          _legacy = re.sub(r'-(beta|alpha|rc)$', '', body)
+          if _legacy != body:
+              expect_versions.append(_legacy)
 
           home = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or '/usr/local/lib/android/sdk'
           def natural(path):
@@ -148,7 +157,8 @@ jobs:
               assert EXPECT_CERT in blob, '证书指纹不匹配: %s' % apk
               badging = subprocess.run([aapt, 'dump', 'badging', apk],
                                        capture_output=True, text=True).stdout
-              assert "versionName='%s'" % expect_version in badging, '版本名不符: %s' % apk
+              assert any("versionName='%s'" % v in badging for v in expect_versions), \
+                  '版本名不符（期望 %s）: %s' % (expect_versions, apk)
               assert 'android.permission.INTERNET' in badging, '缺 INTERNET 权限: %s' % apk
               print('APK OK:', apk)
 
@@ -192,7 +202,13 @@ jobs:
           python3 - <<'PY'
           import glob, os, re, zipfile
           tag = os.environ['TAG']
-          asset_ver = re.sub(r'-(beta|alpha).*$', '', tag)
+          # ★ 产物名是 `OGL-v<版本名>-<平台>.<架构>.zip`（build.yml），版本段即 tag 去 `v`，
+          #   预发布自带序号（`v29.0.0-beta.1`）；旧式裸通道 tag（`v29.0.0-beta`）当时的
+          #   产物名用的是剥掉后缀的版本名，故候选集取「完整 → 剥离」两项，正式版只一项。
+          asset_vers = [tag]
+          _legacy = 'v' + re.sub(r'-(beta|alpha|rc)$', '', re.sub(r'^v', '', tag))
+          if _legacy != tag:
+              asset_vers.append(_legacy)
 
           def unzip(zf, out):
               z = zipfile.ZipFile(zf)
@@ -218,15 +234,22 @@ jobs:
               assert head[:4] == b'\x7fELF', '非 ELF: %s' % path
               return head[18] | (head[19] << 8)
 
-          want = {'OGL-%s-Linux.x64.zip' % asset_ver: 62, 'OGL-%s-Linux.arm64.zip' % asset_ver: 183}
+          want = {'Linux.x64': 62, 'Linux.arm64': 183}
           checked = 0
-          for zf, machine in want.items():
-              files = glob.glob(os.path.join('dist', zf))
-              if not files:
-                  print('!! 缺少:', zf)
+          for label, machine in want.items():
+              hit = None
+              for av in asset_vers:
+                  cand = 'OGL-%s-%s.zip' % (av, label)
+                  files = glob.glob(os.path.join('dist', cand))
+                  if files:
+                      hit = (cand, files[0])
+                      break
+              if hit is None:
+                  print('!! 缺少:', 'OGL-%s-%s.zip' % (asset_vers[0], label))
                   continue
+              zf, path = hit
               out = 'linux_%s' % zf.replace('.', '_')
-              unzip(files[0], out)
+              unzip(path, out)
               binary = find_binary(out)
               assert binary, '未找到可执行文件: %s' % zf
               assert os.access(binary, os.X_OK), '不可执行: %s' % binary
@@ -267,7 +290,12 @@ jobs:
           python - <<'PY'
           import glob, os, re, struct, zipfile
           tag = os.environ['TAG']
-          asset_ver = re.sub(r'-(beta|alpha).*$', '', tag)
+          # ★ 同 Linux 作业：版本段 = tag 去 `v` 的完整版本名（含 `-beta.N`），
+          #   旧式裸通道 tag 回退到剥离后的版本名；正式版只有一项。
+          asset_vers = [tag]
+          _legacy = 'v' + re.sub(r'-(beta|alpha|rc)$', '', re.sub(r'^v', '', tag))
+          if _legacy != tag:
+              asset_vers.append(_legacy)
 
           def unzip(zf, out):
               z = zipfile.ZipFile(zf)
@@ -289,15 +317,22 @@ jobs:
               assert data[off:off+4] == b'PE\x00\x00', 'PE 头异常: %s' % path
               return struct.unpack_from('<H', data, off + 4)[0]
 
-          want = {'OGL-%s-Windows.x64.zip' % asset_ver: 0x8664, 'OGL-%s-Windows.arm64.zip' % asset_ver: 0xAA64}
+          want = {'Windows.x64': 0x8664, 'Windows.arm64': 0xAA64}
           checked = 0
-          for zf, machine in want.items():
-              files = glob.glob(os.path.join('dist', zf))
-              if not files:
-                  print('!! 缺少:', zf)
+          for label, machine in want.items():
+              hit = None
+              for av in asset_vers:
+                  cand = 'OGL-%s-%s.zip' % (av, label)
+                  files = glob.glob(os.path.join('dist', cand))
+                  if files:
+                      hit = (cand, files[0])
+                      break
+              if hit is None:
+                  print('!! 缺少:', 'OGL-%s-%s.zip' % (asset_vers[0], label))
                   continue
+              zf, path = hit
               out = 'win_%s' % zf.replace('.', '_')
-              unzip(files[0], out)
+              unzip(path, out)
               exe = find_exe(out)
               assert exe, '未找到 ohgithublost.exe: %s' % zf
               got = pe_machine(exe)

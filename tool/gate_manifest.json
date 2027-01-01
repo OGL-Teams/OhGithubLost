@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22",
+  "updated": "2027-01-02",
   "comment": "门禁清单（单一事实来源）。gate_runner.py 读取本文件；level: fatal=违规即失败；warn=仅提示（不计退出码，可逐条升级为 fatal）。category: arch=分层与契约 / style=UI·动效·性能 / content=文案·i18n·法律·文档 / build=CI·发布·工具链 / size=体量与死代码 / state=页面与状态规范。",
   "gates": [
     {
@@ -212,6 +212,17 @@
       "desc": "版本号三处一致"
     },
     {
+      "id": "content.version_format",
+      "category": "content",
+      "level": "fatal",
+      "cmd": [
+        "python3",
+        "tool/version_format_audit.py",
+        "--fatal"
+      ],
+      "desc": "版本命名契约（docs/VERSIONING.md）：版本号/预发布序号（-beta.N）/构建号公式/tag/发布说明文件名；build.yml 的 dispatch 校验复用同一实现"
+    },
+    {
       "id": "content.voice",
       "category": "content",
       "level": "fatal",
@@ -388,6 +399,17 @@
         "--fatal"
       ],
       "desc": "DomainResult 领域实接：Future<DomainResult> ≥5 处且覆盖 ≥2 文件"
+    },
+    {
+      "id": "content.doc_sync",
+      "category": "content",
+      "level": "warn",
+      "cmd": [
+        "python3",
+        "tool/doc_sync_gate.py",
+        "--fatal"
+      ],
+      "desc": "文档同步门禁：代码/门禁/i18n/架构边界有变更必须同步对应文档（[docs-skip] 理由豁免）；warn 级登记（本地不按 fatal 计数）——CI 里由 ci.yml quality job 的 「Doc sync gate」步直接 --fatal 执行（失败即阻断合并），build.yml release job 的「Doc sync gate (release)」步拦截发布三件套"
     }
   ]
 }

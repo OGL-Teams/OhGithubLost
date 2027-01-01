@@ -28,6 +28,7 @@
 | `stats_chart.py` | 统计曲线自检（CI 门禁 selftest） |
 | `sort_imports.py` | import 分组排序 |
 | `gate_coverage_audit.py` | CI 门禁：manifest 的 fatal 门禁必须在 ci.yml / gate_of_gates 里真的被执行，且都有反例自测 |
+| `doc_sync_gate.py` | 文档同步门禁：代码 / 门禁 / i18n / 架构边界有变更必须同步对应文档（`[docs-skip] <理由≥10 字>` 豁免）；`--release-check` 拦截「三件套」不齐的发布；`--list` 打印规则表 |
 | `prepush_check.py` | 推送前自证：`sort_imports --dry-run --fatal` → `gate_runner --fatal` → 失败项修法提示 |
 | `verify_apk_cert.py` | APK 证书校验（发布后验收） |
 

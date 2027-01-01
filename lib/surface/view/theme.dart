@@ -220,11 +220,9 @@ ThemeData buildOgLTheme(
   );
   // ★ v29 UI 分级：卡片 = `OgLRadius.cMd`(12)（见 `docs/UI_GRADING.md` §3、
   //   设计宪法 §三之二）。此前 Card 默认取 lg(16)，全站 54 处卡片与宪法
-  //   冲突；本轮卡片已归位 cMd，主题默认值也同步到 md（`shapeLg` 保留给
-  //   底部弹层/抽屉等大块面用）。
-  final RoundedRectangleBorder shapeLg = RoundedRectangleBorder(
-    borderRadius: OgLRadius.cLg,
-  );
+  //   冲突；本轮卡片已归位 cMd，主题默认值也同步到 md。
+  //   （原 `shapeLg` 已无使用点，按「死代码不留」删除；需要 16 的地方直接
+  //   写 `RoundedRectangleBorder(borderRadius: OgLRadius.cLg)`。）
   final RoundedRectangleBorder shapeMd = RoundedRectangleBorder(
     borderRadius: OgLRadius.cMd,
   );

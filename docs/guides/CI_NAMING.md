@@ -1,6 +1,6 @@
 # CI 命名规范 / CI Naming Conventions
 
-> **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v27.2.0
+> **更新时间 / Last Updated**：2027-01-02　**对应版本 / Version**：v29.0.0
 
 参照主流开源仓库（`vuejs/core`、`vercel/next.js`、`flutter/flutter`、`denoland/deno`）的
 GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时照此执行。
@@ -23,6 +23,8 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 - 括号/`·`/长中文描述一律移入注释；步骤名只留一眼能认出的动作。
 - 统一用词：`Checkout` / `Set up Flutter` / `Install dependencies` / `Upload artifacts` /
   `Verify ...` / `... audit` / `... self-test`。
+  文档同步门禁用 `Doc sync gate`（ci.yml quality job 的阻断步）与
+  `Doc sync gate (release)`（build.yml release job 的发布拦截步，括号体例沿用 `Build … (release)`）。
 - 门禁脚本**不得依赖步骤名**（用 run 内容或产物判断）。历史上 `ci_config_audit`
   曾按 `整理产物` 匹配步骤，改名时一并改成按 `zip -r -9` 的 run 内容匹配。
 
@@ -37,3 +39,15 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 | `web.yml` | `web` | `build-web` |
 | `stats.yml` | `stats` | `update` |
 | `i18n_translate.yml` | `i18n-translate` | `translate` (name `translate ${{ matrix.lang }}`) / `collect` (name `collect and commit`) |
+
+`build.yml` dispatch 校验的落点（v29 新增，不改 job 结构）：`manifest` job 的
+`Validate inputs`（未 checkout，兜底形态正则）与 `Validate version against pubspec`
+（checkout 后，调 `python3 tool/version_format_audit.py --version "$VN" --fatal`
+做权威命名校验 + pubspec 对账 + 通道/后缀一致性）；`release` job 的 `Compute tag`
+输出 `tag` 与 `prerelease` 两个 output，Pre-release 标记由版本名后缀判定。
+
+文档同步门禁的两个落点（v29 新增，均不改 job 结构）：`ci.yml` quality job 的 step
+`Doc sync gate`（`tool/doc_sync_gate.py --base "$DOC_SYNC_BASE" --fatal`，失败写
+`FAIL: doc_sync_gate` 进严格模式汇总）；`build.yml` release job 的 step
+`Doc sync gate (release)`（`tool/doc_sync_gate.py --release-check --fatal`，紧跟 Checkout，
+不通过即不创建 GitHub Release）。

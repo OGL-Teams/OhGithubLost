@@ -59,8 +59,14 @@ jobs:
     needs: [analyze]
     timeout-minutes: 30
     steps:
+      # ★ 文档同步门禁（v29 新增）：下面的「Doc sync gate」要用
+      #   `git diff <base>...HEAD` 做三点比较（base = PR 的 base.sha / push 的
+      #   before），默认 fetch-depth: 1 的浅克隆拿不到 merge-base 与祖先提交 →
+      #   门禁只能 SKIP。这里取全历史（仓库是源码仓，无大文件，代价可接受）。
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
@@ -93,9 +99,11 @@ jobs:
       # ★ 统一门禁入口（审计 b4c P1-1/P1-2）：本步只跑依赖 dart 的 2 支
       #   （build.dart_syntax = dart_syntax_audit；build.format = dart format
       #   --language-version=3.6 --output=none --set-exit-if-changed lib test）。
-      #   manifest 共 35 支的 CI 落点：shard0 7 + shard1 5 + shard2 7 + shard3 8
+      #   manifest 共 37 支的 CI 落点：shard0 7 + shard1 5 + shard2 7 + shard3 9
       #   + 本 job 3（gate_runner 2 支 = build.dart_syntax / build.format，
       #   加上紧随其后的 sort_imports = build.sort_imports）
+      #   + content.doc_sync 1（warn 级登记，由本 job 的「Doc sync gate」步直接
+      #   以 --fatal 执行，失败即写 FAIL: doc_sync_gate，见该步注释）
       #   + gate_of_gates 间接 5（event_codes / contrast / warn / state / i18n_dead）。
       #   build.gate_coverage（门禁覆盖元校验）在 shard1 执行；它反查「manifest 的
       #   fatal 门禁是否真的在 ci.yml / gate_of_gates 里被执行」，防止再出现
@@ -117,6 +125,26 @@ jobs:
       - name: Release notes review
         run: >-
           python3 changed/check_content.py --check || echo "FAIL: check_content" >> /tmp/strict_failures.txt
+        if: always()
+
+      # ── 文档同步门禁（v29 新增，2027-01-02）：代码/门禁/i18n/架构边界有变更，
+      #   却没同步对应文档 → 不许合并。规则表见 `tool/doc_sync_gate.py --list`
+      #   与 docs/guides/GATES_REFERENCE.md（规则：code / ci / i18n / arch）。
+      #   · 基线：PR 用 `github.event.pull_request.base.sha`；push 用
+      #     `github.event.before`；workflow_dispatch 两者都为空 → 脚本打印
+      #     ⚠ SKIP 并退出 0（没有可比基线，不误报）；新建分支 push 的 before
+      #     是全零 SHA，同样 SKIP。
+      #   · 显式豁免：commit message 或 PR 描述里写 `[docs-skip] <理由≥10 字>`
+      #     → 放行并打印理由；只写标记不给理由 = 不放行（PR_BODY 经环境变量传入，
+      #     不进 shell 插值）。
+      #   · 传参顺序：--base 放脚本名之后、`|| echo` 之前 —— 失败只记
+      #     `FAIL: doc_sync_gate`，由本 job 的 Final gate 统一抛出。
+      - name: Doc sync gate
+        env:
+          DOC_SYNC_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: >-
+          python3 tool/doc_sync_gate.py --base "$DOC_SYNC_BASE" --fatal || echo "FAIL: doc_sync_gate" >> /tmp/strict_failures.txt
         if: always()
 
       # ★ 静态分析 `flutter analyze --fatal-infos --fatal-warnings` 已上移到独立
@@ -291,7 +319,7 @@ jobs:
           # Platform spec self-test
           python3 tool/inject_platform_spec_selftest.py || echo "FAIL: inject_platform_spec_selftest" >> /tmp/strict_failures.txt
 
-      - name: Audits shard 3 (8 gates)
+      - name: Audits shard 3 (9 gates)
         shell: bash
         run: |
           set -u
@@ -305,6 +333,10 @@ jobs:
 
           # Version sync
           python3 tool/version_sync.py || echo "FAIL: version_sync" >> /tmp/strict_failures.txt
+
+          # Version format audit（v29 版本制度，docs/VERSIONING.md：版本号语法 / 预发布序号 /
+          # 构建号公式 / tag 与发布说明命名；build.yml 的 dispatch 校验复用同一实现）
+          python3 tool/version_format_audit.py --fatal || echo "FAIL: version_format_audit" >> /tmp/strict_failures.txt
 
           # Performance audit
           python3 tool/perf_audit.py --fatal || echo "FAIL: perf_audit" >> /tmp/strict_failures.txt

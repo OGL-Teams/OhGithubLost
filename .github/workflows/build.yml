@@ -40,20 +40,21 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: '发布通道（stable=正式版；beta / alpha=预发布）'
+        description: '发布通道（stable=正式版；beta / rc / alpha=预发布，须与 version_name 后缀一致）'
         required: true
         default: 'stable'
         type: choice
         options:
           - stable
           - beta
+          - rc
           - alpha
       version_number:
-        description: '版本号 versionCode（必填·正整数，如 20000）'
+        description: '版本号 versionCode（必填·正整数，如 290000）'
         required: true
         type: string
       version_name:
-        description: '版本名 versionName（必填·如 2.0.0；将写入所有平台产物）'
+        description: '版本名 versionName（必填·如 29.0.0 或 29.0.0-beta.1；将写入所有平台产物）'
         required: true
         type: string
       release_notes:
@@ -107,7 +108,11 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "${VN:-}" ] || { echo '::error::version_name 必填（不再有 0.1.0 默认值）'; exit 1; }
-          echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "::error::version_name 需形如 2.0 或 2.0.0，当前：$VN"; exit 1; }
+          # ★ 兜底形态校验（此步尚未 checkout，跑不了 tool/version_format_audit.py）。
+          #   只挡明显笔误（空值 / 非法通道 / `-beta.0`）；**权威口径**是下一步
+          #   「Validate version against pubspec」里的 version_format_audit.py
+          #   （与本地门禁同一份实现，见 docs/VERSIONING.md §二）。
+          echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?(-(alpha|beta|rc)\.[1-9][0-9]*)?$' || { echo "::error::version_name 需形如 29.0.0 或 29.0.0-beta.1（序号 ≥ 1，-beta.0 非法），当前：$VN"; exit 1; }
           echo "$VNUM" | grep -Eq '^[1-9][0-9]*$' || { echo "::error::version_number 需为正整数，当前：$VNUM"; exit 1; }
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
@@ -119,13 +124,32 @@ jobs:
         env:
           VN: ${{ inputs.version_name }}
           VNUM: ${{ inputs.version_number }}
+          CH: ${{ inputs.channel }}
         shell: bash
         run: |
           set -euo pipefail
+          # ① 权威命名校验（docs/VERSIONING.md）：版本号语法 / 预发布序号（`-beta.0` 非法）/
+          #    构建号公式 / release_notes/v<版本>.md 存在性。与本地门禁同一份实现
+          #    （tool/version_format_audit.py），CI 不再维护第二套正则。
+          python3 tool/version_format_audit.py --version "$VN" --fatal
+          # ② 与 pubspec 对账：预发布带后缀（29.0.0-beta.1+290000）时剥掉 `+BUILD`
+          #    后仍须逐字相等；构建号也须一致（VERSIONING §三：预发布复用目标正式版构建号）。
           PUB=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           [ "${PUB%%+*}" = "$VN" ] || { echo "::error::version_name=$VN 与 pubspec（${PUB%%+*}）不一致"; exit 1; }
           [ "${PUB##*+}" = "$VNUM" ] || { echo "::error::version_number=$VNUM 与 pubspec（${PUB##*+}）不一致"; exit 1; }
-          echo "版本对账通过：$PUB"
+          # ③ 通道与后缀一致性（VERSIONING §二 / §四）：stable ⇔ 版本名无预发布后缀；
+          #    beta / rc / alpha ⇔ 版本名后缀就是该通道。否则 Release 的 Pre-release
+          #    标记会与版本名互相矛盾。
+          SUF=""
+          if echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$'; then
+            SUF=$(echo "$VN" | sed -E 's/^.*-(alpha|beta|rc)\.[0-9]+$/\1/')
+          fi
+          if [ "$CH" = "stable" ]; then
+            [ -z "$SUF" ] || { echo "::error::channel=stable 但 version_name=$VN 带预发布后缀（正式版不得带后缀，VERSIONING §二.6）"; exit 1; }
+          else
+            [ "$SUF" = "$CH" ] || { echo "::error::channel=$CH 与 version_name=$VN 的预发布后缀（${SUF:-无}）不一致"; exit 1; }
+          fi
+          echo "版本对账通过：$PUB（通道 ${CH}，后缀 ${SUF:-无}）"
       - name: Install signing deps
         run: python3 -m pip install --quiet --disable-pip-version-check --break-system-packages cryptography
 
@@ -745,8 +769,9 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 发布任务：仅手动触发（workflow_dispatch）且全部必过矩阵成功后执行。
-  #   - 标签：v{版本名}；beta / alpha 追加 -{通道}（版本名已含通道则不重复）。
-  #   - 预发布：通道非 stable 即标 Pre-release。
+  #   - 标签：`v{版本名}`（预发布自带通道与序号，如 `v29.0.0-beta.1`，不再另拼通道）。
+  #   - 预发布：由版本名后缀判定（`-beta.N` / `-rc.N` / `-alpha.N` → 必须 Pre-release；
+  #     无后缀的正式版 → 必须不是 Pre-release），并与 channel 输入交叉校验。
   #   - 产物：APK / AAB 加版本前缀原样上传，其余平台打包为 zip。
   # 说明：2026-11-07 起严格模式——所有构建腿失败都会让本任务红。
   # ---------------------------------------------------------------------------
@@ -768,8 +793,30 @@ jobs:
       #   出 deb / rpm / AppImage，但该脚本**已不在仓库里**，非 Android 平台构建
       #   也已停用（plan job 的 ENABLE_OTHER_PLATFORMS = False）—— 当前发布物只有
       #   Android 5 腿 + 5 份 symbols + boot-manifest（见产物对账步里的名单）。
+      # ★ 发布拦截（v29 新增，2027-01-02）：「文档没补齐 → 不许发 release」。
+      #   文档同步门禁要求自**上一个正式 tag**（`vX.Y.Z`，beta/alpha/rc 等预发布
+      #   tag 不算）以来代码区（lib/**、assets/**、pubspec.yaml 依赖段）有改动时，
+      #   目标版本必须三件套齐备：
+      #     ① release_notes/v<ver>.md（Release 正文的正规来源，本 job 后面要读它）
+      #     ② CHANGELOG.md 里有该版本条目（`## <ver>（日期）`，标题无 v 前缀）
+      #     ③ changed/_content/v<ver>.md（仓库变更日志正文）
+      #   缺任意一件 → 本步直接 fail，后面的打包/建 Release 全部不执行
+      #   （没有这层拦截时，缺 release_notes 只会 warning 退回自动模板，Release
+      #   页就成信息量最少的兜底稿）。版本取 job 级 env `$VN`（inputs.version_name，
+      #   缺省回落 pubspec version），通道取 `$CH`。判据与实现在
+      #   tool/doc_sync_gate.py 的 --release-check。
+      #   Checkout 因此需要 **fetch-depth: 0**：默认浅克隆只有一个 commit、
+      #   没有 tag 也没有历史，`git tag --sort=-v:refname` 与
+      #   `git diff <tag>..HEAD` 都无从谈起（脚本在拿不到 tag 时会大声 SKIP，
+      #   而不是假装通过）。
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Doc sync gate (release)
+        run: python3 tool/doc_sync_gate.py --release-check --fatal
+
       - name: Download all artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -863,15 +910,29 @@ jobs:
         run: |
           set -u
           V=${VN#v}
-          if [ "$CH" = "stable" ]; then
-            T="v$V"
-          elif echo "$V" | grep -qi "$CH"; then
-            T="v$V"
-          else
-            T="v$V-$CH"
+          # ★ 按 docs/VERSIONING.md §四 对齐：tag 恒为 `v` + 版本名（预发布自带
+          #   通道与序号，如 `v29.0.0-beta.1`），**不再**由通道输入另拼 `-{通道}`
+          #   后缀（旧式裸后缀 `-beta` 自制度生效起不再产生，§二.4）。
+          T="v$V"
+          # Pre-release 标记由**版本名**判定（不是通道输入）：带 `-beta.N/-rc.N/-alpha.N`
+          # 一律必须勾 Pre-release；不带后缀的正式版必须不勾（VERSIONING §四）。
+          PRE=false
+          if echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$'; then
+            PRE=true
+          fi
+          # 与通道输入的一致性（manifest job 已拦一次，这里 fail-closed 再守一道，
+          # 防止输入校验步骤被绕过时发出标记与版本名矛盾的 Release）。
+          if [ "$CH" = "stable" ] && [ "$PRE" = "true" ]; then
+            echo "::error::channel=stable 但版本名 $V 带预发布后缀，拒绝发布"
+            exit 1
+          fi
+          if [ "$CH" != "stable" ] && [ "$PRE" != "true" ]; then
+            echo "::error::channel=$CH 但版本名 $V 不带预发布后缀（预发布须形如 $V-$CH.1）"
+            exit 1
           fi
           echo "tag=$T" >> "$GITHUB_OUTPUT"
-          echo "→ 标签: $T"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          echo "→ 标签: $T（prerelease=$PRE）"
 
       - name: Generate release notes
         shell: bash
@@ -948,7 +1009,7 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: ${{ steps.tag.outputs.tag }}
           body_path: notes.md
-          prerelease: ${{ inputs.channel != 'stable' }}
+          prerelease: ${{ steps.tag.outputs.prerelease }}
           draft: false
           files: out/*
           fail_on_unmatched_files: true

@@ -1,0 +1,79 @@
+name: 缺陷报告 / Bug report
+description: 报告可复现的缺陷 / Report a reproducible defect
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        安全漏洞请勿在此提交，改用 [SECURITY.md](../SECURITY.md) 的私密渠道。
+        Do not report security vulnerabilities here; use the private channel in [SECURITY.md](../SECURITY.md).
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 现象 / What happened
+      description: 一句话说明看到了什么 / one-sentence description
+      placeholder: 打开仓库页后统计条显示为空白 / The stats bar renders empty on the repo page
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 打开 … / Open …
+        2. 点击 … / Tap …
+        3. 观察 … / Observe …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected result
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台 / Platform
+      options:
+        - Android (arm64-v8a)
+        - Android (armeabi-v7a)
+        - Android (x86_64)
+        - Android (universal APK)
+        - Android (AAB)
+        - 其他 / Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 设置页「关于」显示的版本名与构建号 / version name and build number shown in Settings → About
+      placeholder: v29.0.0 (290000) 或 / or v29.0.0-beta.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与截图 / Logs and screenshots
+      description: 诊断日志、截图或录屏；勿附真实凭据 / diagnostic logs, screenshots or recordings; no real credentials
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认 / Before submitting
+      options:
+        - label: 已检索现有 Issue，未发现重复 / searched existing issues and found no duplicate
+          required: true
+        - label: 本文不含任何令牌、口令或私人数据 / this report contains no tokens, passwords or private data
+          required: true

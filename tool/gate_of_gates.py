@@ -54,6 +54,10 @@ GATES: list[tuple[str, list[str], str]] = [
     # ★ 整理仓库时补：version_sync 曾依赖 CWD 且未被纳入元验证；
     #   现已 __file__ 定根，并要求输出带真实版本号证据。
     ('version_sync', [], '[version_sync] 一致：'),
+    # ★ v29 版本制度（第二轮）：版本命名门禁（docs/VERSIONING.md）——版本号语法、
+    #   预发布序号、构建号公式、tag 与发布说明文件名。与 build.yml 的 dispatch
+    #   校验共用同一份实现，故 CI 与本地口径不会漂移。
+    ('version_format_audit', ['--fatal'], '[version_format] 通过'),
     # ★ M3 Accessibility 收口：语义色 WCAG 对比度门禁（调色回归拦截）。
     #   audit15 强化：参数此前与 manifest 不一致（缺 --fatal），已对齐。
     ('contrast_audit', ['--fatal'], '语义色对比度审计'),
@@ -166,6 +170,9 @@ NEGATIVES: list[tuple[str, str, list[tuple] | None]] = [
     ('version_sync',
      'pubspec 版本改成 9.9.9（与 main.dart 的 kOgLAppVersion 不一致）',
      [('regex', 'pubspec.yaml', r'^version:\s*.*$', 'version: 9.9.9')]),
+    ('version_format_audit',
+     'pubspec 版本注入非法预发布序号 29.0.0-beta.0（VERSIONING §二：序号从 1 起）',
+     [('regex', 'pubspec.yaml', r'^version:\s*.*$', 'version: 29.0.0-beta.0+290000')]),
     ('i18n_key_audit',
      '页面注入分片里不存在的 _t() 键',
      [('append', 'lib/surface/pages/onboarding_page.dart',

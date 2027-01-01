@@ -1,0 +1,67 @@
+name: 功能建议 / Feature request
+description: 提出新功能或体验改进 / Propose a new feature or experience improvement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        建议先查阅 [使用说明](../docs/guides/USAGE.md) 与 [设计宪法](../docs/DESIGN_CONSTITUTION.md)。
+        Check the usage guide and the design constitution first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题 / Problem to solve
+      description: 描述当前的不便，不写实现方案 / describe the current pain, not the solution
+      placeholder: 在下载管理中无法 … / In download management it is not possible to …
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案 / Proposed solution
+      description: 期望的行为与交互 / expected behaviour and interaction
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案 / Alternatives considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及区域 / Area
+      options:
+        - 仓库页 / Repo page
+        - 发现页 / Discover
+        - 下载管理 / Download manager
+        - 编辑器 / Editor
+        - 设置与关于 / Settings and About
+        - 登录与账号 / Sign-in and accounts
+        - 其他 / Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 当前版本 / Current version
+      placeholder: v29.0.0
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认 / Before submitting
+      options:
+        - label: 已检索现有 Issue，未发现重复 / searched existing issues and found no duplicate
+          required: true
+        - label: 愿意按 [CONTRIBUTING.md](../CONTRIBUTING.md) 提交 Pull Request / willing to submit a pull request following CONTRIBUTING.md
+          required: false
