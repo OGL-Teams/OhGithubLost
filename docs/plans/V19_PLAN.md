@@ -38,6 +38,7 @@ v18 把「**结构纪律**」做完了：五层边界 + 35 支门禁 + 错误语
 | 批 | 内容 | 验收 | 状态 |
 |---|---|---|---|
 | **v19-1** | E1：`arm64-ci.yml`（arm64 runner 跑 flutter test + 截图矩阵）；顺带把 audit16 报告归档到 `docs/audits/audit16/` | arm64-ci 首跑绿；ci 绿 | ✅ **已完成**（run 53128418167：aarch64 上 876 测试全过，artifact `arm64-ui-shots` 7.2 MB） |
+| **v19-1b** | 用户流程模拟（CI 自动化功能测试）：`test/flows/ui_flow_test.dart` + 共享夹具 `flow_harness.dart`——12 个交互最密页面逐个点击可交互控件（每页 4 个抽样），断言不崩不溢出；产出 `ui-flow` artifact（页面 PNG + `ui_detail_report.txt`：可点目标 <44dp、无 tooltip 的 IconButton 清单） | 交互烟雾绿；UI 细节报告落盘 | ✅ **已完成**（run 53146344582：溢出 0 / 崩溃 0 / 零尺寸 0 / <44dp 36 处（MD3 紧凑段按钮 40dp 与 Tab 高度）/ 无 tooltip 0） |
 | **v19-2** | C（改口径）：35 个未接线 API **不接线**，落 [`../RESERVE_API.md`](../RESERVE_API.md) 登记表 + audit16 结案说明 | 登记表落盘；audit16 标已结案 | ✅ **已完成**（2027-01-01 主对话裁决） |
 | v19-3 | B：GhApi 门面收敛到域门面（先加域门面，再迁移调用点，最后删平铺方法） | 门面方法 ≤30；调用点 0 残留 | 待做 |
 | v19-4 | A（1）：`repo_file_service` / `issue_page` / `net_dns` 三拆 | 三文件 ≤800；门禁通过 | 待做 |
