@@ -76,6 +76,8 @@ final Finder kInteractiveFinder = find.byWidgetPredicate(_isInteractive);
 
 void main() {
   setUpAll(() async {
+    // 先初始化测试绑定，`rootBundle.load` 才能在加载字体时读到 assets。
+    TestWidgetsFlutterBinding.ensureInitialized();
     await loadRealFonts();
     await OgLI18n.instance.load('en');
   });

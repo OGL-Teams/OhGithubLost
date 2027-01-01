@@ -90,6 +90,16 @@ Future<void> loadRealFonts() async {
     <String>['MaterialIcons-Regular.otf'],
     fontDir,
   );
+  // 仓库自带等宽字体（文件名 / 代码块用 OgLMono）：不加载就退化成测试默认
+  // 的 Ahem 字体 —— 截图里全变成实心黑块，看不出 UI 细节。
+  final FontLoader mono = FontLoader('OgLMono');
+  for (final String asset in <String>[
+    'assets/fonts/UbuntuMono-Regular.ttf',
+    'assets/fonts/UbuntuMono-Bold.ttf',
+  ]) {
+    mono.addFont(rootBundle.load(asset));
+  }
+  await mono.load();
   debugPrint('[截屏] 真字体已加载：Roboto + MaterialIcons ($fontDir)');
 }
 
@@ -157,19 +167,19 @@ class ScriptedTransport implements NetTransport {
       body = <Map<String, Object?>>[
         repoJson(
           fullName: 'octocat/Hello-World',
-          description: '演示仓库 · 用于 UI 截屏',
+          description: 'Demo repository (UI flow fixture)',
           isPrivate: false,
           stars: 1234,
         ),
         repoJson(
           fullName: 'octocat/ogl-private',
-          description: '私有仓库示例',
+          description: 'Private repository demo',
           isPrivate: true,
           stars: 3,
         ),
         repoJson(
           fullName: 'OGL-Teams/OhGithubLost',
-          description: '全能 GitHub 仓库管理器（Flutter 全平台）',
+          description: 'GitHub repository manager (Flutter, all platforms)',
           isPrivate: false,
           stars: 88,
         ),
@@ -208,7 +218,7 @@ class ScriptedTransport implements NetTransport {
       ];
     } else if (path == '/repos/octocat/Hello-World/contents/README.md') {
       const String markdown = '# OhGithubLost\n\n'
-          '演示 README（截屏数据）。\n\n'
+          'Demo README (UI flow fixture).\n\n'
           '- 全平台构建\n'
           '- Material 3 界面\n\n'
           '```dart\nvoid main() => runApp(const OgLApp());\n```\n';
@@ -390,14 +400,14 @@ class ScreenshotData {
 ScreenshotData demoData() {
   final GhRepo repo = GhRepo.fromJson(repoJson(
     fullName: 'octocat/Hello-World',
-    description: '演示仓库 · 用于 UI 截屏',
+    description: 'Demo repository (UI flow fixture)',
     isPrivate: false,
     stars: 1234,
   ));
   final GhCommit commit = GhCommit.fromJson(<String, dynamic>{
     'sha': 'demo-sha-0001',
     'commit': <String, dynamic>{
-      'message': 'chore: 截屏演示提交',
+      'message': 'chore: demo commit',
       'author': <String, dynamic>{
         'name': 'Octo Cat',
         'date': '2026-10-01T00:00:00Z',
@@ -408,8 +418,8 @@ ScreenshotData demoData() {
   final GhRelease release = GhRelease.fromJson(<String, dynamic>{
     'id': 1,
     'tag_name': 'v1.0.0',
-    'name': '演示发布',
-    'body': '截屏演示发布正文',
+    'name': 'Demo release',
+    'body': 'Demo release body',
     'draft': false,
     'prerelease': false,
     'created_at': '2026-10-01T00:00:00Z',
@@ -422,22 +432,22 @@ ScreenshotData demoData() {
     issues: <Map<String, dynamic>>[
       <String, dynamic>{
         'number': 1,
-        'title': '演示 Issue',
+        'title': 'Demo issue',
         'state': 'open',
         'user': <String, dynamic>{'login': 'octocat'},
         'created_at': '2026-10-01T00:00:00Z',
-        'body': '截屏演示 Issue 正文',
+        'body': 'Demo issue body',
         'comments': 0,
       },
     ],
     pulls: <Map<String, dynamic>>[
       <String, dynamic>{
         'number': 2,
-        'title': '演示 PR',
+        'title': 'Demo pull request',
         'state': 'open',
         'user': <String, dynamic>{'login': 'octocat'},
         'created_at': '2026-10-01T00:00:00Z',
-        'body': '截屏演示 PR 正文',
+        'body': 'Demo pull request body',
         'head': <String, dynamic>{'ref': 'feature'},
         'base': <String, dynamic>{'ref': 'main'},
       },
@@ -445,7 +455,7 @@ ScreenshotData demoData() {
     gists: <Map<String, dynamic>>[
       <String, dynamic>{
         'id': 'demo-gist-0001',
-        'description': '演示 Gist',
+        'description': 'Demo gist',
         'public': true,
         'updated_at': '2026-10-01T00:00:00Z',
         'files': <String, dynamic>{
@@ -480,7 +490,7 @@ KernelReport fakeReport() => KernelReport(
       generatedAt: DateTime(2026, 10, 2),
       appVersion: '1.1.0',
       safeMode: false,
-      bootSummary: '内核引导完成（演示数据）',
+      bootSummary: 'Kernel boot complete (demo data)',
       stages: const <BootStage>[],
       moduleStates: const <String, String>{
         'kernel': 'ok',
