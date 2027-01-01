@@ -29,7 +29,7 @@ import 'flow_harness.dart';
 final bool kFlowShots = Platform.environment['OGL_FLOW_SHOTS'] == '1';
 
 /// 每个页面最多点多少个控件（防某个页面候选过多把用例拖成几分钟）。
-const int kMaxTapsPerScreen = 2;
+const int kMaxTapsPerScreen = 4;
 
 /// 参与交互烟雾的页面（挑交互最密的 12 页）：全 30 页逐个重铺太慢
 /// （实测 30 页 × 每页重铺 ≈ 12 分钟，超时）。静态渲染已由 `screenshots/`
@@ -39,8 +39,14 @@ const List<String> kFlowScreens = <String>[
   'repo',
   'settings',
   'issue',
+  'pull',
+  'search',
   'search_results',
   'notifications',
+  'profile',
+  'gists',
+  'download_manager',
+  'workflow_dispatch',
 ];
 
 /// 报告输出目录。
@@ -226,9 +232,15 @@ void main() {
       '【无 tooltip】',
       ...untitledIcons,
     ].join('\n');
-    final File out = File('$kFlowOutRoot/ui_detail_report.txt');
-    await out.parent.create(recursive: true);
-    await out.writeAsString(detail);
+    // ★ 真实文件 IO 必须在 `tester.runAsync` 里做：testWidgets 的默认 Zone 是
+    //   伪异步时钟，裸 `await File.writeAsString()` 会永远不完成（实测把用例
+    //   拖到 6 分钟超时）。
+    await tester.runAsync(() async {
+      final File out = File('$kFlowOutRoot/ui_detail_report.txt');
+      await out.parent.create(recursive: true);
+      await out.writeAsString(detail);
+    });
+    debugPrint('[流程] 总耗时 ${sw.elapsedMilliseconds}ms');
     debugPrint('[流程] $detail');
 
     expect(
