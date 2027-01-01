@@ -1,4 +1,4 @@
-/// 展示层 · **用户流程模拟**（CI 用假件桥把 12 个交互最密的页面真实铺开、逐个点一遍）。
+/// 展示层 · **用户流程模拟**（CI 用假件桥把 **全部 30 个页面**真实铺开、逐个点一遍）。
 ///
 /// 和 `test/screenshots/screenshot_matrix_test.dart` 的分工：
 /// - 截图矩阵证明「**静态渲染**不溢出」（页面 × 亮暗 × 横竖 × 320dp × 3.2× 字号）；
@@ -29,25 +29,10 @@ import 'flow_harness.dart';
 final bool kFlowShots = Platform.environment['OGL_FLOW_SHOTS'] == '1';
 
 /// 每个页面最多点多少个控件（防某个页面候选过多把用例拖成几分钟）。
-const int kMaxTapsPerScreen = 4;
+const int kMaxTapsPerScreen = 40;
 
-/// 参与交互烟雾的页面（挑交互最密的 12 页）：全 30 页逐个重铺太慢
-/// （实测 30 页 × 每页重铺 ≈ 12 分钟，超时）。静态渲染已由 `screenshots/`
-/// 覆盖全部 30 页（含 320dp 窄屏与 3.2× 大字号）。
-const List<String> kFlowScreens = <String>[
-  'dashboard',
-  'repo',
-  'settings',
-  'issue',
-  'pull',
-  'search',
-  'search_results',
-  'notifications',
-  'profile',
-  'gists',
-  'download_manager',
-  'workflow_dispatch',
-];
+/// 参与交互烟雾的页面：**全部 30 页**（`kAllScreens`，与 `screenshots/` 同源）。
+/// 每页把可交互控件逐个点一遍（上限 40 个/页，防个别页面候选爆炸）。
 
 /// 报告输出目录。
 const String kFlowOutRoot = 'build/ui_flow';
@@ -83,7 +68,7 @@ void main() {
   });
 
   testWidgets('全页面交互烟雾：可交互控件逐个点一遍，不崩不溢出',
-      timeout: const Timeout(Duration(minutes: 6)),
+      timeout: const Timeout(Duration(minutes: 14)),
       (WidgetTester tester) async {
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -123,7 +108,7 @@ void main() {
 
     final Stopwatch sw = Stopwatch()..start();
     try {
-      for (final String screen in kFlowScreens) {
+      for (final String screen in kAllScreens) {
         where = '$screen#初始';
         final GlobalKey key = await pumpScreen(
           tester,
@@ -214,7 +199,7 @@ void main() {
 
     // ── UI 细节报告（落盘 + 打印，不阻断；细节问题由人工/下轮修）─────────
     final String detail = <String>[
-      '页面数：${kFlowScreens.length}',
+      '页面数：${kAllScreens.length}',
       '溢出：${overflows.length}',
       '崩溃：${crashes.length}',
       '零尺寸控件：${zeroSized.length}',
