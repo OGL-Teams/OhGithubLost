@@ -1,6 +1,6 @@
 /// L3 展示级 · 发现页卡片的渲染层（`lib/surface/pages/search/`）。
 ///
-/// 三类卡片统一「圆角承载面（`Card` + `OgLRadius.cLg`）→ 标题（≤2 行）→
+/// 三类卡片统一「圆角承载面（`Card` + `OgLRadius.cMd`）→ 标题（≤2 行）→
 /// 摘要 → meta」的版式：
 ///
 /// - 推荐仓库：直接委托 `search_shared.dart` 的 `OgLSearchRepoCard`
@@ -85,7 +85,7 @@ class _CardShell extends StatelessWidget {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       // 水波纹必须同圆角裁剪，否则按下时方角溢出卡片轮廓。
       clipBehavior: Clip.antiAlias,
       child: OgLPressScale(

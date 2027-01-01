@@ -549,7 +549,7 @@ class _GistDetailPageState extends State<GistDetailPage> {
                           color: theme.colorScheme.surfaceContainerLow,
                           clipBehavior: Clip.antiAlias,
                           shape: RoundedRectangleBorder(
-                            borderRadius: OgLRadius.cLg,
+                            borderRadius: OgLRadius.cMd,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,

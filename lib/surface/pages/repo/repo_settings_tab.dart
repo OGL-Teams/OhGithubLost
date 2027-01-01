@@ -769,7 +769,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
       padding: const EdgeInsets.all(OgLSpace.md),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
@@ -1091,6 +1091,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               inset: true,
             ),
             Card(
+              shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
               child: Padding(
                 padding: const EdgeInsets.all(OgLSpace.lg),
                 child: Column(

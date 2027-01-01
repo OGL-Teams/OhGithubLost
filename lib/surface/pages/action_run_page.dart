@@ -373,6 +373,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
         _t('artifactExpiresAt', <String, Object?>{'at': expires}),
     ].join(' · ');
     return Card(
+      shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       margin: const EdgeInsets.only(bottom: OgLSpace.sm),
       child: ListTile(
         leading: const Icon(OgLIcons.inventory2Outlined),
@@ -731,7 +732,7 @@ class _ActionRunPageState extends State<ActionRunPage> {
                               elevation: 0,
                               color: theme.colorScheme.surfaceContainerLow,
                               shape: RoundedRectangleBorder(
-                                borderRadius: OgLRadius.cLg,
+                                borderRadius: OgLRadius.cMd,
                               ),
                               child: ExpansionTile(
                                 key: ValueKey<String>(

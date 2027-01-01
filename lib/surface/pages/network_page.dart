@@ -188,7 +188,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
       padding: const EdgeInsets.all(OgLSpace.lg),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
       ),
       child: Row(
         children: <Widget>[
@@ -250,7 +250,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
       padding: const EdgeInsets.all(OgLSpace.lg),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

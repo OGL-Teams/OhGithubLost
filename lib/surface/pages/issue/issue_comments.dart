@@ -15,6 +15,7 @@ import '../../controller/format/gh_format.dart';
 import '../../core/i18n/og_l_i18n.dart';
 import '../../view/motion/animations.dart';
 import '../../view/tokens/og_l_icons.dart';
+import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 import '../../view/widgets/content/readme_view.dart';
 import './issue_meta.dart';
@@ -86,6 +87,7 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
       },
     );
     return Card(
+      shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       color: widget.isMine
           ? theme.colorScheme.primaryContainer.withAlpha(40)
           : null,

@@ -288,7 +288,7 @@ class _OgLSearchRepoCardState extends State<OgLSearchRepoCard> {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       // a11y：可点击仓库行补 button 语义，读屏用户知道「这行能点」
       // 并念出标题与副标题（F-22 / 5-B A-S4）。
       child: Semantics(

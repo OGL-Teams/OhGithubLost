@@ -472,6 +472,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
     final OgLTone tone =
         failed ? OgLTone.error : (active ? OgLTone.primary : OgLTone.neutral);
     return Card(
+      shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       elevation: 0,
       color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,

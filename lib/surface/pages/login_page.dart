@@ -420,7 +420,7 @@ class _LoginPageState extends State<LoginPage> {
                       .colorScheme
                       .primaryContainer
                       .withAlpha(28),
-                  borderRadius: OgLRadius.cLg,
+                  borderRadius: OgLRadius.cMd,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

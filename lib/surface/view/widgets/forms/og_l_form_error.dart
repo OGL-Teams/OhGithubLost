@@ -27,6 +27,7 @@ class OgLFormErrorCard extends StatelessWidget {
       liveRegion: true,
       container: true,
       child: Card(
+        shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
         color: scheme.errorContainer,
         child: Padding(
           padding: const EdgeInsets.all(OgLSpace.md),

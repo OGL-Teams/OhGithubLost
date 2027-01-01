@@ -652,7 +652,7 @@ class _JobCard extends StatelessWidget {
     return Card(
       elevation: 0,
       color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         // key 含初始展开态：失败置顶重排后能以正确展开态重建。

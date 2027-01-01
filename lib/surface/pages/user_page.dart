@@ -569,7 +569,7 @@ class _UserPageState extends State<UserPage> {
       ),
       child: Material(
         color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cXl,
+        borderRadius: OgLRadius.cMd,
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
@@ -913,7 +913,7 @@ class _UserPageState extends State<UserPage> {
           final String login = widget.username;
           return Material(
             color: scheme.surfaceContainerLow,
-            borderRadius: OgLRadius.cXl,
+            borderRadius: OgLRadius.cMd,
             clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: OgLSpace.lg),
@@ -1107,9 +1107,9 @@ class _UserPageState extends State<UserPage> {
     final String? language = repo.language?.trim();
     return Material(
       color: scheme.surfaceContainerLow,
-      borderRadius: OgLRadius.cXl,
+      borderRadius: OgLRadius.cMd,
       child: InkWell(
-        borderRadius: OgLRadius.cXl,
+        borderRadius: OgLRadius.cMd,
         onTap: () => unawaited(_openRepo(repo)),
         child: Padding(
           padding: const EdgeInsets.all(OgLSpace.lg),

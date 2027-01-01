@@ -175,7 +175,7 @@ class AboutPage extends StatelessWidget {
       padding: const EdgeInsets.all(OgLSpace.lg),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1014,10 +1014,10 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
           child: Center(
             child: Material(
               color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: OgLRadius.cLg,
+              borderRadius: OgLRadius.cMd,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                borderRadius: OgLRadius.cLg,
+                borderRadius: OgLRadius.cMd,
                 onTap: _next,
                 child: Padding(
                   padding: const EdgeInsets.all(OgLSpace.xl),

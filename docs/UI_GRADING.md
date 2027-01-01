@@ -60,7 +60,7 @@ OgLSectionHeader('危险区', color: cs.error);         // 危险区
 
 - 领取值必取刻度：`4/8/12/16/24/32/48/64`，**不许写刻度外数字**，也**不许算术派生**
   （`OgLSpace.xxs / 2` → 2dp 曾是一条隐形违禁值；`ui_audit` 的「令牌派生值」规则拦除法）；
-- 卡片内边距上界 `md`（`lg` 只给 hero 卡）；`xl`/`xxl` 属**页级**留白，不用于卡片内（存量 `EdgeInsets.all(xl|xxl)` 待与圆角批次一起归一）。
+- 卡片内边距上界 `md`（`lg` 只给 hero 卡）；`xl`/`xxl` 属**页级**留白，不用于卡片内（存量 `EdgeInsets.all(xl|xxl)` 13 处待内边距批次归一——圆角已在 v29 B1 归位）。
 
 ---
 
@@ -71,13 +71,22 @@ OgLSectionHeader('危险区', color: cs.error);         // 危险区
 | chip / 徽标 / 进度条 | `cXs` | 4 |
 | 输入框 / 次级按钮 / 缩略图 | `cSm` | 8 |
 | **卡片 / 内块 / 列表容器** | `cMd` | 12 |
-| 主卡片 / 底部弹层上沿 / FAB / 抽屉 | `cLg` | 16 |
+| 底部弹层上沿 / FAB / 抽屉 / 页面级大块 | `cLg` | 16 |
 | 对话框 / 大圆角面板 | `cXl` | 28 |
 | 全圆（按钮 / 胶囊 / 头像） | `cPill` | 999 |
 
-> ⚠️ **已知债务（v29 裁决 B：本轮不做）**：现状仍有 54 处卡片用 `cLg`(16)，与宪法
-> §三之二（Card = `medium` 12）不一致。16→12 会改变 100% 页面观感，需独立批次走
-> 320dp + 3.2× 截图矩阵验收。**新代码按上表选档**。
+> ✅ **卡片圆角已归位（v29 裁决 B1）**：卡片 / 列表容器 / 内块统一 `cMd`(12)，与宪法
+> §三之二（Card = `medium` 12）一致；`cLg`(16) 不再是任何卡片的档位。
+>
+> 现存 `cLg` 仅出现在**非卡片件**上，按上表属另一档位问题，不在卡片档位范围内：
+> `dashboard_page` 搜索入口、`action_log_page` / `repo_code_tab` 的 `TextField` 边框
+> （输入族）、`user_page` 统计格的水波纹（其容器是 `cXl` 面板）。这些待输入框 /
+> 内块档位批次单独归一。**新代码按上表选档**。
+>
+> ⚠️ 仍有一处主题级欠账：`lib/surface/view/theme.dart` 的 `cardTheme.shape`
+> （`shapeLg`）还是 `cLg`(16)，因此在白名单外未随本批修改；卡片一律显式写
+> `shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd)` 可立即生效，
+> 主题侧归 `cMd` 需单独提交（改完可删掉页面里的显式 `shape`）。
 
 ---
 
@@ -222,7 +231,7 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 | 候选规则 | 本轮为何不启用 |
 | --- | --- |
 | 「区块标题多实现」计数（`repo_settings_tab` 6 处） | 已在本轮改为 `OgLSectionHeader`，但 `titleMedium` 仍有卡片/对话框等合法用法 ⇒ 只能计数基线，进不了 fatal |
-| 卡片内边距越档（`EdgeInsets.all(xl\|xxl)` 13 处） | 需先与圆角批次一起归一 |
+| 卡片内边距越档（`EdgeInsets.all(xl\|xxl)` 13 处） | 圆角已归位（v29 B1），内边距越档仍待独立批次归一 |
 | `AnimatedSize` 必须 `fast` | 已修 `settings_group.dart`，但 `settings_*_part.dart` 仍有 `OgLAnim.medium` 用法需逐个判语义 |
 | 自建尺寸常量绕令牌 | `settings.dart` 的 `minFontScale` 等是**数据边界**而非设计漂移 ⇒ 无法零违规 |
 
@@ -233,7 +242,7 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 | 裁决 | 落地 |
 | --- | --- |
 | **A1** 区块标题 → `titleMedium` | `OgLSectionHeader` / `OgLFormSection` 统一；`repo_settings_tab` 6+1 处裸标题改用组件 |
-| **B** 卡片圆角 16→12（54 处） | **本轮不做**，留独立批次 |
+| **B** 卡片圆角 16→12 | **已归位（B1 批次）**：卡片 / 列表容器 / 内块 37 处 `cLg` → `cMd`；非卡片件（输入框边框、搜索入口、统计格水波纹）保持原档位并在回执登记 |
 | **C1** 0 使用令牌 | 不删，源码注释标注 |
 | **D1** 空态 `empty`(48) + `iconSize: lg` | `async_view.dart` 64/30 → 48/20，全部空态页跟随 |
 | **E1** 行型 | 只写文档：新代码 `OgLListRow`，`OgLMd3Row` 标 legacy；不做 21 处迁移 |

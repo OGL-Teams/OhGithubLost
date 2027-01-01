@@ -47,6 +47,9 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
 
   /// 加载态最小显示时长：快速返回时也让骨架展示足够时间，
   /// 避免"闪一下就没"的视觉抖动。
+  ///
+  /// ★ v29 b3-C：只补足**成功**路径。失败（错误面板 + 重试是稳定终态）
+  /// 不补足，否则失败会被骨架再挡住 300ms，看起来像"还在加载"。
   /// ui-allow: debounce；motion-allow: 等待时长（非动画）。
   static const Duration minLoadingDuration = Duration(milliseconds: 300);
 
@@ -196,8 +199,14 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
       // 保证加载态至少显示 minLoadingDuration：**仅当这一屏本来没有内容可看**
       //（`hadData == false`，页面正在画骨架 / 转圈）。有旧数据时不补足：
       // 旧内容一直在屏幕上，没有"闪一下"的问题，补足只会让新数据迟到。
+      //
+      // ★ v29 b3-C：**失败不补足**。错误态是稳定终态（错误面板 + 重试），
+      //   不像"数据一闪而过"那样需要留白；把已经拿到的失败再按 300ms 藏进
+      //   骨架里，只会让 404 / 断网在半秒内与"还在加载"长得一模一样——
+      //   全页流程模拟里 AsyncController 驱动的页面因此在截图上全是骨架，
+      //   错误态与重试入口等于不存在。失败即落态，成功才补足时长。
       final Duration shown = DateTime.now().difference(started);
-      if (!hadData && shown < minLoadingDuration) {
+      if (loadError == null && !hadData && shown < minLoadingDuration) {
         await Future<void>.delayed(minLoadingDuration - shown);
       }
     }

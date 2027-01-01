@@ -385,7 +385,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: OgLRadius.cLg,
+              borderRadius: OgLRadius.cMd,
             ),
             child: Row(
               children: <Widget>[
@@ -426,7 +426,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   padding: const EdgeInsets.all(OgLSpace.md),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainerLow,
-                    borderRadius: OgLRadius.cLg,
+                    borderRadius: OgLRadius.cMd,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,7 +539,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             margin: EdgeInsets.zero,
             elevation: 0,
             color: theme.colorScheme.surfaceContainerLow,
-            shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+            shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
             child: ExpansionTile(
               leading: const OgLTonalIcon(OgLIcons.descriptionOutlined),
               title: Text(

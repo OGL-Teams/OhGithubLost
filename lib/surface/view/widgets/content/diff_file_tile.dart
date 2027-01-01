@@ -48,7 +48,7 @@ class OgLDiffFileTile extends StatelessWidget {
     return Card(
       elevation: 0,
       color: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       child: ExpansionTile(
         leading: const OgLTonalIcon(OgLIcons.descriptionOutlined,
             size: OgLIconSize.avatar),

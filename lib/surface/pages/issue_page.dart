@@ -1312,7 +1312,7 @@ class _IssuePageState extends State<IssuePage> {
                         elevation: 0,
                         color: theme.colorScheme.surfaceContainerLow,
                         shape: RoundedRectangleBorder(
-                          borderRadius: OgLRadius.cLg,
+                          borderRadius: OgLRadius.cMd,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(OgLSpace.md),

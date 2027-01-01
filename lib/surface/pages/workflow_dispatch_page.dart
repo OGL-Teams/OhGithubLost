@@ -637,7 +637,7 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                   elevation: 0,
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(
-                    borderRadius: OgLRadius.cLg,
+                    borderRadius: OgLRadius.cMd,
                   ),
                   child: Column(
                     children: <Widget>[

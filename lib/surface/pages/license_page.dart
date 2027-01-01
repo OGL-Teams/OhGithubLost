@@ -186,7 +186,7 @@ class _LicensePageState extends State<OgLLicensePage> {
         padding: const EdgeInsets.all(OgLSpace.md),
         decoration: BoxDecoration(
           color: theme.colorScheme.errorContainer.withAlpha(28),
-          borderRadius: OgLRadius.cLg,
+          borderRadius: OgLRadius.cMd,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +211,7 @@ class _LicensePageState extends State<OgLLicensePage> {
         padding: const EdgeInsets.all(OgLSpace.md),
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerLow,
-          borderRadius: OgLRadius.cLg,
+          borderRadius: OgLRadius.cMd,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

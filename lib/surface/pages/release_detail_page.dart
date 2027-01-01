@@ -665,7 +665,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                   elevation: 0,
                   color: theme.colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(
-                    borderRadius: OgLRadius.cLg,
+                    borderRadius: OgLRadius.cMd,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(OgLSpace.lg),
@@ -696,7 +696,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     elevation: 0,
                     color: theme.colorScheme.surfaceContainerLow,
                     shape: RoundedRectangleBorder(
-                      borderRadius: OgLRadius.cLg,
+                      borderRadius: OgLRadius.cMd,
                     ),
                     child: ListTile(
                       leading: const OgLTonalIcon(

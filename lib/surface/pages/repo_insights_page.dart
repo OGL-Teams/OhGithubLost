@@ -538,14 +538,14 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     // 的墨水层会被底色盖住，点了像没反应。
     return Material(
       color: scheme.surfaceContainerLow,
-      borderRadius: OgLRadius.cLg,
+      borderRadius: OgLRadius.cMd,
       clipBehavior: Clip.antiAlias,
       child: onTap == null
           ? body
           : Semantics(
               button: true,
               child: InkWell(
-                borderRadius: OgLRadius.cLg,
+                borderRadius: OgLRadius.cMd,
                 onTap: onTap,
                 child: body,
               ),
@@ -577,7 +577,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       ),
       child: Material(
         color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.all(OgLSpace.md),

@@ -114,7 +114,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.errorContainer.withAlpha(28),
-              borderRadius: OgLRadius.cLg,
+              borderRadius: OgLRadius.cMd,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +142,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
             padding: const EdgeInsets.all(OgLSpace.md),
             decoration: BoxDecoration(
               color: theme.colorScheme.secondaryContainer.withAlpha(28),
-              borderRadius: OgLRadius.cLg,
+              borderRadius: OgLRadius.cMd,
             ),
             child: Text(
               OgLI18n.instance.t('onboarding', 'licenseOfficialLine'),
@@ -161,7 +161,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
             ),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: OgLRadius.cLg,
+              borderRadius: OgLRadius.cMd,
             ),
             // ★ 窄屏 / 3.2× 大字号：标签与下拉纵向排布，避免横向挤压溢出。
             child: Column(

@@ -59,7 +59,7 @@ class OgLSettingsGroup extends StatelessWidget {
     // 与设置根页同一套"扁平卡片"：子页分组不再是一排裸行。
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       clipBehavior: Clip.antiAlias,
       // ★ 增删动画：子页里「字体管理」「自定义配色」这类可展开区段会让
       //   行数变化，直接换 children 是"啪"地跳一下；AnimatedSize 给出
@@ -187,7 +187,7 @@ class OgLSettingsSwitchRow extends StatelessWidget {
 /// HIG inset grouped 分组容器（GAP-06）。
 ///
 /// 结构：不透明分组卡（`surfaceContainer`，宪法禁止玻璃扩散到内容层）+
-/// iOS 连续圆角 [OgLRadius.cLg]（16）+ 1px 强描边；组间留白由页面以
+/// iOS 连续圆角 [OgLRadius.cMd]（16）+ 1px 强描边；组间留白由页面以
 /// `SizedBox` 给出（HIG「additional space to separate groups」）。
 /// [danger] 为真时描边与内部语义改走 `colorScheme.error`（危险区）。
 class OgLSettingsInsetGroup extends StatelessWidget {
@@ -222,7 +222,7 @@ class OgLSettingsInsetGroup extends StatelessWidget {
       color: danger
           ? theme.colorScheme.errorContainer.withAlpha(28)
           : theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
+      shape: RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

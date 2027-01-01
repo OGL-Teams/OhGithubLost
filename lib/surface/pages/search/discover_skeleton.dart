@@ -54,7 +54,7 @@ class _SkeletonChunk extends StatelessWidget {
 
   Widget _box(double height) => Padding(
         padding: const EdgeInsets.only(bottom: OgLSpace.sm),
-        child: OgLSearchSkeletonBox(height: height, radius: OgLRadius.cLg),
+        child: OgLSearchSkeletonBox(height: height, radius: OgLRadius.cMd),
       );
 
   @override
@@ -110,7 +110,7 @@ class OgLDiscoverTail extends StatelessWidget {
             Expanded(
               child: OgLSearchSkeletonBox(
                 height: OgLSpace.huge,
-                radius: OgLRadius.cLg,
+                radius: OgLRadius.cMd,
               ),
             ),
             if (columns > 1) ...<Widget>[
@@ -118,7 +118,7 @@ class OgLDiscoverTail extends StatelessWidget {
               Expanded(
                 child: OgLSearchSkeletonBox(
                   height: OgLSpace.huge,
-                  radius: OgLRadius.cLg,
+                  radius: OgLRadius.cMd,
                 ),
               ),
             ],

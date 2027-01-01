@@ -464,7 +464,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: const EdgeInsets.all(OgLSpace.lg),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.errorContainer.withAlpha(28),
-                  borderRadius: OgLRadius.cLg,
+                  borderRadius: OgLRadius.cMd,
                   border: Border.all(
                     color: theme.colorScheme.error.withAlpha(60),
                   ),
@@ -638,9 +638,9 @@ class _ProfilePageState extends State<ProfilePage> {
     final ColorScheme scheme = theme.colorScheme;
     return Material(
       color: scheme.surfaceContainerLow,
-      borderRadius: OgLRadius.cLg,
+      borderRadius: OgLRadius.cMd,
       child: InkWell(
-        borderRadius: OgLRadius.cLg,
+        borderRadius: OgLRadius.cMd,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -678,7 +678,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Container(
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
-          borderRadius: OgLRadius.cLg,
+          borderRadius: OgLRadius.cMd,
           border: Border.all(
             color: active ? scheme.primary : scheme.outlineVariant,
             width: active ? 1.5 : 1,
