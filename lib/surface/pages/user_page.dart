@@ -112,6 +112,13 @@ class _UserPageState extends State<UserPage> {
   /// 读取关注态失败：按钮不会出现 —— 资料区给可重试入口，不永久沉默。
   bool _followError = false;
 
+  /// 「仓库」段标题的锚点：点统计格的「仓库」直接滚到这里（页内跳转，
+  /// 不新开页面 —— 仓库表就在本页下面）。
+  final GlobalKey _reposHeaderKey = GlobalKey();
+
+  /// 页面滚动控制器（v29：统计格「仓库」页内跳转需要它做兜底滚动）。
+  final ScrollController _scroll = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -123,6 +130,7 @@ class _UserPageState extends State<UserPage> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _profile?.dispose();
     _repos?.dispose();
     _contribution?.dispose();
@@ -253,6 +261,55 @@ class _UserPageState extends State<UserPage> {
     }
   }
 
+  /// 统一外链入口（复用仓库页同一套 [openLinkOrCopy]：协议白名单 +
+  /// 打不开就复制链接并可见提示）。
+  ///
+  /// ★ v29：资料条目（公司 / 位置 / 关注者 / 关注 / 贡献）都走这里，
+  ///   不新开第二套「打开外链」实现。
+  Future<void> _openExternal(String url) =>
+      openLinkOrCopy(context, url, tag: 'User');
+
+  /// 页面内跳到「仓库」段（点统计格的「仓库」时用；不新开页面）。
+  void _scrollToRepos() {
+    final BuildContext? target = _reposHeaderKey.currentContext;
+    if (target != null) {
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          duration: OgLAnim.medium(context),
+          curve: OgLAnim.curve(context),
+          alignment: 0.05,
+        ),
+      );
+      return;
+    }
+    // 仓库段标题被懒加载回收（滚得很远时才会发生）：退到列表底部 ——
+    // 仓库流是本页最后一个区块，底部即仓库段。
+    if (_scroll.hasClients) {
+      unawaited(
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: OgLAnim.medium(context),
+          curve: OgLAnim.curve(context),
+        ),
+      );
+    }
+  }
+
+  /// 应用内打开某个用户主页（`user_page` 自身，递归使用同一页面组件）。
+  Future<void> _openUser(String login) async {
+    final String name = login.trim();
+    if (name.isEmpty) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            UserPage(surface: widget.surface, username: name),
+      ),
+    );
+  }
+
   /// 打开用户主页填写的博客 / 外链（只放行 http/https）。
   Future<void> _openBlog(String raw) async {
     final String href = _blogHref(raw);
@@ -336,6 +393,7 @@ class _UserPageState extends State<UserPage> {
           return OgLRefreshIndicator(
             onRefresh: _refresh,
             child: CustomScrollView(
+              controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: <Widget>[
                 SliverToBoxAdapter(child: _hero(context, profile)),
@@ -508,27 +566,57 @@ class _UserPageState extends State<UserPage> {
         OgLSpace.lg,
         0,
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
-          borderRadius: OgLRadius.cXl,
-        ),
-        child: Row(
-          children: <Widget>[
-            _statCell(context, _t('repos'), profile.publicRepos),
-            _statCell(context, _t('followers'), profile.followers),
-            _statCell(context, _t('followingLabel'), profile.following),
-          ],
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cXl,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
+          child: Row(
+            children: <Widget>[
+              _statCell(
+                context,
+                _t('repos'),
+                profile.publicRepos,
+                onTap: _scrollToRepos,
+              ),
+              _statCell(
+                context,
+                _t('followers'),
+                profile.followers,
+                onTap: () => unawaited(
+                  _openExternal(
+                    'https://github.com/${profile.login}?tab=followers',
+                  ),
+                ),
+              ),
+              _statCell(
+                context,
+                _t('followingLabel'),
+                profile.following,
+                onTap: () => unawaited(
+                  _openExternal(
+                    'https://github.com/${profile.login}?tab=following',
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _statCell(BuildContext context, String label, int value) {
+  Widget _statCell(
+    BuildContext context,
+    String label,
+    int value, {
+    VoidCallback? onTap,
+  }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    return Expanded(
+    final Widget body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
       child: Column(
         children: <Widget>[
           FittedBox(
@@ -551,6 +639,19 @@ class _UserPageState extends State<UserPage> {
           ),
         ],
       ),
+    );
+    return Expanded(
+      child: onTap == null
+          ? body
+          : Semantics(
+              button: true,
+              label: label,
+              child: InkWell(
+                borderRadius: OgLRadius.cLg,
+                onTap: onTap,
+                child: body,
+              ),
+            ),
     );
   }
 
@@ -650,11 +751,30 @@ class _UserPageState extends State<UserPage> {
     final List<Widget> chips = <Widget>[];
     final String? company = profile.company?.trim();
     if (company != null && company.isNotEmpty) {
-      chips.add(_metaPill(context, OgLIcons.businessOutlined, company));
+      chips.add(
+        _metaPill(
+          context,
+          OgLIcons.businessOutlined,
+          company,
+          onTap: () => unawaited(_openCompany(company)),
+        ),
+      );
     }
     final String? location = profile.location?.trim();
     if (location != null && location.isNotEmpty) {
-      chips.add(_metaPill(context, OgLIcons.locationOnOutlined, location));
+      chips.add(
+        _metaPill(
+          context,
+          OgLIcons.locationOnOutlined,
+          location,
+          onTap: () => unawaited(
+            _openExternal(
+              'https://github.com/search?q=location%3A%22'
+              '${Uri.encodeQueryComponent(location)}%22&type=users',
+            ),
+          ),
+        ),
+      );
     }
     final String? blog = profile.blog?.trim();
     if (blog != null && blog.isNotEmpty) {
@@ -725,6 +845,14 @@ class _UserPageState extends State<UserPage> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (onTap != null) ...<Widget>[
+            const SizedBox(width: OgLSpace.xxs),
+            Icon(
+              OgLIcons.openExternal,
+              size: OgLIconSize.xs,
+              color: scheme.primary,
+            ),
+          ],
         ],
       ),
     );
@@ -735,12 +863,33 @@ class _UserPageState extends State<UserPage> {
       ),
       child: onTap == null
           ? content
-          : InkWell(
-              onTap: onTap,
-              customBorder: const StadiumBorder(),
-              child: content,
+          : Semantics(
+              button: true,
+              label: text,
+              child: InkWell(
+                onTap: onTap,
+                customBorder: const StadiumBorder(),
+                child: content,
+              ),
             ),
     );
+  }
+
+  /// 公司字段：`@handle` 形式且是合法 GitHub login → 页内打开该用户主页；
+  /// 否则退化为 GitHub 用户搜索（v29：所有资料条目可点，语言条目例外）。
+  Future<void> _openCompany(String company) async {
+    final String handle =
+        company.startsWith('@') ? company.substring(1).trim() : company;
+    final bool isLogin =
+        RegExp(r'^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$').hasMatch(handle);
+    if (isLogin) {
+      await _openUser(handle);
+    } else {
+      await _openExternal(
+        'https://github.com/search?q=${Uri.encodeQueryComponent(company)}'
+        '&type=users',
+      );
+    }
   }
 
   /// 贡献看板：Issue / PR 两个大数字并排。
@@ -760,25 +909,39 @@ class _UserPageState extends State<UserPage> {
         builder: (BuildContext context, ({int issues, int prs}) value) {
           final ThemeData theme = Theme.of(context);
           final ColorScheme scheme = theme.colorScheme;
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: OgLSpace.lg),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: OgLRadius.cXl,
-            ),
-            child: Row(
-              children: <Widget>[
-                _contributionCell(
-                  context,
-                  _compactCount(value.issues),
-                  _t('issuesLabel'),
-                ),
-                _contributionCell(
-                  context,
-                  _compactCount(value.prs),
-                  _t('prsLabel'),
-                ),
-              ],
+          final String login = widget.username;
+          return Material(
+            color: scheme.surfaceContainerLow,
+            borderRadius: OgLRadius.cXl,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: OgLSpace.lg),
+              child: Row(
+                children: <Widget>[
+                  _contributionCell(
+                    context,
+                    _compactCount(value.issues),
+                    _t('issuesLabel'),
+                    onTap: () => unawaited(
+                      _openExternal(
+                        'https://github.com/search?q=author%3A'
+                        '$login+type%3Aissue',
+                      ),
+                    ),
+                  ),
+                  _contributionCell(
+                    context,
+                    _compactCount(value.prs),
+                    _t('prsLabel'),
+                    onTap: () => unawaited(
+                      _openExternal(
+                        'https://github.com/search?q=author%3A'
+                        '$login+type%3Apr',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -786,10 +949,16 @@ class _UserPageState extends State<UserPage> {
     );
   }
 
-  Widget _contributionCell(BuildContext context, String value, String label) {
+  Widget _contributionCell(
+    BuildContext context,
+    String value,
+    String label, {
+    VoidCallback? onTap,
+  }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    return Expanded(
+    final Widget body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
       child: Column(
         children: <Widget>[
           FittedBox(
@@ -815,12 +984,26 @@ class _UserPageState extends State<UserPage> {
         ],
       ),
     );
+    return Expanded(
+      child: onTap == null
+          ? body
+          : Semantics(
+              button: true,
+              label: label,
+              child: InkWell(
+                borderRadius: OgLRadius.cLg,
+                onTap: onTap,
+                child: body,
+              ),
+            ),
+    );
   }
 
   Widget _reposHeader(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     return Padding(
+      key: _reposHeaderKey,
       padding: const EdgeInsets.fromLTRB(
         OgLSpace.lg,
         OgLSpace.xl,

@@ -15,7 +15,6 @@ import '../../kernel/diagnostics.dart';
 import '../controller/feedback/clipboard_x.dart';
 import '../controller/feedback/error_presenter.dart';
 import '../controller/feedback/notifier.dart';
-import '../controller/format/gh_format.dart';
 import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
@@ -27,6 +26,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/rows/og_l_list.dart';
+import './download_task_parts.dart';
 import './ix_notice_strip.dart';
 import './og_l_app.dart';
 
@@ -37,33 +37,6 @@ String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
       args:
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
-
-/// 下载失败的**本地化**说明：按结构化分类 [IxDownloadErrorKind] 映射到当前语言。
-///
-/// 域层 `IxDownloadError.message` 是中文硬编码，只用于日志 / 详情（不进界面）；
-/// 拿不到分类或分类为 `unknown` 时回退到通用「失败」文案。
-String? _errorLineOf(IxDownloadTask task) {
-  final IxDownloadError? error = task.error;
-  if (error == null) {
-    return null;
-  }
-  switch (error.kind) {
-    case IxDownloadErrorKind.network:
-      return _t('errorNetwork');
-    case IxDownloadErrorKind.disk:
-      return _t('errorDisk');
-    case IxDownloadErrorKind.integrity:
-      return _t('errorIntegrity');
-    case IxDownloadErrorKind.canceled:
-      return _t('statusCanceled');
-    case IxDownloadErrorKind.unsupported:
-      return _t('errorUnsupported');
-    case IxDownloadErrorKind.needsAuth:
-      return _t('errorNeedsAuth');
-    case IxDownloadErrorKind.unknown:
-      return _t('statusFailed');
-  }
-}
 
 /// 提示样式枚举：4 种通知共用一个入口（避免页面内 SnackBar 风格不统一）。
 enum DownloadNoticeKind { queued, success, warning, info }
@@ -217,10 +190,19 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
   /// 超出本页职责。移除后立即出现撤销入口，下一次移除覆盖它。
   IxDownloadTask? _lastRemoved;
 
+  /// 撤销条自动收起定时器（等待语义，复用通知带动作的驻留时长 `kNotifierActionDuration`）。
+  Timer? _undoTimer;
+
   @override
   void initState() {
     super.initState();
     _ingestDownloadDiagnostics();
+  }
+
+  @override
+  void dispose() {
+    _undoTimer?.cancel();
+    super.dispose();
   }
 
   /// ★ 审计 A#7 / C1：`IxNotificationCenter.ingestDiagnostics` 全仓 0 调用点
@@ -268,17 +250,44 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
     return Scaffold(
       appBar: OgLAppBar(
         title: Text(_t('title')),
+        // 两个批量动作都**依赖任务状态**：没有失败项 / 没有已结束项时禁用
+        // （点了什么也不发生且无反馈，比禁用更糟）；因此要跟着下载广播重建。
         actions: <Widget>[
-          // 失败/取消的任务逐个点「重试」太累：一键重来全部失败项。
-          IconButton(
-            tooltip: _t('retryAllFailed'),
-            icon: const Icon(OgLIcons.retryAll),
-            onPressed: () => _retryAllFailed(surface),
-          ),
-          IconButton(
-            tooltip: _t('clearFinished'),
-            icon: const Icon(OgLIcons.cleaningServicesOutlined),
-            onPressed: surface.clearFinishedDownloads,
+          ListenableBuilder(
+            listenable: surface.downloadsListenable,
+            builder: (BuildContext context, Widget? _) {
+              final List<IxDownloadTask> tasks = surface.downloadTasks;
+              final bool hasFailed = tasks.any(
+                (IxDownloadTask t) =>
+                    t.status == IxDownloadStatus.failed ||
+                    t.status == IxDownloadStatus.canceled,
+              );
+              final bool hasFinished = tasks.any(
+                (IxDownloadTask t) =>
+                    t.status == IxDownloadStatus.completed ||
+                    t.status == IxDownloadStatus.failed ||
+                    t.status == IxDownloadStatus.canceled,
+              );
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // 失败/取消的任务逐个点「重试」太累：一键重来全部失败项。
+                  IconButton(
+                    tooltip: _t('retryAllFailed'),
+                    icon: const Icon(OgLIcons.retryAll),
+                    onPressed:
+                        hasFailed ? () => _retryAllFailed(surface) : null,
+                  ),
+                  IconButton(
+                    tooltip: _t('clearFinished'),
+                    icon: const Icon(OgLIcons.cleaningServicesOutlined),
+                    onPressed: hasFinished
+                        ? () => _confirmClearFinished(surface)
+                        : null,
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -300,13 +309,19 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 ),
                 title: Text(
                   _t('removedItem', {'name': _lastRemoved!.fileName}),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
                 trailing: TextButton(
                   onPressed: _undoRemove,
-                  child: Text(_t('undoRemove')),
+                  child: Text(
+                    _t('undoRemove'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),
@@ -324,6 +339,9 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     icon: OgLIcons.downloadOutlined,
                     text: _t('empty'),
                     subtitle: _t('emptyHint'),
+                    // 列表类页面：空态置顶（下方留白不再"悬空居中"）。
+                    // 不挂 CTA：本页没有可用的「去发现」现成文案键（本轮不新增 i18n 键）。
+                    topAligned: true,
                   );
                 }
                 return ListView.separated(
@@ -336,10 +354,19 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     if (index < 0 || index >= tasks.length) {
                       return const SizedBox.shrink();
                     }
+                    final IxDownloadTask task = tasks[index];
+                    // ★ B1：稳定 Key —— 新任务永远插在索引 0、旧行整体后移；
+                    //   没有 Key 时 Flutter 按位置复用 Element，行的
+                    //   `_shown/_settled` 与进度条 Tween 会挂到别人的任务上
+                    //   （新下载一出来就"80%"）。Key 绑任务 id 即可根治。
                     return OgLReveal(
+                      key: ValueKey<String>('dl-${task.id}'),
                       delay: OgLAnim.staggerOf(context, index),
                       allowBlur: index < 6,
-                      child: _taskCard(context, theme, tasks[index]),
+                      // ★ B13：每 200ms 全列表重建，单卡重绘隔离在自有图层内。
+                      child: RepaintBoundary(
+                        child: _taskCard(context, theme, task),
+                      ),
                     );
                   },
                 );
@@ -400,7 +427,24 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
 
   /// 记录被移除的任务（供撤销条显示）。
   void _noteRemoved(IxDownloadTask task) {
+    // ★ B11：撤销窗口自动收起（与通知带动作的驻留时长同一个令牌，
+    //   不私造时长——`motion_audit` 也要求时长只能来自档位表/令牌）。
+    _undoTimer?.cancel();
+    _undoTimer = Timer(kNotifierActionDuration, () {
+      if (mounted) {
+        setState(() => _lastRemoved = null);
+      }
+    });
     setState(() => _lastRemoved = task);
+  }
+
+  /// 「清理已结束」：先确认再执行（`clearFinished` 不可撤销）。
+  Future<void> _confirmClearFinished(SurfaceBridge surface) async {
+    final bool? confirmed = await confirmClearFinishedDialog(context);
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    surface.clearFinishedDownloads();
   }
 
   /// 撤销上次移除：把任务重新入列（重新走一遍下载）。
@@ -420,7 +464,7 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
 
   Widget _taskCard(BuildContext context, ThemeData theme, IxDownloadTask task) {
     // 失败原因按结构化分类映射本地化文案（不回显域层中文 message）。
-    final String? errorLine = _errorLineOf(task);
+    final String? errorLine = downloadErrorLineOf(task);
     final bool active = task.status == IxDownloadStatus.running;
     final bool paused = task.status == IxDownloadStatus.paused;
     final bool done = task.status == IxDownloadStatus.completed;
@@ -450,7 +494,11 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                   ),
                 ),
                 const SizedBox(width: OgLSpace.sm),
-                OgLStatusPill(_statusLabel(task.status), tone: tone),
+                // ★ B7：完整性校验三态（通过 / 不匹配 / 未校验）；
+                //   未校验（null）不显示 —— 绝不谎称验过。
+                DownloadVerifiedBadge(verified: task.verified),
+                const SizedBox(width: OgLSpace.xxs),
+                OgLStatusPill(downloadStatusLabel(task.status), tone: tone),
               ],
             ),
             const SizedBox(height: OgLSpace.sm),
@@ -468,7 +516,12 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 builder: (BuildContext context, double value, Widget? child) =>
                     LinearProgressIndicator(
                   value: value.clamp(0.0, 1.0),
-                  minHeight: 4,
+                  // ★ B8：高度 / 圆角走令牌；读屏补上「哪个任务 + 百分之几」
+                  //   （副标题被省略号截断时，百分比仍能被读出来）。
+                  minHeight: OgLSpace.xxs,
+                  borderRadius: OgLRadius.cXs,
+                  semanticsLabel: '${_t('title')} · ${task.fileName}',
+                  semanticsValue: '${task.percent}%',
                 ),
               )
             else
@@ -498,40 +551,62 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     duration: OgLAnim.enabled(context)
                         ? OgLAnim.fast(context)
                         : Duration.zero,
-                    // 速率量化到 0.1 MB/s：小数位抖动不再触发重建。
+                    // ★ B3：显示速率与 key 取**同一个量化值**（此前只量化了
+                    //   key，数字仍每 200ms 原样跳动）；等宽数字防左右抖动。
                     child: Text(
-                      _subtitleOf(
+                      downloadSubtitleOf(
                         task,
                         connections: widget.surface.downloadConnectionsOf(
                           task.id,
                         ),
                       ),
                       key: ValueKey<String>(
-                        _quantizeSpeed(task.bytesPerSecond),
+                        '${downloadQuantizeBps(task.bytesPerSecond)}',
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
             if (errorLine != null)
+              // ★ B10：错误行加图标（不只靠颜色）+ 放开到 3 行，
+              //   3.2× 字号下「需要登录后才能下载」也读得全。
               Padding(
                 padding: const EdgeInsets.only(top: OgLSpace.xxs),
-                child: Text(
-                  errorLine,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: OgLSpace.xxs),
+                      child: Icon(
+                        OgLIcons.errorOutline,
+                        size: OgLIconSize.sm,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(width: OgLSpace.xxs),
+                    Expanded(
+                      child: Text(
+                        errorLine,
+                        maxLines: 3,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             Wrap(
-              spacing: 4,
-              runSpacing: 0,
+              spacing: OgLSpace.xxs,
+              runSpacing: OgLSpace.xxs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 if (widget.surface.supportsPauseResume &&
@@ -549,14 +624,20 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                     onPressed: () =>
                         unawaited(widget.surface.resumeDownload(task.id)),
                   ),
+                // ★ B10：失败现场唯一的「出路」是从纯图标升级为带文字的
+                //   tonal 按钮（鼠标/触屏都能看清"这是重试"）。
                 if (task.status == IxDownloadStatus.failed ||
                     task.status == IxDownloadStatus.canceled)
-                  IconButton(
-                    tooltip: _t('retry'),
-                    icon: const Icon(OgLIcons.refresh),
+                  FilledButton.tonalIcon(
                     onPressed: () async {
                       await widget.surface.retryDownload(task.id);
                     },
+                    icon: const Icon(OgLIcons.refresh, size: OgLIconSize.md),
+                    label: Text(
+                      _t('retry'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 if (active || task.status == IxDownloadStatus.queued || paused)
                   IconButton(
@@ -613,52 +694,6 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
         IxDownloadCategory.artifact => OgLIcons.inventory2Outlined,
         IxDownloadCategory.other => OgLIcons.downloadOutlined,
       };
-
-  /// 分类展示名（**走 i18n**）。
-  ///
-  /// 注意：`IxDownloadCategory.label` 是域层的开发者可读串（中文），**不能直接
-  /// 显示在界面上** —— 那会让非中文用户在下载管理页看到中文。域层不参与 i18n
-  /// 扫描（`i18n_scan` 只看 `lib/surface/`），所以这类问题门禁抓不到，只能靠
-  /// 「界面文案一律经 `_t`」这条纪律守住。
-  static String _categoryLabel(IxDownloadCategory category) =>
-      switch (category) {
-        IxDownloadCategory.release => _t('categoryRelease'),
-        IxDownloadCategory.repo => _t('categoryRepo'),
-        IxDownloadCategory.gist => _t('categoryGist'),
-        IxDownloadCategory.artifact => _t('categoryArtifact'),
-        IxDownloadCategory.other => _t('categoryOther'),
-      };
-
-  /// 状态展示名（**走 i18n**，理由同上）。
-  static String _statusLabel(IxDownloadStatus status) => switch (status) {
-        IxDownloadStatus.queued => _t('statusQueued'),
-        IxDownloadStatus.running => _t('statusRunning'),
-        IxDownloadStatus.paused => _t('statusPaused'),
-        IxDownloadStatus.completed => _t('statusCompleted'),
-        IxDownloadStatus.failed => _t('statusFailed'),
-        IxDownloadStatus.canceled => _t('statusCanceled'),
-      };
-
-  /// 副标题（分类 · 大小 · 速率）。
-  ///
-  /// 速率按 **0.1 MB/s 粒度**取整后再进 [AnimatedSwitcher]，避免每帧
-  /// 因为小数位抖动而反复重建文本。
-  /// 速率量化（0.1 MB/s 一档）：让 AnimatedSwitcher 只在「肉眼可见的变化」时换文本。
-  static String _quantizeSpeed(double bytesPerSecond) =>
-      (bytesPerSecond / 102400).round().toString();
-
-  static String _subtitleOf(IxDownloadTask task, {required int connections}) {
-    final String size = task.total > 0
-        ? '${ghSizeText(task.received)} / ${ghSizeText(task.total)}'
-        : ghSizeText(task.received);
-    final String percent = task.total > 0 ? ' · ${task.percent}%' : '';
-    final String speed = task.status == IxDownloadStatus.running
-        ? ' · ${ghSizeText(task.bytesPerSecond.round())}/s'
-        : '';
-    final String threads =
-        connections > 1 ? ' · ${_t('threads', {'n': connections})}' : '';
-    return '${_categoryLabel(task.category)} · $size$percent$speed$threads';
-  }
 
   Future<void> _openLocal(BuildContext context, IxDownloadTask task) async {
     try {

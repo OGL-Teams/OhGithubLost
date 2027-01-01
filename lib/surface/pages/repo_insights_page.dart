@@ -28,6 +28,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
+import './repo_stargazers_sheet.dart';
 import './user_page.dart';
 
 /// 取 `repo_insights_page` 分片文案。
@@ -205,6 +206,14 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     );
   }
 
+  /// 统一外链入口（复用仓库页同一套 [openLinkOrCopy]：协议白名单 +
+  /// 打不开就复制链接并可见提示，不静默失败）。
+  Future<void> _openExternal(String url) =>
+      openLinkOrCopy(context, url, tag: '仓库');
+
+  /// 仓库的网页端路径（`owner/name` + 子路径）。
+  String _gh(String path) => 'https://github.com/${widget.fullName}$path';
+
   static String _dateOf(DateTime? value) {
     if (value == null) {
       return '—';
@@ -339,14 +348,33 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                 ),
                 const SizedBox(width: OgLSpace.sm),
                 Flexible(
-                  child: Text(
-                    '@${widget.ownerLogin}',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
+                  // ★ v29：`@ownerLogin` 也可点（与头像同一目标：用户主页）。
+                  //   外层是渐变 Container（不是 Material）→ 套一层透明
+                  //   Material，水波才画得出来。
+                  child: Semantics(
+                    button: true,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: OgLRadius.cSm,
+                        onTap: () => unawaited(_openUser(widget.ownerLogin)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: OgLSpace.xxs,
+                            vertical: OgLSpace.xxs,
+                          ),
+                          child: Text(
+                            '@${widget.ownerLogin}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -380,20 +408,44 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
   }
 
   /// 四项大数字指标：宽屏 4 列、窄屏 2×2（结构随宽度重排不挤压）。
+  ///
+  /// ★ v29：四格**都可点跳转**（用户要求「所有信息条目可点击跳转」）——
+  /// 星标走应用内「谁 star 了它」弹层（既有组件），其余三格去 GitHub 对应页。
   Widget _statsGrid(BuildContext context) {
-    final List<({IconData icon, String label, int value})> items =
-        <({IconData icon, String label, int value})>[
-      (icon: OgLIcons.starOutline, label: _t('stars'), value: widget.stars),
-      (icon: OgLIcons.callSplit, label: _t('forks'), value: widget.forks),
+    final List<({IconData icon, String label, int value, VoidCallback? onTap})>
+        items =
+        <({IconData icon, String label, int value, VoidCallback? onTap})>[
+      (
+        icon: OgLIcons.starOutline,
+        label: _t('stars'),
+        value: widget.stars,
+        onTap: () => unawaited(
+              showRepoStargazersSheet(
+                context,
+                surface: widget.surface,
+                fullName: widget.fullName,
+                totalStars: widget.stars,
+                onOpenUser: (String login) => unawaited(_openUser(login)),
+              ),
+            ),
+      ),
+      (
+        icon: OgLIcons.callSplit,
+        label: _t('forks'),
+        value: widget.forks,
+        onTap: () => unawaited(_openExternal(_gh('/forks'))),
+      ),
       (
         icon: OgLIcons.visibilityOutlined,
         label: _t('watchers'),
-        value: widget.watchers
+        value: widget.watchers,
+        onTap: () => unawaited(_openExternal(_gh('/watchers'))),
       ),
       (
         icon: OgLIcons.errorOutline,
         label: _t('openIssues'),
-        value: widget.openIssues
+        value: widget.openIssues,
+        onTap: () => unawaited(_openExternal(_gh('/issues'))),
       ),
     ];
     return Padding(
@@ -413,8 +465,12 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
             spacing: gap,
             runSpacing: gap,
             children: <Widget>[
-              for (final ({IconData icon, String label, int value}) item
-                  in items)
+              for (final ({
+                IconData icon,
+                String label,
+                int value,
+                VoidCallback? onTap
+              }) item in items)
                 SizedBox(
                   width: width,
                   child: _statTile(
@@ -422,6 +478,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                     item.icon,
                     item.label,
                     item.value,
+                    onTap: item.onTap,
                   ),
                 ),
             ],
@@ -435,16 +492,13 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     BuildContext context,
     IconData icon,
     String label,
-    int value,
-  ) {
+    int value, {
+    VoidCallback? onTap,
+  }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    return Container(
+    final Widget body = Padding(
       padding: const EdgeInsets.all(OgLSpace.md),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cLg,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -479,6 +533,23 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
         ],
       ),
     );
+    // 卡片底色放在 Material 上（不是 Container 的 decoration）：否则 InkWell
+    // 的墨水层会被底色盖住，点了像没反应。
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: OgLRadius.cLg,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? body
+          : Semantics(
+              button: true,
+              child: InkWell(
+                borderRadius: OgLRadius.cLg,
+                onTap: onTap,
+                child: body,
+              ),
+            ),
+    );
   }
 
   /// 活跃信号条：最近推送 + 最新发布（无数据整卡不渲染）。
@@ -490,79 +561,111 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     if (!hasPush && !hasRelease) {
       return const SizedBox.shrink();
     }
-    final String releaseText = hasRelease
-        ? '${widget.latestReleaseTag}'
-            '${widget.latestReleaseAt == null ? '' : ' · ${_dateOf(widget.latestReleaseAt)}'}'
-        : _t('noRelease');
-    return Container(
-      margin: const EdgeInsets.fromLTRB(
+    // ★ v29：「release 仅版本号」与仓库横幅同一口径 —— 日期已由发布日期图标
+    //   之外的上下文（GitHub 发布页）承载，这里只留 tag 本身。
+    final String releaseText =
+        hasRelease ? widget.latestReleaseTag.trim() : _t('noRelease');
+    // 底色放在 Material 上（不是 Container 的 decoration）：否则内层 InkWell
+    // 的水波会被卡片底色盖住，点了像没反应。
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
         OgLSpace.lg,
         OgLSpace.md,
         OgLSpace.lg,
         0,
       ),
-      padding: const EdgeInsets.all(OgLSpace.md),
-      decoration: BoxDecoration(
+      child: Material(
         color: scheme.surfaceContainerLow,
         borderRadius: OgLRadius.cLg,
-      ),
-      child: Column(
-        children: <Widget>[
-          if (hasPush)
-            _activityRow(
-              context,
-              OgLIcons.commit,
-              _t('lastPush'),
-              _dateOf(widget.lastCommitAt),
-            ),
-          if (hasPush && hasRelease) const Divider(height: OgLSpace.lg),
-          if (hasRelease)
-            _activityRow(
-              context,
-              OgLIcons.localOfferOutlined,
-              _t('latestRelease'),
-              releaseText,
-            ),
-        ],
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(OgLSpace.md),
+          child: Column(
+            children: <Widget>[
+              if (hasPush)
+                _activityRow(
+                  context,
+                  OgLIcons.commit,
+                  _t('lastPush'),
+                  _dateOf(widget.lastCommitAt),
+                  onTap: () => unawaited(_openExternal(_gh('/commits'))),
+                ),
+              if (hasPush && hasRelease) const Divider(height: OgLSpace.lg),
+              if (hasRelease)
+                _activityRow(
+                  context,
+                  OgLIcons.localOfferOutlined,
+                  _t('latestRelease'),
+                  releaseText,
+                  onTap: () => unawaited(_openExternal(
+                    _gh('/releases/tag/'
+                        '${Uri.encodeComponent(releaseText)}'),
+                  )),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
+  /// 活跃信号行：整行可点（跳 GitHub 对应页）；无跳转目标时不显示箭头。
   Widget _activityRow(
     BuildContext context,
     IconData icon,
     String label,
-    String value,
-  ) {
+    String value, {
+    VoidCallback? onTap,
+  }) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    return Row(
-      children: <Widget>[
-        OgLTonalIcon(icon, tone: OgLTone.primary),
-        const SizedBox(width: OgLSpace.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: OgLSpace.xxs),
-              Text(
-                value,
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+    final Widget content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: OgLSpace.xxs),
+      child: Row(
+        children: <Widget>[
+          OgLTonalIcon(icon, tone: OgLTone.primary),
+          const SizedBox(width: OgLSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: scheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: OgLSpace.xxs),
+                Text(
+                  value,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          if (onTap != null)
+            Icon(
+              OgLIcons.chevronRight,
+              size: OgLIconSize.md,
+              color: scheme.onSurfaceVariant,
+            ),
+        ],
+      ),
+    );
+    if (onTap == null) {
+      return content;
+    }
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: OgLRadius.cSm,
+        onTap: onTap,
+        child: content,
+      ),
     );
   }
 
@@ -580,6 +683,9 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
   }
 
   /// 语言占比条：Top 6 + 其它；图例带逐条动画进度条。
+  ///
+  /// ★ v29：**语言条目按用户明确要求「例外」，保持不可点**（没有可跳转目标，
+  ///   语言没有应用内页面，也没有稳定的 GitHub 落点）。请勿顺手加 onTap。
   Widget _languageBars(BuildContext context, Map<String, int> value) {
     final ThemeData theme = Theme.of(context);
     final int total = value.values.fold<int>(0, (int a, int b) => a + b);
@@ -709,37 +815,60 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     return palette[index % palette.length];
   }
 
+  /// 主题胶囊：**可点**（跳 GitHub 的 topic 页）。
+  ///
+  /// 用 M3 原生 [ActionChip] 而不是给 `Chip` 套手势 —— 前者自带
+  /// 「可点」语义（水波 + a11y 按钮角色），也不违反「标准组件优先」。
   Widget _topicChips(BuildContext context, List<String> value) {
     return Wrap(
       spacing: OgLSpace.sm,
       runSpacing: OgLSpace.sm,
       children: <Widget>[
         for (final String topic in value)
-          Chip(
+          ActionChip(
             label: Text(
               topic,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            onPressed: () => unawaited(_openExternal(
+              'https://github.com/topics/${Uri.encodeComponent(topic)}',
+            )),
           ),
       ],
     );
   }
 
   Widget _licenseRow(BuildContext context, Map<String, dynamic>? value) {
+    final ThemeData theme = Theme.of(context);
     final String name = (value?['name'] ?? '').toString().trim();
     final String spdx = (value?['spdx_id'] ?? '').toString().trim();
+    final bool spdxValid = spdx.isNotEmpty && spdx != 'NOASSERTION';
     String label;
-    if (spdx.isNotEmpty && spdx != 'NOASSERTION') {
+    if (spdxValid) {
       label = name.isEmpty ? spdx : '$name ($spdx)';
     } else if (name.isNotEmpty) {
       label = name;
     } else {
       label = _t('noLicense');
     }
+    // ★ v29：许可证行可点。SPDX 有效 → 该许可的正文页（稳定可访问）；
+    //   只有名称（无 SPDX）→ 仓库根目录的 LICENSE 文件（探针式链接）；
+    //   两者都没有 → 不可点、不给箭头（不给「看起来能点」的假象）。
+    final String target = spdxValid
+        ? 'https://spdx.org/licenses/${Uri.encodeComponent(spdx)}.html'
+        : (name.isNotEmpty ? _gh('/blob/HEAD/LICENSE') : '');
     return OgLListRow(
       leading: const OgLTonalIcon(OgLIcons.gavelOutlined),
       title: label,
+      trailing: target.isEmpty
+          ? null
+          : Icon(
+              OgLIcons.chevronRight,
+              size: OgLIconSize.md,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+      onTap: target.isEmpty ? null : () => unawaited(_openExternal(target)),
     );
   }
 

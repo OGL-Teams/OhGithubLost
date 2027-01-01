@@ -4,132 +4,201 @@
 part of '../repo_page.dart';
 
 extension on _RepoPageState {
+  /// 仓库横幅：**单行「图标 + 紧凑数值」统计条**（v29 重写）。
+  ///
+  /// 用户要求（v29）：「横幅那里，用英文缩短长度，尽量挤到单行，release 仅版本
+  /// 号，其余图标即可」。据此：
+  /// - 词全部上屏撤掉（此前是 `Commits 2024-01-01` /
+  ///   `Releases v1.2.3 · 2024-01-01`，英文长词 + 日期把横幅撑成两行）；
+  ///   词义改由 [Semantics.label] 承载 —— 读屏不退化，反而把此前只念裸数字的
+  ///   fork / 关注者也念全了；
+  /// - release **只显示版本号**（去掉 `· 日期`，并剥掉前导 `v` 省宽度）；
+  /// - 整条统计行包 `FittedBox(scaleDown)`：320dp × 3.2× 字号下等比缩小，
+  ///   绝不产生 RenderFlex overflow（此前三段裸 `Text` 无 Flexible，必然溢出）；
+  /// - 不再「没有提交 / 没有 release 就整条消失」：三个计数来自已到手的
+  ///   `_repo`，任何仓库都显示（新仓库也能看到 star / fork / 关注者）。
   Widget _repoMetaBar(ThemeData theme) {
-    if (_lastCommitAt == null && _latestReleaseTag.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    String date(DateTime? value) =>
-        value == null ? '—' : value.toIso8601String().split('T').first;
-    final TextStyle? style = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final Color accent = theme.colorScheme.onSurfaceVariant;
-    final String releaseText = _latestReleaseTag.isEmpty
-        ? '—'
-        : '$_latestReleaseTag · ${date(_latestReleaseAt)}';
+    final ColorScheme scheme = theme.colorScheme;
+    final Color accent = scheme.onSurfaceVariant;
     final String starsText =
         OgLI18n.instance.t('search_page', 'starsCount', args: <String, String>{
       'count': '${_repo.stars}',
     });
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      child: InkWell(
-        onTap: () => unawaited(_openInsights()),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            OgLSpace.lg,
-            OgLSpace.sm,
-            OgLSpace.md,
-            OgLSpace.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              OgLRepoGitAvatar(
-                login: _repo.owner.login,
-                avatarUrl: _repo.owner.avatarUrl,
-                size: OgLIconSize.xl,
-                onTap: () => unawaited(_openUser(_repo.owner.login)),
-              ),
-              const SizedBox(width: OgLSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Icon(OgLIcons.commit,
-                            size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: OgLSpace.xxs),
-                        Flexible(
-                          child: Text(
-                            '${repoT('commits')} ${date(_lastCommitAt)}',
-                            style: style,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: OgLSpace.md),
-                        Icon(OgLIcons.localOfferOutlined,
-                            size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: OgLSpace.xxs),
-                        Flexible(
-                          child: Text(
-                            '${repoT('releases')} $releaseText',
-                            style: style,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: OgLSpace.xxs),
-                    Row(
-                      children: <Widget>[
-                        // 星标统计：点开「谁 star 了这个仓库」详情弹层。
-                        Semantics(
-                          button: true,
-                          label: starsText,
-                          child: InkWell(
-                            borderRadius: OgLRadius.cPill,
-                            onTap: () => unawaited(_showStargazers()),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: OgLSpace.sm,
-                                vertical: 2,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Icon(
-                                    _starred
-                                        ? OgLIcons.star
-                                        : OgLIcons.starBorder,
-                                    size: OgLIconSize.xs,
-                                    color: _starred
-                                        ? theme.colorScheme.primary
-                                        : accent,
-                                  ),
-                                  const SizedBox(width: OgLSpace.xxs),
-                                  Text(starsText, style: style),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: OgLSpace.sm),
-                        Icon(OgLIcons.callSplit,
-                            size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: OgLSpace.xxs),
-                        Text('${_repo.forks}', style: style),
-                        const SizedBox(width: OgLSpace.sm),
-                        Icon(OgLIcons.visibilityOutlined,
-                            size: OgLIconSize.xs, color: accent),
-                        const SizedBox(width: OgLSpace.xxs),
-                        // ★ v28 F10：这里展示真正的关注者（subscribers_count），
-                        //   而不是 GitHub 遗留的 watchers_count（= stars）。
-                        Text('${_repo.subscribersCount}', style: style),
-                      ],
-                    ),
-                  ],
+    final List<Widget> stats = <Widget>[
+      if (_lastCommitAt != null)
+        _metaStat(
+          theme,
+          icon: OgLIcons.commit,
+          text: _shortMetaDate(_lastCommitAt!),
+          semanticLabel: repoT('commits'),
+        ),
+      if (_latestReleaseTag.isNotEmpty)
+        _metaStat(
+          theme,
+          icon: OgLIcons.localOfferOutlined,
+          text: _shortReleaseTag(_latestReleaseTag),
+          semanticLabel: repoT('releases'),
+        ),
+      // 星标统计：点开「谁 star 了这个仓库」详情弹层（既有行为，保持不变）。
+      _metaStat(
+        theme,
+        icon: _starred ? OgLIcons.star : OgLIcons.starBorder,
+        iconColor: _starred ? scheme.primary : accent,
+        text: _compactMetaCount(_repo.stars),
+        semanticLabel: starsText,
+        onTap: () => unawaited(_showStargazers()),
+      ),
+      // 复刻：跳到 GitHub 的 forks 列表（应用内没有 fork 列表页）。
+      _metaStat(
+        theme,
+        icon: OgLIcons.callSplit,
+        text: _compactMetaCount(_repo.forks),
+        semanticLabel: repoT('forkTitle'),
+        onTap: () => unawaited(
+          openLinkOrCopy(context, 'https://github.com/$_full/forks', tag: '仓库'),
+        ),
+      ),
+      // ★ v28 F10：这里展示真正的关注者（subscribers_count），
+      //   而不是 GitHub 遗留的 watchers_count（= stars）。
+      //   GitHub 已把 watchers 页并入 stargazers，没有可跳转的目标 → 纯展示。
+      _metaStat(
+        theme,
+        icon: OgLIcons.visibilityOutlined,
+        text: _compactMetaCount(_repo.subscribersCount),
+        semanticLabel: repoT('detailInfo'),
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.sm,
+        OgLSpace.lg,
+        OgLSpace.sm,
+      ),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        borderRadius: OgLRadius.cXl,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: OgLRadius.cXl,
+          onTap: () => unawaited(_openInsights()),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.md,
+              OgLSpace.sm,
+              OgLSpace.sm,
+              OgLSpace.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                OgLRepoGitAvatar(
+                  login: _repo.owner.login,
+                  avatarUrl: _repo.owner.avatarUrl,
+                  size: OgLIconSize.xl,
+                  onTap: () => unawaited(_openUser(_repo.owner.login)),
                 ),
-              ),
-              Icon(OgLIcons.chevronRight, size: OgLIconSize.sm, color: accent),
-            ],
+                const SizedBox(width: OgLSpace.sm),
+                Expanded(
+                  // 单行策略：内部按固有宽度排版，放不下就整体等比缩小
+                  //（320dp + 3.2× 字号下永不溢出，也不换行）。
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        for (int i = 0; i < stats.length; i++) ...<Widget>[
+                          if (i > 0) const SizedBox(width: OgLSpace.sm),
+                          stats[i],
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: OgLSpace.xxs),
+                Icon(OgLIcons.chevronRight,
+                    size: OgLIconSize.sm, color: accent),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// 单个统计单元：图标 + 短值（无文字标签，词义走 [Semantics.label]）。
+  ///
+  /// [onTap] 非空时包 `InkWell` + `Semantics(button: true)`，可点区用胶囊圆角；
+  /// 为空则纯展示（不给出「看起来能点」的假象）。
+  Widget _metaStat(
+    ThemeData theme, {
+    required IconData icon,
+    required String text,
+    required String semanticLabel,
+    Color? iconColor,
+    VoidCallback? onTap,
+  }) {
+    final Color accent = theme.colorScheme.onSurfaceVariant;
+    final Widget body = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(icon, size: OgLIconSize.xs, color: iconColor ?? accent),
+        const SizedBox(width: OgLSpace.xxs),
+        Text(
+          text,
+          style: theme.textTheme.labelMedium?.copyWith(color: accent),
+          maxLines: 1,
+          softWrap: false,
+        ),
+      ],
+    );
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel,
+      child: onTap == null
+          ? body
+          : InkWell(
+              borderRadius: OgLRadius.cPill,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: OgLSpace.xxs,
+                  vertical: OgLSpace.xxs,
+                ),
+                child: body,
+              ),
+            ),
+    );
+  }
+
+  /// 紧凑数字：`12.3k` / `1.2M`（与用户主页 / 搜索页同口径）。
+  ///
+  /// 横幅只留「图标 + 数字」，`256000` 这种裸长数字会把统计行推宽。
+  String _compactMetaCount(int n) {
+    if (n < 0) {
+      return '0';
+    }
+    if (n < 1000) {
+      return '$n';
+    }
+    if (n < 1000000) {
+      return '${(n / 1000).toStringAsFixed(n < 10000 ? 1 : 0)}k';
+    }
+    return '${(n / 1000000).toStringAsFixed(1)}M';
+  }
+
+  /// 提交时间短写：`MM-DD`（横幅要单行，年份在「提交」标签页可看）。
+  String _shortMetaDate(DateTime value) {
+    final DateTime local = value.toLocal();
+    return '${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Release 短写：只留版本号（`v1.2.3` → `1.2.3`；只剥前导 v，不截断本体）。
+  String _shortReleaseTag(String tag) =>
+      tag.length > 1 && (tag[0] == 'v' || tag[0] == 'V')
+          ? tag.substring(1)
+          : tag;
 
   /// 打开用户主页（仓库所有者头像 / 列表作者头像共用）。
 

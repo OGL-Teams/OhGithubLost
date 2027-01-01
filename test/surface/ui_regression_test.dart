@@ -36,12 +36,23 @@ String _readSearchSource() => <String>[
       'search/search_discover.dart',
       'search/search_results.dart',
       'search/search_shared.dart',
+      // v29 发现页重写（小红书式双列瀑布流）：卡片模型 / 装箱布局 /
+      // 卡片渲染 / 瀑布流骨架 四个新文件同样在断言的扫描范围内。
+      'search/discover_card.dart',
+      'search/discover_layout.dart',
+      'search/discover_card_view.dart',
+      'search/discover_skeleton.dart',
     ].map(_readSource).join('\n');
 
-/// 发现页实现源码（v28.6 拆到 `search/search_discover.dart`；骨架/卡片在 shared）。
+/// 发现页实现源码（v28.6 拆到 `search/search_discover.dart`；骨架/卡片在 shared；
+/// v29 重写再拆出卡片 / 布局 / 渲染 / 骨架四个文件）。
 String _readDiscoverSource() => <String>[
       _readSource('search/search_discover.dart'),
       _readSource('search/search_shared.dart'),
+      _readSource('search/discover_card.dart'),
+      _readSource('search/discover_layout.dart'),
+      _readSource('search/discover_card_view.dart'),
+      _readSource('search/discover_skeleton.dart'),
     ].join('\n');
 
 void main() {

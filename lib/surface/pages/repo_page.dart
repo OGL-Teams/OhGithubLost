@@ -796,13 +796,19 @@ class _RepoPageState extends State<RepoPage> {
                 onPressed: _starBusy ? null : _toggleStar,
               ),
             ),
+            // ★ v29：fork 从 `…` 菜单拆出来放到 star 旁边（用户要求）。
+            //   逻辑零改动 —— 复用既有的 [_fork]（登录判定 / fork 自己仓库
+            //   的前置校验 / 确认弹窗 + 名称与「仅默认分支」选项 / 防重都在里面）。
+            IconButton(
+              icon: const Icon(OgLIcons.callSplit),
+              tooltip: repoT('forkTitle'),
+              onPressed: _forkBusy ? null : () => unawaited(_fork()),
+            ),
             PopupMenuButton<String>(
               icon: const Icon(OgLIcons.moreVert),
               tooltip: repoT('more'),
               onSelected: (String key) {
                 switch (key) {
-                  case 'fork':
-                    unawaited(_fork());
                   case 'zip':
                     unawaited(_downloadZip());
                   case 'clone':
@@ -815,10 +821,6 @@ class _RepoPageState extends State<RepoPage> {
               },
               itemBuilder: (BuildContext menuContext) =>
                   <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'fork',
-                  child: Text(repoT('forkTitle')),
-                ),
                 PopupMenuItem<String>(
                   value: 'zip',
                   child: Text(repoT('downloadZip')),
@@ -842,7 +844,7 @@ class _RepoPageState extends State<RepoPage> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // 分支条（保持 56dp）+ 仓库元信息（最后提交 / 最新 Release）。
+            // 分支条（保持 56dp）+ 仓库横幅（v29：单行「图标 + 紧凑数值」统计条）。
             _branchBar(theme),
             _repoMetaBar(theme),
             Expanded(child: TabBarView(children: tabViews)),

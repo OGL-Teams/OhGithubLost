@@ -1,18 +1,20 @@
 /// L3 展示级 · 发现页（`DiscoverPage`）：动态 / 推荐 / Issues 三个左右滑动的子标签。
 ///
-/// 从 `pages/search_page.dart` 拆出（发现页部分）：
+/// v29 重写（用户需求「发现页面代码完全重写，改为小红书类似布局」）：
 ///
-/// - **动态**：GitHub 官方 `/notifications` 通知流，紧凑行式布局——
-///   一行标题 + 一行元信息（仓库 · 类型 · 相对时间），条目间 Divider；
-/// - **推荐**：热门仓库双列网格（≥600px 两列 / 窄屏单列），含描述 /
-///   折叠的 README 切片 / 星数·语言·最新版本号 meta 行；
-/// - **Issues**：聚合「我提出的」与「star 仓库新提出的」open issue，
-///   紧凑行式，FilterChip 横滑筛选行；
-/// - 搜索入口在仓库页右上角（搜索图标）与首页空态；本页不再承担搜索框。
+/// - 三个 tab 的数据源、分页、世代替换、失败回滚、已读标记、路由分发
+///   **逐条保留**（见 `discover_card.dart` / `discover_layout.dart`）；
+/// - 呈现层从「紧凑行清单 + 等高双列网格」统一改成**小红书式双列瀑布流**：
+///   不等高卡片、两列错落、圆角承载面、标题 → 摘要 → meta 分层，
+///   实现在 `discover_layout.dart`（装箱 + 分块 `SliverList`）与
+///   `discover_card_view.dart`（三类卡片渲染）；
+/// - 本文件只负责**状态机 + 数据 + 路由**（原 1229 行 → 薄壳），
+///   三个 tab 的构建方法名 `_buildFeedTab` / `_buildRecommendedTab` /
+///   `_buildIssuesTab` 与段注释保持原样（回归断言锚点）。
 ///
 /// 共用小件（`_t` / 骨架 / 推荐卡 / 搜索命中）在 `search_shared.dart`；
 /// 搜索结果页在 `search_results.dart`（两页都为 `search_page.dart` 的
-/// `export` 透出，外部 import 路径不变）。
+/// `export` 透出，外部 import 路径与构造签名不变）。
 library;
 
 import 'dart:async';
@@ -34,13 +36,15 @@ import '../../view/motion/animations.dart';
 import '../../view/og_l_app_bar.dart';
 import '../../view/refresh_indicator.dart';
 import '../../view/tokens/og_l_icons.dart';
-import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/tokens/og_l_window_widths.dart';
 import '../../view/widgets/rows/discover_rows.dart';
 import '../issue_page.dart';
 import '../pull_page.dart';
 import '../repo_page.dart';
+import './discover_card.dart';
+import './discover_card_view.dart';
+import './discover_layout.dart';
+import './discover_skeleton.dart';
 import './search_results.dart';
 import './search_shared.dart';
 
@@ -157,7 +161,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     super.dispose();
   }
 
-  /// 滚动到距底部 300px 时自动加载下一页（**无限下拉刷新**）。
+  /// 滚动到距底部 400px 时自动加载下一页（**无限下拉刷新**）。
   void _onRepoScroll() {
     // ★ 已有错误时滚动不再自动重试（否则反复触发失败请求）、由尾行按钮
     //   显式重试。
@@ -165,14 +169,15 @@ class _DiscoverPageState extends State<DiscoverPage>
       return;
     }
     if (_repoScroll.position.pixels >=
-        _repoScroll.position.maxScrollExtent - 300) {
+        _repoScroll.position.maxScrollExtent - 400) {
       unawaited(_loadMoreRepos());
     }
   }
 
   /// 分页拉推荐仓库，并为每张卡片补 README 切片 + 最新版本号。
   ///
-  /// 两项补充都是**按需、限并发、失败不阻断**（小字没有也不影响卡片）。
+  /// 两项补充都是**按需、限并发、失败不阻断**（小字没有也不影响卡片）；
+  /// 按页合并一次 `setState`（原实现每卡一次 → 重建风暴）。
   Future<void> _loadMoreRepos() async {
     if (_repoLoading || _repoDone) {
       return;
@@ -214,6 +219,9 @@ class _DiscoverPageState extends State<DiscoverPage>
         if (page.length < 10) {
           _repoDone = true;
         }
+        if (mounted) {
+          setState(() {});
+        }
         // 每页最多 10 个，串行补充即可（避免一次打满 Search 配额）。
         for (final GhRepo repo in page) {
           if (myGeneration != _repoGeneration) {
@@ -235,9 +243,9 @@ class _DiscoverPageState extends State<DiscoverPage>
             }
             _versionOf[repo.fullName] = version;
           }
-          if (mounted) {
-            setState(() {});
-          }
+        }
+        if (mounted) {
+          setState(() {});
         }
       }
     } on Object catch (error) {
@@ -380,10 +388,9 @@ class _DiscoverPageState extends State<DiscoverPage>
   }
 
   /// 通知流条目 → 是否未读。
-  bool _feedUnreadOf(Map<String, dynamic> item) =>
-      ghStr(item, 'unread') == 'true' || item['unread'] == true;
+  bool _feedUnreadOf(Map<String, dynamic> item) => discoverFeedUnread(item);
 
-  /// 点击通知行：issue/PR → IssuePage；release → 仓库页；
+  /// 点击通知卡：issue/PR → IssuePage；release → 仓库页；
   /// 都解析不出 → 降级用浏览器打开（openLinkOrCopy 内含复制兜底）。
   Future<void> _openFeedItem(Map<String, dynamic> item) async {
     // 未读动态点开即标为已读（GitHub 官方接口）；失败不影响跳转。
@@ -463,7 +470,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     }
   }
 
-  /// 通知流条目 → 可读类型（元信息行用）。
+  /// 通知流条目 → 可读类型（卡片摘要用）。
   String _feedTypeOf(Map<String, dynamic> item) {
     final String type = _feedSubjectTypeOf(item);
     return switch (type) {
@@ -621,7 +628,68 @@ class _DiscoverPageState extends State<DiscoverPage>
     }
   }
 
-  // ── tab 1：动态（官方通知流，紧凑行式信息流）────────────────────────
+  /// 当前字号倍率（列数判定用）。
+  double _textScaleOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(14) / 14;
+
+  /// 卡片视图：按 kind 分发点击 / 长按。
+  Widget _cardView(DiscoverCard card) => DiscoverCardView(
+        key: ValueKey<String>(card.key),
+        card: card,
+        onOpen: () => unawaited(_openCard(card)),
+        onActions: () => unawaited(_longPressCard(card)),
+      );
+
+  /// 点击卡片：按种类路由（仓库 / 动态 / 议题）。
+  Future<void> _openCard(DiscoverCard card) async {
+    switch (card.kind) {
+      case DiscoverCardKind.repo:
+        await _openRepo(card.source! as GhRepo);
+      case DiscoverCardKind.feed:
+        await _openFeedItem(card.source! as Map<String, dynamic>);
+      case DiscoverCardKind.issue:
+        await _openIssue(card.source! as Map<String, dynamic>);
+    }
+  }
+
+  /// 长按卡片：仓库给动作面板；动态 / 议题直接打开（与点击一致）。
+  Future<void> _longPressCard(DiscoverCard card) async {
+    if (card.kind == DiscoverCardKind.repo) {
+      await _showRepoActions(context, card.source! as GhRepo);
+      return;
+    }
+    await _openCard(card);
+  }
+
+  /// 瀑布流通用壳：按宽度 / 字号定列数 → 装箱 → 渲染。
+  Widget _waterfall(
+    BuildContext context, {
+    required List<DiscoverCard> cards,
+    ScrollController? controller,
+    Widget? header,
+    Widget? Function(int columns)? tailFor,
+    int animateChunks = 2,
+    String keyName = 'discover-waterfall',
+  }) {
+    final double textScale = _textScaleOf(context);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final int columns =
+            discoverColumnsForWidth(constraints.maxWidth, textScale);
+        return DiscoverWaterfall(
+          key: ValueKey<String>('$keyName-$columns'),
+          controller: controller,
+          header: header,
+          tail: tailFor?.call(columns),
+          animateChunks: animateChunks,
+          chunks: packDiscoverChunks(cards, columns: columns),
+          cardBuilder: _cardView,
+        );
+      },
+    );
+  }
+
+  // ── tab 1：动态（官方通知流，卡片信息流）──────────────────────────────
 
   /// 动态标题兜底：关闭的 PR / Issue 的 `subject.title` 可能为空，
   /// 此时按类型 + 编号给出可读标题（此前一律回落成「Release」，语义错误）。
@@ -643,41 +711,18 @@ class _DiscoverPageState extends State<DiscoverPage>
     return number.isEmpty ? label : '$label #$number';
   }
 
-  /// 单条动态的紧凑行。
-  ///
-  /// ★ 行渲染走 MD3 ListTile：未读状态用 leading 徽标点表达；若用
-  ///   `Row(crossAxisAlignment: stretch)` 撑满行高，纵向 ListView 的
-  ///   **无界**子项高度会让整行在 release 下不绘制（动态 tab 整页空白）。
-  ///   自绘竖条会在无界高度里崩溃（已修），徽标点无此问题。
-  Widget _buildFeedRow(BuildContext context, Map<String, dynamic> item) {
-    final String repoName = _feedRepoOf(item);
+  /// 单条动态 → 卡片模型（纯映射，兜底在 `discover_card.dart`）。
+  DiscoverCard _feedCardOf(Map<String, dynamic> item, double textScale) {
     final Object? subject = item['subject'];
     final String title = subject is Map<Object?, Object?>
         ? ghStr(Map<String, dynamic>.from(subject), 'title')
         : '';
-    // MD3 列表行：未读用 `leading` 徽标点（MD3 `Badge` 语义），
-    // 元信息走 `subtitle`。
-    final bool unread = _feedUnreadOf(item);
-    return ListTile(
-      leading: unread
-          ? Icon(
-              OgLIcons.circle,
-              size: OgLIconSize.sm,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          : null,
-      title: Text(
-        _feedDisplayTitle(item, title),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        '$repoName · ${_feedTypeOf(item)} · '
-        '${ogLSearchRelativeTime(ghStr(item, 'updated_at'))}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      onTap: () => unawaited(_openFeedItem(item)),
+    return discoverCardFromFeed(
+      item,
+      title: _feedDisplayTitle(item, title),
+      repoName: _feedRepoOf(item),
+      type: _feedTypeOf(item),
+      textScale: textScale,
     );
   }
 
@@ -711,8 +756,8 @@ class _DiscoverPageState extends State<DiscoverPage>
                     : () => unawaited(_markAllFeedRead()),
                 child: _markingAllFeed
                     ? const SizedBox(
-                        width: OgLIconSize.sm,
-                        height: OgLIconSize.sm,
+                        width: OgLSpace.sm,
+                        height: OgLSpace.sm,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(
@@ -748,18 +793,15 @@ class _DiscoverPageState extends State<DiscoverPage>
                     text: _t('feedEmpty'),
                   );
                 }
-                return ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-                  itemCount: shown.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const Divider(height: 1),
-                  itemBuilder: (BuildContext context, int index) => OgLReveal(
-                    delay: OgLAnim.staggerOf(context, index),
-                    // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
-                    allowBlur: index < 6,
-                    child: _buildFeedRow(context, shown[index]),
-                  ),
+                final double textScale = _textScaleOf(context);
+                return _waterfall(
+                  context,
+                  keyName: 'feed-waterfall',
+                  animateChunks: 3,
+                  cards: <DiscoverCard>[
+                    for (final Map<String, dynamic> item in shown)
+                      _feedCardOf(item, textScale),
+                  ],
                 );
               },
             ),
@@ -769,7 +811,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     );
   }
 
-  // ── tab 2：推荐（双列网格 + 无限下拉）────────────────────────────────
+  // ── tab 2：推荐（双列瀑布流 + 无限下拉）──────────────────────────────
 
   Widget _buildRecommendedTab() {
     return Column(
@@ -817,143 +859,100 @@ class _DiscoverPageState extends State<DiscoverPage>
         ),
         Expanded(
           child: OgLRefreshIndicator(
-            onRefresh: () async {
-              // ★ 审计 b1c #8：此前「先 clear 再请求」——刷新失败会把已有
-              //   列表清空成空态。改为快照 → 刷新 → 失败回滚。
-              final List<GhRepo> prevRepos = List<GhRepo>.of(_repos);
-              final Map<String, String> prevReadme =
-                  Map<String, String>.of(_readmeOf);
-              final Map<String, String?> prevVersion =
-                  Map<String, String?>.of(_versionOf);
-              final int prevPage = _repoPage;
-              final bool prevDone = _repoDone;
-              _repoGeneration++; // ★ B6-A-01：作废在途旧页请求
-              _repos.clear();
-              _readmeOf.clear();
-              _versionOf.clear();
-              _repoPage = 1;
-              _repoDone = false;
-              // ★ 3A-P1-1：在途旧请求已作废，它的 finally 不会复位新世代的
-              //   闸门；不同步解锁，_loadMoreRepos 会被重入闸门直接 return，
-              //   列表永久卡在骨架（与分类分支 1068 行同一坑）。
-              _repoLoading = false;
-              await _loadMoreRepos();
-              if (_repoError != null && _repos.isEmpty) {
-                _repos.addAll(prevRepos);
-                _readmeOf.addAll(prevReadme);
-                _versionOf.addAll(prevVersion);
-                _repoPage = prevPage;
-                _repoDone = prevDone;
-                if (mounted) {
-                  setState(() {});
-                }
-              }
-            },
-            child: _repos.isEmpty && _repoLoading
-                ? const OgLSearchSkeletonList(
-                    key: ValueKey<String>('repos-skeleton'),
-                  )
-                : _repos.isEmpty && _repoError != null
-                    ? OgLAsyncErrorPane(
-                        message: '$_repoError',
-                        onRetry: _loadMoreRepos,
-                      )
-                    : _repos.isEmpty
-                        ? OgLAsyncEmptyPane(
-                            icon: OgLIcons.folderOpen,
-                            text: _t('recommendedEmpty'),
-                          )
-                        : LayoutBuilder(
-                            builder: (BuildContext context,
-                                BoxConstraints constraints) {
-                              // ★ 宽屏（≥compact 断点）双列拉满信息密度；窄屏单列。
-                              final int columns = constraints.maxWidth >=
-                                      OgLWindowWidths.compact
-                                  ? 2
-                                  : 1;
-                              final int rows =
-                                  (_repos.length + columns - 1) ~/ columns;
-                              return ListView.builder(
-                                key: ValueKey<String>(
-                                    'repos-$_repoCategory-$columns'),
-                                controller: _repoScroll,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: const EdgeInsets.fromLTRB(
-                                  OgLSpace.md,
-                                  OgLSpace.sm,
-                                  OgLSpace.md,
-                                  OgLSpace.lg,
-                                ),
-                                // +1 尾行：加载中骨架或空占位。
-                                itemCount: rows + 1,
-                                itemBuilder: (BuildContext context, int row) {
-                                  if (row == rows) {
-                                    if (_repoDone) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    // ★ 翻页失败时给可重试尾行，不再永久转骨架、
-                                    //   也不让 _onRepoScroll 反复触发失败请求。
-                                    if (_repoError != null) {
-                                      return Padding(
-                                        padding:
-                                            const EdgeInsets.all(OgLSpace.md),
-                                        child: OutlinedButton(
-                                          onPressed: () =>
-                                              unawaited(_loadMoreRepos()),
-                                          child: Text(_t('categoryRetry')),
-                                        ),
-                                      );
-                                    }
-                                    return const Padding(
-                                      padding: EdgeInsets.all(OgLSpace.md),
-                                      child: OgLSearchSkeletonRow(
-                                        key: ValueKey<String>('repos-more'),
-                                      ),
-                                    );
-                                  }
-                                  return Row(
-                                    key: ValueKey<String>(
-                                        'repos-row-$row-$columns'),
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      for (int col = 0; col < columns; col++)
-                                        Expanded(
-                                          child: row * columns + col <
-                                                  _repos.length
-                                              ? Padding(
-                                                  padding: const EdgeInsets.all(
-                                                      OgLSpace.xxs),
-                                                  child: OgLSearchRepoCard(
-                                                    key: ValueKey<String>(
-                                                      'repo-${_repos[row * columns + col].fullName}',
-                                                    ),
-                                                    repo: _repos[
-                                                        row * columns + col],
-                                                    excerpt: _readmeOf[_repos[
-                                                                row * columns +
-                                                                    col]
-                                                            .fullName] ??
-                                                        '',
-                                                    version: _versionOf[_repos[
-                                                            row * columns + col]
-                                                        .fullName],
-                                                    onOpen: _openRepo,
-                                                    onActions: _showRepoActions,
-                                                  ),
-                                                )
-                                              : const SizedBox.shrink(),
-                                        ),
-                                    ],
-                                  );
-                                },
-                              );
-                            },
-                          ),
+            onRefresh: _refreshRepos,
+            child: _buildRecommendedBody(),
           ),
         ),
       ],
     );
+  }
+
+  /// 下拉刷新推荐列表：快照 → 刷新 → 失败回滚（审计 b1c #8）。
+  Future<void> _refreshRepos() async {
+    final List<GhRepo> prevRepos = List<GhRepo>.of(_repos);
+    final Map<String, String> prevReadme = Map<String, String>.of(_readmeOf);
+    final Map<String, String?> prevVersion =
+        Map<String, String?>.of(_versionOf);
+    final int prevPage = _repoPage;
+    final bool prevDone = _repoDone;
+    _repoGeneration++; // ★ B6-A-01：作废在途旧页请求
+    _repos.clear();
+    _readmeOf.clear();
+    _versionOf.clear();
+    _repoPage = 1;
+    _repoDone = false;
+    // ★ 3A-P1-1：在途旧请求已作废，它的 finally 不会复位新世代的
+    //   闸门；不同步解锁，_loadMoreRepos 会被重入闸门直接 return，
+    //   列表永久卡在骨架（与分类分支 1068 行同一坑）。
+    _repoLoading = false;
+    await _loadMoreRepos();
+    if (_repoError != null && _repos.isEmpty) {
+      _repos.addAll(prevRepos);
+      _readmeOf.addAll(prevReadme);
+      _versionOf.addAll(prevVersion);
+      _repoPage = prevPage;
+      _repoDone = prevDone;
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  /// 推荐 tab 主体：骨架 / 错误 / 空 / 瀑布流四态。
+  Widget _buildRecommendedBody() {
+    if (_repos.isEmpty && _repoLoading) {
+      return const OgLDiscoverSkeleton(key: ValueKey<String>('repos-skeleton'));
+    }
+    if (_repos.isEmpty && _repoError != null) {
+      return OgLAsyncErrorPane(message: '$_repoError', onRetry: _loadMoreRepos);
+    }
+    if (_repos.isEmpty) {
+      return OgLAsyncEmptyPane(
+        icon: OgLIcons.folderOpen,
+        text: _t('recommendedEmpty'),
+      );
+    }
+    final double textScale = _textScaleOf(context);
+    final List<DiscoverCard> cards = <DiscoverCard>[
+      for (final GhRepo repo in _repos)
+        discoverCardFromRepo(
+          repo,
+          excerpt: _readmeOf[repo.fullName] ?? '',
+          version: _versionOf[repo.fullName],
+          textScale: textScale,
+        ),
+    ];
+    return _waterfall(
+      context,
+      keyName: 'repos-$_repoCategory',
+      controller: _repoScroll,
+      cards: cards,
+      tailFor: _repoTail,
+    );
+  }
+
+  /// 瀑布流尾行三态：加载完 → 无；翻页失败 → 重试按钮；否则 → 骨架块。
+  ///
+  /// ★ 回归断言锁定：重试文案必须用本分片的 `categoryRetry`。
+  Widget? _repoTail(int columns) {
+    if (_repoDone) {
+      return null;
+    }
+    if (_repoError != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OgLSpace.md,
+          0,
+          OgLSpace.md,
+          OgLSpace.lg,
+        ),
+        child: OutlinedButton(
+          onPressed: () => unawaited(_loadMoreRepos()),
+          child: Text(_t('categoryRetry')),
+        ),
+      );
+    }
+    return OgLDiscoverTail(columns: columns);
   }
 
   /// 推荐卡片长按菜单：打开仓库 / 复制克隆地址 / 在浏览器打开。
@@ -1014,7 +1013,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     }
   }
 
-  // ── tab 3：Issues（紧凑行式 + FilterChip 横滑筛选）────────────────────
+  // ── tab 3：Issues（卡片信息流 + FilterChip 横滑筛选）─────────────────
 
   /// Issues 筛选档 → chip 文案。
   String _issuesFilterLabel(int filter) => switch (filter) {
@@ -1022,6 +1021,32 @@ class _DiscoverPageState extends State<DiscoverPage>
         2 => _t('issuesStar'),
         _ => _t('issuesAll'),
       };
+
+  /// 单条议题 → 卡片模型（状态词走 i18n 键，无硬编码标点语义）。
+  DiscoverCard _issueCardOf(Map<String, dynamic> item, double textScale) {
+    final bool mine = _mineUrls.contains(ghStr(item, 'html_url'));
+    final bool closed = ghStr(item, 'state') == 'closed';
+    final String stateLabel =
+        closed ? _t('issueStateClosed') : _t('issueStateOpen');
+    final String repoFull = _repoFullOf(item);
+    final int number = ghInt(item, 'number');
+    final String login = ghLogin(item);
+    final String rel = ogLSearchRelativeTime(ghStr(item, 'created_at'));
+    final List<String> meta = <String>[
+      if (mine) '@me',
+      if (repoFull.isNotEmpty) '$repoFull #$number',
+      if (login.isNotEmpty) login,
+      if (rel.isNotEmpty) rel,
+    ];
+    return discoverCardFromIssue(
+      item,
+      stateLabel: stateLabel,
+      closed: closed,
+      mine: mine,
+      meta: meta,
+      textScale: textScale,
+    );
+  }
 
   Widget _buildIssuesTab() => Column(
         // ★ 修复「胶囊文字溢出」：Column 默认 crossAxisAlignment.center，
@@ -1075,14 +1100,15 @@ class _DiscoverPageState extends State<DiscoverPage>
                             text: _t('issuesEmpty'),
                           );
                         }
-                        return ListView.separated(
-                          padding:
-                              const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-                          itemCount: shown.length,
-                          separatorBuilder: (BuildContext context, int index) =>
-                              const Divider(height: 1),
-                          itemBuilder: (BuildContext context, int index) =>
-                              _buildIssueRow(context, shown[index]),
+                        final double textScale = _textScaleOf(context);
+                        return _waterfall(
+                          context,
+                          keyName: 'issues-waterfall',
+                          animateChunks: 3,
+                          cards: <DiscoverCard>[
+                            for (final Map<String, dynamic> item in shown)
+                              _issueCardOf(item, textScale),
+                          ],
                         );
                       },
                     ),
@@ -1090,133 +1116,6 @@ class _DiscoverPageState extends State<DiscoverPage>
           ),
         ],
       );
-
-  /// Issues 聚合的单行（状态徽标 + 标题 + 元信息 + 评论数 + 箭头）。
-  Widget _buildIssueRow(BuildContext context, Map<String, dynamic> item) {
-    final bool mine = _mineUrls.contains(
-      ghStr(item, 'html_url'),
-    );
-    final ThemeData theme = Theme.of(context);
-    // ★ 精修：状态由「仅色点」升级为**文字徽标**——
-    //   开放/已关闭一眼可辨，读屏也拿到状态词；同时修掉
-    //   此前把 issue_page 的加载态文案 openNow（「打开中」）
-    //   误当「开放」状态词的缺陷。
-    final String state = ghStr(item, 'state');
-    final bool closed = state == 'closed';
-    final String stateLabel =
-        closed ? _t('issueStateClosed') : _t('issueStateOpen');
-    // 状态色（closed = 次要色，open = 主色），供徽标取用。
-    final Color stateColor = closed
-        ? theme.colorScheme.secondaryContainer
-        : theme.colorScheme.primaryContainer;
-    // a11y：可点击议题行补 button 语义，状态词进 label。
-    return Semantics(
-      button: true,
-      label: '$stateLabel, ${ghStr(item, 'title')}, '
-          '${_repoFullOf(item)} #${ghInt(item, 'number')}',
-      onTap: () => unawaited(_openIssue(item)),
-      excludeSemantics: true,
-      child: InkWell(
-        key: ValueKey<String>(
-          'issue-${ghStr(item, 'html_url')}',
-        ),
-        onTap: () => unawaited(_openIssue(item)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: OgLSpace.lg,
-            vertical: OgLSpace.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        // 状态徽标：文字 + 容器色底，
-                        // 全部取自 colorScheme，无裸色值。
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: OgLSpace.sm,
-                            vertical: OgLSpace.xxs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: stateColor,
-                            borderRadius: OgLRadius.cXs,
-                          ),
-                          child: Text(
-                            stateLabel,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: closed
-                                  ? theme.colorScheme.onSecondaryContainer
-                                  : theme.colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: OgLSpace.sm),
-                        Expanded(
-                          child: Text(
-                            ghStr(item, 'title'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: OgLSpace.xxs),
-                    Text(
-                      '${mine ? '@me · ' : ''}'
-                      '${_repoFullOf(item)} '
-                      '#${ghInt(item, 'number')} · '
-                      '${ghLogin(item)} · '
-                      '${ogLSearchRelativeTime(ghStr(item, 'created_at'))}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: OgLSpace.sm),
-              // 右侧：评论数 + 进入箭头。
-              Semantics(
-                label: _t('issuesComments', {
-                  'count': ghInt(item, 'comments'),
-                }),
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      OgLIcons.chatBubbleOutline,
-                      size: OgLIconSize.sm,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: OgLSpace.xxs),
-                    Text(
-                      '${ghInt(item, 'comments')}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(width: OgLSpace.xxs),
-                    Icon(
-                      OgLIcons.chevronRight,
-                      size: OgLIconSize.md,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ), // Semantics 议题行
-    );
-  }
 
   bool _matchFilter(Map<String, dynamic> item) {
     final String url = ghStr(item, 'html_url');
