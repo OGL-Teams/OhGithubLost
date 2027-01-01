@@ -24,6 +24,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/content/diff_file_tile.dart';
 import '../view/widgets/content/readme_view.dart';
+import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 
 /// 取 `pull_page` 分片文案。
@@ -220,6 +221,11 @@ class _PullPageState extends State<PullPage> {
                           padding: const EdgeInsets.all(OgLSpace.lg),
                           child: ReadmeView(
                             markdown: body,
+                            // 相对链接 / 锚点基址（HEAD → 默认分支）。
+                            linkBase: githubBlobBase(widget.fullName),
+                            // 此前缺 onInvalidLink：无效链接点了没有任何反馈。
+                            onInvalidLink: (String m) =>
+                                OgLNotifier.of(context).warning(m),
                             onOpenLink: (Uri uri) {
                               unawaited(openExternalLink(uri, tag: 'PR'));
                             },
@@ -228,9 +234,7 @@ class _PullPageState extends State<PullPage> {
                       ),
                     const SizedBox(height: OgLSpace.lg),
                     const OgLDivider(height: 1),
-                    Text(_t('changedFiles'),
-                        style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OgLSpace.sm)
+                    OgLSectionHeader(_t('changedFiles'), inset: true),
                   ],
                 ),
               ),

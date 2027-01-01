@@ -34,6 +34,7 @@ import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/content/readme_view.dart';
 import '../view/widgets/forms/og_l_form_error.dart';
+import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import './download_manager_page.dart';
 
@@ -670,6 +671,8 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     padding: const EdgeInsets.all(OgLSpace.lg),
                     child: ReadmeView(
                       markdown: _release.body!,
+                      // 相对链接 / 锚点基址（HEAD → 默认分支）。
+                      linkBase: githubBlobBase(widget.fullName),
                       onInvalidLink: (String m) =>
                           OgLNotifier.of(context).warning(m),
                       onOpenLink: (Uri uri) {
@@ -681,8 +684,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
               ],
               const SizedBox(height: OgLSpace.lg),
               const OgLDivider(height: 1),
-              Text(_t('assets'), style: theme.textTheme.titleMedium),
-              const SizedBox(height: OgLSpace.sm),
+              OgLSectionHeader(_t('assets'), inset: true),
               if (_release.assets.isEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: OgLSpace.md),

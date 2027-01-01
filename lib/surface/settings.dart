@@ -824,6 +824,15 @@ class OgLSettingsController extends ChangeNotifier {
   String? _lastError;
   bool _loaded = false;
 
+  /// `load()` 在途（UI 门控只看它；不可用 `!isLoaded`，见 [loadPending]）。
+  bool _loading = false;
+
+  /// 最近一次 `load()` 失败（此时显示的可能是回落后的默认值）。
+  bool _loadFailed = false;
+
+  /// 从未成功加载且加载未完成（在途/失败）→ `apply()` 禁止整量写盘。
+  bool _loadIncomplete = false;
+
   /// load 世代号：每次 load 自增；迟到的 load 若发现自己不是最新一代，
   /// 不得覆盖内存（防 apply 先落、load 后到把新值冲回旧值）。
   int _loadGen = 0;
@@ -836,6 +845,12 @@ class OgLSettingsController extends ChangeNotifier {
 
   /// 是否已完成一次加载。
   bool get isLoaded => _loaded;
+
+  /// 是否有一次 `load()` 在途（UI 门控：`loadPending && !isLoaded` → 占位）。
+  bool get loadPending => _loading;
+
+  /// 最近一次 `load()` 是否失败（此时显示的是回落后的默认值）。
+  bool get loadFailed => _loadFailed;
 
   /// UI 已消费一次错误后清零（弹过一次 SnackBar 后调用，避免反复弹同一条）。
   ///
@@ -853,10 +868,11 @@ class OgLSettingsController extends ChangeNotifier {
   /// **首次启动**（尚无持久化数据）跟随系统语言：系统语言受支持就用它，
   /// 否则回落 `zh`。已有配置则一律尊重用户选择，不再被系统语言改写。
   Future<void> load() async {
-    // 世代号：load 期间用户可能已经 apply（启动初期最快的操作路径）。
-    // 迟到的 load 不得用旧快照覆盖内存里更新的值，否则改动被静默回退、
-    // 且下一次 apply 会把旧值重新写盘（永久丢失）。
+    // 世代号：load 期间用户可能已 apply（迟到的 load 不得用旧快照覆盖内存）。
     final int gen = ++_loadGen;
+    _loading = true; // UI 门控只看它（见 [loadPending]）
+    _loadIncomplete = true;
+    notifyListeners();
     try {
       final String? raw = await _persistence.read();
       if (gen != _loadGen) {
@@ -869,16 +885,29 @@ class OgLSettingsController extends ChangeNotifier {
         _settings = OgLSettings.fromJson(jsonDecode(raw));
       }
       _lastError = null;
+      // ★ v29 2批A A2：`_loaded` 只在"仍是当前世代且成功"时置位（旧写法在
+      //   finally 里无条件置真 → 被世代守卫丢掉的 load 也声称"已加载"）。
+      _loaded = true;
+      _loadFailed = false;
+      _loadIncomplete = false;
     } catch (error) {
       if (gen != _loadGen) {
         return;
       }
-      _settings = OgLSettings.defaults;
+      // ★ 已成功加载过再失败：保留内存真值（不用 defaults 顶掉用户改动）。
+      if (!_loaded) {
+        _settings = OgLSettings.defaults;
+      }
+      _loadFailed = true;
+      _loadIncomplete = true;
       _lastError = OgLI18n.instance.t('settings', 'errorLoad',
           args: <String, String>{'error': ogLUserError(error)});
     } finally {
-      _loaded = true;
-      notifyListeners();
+      // 只有"我仍是当前世代"才允许改可见状态（含在途标志）。
+      if (gen == _loadGen) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -892,6 +921,11 @@ class OgLSettingsController extends ChangeNotifier {
     //   快照（旧数据）不得覆盖内存里更新的设置（否则改动被静默回退、
     //   下一次 apply 再把旧值写盘，永久丢失）。
     _loadGen++;
+    // 世代已推进 → 在途的 load 会早退（不再清标志），这里代为收尾：
+    // 否则 `loadPending` 永远为真（设置页骨架常驻）。
+    if (_loading) {
+      _loading = false;
+    }
     // ★ 2批A P2-5：公开通道也归一化（非法值不得进内存/磁盘）。
     final OgLSettings normalized;
     try {
@@ -920,6 +954,13 @@ class OgLSettingsController extends ChangeNotifier {
     final Future<void> prev = _writeChain;
     late final Future<void> current;
     current = prev.then((_) async {
+      // ★ v29 2批A A3：**未成功加载前禁止整量写盘** —— 磁盘上的原始设置
+      //   还没被读出来（load 失败 / 在途）时把 `defaults + 本次改动` 整份
+      //   写回去会永久覆盖用户偏好（"就关了个动效，主题/语言/字体全被重置
+      //   了"）。这时只保留内存的乐观更新，磁盘等一次成功的 `load()`。
+      if (_loadIncomplete) {
+        return;
+      }
       try {
         await _persistence.write(normalized.encode());
         // 保存结果改变 UI 可见状态（错误横幅），必须通知——否则横幅双向

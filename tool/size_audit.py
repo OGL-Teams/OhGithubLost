@@ -27,7 +27,7 @@ BASELINE = {
     # audit15 批3B #1/#3/#9/#14：重置按落盘结果分流提示、分组展开偏好改
     # 「唯一 '1' 才采用 + 串行写」、选择行尾值加 Flexible 省略、返回键 tooltip
     # 语义修正（+26 行）→ 944 实测。
-    'lib/surface/pages/settings_page.dart': (944, 500),
+    'lib/surface/pages/settings_page.dart': (961, 500),
     'lib/domain/gh/gh_api.dart': (1032, 400),
     # v28.13：审计 b1b 补 base_tree/blob/tree 空值守卫（+12 行）。
     # v28.13：审计 b2b #8（create 走 commitFiles CAS，+11 行）。
@@ -46,7 +46,7 @@ BASELINE = {
     # audit15 批2A #2/#13：策略代次（在途旧策略解析不回写缓存）+ 明文 UDP /
     # IPv6 字面量地址过滤（与 DoH 同口径，+13 行）。
     'lib/base/net/net_dns.dart': (1298, 600),
-    'lib/surface/settings.dart': (1253, 60),
+    'lib/surface/settings.dart': (1295, 60),
     # v28.13：审计 b2a D5/D3 修复（回读不造假 + 重读失败归 server，+20 行）。
     # audit15 批4-A #7/#13：purge 串行化 / 写序调整 / 强制清空（+48 行）→ 1232 实测。
     'lib/base/disk/disk_cache.dart': (1232, 600),

@@ -383,7 +383,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
           if (hasOwner) const SizedBox(height: OgLSpace.md),
           Text(
             widget.fullName,
-            style: theme.textTheme.headlineSmall?.copyWith(
+            style: theme.textTheme.titleLarge?.copyWith(
               color: scheme.onPrimaryContainer,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,

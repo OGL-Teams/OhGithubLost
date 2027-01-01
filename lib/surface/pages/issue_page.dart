@@ -30,6 +30,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/content/readme_view.dart';
+import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import 'issue/issue_actions.dart';
 import 'issue/issue_comments.dart';
@@ -1269,7 +1270,7 @@ class _IssuePageState extends State<IssuePage> {
                   children: <Widget>[
                     Text(
                       _title,
-                      style: theme.textTheme.headlineSmall,
+                      style: theme.textTheme.titleLarge,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1320,6 +1321,9 @@ class _IssuePageState extends State<IssuePage> {
                             child: SingleChildScrollView(
                               child: ReadmeView(
                                 markdown: body,
+                                // 无分支信息：用 HEAD（GitHub 解析成默认分支），
+                                // 至少相对链接 / 锚点能打开而不是弹"链接无效"。
+                                linkBase: githubBlobBase(widget.fullName),
                                 onInvalidLink: (String m) =>
                                     OgLNotifier.of(context).warning(m),
                                 onOpenLink: (Uri uri) {
@@ -1391,8 +1395,7 @@ class _IssuePageState extends State<IssuePage> {
                   children: <Widget>[
                     const SizedBox(height: OgLSpace.lg),
                     const Divider(height: 1),
-                    Text(_t('postComment'), style: theme.textTheme.titleMedium),
-                    const SizedBox(height: OgLSpace.sm),
+                    OgLSectionHeader(_t('postComment'), inset: true),
                     TextField(
                       controller: _comment,
                       focusNode: _commentFocus,

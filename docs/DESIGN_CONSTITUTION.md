@@ -30,6 +30,8 @@
 | 裸 `fontSize:` | 字号脱离 `textTheme`，外观设置与系统字号失效 | `ui_audit` |
 | 裸 `Animated*` 隐式动效 | 隐式动效不可降档，动效分档制度失效 | `motion_audit` |
 | 裸 `BorderRadius.circular(N)` / 裸 `EdgeInsets` | 脱离 MD3 形状与间距档位 | `ui_audit` |
+| 裸 `Icon(..., size: N)` / 令牌算术派生 (`OgLSpace.x / N`) | 图标与间距脱离令牌档位 | `ui_audit`（v29 新增） |
+| 裸 `Hero(` | 共享元素绕过 `OgLSharedElement`（档位门控失效） | `ui_audit`（v29 新增） |
 
 ## 三之二、MD3 形状刻度映射（强制对齐 m3 规范）
 
@@ -60,6 +62,61 @@
 | Large | 1200–1599 | `OgLWindowWidths.large` | `NavigationRail` 展开标签 |
 | Extra-large | ≥ 1600 | `OgLWindowWidths.extraLarge` | 多栏布局 |
 
+## 三之五、UI 分级（v29 · 细则见配套 `UI_GRADING.md`）
+
+**同一层级只有一个答案**。完整表格（含动效「交互 → 时长字段」对照、令牌角色表）见
+[`UI_GRADING.md`](UI_GRADING.md)；下列为强制约束摘要。
+
+### 字阶（T0–T5）
+
+| 级 | `textTheme` | 承载 |
+| --- | --- | --- |
+| T0 | `display*` / `headlineSmall` | **仅**引导/营销 hero；页内不得当区块标题 |
+| T1 | `titleLarge` | 页面 hero 标题（议题 / PR / 用户 displayName / 仓库 fullName）+ 指标大数字 |
+| T2 | `titleMedium` | **区块标题（唯一实现 `OgLSectionHeader`）**、卡片标题、对话框标题、空态主文案 |
+| T3 | `titleSmall` / `bodyLarge` | 列表行标题 |
+| T4 | `bodyMedium` / `bodySmall` | 正文 / 元信息（`bodySmall` 不得当标题） |
+| T5 | `label*` | 按钮、chip、状态药丸、字段标签 |
+
+- 区块标题：`OgLSectionHeader(text[, color][, inset: true])` —— 样式 `titleMedium`、
+  上 `OgLSpace.xl` 下 `OgLSpace.sm`；页面不得再手写 `Text(style: titleMedium)` 当区块标题。
+  `OgLFormSection(title:)` 已内部走它。外层容器已给左右留白时用 `inset: true`。
+
+### 间距 / 圆角 / 图标
+
+- 间距角色：卡片内 `md`(12)、卡片间与区块起始 `lg`(16)、区块标题上 `xl`(24)、页级 `xl/xxl`；
+  只取刻度值，**禁刻度外数字与算术派生**（`OgLSpace.xxs / 2` 属违禁）。
+- 圆角角色：chip `cXs` → 输入框 `cSm` → **卡片 `cMd`** → 弹层上沿/FAB `cLg` → 对话框 `cXl` → 全圆 `cPill`。
+  （v29 裁决：存量 54 处卡片 `cLg`→`cMd` 的批量替换**留独立批次**，本轮不动。）
+- 图标角色：`OgLIconSize` 档位为唯一取值来源，**无 36 档**（行内大图块 `avatar`(40)）；
+  **空态唯一档 `empty`(48) + `iconSize: lg`(20)**，一律经 `OgLAsyncEmptyPane`。
+
+### 动效（M0–M3）
+
+| 档 | 用途 | 字段 |
+| --- | --- | --- |
+| M0 关档 | 低端机 / 减少动效 | `OgLAnim.enabled(context)` 为 false → 零时长 |
+| M1 快档 | 按压反馈、状态切换、**尺寸变化 / 展开收起** | `OgLAnim.fast(context)` |
+| M2 中档 | 入场退场、列表 stagger 单元 | `OgLAnim.medium(context)` |
+| M3 慢档 | 整页转场、共享元素 | `OgLAnim.slow(context)` + `largeCurve` |
+
+分段专用字段：状态互换 `stateSwapDuration`、shell `shellDuration`、Tab `pageViewDuration`、
+弹层 `sheetDuration`；共享元素只经 `OgLSharedElement`（`OgLAnim.sharedElement` 门控）。
+入场不叠加（外层 `OgLRevealList` 驱动时子件不再自带 `OgLReveal`）。
+
+### 按钮与主 CTA 上限
+
+层级：主 `FilledButton` > 次 `FilledButton.tonal` / `OutlinedButton` > 轻 `TextButton` >
+危险 `FilledButton` + `error` 底色（仅危险区 / 危险确认框）。
+**每个对话框 / 每个表单 / 每个页面主干，主 `FilledButton` ≤ 1**；`tonal` / `Outlined` 不计入。
+
+### 行型
+
+新代码一律 `OgLListRow`（带标题 / 副标题 / 行高规格）；设置页用 `OgLSettings*Row`；
+`OgLMd3Row` 为 **legacy**（只维护不扩展，存量调用点分批迁移）；不再新写第三套行件。
+
+---
+
 ## 四、验收权威
 
 - UI 批次验收 = **MD3 合规**（组件、令牌、形状、字号、动效容器全部 MD3）+ 特色至少体现一件 + 「毛坯三问」（有锚点吗 / 有呼吸吗 / 有身份吗）。
@@ -69,5 +126,6 @@
 ## 五、配套文档
 
 - [`MD3_PURE_REWRITE_SPEC.md`](MD3_PURE_REWRITE_SPEC.md) —— 纯 MD3 重写规格（组件处置裁决表、门禁规则、批次）
+- [`UI_GRADING.md`](UI_GRADING.md) —— **UI 分级规范**（字阶 T0–T5 / 间距 / 圆角 / 图标 / 动效 M0–M3 / CTA 上限 / 行型）
 - [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) —— L3 内部四子层（view / controller / core / pages）
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) —— 五层架构与依赖方向

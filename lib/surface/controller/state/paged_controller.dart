@@ -25,7 +25,9 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 
+import '../../view/widgets/content/readme_view.dart';
 import '../feedback/error_presenter.dart';
 
 /// 默认每页条数（调用方未显式传 [PagedController.pageSize] 时生效）。
@@ -135,6 +137,18 @@ class PagedController<T> extends ChangeNotifier {
   static void clearCaches() {
     _recentPage.clear();
     _cacheEpoch++;
+    // ★ v29 2批A B1/B4：同一时刻另外两层"跨账号"的进程级缓存在此一并失效
+    //   （`surface_bridge` 的 accountSwitched 只调本方法，无法在别处挂钩）：
+    //   1. README 正文图片字节缓存：键含仓库/分支但不含账号 → 不失效的话
+    //      B 账号能在 README 里看到 A 账号私有仓库的图片；
+    //   2. Flutter 的 `ImageCache`：按 URL 记账，同一 URL 切号后命中内存副本。
+    //      `clear()` 不 `clearLiveImages()`（后者会打断正在显示的图）。
+    ReadmeView.clearImageCaches();
+    try {
+      PaintingBinding.instance.imageCache.clear();
+    } catch (_) {
+      // 未初始化 binding 的纯 Dart 环境（部分单测）：无图片缓存可清。
+    }
   }
 
   /// 加载器：按页码取一页数据（页码从 1 开始）。
@@ -272,7 +286,11 @@ class PagedController<T> extends ChangeNotifier {
     return _load(force: _shouldForce, reset: true);
   }
 
-  Future<void> _load({required bool force, bool reset = false}) async {
+  Future<void> _load({
+    required bool force,
+    bool reset = false,
+    bool silent = false,
+  }) async {
     if (_disposed || loading) {
       return;
     }
@@ -291,6 +309,12 @@ class PagedController<T> extends ChangeNotifier {
         error = null;
         _everLoaded = true;
         _notify();
+        // ★ v29 2批A B2：命中快照只是"秒开"，**不等于数据是新的**。
+        //   此前命中后直接 return：6 秒 TTL 内切回来永远看旧列表，且不会
+        //   自动纠正（只有手动下拉刷新才回源）—— 用户口中的"严重缓存"。
+        //   现在补一次**静默回源**：保留当前 items 与 loading 态（不骨架、
+        //   不清屏），拿到新数据后原地替换。
+        _revalidateAfterSnapshot();
         return;
       }
     }
@@ -302,15 +326,24 @@ class PagedController<T> extends ChangeNotifier {
     if (reset) {
       // ★ 3批B P1-1：loading 必须在 await onManualRefresh 之前置位，
       //   否则等待期间 loadMore / 二次 refresh 可进入同一代并发写数据。
-      loading = true;
-      error = null;
-      _notify();
+      // 静默回源：不置 loading、不清错误、不通知（页面继续显示快照内容，
+      // 不做"旧数据 → 骨架 → 新数据"三跳）。
+      if (!silent) {
+        loading = true;
+        error = null;
+        _notify();
+      }
       // 用户显式刷新 → 让只读端点缓存失效，保证真的回源（R4）。
       // 回调失败不得让 loading 永久为 true（后续 refresh/loadMore 全被挡）。
       if (force && onManualRefresh != null) {
         try {
           await onManualRefresh!();
         } catch (e) {
+          if (silent) {
+            // 静默回源连缓存失效都失败：不打扰用户（内容仍是快照那份）。
+            _replayQueuedRefresh();
+            return;
+          }
           loading = false;
           error = ogLUserError(e);
           // ★ 审计 b3a #9：失败也要置 `_everFailed`（否则下一次 refresh 以
@@ -365,6 +398,14 @@ class PagedController<T> extends ChangeNotifier {
       if (_disposed || generation != _generation) {
         return;
       }
+      if (silent) {
+        // 静默回源失败：保持现有内容/错误态不动，回滚游标，不打扰用户。
+        if (reset) {
+          _page = prevPage;
+          done = prevDone;
+        }
+        return;
+      }
       error = ogLUserError(e);
       _everFailed = true;
       // ★ 审计 b3a #8：失败回滚游标（items 仍是旧内容，游标必须与之一致）。
@@ -373,10 +414,30 @@ class PagedController<T> extends ChangeNotifier {
         done = prevDone;
       }
     } finally {
-      loading = false;
+      // 静默回源从未置位 loading（它是别人随时可能置位），不得替别人清。
+      if (!silent) {
+        loading = false;
+      }
       _notify();
       _replayQueuedRefresh();
     }
+  }
+
+  /// 命中快照后的**后台静默回源**（v29 2批A B2）。
+  ///
+  /// 排在微任务里执行（不在 build / notify 的栈内同步发起请求），
+  /// 并且带代次校验：期间用户刷新 / 切换筛选（`_generation` 变）就作废。
+  void _revalidateAfterSnapshot() {
+    if (_disposed || !_snapshotEligible) {
+      return;
+    }
+    final int gen = _generation;
+    unawaited(Future<void>.microtask(() async {
+      if (_disposed || gen != _generation || loading) {
+        return; // 已有在途请求（用户已手动刷新）：由它负责回源。
+      }
+      await _load(force: true, reset: true, silent: true);
+    }));
   }
 
   /// 重放在途期间排队的那次刷新；等待者在其**结束**后才拿到结果。

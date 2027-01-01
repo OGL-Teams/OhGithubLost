@@ -669,8 +669,8 @@ class _JobCard extends StatelessWidget {
               : ok
                   ? OgLTone.primary
                   : OgLTone.neutral,
-          size: 36,
-          iconSize: 18,
+          size: OgLIconSize.avatar,
+          iconSize: OgLIconSize.lg,
         ),
         // ★ 5批A P2-3：命中计数放标题行（trailing 留给框架的展开箭头）。
         title: Row(

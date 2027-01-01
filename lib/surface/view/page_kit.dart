@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 import './widgets/forms/og_l_form_error.dart';
+import './widgets/rows/flat_list.dart';
 import 'async/async_source.dart';
 import 'async/async_view.dart';
 import 'forms/form_source.dart';
@@ -288,16 +289,14 @@ class OgLFormSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (BuildContext context, Widget? _) {
-        final ThemeData theme = Theme.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (title != null) ...<Widget>[
-              Padding(
-                padding: const EdgeInsets.only(bottom: OgLSpace.sm),
-                child: Text(title!, style: theme.textTheme.titleSmall),
-              ),
-            ],
+            // ★ 区块标题走唯一实现（[OgLSectionHeader]）+ 唯一 T2 样式
+            //   （`titleMedium`）。表单页的外层已是 ogLFormPadding（左右 lg），
+            //   故用 inset 版本：纵向节奏（上 xl / 下 sm）与别处一致，
+            //   水平留白只由外层容器给一次。
+            if (title != null) OgLSectionHeader(title!, inset: true),
             ...children,
             if (controller.submitError != null) ...<Widget>[
               const SizedBox(height: OgLSpace.sm),

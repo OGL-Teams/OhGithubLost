@@ -10,6 +10,10 @@ import 'package:flutter/material.dart';
 import '../../tokens/og_l_space.dart';
 
 /// MD3 列表行。
+///
+/// ★ v29 E1 裁决：**legacy**。新代码一律用 `OgLListRow`（`og_l_list.dart`，
+/// 带标题/副标题/行高规格）；`OgLMd3Row` 只维护不扩展，存量调用点
+/// （`about_page` 等 21 处）留待后续批次分批迁移。
 class OgLMd3Row extends StatelessWidget {
   /// 创建。
   const OgLMd3Row({

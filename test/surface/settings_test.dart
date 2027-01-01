@@ -276,6 +276,88 @@ void main() {
       expect(c.lastError, isNotNull, reason: '保存失败不许静默');
     });
 
+    // ★ v29 2批A A2/A3：加载态机 + 未成功加载前禁止整量写盘。
+    group('加载态机（v29 2批A）', () {
+      test('世代早退的 load 不得声称已加载（isLoaded 保持 false）', () async {
+        final Completer<String?> gate = Completer<String?>();
+        final _CountingPersistence p = _CountingPersistence(
+          _GatedPersistence(
+            gate,
+            jsonEncode(<String, Object?>{'languageCode': 'en'}),
+          ),
+        );
+        final OgLSettingsController c = OgLSettingsController(persistence: p);
+        addTearDown(c.dispose);
+
+        final Future<void> loading = c.load();
+        expect(c.loadPending, isTrue, reason: 'load 在途 = 加载态可见');
+        await c.apply(c.settings.copyWith(mode: OgLThemeMode.dark));
+        gate.complete(null); // 迟到的结果（本已作废）
+        await loading;
+
+        expect(c.isLoaded, isFalse, reason: '被世代守卫丢掉的 load 不得把 _loaded 置真');
+        expect(c.loadPending, isFalse, reason: 'apply 作废了在途 load，必须收尾');
+        expect(c.settings.mode, OgLThemeMode.dark, reason: '内存里是用户刚改的值');
+        expect(p.writes, 0, reason: '从未成功加载过 → 不得把 defaults 快照整量写盘（会丢用户偏好）');
+      });
+
+      test('loadPending：在途为真、成功后为假；正常 load 才会写盘', () async {
+        final Completer<String?> gate = Completer<String?>();
+        final _CountingPersistence p = _CountingPersistence(
+          _GatedPersistence(
+              gate, jsonEncode(<String, Object?>{'mode': 'dark'})),
+        );
+        final OgLSettingsController c = OgLSettingsController(persistence: p);
+        addTearDown(c.dispose);
+
+        final Future<void> loading = c.load();
+        expect(c.loadPending, isTrue);
+        gate.complete(null);
+        await loading;
+        expect(c.loadPending, isFalse);
+        expect(c.isLoaded, isTrue);
+        expect(c.loadFailed, isFalse);
+
+        await c.apply(c.settings.copyWith(mode: OgLThemeMode.light));
+        expect(p.writes, 1, reason: '成功加载过 → 正常落盘');
+        expect(c.loadPending, isFalse, reason: 'apply 不影响 loadPending');
+      });
+
+      test('load 失败 → loadFailed 为真、回落默认，且此后 apply 不覆盖磁盘', () async {
+        final _CountingPersistence p =
+            _CountingPersistence(_ThrowingReadPersistence());
+        final OgLSettingsController c = OgLSettingsController(persistence: p);
+        addTearDown(c.dispose);
+
+        await c.load();
+        expect(c.loadFailed, isTrue);
+        expect(c.isLoaded, isFalse, reason: '失败不是"已加载"');
+        expect(c.lastError, isNotNull);
+        expect(c.settings.mode, OgLThemeMode.system);
+
+        await c.setDnsMode('custom');
+        expect(c.settings.dnsMode, 'custom', reason: '本次会话乐观生效');
+        expect(p.writes, 0, reason: '磁盘上那份没被成功读出的设置不得被默认值整量覆盖');
+      });
+
+      test('已成功加载后二次 load 失败：保留内存真值（不被 defaults 顶掉）', () async {
+        final _CountingPersistence p = _CountingPersistence(
+            OgLInMemorySettingsPersistence(
+                jsonEncode(<String, Object?>{'mode': 'dark'})));
+        final OgLSettingsController c = OgLSettingsController(persistence: p);
+        addTearDown(c.dispose);
+
+        await c.load();
+        expect(c.settings.mode, OgLThemeMode.dark);
+        p.failNextRead = true;
+        await c.load();
+        expect(c.settings.mode, OgLThemeMode.dark,
+            reason: '重试失败不得把用户已加载的真值换成默认');
+        expect(c.loadFailed, isTrue);
+        expect(c.isLoaded, isTrue, reason: '此前已成功加载过');
+      });
+    });
+
     test('重置：回到默认值', () async {
       final OgLSettingsController c = OgLSettingsController();
       await c.load();
@@ -495,6 +577,37 @@ void main() {
       expect(c2.settings.mode, OgLThemeMode.dark);
     });
   });
+}
+
+/// 记录写盘次数的持久化包装（测"未成功加载前禁止整量写盘"）。
+class _CountingPersistence implements OgLSettingsPersistence {
+  _CountingPersistence(this._inner);
+
+  final OgLSettingsPersistence _inner;
+
+  /// 成功写入的次数。
+  int writes = 0;
+
+  /// 置真后下一次 `read()` 抛错一次（模拟"二次 load 偶发失败"）。
+  bool failNextRead = false;
+
+  @override
+  Future<String?> read() async {
+    if (failNextRead) {
+      failNextRead = false;
+      throw StateError('模拟读取失败');
+    }
+    return _inner.read();
+  }
+
+  @override
+  Future<void> write(String raw) async {
+    writes++;
+    await _inner.write(raw);
+  }
+
+  @override
+  Future<void> clear() => _inner.clear();
 }
 
 /// read 挂在外部门上的持久化（测 load/apply 交错）。

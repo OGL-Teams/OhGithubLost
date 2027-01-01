@@ -504,7 +504,7 @@ class _UserPageState extends State<UserPage> {
             children: <Widget>[
               Text(
                 displayName,
-                style: theme.textTheme.headlineSmall
+                style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w800),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -624,7 +624,7 @@ class _UserPageState extends State<UserPage> {
             fit: BoxFit.scaleDown,
             child: Text(
               _compactCount(value),
-              style: theme.textTheme.headlineSmall
+              style: theme.textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.w800),
               maxLines: 1,
             ),
@@ -966,7 +966,7 @@ class _UserPageState extends State<UserPage> {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: theme.textTheme.headlineSmall?.copyWith(
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.primary,
               ),

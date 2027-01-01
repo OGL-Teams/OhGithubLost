@@ -35,8 +35,8 @@ class OgLTonalIcon extends StatelessWidget {
     this.icon, {
     this.tone = OgLTone.neutral,
     this.color,
-    this.size = 40,
-    this.iconSize = 20,
+    this.size = OgLIconSize.avatar,
+    this.iconSize = OgLIconSize.lg,
     super.key,
   });
 
@@ -50,9 +50,14 @@ class OgLTonalIcon extends StatelessWidget {
   final Color? color;
 
   /// 容器边长。
+  ///
+  /// ★ v29 G1 裁决：类型**保持 `double`**（不改枚举，避免给公共件签名破口）。
+  ///   取值必须来自 `OgLIconSize` 的档位：`empty`(48，空态) / `avatar`(40，
+  ///   行内大图块) / `xl`(24) / `lg`(20) / `md`(18) —— **不许写裸数字**
+  ///   （`docs/UI_GRADING.md` §图标）。
   final double size;
 
-  /// 图标尺寸。
+  /// 图标尺寸（同样只取 `OgLIconSize` 档位）。
   final double iconSize;
 
   @override
@@ -195,9 +200,11 @@ class OgLStatusPill extends StatelessWidget {
         ),
     };
     return Container(
+      // ★ 只用刻度内的值：此前 `OgLSpace.xxs / 2`（2dp）是刻度外派生值，
+      //   静态门禁看不出（不是字面数字）。收为 `xxs`(4)。
       padding: const EdgeInsets.symmetric(
         horizontal: OgLSpace.sm,
-        vertical: OgLSpace.xxs / 2,
+        vertical: OgLSpace.xxs,
       ),
       decoration: BoxDecoration(
         color: bg,

@@ -509,8 +509,8 @@ class _NotificationTile extends StatelessWidget {
                 OgLTonalIcon(
                   icon,
                   color: color,
-                  size: 36,
-                  iconSize: 18,
+                  size: OgLIconSize.avatar,
+                  iconSize: OgLIconSize.lg,
                 ),
                 const SizedBox(width: OgLSpace.md),
                 Expanded(

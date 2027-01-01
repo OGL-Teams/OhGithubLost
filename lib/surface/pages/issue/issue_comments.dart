@@ -26,7 +26,8 @@ const int kOgLCommentFoldChars = 1200;
 /// 超长正文折叠展开。
 ///
 /// 与「作者本人」的区分用主题色容器 + 头像底色，避免只靠文字提示；
-/// 折叠态只截取纯文本前 `kOgLCommentFoldChars` 个字符渲染摘要，展开后走
+/// 折叠态按**块边界**（围栏外 / 空行）取前 `kOgLCommentFoldChars` 字符渲染
+/// 摘要（`foldReadme`：绝不切在语法中间），展开后走
 /// 与正文同一条 `ReadmeView` 渲染管线（Markdown 不丢失）。
 class OgLIssueCommentCard extends StatefulWidget {
   /// 创建评论卡片。
@@ -75,7 +76,10 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
     final String body = ghStr(widget.comment, 'body');
     final bool foldable = !_expanded && body.length > kOgLCommentFoldChars;
     final Widget markdown = ReadmeView(
-      markdown: foldable ? '${body.substring(0, kOgLCommentFoldChars)}…' : body,
+      // 折叠走「块边界」切分（此前是字符硬切：会把代码围栏 / 链接 / 表格
+      // 切成残缺语法，产物再过一次净化会连带吞掉后续内容）。
+      markdown:
+          foldable ? foldReadme(body, maxChars: kOgLCommentFoldChars) : body,
       onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
       onOpenLink: (Uri uri) {
         unawaited(openExternalLink(uri, tag: ogLIssueT('comments')));

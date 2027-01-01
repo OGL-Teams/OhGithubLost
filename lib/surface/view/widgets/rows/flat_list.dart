@@ -16,14 +16,29 @@ import '../settings/settings_group.dart';
 /// 关于页 / 用户页 / 设置页共用，禁止各页另写 EdgeInsets。
 const EdgeInsetsGeometry kOgLFlatRowPadding = kOgLSettingsRowPadding;
 
-/// 分组小标题：单行文字，无容器。
-/// 分组标题（MD3 分节标题语义）。
+/// 区块标题（MD3 分节标题语义）——**全仓唯一实现**。
 ///
-/// MD3 列表分节的规范表达是**标题行 + 分割线**：标题用 `labelLarge`、
-/// 与分组内条目共享同一水平内缩。本类只做这件事，条目本身用 `ListTile`。
+/// ## 分级（`docs/UI_GRADING.md` §区块标题）
+/// - 样式唯一：`titleMedium`（T2 区块级），颜色默认 `onSurface`，
+///   危险区用 [color] 传 `error`；
+/// - 纵向节奏唯一：上 `OgLSpace.xl`（24，区块之间）/ 下 `OgLSpace.sm`（8）；
+/// - 水平留白：默认自带左右 `lg`（16）；**外层容器已自带左右留白**时
+///   （表单页 `ogLFormPadding`、已 `padding: EdgeInsets.all(lg)` 的列表、
+///   已带 `horizontal: lg` 的 Column）用 [inset] 关掉组件自身的水平留白，
+///   避免「容器 16 + 组件 16 = 32」的双重内缩。
+///
+/// 页面里**不得**再手写 `Text(..., style: theme.textTheme.titleMedium)`
+/// 当区块标题（那是同一角色的第二套实现：padding / 宽度都不跟随）。
+///
+/// 条目本身用 `ListTile` / `OgLSettingsActionRow` / `OgLListRow`。
 class OgLSectionHeader extends StatelessWidget {
   /// 创建。
-  const OgLSectionHeader(this.text, {this.color, super.key});
+  const OgLSectionHeader(
+    this.text, {
+    this.color,
+    this.inset = false,
+    super.key,
+  });
 
   /// 标题文字。
   final String text;
@@ -31,24 +46,29 @@ class OgLSectionHeader extends StatelessWidget {
   /// 可选标题色（危险区用 error）。
   final Color? color;
 
+  /// 外层容器是否已经提供左右留白（默认 `false`）。
+  final bool inset;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    // 国际分组列表惯例：小节标题比正文更小、更安静，靠字重与字距区分，
-    // 而不是靠大字号（iOS Settings / Material 分组列表同理）。
     // ★ 不自带入场动画：调用方（profile / about）已经用 OgLRevealList 把
     //   整页子项统一驱动过一次；这里再包一层就是双重 AnimatedOpacity/Slide，
     //   且两层 RepaintBoundary 叠加（见动效一致性审查 A6）。
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          OgLSpace.lg, OgLSpace.xl, OgLSpace.lg, OgLSpace.sm),
+      padding: inset
+          ? const EdgeInsets.only(top: OgLSpace.xl, bottom: OgLSpace.sm)
+          : const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              OgLSpace.xl,
+              OgLSpace.lg,
+              OgLSpace.sm,
+            ),
       child: Text(
         text,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: color ?? theme.colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
-        ),
+        style: color == null
+            ? theme.textTheme.titleMedium
+            : theme.textTheme.titleMedium?.copyWith(color: color),
       ),
     );
   }

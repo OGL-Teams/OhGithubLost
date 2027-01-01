@@ -448,10 +448,14 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Flexible(
-                    child: OgLSharedTitle(
-                      tag: ogLSharedTagGistTitle(widget.sharedGistId ?? ''),
-                      child: Text(_t('title')),
-                    ),
+                    // ★ v29 2批A C1：此前这里是 `OgLSharedTitle(tag:
+                    //   ogLSharedTagGistTitle(id))` —— 但列表页（gists_page）
+                    //   从来没有同 tag 的源侧节点（只共享了图标），共享标题是
+                    //   单向死代码；而且目标侧文案是静态页面标题「Gist 详情」，
+                    //   与源侧的 gist 描述文字**内容不一致**，就算补上也会让
+                    //   文字在飞行中被换掉。因此保留图标共享、标题改回普通
+                    //   Text（截图与文案完全不变，只是不再做无意义的 Hero）。
+                    child: Text(_t('title')),
                   ),
                 ],
               ),
@@ -561,8 +565,8 @@ class _GistDetailPageState extends State<GistDetailPage> {
                                   children: <Widget>[
                                     const OgLTonalIcon(
                                       OgLIcons.descriptionOutlined,
-                                      size: 36,
-                                      iconSize: 18,
+                                      size: OgLIconSize.avatar,
+                                      iconSize: OgLIconSize.lg,
                                     ),
                                     const SizedBox(width: OgLSpace.sm),
                                     Expanded(

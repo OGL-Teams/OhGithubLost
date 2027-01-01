@@ -308,6 +308,111 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (BuildContext context, Widget? _) {
         final OgLSettings value = _settings.settings;
         final String? saveError = _settings.lastError;
+        // ★ v29 2批A A1：加载门控 —— `loadPending && !isLoaded`（首次加载在途）
+        //   时显示占位骨架，而不是把 `OgLSettings.defaults` 算出的摘要
+        //   （`100% · 默认主题色 · 系统解析`）当真实值画给用户（"默认值先闪"）。
+        //   必须用 `loadPending` 而非裸 `!isLoaded`：从不调用 `load()` 的
+        //   页面/测试要照常渲染内容，否则截图基线全变骨架。
+        final bool settingsLoading =
+            _settings.loadPending && !_settings.isLoaded;
+        final Widget settingsList = ListView(
+          padding: const EdgeInsets.fromLTRB(
+            OgLSpace.lg,
+            OgLSpace.md,
+            OgLSpace.lg,
+            OgLSpace.xl,
+          ),
+          children: OgLRevealList.of(
+              context,
+              <Widget>[
+                OgLSettingsInsetGroup(
+                  children: <Widget>[
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.personOutline,
+                      title: _t('account'),
+                      sharedTag: 'sect:account',
+                      subtitle: _accountSummary(),
+                      buildSections: (BuildContext c) =>
+                          <Widget>[_accountCard(Theme.of(c))],
+                    ),
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.tune,
+                      title: _t('groupInterface'),
+                      sharedTag: 'sect:interface',
+                      subtitle: _interfaceSummary(value),
+                      buildSections: (BuildContext c) => <Widget>[
+                        _interfaceGroup(Theme.of(c), _settings.settings),
+                      ],
+                    ),
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.code,
+                      title: _t('codeAndFiles'),
+                      sharedTag: 'sect:code',
+                      subtitle: _codeSummary(value),
+                      buildSections: (BuildContext c) => <Widget>[
+                        _codeGroup(c, Theme.of(c), _settings.settings),
+                      ],
+                    ),
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.storage,
+                      title: _t('groupStorageNetwork'),
+                      sharedTag: 'sect:storage',
+                      subtitle: _storageSummary(value),
+                      buildSections: (BuildContext c) =>
+                          <Widget>[_storageGroup(_settings.settings)],
+                    ),
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.helpOutline,
+                      title: _t('groupAboutHelp'),
+                      sharedTag: 'sect:about',
+                      subtitle: _aboutSummary(),
+                      buildSections: (BuildContext c) => <Widget>[
+                        _aboutGroup(),
+                        OgLModSlotSection(surface: widget.surface),
+                      ],
+                    ),
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.descriptionOutlined,
+                      title: _t('logs'),
+                      sharedTag: 'sect:logs',
+                      subtitle: _logsSummary(),
+                      buildSections: (BuildContext c) =>
+                          <Widget>[_logsGroup(Theme.of(c))],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: OgLSpace.lg),
+                OgLSettingsInsetGroup(
+                  danger: true,
+                  children: <Widget>[
+                    _entryRow(
+                      context,
+                      icon: OgLIcons.warningAmberOutlined,
+                      title: _t('dangerZone'),
+                      sharedTag: 'sect:danger',
+                      subtitle: _t('resetSettings'),
+                      danger: true,
+                      buildSections: (BuildContext c) => <Widget>[
+                        _SettingsDangerCard(
+                          title: _t('dangerZone'),
+                          actionTitle: _t('resetSettings'),
+                          actionSubtitle: _t('restoreDefaults'),
+                          onTap: _reset,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+              animate: _animateIn),
+        );
+
         return Scaffold(
           // MD3 应用栏：走统一 OgLAppBar（theme.appBarTheme 接管色阶与标题
           // 字阶）；滚动抬升由 MD3 原生 scrolledUnderElevation 表达。
@@ -327,111 +432,23 @@ class _SettingsPageState extends State<SettingsPage> {
                     OgLIcons.errorOutline,
                     color: theme.colorScheme.error,
                   ),
-                  trailing: IconButton(
-                    tooltip: _t('close'),
-                    icon: const Icon(OgLIcons.close),
-                    onPressed: () => _settings.clearLastError(),
-                  ),
+                  // ★ v29 2批A A3：加载失败给「重试」入口（此时显示的是回落
+                  //   默认值，不能只让用户关掉错误条）。
+                  trailing: _settings.loadFailed
+                      ? TextButton(
+                          onPressed: () => unawaited(_settings.load()),
+                          child: Text(_tc('retry')),
+                        )
+                      : IconButton(
+                          tooltip: _t('close'),
+                          icon: const Icon(OgLIcons.close),
+                          onPressed: () => _settings.clearLastError(),
+                        ),
                 ),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    OgLSpace.lg,
-                    OgLSpace.md,
-                    OgLSpace.lg,
-                    OgLSpace.xl,
-                  ),
-                  children: OgLRevealList.of(
-                      context,
-                      <Widget>[
-                        OgLSettingsInsetGroup(
-                          children: <Widget>[
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.personOutline,
-                              title: _t('account'),
-                              sharedTag: 'sect:account',
-                              subtitle: _accountSummary(),
-                              buildSections: (BuildContext c) =>
-                                  <Widget>[_accountCard(Theme.of(c))],
-                            ),
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.tune,
-                              title: _t('groupInterface'),
-                              sharedTag: 'sect:interface',
-                              subtitle: _interfaceSummary(value),
-                              buildSections: (BuildContext c) => <Widget>[
-                                _interfaceGroup(
-                                    Theme.of(c), _settings.settings),
-                              ],
-                            ),
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.code,
-                              title: _t('codeAndFiles'),
-                              sharedTag: 'sect:code',
-                              subtitle: _codeSummary(value),
-                              buildSections: (BuildContext c) => <Widget>[
-                                _codeGroup(c, Theme.of(c), _settings.settings),
-                              ],
-                            ),
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.storage,
-                              title: _t('groupStorageNetwork'),
-                              sharedTag: 'sect:storage',
-                              subtitle: _storageSummary(value),
-                              buildSections: (BuildContext c) =>
-                                  <Widget>[_storageGroup(_settings.settings)],
-                            ),
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.helpOutline,
-                              title: _t('groupAboutHelp'),
-                              sharedTag: 'sect:about',
-                              subtitle: _aboutSummary(),
-                              buildSections: (BuildContext c) => <Widget>[
-                                _aboutGroup(),
-                                OgLModSlotSection(surface: widget.surface),
-                              ],
-                            ),
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.descriptionOutlined,
-                              title: _t('logs'),
-                              sharedTag: 'sect:logs',
-                              subtitle: _logsSummary(),
-                              buildSections: (BuildContext c) =>
-                                  <Widget>[_logsGroup(Theme.of(c))],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: OgLSpace.lg),
-                        OgLSettingsInsetGroup(
-                          danger: true,
-                          children: <Widget>[
-                            _entryRow(
-                              context,
-                              icon: OgLIcons.warningAmberOutlined,
-                              title: _t('dangerZone'),
-                              sharedTag: 'sect:danger',
-                              subtitle: _t('resetSettings'),
-                              danger: true,
-                              buildSections: (BuildContext c) => <Widget>[
-                                _SettingsDangerCard(
-                                  title: _t('dangerZone'),
-                                  actionTitle: _t('resetSettings'),
-                                  actionSubtitle: _t('restoreDefaults'),
-                                  onTap: _reset,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                      animate: _animateIn),
-                ),
+                child: settingsLoading
+                    ? const OgLAsyncSkeleton(rows: 6)
+                    : settingsList,
               ),
             ],
           ),

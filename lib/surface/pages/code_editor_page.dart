@@ -403,7 +403,10 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
       showDialog<bool>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
-          icon: const Icon(OgLIcons.warningAmberRounded, size: 32),
+          icon: const Icon(
+            OgLIcons.warningAmberRounded,
+            size: OgLIconSize.xl,
+          ),
           title: Text(_t('tokenFoundTitle')),
           content: Text(
             _t('tokenFoundBody', {'count': '$count', 'where': where}),

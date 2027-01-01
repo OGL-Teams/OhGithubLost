@@ -176,6 +176,10 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     final int gen = _generation;
     final int ticket = ++_loadTicket;
     final DateTime started = DateTime.now();
+    // ★ v29 2批A D2：只有"这一屏本来是空的（要画骨架）"才需要最小显示时长。
+    //   已有旧数据时旧内容一直可见（页面不闪），快路径再被强行拖到 300ms
+    //   只会让更新后的内容凭空迟到。
+    final bool hadData = _data != null;
     T? value;
     Object? loadError;
     bool superseded = false;
@@ -189,9 +193,11 @@ class AsyncController<T> extends ChangeNotifier implements AsyncSource<T> {
     } catch (error) {
       loadError = error;
     } finally {
-      // 保证加载态至少显示 minLoadingDuration：与请求是否快速返回无关。
+      // 保证加载态至少显示 minLoadingDuration：**仅当这一屏本来没有内容可看**
+      //（`hadData == false`，页面正在画骨架 / 转圈）。有旧数据时不补足：
+      // 旧内容一直在屏幕上，没有"闪一下"的问题，补足只会让新数据迟到。
       final Duration shown = DateTime.now().difference(started);
-      if (shown < minLoadingDuration) {
+      if (!hadData && shown < minLoadingDuration) {
         await Future<void>.delayed(minLoadingDuration - shown);
       }
     }

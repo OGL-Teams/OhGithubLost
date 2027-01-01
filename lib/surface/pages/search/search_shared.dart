@@ -17,7 +17,6 @@ import '../../view/tokens/file_icons.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
-import '../../view/widgets/rows/og_l_list.dart';
 
 /// 取 `search_page` 分片文案。
 String ogLSearchT(String key, [Map<String, Object?>? args]) =>
@@ -325,16 +324,23 @@ class _OgLSearchRepoCardState extends State<OgLSearchRepoCard> {
                     children: <Widget>[
                       // ★ 与仓库页应用栏共享（scope: search）：底栏 IndexedStack
                       //   让首页与本页同时存活，必须用**独立 tag 组**才不会撞车。
+                      // ★ v29 2批A C2：共享图标的**两端形态必须一致**。
+                      //   源侧此前是 `OgLTonalIcon(size: 36, iconSize: 18)`
+                      //   （带 tonal 方形底），目标侧（repo_page 应用栏）是
+                      //   裸 `Icon(size: OgLIconSize.md)`；Hero 飞行期间只
+                      //   淡入 `toHero.child` → 方形底瞬间消失、图标尺寸跳变。
+                      //   这里改成与目标侧**同一 IconData + 同一尺寸**（也与
+                      //   首页仓库行一致），两端几何相同，飞行不再变形。
                       OgLSharedElement(
                         tag: ogLSharedTagRepoIcon(repo.fullName,
                             scope: 'search'),
                         material: false,
-                        child: OgLTonalIcon(
+                        child: Icon(
                           repo.isPrivate
                               ? OgLIcons.lockOutline
                               : OgLIcons.folderOutlined,
-                          size: 36,
-                          iconSize: 18,
+                          size: OgLIconSize.md,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(width: OgLSpace.sm),

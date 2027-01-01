@@ -15,6 +15,17 @@
 /// ## 替换原则
 /// 业务代码**不写** `BorderRadius.circular(8)`，一律用 `OgLRadius.cSm`；
 /// 需要单边圆角时用 `OgLRadius.verticalTop(lg)` 这类工厂。
+///
+/// ## 分级（唯一权威：`docs/UI_GRADING.md` §圆角）
+/// chip / 徽标 `cXs`(4) → 输入框 / 缩略图 `cSm`(8) → 卡片 / 内块 `cMd`(12)
+/// → 主卡片 / 弹层上沿 `cLg`(16) → 对话框 `cXl`(28) → 胶囊 `cPill`。
+/// ★ v29 B 裁决：**卡片圆角 16→12 的 54 处批量替换本轮不做**（会改
+///   100% 页面观感，留独立批次）。当前实现里 `cLg` 仍用于部分卡片，
+///   新代码请按上表选档。
+///
+/// ## v29 C1：保留但**当前未使用**的成员
+/// 裸 `xs/md/lg/xl/pill` 与 `verticalTopLg/verticalTopXl` 业务 0 处引用
+/// （业务只用 `c*` 系列）；本轮不删，留待 v30 清理。
 library;
 
 import 'package:flutter/widgets.dart';
@@ -88,10 +99,12 @@ abstract final class OgLIconSize {
   /// 特大图标（空态 / 引导）。
   static const double xl = 24;
 
-  /// 头像 / 大按钮（40）。
+  /// 大图块（40）：头像、列表行的大图标块（原 36 野档位归此档）、
+  /// 装饰性大字符。v29 F2：**不再新增 36 档**。
   static const double avatar = 40;
 
-  /// 空态大图标（48）。
+  /// 空态图标底块（48）。空态唯一档：`OgLTonalIcon(size: empty,
+  /// iconSize: lg)`（见 `docs/UI_GRADING.md` §空态；v29 D1）。
   static const double empty = 48;
 
   /// 页头主图标（56）。

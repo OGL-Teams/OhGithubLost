@@ -19,6 +19,7 @@ import '../../view/async/async_view.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
+import '../../view/widgets/rows/flat_list.dart';
 import '../../view/widgets/rows/og_l_list.dart';
 import '../../view/widgets/settings/settings_group.dart';
 import './repo_shared.dart';
@@ -852,8 +853,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
           else ...<Widget>[
             _settingsOverview(theme),
             const SizedBox(height: OgLSpace.lg),
-            Text(repoT('basicInfo'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('basicInfo'), inset: true),
             TextField(
               controller: _name,
               decoration: InputDecoration(
@@ -861,8 +861,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               ),
             ),
             const SizedBox(height: OgLSpace.md),
-            Text(repoT('detailInfo'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('detailInfo'), inset: true),
             OgLSettingsActionRow(
               title: repoT('description'),
               onTap: _busy ? () {} : () => unawaited(_editDescription()),
@@ -910,8 +909,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
             ),
             const Divider(height: 32),
             // ── 可见性：即时生效（带确认），不随「保存基本信息」提交 ──
-            Text(repoT('visibility'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('visibility'), inset: true),
             // 写操作在途：可见性开关进禁用态（AbsorbPointer 吞事件 + 降透明度，
             // 不再用「空回调假可交互」）。OgLSettingsSwitchRow.onChanged 为
             // 非空类型、定义在 widgets 层（本批次改动范围外），故在调用点禁用。
@@ -933,8 +931,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
             const Divider(height: 32),
             // ── 其他仓库设置（此前只有改名/描述、Pages、CNAME、删除）──
             // GitHub 网页端还有两项最常用的：默认分支、归档。
-            Text(repoT('otherSettings'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('otherSettings'), inset: true),
             Text(
               repoT('defaultBranchLabel'),
               style: theme.textTheme.labelLarge?.copyWith(
@@ -1013,8 +1010,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               ],
             ),
             const Divider(height: 32),
-            Text(repoT('pagesSection'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('pagesSection'), inset: true),
             FutureBuilder<Map<String, dynamic>?>(
               future: _pagesFuture,
               builder: (BuildContext context,
@@ -1072,8 +1068,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               ],
             ),
             const Divider(height: 32),
-            Text(repoT('cnameSection'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: OgLSpace.sm),
+            OgLSectionHeader(repoT('cnameSection'), inset: true),
             TextField(
               controller: _cname,
               decoration: InputDecoration(
@@ -1090,12 +1085,11 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               ),
             ),
             const Divider(height: 32),
-            Text(
+            OgLSectionHeader(
               repoT('dangerZone'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(color: theme.colorScheme.error),
+              color: theme.colorScheme.error,
+              inset: true,
             ),
-            const SizedBox(height: OgLSpace.sm),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(OgLSpace.lg),

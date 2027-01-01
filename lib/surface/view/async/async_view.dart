@@ -474,7 +474,13 @@ class OgLAsyncEmptyPane extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               ExcludeSemantics(
-                child: OgLTonalIcon(icon, size: 64, iconSize: 30),
+                // ★ 空态图标档唯一：`OgLIconSize.empty`(48) 底块 +
+                //   `OgLIconSize.lg`(20) 图标（`docs/UI_GRADING.md` §空态）。
+                child: OgLTonalIcon(
+                  icon,
+                  size: OgLIconSize.empty,
+                  iconSize: OgLIconSize.lg,
+                ),
               ),
               const SizedBox(height: OgLSpace.lg),
               ExcludeSemantics(

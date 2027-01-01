@@ -31,8 +31,8 @@ const EdgeInsetsDirectional kOgLSettingsRowPadding =
 
 /// 子项缩进台阶（"依赖某开关才出现"的条目用）。
 abstract final class OgLSettingsIndent {
-  /// 一级子项缩进量。
-  static const double step = 16;
+  /// 一级子项缩进量（= 令牌 `OgLSpace.lg`，不另立数字）。
+  static const double step = OgLSpace.lg;
 }
 
 /// 打开"选择一个值"弹窗；返回选中值（取消 / 点外部返回 `null`）。
@@ -67,7 +67,8 @@ class OgLSettingsGroup extends StatelessWidget {
       //   统一驱动——这里再逐项 OgLReveal 就是两层动画、且每组 stagger 都从
       //   0 重算（动效一致性审查 A6）。
       child: AnimatedSize(
-        duration: OgLAnim.medium(context),
+        // ★ 尺寸变化走 fast 档（`docs/UI_GRADING.md` §动效分级：尺寸/状态切换）。
+        duration: OgLAnim.fast(context),
         curve: OgLAnim.curve(context),
         alignment: Alignment.topCenter,
         child: Column(

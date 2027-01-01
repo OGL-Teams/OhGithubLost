@@ -38,7 +38,8 @@ class OgLDiffFileTile extends StatelessWidget {
     final String? p = patch;
     if (p == null || p.trim().isEmpty) {
       return OgLListRow(
-        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined, size: 36),
+        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined,
+            size: OgLIconSize.avatar),
         title: name,
         titleMono: true,
         subtitle: subtitle,
@@ -49,7 +50,8 @@ class OgLDiffFileTile extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: OgLRadius.cLg),
       child: ExpansionTile(
-        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined, size: 36),
+        leading: const OgLTonalIcon(OgLIcons.descriptionOutlined,
+            size: OgLIconSize.avatar),
         title: Text(
           name,
           maxLines: 1,

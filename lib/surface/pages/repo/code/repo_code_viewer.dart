@@ -236,6 +236,9 @@ Widget repoCodeReadmeTile({
     children: <Widget>[
       ReadmeView(
         markdown: markdown,
+        // 链接基址：README 里的 `](LICENSE)`、`](docs/x.md)`、`](#标题)` 全是
+        // 相对地址 —— 不给基址它们一律解析失败并弹"链接无效"（误导）。
+        linkBase: githubBlobBase(media.fullName, branch: media.branch),
         imageBase: plan.base,
         imageProxyPrefix: plan.proxy,
         externalImageProxyPrefix: plan.extProxy,
@@ -383,6 +386,12 @@ Widget repoCodeFileViewer({
       padding: const EdgeInsets.all(OgLSpace.lg),
       child: ReadmeView(
         markdown: text,
+        // 与 README 面板同一套基址（目录深度取当前 .md 所在目录）。
+        linkBase: githubBlobBase(
+          media.fullName,
+          branch: media.branch,
+          dir: repoCodeDirOf(file.path),
+        ),
         imageBase: plan.base,
         imageProxyPrefix: plan.proxy,
         externalImageProxyPrefix: plan.extProxy,

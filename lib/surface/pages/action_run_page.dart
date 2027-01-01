@@ -30,6 +30,7 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import './action_log_page.dart';
 import './download_manager_page.dart';
@@ -687,19 +688,14 @@ class _ActionRunPageState extends State<ActionRunPage> {
                         const Divider(height: 1),
                         // 构建产物：有才显示（老运行的产物已被 GitHub 清理时不留空位）。
                         if (detail.artifacts.isNotEmpty) ...<Widget>[
-                          Text(
-                            _t('artifacts'),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: OgLSpace.sm),
+                          OgLSectionHeader(_t('artifacts'), inset: true),
                           for (final Map<String, dynamic> artifact
                               in detail.artifacts)
                             _artifactTile(theme, artifact),
                           const SizedBox(height: OgLSpace.lg),
                           const Divider(height: 1),
                         ],
-                        Text(_t('jobs'), style: theme.textTheme.titleMedium),
-                        const SizedBox(height: OgLSpace.sm),
+                        OgLSectionHeader(_t('jobs'), inset: true),
                         if (detail.jobs.isEmpty)
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -751,8 +747,8 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                     ghStr(job, 'status'),
                                     conclusion,
                                   ),
-                                  size: 36,
-                                  iconSize: 18,
+                                  size: OgLIconSize.avatar,
+                                  iconSize: OgLIconSize.lg,
                                 ),
                                 title: Text(
                                   ghStr(job, 'name'),

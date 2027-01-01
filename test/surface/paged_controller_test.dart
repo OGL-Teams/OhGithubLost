@@ -93,4 +93,89 @@ void main() {
       expect(calls, greaterThan(2));
     });
   });
+
+  // ★ v29 2批A B2：命中 6s 快照后必须**后台静默回源**（旧行为是命中即
+  //   `return`，6 秒内切回来永远看旧列表且不会自动纠正 —— "严重缓存"）。
+  group('PagedController · 快照后台回源（v29 2批A）', () {
+    test('命中快照：先秒开，再静默回源替换（全程不清空 items / 不置 loading）', () async {
+      PagedController.clearCaches();
+      addTearDown(PagedController.clearCaches);
+      int calls = 0;
+      final PagedController<_Item> first = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:k',
+        loader: (int page) async {
+          calls++;
+          return <_Item>[const _Item('a'), const _Item('b')];
+        },
+      );
+      await first.refresh();
+      expect(calls, 1);
+      first.dispose();
+
+      // TabBarView 销毁后重建的新实例：同 cacheKey。
+      final PagedController<_Item> second = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:k',
+        loader: (int page) async {
+          calls++;
+          return <_Item>[const _Item('fresh')];
+        },
+      );
+      bool emptiedWhileLoading = false;
+      bool loadingSeen = false;
+      second.addListener(() {
+        if (second.loading) {
+          loadingSeen = true;
+          if (second.items.isEmpty) {
+            emptiedWhileLoading = true;
+          }
+        }
+      });
+
+      await second.refresh();
+      expect(second.items.map((_Item e) => e.id).toList(), <String>['a', 'b'],
+          reason: '命中快照必须立刻出内容（秒开）');
+      expect(calls, 1, reason: '快照命中当场不发请求');
+
+      // 静默回源是后台任务：给它几拍时间跑完。
+      for (int i = 0; i < 6; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(calls, 2, reason: '命中快照后必须后台回源一次');
+      expect(second.items.map((_Item e) => e.id).toList(), <String>['fresh'],
+          reason: '回源结果必须替换旧快照');
+      expect(loadingSeen, isFalse, reason: '静默回源不得把页面置成 loading（会闪骨架）');
+      expect(emptiedWhileLoading, isFalse);
+      expect(second.loading, isFalse);
+    });
+
+    test('clearCaches 之后新实例既不读也不写旧快照（账号世代）', () async {
+      PagedController.clearCaches();
+      addTearDown(PagedController.clearCaches);
+      final PagedController<_Item> first = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:epoch',
+        loader: (int page) async => <_Item>[const _Item('a'), const _Item('b')],
+      );
+      await first.refresh();
+      first.dispose();
+
+      // 切号 → 清缓存。
+      PagedController.clearCaches();
+
+      int calls = 0;
+      final PagedController<_Item> second = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:epoch',
+        loader: (int page) async {
+          calls++;
+          return <_Item>[const _Item('x')];
+        },
+      );
+      await second.refresh();
+      expect(calls, 1, reason: '清缓存后必须回源，不得命中上一账号的快照');
+      expect(second.items.map((_Item e) => e.id).toList(), <String>['x']);
+    });
+  });
 }

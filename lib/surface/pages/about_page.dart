@@ -1027,7 +1027,7 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
                     children: <Widget>[
                       Icon(
                         OgLIcons.formatQuote,
-                        size: 36,
+                        size: OgLIconSize.avatar,
                         color: theme.colorScheme.primary,
                       ),
                       const SizedBox(height: OgLSpace.md),

@@ -18,6 +18,9 @@
 | `Duration(milliseconds: 数字)`（motion.dart 外） | 动效必须走档位表 |
 | `Curves.<名>`（允许清单外） | 曲线必须走档位表 |
 | 裸动作图标 `Icon(Icons.content_copy/copy_all_outlined/open_in_new/delete_outline/refresh/restart_alt)` | 复制/批量复制/外部打开/删除/刷新/重试全部必须经 `OgLIcons.*` 语义层 |
+| 裸 `Icon(..., size: 数字)` | 图标尺寸必须取 `OgLIconSize.*` 档位（v29 P1-8：`code_editor_page` 曾裸写 32） |
+| 令牌派生值 `OgLSpace.x / 数字` | 刻度外派生值（v29 P1-2：`OgLSpace.xxs / 2` 曾产出 2dp，静态查不到） |
+| 裸 `Hero(` | 共享元素必须经 `OgLSharedElement`（唯一实现，带 `OgLAnim.sharedElement` 门控） |
 
 例外一律登记在 [ALLOW]，并写明**为什么它是数据而不是设计漂移**。
 
@@ -51,6 +54,7 @@ ALLOW = {
     'lib/surface/view/boot_splash.dart': ('首帧占位屏 —— 渲染时主题尚未编译，只能字面色/字号', {'字面色', '裸 fontSize'}),
     'lib/surface/view/motion/shader_warmup.dart': ('着色器预热 —— 离屏绘制，用户不可见', {'字面色', '自绘控件'}),
     'lib/surface/view/motion/motion.dart': ('动效档位表 —— 时长/曲线唯一来源', {'裸动画时长', '裸曲线'}),
+    'lib/surface/view/motion/animations.dart': ('共享元素（Hero）唯一实现', {'裸 Hero'}),
     'lib/main.dart': ('全局 ErrorWidget 兜底 —— 主题尚未存在时的字面色', {'字面色', '裸 fontSize'}),
     'lib/base/disk/disk_cache.dart': ('读回延迟（缓存策略，非动画）', {'裸动画时长'}),
     'lib/base/net/net_retry.dart': ('重试退避（网络策略，非动画）', {'裸动画时长'}),
@@ -93,6 +97,13 @@ RULES = [
         r'\bOgLGlassContainer\b|\bOgLFlatTile\b|\bOgLFlatSectionLabel\b|'
         r'\bOgLFeedRow\b|\bBottomNavigationBar\b|\bElevatedButton\b|'
         r'\bRaisedButton\b')),
+    # ★ v29 UI 分级（`docs/UI_GRADING.md`）：三条**零违规**新规则（落地时全仓
+    #   0 命中，属防回归）。加规则前已实测：R1 仅剩注释里的历史叙述（本扫描
+    #   跳过注释行）；R2 只拦「除以数字」，`OgLSpace.lg * 2` 这类算式不拦；
+    #   R3 的实现只有 animations.dart 一处，已登记 ALLOW 标签「裸 Hero」。
+    ('裸 Icon size', re.compile(r'\bIcon\([^)]*size:\s*\d')),
+    ('令牌派生值', re.compile(r'OgL(?:Space|Radius|IconSize|Font)\.[a-zA-Z]+\s*/\s*\d')),
+    ('裸 Hero', re.compile(r'\bHero\s*\(')),
 ]
 
 # 动作图标语义层本身允许用裸 Icons.* 定义常量（唯一事实源）。
@@ -217,6 +228,18 @@ def scan() -> list[tuple[str, str, int, str]]:
             # 10) 禁组件（MD3 原生已替代的旧件）
             if RULES[9][1].search(line):
                 hits.append(('禁组件（MD3 已替代）', r, i, stripped[:110]))
+
+            # 11) 裸 Icon size（尺寸须取 OgLIconSize 档位）
+            if RULES[11][1].search(line):
+                hits.append(('裸 Icon size', r, i, stripped[:110]))
+
+            # 12) 令牌派生值（刻度外算术派生）
+            if RULES[12][1].search(line):
+                hits.append(('令牌派生值', r, i, stripped[:110]))
+
+            # 13) 裸 Hero（共享元素唯一实现是 OgLSharedElement）
+            if RULES[13][1].search(line):
+                hits.append(('裸 Hero', r, i, stripped[:110]))
     # ★ v2：按（文件, 规则）过滤豁免——只免登记过的规则，其余照常拦截。
     return [h for h in hits if not rule_allowed(h[1], h[0])]
 

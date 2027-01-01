@@ -27,6 +27,7 @@
 | [`guides/VOICE_PROMOTIONAL.md`](guides/VOICE_PROMOTIONAL.md) | 宣传文档口风细则 / Promotional voice | ✅ |
 | [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) | 设计宪法（**纯 MD3** 视觉权威） / Design constitution | ✅ 自 v17.2.0 生效 |
 | [`MD3_PURE_REWRITE_SPEC.md`](MD3_PURE_REWRITE_SPEC.md) | 纯 MD3 重写规格（组件处置裁决 + 门禁） / Pure-MD3 rewrite spec | ✅ 自 v17.2.0 生效 |
+| [`UI_GRADING.md`](UI_GRADING.md) | UI 分级规范（字阶/间距/圆角/图标/动效/CTA 上限/行型） / UI grading spec | ✅ 自 v28.14.0 生效 |
 | [`SURFACE_LAYERING.md`](SURFACE_LAYERING.md) | L3 内部双子层契约（view / controller / core） / L3 internal layering | ✅ 自 v17.1.0 生效 |
 | [`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) | 质量原则（参考） / Reference | ✅ |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 架构说明（阐释+参考） / Explanation+Reference | ✅ 2026-11-19 修订（KNOWN 归零） |
