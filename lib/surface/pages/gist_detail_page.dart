@@ -448,8 +448,8 @@ class _GistDetailPageState extends State<GistDetailPage> {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Flexible(
-                    // ★ v29 2批A C1：此前这里是 `OgLSharedTitle(tag:
-                    //   ogLSharedTagGistTitle(id))` —— 但列表页（gists_page）
+                    // ★ v29 2批A C1：此前这里是 `OgLSharedTitle(tag: …)`，
+                    //   tag 由 gist 标题共享函数生成 —— 但列表页（gists_page）
                     //   从来没有同 tag 的源侧节点（只共享了图标），共享标题是
                     //   单向死代码；而且目标侧文案是静态页面标题「Gist 详情」，
                     //   与源侧的 gist 描述文字**内容不一致**，就算补上也会让

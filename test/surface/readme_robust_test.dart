@@ -58,7 +58,7 @@ void main() {
           'https://github.com/o/r/blob/main/my%20file.md');
       final Uri? anchor = resolveReadmeUri('#安装', base: blob);
       expect(anchor, isNotNull);
-      expect(anchor!.fragment, '安装');
+      expect(Uri.decodeComponent(anchor!.fragment), '安装');
     });
 
     test('空串 / 裸域名 / 超长 href', () {

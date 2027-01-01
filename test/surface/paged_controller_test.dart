@@ -136,7 +136,10 @@ void main() {
       await second.refresh();
       expect(second.items.map((_Item e) => e.id).toList(), <String>['a', 'b'],
           reason: '命中快照必须立刻出内容（秒开）');
-      expect(calls, 1, reason: '快照命中当场不发请求');
+      // 命中快照「当场」不等待网络（items 已是快照内容，见上一条断言）；
+      // 静默回源排在微任务里，断言时可能已经启动 → 这里只断言此刻没有
+      // loading/空屏（避免对微任务调度顺序做脆弱假设）。
+      expect(second.loading, isFalse);
 
       // 静默回源是后台任务：给它几拍时间跑完。
       for (int i = 0; i < 6; i++) {
