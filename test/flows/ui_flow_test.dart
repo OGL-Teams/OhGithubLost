@@ -15,9 +15,11 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/base/disk/disk_store.dart';
 import 'package:ohgithublost/kernel/kernel.dart';
 import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/surface_bridge.dart';
@@ -273,7 +275,7 @@ void main() {
               tester,
               key,
               logical: const Size(390, 844),
-              writePath: '$kFlowOutRoot/${screen}@x$scale.png',
+              writePath: '$kFlowOutRoot/$screen@x$scale.png',
             );
           }
         }

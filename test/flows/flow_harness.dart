@@ -34,7 +34,6 @@ import 'package:ohgithublost/kernel/boot/trust_warnings.dart';
 import 'package:ohgithublost/kernel/diagnostics.dart';
 import 'package:ohgithublost/kernel/kernel.dart';
 import 'package:ohgithublost/surface/controller/feedback/file_preview.dart';
-import 'package:ohgithublost/surface/core/i18n/og_l_i18n.dart';
 import 'package:ohgithublost/surface/pages/about_page.dart';
 import 'package:ohgithublost/surface/pages/action_log_page.dart';
 import 'package:ohgithublost/surface/pages/action_run_page.dart';
