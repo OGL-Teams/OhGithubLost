@@ -37,7 +37,7 @@ v18 把「**结构纪律**」做完了：五层边界 + 35 支门禁 + 错误语
 
 | 批 | 内容 | 验收 | 状态 |
 |---|---|---|---|
-| **v19-1** | E1：`arm64-ci.yml`（arm64 runner 跑 flutter test + 截图矩阵）；顺带把 audit16 报告归档到 `docs/audits/audit16/` | arm64-ci 首跑绿；ci 绿 | **进行中** |
+| **v19-1** | E1：`arm64-ci.yml`（arm64 runner 跑 flutter test + 截图矩阵）；顺带把 audit16 报告归档到 `docs/audits/audit16/` | arm64-ci 首跑绿；ci 绿 | ✅ **已完成**（run 53128418167：aarch64 上 876 测试全过，artifact `arm64-ui-shots` 7.2 MB） |
 | v19-2 | C：35 个未接线 API 接页面（PR 详情页 / 组织页 / 通知订阅）+ 登记表 | 清单 ≤5；新增页面有 widget test | 待做 |
 | v19-3 | B：GhApi 门面收敛到域门面（先加域门面，再迁移调用点，最后删平铺方法） | 门面方法 ≤30；调用点 0 残留 | 待做 |
 | v19-4 | A（1）：`repo_file_service` / `issue_page` / `net_dns` 三拆 | 三文件 ≤800；门禁通过 | 待做 |
