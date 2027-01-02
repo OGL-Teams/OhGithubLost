@@ -385,7 +385,6 @@ class OgLFontLoader {
     }
     candidates.add('/data/local/tmp');
     candidates.add(Directory.current.path);
-    candidates.add(Directory.systemTemp.path);
     for (final String base in candidates) {
       final Directory dir = Directory(
         '$base${Platform.pathSeparator}.ohgithublost'

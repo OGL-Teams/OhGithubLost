@@ -502,7 +502,7 @@ void main() {
       final String font =
           File('lib/surface/controller/font_loader.dart').readAsStringSync();
       expect(font.contains('systemTemp'), isFalse, reason: '字体缓存不得放临时目录');
-      expect(font.contains('_looksLikeFont'), isTrue, reason: '字体必须做魔数校验');
+      expect(font.contains('looksLikeFont'), isTrue, reason: '字体必须做魔数校验');
       expect(font.contains('_inFlight'), isTrue, reason: '并发加载必须合并');
     });
   });

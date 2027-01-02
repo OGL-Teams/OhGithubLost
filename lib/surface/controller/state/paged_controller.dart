@@ -247,10 +247,6 @@ class PagedController<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 未显式要求时：首次加载按"自动"处理（可用快照），
-  /// 之后一律按"显式"处理（用户下拉刷新 / 写后重载，必须真的回源）。
-  bool get _shouldForce => _everLoaded || _everFailed;
-
   /// 是否**至少成功加载过一次**（与 `AsyncController.hasLoaded` 同口径）。
   ///
   /// ★ 审计 b4c #20：首屏加载期间 `items` 也是空的，页面若直接用
@@ -283,7 +279,9 @@ class PagedController<T> extends ChangeNotifier {
       _refreshQueued = true;
       return (_refreshCompleter ??= Completer<void>()).future;
     }
-    return _load(force: _shouldForce, reset: true);
+    // ★ 显式刷新（refresh）一律按「显式」处理：必须真的回源（并触发 onManualRefresh）。
+    //   静默回源走 `_revalidateAfterSnapshot` 单独传 silent:true，不会触发它。
+    return _load(force: true, reset: true);
   }
 
   Future<void> _load({
