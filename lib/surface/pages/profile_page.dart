@@ -24,6 +24,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/async/skeleton.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
@@ -411,11 +412,14 @@ class _ProfilePageState extends State<ProfilePage> {
             if (controller.isFirstLoading)
               Padding(
                 padding: OgLSpace.pageHorizontal,
-                child: OgLAsyncSkeleton(
-                  rows: 1,
-                  rowHeight: 72,
-                  leadingSize: 40,
-                  showLeading: true,
+                // 真实内容 = `_accountCard`（surfaceContainerLow 卡片 + 40 头像 +
+                // 标题 + `@login` 副标题）。
+                child: OgLSkeletonCards(
+                  cards: 1,
+                  leading: true,
+                  lines: 0,
+                  // 外层 Padding 已给页级左右留白（不许 16 + 16 双缩进）。
+                  padding: EdgeInsets.zero,
                 ),
               )
             else if (controller.failureMessage != null)

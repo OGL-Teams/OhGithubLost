@@ -2,7 +2,7 @@
 ///
 /// ## 为什么独立成纯 Dart 文件
 /// 清单来自 `.oglmod` / `manifest.json` 等**不可信输入**（见
-/// `docs/plans/PERMISSION_GATEWAY_SPEC.md` §1.2 H2）。解析器必须：
+/// `archive/plans/PERMISSION_GATEWAY_SPEC.md` §1.2 H2）。解析器必须：
 /// - **永不抛出**：任何畸形输入一律返回 `null`，由调用方 fail-closed 拒绝装载；
 /// - **不依赖 Flutter / IO**：便于宿主与测试在纯 Dart 环境复用；
 /// - **只做语法与字段完整性校验**：能力是否登记、是否授予由 `ModPermGateway`

@@ -36,7 +36,7 @@ Names, scan targets, criteria and exit semantics are extracted from each script'
 | 日志保真 / log fidelity | `python3 tool/log_fidelity_audit.py --fatal` | `lib/**/*.dart` | `catch` 后用户异常必须经 `ogLUserError`；原始异常与堆栈由 `OgLAppLog.failure` 落盘（凭证脱敏） |
 | 体积 / size | `python3 tool/size_audit.py --fatal` | `lib/**/*.dart` | 新文件 >1500 行失败；存量按 `BASELINE`（+5 容差）只许下降；>800 行提醒 |
 | README 事实 / readme | `python3 tool/readme_fact_audit.py --fatal` | `README*.md`、`assets/i18n/`、CI | 语言数一致、无「截图待补」、Flutter 版本与 CI 一致 |
-| 文档规整 / docs | `python3 tool/docs_audit.py --fatal` | `docs/**`、`pubspec.yaml` | 规范文档版本戳一致、本地相对链接无死链；考古层超限仅提醒 |
+| 文档规整 / docs | `python3 tool/docs_audit.py --fatal` | `docs/**`、`pubspec.yaml` | 规范文档版本戳一致、本地相对链接无死链；考古层（`docs/{archive,audits,plans}`）超 60 项仅提醒——一次性文档迁到仓库根 [`archive/`](../../archive/README.md)（不进 `docs/` 统计），现行文档保留在 `docs/` |
 | 结构审计 / surface | `python3 tool/surface_audit.py --fatal` | `lib/surface/**`、`lib/domain/**` | import 多引号/条件 import/`part` 解析；R8（pages 不得 import `dart:io`/`crypto`，services 禁交互通道）、R9（controller 不得定义 Widget 类，带基线） |
 | i18n 键审计 / i18n_key | `python3 tool/i18n_key_audit.py --fatal` | `lib/surface/pages/**` | 页面内 `_t('key')` 的 key 必须存在于对应分片（38 语言） |
 | 法律条款 / legal | `python3 tool/legal_audit.py --fatal` | 全语种许可文案、仓库 LICENSE | 必须声明「仅仓库根 LICENSE 具法律效力」且 LICENSE 为 Apache-2.0 |

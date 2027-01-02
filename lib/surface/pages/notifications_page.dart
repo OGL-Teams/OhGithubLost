@@ -163,6 +163,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
   /// 区域筛选（`null` = 全部）。
   String? _areaFilter;
 
+  /// 列表入场「只播一次」账本（★ v29 B10 批2-A · P1-10）：切段 / 切筛选会带新
+  /// Key 重建子树（`OgLReveal` 的"已播"标记清零），不设账本就会整表重播错峰入场。
+  bool _entranceDone = false;
+
   void _onSearchChanged() {
     if (mounted) {
       setState(() {});
@@ -242,6 +246,183 @@ class _NotificationsPageState extends State<NotificationsPage> {
     }
     return all.where(_match).toList();
   }
+
+  /// 列表此刻是否还要播错峰入场（**只在首个有内容的帧**，见 [_entranceDone]）。
+  bool _entranceActive(List<OgLAppLogEntry> entries) {
+    if (_entranceDone || entries.isEmpty) {
+      return false;
+    }
+    // 本帧照常播；本帧后置位（不 setState，下一次 rebuild 自然读到；在播的项
+    // 见 `delay == null` 会直接落位，不重播）。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _entranceDone = true;
+    });
+    return true;
+  }
+
+  /// 运行日志段（筛选 + 搜索 + 区域芯片 + 列表 + 历史块，P0-4：由 [build]
+  /// 包在 `OgLSurfaceSwitch` 里做换段过渡；筛选结果区另见 [_filterPane]）。
+  Widget _logTab() => Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              OgLSpace.md,
+              OgLSpace.lg,
+              OgLSpace.sm,
+            ),
+            child: SegmentedButton<int>(
+              segments: <ButtonSegment<int>>[
+                ButtonSegment<int>(value: 0, label: Text(_t('filterAll'))),
+                // 「只有未读」是最常用的一种看法（通知中心的本职），此前没有。
+                ButtonSegment<int>(value: 1, label: Text(_t('filterUnread'))),
+                ButtonSegment<int>(value: 2, label: Text(_t('filterWarning'))),
+                ButtonSegment<int>(value: 3, label: Text(_t('filterError'))),
+              ],
+              selected: <int>{_filter},
+              showSelectedIcon: false,
+              onSelectionChanged: (Set<int> selection) {
+                if (selection.isNotEmpty) {
+                  setState(() => _filter = selection.first);
+                }
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              0,
+              OgLSpace.lg,
+              OgLSpace.sm,
+            ),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: _t('searchHint'),
+                prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.md),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: OgLI18n.instance.t('common', 'close'),
+                        icon: const Icon(OgLIcons.close, size: OgLIconSize.md),
+                        onPressed: _search.clear,
+                      ),
+              ),
+            ),
+          ),
+          ListenableBuilder(
+            listenable: OgLAppLog.instance,
+            builder: (BuildContext context, Widget? _) {
+              final List<String> areas = <String>[];
+              for (final OgLAppLogEntry e in OgLAppLog.instance.entries) {
+                // ★ v29 P0（V2-14）：只有能上屏（能本地化 / 本来就是 ASCII）的
+                //   区域名才进筛选芯片，未登记的中文区域名不再当芯片标签。
+                if (e.area.isNotEmpty &&
+                    _areaLabel(e.area) != null &&
+                    !areas.contains(e.area)) {
+                  areas.add(e.area);
+                }
+              }
+              if (areas.length <= 1) {
+                return const SizedBox.shrink();
+              }
+              final int selectedIndex =
+                  _areaFilter == null ? 0 : areas.indexOf(_areaFilter!) + 1;
+              return OgLIssuesFilterChips(
+                selected: selectedIndex < 0 ? 0 : selectedIndex,
+                labels: <String>[
+                  _t('filterAll'),
+                  for (final String area in areas) _areaLabel(area) ?? area,
+                ],
+                onSelect: (int index) => setState(() {
+                  _areaFilter = index == 0 ? null : areas[index - 1];
+                }),
+              );
+            },
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: OgLAppLog.instance,
+              builder: (BuildContext context, Widget? _) {
+                final List<OgLAppLogEntry> entries = _visibleEntries();
+                // 错峰入场只在首个有内容的帧播一次（见 [_entranceDone]）。
+                final bool animateEntry = _entranceActive(entries);
+                if (entries.isEmpty) {
+                  return _filterPane(
+                    '$_filter',
+                    OgLAsyncEmptyPane(
+                      icon: _filter == 1
+                          ? OgLIcons.markEmailReadOutlined
+                          : OgLIcons.notificationsNone,
+                      text: _filter == 1 ? _t('emptyUnread') : _t('empty'),
+                      action: _filter == 0
+                          ? null
+                          : TextButton(
+                              // ★ 5B P2-9：筛选为「全部」时不给（点了没用的）清除按钮。
+                              onPressed: () => setState(() => _filter = 0),
+                              child: Text(
+                                OgLI18n.instance
+                                    .t('common', 'emptyActionClearFilter'),
+                              ),
+                            ),
+                    ),
+                  );
+                }
+                return _filterPane(
+                  '$_filter',
+                  ListView.separated(
+                    itemCount: entries.length,
+                    separatorBuilder: (BuildContext context, int index) =>
+                        const OgLDivider(height: 1),
+                    itemBuilder: (BuildContext context, int index) {
+                      final OgLAppLogEntry entry = entries[index];
+                      final String id = _idOf(entry);
+                      final bool read = OgLAppLog.instance.isRead(entry);
+                      final bool expanded = _expanded.contains(id);
+                      return OgLReveal(
+                        delay: animateEntry
+                            ? OgLAnim.staggerOf(context, index)
+                            : null,
+                        allowBlur: index < 6,
+                        child: _NotificationTile(
+                          entry: entry,
+                          read: read,
+                          expanded: expanded,
+                          timeText: _fmt(entry.at),
+                          icon: _iconOf(entry.severity),
+                          color: _colorOf(context, entry.severity),
+                          onToggle: () => setState(() {
+                            if (expanded) {
+                              _expanded.remove(id);
+                            } else {
+                              _expanded.add(id);
+                              OgLAppLog.instance.markRead(entry);
+                            }
+                          }),
+                          onMarkRead: () => OgLAppLog.instance.markRead(entry),
+                          onMarkUnread: read
+                              ? () => OgLAppLog.instance.markUnread(entry)
+                              : null,
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+          const _NoticeHistoryBlock(),
+        ],
+      );
+
+  /// 筛选结果区（空态 / 列表）的内容切换包装（档位化，P0-4）。
+  Widget _filterPane(String filterKey, Widget child) => OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>('filter-$filterKey'),
+          child: child,
+        ),
+      );
 
   /// 复制当前列表的全部可见条目。
   Future<void> _copyVisible() async {
@@ -339,151 +520,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
               },
             ),
           ),
-          if (showInbox)
-            Expanded(child: GithubNotificationsPage(surface: widget.surface!))
-          else ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg,
-                OgLSpace.md,
-                OgLSpace.lg,
-                OgLSpace.sm,
-              ),
-              child: SegmentedButton<int>(
-                segments: <ButtonSegment<int>>[
-                  ButtonSegment<int>(value: 0, label: Text(_t('filterAll'))),
-                  // 「只有未读」是最常用的一种看法（通知中心的本职），此前没有。
-                  ButtonSegment<int>(value: 1, label: Text(_t('filterUnread'))),
-                  ButtonSegment<int>(
-                      value: 2, label: Text(_t('filterWarning'))),
-                  ButtonSegment<int>(value: 3, label: Text(_t('filterError'))),
-                ],
-                selected: <int>{_filter},
-                showSelectedIcon: false,
-                onSelectionChanged: (Set<int> selection) {
-                  if (selection.isNotEmpty) {
-                    setState(() => _filter = selection.first);
-                  }
-                },
+          // ★ v29 B10 批2-A（P0-4）：站内通知 ↔ 运行日志两段此前是硬切（setState
+          //   直接换掉子树）；改走档位化的 `OgLSurfaceSwitch`（档位 0 瞬时切换）。
+          Expanded(
+            child: OgLSurfaceSwitch(
+              child: KeyedSubtree(
+                key: ValueKey<String>('tab-$_tab'),
+                child: showInbox
+                    ? GithubNotificationsPage(surface: widget.surface!)
+                    : _logTab(),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg,
-                0,
-                OgLSpace.lg,
-                OgLSpace.sm,
-              ),
-              child: TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: _t('searchHint'),
-                  prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.md),
-                  suffixIcon: _search.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: OgLI18n.instance.t('common', 'close'),
-                          icon:
-                              const Icon(OgLIcons.close, size: OgLIconSize.md),
-                          onPressed: _search.clear,
-                        ),
-                ),
-              ),
-            ),
-            ListenableBuilder(
-              listenable: OgLAppLog.instance,
-              builder: (BuildContext context, Widget? _) {
-                final List<String> areas = <String>[];
-                for (final OgLAppLogEntry e in OgLAppLog.instance.entries) {
-                  // ★ v29 P0（V2-14）：只有能上屏（能本地化 / 本来就是 ASCII）的
-                  //   区域名才进筛选芯片，未登记的中文区域名不再当芯片标签。
-                  if (e.area.isNotEmpty &&
-                      _areaLabel(e.area) != null &&
-                      !areas.contains(e.area)) {
-                    areas.add(e.area);
-                  }
-                }
-                if (areas.length <= 1) {
-                  return const SizedBox.shrink();
-                }
-                final int selectedIndex =
-                    _areaFilter == null ? 0 : areas.indexOf(_areaFilter!) + 1;
-                return OgLIssuesFilterChips(
-                  selected: selectedIndex < 0 ? 0 : selectedIndex,
-                  labels: <String>[
-                    _t('filterAll'),
-                    for (final String area in areas) _areaLabel(area) ?? area,
-                  ],
-                  onSelect: (int index) => setState(() {
-                    _areaFilter = index == 0 ? null : areas[index - 1];
-                  }),
-                );
-              },
-            ),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: OgLAppLog.instance,
-                builder: (BuildContext context, Widget? _) {
-                  final List<OgLAppLogEntry> entries = _visibleEntries();
-                  if (entries.isEmpty) {
-                    return OgLAsyncEmptyPane(
-                      icon: _filter == 1
-                          ? OgLIcons.markEmailReadOutlined
-                          : OgLIcons.notificationsNone,
-                      text: _filter == 1 ? _t('emptyUnread') : _t('empty'),
-                      action: _filter == 0
-                          ? null
-                          : TextButton(
-                              // ★ 5B P2-9：筛选为「全部」时不给（点了没用的）清除按钮。
-                              onPressed: () => setState(() => _filter = 0),
-                              child: Text(
-                                OgLI18n.instance
-                                    .t('common', 'emptyActionClearFilter'),
-                              ),
-                            ),
-                    );
-                  }
-                  return ListView.separated(
-                    itemCount: entries.length,
-                    separatorBuilder: (BuildContext context, int index) =>
-                        const OgLDivider(height: 1),
-                    itemBuilder: (BuildContext context, int index) {
-                      final OgLAppLogEntry entry = entries[index];
-                      final String id = _idOf(entry);
-                      final bool read = OgLAppLog.instance.isRead(entry);
-                      final bool expanded = _expanded.contains(id);
-                      return OgLReveal(
-                        delay: OgLAnim.staggerOf(context, index),
-                        allowBlur: index < 6,
-                        child: _NotificationTile(
-                          entry: entry,
-                          read: read,
-                          expanded: expanded,
-                          timeText: _fmt(entry.at),
-                          icon: _iconOf(entry.severity),
-                          color: _colorOf(context, entry.severity),
-                          onToggle: () => setState(() {
-                            if (expanded) {
-                              _expanded.remove(id);
-                            } else {
-                              _expanded.add(id);
-                              OgLAppLog.instance.markRead(entry);
-                            }
-                          }),
-                          onMarkRead: () => OgLAppLog.instance.markRead(entry),
-                          onMarkUnread: read
-                              ? () => OgLAppLog.instance.markUnread(entry)
-                              : null,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            const _NoticeHistoryBlock(),
-          ],
+          ),
         ],
       ),
     );

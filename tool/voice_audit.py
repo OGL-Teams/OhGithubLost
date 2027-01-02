@@ -14,7 +14,7 @@
   宣传卷首：禁无证最高级与假社会证明；禁对读者喊话（「你值得」类）。
   使用文档：禁类名/源码路径/脚本名泄漏（用户看不到这些）；禁绝对化承诺。
 
-历史档案（docs/archive/、docs/audits/）与状态标记 emoji（✅🕒）按契约豁免。
+历史档案（archive/legacy/、archive/audits/）与状态标记 emoji（✅🕒）按契约豁免。
 用法：python3 tool/voice_audit.py [--fatal]
 """
 from __future__ import annotations

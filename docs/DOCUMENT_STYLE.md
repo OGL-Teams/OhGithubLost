@@ -55,7 +55,7 @@ Documents fall into three voice classes by reader and purpose; a paragraph must 
 3. 写清出错时的情形。技术文档写失败模式与排查，使用文档写「出错后怎么办」，宣传文档不承诺做不到的体验。
 
 细则与良好示例见：技术人员文档 `guides/VOICE_TECHNICAL.md`、使用文档 `guides/VOICE_USAGE.md`、
-宣传文档 `guides/VOICE_PROMOTIONAL.md`；界面内文案另见 `docs/audits/DESIGN_DIRECTION.md` 的 Content voice 一节。
+宣传文档 `guides/VOICE_PROMOTIONAL.md`；界面内文案另见 `archive/audits/DESIGN_DIRECTION.md` 的 Content voice 一节。
 
 ## 二、中英双语格式 / Bilingual Format
 
@@ -100,10 +100,11 @@ conventions from different generations.
 | `CHANGELOG.md` | 贡献者 / Contributors | 技术人员 / Technical | 中英对照要点 / Bilingual entries | 版本倒序 / Reverse-chronological |
 | `changed/_content/v*.md` 与 `_posts/` | 网站读者 / Site readers | 使用 / Usage | 中文书面语 / Formal Chinese | 面向使用者，见 `_STYLE.md` / User-facing, see `_STYLE.md` |
 | `docs/` 顶层 / Top level | 贡献者、审阅者 / Contributors, reviewers | 技术人员 / Technical | 中文为主；术语双语 / Chinese with bilingual terms | 长期规范与总索引 / Normative contracts and master indexes |
-| `docs/archive/` | 追溯者 / Historians | 技术人员 / Technical | 中文 / Chinese | 历史一次性审计与修复笔记（不改写） / Dated one-shot audits, not rewritten |
-| `docs/audits/` | 审阅者 / Reviewers | 技术人员 / Technical | 中文为主 / Chinese | 近期系统性审计：任务书、报告、席位子目录 / Recent systematic audits |
-| `docs/plans/` | 贡献者 / Contributors | 技术人员 / Technical | 中文为主 / Chinese | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans |
+| `archive/legacy/` | 追溯者 / Historians | 技术人员 / Technical | 中文 / Chinese | 历史一次性审计与修复笔记（不改写） / Dated one-shot audits, not rewritten |
+| `archive/audits/` | 审阅者 / Reviewers | 技术人员 / Technical | 中文为主 / Chinese | 近期系统性审计：任务书、报告、席位子目录 / Recent systematic audits |
+| `archive/plans/` | 贡献者 / Contributors | 技术人员 / Technical | 中文为主 / Chinese | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans |
 | `docs/guides/` | 使用者、运维者 / Users, operators | 使用（USAGE）/ 技术人员（其余）/ Usage or Technical | 中文为主 / Chinese | 使用与运维指南 / User-facing and operations guides |
+| `docs/plans/`（在用）/ `docs/audits/`（在用） | 贡献者、审阅者 / Contributors, reviewers | 技术人员 / Technical | 中文为主，术语双语 / Chinese with bilingual terms | 仍在用的计划与设计规范、仍在引用的审计目录；一次性产物落地即迁至仓库根 `archive/` / Live plans and specs only; one-shot artifacts move out to `archive/` |
 | `README.md` 卷首 | 访客 / Visitors | 宣传 / Promotional | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
 | `README.md` 其余、`README-en.md`、`AGENTS.md` | 贡献者 / Contributors | 技术人员 / Technical | 中文为主；关键术语双语 / Chinese with bilingual key terms | 地图式，不写量值 / Index-style, no counts |
 

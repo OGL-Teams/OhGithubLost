@@ -10,8 +10,8 @@
 > 审计复核确认：原勘误所称「相对链接死链实测 0」**不成立**；按本文 §二脚本重跑，
 > 排除审计报告自身对规划路径的转述后，历史审计档案中仍有 **19 处**死链
 > （另 `DOCS_CONTENT_AUDIT.md` 因逐条引用这些死链产生额外的引用性命中）。
-> 当前文档域权威现状见 [`DOCS_CONTENT_AUDIT.md`](../audits/DOCS_CONTENT_AUDIT.md) 与
-> [`CONVERGENCE_STATUS.md`](../plans/CONVERGENCE_STATUS.md)。下方数字与结论保留原样作为历史记录。
+> 当前文档域权威现状见 [`DOCS_CONTENT_AUDIT.md`](../../archive/audits/DOCS_CONTENT_AUDIT.md) 与
+> [`CONVERGENCE_STATUS.md`](../../archive/plans/CONVERGENCE_STATUS.md)。下方数字与结论保留原样作为历史记录。
 
 > **更新时间 / Last Updated**：2026-12-20 10:00:00　**对应版本 / Version**：v14.0.0
 
@@ -51,7 +51,7 @@ EOF
 **历史快照 / Historical snapshot**：下表为整理当时（56 篇）的实测结果，共 17 处 `docs/` 死链，
 全部为历史审计报告中对当时计划路径/文件名的引用（审计报告只审不改，不追溯修改）。
 2026-11-21 复核时，审计统计口径扩大到 19 处，新增项包括 `postrelease_download_audit.md`
-对分支语境文件的引用；逐条清单以 [`DOCS_CONTENT_AUDIT.md`](../audits/DOCS_CONTENT_AUDIT.md) §四的
+对分支语境文件的引用；逐条清单以 [`DOCS_CONTENT_AUDIT.md`](../../archive/audits/DOCS_CONTENT_AUDIT.md) §四的
 全量扫描结果为准（链接检查以实测为准，不沿用本文数字）。
 
 | 出处 | 死链 | 性质 |
@@ -80,7 +80,8 @@ EOF
 
 ## 四、建议归档但本次不移动的文件
 
-为避免破坏历史互链，以下文件建议未来引入 `docs/archive/` 时一并做重定向页，本次**不移动**：
+为避免破坏历史互链，以下文件建议未来引入 `archive/legacy/` 时一并做重定向页，本次**不移动**：
+（**勘误 2027-01-02 / Erratum**：v29.0.1 已引入仓库根 `archive/`（`legacy/` / `audits/` / `plans/`），一次性文档整体迁出 `docs/` 并已重算全部文内相对链接；迁移规则与索引见 [`archive/README.md`](../../archive/README.md)。）
 
 - `fonts.md`（v8.2.0 时代的字体决策，长期未更新）
 - `audit_206.md`、`audit_debug_empty_fail.md`（对应问题已收口）

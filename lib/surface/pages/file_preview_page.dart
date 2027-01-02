@@ -33,6 +33,7 @@ import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/async/progress_ring.dart';
+import '../view/async/skeleton.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -253,7 +254,9 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       body: _loading
           // 批 1b：内容区加载骨架化（非行内小 spinner）。
           ? const Align(
-              alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4))
+              alignment: Alignment.topCenter,
+              child: OgLSkeletonParagraph(lines: 9),
+            )
           : Column(
               children: OgLRevealList.of(context, <Widget>[
                 // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。

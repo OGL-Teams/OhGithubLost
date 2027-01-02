@@ -697,7 +697,14 @@ class _DashboardPageState extends State<DashboardPage> {
             final PagedController<GhRepo> p = _active;
             if (p.items.isEmpty && p.loading) {
               return const SliverToBoxAdapter(
-                child: OgLAsyncTopSkeleton(rows: 4),
+                // 真实行 = `_RepoRow`（ListTile 76、左侧裸图标、标题 + 副标题）。
+                child: OgLAsyncTopSkeleton(
+                  rows: 4,
+                  rowHeight: 76,
+                  showLeading: true,
+                  leadingSize: OgLIconSize.xl,
+                  leadingRadius: OgLRadius.cXs,
+                ),
               );
             }
             if (p.items.isEmpty && p.error != null) {
@@ -742,7 +749,17 @@ class _DashboardPageState extends State<DashboardPage> {
                 if (index == p.items.length) {
                   return const Padding(
                     padding: EdgeInsets.all(OgLSpace.md),
-                    child: Center(child: OgLAsyncSkeleton(rows: 2)),
+                    // 翻页尾骨：嵌在 ListView 行里，不自包滚动容器。
+                    child: Center(
+                      child: OgLAsyncSkeleton(
+                        rows: 2,
+                        showLeading: true,
+                        leadingSize: OgLIconSize.xl,
+                        leadingRadius: OgLRadius.cXs,
+                        padding: EdgeInsets.zero,
+                        scrollable: false,
+                      ),
+                    ),
                   );
                 }
                 final GhRepo repo = p.items[index];

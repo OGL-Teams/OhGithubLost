@@ -16,6 +16,7 @@ import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -186,7 +187,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
                 final int bodyLines = constraints.maxHeight < 500 ? 4 : 8;
                 return ListView(
                   padding: ogLFormPadding(context),
-                  children: <Widget>[
+                  children: OgLRevealList.of(context, <Widget>[
                     OgLFormSection(
                       controller: _form,
                       showSubmit: false,
@@ -222,7 +223,12 @@ class _NewIssuePageState extends State<NewIssuePage> {
                         ),
                       ],
                     ),
-                    if (_form.submitError != null)
+                    // ★ 固定槽位（不是 `if ...`）：提交错误出现时后续子项下标
+                    //   必须保持不变，否则包在 `OgLRevealList` 里的提交按钮会
+                    //   被当成新项重播一次入场。
+                    if (_form.submitError == null)
+                      const SizedBox.shrink()
+                    else
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton.icon(
@@ -249,7 +255,7 @@ class _NewIssuePageState extends State<NewIssuePage> {
                             )
                           : Text(_t('submit')),
                     ),
-                  ],
+                  ]),
                 );
               },
             ),

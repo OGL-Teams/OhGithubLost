@@ -19,6 +19,7 @@ import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -209,7 +210,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
             body: ListView(
               controller: _scroll,
               padding: ogLFormPadding(context),
-              children: <Widget>[
+              children: OgLRevealList.of(context, <Widget>[
                 TextField(
                   controller: _tag,
                   autofocus: true,
@@ -271,10 +272,16 @@ class _NewReleasePageState extends State<NewReleasePage> {
                             prerelease: value,
                           )),
                 ),
-                if (_form.submitError != null) ...<Widget>[
-                  const SizedBox(height: OgLSpace.md),
-                  OgLFormErrorCard(_form.submitError!),
-                ],
+                // ★ 固定槽位（不是 `if ...`）：提交错误出现时后续子项下标必须
+                //   保持不变，否则包在 `OgLRevealList` 里的主按钮会被当成新项
+                //   重播一次入场。
+                if (_form.submitError == null)
+                  const SizedBox.shrink()
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(top: OgLSpace.md),
+                    child: OgLFormErrorCard(_form.submitError!),
+                  ),
                 const SizedBox(height: OgLSpace.lg),
                 // 「发布」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
                 // 上滑自动完全弹回。
@@ -294,7 +301,7 @@ class _NewReleasePageState extends State<NewReleasePage> {
                     ),
                   ),
                 ),
-              ],
+              ]),
             ),
           ),
         );

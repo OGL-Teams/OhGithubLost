@@ -374,7 +374,12 @@ class _GithubNotificationsPageState extends State<GithubNotificationsPage> {
     if (paged.items.isEmpty && paged.loading) {
       return const Align(
         alignment: Alignment.topCenter,
-        child: OgLAsyncSkeleton(rows: 4),
+        // 真实行 = OgLListRow（音调方块 40 + 标题 + 副标题 + 未读 trailing）。
+        child: OgLAsyncSkeleton(
+          rows: 4,
+          showLeading: true,
+          showTrailing: true,
+        ),
       );
     }
     if (paged.error != null && paged.items.isEmpty) {

@@ -37,6 +37,7 @@ import '../view/widgets/forms/og_l_form_error.dart';
 import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import './download_manager_page.dart';
+import 'readme_image_viewer_page.dart';
 
 /// 取 `release_detail_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -673,11 +674,17 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                       markdown: _release.body!,
                       // 相对链接 / 锚点基址（HEAD → 默认分支）。
                       linkBase: githubBlobBase(widget.fullName),
+                      // 相对图（`![](docs/a.png)`）按仓库 raw 取。
+                      imageBase: githubRawBase(widget.fullName),
                       onInvalidLink: (String m) =>
                           OgLNotifier.of(context).warning(m),
                       onOpenLink: (Uri uri) {
                         unawaited(openExternalLink(uri, tag: _t('publish')));
                       },
+                      onOpenImage: (BuildContext ctx, ReadmeImageSource source,
+                              String alt, String? tag) =>
+                          showReadmeImageViewer(ctx,
+                              source: source, alt: alt, heroTag: tag),
                     ),
                   ),
                 ),

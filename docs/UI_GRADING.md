@@ -119,35 +119,73 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 
 ---
 
-## 5. 动效分级（M0–M3）
+## 5. 动效分级（实现 7 档 0–6 / 语义 4 级 M0–M3）
 
-| 档 | 名称 | 用途 | 字段 |
-| --- | --- | --- | --- |
-| **M0** | 关档（quality 0） | 低端机 / 无障碍「减少动效」 | `OgLAnim.enabled(context) == false` → 零时长，功能不变 |
-| **M1** | 快档 | 按压反馈、状态切换、**尺寸变化**、展开/收起 | `OgLAnim.fast(context)` |
-| **M2** | 中档 | 入场/退场、列表 stagger 单元、页面内区块过渡 | `OgLAnim.medium(context)` |
-| **M3** | 慢档 | 整页转场、共享元素飞行 | `OgLAnim.slow(context)` / `OgLAnim.largeCurve` |
+> **v29 B8 更正（报告 §2.1 / P2 清单 24、31）**：本节旧版只列 M0–M3 四档，
+> 与实现漂移——`settings.dart` 的 `motionLevelIds = 0..6`、设置页 7 个标签
+> （`motionMin … motionUltra`）、`OgLOAnimQuality.of(level)` 的档位表都是
+> **7 档（0–6）**。两者映射如下（`OgLAnim.*` 读取任一字段时已按档位取值，
+> `OgLOAnimQuality.isNotHeavierThan` 保证"降档 = 降质量"）：
+>
+> | 语义级（文档口径） | 实现档位 | 体感 |
+> | --- | --- | --- |
+> | **M0** 关档 | 0 | 零时长（含系统「减少动效」/ `disableAnimations`） |
+> | **M1** 快档 | 1–2 | 保守：仅前 4 项错峰、不模糊、整页只淡入不位移 |
+> | **M2** 中档 | 3–4 | 标准：错峰铺到 16–24 项、轻模糊、轻微位移 |
+> | **M3** 慢档 | 5–6 | 拉满：全量错峰（上限步长 60ms）、模糊 8–12σ、最大位移 |
+
+| 档（语义） | 用途 | 字段 |
+| --- | --- | --- |
+| **M0** | 低端机 / 无障碍「减少动效」 | `OgLAnim.enabled(context) == false` → 零时长，功能不变 |
+| **M1** | 按压反馈、状态切换、**尺寸变化**、展开/收起 | `OgLAnim.fast(context)` |
+| **M2** | 入场/退场、列表 stagger 单元、页面内区块过渡 | `OgLAnim.medium(context)` |
+| **M3** | 整页转场（位移 + 窗口前 40% 淡入）、区块级过渡 | `OgLAnim.largeCurve` / `OgLAnim.medium(context)` |
+
+> `OgLAnim.slow(context)` **当前 0 个生产消费者**（保留 API；旧表把它写成
+> "共享元素飞行时长"是漂移 —— `Hero` 飞行时长由框架 `Hero` 决定，
+> `OgLSharedElement` 只用档位做**门控** `OgLAnim.sharedElement(context)`，
+> 见 §5.1 已更正行）。v29 裁决 T-4 维持此状态（不接）。
 
 ### 5.1 交互 → 时长字段对照表
 
 | 交互 | 字段 | 曲线 |
 | --- | --- | --- |
 | 按压 / 点按反馈、开关、chip 选中 | `OgLAnim.fast(context)` | `OgLAnim.curve(context)` |
-| **容器尺寸变化**（`AnimatedSize` / 展开收起） | `OgLAnim.fast(context)` | `OgLAnim.curve(context)` |
+| **容器内客变**（行内内容换行、徽标尺寸、`AnimatedOpacity`） | `OgLAnim.fast(context)` | `OgLAnim.curve(context)` |
+| **区块级展开/收起**（设置分组、评论串、`AnimatedSize` 常规用法） | `OgLAnim.medium(context)` | `OgLAnim.curve(context)` |
 | 行/块入场（`OgLReveal`，含 stagger 单元） | `OgLAnim.medium(context)` | `OgLAnim.curve(context)` |
 | 状态互换（空/错/数据三态切换） | `OgLAnim.stateSwapDuration(context)` | `OgLAnim.settleCurve(context)` |
+| **壳层状态切换**（引导 → 检查 → 登录门 → 壳）与通知中心换段 / 换筛选（v29 B10 批2-A） | `OgLAnim.stateSwapDuration(context)` | `OgLAnim.settleCurve(context)` |
 | 页面级容器切换（shell） | `OgLAnim.shellDuration(context)` | `OgLAnim.largeCurve(context)` |
 | Tab / PageView 切换 | `OgLAnim.pageViewDuration(context)` | `OgLAnim.largeCurve(context)` |
 | 底部弹层进出 | `OgLAnim.sheetDuration(context)` | `OgLAnim.settleCurve(context)` |
-| 共享元素（`OgLSharedElement` / `Hero`） | `OgLAnim.sharedElement(context)` 门控 + `OgLAnim.slow(context)` | `OgLAnim.largeCurve(context)` |
-| 加载骨架呼吸 | `OgLAnim.medium(context)` 往返 | `OgLAnim.curve(context)` |
+| 共享元素（`OgLSharedElement` / `Hero`） | `OgLAnim.sharedElement(context)` **门控**（飞行时长由框架 `Hero` 决定，不经 `OgLAnim.slow`） | `OgLAnim.largeCurve(context)` |
+| 加载骨架呼吸（`OgLSkeletonPulse`） | `OgLAnim.slow(context) * 2` 往返（v29 B8 更正：`medium` 往返 120–640ms 太躁） | `OgLAnim.curve(context)` |
 
 纪律：
 
 - 一律走 `OgLAnim.*`，**不写 `Duration(milliseconds: N)`**（`ui_audit`）；不写裸 `Curves.*`
   （允许清单见 `ui_audit.CURVES_ALLOWED`）；
 - 共享元素**只**经 `OgLSharedElement`（`ui_audit` 新规则「裸 Hero」拦其它入口）；
+- 共享元素的**两侧文案与形态必须一致**（v29 B10 批2-A）：飞行外壳只淡入目标侧子控件
+  （`_ogLSharedFlight`），一端 `OgLTonalIcon(40dp 方形底)` / 另一端裸 `Icon(md)` 会让方形底
+  在起飞瞬间消失、尺寸跳变；一端 `#N 标题` / 另一端 `#N` 会让文字在起飞瞬间被换掉。
+  成对断言见 `test/surface/shared_element_test.dart`（repo 图标、gist 图标）；
+- **切 tab 的观感预算只有位移 2% + 指示器**（v29 B10 批2-A 登记为设计决定）：`OgLShellSlide`
+  的位移由 `OgLAnim.shellOffset` 封顶在屏宽 2%，切回已访问 tab 不重播页面入场
+  （`OgLReveal._shown` 保留）。这是刻意的"克制"，不要当 bug 反复加码；
 - 入场**不叠加**：外层 `OgLRevealList` 已统一驱动时，子件不再自带 `OgLReveal`（双重动画 + 两层 RepaintBoundary）；
+- 入场**只播一次**（v29 b8-C）：入场账本放在**页面 State** 上（见发现页 `_entranceDone` /
+  `_entranceActive`），不靠子树里的 `OgLReveal._shown` —— `TabBarView` 会销毁不可见页、
+  父级 rebuild 会重挂非恒定 child（`ensureUniqueKeysForList`），子树里的标记会清零 → 重播 =「动画闪回」。
+  分页追加 / 刷新 / 切分类一律静态（`animateChunks: 0`），瀑布流 key 不得含列数 / 分类等易变维度；
+- 表单 / 长文本页的入场（v30 批 2-B）：`new_*_page` 与 `network_page` 用 `OgLRevealList.of` 包**首屏子项**；
+  会随状态增减的错误槽（提交错误、重试行）必须占**固定槽位**（无内容时 `SizedBox.shrink()`），
+  否则错误出现时后续子项下标整体漂移 → 主按钮被当成新项**重播入场**；
+- 长文本页（`license_page`）只给「头部 + 正文前 4 段」入场，其余段落静态上屏（长列表不逐段错峰）；
+- 懒加载列表的卡片错峰走 `OgLReveal(delay: OgLAnim.staggerOf(context, index), allowBlur: index < 6)`（`user_page` 仓库卡同首页）；
+- 加载门控对齐设置页 `loadPending && !isLoaded`：**只有「还没有任何可展示数据、且加载在途」才画骨架**；
+  刷新 / 换维度前不得先清空数据（`数据 → 骨架 → 数据` 是闪回，不是加载）；
 - **覆盖率是评审项不是门禁**：是否「需要入场」是体验判断，长列表滥用 `OgLRevealList` 反而违反性能纪律（M0 档下全部跳过）。
 
 ### 5.2 M0（档位 0 / 系统「减少动效」）例外清单
@@ -155,7 +193,8 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出、`OgLReveal` / `OgLRevealList`、
 `OgLSurfaceSwitch`、shell 滑动、按压缩放、共享元素、展开收起（`expansionAnimationStyle`）、
 **不定量进度环**（一律 `OgLProgressRing` / `OgLInlineSpinner`：M0 退化为固定 3/4 弧，
-不再 `repeat()` —— 页面里禁止裸写 `CircularProgressIndicator`）。
+不再 `repeat()` —— 页面里禁止裸写 `CircularProgressIndicator`）、**加载骨架呼吸**
+（`OgLSkeletonPulse`：M0 不创建控制器，完全静态）。
 
 以下动画由 **Flutter 框架内部驱动且没有公开时长/开关**，M0 下仍会动（v29 B7 结论，
 `SnackBar.createAnimationController` 为内部静态方法、`SnackBarThemeData` 无动画字段，
@@ -167,7 +206,9 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 | `RefreshIndicator` 下拉自转 | 框架 `RefreshIndicator` | 无公开时长参数；`OgLRefreshIndicator` 只调 `displacement` / `strokeWidth` |
 | `TabBar` 点击后的手势竞技场残留 | 框架 `TabBar` | 各页 `onTap` 已改为档位时长 / 零时长直切（`TabBarView` 的拖拽物理在 M0 已关） |
 | 平台水波纹（InkWell / Switch / Checkbox） | 框架 Material | 属系统交互反馈，关掉会让控件"点了没反应" |
+| **桌面 `NavigationRail` 指示器位移**（v29 B10 批2-A 登记） | 框架 `NavigationRail`（`client_shell.dart`） | 与 `NavigationBar` 不同，`NavigationRail` **没有** `animationDuration` 参数（主题 `NavigationRailThemeData` 也没有动画字段），无法像底栏那样接 `OgLAnim.medium(context)`。M0 桌面端因此只剩这一处指示器位移动画；切 tab 的其它预算（`OgLShellSlide` 的 2% 位移）仍随档位静止 |
 | 启动屏（`boot_splash.dart`） | 主题编译前 | `OgLMotionScope` 尚未注入，读不到档位 |
+| **Android 14+ 预测性返回的手势预览**（v29 B8 登记） | `OgLMotion.pageTransitions`（`motion.dart`） | 该预览需要框架 `PredictiveBackPageTransitionsBuilder`，而本仓给 `TargetPlatform.values` 全平台装了自定义滑入淡入 builder（两者不能并存）。**系统返回语义不变**（返回仍触发、路由仍 pop），缺的只是手势过程中的"退后一屏"实时预览。此前 `motion.dart` 注释只说"不破坏返回手势语义"容易被读成预览也在，已在 v29 B8 更正注释 |
 
 ---
 
@@ -209,6 +250,99 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 
 ---
 
+## 7.1 加载占位（骨架）（v29 B8）
+
+> 唯一实现：`lib/surface/view/async/skeleton.dart`（`OgLSkeletonBox` + 四个同形变体）。
+> 页面不得再自己拼灰块；`OgLAsyncSkeleton` / `OgLAsyncTopSkeleton`（`async_view.dart`）
+> 只是**兼容转发器**（保留 `rows` / `rowHeight` / `leadingSize` / `showLeading`）。
+> 发现页 `pages/search/**` 的 `OgLSearchSkeleton*` / `OgLDiscoverSkeleton` 为独立实现，
+> 待后续批次接入 `OgLSkeletonBox` 之后统一。
+
+### 7.1.1 基础与填充
+
+| 项 | 规格 |
+| --- | --- |
+| 基础块 | `OgLSkeletonBox(height, width?, radius)` —— 唯一灰块实现，**不含文字**（3.2× 字号不溢出） |
+| 填充色 | `ogLSkeletonFill(context)`：亮色 `surfaceContainerHighest`；暗色在其上叠 4% `onSurface`（`withAlpha(10)`）略提亮一档 |
+| 卡片底 | `surfaceContainerLow`（与真实卡片同底）+ `OgLRadius.cMd` |
+| 禁止 | 硬编码颜色 / `onSurface` 低透明灰（旧 14%）/ 描边 / 发光 / 渐变色带 / 真实文案（"加载中…"不进块） |
+| 读屏 | 整块 `Semantics(container, liveRegion, label: shell.loading)` + `ExcludeSemantics`，内部灰块不暴露语义 |
+
+### 7.1.2 圆角与行高（与真实行型对齐）
+
+| 角色 | 圆角 | 尺寸 / 行高 |
+| --- | --- | --- |
+| 文字条（标题 / 副标题 / 正文） | `OgLRadius.cPill` | 标题条 `OgLSpace.md`(12)、副标题条 `OgLSpace.sm`(8)、正文条 `OgLSpace.md`(12)、段落标题条 `OgLSpace.lg`(16) |
+| 音调图标位（对齐 `OgLTonalIcon`） | `OgLRadius.cMd` | `OgLIconSize.avatar`(40) |
+| 头像位（`CircleAvatar` 行） | `OgLRadius.cPill` | `OgLIconSize.avatar`(40) |
+| 裸图标位（`_RepoRow` 类） | `OgLRadius.cXs` | `OgLIconSize.xl`(24) |
+| 列表行 | — | 有副标题 **72** / 无副标题 **56** / 仓库行 **76**；左右 `OgLSpace.lg`(16)；leading ↔ 标题 `OgLSpace.lg` |
+| 行尾胶囊（状态药丸位） | `OgLRadius.cPill` | 宽 `OgLSpace.huge`(48) × 高 `OgLSpace.lg`(16) |
+| 卡片 | `OgLRadius.cMd` | 内边距 `OgLSpace.cardInner`(12)（仓库卡 `lg`）；卡片间距 `OgLSpace.sm`(8) |
+| 段落 | — | 行距 `OgLSpace.md`(12)；标题条下 `OgLSpace.xl`(24) |
+
+### 7.1.3 条长比例（相对可用宽度）
+
+- 列表行：标题 **0.62**、副标题 **0.38**；行内两条间距 `OgLSpace.sm`(8)。
+- 卡片：标题 **0.56**；正文行按 `1 / 0.94 / 0.72 / 0.86 / 0.6` 循环；带 leading 时标题 0.5、副标题 0.34。
+- 段落：标题 **0.48**；正文行按 `1 / 0.96 / 0.88 / 0.74 / 0.92 / 0.62 / 0.84` 循环。
+- 瀑布流卡片高 148 / 116 / 124 / 140 / 132 / 108 循环；单列（窄屏 / 大字号）退化单列堆叠。
+
+### 7.1.4 变体与选型
+
+| 变体 | 何时用 |
+| --- | --- |
+| `OgLSkeletonList`（`OgLAsyncSkeleton`） | 列表页；行型按真实行给 `showLeading` / `leadingRadius` / `showTrailing` / `rowHeight` |
+| `OgLSkeletonCards` / `OgLSkeletonCard` | 卡片列表（仓库卡、账号卡、权限卡）；`headerHeight > 0` 表示页头大块 |
+| `OgLSkeletonParagraph` | 正文页（协议 / 许可证 / 文件预览）：标题 + 多行长短不一的条 |
+| `OgLSkeletonWaterfall` | 双列瀑布 / 发现页（待接入） |
+
+### 7.1.5 动效档位（呼吸）
+
+- 唯一动效：`OgLSkeletonPulse` 的透明度 **0.6 ↔ 1** 往返；半周期 `OgLAnim.slow(context) * 2`
+  （往返 ≈ 0.6–1.6 s，比状态切换慢一档才不躁）；
+- **M0（档位 0 / 系统「减少动效」）完全静态**：`OgLAnim.enabled(context)` 为假时
+  不创建 `AnimationController`，直接返回子件；
+- 单一 `FadeTransition` + `RepaintBoundary`（只重合成骨架层，不重绘整页）；
+  控制器在 `dispose` 释放；运行中切到减少动效会立即停掉并退回静态；
+- **禁止**：扫光（`ShaderMask` / `ImageFilter` —— `perf_audit` 拦）、
+  常驻 `repeat` 动画不加 `RepaintBoundary`、`AnimatedOpacity` /
+  `AnimatedSize` / 裸 `Duration(...)`（`motion_audit` 拦）、
+  渐变 / 位移动画（骨架只呼吸，不扫、不闪、不跳）。
+
+### 7.1.6 布局纪律
+
+- 矮窗（横屏）溢出防护：顶层骨架（`OgLSkeletonList` / `Cards` / `Paragraph` /
+  `Waterfall`）默认外包一个不可滚动的 `SingleChildScrollView`；嵌在已滚动父级里
+  （翻页尾骨等）传 `scrollable: false`；
+- 父级已给页级左右/内边距时传 `padding: EdgeInsets.zero`（或与父级同款内边距），
+  不许出现「父 16 + 骨架 16 = 32」双缩进；
+- 行数钳制 1–8 行（段落 1–24 行）：骨架表达"内容正在来"，不假装一屏数据。
+
+---
+
+## 7.2 README 内图片（v29 · 图片专项）
+
+> 唯一实现：`lib/surface/view/widgets/content/readme_image.dart`
+> （`ReadmeImage` / `ReadmeImageRow` / `ReadmeImageViewerPage`），
+> 取图策略仍在 `readme_view.dart` 的既有 `imageBase` / `imageProxyPrefix` /
+> `imageLoader` 三件套上，**不得另起一套取图口径**。
+
+| 项 | 规格 |
+| --- | --- |
+| HTML `<img width="250">` | 净化前先按 `splitReadmeBlocks` 摘成图片块；`Wrap` 并排，放不下自动换行；`align="center"` / `<center>` → 居中（`center` 为真时用 `WrapAlignment.center`） |
+| 不支持 / 无法解析 | 降级为「（图：alt）」文案（`common.readmeImageAlt`），**不得整段消失**；`height` 忽略（按图片自身比例，避免并排图被压扁） |
+| 宽度 | 固定 `width`（dp）或百分比；超可用宽时收敛到可用宽；未给宽度 → 按内容宽度自适应，高度上限 320dp（给了 `width` 时 480dp） |
+| 加载中 | `OgLSkeletonBox` + `OgLSkeletonPulse`（与 §7.1 同一套填充 / `cMd` 圆角）；不许出现裸 `CircularProgressIndicator` |
+| 加载失败 | `OgLIcons.brokenImageOutlined` + 文案（`readmeImageAlt`，alt 为空时 `readmeImageOmitted`）+ 「重试」（`common.retry`），整块可点重试 |
+| 点击 | 全屏查看页：`InteractiveViewer`（1–4×）双指缩放，点任意处 / 返回关闭，右上 `IconButton.filledTonal` 关闭（自带底色，不硬编码浅色字） |
+| 元素共享 | 缩略图与全屏两侧同一个 tag，经 `OgLSharedElement`（Hero 唯一实现）；tag 由「视图 id + 本次 build 的序号」组成，**同一张图重复出现也不撞 tag** |
+| 解码宽度 | `cacheWidth` 一律按**显示宽度 × DPR** 取，上限 2048px（全屏 3072px）——不许出现无 `cacheWidth` 的大图解码 |
+| SVG / GIF | `.svg` 走 `flutter_svg`（`SvgPicture.memory` / `.network`），GIF 交给 `Image` 自动动图；`data:` URI 仍按 `readme_links.dart` 的策略拒绝（只认 http/https） |
+| 无障碍 | `semanticLabel` = `alt`（缺省用文件名兜底） |
+
+---
+
 ## 8. 令牌保留 / 当前未使用（v29 裁决 C1）
 
 以下成员业务 **0 处引用**，**本轮不删**（避免混批），已在源文件注释标注「保留 / 当前未使用」：
@@ -247,13 +381,18 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 空态档位、行型迁移、动效覆盖率、3.2×/320dp 版式（由 `test/screenshots/screenshot_matrix_test.dart`
 的 `narrow320` / `text320` 做回归）。
 
+**共享元素 tag 成对性**：`tool/motion_coverage_audit.py` **没有**这项检查（只查裸时长 +
+消费点计数；`animations.dart` 旧注释说"会校验成对出现"是**失实**，v29 B8 已在源码更正）。
+当前守卫 = 评审 + `test/surface/shared_element_test.dart`（源码断言各 `ogLSharedTag*` 两侧
+都有调用方；0 调用方的 `ogLSharedTagGistTitle` 已删）。要静态化为门禁需改 `tool/`。
+
 ### 9.3 拒绝进门的候选（本轮基线未归零）
 
 | 候选规则 | 本轮为何不启用 |
 | --- | --- |
 | 「区块标题多实现」计数（`repo_settings_tab` 6 处） | 已在本轮改为 `OgLSectionHeader`，但 `titleMedium` 仍有卡片/对话框等合法用法 ⇒ 只能计数基线，进不了 fatal |
 | 卡片内边距越档（`EdgeInsets.all(xl\|xxl)` 13 处） | 圆角已归位（v29 B1），内边距越档仍待独立批次归一 |
-| `AnimatedSize` 必须 `fast` | 已修 `settings_group.dart`，但 `settings_*_part.dart` 仍有 `OgLAnim.medium` 用法需逐个判语义 |
+| `AnimatedSize` 一律 `fast` | **裁决 T-1 选 B（v29 B8 定档）**：容器内客变 = `fast`，区块级展开/收起 = `medium`（`settings_*_part.dart` 5 处即后者）。语义已写进 §5.1，规则不再以"一律 fast"形式进门 |
 | 自建尺寸常量绕令牌 | `settings.dart` 的 `minFontScale` 等是**数据边界**而非设计漂移 ⇒ 无法零违规 |
 
 ---
@@ -279,3 +418,23 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 - **RTL**：方向性图标用 `OgLIcons.chevronRight`（已带 `matchTextDirection: true`，RTL 自动镜像）；左右内边距用 `EdgeInsetsDirectional`，对齐用 `AlignmentDirectional`，禁止裸 `EdgeInsets.only(left/right:)` 与 `Alignment.centerLeft/Right`。
 - **已进门禁**（v29 B7）：`ui_audit` 规则「禁 VisualDensity.compact」——`lib/surface/**` 内一律禁止，例外只有 `view/theme.dart` 的密度档位实现自身（`ALLOW` 登记）；`rg 'VisualDensity\.compact' lib` 现为 0 处（仅注释里的历史叙述）。
 - **可静态化检查**（建议后续进 `ui_audit`）：`rg 'EdgeInsets\.only\((left|right):' lib/surface` 应为 0。
+
+## 十二、v29 B8 收尾登记（UI/动画 P2 批）
+
+- **暗色层级分离**：`cardTheme` 仍 `surfaceContainerHighest`（MD3 filled card）；`dialogTheme`
+  与暗色 `snackBarTheme` 退一档到 `surfaceContainerHigh`（elevation 3 + 色阶双分离），
+  解决"卡片里的对话框/提示条与卡片同色"。浅色档 `snackBar` 仍 `inverseSurface`。
+- **模糊入场上限的唯一事实源**：`ogLAllowBlurAt(index)`（`animations.dart`，`index < 6`）。
+  长列表 `itemBuilder` 的 `allowBlur:` 一律调它，不再手抄 `index < 6`。
+- **`OgLDivider.animate`**：`ListView.separated` 的 `separatorBuilder` 与被回收的列表行里必须
+  `animate: false`（`TweenAnimationBuilder(begin: 0)` 会随 Element 回收重播）。
+- **四态矩阵豁免（登记）**：
+  - `download_manager`：任务列表来自本地快照（无远端加载态），失败信息走 `IxNoticeStrip` +
+    行内失败态 + 行内重试按钮；
+  - `release_detail` 附件区：`assets` 由调用方传入的 `GhRelease` 同步给出（无加载/错误态可言），
+    空态为 `noAssets` 文案，单资源下载/校验失败经 `IxNoticeStrip` + 下载管理页行内重试；
+  - `about` 检查更新、`notifications`（内存日志）：同上属"本地即时态"，不做 `OgLAsyncErrorPane`。
+- **`OgLAnim.fast(context) * 0.5`**（`download_manager_page` 进度条）：进度事件 200ms 一跳，
+  高档位 `fast` 240ms 会"永远追不上"→ 补间时长取半个 fast（恒 < 200ms）。
+- **`AppBar` 标题长按 tooltip**：`OgLAppBar` / `OgLSliverAppBar` 在 `title` 是 `Text` 时自动包
+  `Tooltip(message: 纯文本, excludeFromSemantics: true)`（长语言 / 3.2× 被截断后可回看）。

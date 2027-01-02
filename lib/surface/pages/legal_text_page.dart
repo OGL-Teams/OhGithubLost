@@ -26,6 +26,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../core/i18n/og_l_language_names.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/async/skeleton.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -215,7 +216,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
             // 批 1b：正文加载骨架化。
             const Align(
               alignment: Alignment.topCenter,
-              child: OgLAsyncSkeleton(rows: 4),
+              child: OgLSkeletonParagraph(lines: 7),
             )
           else if (_body == null || _body!.isEmpty)
             Padding(

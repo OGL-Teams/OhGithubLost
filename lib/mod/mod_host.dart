@@ -17,7 +17,7 @@
 ///   失败 / 超时 / 权限拒绝 → 不启用并写 `OgLLogFile` 诊断。
 ///
 /// 本最小版不含包导入器（见 `mod_package_installer.dart`）、UI slot 渲染与配额
-/// 限流（见 `docs/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
+/// 限流（见 `archive/plans/PERMISSION_GATEWAY_SPEC.md` §8 分期）。
 library;
 
 import 'package:flutter/foundation.dart';

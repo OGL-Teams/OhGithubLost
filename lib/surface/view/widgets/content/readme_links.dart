@@ -197,3 +197,23 @@ Uri githubBlobBase(String fullName, {String branch = 'HEAD', String dir = ''}) {
       '${Uri.encodeComponent(ref)}/'
       '${encodedDir.isEmpty ? '' : '$encodedDir/'}');
 }
+
+/// 仓库 `raw` 基址（`https://raw.githubusercontent.com/<fullName>/<ref>/<dir>/`）。
+///
+/// 给**没有分支信息**的正文（议题 / PR / Release）用：分支写 `HEAD`（GitHub
+/// 解析成默认分支），至少 README 里的 `![](docs/a.png)` 能取到图，而不是退化
+/// 成「（图：a.png）」文案。
+///
+/// 与 `githubBlobBase` 同口径：`dir` 逐段 percent-encode，空段丢弃；`ref` 空缺时
+/// 退回 `HEAD`。
+Uri githubRawBase(String fullName, {String branch = 'HEAD', String dir = ''}) {
+  final String encodedDir = dir
+      .split('/')
+      .where((String seg) => seg.isNotEmpty)
+      .map(Uri.encodeComponent)
+      .join('/');
+  final String ref = branch.trim().isEmpty ? 'HEAD' : branch.trim();
+  return Uri.parse('https://raw.githubusercontent.com/$fullName/'
+      '${Uri.encodeComponent(ref)}/'
+      '${encodedDir.isEmpty ? '' : '$encodedDir/'}');
+}

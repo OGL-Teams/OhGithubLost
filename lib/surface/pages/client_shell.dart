@@ -276,20 +276,40 @@ class _OgLClientShellState extends State<OgLClientShell> {
     );
   }
 
+  /// 壳层阶段切换的统一包装（引导 → 检查 → 登录门 → 壳）。
+  ///
+  /// ★ v29 B10 批2-A（P0-3）：这四个阶段此前由 `setState` 直接换掉整棵子树
+  ///   —— 引导完成 / 登录成功 / 游客跳过都是"瞬切"（全站观感最大的一次硬切）。
+  ///   这里给每个阶段的子树一个稳定的 `ValueKey`，外面套 `OgLSurfaceSwitch`
+  ///   （淡入 + 极轻缩放；时长 / 曲线取自档位表）。档位 `0` 或系统「减少动效」
+  ///   时 `stateSwapDuration` 本身就是 0 → 瞬时切换，功能不变。
+  Widget _shellStage(String stage, Widget child) => OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>('shell-$stage'),
+          child: child,
+        ),
+      );
+
   /// 原 shell 构建（被 [build] 包在 `PopScope` 里）。
   Widget _buildShell(BuildContext context) {
     // 首次引导优先于登录门：先让用户知道"这个应用会碰什么、不碰什么"。
     if (!_onboardingDone) {
-      return OnboardingPage(
-        surface: widget.surface,
-        onFinished: () => setState(() => _onboardingDone = true),
+      return _shellStage(
+        'onboarding',
+        OnboardingPage(
+          surface: widget.surface,
+          onFinished: () => setState(() => _onboardingDone = true),
+        ),
       );
     }
     if (!_checked) {
       // 批 1b：登录态检查的中间态骨架化（不再裸转圈）。
-      return const Scaffold(
-        body: Align(
-            alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4)),
+      return _shellStage(
+        'checking',
+        const Scaffold(
+          body: Align(
+              alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4)),
+        ),
       );
     }
     // ★ 4C P1-2：登录过程中暂存的 `pending-<id>` 账号仍算「未登录」——
@@ -300,15 +320,18 @@ class _OgLClientShellState extends State<OgLClientShell> {
             pendingLogin ||
             widget.surface.domain.auth.state == GhAuthState.expired) &&
         !_guest) {
-      return LoginPage(
-        surface: widget.surface,
-        onLoggedIn: _check,
-        onSkip: () async {
-          // 同步 domain 会话级游客态：让 activeAccount() 返回 null，
-          // 与外壳登录门同源，避免 expired 账号元数据被页面当成已登录。
-          widget.surface.domain.auth.markGuest();
-          setState(() => _guest = true);
-        },
+      return _shellStage(
+        'login',
+        LoginPage(
+          surface: widget.surface,
+          onLoggedIn: _check,
+          onSkip: () async {
+            // 同步 domain 会话级游客态：让 activeAccount() 返回 null，
+            // 与外壳登录门同源，避免 expired 账号元数据被页面当成已登录。
+            widget.surface.domain.auth.markGuest();
+            setState(() => _guest = true);
+          },
+        ),
       );
     }
 
@@ -348,75 +371,86 @@ class _OgLClientShellState extends State<OgLClientShell> {
 
     // ── 手机：底栏 ──
     if (width < OgLWindowWidths.compact) {
-      return Scaffold(
-        key: _scaffoldKey,
-        body: body,
-        // 内容延伸到导航栏下方（内容在栏下滚过时仍可见）。
-        extendBody: true,
-        // MD3 导航栏（Material 3 `NavigationBar`）：选中态走 indicator pill，
-        // 颜色与字号由 `NavigationBarThemeData` 统一给出（不在这里裸写）。
-        bottomNavigationBar: NavigationBar(
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-          elevation: 0,
-          // indicator pill 的移动时长跟随动效档位（低档直接落位）。
-          animationDuration: OgLAnim.medium(context),
-          selectedIndex: index,
-          onDestinationSelected: (int value) =>
-              _select(OgLShellTab.values[value]),
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(OgLIcons.folderOutlined),
-              selectedIcon: const Icon(OgLIcons.folder),
-              label: OgLI18n.instance.t('shell', 'home'),
-            ),
-            NavigationDestination(
-              icon: const Icon(OgLIcons.search),
-              label: OgLI18n.instance.t('shell', 'discover'),
-            ),
-            NavigationDestination(
-              icon: const Icon(OgLIcons.personOutline),
-              selectedIcon: const Icon(OgLIcons.person),
-              label: OgLI18n.instance.t('shell', 'profile'),
-            ),
-          ],
+      return _shellStage(
+        'shell',
+        Scaffold(
+          key: _scaffoldKey,
+          body: body,
+          // 内容延伸到导航栏下方（内容在栏下滚过时仍可见）。
+          extendBody: true,
+          // MD3 导航栏（Material 3 `NavigationBar`）：选中态走 indicator pill，
+          // 颜色与字号由 `NavigationBarThemeData` 统一给出（不在这里裸写）。
+          bottomNavigationBar: NavigationBar(
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+            elevation: 0,
+            // indicator pill 的移动时长跟随动效档位（低档直接落位）。
+            animationDuration: OgLAnim.medium(context),
+            selectedIndex: index,
+            onDestinationSelected: (int value) =>
+                _select(OgLShellTab.values[value]),
+            destinations: <NavigationDestination>[
+              NavigationDestination(
+                icon: const Icon(OgLIcons.folderOutlined),
+                selectedIcon: const Icon(OgLIcons.folder),
+                label: OgLI18n.instance.t('shell', 'home'),
+              ),
+              NavigationDestination(
+                icon: const Icon(OgLIcons.search),
+                label: OgLI18n.instance.t('shell', 'discover'),
+              ),
+              NavigationDestination(
+                icon: const Icon(OgLIcons.personOutline),
+                selectedIcon: const Icon(OgLIcons.person),
+                label: OgLI18n.instance.t('shell', 'profile'),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     // ── 平板 / 桌面：导航轨 ──
     final bool extended = width >= OgLWindowWidths.large;
-    return Scaffold(
-      key: _scaffoldKey,
-      body: Row(
-        children: <Widget>[
-          NavigationRail(
-            selectedIndex: index,
-            onDestinationSelected: (int value) =>
-                _select(OgLShellTab.values[value]),
-            extended: extended,
-            labelType: extended
-                ? NavigationRailLabelType.none
-                : NavigationRailLabelType.all,
-            destinations: <NavigationRailDestination>[
-              NavigationRailDestination(
-                icon: const Icon(OgLIcons.folderOutlined),
-                selectedIcon: const Icon(OgLIcons.folder),
-                label: Text(OgLI18n.instance.t('shell', 'home')),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(OgLIcons.search),
-                label: Text(OgLI18n.instance.t('shell', 'discover')),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(OgLIcons.personOutline),
-                selectedIcon: const Icon(OgLIcons.person),
-                label: Text(OgLI18n.instance.t('shell', 'profile')),
-              ),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: body),
-        ],
+    return _shellStage(
+      'shell',
+      Scaffold(
+        key: _scaffoldKey,
+        body: Row(
+          children: <Widget>[
+            // ★ v29 B10 批2-A（P2-1）：桌面导航轨的指示器位移**没有公开时长参数**
+            //   （`NavigationRail` 至今未暴露 `animationDuration`，不能像底栏那样接
+            //   `OgLAnim.medium`）。已在 `docs/UI_GRADING.md` §5.2「框架驱动且无公开
+            //   开关」例外表登记；切 tab 的其它观感预算（`OgLShellSlide` 的 2% 位移）
+            //   仍按档位走，M0 下静止。
+            NavigationRail(
+              selectedIndex: index,
+              onDestinationSelected: (int value) =>
+                  _select(OgLShellTab.values[value]),
+              extended: extended,
+              labelType: extended
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
+              destinations: <NavigationRailDestination>[
+                NavigationRailDestination(
+                  icon: const Icon(OgLIcons.folderOutlined),
+                  selectedIcon: const Icon(OgLIcons.folder),
+                  label: Text(OgLI18n.instance.t('shell', 'home')),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(OgLIcons.search),
+                  label: Text(OgLI18n.instance.t('shell', 'discover')),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(OgLIcons.personOutline),
+                  selectedIcon: const Icon(OgLIcons.person),
+                  label: Text(OgLI18n.instance.t('shell', 'profile')),
+                ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,6 @@
 # `search/` — 搜索页 Feature Slice
 
-从 `lib/surface/pages/search_page.dart` 拆出的发现页 / 搜索结果页切片（总纲见 `docs/plans/ARCHITECTURE_REORG_PLAN.md`）。
+从 `lib/surface/pages/search_page.dart` 拆出的发现页 / 搜索结果页切片（总纲见 `archive/plans/ARCHITECTURE_REORG_PLAN.md`）。
 
 | 文件 | 职责 |
 | --- | --- |

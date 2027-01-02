@@ -15,11 +15,22 @@
 /// `Image.network` 也无从下手。因此这里统一用 [ReadmeView.linkBase]
 /// （GitHub `blob` 基址）与 [ReadmeView.imageBase]（`raw` 基址）解析成绝对地址。
 ///
+/// ## 图片渲染（v29 · 图片专项）
+/// 1. **HTML `<img width="250">`**：`<div align="center">` + 多张这种图是 README
+///    最常见的排版。净化会把 `<img>` 拍平成 `![]()`（宽度与并排关系随之丢失），
+///    所以这里**先**用 [splitReadmeBlocks] 把"纯 `<img>` 行"整段摘出来，
+///    交给 [ReadmeImageRow]（`Wrap`）按 `width` 摆；其余文本照常净化 + 渲染；
+/// 2. **相对路径**：一律走既有的 `imageBase` / `imageProxyPrefix` /
+///    `imageLoader` 三件套（[ReadmeView] 的既有机制），本文件只把它算成
+///    [ReadmeImageSource]（`api` 取字节 / `network` 直连或代理）；
+/// 3. **加载 / 失败 / 全屏**：[ReadmeImage] 给骨架占位、失败占位（点重试）、
+///    点图全屏（`InteractiveViewer` + `OgLSharedElement` 元素共享）。
+///
 /// ## 鲁棒性要点（v29）
 /// - 所有"能崩溃 / 能卡死 / 能 OOM"的路径都被前置挡掉：畸形 percent-encoding
 ///   不抛、未闭合围栏自动闭合后照常净化、超长输入先熔断、徽章行线性判定；
 /// - 截断说明**不混进 Markdown 文本**，而是独立 Widget（不会被代码块吞掉）；
-/// - `Image.network` 一律带 `cacheWidth`（上限 2048），外链大图不再全尺寸解码。
+/// - 图片一律带 `cacheWidth`（按显示宽度算，上限 2048 / 全屏 3072）。
 library;
 
 import 'dart:typed_data';
@@ -28,14 +39,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../../core/i18n/og_l_i18n.dart';
-import '../../async/progress_ring.dart';
 import '../../theme.dart';
 import '../../tokens/og_l_font.dart';
 import '../../tokens/og_l_radius.dart';
 import '../../tokens/og_l_space.dart';
+import 'readme_image.dart';
 import 'readme_links.dart';
 import 'readme_sanitize.dart';
 
+export 'readme_html.dart';
+export 'readme_image.dart';
 export 'readme_links.dart';
 export 'readme_sanitize.dart';
 
@@ -69,7 +82,7 @@ class ReadmeView extends StatefulWidget {
   ///
   /// ★ v29 2批A B1：字节缓存键不含账号，必须靠这里的世代自增整批失效，
   /// 否则切号后 B 账号能在 README 里看到 A 账号私有仓库的图片。
-  static void clearImageCaches() => _ReadmeImage.clearCaches();
+  static void clearImageCaches() => ReadmeImageCache.clear();
 
   /// 创建视图。
   const ReadmeView({
@@ -85,6 +98,7 @@ class ReadmeView extends StatefulWidget {
     this.externalImageProxyPrefix,
     this.imageHeaders,
     this.onInvalidLink,
+    this.onOpenImage,
     super.key,
   });
 
@@ -145,17 +159,56 @@ class ReadmeView extends StatefulWidget {
   /// 链接无法解析时的提示回调（由页面接 OgLNotifier——view 不依赖控制器）。
   final void Function(String message)? onInvalidLink;
 
+  /// 点图看全屏（**页面层注入**：`view/**` 不得调 `Navigator`，见 surface R3）。
+  ///
+  /// 页面接线：`onOpenImage: (ctx, source, alt, tag) =>
+  /// showReadmeImageViewer(ctx, source: source, alt: alt, heroTag: tag)`；
+  /// 为 `null` 时图片不可点（不导航）。
+  final ReadmeImageOpenCallback? onOpenImage;
+
   @override
   State<ReadmeView> createState() => _ReadmeViewState();
 }
 
+/// 一段排版内容：净化后的 Markdown，或一组按 `width` 并排的 HTML 图片。
+class _ReadmeSegment {
+  const _ReadmeSegment.md(ReadmeSanitizeResult this.result)
+      : images = null,
+        center = false,
+        omitted = 0;
+
+  const _ReadmeSegment.images(
+    List<ReadmeHtmlImage> this.images, {
+    required this.center,
+    required this.omitted,
+  }) : result = null;
+
+  /// 文本段（净化结果）。
+  final ReadmeSanitizeResult? result;
+
+  /// 图片段（`<img>` 解析结果）。
+  final List<ReadmeHtmlImage>? images;
+
+  /// 是否居中。
+  final bool center;
+
+  /// 因超过 [ReadmeView.maxImages] 被省略的张数。
+  final int omitted;
+}
+
 class _ReadmeViewState extends State<ReadmeView> {
-  late ReadmeSanitizeResult _result;
+  /// 视图身份（静态自增）：同一页面可能同时挂着多个 `ReadmeView`（README 面板
+  /// + 文件预览），tag 必须跨实例互不相同。
+  static int _nextViewId = 0;
+  late final int _viewId = _nextViewId++;
+
+  late List<_ReadmeSegment> _segments;
+  late bool _truncated;
 
   @override
   void initState() {
     super.initState();
-    _result = _sanitizeNow();
+    _rebuild();
   }
 
   @override
@@ -165,16 +218,63 @@ class _ReadmeViewState extends State<ReadmeView> {
         oldWidget.maxChars != widget.maxChars ||
         oldWidget.loadImages != widget.loadImages ||
         oldWidget.maxImages != widget.maxImages) {
-      _result = _sanitizeNow();
+      _rebuild();
     }
   }
 
-  ReadmeSanitizeResult _sanitizeNow() => sanitizeReadme(
-        widget.markdown,
-        maxChars: widget.maxChars,
+  /// 切块 → 净化（文本段）/ 配额裁剪（图片段）。
+  ///
+  /// 字符预算与图片配额**跨段累计**：原文是一整篇 README，分块只是渲染层的
+  /// 组织方式，不改变"单次最多 maxChars 字 / maxImages 张图"的口径。
+  void _rebuild() {
+    final List<_ReadmeSegment> segments = <_ReadmeSegment>[];
+    int budget = widget.maxChars;
+    int imagesLeft = widget.maxImages;
+    bool truncated = false;
+    for (final ReadmeBlock block in splitReadmeBlocks(widget.markdown)) {
+      if (truncated) {
+        break;
+      }
+      final List<ReadmeHtmlImage>? imgs = block.images;
+      if (imgs != null) {
+        final List<ReadmeHtmlImage> kept = <ReadmeHtmlImage>[];
+        for (final ReadmeHtmlImage img in imgs) {
+          if (imagesLeft <= 0) {
+            break;
+          }
+          imagesLeft--;
+          kept.add(img);
+        }
+        segments.add(_ReadmeSegment.images(
+          kept,
+          center: block.center,
+          omitted: imgs.length - kept.length,
+        ));
+        continue;
+      }
+      final String md = block.markdown ?? '';
+      if (md.trim().isEmpty) {
+        continue;
+      }
+      final ReadmeSanitizeResult result = sanitizeReadme(
+        md,
+        maxChars: budget,
         keepImages: widget.loadImages,
-        maxImages: widget.maxImages,
+        maxImages: imagesLeft,
       );
+      budget -= result.md.length;
+      imagesLeft -= _kMarkdownImage.allMatches(result.md).length;
+      segments.add(_ReadmeSegment.md(result));
+      if (result.truncated) {
+        truncated = true;
+      }
+    }
+    _segments = segments;
+    _truncated = truncated;
+  }
+
+  /// Markdown 图片语法计数（用于跨段累计配额）。
+  static final RegExp _kMarkdownImage = RegExp(r'!\[');
 
   void _handleTapLink(String text, String? href, String title) {
     final void Function(Uri url)? open = widget.onOpenLink;
@@ -192,20 +292,140 @@ class _ReadmeViewState extends State<ReadmeView> {
     open(uri);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final bool loadImages = widget.loadImages;
-    final Uri? imgBase = loadImages ? widget.imageBase : null;
-    final Future<Uint8List?> Function(String path)? loader =
-        loadImages ? widget.imageLoader : null;
-    final ReadmeSanitizeResult result = _result;
-    final TextStyle body = theme.textTheme.bodyMedium ?? const TextStyle();
-    final TextStyle mono = const TextStyle(fontFamily: kOglMonoFamily);
+  /// 共享元素 tag：视图 id + **段序号** + 段内序号。
+  ///
+  /// 为什么不用一个全局自增序号：`MarkdownBody` 的 `imageBuilder` 是在**它自己**
+  /// 的 build 里被调用的（晚于本视图的 build），全局序号会随重建顺序漂移，
+  /// 极端情况下两张图撞同一个 tag（Hero 会断言）。按段 + 段内计数则天然唯一：
+  /// 同一段里第 k 张图永远是同一个 tag。
+  String _imageTag(int segment, int index) =>
+      'ogl-readme-img:$_viewId:$segment:$index';
 
-    final Widget markdown = MarkdownBody(
-      data: result.md,
+  /// 把图片地址算成取图方式（沿用既有三件套：加速前缀 / API 字节 / 直连）。
+  ///
+  /// 三条路与 v28 完全一致，只是现在**两种图片入口共用它**（Markdown 图与
+  /// HTML `<img>`）—— 免得两处各写一套、行为漂移。
+  ReadmeImageSource? _sourceOf(Uri uri) {
+    final Uri? imgBase = widget.loadImages ? widget.imageBase : null;
+    final Future<Uint8List?> Function(String path)? loader =
+        widget.loadImages ? widget.imageLoader : null;
+    // ① 加速路径：**自定义通道 + 公开仓库**（或私有仓库且用户已知情接受）
+    //    时，仓库内图片走 **raw + 代理**（raw 不限流；API 认证后也只 5000 次/小时）。
+    //    私有仓库的 raw 必须带令牌：令牌由 [imageHeaders] 给出，通道原样转发。
+    final String proxy = widget.imageProxyPrefix ?? '';
+    if (proxy.isNotEmpty && !uri.hasScheme) {
+      final Uri? raw = resolveReadmeImageUri(uri.toString(), base: imgBase);
+      if (raw != null) {
+        return ReadmeImageSource.network(
+          Uri.parse('$proxy$raw'),
+          headers: widget.imageHeaders,
+        );
+      }
+    }
+    // ② 仓库内相对路径 → 走 API 取字节（私有仓库唯一可行；也不碰 raw 域名）。
+    if (!uri.hasScheme && loader != null) {
+      final String path = repoRelativePathOf(uri);
+      if (path.isNotEmpty) {
+        return ReadmeImageSource.api(
+          path: path,
+          // 缓存作用域 = 该仓库+分支的基址，防止跨仓库串图。
+          scope: imgBase?.toString() ?? '',
+          loader: loader,
+        );
+      }
+    }
+    // ③ 绝对 http/https（第三方图床）→ 直连，或按独立开关走通道。
+    final Uri? target = uri.hasScheme
+        ? resolveReadmeImageUri(uri.toString())
+        : resolveReadmeImageUri(uri.toString(), base: imgBase);
+    if (target == null) {
+      return null;
+    }
+    final String externalProxy = widget.externalImageProxyPrefix ?? '';
+    final Uri finalUrl = (uri.hasScheme &&
+            externalProxy.isNotEmpty &&
+            !target.toString().startsWith(externalProxy))
+        ? Uri.parse('$externalProxy$target')
+        : target;
+    return ReadmeImageSource.network(finalUrl);
+  }
+
+  /// Markdown 图：`![alt](src)`。
+  Widget _markdownImage(
+    Uri uri,
+    String? alt,
+    TextStyle fallback,
+    String tag,
+  ) {
+    final String label =
+        (alt == null || alt.trim().isEmpty) ? _lastSegment(uri) : alt.trim();
+    final ReadmeImageSource? source = _sourceOf(uri);
+    if (source == null) {
+      return Text(_t('readmeImageAlt', {'alt': label}), style: fallback);
+    }
+    return ReadmeImage(
+      source: source,
+      alt: label,
+      fallbackStyle: fallback,
+      heroTag: tag,
+      onOpen: widget.onOpenImage,
+    );
+  }
+
+  /// HTML 图片段：按 `width` 并排（`Wrap`），解析不了就退化为 alt 文案。
+  Widget _imageRow(_ReadmeSegment segment, TextStyle fallback, int segIndex) {
+    final List<ReadmeHtmlImage> imgs =
+        segment.images ?? const <ReadmeHtmlImage>[];
+    final List<ReadmeImageSlot> slots = <ReadmeImageSlot>[];
+    int k = 0;
+    for (final ReadmeHtmlImage img in imgs) {
+      final String label =
+          img.alt.isNotEmpty ? img.alt : _fileNameOfSrc(img.src);
+      ReadmeImageSource? source;
+      if (widget.loadImages) {
+        final Uri? uri = Uri.tryParse(img.src);
+        source = uri == null ? null : _sourceOf(uri);
+      }
+      slots.add(ReadmeImageSlot(
+        source: source,
+        alt: label,
+        fallbackStyle: fallback,
+        width: img.width,
+        // `height` 忽略：按图片自身比例显示，避免并排图被压扁。
+        widthFraction: img.widthFraction,
+        heroTag: source == null ? null : _imageTag(segIndex, k++),
+        onOpen: widget.onOpenImage,
+      ));
+    }
+    final Widget row = ReadmeImageRow(
+      slots: slots,
+      center: segment.center,
+      onOpen: widget.onOpenImage,
+    );
+    final int omitted = segment.omitted;
+    if (omitted <= 0) {
+      return row;
+    }
+    return Column(
+      crossAxisAlignment:
+          segment.center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        row,
+        Text(_t('readmeImageOmitted'), style: fallback),
+      ],
+    );
+  }
+
+  Widget _markdownBody(
+    String data,
+    MarkdownStyleSheet sheet,
+    TextStyle fallback,
+    int segIndex,
+  ) {
+    int k = 0;
+    return MarkdownBody(
+      data: data,
       selectable: true,
       shrinkWrap: true,
       onTapLink: _handleTapLink,
@@ -215,91 +435,78 @@ class _ReadmeViewState extends State<ReadmeView> {
       // 这一层钩子 —— 迁移需单独批次评估，故暂留并显式说明理由，
       // 而不是让一个无注释的 ignore 留在代码里。
       // ignore: deprecated_member_use
-      imageBuilder: (Uri uri, String? title, String? alt) {
-        final String label = (alt == null || alt.trim().isEmpty)
-            ? _lastSegment(uri)
-            : alt.trim();
-        final TextStyle fallback =
-            body.copyWith(color: scheme.onSurfaceVariant);
-        // ① 加速路径：**自定义通道 + 公开仓库**（或私有仓库且用户已知情接受）
-        //    时，仓库内图片走 **raw + 代理**。
-        //    私有仓库的 raw 必须带令牌（匿名是 404）：令牌由 [imageHeaders]
-        //    以 `Authorization` 头给出（`Image.network` 支持 headers，通道会
-        //    原样转发）；没有它就是取不到内容，调用方应保持 proxy 为空。
-        //    比 API 取字节更好：raw 不限流（API 认证后也只有 5000 次/小时）。
-        final String proxy = widget.imageProxyPrefix ?? '';
-        if (proxy.isNotEmpty && !uri.hasScheme) {
-          final Uri? raw = resolveReadmeImageUri(uri.toString(), base: imgBase);
-          if (raw != null) {
-            return _ReadmeImage.net(
-              url: Uri.parse('$proxy$raw'),
-              alt: label,
-              fallbackStyle: fallback,
-              headers: widget.imageHeaders,
-            );
-          }
-        }
-        // ② 仓库内相对路径 → 走 API 取字节（私有仓库唯一可行；也不碰 raw 域名）。
-        if (!uri.hasScheme && loader != null) {
-          final String path = repoRelativePathOf(uri);
-          if (path.isNotEmpty) {
-            return _ReadmeImage.api(
-              path: path,
-              // 缓存作用域 = 该仓库+分支的基址，防止跨仓库串图。
-              scope: imgBase?.toString() ?? '',
-              alt: label,
-              fallbackStyle: fallback,
-              loader: loader,
-            );
-          }
-        }
-        // ③ 绝对 http/https（第三方图床）→ 直连，或按独立开关走通道。
-        final Uri? target = uri.hasScheme
-            ? resolveReadmeImageUri(uri.toString())
-            : resolveReadmeImageUri(uri.toString(), base: imgBase);
-        if (target == null) {
-          return Text(_t('readmeImageAlt', {'alt': label}), style: fallback);
-        }
-        final String externalProxy = widget.externalImageProxyPrefix ?? '';
-        final Uri finalUrl = (uri.hasScheme &&
-                externalProxy.isNotEmpty &&
-                !target.toString().startsWith(externalProxy))
-            ? Uri.parse('$externalProxy$target')
-            : target;
-        return _ReadmeImage.net(
-            url: finalUrl, alt: label, fallbackStyle: fallback);
-      },
-      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-        p: body.copyWith(height: 1.5),
-        h1: theme.textTheme.headlineSmall,
-        h2: theme.textTheme.titleLarge,
-        h3: theme.textTheme.titleMedium,
-        code: mono.copyWith(
-          fontSize: OgLFont.monoMd,
-          backgroundColor: scheme.surfaceContainerHighest,
-        ),
-        codeblockDecoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: OgLRadius.cSm,
-        ),
-        blockquoteDecoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(color: scheme.outlineVariant, width: 3),
-          ),
-        ),
-        // 链接不止靠颜色：色觉障碍用户需要形状线索（下划线）。
-        a: TextStyle(
-          color: scheme.primary,
-          decoration: TextDecoration.underline,
-        ),
-        img: body,
-        listBullet: body,
-        blockSpacing: 12,
-      ),
+      imageBuilder: (Uri uri, String? title, String? alt) =>
+          _markdownImage(uri, alt, fallback, _imageTag(segIndex, k++)),
+      styleSheet: sheet,
     );
+  }
 
-    if (!result.truncated) {
-      return markdown;
+  MarkdownStyleSheet _styleSheet(ThemeData theme) {
+    final ColorScheme scheme = theme.colorScheme;
+    final TextStyle body = theme.textTheme.bodyMedium ?? const TextStyle();
+    final TextStyle mono = const TextStyle(fontFamily: kOglMonoFamily);
+    return MarkdownStyleSheet.fromTheme(theme).copyWith(
+      p: body.copyWith(height: 1.5),
+      h1: theme.textTheme.headlineSmall,
+      h2: theme.textTheme.titleLarge,
+      h3: theme.textTheme.titleMedium,
+      code: mono.copyWith(
+        fontSize: OgLFont.monoMd,
+        backgroundColor: scheme.surfaceContainerHighest,
+      ),
+      codeblockDecoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: OgLRadius.cSm,
+      ),
+      blockquoteDecoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: scheme.outlineVariant, width: 3),
+        ),
+      ),
+      // 链接不止靠颜色：色觉障碍用户需要形状线索（下划线）。
+      a: TextStyle(
+        color: scheme.primary,
+        decoration: TextDecoration.underline,
+      ),
+      img: body,
+      listBullet: body,
+      blockSpacing: 12,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final TextStyle body = theme.textTheme.bodyMedium ?? const TextStyle();
+    final TextStyle fallback = body.copyWith(color: scheme.onSurfaceVariant);
+    final MarkdownStyleSheet sheet = _styleSheet(theme);
+
+    final List<Widget> children = <Widget>[];
+    for (int i = 0; i < _segments.length; i++) {
+      final _ReadmeSegment segment = _segments[i];
+      final ReadmeSanitizeResult? result = segment.result;
+      if (result != null) {
+        if (result.md.trim().isEmpty) {
+          continue;
+        }
+        children.add(_markdownBody(result.md, sheet, fallback, i));
+        continue;
+      }
+      children.add(_imageRow(segment, fallback, i));
+    }
+    if (children.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final Widget content = children.length == 1
+        ? children.first
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          );
+    if (!_truncated) {
+      return content;
     }
     // 截断说明**独立渲染**（不进 md 文本）：混进文本时会被代码围栏吞掉，
     // 用户还以为 README 就这么短。
@@ -307,7 +514,7 @@ class _ReadmeViewState extends State<ReadmeView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        markdown,
+        content,
         Padding(
           padding: const EdgeInsets.only(top: OgLSpace.sm),
           child: Text(
@@ -332,256 +539,16 @@ String _lastSegment(Uri uri) {
   return uri.path;
 }
 
-/// README 内嵌图片：优先走 **API 字节**，第三方绝对地址才直连。
-class _ReadmeImage extends StatelessWidget {
-  /// 走 API：参数是仓库内相对路径。
-  const _ReadmeImage.api({
-    required String path,
-
-    /// 缓存作用域（仓库 + 分支的基址）。字节缓存必须区分仓库：
-    /// 只以仓库内相对路径为键时，`assets/logo.png` 这类同名文件会在
-    /// 两个仓库之间命中同一份缓存，显示成另一个仓库的图且无任何提示。
-    String scope = '',
-    required this.alt,
-    required this.fallbackStyle,
-    required Future<Uint8List?> Function(String path) loader,
-  })  : _path = path,
-        _scope = scope,
-        _url = null,
-        _loader = loader,
-        _headers = null;
-
-  /// 直连：绝对 http/https 地址。
-  const _ReadmeImage.net({
-    required Uri url,
-    required this.alt,
-    required this.fallbackStyle,
-    Future<Map<String, String>>? headers,
-  })  : _url = url,
-        _headers = headers,
-        _scope = '',
-        _path = null,
-        _loader = null;
-
-  final String? _path;
-
-  /// 请求头（仅"私有仓库 + 加速"时非空：raw 必须带令牌，否则必然 404）。
-  final Future<Map<String, String>>? _headers;
-
-  /// 字节缓存的命名空间（仓库 + 分支）；直连图片为空串。
-  final String _scope;
-
-  final Uri? _url;
-  final Future<Uint8List?> Function(String path)? _loader;
-
-  /// 无障碍文本 / 失败时的替代文案。
-  final String alt;
-
-  /// 失败文案样式。
-  final TextStyle fallbackStyle;
-
-  /// 字节缓存：同一张图重复出现或重建时不再请求。
-  ///
-  /// 键包含 [_scope]（仓库 + 分支），否则不同仓库的同名图片会互相串用。
-  /// 上限按**总字节数**（32MB）LRU 淘汰——此前只限张数（32 张），连翻
-  /// 大图会把原始字节攒到上百 MB，进程级存活导致内存单调增长。
-  ///
-  /// Dart 的 `Map` 默认保插入序：`remove` 再 `[]=` 即"最近使用"，
-  /// `keys.first` 即最旧 —— O(1)，不用每次写入都扫一遍找最小值。
-  static const int _cacheMaxBytes = 32 << 20;
-  static final Map<String, Uint8List> _cache = <String, Uint8List>{};
-  static int _cacheBytes = 0;
-
-  /// 缓存世代（★ v29 2批A B1）：键里带世代号 → [clearCaches] 之后所有旧键
-  /// 立刻失效（切号 / 清缓存不必逐条删也能拒绝旧字节）。
-  static int _cacheEpoch = 0;
-
-  /// 清空 README 图片字节缓存与在途去重表（切账号 / 清缓存时调用）。
-  static void clearCaches() {
-    _cache.clear();
-    _cacheBytes = 0;
-    _inFlight.clear();
-    _cacheEpoch++;
+/// 取 `src` 的文件名（去查询串与锚点）作为 alt 兜底。
+String _fileNameOfSrc(String src) {
+  final String path = src.split('#').first.split('?').first;
+  final int slash = path.lastIndexOf('/');
+  final String name = slash < 0 ? path : path.substring(slash + 1);
+  final String decoded;
+  try {
+    decoded = Uri.decodeComponent(name);
+  } catch (_) {
+    return name.isEmpty ? src : name; // 畸形 % 序列：原样用，绝不抛
   }
-
-  /// 字节缓存键：世代 + 命名空间（仓库/分支）+ 仓库内路径。
-  ///
-  /// 键本身不含账号 → 必须靠世代在切号时整批失效（[clearCaches]）。
-  static String _keyOf(String scope, String path) =>
-      '$_cacheEpoch|$scope|$path';
-
-  static void _cachePut(String key, Uint8List bytes) {
-    final Uint8List? old = _cache.remove(key);
-    if (old != null) {
-      _cacheBytes -= old.length;
-    }
-    if (bytes.length > _cacheMaxBytes) {
-      return; // 单张就超预算：不缓存（照常显示，只是下次再取）
-    }
-    while (_cacheBytes + bytes.length > _cacheMaxBytes && _cache.isNotEmpty) {
-      final String oldest = _cache.keys.first;
-      _cacheBytes -= _cache.remove(oldest)?.length ?? 0;
-    }
-    _cache[key] = bytes;
-    _cacheBytes += bytes.length;
-  }
-
-  /// 解码宽度上限：外链图此前**完全没设** `cacheWidth` → 超大图全尺寸解码
-  /// （8000×8000 的 PNG 解压后 250MB）直接 OOM。上限 2048 兼顾清晰度与内存。
-  static const int _maxDecodeWidth = 2048;
-
-  static int _targetWidth(BuildContext context) {
-    final double width = MediaQuery.sizeOf(context).width *
-        MediaQuery.devicePixelRatioOf(context);
-    final int rounded = width.round();
-    if (rounded < 64) {
-      return 64;
-    }
-    return rounded > _maxDecodeWidth ? _maxDecodeWidth : rounded;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String? path = _path;
-    if (path == null) {
-      return _network(context);
-    }
-    final String cacheKey = _keyOf(_scope, path);
-    final Uint8List? cached = _cache[cacheKey];
-    if (cached != null) {
-      return _memory(cached, context);
-    }
-    return FutureBuilder<Uint8List?>(
-      future: _loadOnce(path, cacheKey),
-      builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const _ReadmeImageSpinner();
-        }
-        final Uint8List? bytes = snapshot.data;
-        if (bytes == null || bytes.isEmpty) {
-          return _altText();
-        }
-        return _memory(bytes, context);
-      },
-    );
-  }
-
-  Widget _memory(Uint8List bytes, BuildContext context) => _frame(
-        RepaintBoundary(
-          child: Image.memory(
-            bytes,
-            cacheWidth: _targetWidth(context),
-            fit: BoxFit.contain,
-            alignment: AlignmentDirectional.centerStart,
-            semanticLabel: alt.isEmpty ? null : alt,
-          ),
-        ),
-      );
-
-  /// 在途加载去重：`build()` 里直接 `_load(path)` 会在每次重建时新建
-  /// 一个 Future，缓存尚未写入就并发重复请求同一张图。按 cacheKey 复用。
-  static final Map<String, Future<Uint8List?>> _inFlight =
-      <String, Future<Uint8List?>>{};
-
-  Future<Uint8List?> _loadOnce(String path, String cacheKey) {
-    final Future<Uint8List?>? existing = _inFlight[cacheKey];
-    if (existing != null) {
-      return existing;
-    }
-    final Future<Uint8List?> f = _load(path, cacheKey).whenComplete(() {
-      _inFlight.remove(cacheKey);
-    });
-    _inFlight[cacheKey] = f;
-    return f;
-  }
-
-  Future<Uint8List?> _load(String path, String cacheKey) async {
-    final Future<Uint8List?> Function(String path)? loader = _loader;
-    if (loader == null) {
-      return null;
-    }
-    try {
-      final Uint8List? bytes = await loader(path);
-      if (bytes != null && bytes.isNotEmpty) {
-        // 与 build() 用同一套键（世代 + 作用域 + 仓库内路径）。
-        _cachePut(cacheKey, bytes);
-      }
-      return bytes;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Widget _network(BuildContext context) {
-    final Future<Map<String, String>>? headers = _headers;
-    if (headers == null) {
-      return _image(context, const <String, String>{});
-    }
-    // 私有仓库 + 加速：令牌要读一次安全保险库，先等它到位再发起图片请求
-    //（否则 raw 匿名必然 404，用户看到的是莫名其妙的替代文本）。
-    return FutureBuilder<Map<String, String>>(
-      future: headers,
-      builder: (BuildContext context, AsyncSnapshot<Map<String, String>> snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const _ReadmeImageSpinner();
-        }
-        return _image(context, snap.data ?? const <String, String>{});
-      },
-    );
-  }
-
-  Widget _image(BuildContext context, Map<String, String> headers) => _frame(
-        RepaintBoundary(
-          child: Image.network(
-            _url.toString(),
-            fit: BoxFit.contain,
-            alignment: AlignmentDirectional.centerStart,
-            // 外链图此前没有 cacheWidth：超大图全尺寸解码会 OOM。
-            cacheWidth: _targetWidth(context),
-            semanticLabel: alt.isEmpty ? null : alt,
-            // 空 map = 一个头都不带（公开仓库的常态；取不到令牌时如实退化为匿名）。
-            headers: headers.isEmpty ? null : headers,
-            errorBuilder:
-                (BuildContext context, Object error, StackTrace? stack) =>
-                    _altText(),
-            // 用 frameBuilder 而不是 loadingBuilder：后者在"响应头都没到"时
-            // `progress == null` 会直接显示空白（用户以为图片是空的）。
-            frameBuilder: (BuildContext context, Widget child, int? frame,
-                    bool wasSynchronouslyLoaded) =>
-                wasSynchronouslyLoaded || frame != null
-                    ? child
-                    : const _ReadmeImageSpinner(),
-          ),
-        ),
-      );
-
-  /// 失败 / 不支持时的替代文案（**不**受图片高度约束，3.2× 下不被裁）。
-  Widget _altText() => Padding(
-        padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-        child: Text(
-          _t('readmeImageAlt', {'alt': alt}),
-          style: fallbackStyle,
-        ),
-      );
-
-  /// 只约束**图片**本身：此前把失败文案一起塞进 `maxHeight: 320`，
-  /// 3.2× 字号下替代文本会被裁掉。
-  Widget _frame(Widget child) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: OgLSpace.sm),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 320),
-          child: child,
-        ),
-      );
-}
-
-/// 图片加载中的小指示（减少动效下由 [OgLProgressRing] 退化为静态弧）。
-class _ReadmeImageSpinner extends StatelessWidget {
-  const _ReadmeImageSpinner();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: OgLSpace.sm),
-        child: OgLProgressRing(size: 18, strokeWidth: 2),
-      );
+  return decoded.isEmpty ? src : decoded;
 }

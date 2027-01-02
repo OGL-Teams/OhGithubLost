@@ -1,6 +1,6 @@
 /// L3 展示级 · 仓库页 Feature Slice 共享件（`lib/surface/pages/repo/`）。
 ///
-/// 仓库页正按 Feature Slice 拆分（`docs/plans/ARCHITECTURE_REORG_PLAN.md`）：
+/// 仓库页正按 Feature Slice 拆分（`archive/plans/ARCHITECTURE_REORG_PLAN.md`）：
 /// 各标签页（代码 / 议题 / PR / 发布 / 分支 / 提交 / Actions / 设置）各自成文件，
 /// 本文件只放**多个切片共用**的少量件：
 ///
@@ -207,8 +207,15 @@ Widget repoPagedBody<T>(
   final List<T> list = items ?? paged.items;
   if (paged.items.isEmpty && paged.loading) {
     // 批 1b：列表首屏加载骨架化（与最终行同形）。
+    // 真实行 = OgLMd3Row（头像 40 圆 + 标题 + 副标题 + 箭头），行高 72。
     return const Align(
-        alignment: Alignment.topCenter, child: OgLAsyncSkeleton(rows: 4));
+      alignment: Alignment.topCenter,
+      child: OgLAsyncSkeleton(
+        rows: 4,
+        showLeading: true,
+        leadingRadius: OgLRadius.cPill,
+      ),
+    );
   }
   // 错误优先于一切：**没有数据可看时**显示错误面板（可重试）。
   // 此前只判 `items.isEmpty && error != null` —— 若上一页成功、本页失败，

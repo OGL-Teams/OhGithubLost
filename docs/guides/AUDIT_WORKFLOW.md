@@ -4,7 +4,7 @@
 
 本指南规定全仓多批审计的执行工作流。适用范围：`docs/AUDIT_PLAN.md` 之外的新一轮批次审计
 （每批 3 视角只读审计 → cross 裁决 → 按文件所有权派单修复 → 主对话验收 → 归档与索引）。
-首轮执行样本为 audit15，归档见 [`docs/audits/audit15/README.md`](../audits/audit15/README.md)。
+首轮执行样本为 audit15，归档见 [`archive/audits/audit15/README.md`](../../archive/audits/audit15/README.md)。
 
 关联文档：[`docs/AUDIT_PLAN.md`](../AUDIT_PLAN.md)（历史批次约定）·
 [`docs/AUDIT_INDEX.md`](../AUDIT_INDEX.md)（审计总账）·
@@ -149,11 +149,11 @@ CI 耗时不计入时间盒（推送后等待属后台环节）。
 
 ## 十一、报告归档与索引 / Archiving and index
 
-1. 归档位置：`docs/audits/auditN/`（与 `docs/audits/` 既有子目录同级）。
+1. 归档位置：`docs/audits/auditN/`（与仍在用的 `audit16/` 同级）。**结案且不再被现行引用的批次迁出 `docs/`**——整目录移到仓库根 [`archive/audits/`](../../archive/audits/)（v29.0.1 起 `audit15/` 及其前序批次已迁，见 [`archive/README.md`](../../archive/README.md)）；迁移后 `docs_audit.py` 的考古层计数（上限 60 项）才算达标。
 2. 只复制 `.md` 报告：不复制草稿 `*.draft.md`、修复脚本、备份目录。
 3. 目录内必含 `README.md`：批次构成表（7 批，未执行者写明「未执行」）· 统计（报告数、原始发现、P0 / P1、修复与 CI 状态）· backlog 指向。
 4. 目录内必含 `backlog.md`：超时未修条目与未执行批次。
-5. 更新 [`docs/AUDIT_INDEX.md`](../AUDIT_INDEX.md)：汇总表加一行（链接到 `audits/auditN/README.md`）· 「各批 P0 / P1 口径」加一行 · 新增一个 `auditN` 专节列各批报告链接。
+5. 更新 [`docs/AUDIT_INDEX.md`](../AUDIT_INDEX.md)：汇总表加一行（链接到 `audits/auditN/README.md`，已迁出的写 `../archive/audits/auditN/README.md`）· 「各批 P0 / P1 口径」加一行 · 新增一个 `auditN` 专节列各批报告链接。
 6. 更新 [`docs/AUDIT_PLAN.md`](../AUDIT_PLAN.md)：文件头版本戳随 `pubspec.yaml`；「机制」表补充本轮新增规则；末尾追加「auditN 执行记录」。
 7. 版本戳以 `pubspec.yaml` 的 `version:` 为准（当前为 28.14.0 系列），改完执行 `python3 tool/docs_audit.py --fatal` 与 `python3 tool/readme_fact_audit.py --fatal`。
 8. 全部相对链接必须指向真实存在的文件（`docs_audit` 的 R3 校验）。

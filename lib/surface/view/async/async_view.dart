@@ -13,6 +13,7 @@ import '../tokens/og_l_space.dart';
 import '../widgets/rows/og_l_list.dart';
 import 'async_source.dart';
 import 'progress_ring.dart';
+import 'skeleton.dart';
 
 /// 取 `shell` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -161,126 +162,75 @@ class AsyncView<T> extends StatelessWidget {
       OgLReveal(delay: Duration.zero, child: child);
 }
 
-/// **列表行形**骨架：与最终列表布局同形（左leading块 + 两行文字条），
+/// **列表行形**骨架：与最终列表布局同形（可选 leading 块 + 标题/副标题条），
 /// 用主题色阶代替裸转圈。让"加载中 → 数据"的形变最小，感知等待更短。
 ///
-/// 来自 `search_page.dart` 的 `_SkeletonBox`/`_SkeletonRow` 模式，提到统一出口，
-/// 供 [AsyncView]、[OgLAsyncSliver] 与页面共用（D-06）。色阶按第一批主题 token 取
-/// `onSurface` 14% 低对比填充（不描边），
-/// 与列表底色同调、不发亮。
+/// ★ v29 B8：视觉实现已收敛到 `skeleton.dart`（[OgLSkeletonList] +
+///   [OgLSkeletonBox]）——填充取 `surfaceContainerHighest`（暗色略提亮一档）、
+///   文字条胶囊圆角、行高对齐真实 [OgLListRow]（72 / 56）、带克制的呼吸
+///   （档位 0 / 系统「减少动效」时完全静态）。本件只做**既有参数的兼容转发**：
+///   `rows` / `rowHeight` / `leadingSize` / `showLeading` 语义不变
+///   （默认行高 48→72、leading 32→40 对齐真实行型），另加 `leadingRadius`
+///   （音调图标 `OgLRadius.cMd` / 头像 `OgLRadius.cPill`）、`showSubtitle`、
+///   `showTrailing`。
 class OgLAsyncSkeleton extends StatelessWidget {
   /// 创建。
   ///
-  /// [rows] 控制骨架行数（默认 6 行，约一屏的量感）；
-  /// [rowHeight] / [leadingSize] 可覆盖默认 60 / 36，贴近真实行型。
+  /// [rows] 控制骨架行数（默认 4 行：足够表达"有内容在路上"，不假装一屏数据）；
+  /// [rowHeight] / [leadingSize] 默认 72 / 40，贴近真实 `OgLListRow`。
   const OgLAsyncSkeleton({
     super.key,
     this.rows = 4,
-    this.rowHeight = 48,
-    this.leadingSize = 32,
+    this.rowHeight = 72,
+    this.leadingSize = OgLIconSize.avatar,
     this.showLeading = false,
+    this.leadingRadius = OgLRadius.cMd,
+    this.showSubtitle = true,
+    this.showTrailing = false,
+    this.padding,
+    this.scrollable = true,
   });
 
-  /// 骨架行数（默认 4 行：足够表达"有内容在路上"，不假装一屏数据）。
+  /// 骨架行数（默认 4 行）。
   final int rows;
 
-  /// 单行高度（默认 48dp）。
+  /// 单行高度（默认 72dp = 带副标题的 `OgLListRow`）。
   final double rowHeight;
 
-  /// leading 方块尺寸（仅 [showLeading] 为真时使用）。
+  /// leading 方块尺寸（仅 [showLeading] 为真时使用；默认 `OgLIconSize.avatar`）。
   final double leadingSize;
 
-  /// 是否画 leading 圆块：只有真实列表确实带头像/图标时才开。
+  /// 是否画 leading 块：只有真实列表确实带头像/图标时才开。
   final bool showLeading;
 
+  /// leading 块圆角：音调图标行 `OgLRadius.cMd`、头像行 `OgLRadius.cPill`、
+  /// 裸图标行 `OgLRadius.cXs`（配 `leadingSize: OgLIconSize.xl`）。
+  final BorderRadiusGeometry leadingRadius;
+
+  /// 是否画副标题条（无副标题的真实行传 `false`，行高相应给 56）。
+  final bool showSubtitle;
+
+  /// 是否画行尾胶囊（状态药丸 / 文字 trailing）。
+  final bool showTrailing;
+
+  /// 整块内边距（空 = 默认 `lg / md / lg / lg`；父级已给左右留白时传窄的）。
+  final EdgeInsetsGeometry? padding;
+
+  /// 是否外包不可滚动容器（嵌在已滚动父级里时传 `false`）。
+  final bool scrollable;
+
   @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    // 矮窗（横屏）下 8 行固定高度会溢出：外包 SingleChildScrollView，
-    // 高窗不滚动（内容小于约束），矮窗可滚（加载占位也应可看全）。
-    // 读屏播报（v28 · U5）：骨架是纯装饰块，整块收敛成一条「加载」公告，
-    // 内部色块不暴露语义。
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: _t('loading'),
-      child: ExcludeSemantics(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-                OgLSpace.lg, OgLSpace.md, OgLSpace.lg, OgLSpace.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int i = 0; i < rows.clamp(1, 6); i++) ...<Widget>[
-                  if (i > 0) const SizedBox(height: OgLSpace.lg),
-                  _row(scheme),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 单行：左侧圆形块（leading）+ 右侧两行文字条（标题 / 副标题）。
-  Widget _row(ColorScheme scheme) {
-    return SizedBox(
-      height: rowHeight,
-      child: Row(
-        children: <Widget>[
-          if (showLeading) ...<Widget>[
-            _block(
-              scheme,
-              width: leadingSize,
-              height: leadingSize,
-              circular: true,
-            ),
-            const SizedBox(width: OgLSpace.md),
-          ],
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                FractionallySizedBox(
-                  widthFactor: 0.62,
-                  child: _block(scheme, height: OgLSpace.md),
-                ),
-                const SizedBox(height: OgLSpace.sm),
-                FractionallySizedBox(
-                  widthFactor: 0.38,
-                  child: _block(scheme, height: OgLSpace.sm),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 单个圆角骨架块（色阶来自主题 token）。
-  Widget _block(
-    ColorScheme scheme, {
-    required double height,
-    double? width,
-    bool circular = false,
-  }) {
-    return Container(
-      height: height,
-      width: width,
-      decoration: BoxDecoration(
-        // 国际通行做法：骨架是**低对比填充**，不描边、不发光。
-        // 之前每块加 outlineStrong 边框，观感像一排空输入框。
-        color: scheme.onSurface.withAlpha(14),
-        borderRadius:
-            circular ? BorderRadius.circular(height / 2) : OgLRadius.cSm,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OgLSkeletonList(
+        rows: rows,
+        rowHeight: rowHeight,
+        showLeading: showLeading,
+        leadingSize: leadingSize,
+        leadingRadius: leadingRadius,
+        showSubtitle: showSubtitle,
+        showTrailing: showTrailing,
+        padding: padding,
+        scrollable: scrollable,
+      );
 }
 
 /// 顶部对齐的局部骨架：首屏加载时仍保留页头 / 锚点，骨架只替换内容区。
@@ -292,8 +242,10 @@ class OgLAsyncTopSkeleton extends StatelessWidget {
   /// 创建。
   const OgLAsyncTopSkeleton({
     required this.rows,
-    this.rowHeight = 60,
-    this.leadingSize = 36,
+    this.rowHeight = 72,
+    this.leadingSize = OgLIconSize.avatar,
+    this.showLeading = false,
+    this.leadingRadius = OgLRadius.cMd,
     this.label,
     super.key,
   });
@@ -301,42 +253,59 @@ class OgLAsyncTopSkeleton extends StatelessWidget {
   /// 骨架行数。
   final int rows;
 
-  /// 单行高度。
+  /// 单行高度（默认 72 = 带副标题的 `OgLListRow`；仓库行是 76）。
   final double rowHeight;
 
-  /// leading 尺寸。
+  /// leading 尺寸（默认 `OgLIconSize.avatar` 40；裸图标行给 `OgLIconSize.xl`）。
   final double leadingSize;
+
+  /// 是否画 leading 块。
+  final bool showLeading;
+
+  /// leading 块圆角。
+  final BorderRadiusGeometry leadingRadius;
 
   /// 可选分组标题（加载时仍给出"这里是什么"）。
   final String? label;
 
   @override
   Widget build(BuildContext context) {
-    final Widget skeleton = OgLAsyncSkeleton(
-      rows: rows,
-      rowHeight: rowHeight,
-      leadingSize: leadingSize,
-    );
     // 非滚动、按内容收缩：放进 SliverToBoxAdapter（首页）时主轴高度无界，
-    // ListView 会直接抛 unbounded height。
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Padding(
-          padding: OgLSpace.pageHorizontalTop,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (label != null) ...<Widget>[
-                Text(label!, style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: OgLSpace.sm),
-              ],
-              skeleton,
-            ],
+    // ListView 会直接抛 unbounded height。行内左右留白由外层给（页面已有
+    // 页级左右 / 骨架自带的顶边距），这里只保留顶边距一档。
+    return Padding(
+      padding: const EdgeInsets.only(top: OgLSpace.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (label != null)
+            Padding(
+              padding: OgLSpace.pageHorizontal,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(label!, style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: OgLSpace.sm),
+                ],
+              ),
+            ),
+          OgLAsyncSkeleton(
+            rows: rows,
+            rowHeight: rowHeight,
+            leadingSize: leadingSize,
+            leadingRadius: leadingRadius,
+            showLeading: showLeading,
+            // 顶边距已由外层 Padding 给一档 `lg`，这里不再叠 `md`。
+            padding: const EdgeInsets.fromLTRB(
+              OgLSpace.lg,
+              0,
+              OgLSpace.lg,
+              OgLSpace.lg,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -729,9 +698,12 @@ class OgLAsyncSliver<T> extends StatelessWidget {
               );
             } else {
               state = 'loading';
+              // 仓库内列表（PR / 议题 / 提交 / 文件）的真实行带 leading 图标块：
+              // 骨架同样带 leading，形变才最小。
               stateChild = const Align(
-                  alignment: Alignment.topCenter,
-                  child: OgLAsyncSkeleton(rows: 4));
+                alignment: Alignment.topCenter,
+                child: OgLAsyncSkeleton(rows: 4, showLeading: true),
+              );
             }
           }
           return SliverToBoxAdapter(

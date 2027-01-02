@@ -23,6 +23,7 @@ import '../settings.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/async/progress_ring.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
@@ -158,7 +159,9 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
         listenable: widget.surface.settings,
         builder: (BuildContext context, Widget? _) => ListView(
           padding: OgLSpace.pageHorizontal,
-          children: <Widget>[
+          // 本页会被 settings 变化触发重建（拨开关）：`OgLReveal` 的 State 按
+          // 位置复用，重建不会重播入场（结构恒定 —— 下面每个槽位都常在）。
+          children: OgLRevealList.of(context, <Widget>[
             const SizedBox(height: OgLSpace.md),
             // 常驻摘要：首帧即给出当前网络状态（不再重复 AppBar 标题）。
             _summaryTile(context),
@@ -168,12 +171,17 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
             if (!widget.surface.settings.isLoaded)
               Padding(
                 padding: const EdgeInsets.only(top: OgLSpace.lg),
-                child: OgLAsyncSkeleton(rows: 3),
+                child: OgLAsyncSkeleton(
+                  rows: 3,
+                  showLeading: true,
+                  // 父级 ListView 已给页级左右留白，这里只留顶边距，避免 32 双缩进。
+                  padding: EdgeInsets.zero,
+                ),
               )
             else
               widget.builder(context, widget.surface.settings.settings),
             const SizedBox(height: OgLSpace.xl),
-          ],
+          ]),
         ),
       ),
     );

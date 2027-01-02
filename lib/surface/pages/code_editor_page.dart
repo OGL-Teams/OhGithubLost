@@ -509,7 +509,10 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
     // ★ 5B P3-4：controller 提升到对话框外，关闭后 dispose（此前每次泄漏）。
     final TextEditingController controller =
         TextEditingController(text: '${_controller.selection.extentIndex + 1}');
-    final String? input = await showDialog<String>(
+    // ★ v29 B10 批2-A（P0-2）：改走 `ogLShowDialog`（进出场时长取档位表：
+    //   档位 0 / 系统「减少动效」时零时长直出），不再用裸 `showDialog` 吃
+    //   Material 默认的 150ms 淡入（同文件 `_confirmTokenUpload` 已是此写法）。
+    final String? input = await ogLShowDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(

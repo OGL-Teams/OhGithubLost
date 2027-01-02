@@ -18,6 +18,7 @@ import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 import '../../view/widgets/content/readme_view.dart';
+import '../readme_image_viewer_page.dart';
 import './issue_meta.dart';
 
 /// 评论正文超过该长度时默认折叠（点「展开全文」才完整渲染）。
@@ -37,6 +38,7 @@ class OgLIssueCommentCard extends StatefulWidget {
     required this.isMine,
     required this.canManage,
     required this.onMenu,
+    this.imageBase,
     super.key,
   });
 
@@ -51,6 +53,9 @@ class OgLIssueCommentCard extends StatefulWidget {
 
   /// 点操作入口的回调。
   final VoidCallback onMenu;
+
+  /// README / 正文相对图片的基址（仓库 `raw` 基址；为空则只认绝对地址）。
+  final Uri? imageBase;
 
   @override
   State<OgLIssueCommentCard> createState() => _OgLIssueCommentCardState();
@@ -81,10 +86,14 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
       // 切成残缺语法，产物再过一次净化会连带吞掉后续内容）。
       markdown:
           foldable ? foldReadme(body, maxChars: kOgLCommentFoldChars) : body,
+      imageBase: widget.imageBase,
       onInvalidLink: (String m) => OgLNotifier.of(context).warning(m),
       onOpenLink: (Uri uri) {
         unawaited(openExternalLink(uri, tag: ogLIssueT('comments')));
       },
+      onOpenImage: (BuildContext ctx, ReadmeImageSource source, String alt,
+              String? tag) =>
+          showReadmeImageViewer(ctx, source: source, alt: alt, heroTag: tag),
     );
     return Card(
       shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),

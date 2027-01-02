@@ -1,7 +1,7 @@
 # v29 计划：UI 迭代 + 7×3 全量审计 + 发布
 
 > **更新时间 / Last Updated**：2027-01-01　**对应版本 / Version**：v29.0.1（目标 v29.0.0）
-> 前置：[`V19_PLAN.md`](V19_PLAN.md)（v19 收口） · 审计方法：[`../guides/AUDIT_WORKFLOW.md`](../guides/AUDIT_WORKFLOW.md)
+> 前置：[`V19_PLAN.md`](../../archive/plans/V19_PLAN.md)（v19 收口） · 审计方法：[`../guides/AUDIT_WORKFLOW.md`](../guides/AUDIT_WORKFLOW.md)
 > 发布手册：[`../guides/RELEASE_RUNBOOK.md`](../guides/RELEASE_RUNBOOK.md)
 
 ## 0. 用户指令（原文要点）

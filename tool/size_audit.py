@@ -7,7 +7,7 @@
   WARN   单文件 > 800 行 / 存量基线文件单类 > 60 个公有方法（gh_api.dart 历史例外；仅提醒，不拦截）
 
 存量基线（BASELINE）按当前 HEAD 登记，只允许**变小**；新文件超过阈值即失败。
-清理目标见 docs/plans 的重构计划（P3）。
+清理目标见 archive/plans/ 的重构计划（P3）。
 """
 import argparse
 import re

@@ -3,7 +3,7 @@
 /// ## 为什么需要它
 /// 宿主此前只有「清单解析（`ModManifest`）+ 权限网关 + 宿主生命周期」，
 /// 没有任何把**本地目录里的 Mod 包**读进来的代码路径（见
-/// `docs/plans/ARCHITECTURE_UPGRADE_V3_OPERATIONAL_PLAN.md` §5.4 / P5-01）。
+/// `archive/plans/ARCHITECTURE_UPGRADE_V3_OPERATIONAL_PLAN.md` §5.4 / P5-01）。
 ///
 /// ## 不可信输入下的六道闸（顺序固定，可读错误码 `OGL-MOD-5xx`）
 /// ```

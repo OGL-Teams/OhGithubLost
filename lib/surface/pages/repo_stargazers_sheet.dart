@@ -10,9 +10,11 @@ import 'package:flutter/material.dart';
 
 import '../controller/feedback/error_presenter.dart';
 import '../controller/feedback/notifier.dart';
+import '../controller/feedback/overlays.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/motion/animations.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
@@ -28,6 +30,10 @@ String _t(String shard, String key, [Map<String, Object?>? args]) =>
     );
 
 /// 展示星标详情弹层。
+///
+/// ★ v29 B10 批2-A（P0-5）：此前是裸 `showModalBottomSheet`，进出场时长由框架
+///   自己的控制器决定（约 250ms）——M0 下仍会动、低档也不缩时。改走
+///   [ogLShowSheet]（`sheetAnimationStyle` 按动效档位给时长，档位 0 为 0）。
 Future<void> showRepoStargazersSheet(
   BuildContext context, {
   required SurfaceBridge surface,
@@ -35,7 +41,7 @@ Future<void> showRepoStargazersSheet(
   required int totalStars,
   required void Function(String login) onOpenUser,
 }) =>
-    showModalBottomSheet<void>(
+    ogLShowSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -250,8 +256,9 @@ class _StargazersSheetState extends State<_StargazersSheet> {
     if (_users.isEmpty && _loading) {
       return const OgLAsyncSkeleton(
         rows: 6,
-        rowHeight: 60,
         showLeading: true,
+        // 真实行 = ListTile + CircleAvatar(radius 20)：圆形 leading、行高 72。
+        leadingRadius: OgLRadius.cPill,
       );
     }
     if (_users.isEmpty && _failed) {
@@ -305,34 +312,40 @@ class _StargazersSheetState extends State<_StargazersSheet> {
           final String login = (item['login'] ?? '').toString();
           final String avatar = (item['avatar_url'] ?? '').toString();
           final String date = _dateOf(item);
-          return ListTile(
-            leading: CircleAvatar(
-              radius: 20,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              backgroundImage: avatar.isEmpty ? null : NetworkImage(avatar),
-              child: avatar.isEmpty
-                  ? Text(
-                      login.isEmpty ? '?' : login[0].toUpperCase(),
-                      style: theme.textTheme.titleSmall,
-                    )
-                  : null,
+          // ★ v29 B10 批2-A（P2-6）：列表行错峰入场（同 notifications_page 同形）。
+          // 档位 0 / 超限项 `staggerOf` 返回 `null` → 静态渲染。
+          return OgLReveal(
+            delay: OgLAnim.staggerOf(context, index),
+            allowBlur: index < 6,
+            child: ListTile(
+              leading: CircleAvatar(
+                radius: 20,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                backgroundImage: avatar.isEmpty ? null : NetworkImage(avatar),
+                child: avatar.isEmpty
+                    ? Text(
+                        login.isEmpty ? '?' : login[0].toUpperCase(),
+                        style: theme.textTheme.titleSmall,
+                      )
+                    : null,
+              ),
+              title: Text(
+                login,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: date.isEmpty
+                  ? null
+                  : Text(
+                      _t('repo', 'releasePublishedAt', <String, Object?>{
+                        'date': date,
+                      }),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              trailing: const Icon(OgLIcons.chevronRight),
+              onTap: login.isEmpty ? null : () => widget.onOpenUser(login),
             ),
-            title: Text(
-              login,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: date.isEmpty
-                ? null
-                : Text(
-                    _t('repo', 'releasePublishedAt', <String, Object?>{
-                      'date': date,
-                    }),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-            trailing: const Icon(OgLIcons.chevronRight),
-            onTap: login.isEmpty ? null : () => widget.onOpenUser(login),
           );
         },
       ),

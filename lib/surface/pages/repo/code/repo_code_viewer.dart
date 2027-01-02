@@ -25,6 +25,7 @@ import '../../../view/tokens/og_l_icons.dart';
 import '../../../view/tokens/og_l_space.dart';
 import '../../../view/widgets/content/readme_view.dart';
 import '../../../view/widgets/editor/code_editor_field.dart';
+import '../../readme_image_viewer_page.dart';
 import '../repo_shared.dart';
 
 /// README / Markdown 图片的取法参数（基址 + 加速前缀 + 认证头）。
@@ -250,6 +251,9 @@ Widget repoCodeReadmeTile({
         onOpenLink: (Uri uri) {
           unawaited(openExternalLink(uri, tag: 'README'));
         },
+        onOpenImage: (BuildContext ctx, ReadmeImageSource source, String alt,
+                String? tag) =>
+            showReadmeImageViewer(ctx, source: source, alt: alt, heroTag: tag),
       ),
     ],
   );
@@ -403,6 +407,9 @@ Widget repoCodeFileViewer({
         onOpenLink: (Uri uri) {
           unawaited(openExternalLink(uri, tag: repoT('file')));
         },
+        onOpenImage: (BuildContext ctx, ReadmeImageSource source, String alt,
+                String? tag) =>
+            showReadmeImageViewer(ctx, source: source, alt: alt, heroTag: tag),
       ),
     );
   }

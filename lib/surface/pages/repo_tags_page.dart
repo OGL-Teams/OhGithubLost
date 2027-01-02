@@ -255,7 +255,14 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     if (_loading && _more) {
       return const Padding(
         padding: EdgeInsets.all(OgLSpace.lg),
-        child: Center(child: OgLAsyncSkeleton(rows: 2)),
+        // 翻页尾骨：嵌在 ListView 行里，不再自包滚动容器、也不再加内边距。
+        child: OgLAsyncSkeleton(
+          rows: 2,
+          showLeading: true,
+          showTrailing: true,
+          padding: EdgeInsets.zero,
+          scrollable: false,
+        ),
       );
     }
     return null;
@@ -273,7 +280,12 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     if (_items.isEmpty && _loading) {
       return const Align(
         alignment: Alignment.topCenter,
-        child: OgLAsyncSkeleton(rows: 4),
+        // 真实行 = OgLListRow（音调方块 40 + 等宽标题 + SHA 副标题 + 删除按钮）。
+        child: OgLAsyncSkeleton(
+          rows: 4,
+          showLeading: true,
+          showTrailing: true,
+        ),
       );
     }
     if (_items.isEmpty) {

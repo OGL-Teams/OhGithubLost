@@ -1,6 +1,6 @@
 # OhGithubLost 权限网关规范（Mod Permission Gateway Spec）
 
-> **文档性质**：设计规范（规划稿）。配套 `docs/plans/ARCHITECTURE_REORG_PLAN.md` §2 目录骨架 / §4 契约面 / §6 Mod 生态，是其 §6.2「能力层级 × 权限层级」与 §6.7「安全与隔离模型」的执行细则。
+> **文档性质**：设计规范（规划稿）。配套 `archive/plans/ARCHITECTURE_REORG_PLAN.md` §2 目录骨架 / §4 契约面 / §6 Mod 生态，是其 §6.2「能力层级 × 权限层级」与 §6.7「安全与隔离模型」的执行细则。
 > **版本戳**：v0.1 · 2026-12-22 · 对应应用版本 v27.2.0（与 ARCHITECTURE_REORG_PLAN 同级）
 > **归属**：新增 `lib/mod/perm/`（L2.5 扩展宿主层，权限网关本体）+ `lib/contract/`（权限声明与能力接口）+ 装配根注入点
 > **状态**：preview（与 `lib/contract/` 一同在 v29 前保持 preview，只增不改）
@@ -1453,7 +1453,7 @@ a/../../<另一个 mod 的 id>/kv       指向宿主目录的符号链接在 mod
 
 ### 7.3 新增门禁脚本（`tool/`）
 
-> 约定：与现有 30 支门禁同风格（`REPO_ROOT = Path(__file__).resolve().parent.parent` 定根；`--fatal` 有违规退出 1；输出带扫描规模；注册进 `gate_of_gates.py`，并在 `docs/plans/...` 与 `GATES_REFERENCE` 登记）。
+> 约定：与现有 30 支门禁同风格（`REPO_ROOT = Path(__file__).resolve().parent.parent` 定根；`--fatal` 有违规退出 1；输出带扫描规模；注册进 `gate_of_gates.py`，并在 `archive/plans/...` 与 `GATES_REFERENCE` 登记）。
 
 **(1) `tool/perm_audit.py`（权限目录 ↔ contract ↔ 实现 ↔ 测试 的一致性）**
 
@@ -1619,7 +1619,7 @@ if __name__ == '__main__':
 
 | 阶段 | 内容 | 交付物 | 验收（可验证） | 依赖 |
 |---|---|---|---|---|
-| **G0 契约与门禁先行**（1 周） | `contract/permissions.json` v0、`gen_perm_catalog.py`、`perm_audit.py` 骨架、`mod_boundary_audit.py` 骨架、`layer_audit`/`contract_audit` 的 mod/contract 槽位、本文档登 `docs/plans` | 权限 JSON + 生成器 + 3 支脚本（含 selftest 反例） | 4 支门禁在「空实现」下也能扫到对象并拦下注入的违规；已有门禁全绿 | 无 |
+| **G0 契约与门禁先行**（1 周） | `contract/permissions.json` v0、`gen_perm_catalog.py`、`perm_audit.py` 骨架、`mod_boundary_audit.py` 骨架、`layer_audit`/`contract_audit` 的 mod/contract 槽位、本文档登 `archive/plans/` | 权限 JSON + 生成器 + 3 支脚本（含 selftest 反例） | 4 支门禁在「空实现」下也能扫到对象并拦下注入的违规；已有门禁全绿 | 无 |
 | **G1 纯函数核心**（2 周） | `mod_perm_types/grammar/scope/catalog/token/policy/limits`（零 IO、零 Flutter） | 8 个文件 + 6 组单测（决策表、真值表、fuzz） | §3.3 真值表逐格断言；grammar 语料 100% 通过；`perm_audit --fatal` 绿；无宿主接入，feature flag 关闭 | G0 |
 | **G2 授予/确认/审计/撤销**（2 周） | `grants`（文件存储）、`confirm`（端口 + nonce）、`audit`（JSONL + 写前 + 脱敏 + 轮转）、`revoke/epoch`、`ModPermGuard`、`NoticeCenter` 端口、i18n（`shell.modPerm.*`） | 5 个文件 + 5 组单测 + 设置页「Mod 权限」只读骨架（无 Mod 时隐藏） | 首次启用/收窄/撤销/账号切换/审计失败 5 条流程可手测；审计 JSONL 字段校验脚本通过；`perm_audit` 覆盖 100% | G1 |
 | **G3 只读能力 MVP（M1）**（2 周） | `ModRpcEndpoint` + `ModHost`（仅 enabled 状态机 + 通道绑定）+ `repo/issue/search/account/storage/notify/event/task` 宿主实现 + `ModTestHost` + 1 个只读示例 `star-tagger` | 端点、能力实现、`examples/mods/star-tagger`（或 `depgraph` 的只读版） | 只读 Mod 能列仓库/读 README/写自己的 KV/发 1 条通知；未授权调用 100% deny 且日志有 `OGL-MOD-202`；卸载零残留（清单逐项核对） | G2 |
@@ -1641,7 +1641,7 @@ if __name__ == '__main__':
 | 修改（装配） | `lib/main.dart`（构造 `ModPermGateway`/`ModHost`/`ModHostFacade`、注册 DI、注入闭包） |
 | 修改（surface） | repo 页 tab、底栏「更多」、设置页、发现页、命令面板：读 `ModHostFacade` 空列表时零行为差异；设置 → Mod 权限页（G2 骨架） |
 | 修改（tool） | `layer_audit.py`、`contract_audit.py`、`facade_audit.py`、`gate_of_gates.py`、`ci.yml`；新增 `perm_audit.py`、`mod_boundary_audit.py`、`mod_manifest_audit.py`、`mod_ui_audit.py`、`gen_perm_catalog.py` |
-| 文档 | `ARCHITECTURE.md`（加 L2.5）、`ARCHITECTURE_COM.md`、`SURFACE_LAYERING.md`、`docs/guides/MOD_API.md`（生成）、`CONTRACT_CHANGELOG.md`、`docs/plans/ARCHITECTURE_REORG_PLAN.md` §6.2 增补 `clipboard:write` 与「免费但登记」说明 |
+| 文档 | `ARCHITECTURE.md`（加 L2.5）、`ARCHITECTURE_COM.md`、`SURFACE_LAYERING.md`、`docs/guides/MOD_API.md`（生成）、`CONTRACT_CHANGELOG.md`、`archive/plans/ARCHITECTURE_REORG_PLAN.md` §6.2 增补 `clipboard:write` 与「免费但登记」说明 |
 
 ### 8.3 风险与对策
 

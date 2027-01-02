@@ -447,7 +447,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               Expanded(
                 child: settingsLoading
-                    ? const OgLAsyncSkeleton(rows: 6)
+                    // 设置入口行 = 72 高 + 音调方块 leading + 摘要副标题。
+                    ? const OgLAsyncSkeleton(rows: 6, showLeading: true)
                     : settingsList,
               ),
             ],

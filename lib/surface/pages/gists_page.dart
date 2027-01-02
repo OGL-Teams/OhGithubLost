@@ -20,6 +20,7 @@ import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
+import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/actions/scroll_aware_action.dart';
 import '../view/widgets/rows/og_l_list.dart';
@@ -225,7 +226,12 @@ class _GistsPageState extends State<GistsPage> {
     if (paged.items.isEmpty && paged.loading) {
       return const Align(
         alignment: Alignment.topCenter,
-        child: OgLAsyncSkeleton(rows: 4),
+        // 真实行 = OgLListRow（音调图标 40 + 标题 + 副标题 + 状态药丸 trailing）。
+        child: OgLAsyncSkeleton(
+          rows: 4,
+          showLeading: true,
+          showTrailing: true,
+        ),
       );
     }
     if (paged.error != null && paged.items.isEmpty) {
@@ -279,10 +285,17 @@ class _GistsPageState extends State<GistsPage> {
               delay: OgLAnim.staggerOf(context, index),
               allowBlur: index < 6,
               child: OgLListRow(
+                // ★ v29 B10 批2-A（P1-2）：与详情页应用栏**同一形态**（裸图标 /
+                //   同尺寸同色）。Hero 飞行只淡入目标子控件 —— 源侧带 40dp 音调
+                //   方形底时方形底会在起飞瞬间消失、图标尺寸跳变。
                 leading: OgLSharedElement(
                   tag: ogLSharedTagGistIcon('${gist['id']}'),
                   material: false,
-                  child: const OgLTonalIcon(OgLIcons.articleOutlined),
+                  child: Icon(
+                    OgLIcons.articleOutlined,
+                    size: OgLIconSize.md,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 title: _titleOf(gist),
                 subtitle: '${_t('fileCount', {'count': _fileCountOf(gist)})}'

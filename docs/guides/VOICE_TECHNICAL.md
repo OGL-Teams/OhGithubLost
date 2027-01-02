@@ -5,7 +5,7 @@
 
 > 体例从属于 [`../DOCUMENT_STYLE.md`](../DOCUMENT_STYLE.md) §一·五。
 > 适用目录：`docs/` 顶层规范、`docs/guides/` 中的架构/构建/门禁类、
-> `docs/audits/`、`AGENTS.md`。中文为主，术语首次中英并列。
+> `archive/audits/`、`AGENTS.md`。中文为主，术语首次中英并列。
 
 ## 适用读者
 

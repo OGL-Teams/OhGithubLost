@@ -16,6 +16,7 @@ import '../controller/notice_center.dart';
 import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
 import '../view/theme.dart';
@@ -173,7 +174,7 @@ class _NewGistPageState extends State<NewGistPage> {
             appBar: OgLAppBar(title: Text(_t('title'))),
             body: ListView(
               padding: ogLFormPadding(context),
-              children: <Widget>[
+              children: OgLRevealList.of(context, <Widget>[
                 OgLFormSection(
                   controller: _form,
                   showSubmit: false,
@@ -251,7 +252,7 @@ class _NewGistPageState extends State<NewGistPage> {
                     child: Text(busy ? _t('creating') : _t('create')),
                   ),
                 ),
-              ],
+              ]),
             ),
           ),
         );

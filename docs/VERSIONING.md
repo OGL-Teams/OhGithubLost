@@ -254,7 +254,7 @@ name the owner round or are explicitly out of scope.
 | ~~`release-verify.yml` 的 macOS / iOS 版本校验仍是前缀匹配（`case "$ver" in "$expect_version"*)`），正式版 tag 会放行 `-beta.N` 产物，且 iOS 段根本没有版本校验~~ ✅ **已落地（第三轮）** | macOS / iOS 均改为与 Android 同款**候选集**：`{tag 去 v 的完整串}` + `{旧式裸通道剥离串}`；精确命中候选或候选后接 `.` / `+` 尾巴（`29.0.0.1`、`29.0.0+build`）；正式版不再放行预发布产物；iOS 段改为在 `dist/` 下按 glob 取包并校验 `CFBundleShortVersionString`（无包即失败） | 第三轮 ✅ |
 | ~~`content.doc_sync` 在 `gate_manifest.json` 里登记为 `warn`（本地 `gate_runner --fatal` 不计数）~~ ✅ **已落地（第三轮）** | 升为 `fatal`：`gate_runner --fatal` 本地即阻断；`gate_of_gates.py` 增加 `GATES` 条目与「只改 `lib/` 不改文档 → 必须打红」的合成 git 仓反例；`gate_coverage_audit --fatal` 的 fatal 门禁数 32 → 33 | 第三轮 ✅ |
 | `release_notes/` 与 `CHANGELOG.md` 的**归档台账**（`changed/releases.json`、站点文章）落后多个版本 | 与本制度无关的历史欠账（audit15 批5 #24）；`docs_audit.py` 只校验「releases.json 里的 tag 都有 `release_notes` 文件」，不校验台账是否落后 pubspec | 本阶段不做（另立任务） |
-| `docs/audits/audit15/*` 等审计报告里的旧口径（`base + 序号`）未回改 | 审计报告是历史快照，按「不追溯」保留；活文档（本文件、`RELEASE_RUNBOOK.md`、`GATES_REFERENCE.md`、`CI_NAMING.md`）已同步 | 本阶段不做（历史快照） |
+| `archive/audits/audit15/*` 等审计报告里的旧口径（`base + 序号`）未回改 | 审计报告是历史快照，按「不追溯」保留；活文档（本文件、`RELEASE_RUNBOOK.md`、`GATES_REFERENCE.md`、`CI_NAMING.md`）已同步 | 本阶段不做（历史快照） |
 
 **历史分界 / Boundary**：本制度自 v29.0.0 起生效。生效前的 tag（如 `v5.0.0-beta`、`v9.5.0`）
 与构建号按当时口径保留，不追溯改写；`version_format_audit.py --git-tags` 将其列为遗留告警而非失败。

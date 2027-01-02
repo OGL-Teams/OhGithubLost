@@ -1,6 +1,6 @@
 # `issue/` — 议题 Feature Slice
 
-仓库页 / 议题页拆出的议题相关对话框与子组件所在目录（总纲 §6.1 / `docs/plans/ARCHITECTURE_REORG_PLAN.md`）。
+仓库页 / 议题页拆出的议题相关对话框与子组件所在目录（总纲 §6.1 / `archive/plans/ARCHITECTURE_REORG_PLAN.md`）。
 
 | 文件 | 职责 |
 | --- | --- |

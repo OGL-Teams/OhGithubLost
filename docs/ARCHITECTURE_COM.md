@@ -104,4 +104,4 @@ lib/surface/
   pages/    33 个页面（`ls lib/surface/pages/*_page.dart | wc -l` 实测） + (未来) repo/ | settings/ | user_page.dart | notifications/
 ```
 
-（详见 `docs/plans/API_EXPANSION_3STEPS.md` 的「目标目录结构」一节。）
+（详见 `archive/plans/API_EXPANSION_3STEPS.md` 的「目标目录结构」一节。）

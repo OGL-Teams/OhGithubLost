@@ -26,6 +26,7 @@ import '../view/widgets/content/diff_file_tile.dart';
 import '../view/widgets/content/readme_view.dart';
 import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
+import 'readme_image_viewer_page.dart';
 
 /// 取 `pull_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -223,12 +224,20 @@ class _PullPageState extends State<PullPage> {
                             markdown: body,
                             // 相对链接 / 锚点基址（HEAD → 默认分支）。
                             linkBase: githubBlobBase(widget.fullName),
+                            // 相对图（`![](docs/a.png)`）按仓库 raw 取。
+                            imageBase: githubRawBase(widget.fullName),
                             // 此前缺 onInvalidLink：无效链接点了没有任何反馈。
                             onInvalidLink: (String m) =>
                                 OgLNotifier.of(context).warning(m),
                             onOpenLink: (Uri uri) {
                               unawaited(openExternalLink(uri, tag: 'PR'));
                             },
+                            onOpenImage: (BuildContext ctx,
+                                    ReadmeImageSource source,
+                                    String alt,
+                                    String? tag) =>
+                                showReadmeImageViewer(ctx,
+                                    source: source, alt: alt, heroTag: tag),
                           ),
                         ),
                       ),

@@ -36,6 +36,7 @@ import 'issue/issue_actions.dart';
 import 'issue/issue_comments.dart';
 import 'issue/issue_dialogs.dart';
 import 'issue/issue_meta.dart';
+import 'readme_image_viewer_page.dart';
 
 /// 取 `issue_page` 分片文案（本文件用；拆出的构件走同分片的 `ogLIssueT`）。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -1324,12 +1325,21 @@ class _IssuePageState extends State<IssuePage> {
                                 // 无分支信息：用 HEAD（GitHub 解析成默认分支），
                                 // 至少相对链接 / 锚点能打开而不是弹"链接无效"。
                                 linkBase: githubBlobBase(widget.fullName),
+                                // 正文里的相对图（`![](docs/a.png)`）按仓库 raw 取，
+                                // 否则一律退化成一串「（图：a.png）」文案。
+                                imageBase: githubRawBase(widget.fullName),
                                 onInvalidLink: (String m) =>
                                     OgLNotifier.of(context).warning(m),
                                 onOpenLink: (Uri uri) {
                                   // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
                                   unawaited(openExternalLink(uri, tag: '议题'));
                                 },
+                                onOpenImage: (BuildContext ctx,
+                                        ReadmeImageSource source,
+                                        String alt,
+                                        String? tag) =>
+                                    showReadmeImageViewer(ctx,
+                                        source: source, alt: alt, heroTag: tag),
                               ),
                             ),
                           ),
@@ -1377,6 +1387,8 @@ class _IssuePageState extends State<IssuePage> {
                   key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
                   child: OgLIssueCommentCard(
                     comment: comment,
+                    // 评论正文同样按仓库 raw 解析相对图（分支未知 → HEAD）。
+                    imageBase: githubRawBase(widget.fullName),
                     isMine: ghLogin(comment) == _viewerLogin &&
                         _viewerLogin.isNotEmpty,
                     canManage: canWrite ||

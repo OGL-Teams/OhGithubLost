@@ -139,5 +139,27 @@ void main() {
           reason: '搜索卡共享图标尺寸应与仓库页一致（OgLIconSize.md）');
       expect(repo.contains('OgLIconSize.md'), isTrue);
     });
+
+    test('gist 图标的两端形态一致（同为裸 Icon · md 尺寸 · onSurfaceVariant）', () {
+      // ★ v29 B10 批2-A（P1-2）：源侧此前是 `OgLTonalIcon`（40dp 音调方形底 +
+      //   20dp 图标）、目标侧是裸 `Icon(size: md)` —— Hero 飞行只淡入目标子控件，
+      //   方形底会在起飞瞬间消失、图标尺寸跳变。两侧必须是同一形态。
+      final String list = _src('gists_page.dart');
+      final String detail = _src('gist_detail_page.dart');
+      final int listTag = list.indexOf('ogLSharedTagGistIcon');
+      final int detailTag = detail.indexOf('ogLSharedTagGistIcon');
+      expect(listTag, greaterThan(0));
+      expect(detailTag, greaterThan(0));
+      final String listAround = list.substring(listTag, listTag + 700);
+      final String detailAround = detail.substring(detailTag, detailTag + 700);
+      expect(listAround.contains('OgLTonalIcon'), isFalse,
+          reason: 'gist 列表行共享图标不得再用带方形底的 OgLTonalIcon');
+      expect(listAround.contains('OgLIconSize.md'), isTrue,
+          reason: 'gist 列表行共享图标尺寸应与详情页一致（OgLIconSize.md）');
+      expect(detailAround.contains('OgLIconSize.md'), isTrue,
+          reason: 'gist 详情页共享图标尺寸必须是 OgLIconSize.md');
+      expect(detailAround.contains('onSurfaceVariant'), isTrue,
+          reason: 'gist 详情页共享图标取 onSurfaceVariant（两端同色）');
+    });
   });
 }

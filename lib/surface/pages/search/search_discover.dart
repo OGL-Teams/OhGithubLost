@@ -26,6 +26,7 @@ import '../../controller/feedback/clipboard_x.dart';
 import '../../controller/feedback/error_presenter.dart';
 import '../../controller/feedback/link_opener.dart';
 import '../../controller/feedback/notifier.dart';
+import '../../controller/feedback/overlays.dart';
 import '../../controller/format/gh_format.dart';
 import '../../controller/state/async_controller.dart';
 import '../../core/i18n/og_l_i18n.dart';
@@ -114,6 +115,37 @@ class _DiscoverPageState extends State<DiscoverPage>
   final Set<String> _starUrls = <String>{};
   int _issuesFilter = 0;
 
+  /// 页面状态版本号：三个 tab 的数据区**壳实例恒定**（见 [_tabPages]），
+  /// 页面 rebuild 不再重建壳的 `build` —— 内容刷新靠这条通知驱动。
+  ///
+  /// ★ v29 b8-C（「动画闪回」根因 1）：`TabBarView` 在父级每次 rebuild 时都会
+  ///   给 `children` 重新套 `KeyedSubtree`（`ensureUniqueKeysForList`）；只要
+  ///   传进去的 widget 实例变了，整页就被**卸载重挂** → 数据区的入场淡入
+  ///   （`OgLReveal`）重播一次。壳实例恒定后这条重播路径不再存在。
+  final ValueNotifier<int> _revision = ValueNotifier<int>(0);
+
+  /// 三个 tab 的数据区壳：**只建一次**（见 [_revision]）。
+  late final List<Widget> _tabPages = <Widget>[
+    _DiscoverTabShell(revision: _revision, builder: _buildFeedTab),
+    _DiscoverTabShell(revision: _revision, builder: _buildRecommendedTab),
+    _DiscoverTabShell(revision: _revision, builder: _buildIssuesTab),
+  ];
+
+  /// 已播过入场的数据区（`feed` / `repos` / `issues`）。
+  ///
+  /// ★ v29 b8-C（根因 2）：入场只在**每个数据区的首个数据帧**播一次；之后无论
+  ///   是刷新、分页追加、切 tab 回来还是别的 rebuild，都按静态渲染
+  ///   （`animateChunks: 0`）。账本放在页面 State 上，而不是只靠
+  ///   `OgLReveal._shown` —— 子树一旦被卸载重挂（划走 tab / 列数变化），
+  ///   子树里的标记就没了，入场会重播。
+  final Set<String> _entranceDone = <String>{};
+
+  /// 入场窗口内的数据区（窗口结束才转静态，避免动画中途被切断）。
+  final Set<String> _entranceLive = <String>{};
+
+  /// 入场窗口计时器（`dispose` 里取消，避免回调持有已卸载的 State）。
+  final Map<String, Timer> _entranceTimers = <String, Timer>{};
+
   @override
   void initState() {
     super.initState();
@@ -163,9 +195,63 @@ class _DiscoverPageState extends State<DiscoverPage>
         _feed ?? _makeFeedController();
     _feed = controller;
     if (mounted) {
-      setState(() {});
+      _update(() {});
     }
     await controller.load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 依赖变化（字号 / 主题 / 语言 / 键盘）→ tab 壳的内容也得重建一次：
+    // 壳实例恒定（见 [_tabPages]），内容模板读的是**本页**的 context。
+    _scheduleTabRefresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant DiscoverPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 父级重建（语言 / 主题 / 换 surface）→ 同样要让壳的内容重建一次
+    // （壳的 widget 实例恒定，父级 rebuild 不会驱动它的 `build`）。
+    _scheduleTabRefresh();
+  }
+
+  /// 下一帧把三个 tab 壳的内容重建一次（不在 build 阶段通知）。
+  void _scheduleTabRefresh() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _revision.value = _revision.value + 1;
+      }
+    });
+  }
+
+  /// 改状态并通知三个 tab 壳重建（替代裸 `setState`；见 [_revision]）。
+  void _update(VoidCallback mutate) {
+    setState(mutate);
+    _revision.value = _revision.value + 1;
+  }
+
+  /// 该数据区此刻是否还要播入场（**每个数据区一生只播一次**）。
+  ///
+  /// 返回 `false` 时调用方传 `animateChunks: 0` → 瀑布流静态渲染，
+  /// 任何 rebuild / 重挂都不会再淡入一遍。
+  bool _entranceActive(BuildContext context, String scope) {
+    if (_entranceDone.contains(scope)) {
+      return false;
+    }
+    if (_entranceLive.add(scope)) {
+      // 首个数据帧：播一次入场。窗口 = 最后一块的错峰延迟 + 一次淡入时长；
+      // 窗口结束后转静态（不 setState —— 下一次 rebuild 自然读到）。
+      final Duration window = OgLAnim.medium(context) +
+          (OgLAnim.staggerOf(context, 3) ?? Duration.zero);
+      _entranceTimers[scope]?.cancel();
+      _entranceTimers[scope] = Timer(window, () {
+        _entranceTimers.remove(scope);
+        _entranceLive.remove(scope);
+        _entranceDone.add(scope);
+      });
+    }
+    return true;
   }
 
   @override
@@ -173,6 +259,11 @@ class _DiscoverPageState extends State<DiscoverPage>
     // 显式移除再释放：ScrollController.dispose() 虽会清监听，但顺序写清楚
     // 可避免以后有人改成复用 controller 时静默泄漏。
     _repoScroll.removeListener(_onRepoScroll);
+    for (final Timer timer in _entranceTimers.values) {
+      timer.cancel();
+    }
+    _entranceTimers.clear();
+    _revision.dispose();
     _tab.dispose();
     _repoScroll.dispose();
     _feed?.dispose();
@@ -205,7 +296,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     _repoError = null;
     final int myGeneration = _repoGeneration;
     if (mounted) {
-      setState(() {});
+      _update(() {});
     }
     try {
       final List<GhRepo> page = await widget.surface.domain.api.searchRepos(
@@ -219,8 +310,25 @@ class _DiscoverPageState extends State<DiscoverPage>
         return;
       }
       if (page.isEmpty) {
+        // ★ v29 b8-C：首页空结果 = 这一维**真没有内容** —— 此时必须清掉旧列表
+        //   （刷新 / 切分类在途时旧卡片仍留着），否则新分类空结果会被旧分类的
+        //   卡片冒充，永远到不了「暂无推荐」。
+        if (_repoPage == 1) {
+          _repos.clear();
+          _readmeOf.clear();
+          _versionOf.clear();
+        }
         _repoDone = true;
       } else {
+        // ★ v29 b8-C：**首页（`_repoPage == 1`）整表替换而不是追加**。
+        //   刷新 / 切分类前不再先 `_repos.clear()` —— 旧卡片在请求在途时
+        //   仍留在屏幕上（不落骨架、不出现「数据 → 骨架 → 数据」的闪回），
+        //   新数据到达后一次换新（旧世代已被 `_repoGeneration` 作废）。
+        if (_repoPage == 1) {
+          _repos.clear();
+          _readmeOf.clear();
+          _versionOf.clear();
+        }
         // 3A-P2-9：跨页漂移会让同一 fullName 出现在两页 → 重复 Hero tag
         //   （debug 断言 / release 错飞）。按 fullName 去重，整页重复则停页。
         final Set<String> seen = _repos.map((GhRepo r) => r.fullName).toSet();
@@ -239,7 +347,7 @@ class _DiscoverPageState extends State<DiscoverPage>
           _repoDone = true;
         }
         if (mounted) {
-          setState(() {});
+          _update(() {});
         }
         // 每页最多 10 个，串行补充即可（避免一次打满 Search 配额）。
         for (final GhRepo repo in page) {
@@ -264,7 +372,7 @@ class _DiscoverPageState extends State<DiscoverPage>
           }
         }
         if (mounted) {
-          setState(() {});
+          _update(() {});
         }
       }
     } on Object catch (error) {
@@ -282,7 +390,7 @@ class _DiscoverPageState extends State<DiscoverPage>
       if (myGeneration == _repoGeneration) {
         _repoLoading = false;
         if (mounted) {
-          setState(() {});
+          _update(() {});
         }
       }
     }
@@ -420,7 +528,7 @@ class _DiscoverPageState extends State<DiscoverPage>
           await widget.surface.domain.api.markNotificationThreadRead(threadId);
           item['unread'] = false;
           if (mounted) {
-            setState(() {});
+            _update(() {});
           }
         } on Object {
           // 标记失败：保留未读状态，下次刷新会如实反映远端。
@@ -593,11 +701,10 @@ class _DiscoverPageState extends State<DiscoverPage>
         physics: OgLAnim.enabled(context)
             ? null
             : const NeverScrollableScrollPhysics(),
-        children: <Widget>[
-          _buildFeedTab(),
-          _buildRecommendedTab(),
-          _buildIssuesTab(),
-        ],
+        // ★ v29 b8-C：传**恒定的壳实例列表**（`_tabPages`）——每次 rebuild 都
+        //   新造子 widget 会让 `TabBarView` 重挂整页，数据区的入场动画随之
+        //   重播（「动画闪回」）。内容刷新由壳监听 `_revision` 驱动。
+        children: _tabPages,
       ),
     );
   }
@@ -623,7 +730,7 @@ class _DiscoverPageState extends State<DiscoverPage>
     if (_markingAllFeed) {
       return;
     }
-    setState(() => _markingAllFeed = true);
+    _update(() => _markingAllFeed = true);
     try {
       await widget.surface.domain.api.markAllNotificationsRead();
       if (!mounted) {
@@ -642,7 +749,7 @@ class _DiscoverPageState extends State<DiscoverPage>
       }
     } finally {
       if (mounted) {
-        setState(() => _markingAllFeed = false);
+        _update(() => _markingAllFeed = false);
       }
     }
   }
@@ -681,6 +788,8 @@ class _DiscoverPageState extends State<DiscoverPage>
   }
 
   /// 瀑布流通用壳：按宽度 / 字号定列数 → 装箱 → 渲染。
+  ///
+  /// [animateChunks] 传 `0` = 静态渲染（入场已播过，见 [_entranceActive]）。
   Widget _waterfall(
     BuildContext context, {
     required List<DiscoverCard> cards,
@@ -696,7 +805,10 @@ class _DiscoverPageState extends State<DiscoverPage>
         final int columns =
             discoverColumnsForWidth(constraints.maxWidth, textScale);
         return DiscoverWaterfall(
-          key: ValueKey<String>('$keyName-$columns'),
+          // ★ v29 b8-C：key **不含列数**（也不含分类）—— 列数/分类一变就换 key
+          //   会让整棵列表重挂，`OgLReveal._shown` 随之清零 → 入场重播
+          //   （窗口变化 / 横竖屏 / 切换分类都会闪一次）。
+          key: ValueKey<String>(keyName),
           controller: controller,
           header: header,
           tail: tailFor?.call(columns),
@@ -769,7 +881,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                   OgLI18n.instance.t('notifications_page', 'filterUnread'),
                 ],
                 onSelect: (int index) {
-                  setState(() => _feedUnreadOnly = index == 1);
+                  _update(() => _feedUnreadOnly = index == 1);
                 },
               ),
             ),
@@ -822,7 +934,9 @@ class _DiscoverPageState extends State<DiscoverPage>
                 return _waterfall(
                   context,
                   keyName: 'feed-waterfall',
-                  animateChunks: 3,
+                  // ★ v29 b8-C：入场只在首个数据帧播一次（刷新 / 过滤 / 任意
+                  //   rebuild 都静态渲染，不再整片重播淡入）。
+                  animateChunks: _entranceActive(context, 'feed') ? 3 : 0,
                   cards: <DiscoverCard>[
                     for (final Map<String, dynamic> item in shown)
                       _feedCardOf(item, textScale),
@@ -862,12 +976,9 @@ class _DiscoverPageState extends State<DiscoverPage>
             ],
             onSelect: (int category) {
               if (category != _repoCategory) {
-                setState(() {
+                _update(() {
                   _repoCategory = category;
                   _repoGeneration++; // ★ B6-A-01：作废在途旧分类请求
-                  _repos.clear();
-                  _readmeOf.clear();
-                  _versionOf.clear();
                   _repoPage = 1;
                   _repoDone = false;
                   _repoError = null;
@@ -876,6 +987,9 @@ class _DiscoverPageState extends State<DiscoverPage>
                   //   列表已清空 → 永远「暂无推荐」。旧请求已被世代作废，
                   //   它的 finally 只复位自己的标志，这里同步解锁。
                   _repoLoading = false;
+                  // ★ v29 b8-C：**不在这里清空 `_repos`** —— 旧分类卡片在
+                  //   请求在途时仍可见（不落骨架、不闪回），首页到达后由
+                  //   `_loadMoreRepos` 整表替换（`_repoPage == 1` 分支）。
                 });
                 unawaited(_loadMoreRepos());
               }
@@ -892,38 +1006,30 @@ class _DiscoverPageState extends State<DiscoverPage>
     );
   }
 
-  /// 下拉刷新推荐列表：快照 → 刷新 → 失败回滚（审计 b1c #8）。
+  /// 下拉刷新推荐列表：**旧列表一直在屏幕上**，首页结果到达后整表替换。
+  ///
+  /// ★ v29 b8-C（「动画闪回」根因 3）：此前这里先 `_repos.clear()` → 主体落到
+  ///   骨架（`_repos.isEmpty && _repoLoading`）→ 数据回来再整片重播入场，
+  ///   一次下拉刷新 = 「数据 → 骨架 → 数据」闪回。与设置页的
+  ///   `loadPending && !isLoaded` 门控同一思路：**只有"还没有任何可展示数据"
+  ///   时才画占位**，已有数据就留到新数据到达。
+  ///   失败时旧列表仍在（无需回滚），错误挂到尾部重试行（`_repoTail`）。
   Future<void> _refreshRepos() async {
-    final List<GhRepo> prevRepos = List<GhRepo>.of(_repos);
-    final Map<String, String> prevReadme = Map<String, String>.of(_readmeOf);
-    final Map<String, String?> prevVersion =
-        Map<String, String?>.of(_versionOf);
-    final int prevPage = _repoPage;
-    final bool prevDone = _repoDone;
     _repoGeneration++; // ★ B6-A-01：作废在途旧页请求
-    _repos.clear();
-    _readmeOf.clear();
-    _versionOf.clear();
     _repoPage = 1;
     _repoDone = false;
+    _repoError = null;
     // ★ 3A-P1-1：在途旧请求已作废，它的 finally 不会复位新世代的
-    //   闸门；不同步解锁，_loadMoreRepos 会被重入闸门直接 return，
-    //   列表永久卡在骨架（与分类分支 1068 行同一坑）。
+    //   闸门；不同步解锁，_loadMoreRepos 会被重入闸门直接 return。
     _repoLoading = false;
     await _loadMoreRepos();
-    if (_repoError != null && _repos.isEmpty) {
-      _repos.addAll(prevRepos);
-      _readmeOf.addAll(prevReadme);
-      _versionOf.addAll(prevVersion);
-      _repoPage = prevPage;
-      _repoDone = prevDone;
-      if (mounted) {
-        setState(() {});
-      }
-    }
   }
 
   /// 推荐 tab 主体：骨架 / 错误 / 空 / 瀑布流四态。
+  ///
+  /// ★ 加载门控（对齐设置页 `loadPending && !isLoaded`）：**只有"还没有任何
+  ///   可展示数据、且加载在途"**才画骨架；已有数据时（刷新 / 切分类在途）
+  ///   旧卡片一直留在屏幕上，新数据到达后由 `_loadMoreRepos` 整表替换。
   Widget _buildRecommendedBody() {
     if (_repos.isEmpty && _repoLoading) {
       return const OgLDiscoverSkeleton(key: ValueKey<String>('repos-skeleton'));
@@ -949,9 +1055,12 @@ class _DiscoverPageState extends State<DiscoverPage>
     ];
     return _waterfall(
       context,
-      keyName: 'repos-$_repoCategory',
+      // ★ v29 b8-C：key 不含分类 —— 切分类时列表原地换内容，不整棵重挂。
+      keyName: 'repos-waterfall',
       controller: _repoScroll,
       cards: cards,
+      // 入场只播一次（首次数据帧）；刷新 / 分页追加 / 切分类都静态。
+      animateChunks: _entranceActive(context, 'repos') ? 2 : 0,
       tailFor: _repoTail,
     );
   }
@@ -981,8 +1090,11 @@ class _DiscoverPageState extends State<DiscoverPage>
   }
 
   /// 推荐卡片长按菜单：打开仓库 / 复制克隆地址 / 在浏览器打开。
+  ///
+  /// ★ v29 B10 批2-A（P0-5）：此前是裸 `showModalBottomSheet`（进出场时长由
+  ///   框架控制器决定，M0 下仍会动），改走 [ogLShowSheet]（按动效档位给时长）。
   Future<void> _showRepoActions(BuildContext context, GhRepo repo) async {
-    final String? action = await showModalBottomSheet<String>(
+    final String? action = await ogLShowSheet<String>(
       context: context,
       builder: (BuildContext sheetContext) => SafeArea(
         child: Column(
@@ -1090,7 +1202,7 @@ class _DiscoverPageState extends State<DiscoverPage>
               _issuesFilterLabel(2),
             ],
             onSelect: (int filter) {
-              setState(() => _issuesFilter = filter);
+              _update(() => _issuesFilter = filter);
             },
           ),
           if (_issuesStarFailed)
@@ -1129,7 +1241,9 @@ class _DiscoverPageState extends State<DiscoverPage>
                         return _waterfall(
                           context,
                           keyName: 'issues-waterfall',
-                          animateChunks: 3,
+                          // ★ v29 b8-C：入场只在首个数据帧播一次。
+                          animateChunks:
+                              _entranceActive(context, 'issues') ? 3 : 0,
                           cards: <DiscoverCard>[
                             for (final Map<String, dynamic> item in shown)
                               _issueCardOf(item, textScale),
@@ -1149,5 +1263,46 @@ class _DiscoverPageState extends State<DiscoverPage>
       2 => _starUrls.contains(url) && !_mineUrls.contains(url),
       _ => true,
     };
+  }
+}
+
+/// 发现页一个 tab 的**数据区壳**（实例恒定，见 `_DiscoverPageState._revision`）。
+///
+/// 为什么需要这层壳（v29 b8-C「动画闪回」根因）：
+/// - `TabBarView` 每次父级 rebuild 都会给 `children` 重新套
+///   `KeyedSubtree`（`ensureUniqueKeysForList`）；传进去的 widget 实例一变，
+///   整页就被卸载重挂 → 数据区的入场淡入（`OgLReveal`）**重播**；
+/// - `TabBarView` 还会销毁不可见的标签页（页面里其它同款注释可证）——
+///   切走再切回来同样是重挂 + 重播。
+///
+/// 因此壳实例只在 `initState` 建一次（`_tabPages`），内容由 `revision` 驱动
+/// 重建；同时用 `AutomaticKeepAliveClientMixin` 让划走的 tab 不被销毁
+/// （切回来不重播，也保住滚动位置与卡片展开态）。
+class _DiscoverTabShell extends StatefulWidget {
+  const _DiscoverTabShell({required this.revision, required this.builder});
+
+  /// 页面状态版本号（页面 `_update` 时 +1）。
+  final ValueNotifier<int> revision;
+
+  /// 内容构建器（`_buildFeedTab` / `_buildRecommendedTab` / `_buildIssuesTab`）。
+  final Widget Function() builder;
+
+  @override
+  State<_DiscoverTabShell> createState() => _DiscoverTabShellState();
+}
+
+class _DiscoverTabShellState extends State<_DiscoverTabShell>
+    with AutomaticKeepAliveClientMixin<_DiscoverTabShell> {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: widget.revision,
+      builder: (BuildContext context, int revision, Widget? child) =>
+          widget.builder(),
+    );
   }
 }

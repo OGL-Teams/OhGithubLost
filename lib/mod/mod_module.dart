@@ -1,7 +1,7 @@
 /// L2 领域级 · Mod 扩展宿主模块（`ModLayerModule`）。
 ///
 /// ## 分层归属（v28.3 起）
-/// 规划文档（`docs/plans/PERMISSION_GATEWAY_SPEC.md` §2.1 / §6.2）把 Mod 宿主定在
+/// 规划文档（`archive/plans/PERMISSION_GATEWAY_SPEC.md` §2.1 / §6.2）把 Mod 宿主定在
 /// **L2.5 扩展宿主层**。v28.3 起 `lib/kernel/contract/module.dart` 的 [ModuleLayer]
 /// 已新增 `mod` 一档（位于 `domain` 与 `surface` 之间），本模块随之以
 /// `ModuleLayer.mod` 与 `mod.host` 正式落地，不再借用 `surface` 层。

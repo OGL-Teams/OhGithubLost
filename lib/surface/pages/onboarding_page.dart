@@ -27,6 +27,7 @@ import '../controller/permissions.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/async/skeleton.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -414,9 +415,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
           else if (_infos == null)
             const Padding(
               padding: EdgeInsets.all(OgLSpace.xl),
+              // 真实内容 = 权限卡（surfaceContainerLow 卡片 + 音调方块 40 +
+              // 标题 + 说明行）。
               child: Align(
-                  alignment: Alignment.topCenter,
-                  child: OgLAsyncSkeleton(rows: 4)),
+                alignment: Alignment.topCenter,
+                child: OgLSkeletonCards(
+                  cards: 3,
+                  leading: true,
+                  leadingRadius: OgLRadius.cMd,
+                  lines: 1,
+                  padding: EdgeInsets.zero,
+                ),
+              ),
             )
           else
             for (final OgLPermissionInfo info in _infos!)

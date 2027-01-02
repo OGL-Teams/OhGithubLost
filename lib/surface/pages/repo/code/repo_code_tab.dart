@@ -908,8 +908,10 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
                 if (_entries.items.isEmpty && _entries.loading) {
                   // 批 1b：目录列表加载骨架化。
                   return const Align(
-                      alignment: Alignment.topCenter,
-                      child: OgLAsyncSkeleton(rows: 4));
+                    alignment: Alignment.topCenter,
+                    // 真实行 = OgLListRow（音调图标 40 + 等宽标题 + 大小副标题）。
+                    child: OgLAsyncSkeleton(rows: 4, showLeading: true),
+                  );
                 }
                 if (_entries.items.isEmpty && _entries.error != null) {
                   return OgLAsyncErrorPane(

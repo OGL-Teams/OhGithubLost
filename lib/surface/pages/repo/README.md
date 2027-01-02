@@ -1,6 +1,6 @@
 # `repo/` — 仓库页 Feature Slice
 
-`repo_page.dart` 按职责拆出的切片（总纲 §6.1 / `docs/plans/ARCHITECTURE_REORG_PLAN.md`）。
+`repo_page.dart` 按职责拆出的切片（总纲 §6.1 / `archive/plans/ARCHITECTURE_REORG_PLAN.md`）。
 当前 `repo_page.dart` 约 1.16k 行，仍含 `_RepoPageState`、`_RepoTabBar`、`_TagsTab`。
 
 | 文件 | 内容 |

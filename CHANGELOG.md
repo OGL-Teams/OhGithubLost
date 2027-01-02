@@ -7,7 +7,7 @@
 >   Line-by-line bilingual entries apply from 12.6.0 LTS onward; earlier entries remain Chinese-only as historical record.
 > - 未发布 / 跳过的版本按「跳过原因 + 并入目标」模板登记；跳过版本不建 `release_notes/` 文件。
 >   Skipped versions use the skip template; they get no release_notes file.
-> - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
+> - 断言纪律见 `archive/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
 ## 29.0.1（2027-01-02）
@@ -1314,7 +1314,7 @@
   Added five user-visible quality gates wired into CI: `ux_copy_audit`, `log_fidelity_audit`, `size_audit`, `readme_fact_audit`, `docs_audit`.
 - `ui_audit` 新增规则：禁用 MD2 形态组件（`BottomNavigationBar` / `ElevatedButton` / `RaisedButton`）与裸 `selectedFontSize` / `unselectedFontSize`。
   `ui_audit` now bans MD2-form components and bare selected/unselected font sizes.
-- 新增深度审计报告 `docs/audits/DEEP_AUDIT_2026-12-11.md`（276 行）与重构计划 `docs/plans/V18_REFACTOR_PLAN.md`（245 行），并更新 `docs/AUDIT_INDEX.md` 与 `docs/README.md`。
+- 新增深度审计报告 `archive/audits/DEEP_AUDIT_2026-12-11.md`（276 行）与重构计划 `archive/plans/V18_REFACTOR_PLAN.md`（245 行），并更新 `docs/AUDIT_INDEX.md` 与 `docs/README.md`。
   Added the deep-audit report and the v18 refactoring plan, with the audit index and doc index updated.
 - 新增 `AGENTS.md` 门禁清单条目与 `docs/guides/GATES_REFERENCE.md` 的 1b 小节说明。
   Added gate-list entries in `AGENTS.md` and the new section in the gate reference.
@@ -1456,7 +1456,7 @@
   Gate paths synced to the new locations; the gate meta-verification is green again.
 - 版本号升至 17.2.0（17.2.0+172000），`CHANGELOG.md` 与 `release_notes/v17.2.0.md` 补入本版说明。
   Version bumped to 17.2.0 (17.2.0+172000); changelog and release notes updated.
-- 更新日志体例与版本索引收口：`changed/releases.json` 补齐 v17 系列条目；`CHANGELOG.md` 补入体例与追溯边界声明、正式版标注与跳过模板统一、17.0.0 条目双语补齐；新增 `docs/audits/CHANGELOG_AUDIT.md`（断言纪律：先登记证据，后发布）。
+- 更新日志体例与版本索引收口：`changed/releases.json` 补齐 v17 系列条目；`CHANGELOG.md` 补入体例与追溯边界声明、正式版标注与跳过模板统一、17.0.0 条目双语补齐；新增 `archive/audits/CHANGELOG_AUDIT.md`（断言纪律：先登记证据，后发布）。
   Changelog conventions and release index consolidated: `releases.json` gains the v17 entries, `CHANGELOG.md` gains its convention statement, stable marking and skip template, the 17.0.0 entry becomes bilingual, and a changelog audit report with claim discipline is added.
 - 保留：语法高亮渲染器、多行编辑器、分块日志、共享标题过渡（MD3 无对应物，外壳仍为 MD3）；`ScrollAwareAction` 靠边 FAB 与动效分档制保留，视觉与转场容器改用 MD3 原生。
   Kept: the syntax-highlighting renderer, multi-line editor, chunked log body and shared-title transition, plus the scroll-aware FAB and motion tiering on native MD3 visuals.

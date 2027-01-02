@@ -1,7 +1,7 @@
 /// L0 内核级 · **统一错误模型**（架构升级 v2 · §2.2）。
 ///
 /// 目标：全项目的错误只分两类——
-/// - **业务可预期失败**：用 `DomainResult`（domain 层，见 `docs/plans/LAYER_COLLABORATION_SPEC.md` §4）表达；
+/// - **业务可预期失败**：用 `DomainResult`（domain 层，见 `archive/plans/LAYER_COLLABORATION_SPEC.md` §4）表达；
 /// - **异常 / 错误对象**：实现 [OgLError]，让上层不需要 `switch` 具体异常类型就能
 ///   拿到稳定错误码、本地化键、可重试性与（脱敏后的）结构化详情。
 ///

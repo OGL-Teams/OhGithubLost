@@ -64,7 +64,7 @@ L.append('| `release_notes/v*.md` | 用户 · Release 页 | 中英逐条对照 �
 L.append('| `CHANGELOG.md` | 贡献者 | 版本倒序 · 中英对照要点 |')
 L.append('| `changed/_content/v*.md` | 使用者 · 官网 | 中文书面语 · 用户可感知变化 |')
 L.append('| `docs/` 顶层 | 贡献者 · 审阅者 | 长期规范 · 总索引 |')
-L.append('| `docs/audits/` · `docs/archive/` | 审阅者 · 追溯者 | 审计报告（按时间分代） |')
+L.append('| `archive/audits/` · `archive/legacy/` | 审阅者 · 追溯者 | 审计报告（按时间分代） |')
 L.append('')
 L.append('## 维护 / Maintenance')
 L.append('')

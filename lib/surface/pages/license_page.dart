@@ -26,12 +26,16 @@ import '../controller/feedback/notifier.dart';
 import '../controller/format/project_info.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../view/async/progress_ring.dart';
+import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+
+/// 许可证正文里参与入场动画的段落数上限（长列表不逐段错峰）。
+const int _kRevealBodyParagraphs = 4;
 
 /// 取 `settings` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -157,12 +161,26 @@ class _LicensePageState extends State<OgLLicensePage> {
                       ),
                     ),
                   )
-                : _body(theme),
+                : _body(context, theme),
       ),
     );
   }
 
-  Widget _body(ThemeData theme) {
+  Widget _body(BuildContext context, ThemeData theme) {
+    // 头部（声明 + 标识卡）+ 前几段正文参与入场；许可证全文是**长列表**，
+    // 逐段错峰会挂几十个延时项 → 其余段落直接静态上屏（按档位限项）。
+    final List<Widget> head = <Widget>[
+      if (widget.showDisclaimer) ...<Widget>[
+        _disclaimer(theme),
+        const SizedBox(height: OgLSpace.md),
+      ],
+      _idCard(theme),
+      const SizedBox(height: OgLSpace.lg),
+    ];
+    final List<Widget> paragraphs = _render(theme, _text);
+    final int revealed = paragraphs.length < _kRevealBodyParagraphs
+        ? paragraphs.length
+        : _kRevealBodyParagraphs;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         OgLSpace.lg,
@@ -171,13 +189,11 @@ class _LicensePageState extends State<OgLLicensePage> {
         OgLSpace.xxl,
       ),
       children: <Widget>[
-        if (widget.showDisclaimer) ...<Widget>[
-          _disclaimer(theme),
-          const SizedBox(height: OgLSpace.md),
-        ],
-        _idCard(theme),
-        const SizedBox(height: OgLSpace.lg),
-        ..._render(theme, _text),
+        ...OgLRevealList.of(
+          context,
+          <Widget>[...head, ...paragraphs.take(revealed)],
+        ),
+        ...paragraphs.skip(revealed),
       ],
     );
   }

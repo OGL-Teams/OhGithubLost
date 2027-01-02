@@ -15,6 +15,7 @@
 library;
 
 import '../../../core/i18n/og_l_i18n.dart';
+import 'readme_html.dart';
 
 /// 取 `common` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -591,6 +592,109 @@ ReadmeSanitizeResult _sanitize(
     keptChars: md.length,
     totalChars: totalChars,
   );
+}
+
+/// 把 README 原文切成「Markdown 文本块 / HTML 图片块」两类段落（围栏感知）。
+///
+/// 为什么要先切：`<div align="center">` + 多张 `<img width="250">` 是 README
+/// 最常见的排版，而净化会把 `<img>` 拍平成 `![]()` —— **宽度与并排关系随之
+/// 丢失**。这里在**净化之前**把"纯 `<img>` 行"整段摘成
+/// [ReadmeBlock.images]，其余文本照常交给 [sanitizeReadme]。
+///
+/// 三条纪律：
+/// 1. 围栏内（代码块）原样保留，绝不当图片行切出来；
+/// 2. 容器行（`<p align="center">` / `</div>` / `<br>`）不进正文，只用来
+///    记住后续图片块是否居中（栈按开闭标签配对，乱序也不会崩）；
+/// 3. 多行注释（`<!-- … -->`）整段跳过，不让注释里的 `<img>` 变成图。
+List<ReadmeBlock> splitReadmeBlocks(String source) {
+  final List<ReadmeBlock> blocks = <ReadmeBlock>[];
+  final List<String> md = <String>[];
+  final List<bool> centerStack = <bool>[];
+  List<ReadmeHtmlImage>? images;
+  bool center = false;
+  bool inComment = false;
+
+  void flushImages() {
+    final List<ReadmeHtmlImage>? list = images;
+    if (list != null && list.isNotEmpty) {
+      blocks.add(ReadmeBlock.images(list, center: center));
+    }
+    images = null;
+    center = false;
+  }
+
+  void flushMd() {
+    if (md.isEmpty) {
+      return;
+    }
+    final String text = md.join('\n');
+    md.clear();
+    if (text.trim().isEmpty) {
+      return; // 纯空白块：不产段（否则渲染层会多出一个空 `MarkdownBody`）
+    }
+    blocks.add(ReadmeBlock.markdown(text));
+  }
+
+  for (final _Chunk chunk in _chunkByFence(source)) {
+    if (chunk.code) {
+      flushImages();
+      md.addAll(chunk.lines);
+      final String? closing = chunk.unclosedFence;
+      if (closing != null) {
+        md.add(closing); // 未闭合围栏自动闭合（与净化管线同口径）
+      }
+      continue;
+    }
+    for (final String rawLine in chunk.lines.join('\n').split('\n')) {
+      final String line = rawLine.trim();
+      if (inComment) {
+        if (line.contains('-->')) {
+          inComment = false;
+        }
+        continue;
+      }
+      if (line.contains('<!--') && !line.contains('-->')) {
+        inComment = true;
+        continue;
+      }
+      if (line.isEmpty) {
+        flushImages();
+        md.add('');
+        continue;
+      }
+      if (isReadmeHtmlImageLine(line)) {
+        final List<ReadmeHtmlImage> parsed = parseReadmeHtmlImages(line);
+        if (parsed.isEmpty) {
+          continue;
+        }
+        flushMd();
+        images ??= <ReadmeHtmlImage>[];
+        center =
+            center || centerStack.contains(true) || readmeRequestsCenter(line);
+        images!.addAll(parsed);
+        continue;
+      }
+      if (isReadmeHtmlWrapperLine(line)) {
+        // 容器行：不进正文（净化也会剥掉），但要记住它是否要求居中。
+        final ({String name, bool closing})? tag = readmeWrapperTag(line);
+        if (tag != null) {
+          if (tag.closing) {
+            if (centerStack.isNotEmpty) {
+              centerStack.removeLast();
+            }
+          } else {
+            centerStack.add(readmeRequestsCenter(line));
+          }
+        }
+        continue;
+      }
+      flushImages();
+      md.add(rawLine.trimRight());
+    }
+  }
+  flushImages();
+  flushMd();
+  return blocks;
 }
 
 /// 把原文净化成"手机友好"的 Markdown（兼容旧签名的字符串版）。

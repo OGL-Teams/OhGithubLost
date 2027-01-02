@@ -11,7 +11,7 @@ release_notes/ 现已按 docs/DOCUMENT_STYLE.md 的最新体例重整
 不联网、不写任何文件。CI / 定时任务即便误触发也无害。
 
 此外，本脚本历史上存在 P1-4：tag 已含 `v` 前缀，再拼 `v%s.md` 会生成
-`vv<tag>.md` 双前缀文件（见 docs/audits/FUNC_AUDIT/5-C-workflows.md）。
+`vv<tag>.md` 双前缀文件（见 archive/audits/FUNC_AUDIT/5-C-workflows.md）。
 如确需从线上重建正文，须同时修复该文件名 bug 并人工复核后再显式启用。
 
 用法：

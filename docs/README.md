@@ -12,10 +12,10 @@
 | 目录 / Directory | 职责 / Responsibility | 读者 / Audience |
 | --- | --- | --- |
 | `docs/` 顶层 / Top level | 长期规范与总索引：本文件、`ARCHITECTURE.md`、`QUALITY_STANDARD.md`、`CONSISTENCY.md`、`DOCUMENT_STYLE.md`、`AUDIT_INDEX.md`、`AUDIT_PLAN.md` / Normative contracts and master indexes | 贡献者、审阅者 / Contributors, reviewers |
-| [`docs/archive/`](archive/) | 历史一次性审计报告与修复笔记（结论有日期，按契约不改写） / Historical one-shot audits and fix notes (dated, not rewritten) | 追溯者 / Historians |
-| [`docs/audits/`](audits/) | 近期系统性审计：任务书、报告、席位审计子目录 / Recent systematic audits: briefs, reports, seat-level audit subtrees | 审阅者 / Reviewers |
-| [`docs/plans/`](plans/) | 已完成或过期计划、任务书、状态快照 / Completed or superseded plans, briefs, status snapshots | 贡献者 / Contributors |
 | [`docs/guides/`](guides/) | 使用与运维手册、参考与操作指南 / User-facing and operations guides, references and how-tos | 使用者、运维者 / Users, operators |
+| [`docs/plans/`](plans/) | 仍在用的计划与设计规范（v29 计划、权限网关规范、层级协作规范） / Live plans and design specs | 贡献者 / Contributors |
+| [`docs/audits/`](audits/) | 仍在引用的审计目录（当前仅 `audit16/`） / Audit subtree still cited (only `audit16/` today) | 审阅者 / Reviewers |
+| [`archive/`](../archive/) | **历史快照归档（仓库根，不进 `docs/`）**：`legacy/` = 旧一次性审计与修复笔记、`audits/` = 旧系统性审计、`plans/` = 旧计划与任务书。结论有日期，按契约不改写 / Frozen snapshots outside `docs/` | 追溯者 / Historians |
 
 ## 规范 / Normative（长期裁决依据，本域最高权威）
 
@@ -58,40 +58,58 @@
 | [`fonts.md`](guides/fonts.md) | 字体决策记录 / Historical decision | 🕒 |
 | [`REPO_HYGIENE.md`](guides/REPO_HYGIENE.md) | 文档整理报告 / Historical report | 🕒 含勘误注记 |
 
-## 计划与状态 / Plans & Status（`plans/`，一次性或周期性产物）
+## 计划与状态 / Plans & Status（在用 → `plans/`，历史 → [`archive/plans/`](../archive/plans/)）
+
+在用：
 
 | 文件 | 类型 / Type | 状态 / Status |
 | --- | --- | --- |
-| [`FOUR_RELEASE_ROADMAP.md`](plans/FOUR_RELEASE_ROADMAP.md) | v13.x→v14 发布路线（操作计划） / Plan | 🕒 2026-11-19 |
-| [`TAGS_FEATURE_PLAN.md`](plans/TAGS_FEATURE_PLAN.md) | Tags 功能分层计划 / Plan | ✅ 双语正式 |
-| [`WEB_LITE_PLAN.md`](plans/WEB_LITE_PLAN.md) | Web 版裁剪方案 / Plan | ✅ |
-| [`LTS_1260_CHECKLIST.md`](plans/LTS_1260_CHECKLIST.md) | LTS 12.6.0 验收清单 / Checklist | 🕒 发布前快照 |
-| [`CONVERGENCE_STATUS.md`](plans/CONVERGENCE_STATUS.md) | 待收敛条现状总表 / Status snapshot | 🕒 实测快照 |
-| [`MD1_REWRITE_SPEC.md`](plans/MD1_REWRITE_SPEC.md) · [`MD1_REWRITE_PROGRESS.md`](plans/MD1_REWRITE_PROGRESS.md) | MD1 重写规范与进度（**v17 已退役**：MD1→MD3+HIG，见设计宪法） / Spec and progress (**retired in v17**) | 🕒 |
-| [`MD3_SEAT_A_PROGRESS.md`](plans/MD3_SEAT_A_PROGRESS.md) · [`MD3_SEAT_B_TASK.md`](plans/MD3_SEAT_B_TASK.md) · [`MD3_SEAT_B_PROGRESS.md`](plans/MD3_SEAT_B_PROGRESS.md) · [`MD3_SEAT_C_TASK.md`](plans/MD3_SEAT_C_TASK.md) | MD3 迁移席位任务书与进度（v17 执行记录） / MD3 migration seat briefs and progress | 🕒 |
-| [`MD2_MIGRATION_BRIEF.md`](plans/MD2_MIGRATION_BRIEF.md) · [`MD2_MIGRATION_REPORT.md`](plans/MD2_MIGRATION_REPORT.md) | MD2 迁移任务书与报告（**v17 已超越**：MD2→MD3+HIG） / Brief and report (**superseded in v17**) | 🕒 |
-| [`I18N_AUTONOMOUS_STATE.md`](plans/I18N_AUTONOMOUS_STATE.md) · [`I18N_DELTA_BRIEF.md`](plans/I18N_DELTA_BRIEF.md) · [`I18N_SHARD_TRANSLATION_BRIEF.md`](plans/I18N_SHARD_TRANSLATION_BRIEF.md) | i18n 迭代状态与子代理任务书 / State and briefs | 🕒 |
-| [`UX_STABILITY_PLAN.md`](plans/UX_STABILITY_PLAN.md) · [`UX_CROSS_AUDIT_BRIEF.md`](plans/UX_CROSS_AUDIT_BRIEF.md) · [`UI_POLISH_EXEC_BRIEF.md`](plans/UI_POLISH_EXEC_BRIEF.md) | UX 稳定性与打磨任务书 / Plans and briefs | 🕒 |
-| [`FIX_ROUND_3_BRIEF.md`](plans/FIX_ROUND_3_BRIEF.md) · [`FIX_ROUND_3_REPORT.md`](plans/FIX_ROUND_3_REPORT.md) · [`UX_FIX_AGENT_RULES.md`](plans/UX_FIX_AGENT_RULES.md) | 修复任务书与纪律 / Fix briefs and rules | 🕒 |
+| [`V29_PLAN.md`](plans/V29_PLAN.md) | v29 UI 迭代 + 7×3 全量审计 + 发布计划 / Plan | ✅ 进行中（v29.0.1） |
+| [`PERMISSION_GATEWAY_SPEC.md`](plans/PERMISSION_GATEWAY_SPEC.md) | 权限网关规范（`lib/mod` 契约，preview） / Spec | ✅ preview |
+| [`LAYER_COLLABORATION_SPEC.md`](plans/LAYER_COLLABORATION_SPEC.md) | 层级协作协议规范（`lib/kernel/contract` 契约） / Spec | ✅ |
 
-## 系统性审计 / Systematic audits（`audits/`）
+历史（一次性产物，已迁出主仓，按契约不改写）：
+
+| 文件 | 类型 / Type | 状态 / Status |
+| --- | --- | --- |
+| [`FOUR_RELEASE_ROADMAP.md`](../archive/plans/FOUR_RELEASE_ROADMAP.md) | v13.x→v14 发布路线（操作计划） / Plan | 🕒 2026-11-19 |
+| [`TAGS_FEATURE_PLAN.md`](../archive/plans/TAGS_FEATURE_PLAN.md) | Tags 功能分层计划 / Plan | ✅ 双语正式 |
+| [`WEB_LITE_PLAN.md`](../archive/plans/WEB_LITE_PLAN.md) | Web 版裁剪方案 / Plan | ✅ |
+| [`LTS_1260_CHECKLIST.md`](../archive/plans/LTS_1260_CHECKLIST.md) | LTS 12.6.0 验收清单 / Checklist | 🕒 发布前快照 |
+| [`CONVERGENCE_STATUS.md`](../archive/plans/CONVERGENCE_STATUS.md) | 待收敛条现状总表 / Status snapshot | 🕒 实测快照 |
+| [`MD1_REWRITE_SPEC.md`](../archive/plans/MD1_REWRITE_SPEC.md) · [`MD1_REWRITE_PROGRESS.md`](../archive/plans/MD1_REWRITE_PROGRESS.md) | MD1 重写规范与进度（**v17 已退役**：MD1→MD3+HIG，见设计宪法） / Spec and progress (**retired in v17**) | 🕒 |
+| [`MD3_SEAT_A_PROGRESS.md`](../archive/plans/MD3_SEAT_A_PROGRESS.md) · [`MD3_SEAT_B_TASK.md`](../archive/plans/MD3_SEAT_B_TASK.md) · [`MD3_SEAT_B_PROGRESS.md`](../archive/plans/MD3_SEAT_B_PROGRESS.md) · [`MD3_SEAT_C_TASK.md`](../archive/plans/MD3_SEAT_C_TASK.md) | MD3 迁移席位任务书与进度（v17 执行记录） / MD3 migration seat briefs and progress | 🕒 |
+| [`MD2_MIGRATION_BRIEF.md`](../archive/plans/MD2_MIGRATION_BRIEF.md) · [`MD2_MIGRATION_REPORT.md`](../archive/plans/MD2_MIGRATION_REPORT.md) | MD2 迁移任务书与报告（**v17 已超越**：MD2→MD3+HIG） / Brief and report (**superseded in v17**) | 🕒 |
+| [`I18N_AUTONOMOUS_STATE.md`](../archive/plans/I18N_AUTONOMOUS_STATE.md) · [`I18N_DELTA_BRIEF.md`](../archive/plans/I18N_DELTA_BRIEF.md) · [`I18N_SHARD_TRANSLATION_BRIEF.md`](../archive/plans/I18N_SHARD_TRANSLATION_BRIEF.md) | i18n 迭代状态与子代理任务书 / State and briefs | 🕒 |
+| [`UX_STABILITY_PLAN.md`](../archive/plans/UX_STABILITY_PLAN.md) · [`UX_CROSS_AUDIT_BRIEF.md`](../archive/plans/UX_CROSS_AUDIT_BRIEF.md) · [`UI_POLISH_EXEC_BRIEF.md`](../archive/plans/UI_POLISH_EXEC_BRIEF.md) | UX 稳定性与打磨任务书 / Plans and briefs | 🕒 |
+| [`FIX_ROUND_3_BRIEF.md`](../archive/plans/FIX_ROUND_3_BRIEF.md) · [`FIX_ROUND_3_REPORT.md`](../archive/plans/FIX_ROUND_3_REPORT.md) · [`UX_FIX_AGENT_RULES.md`](../archive/plans/UX_FIX_AGENT_RULES.md) | 修复任务书与纪律 / Fix briefs and rules | 🕒 |
+
+## 系统性审计 / Systematic audits（在用 → `audits/`，历史 → [`archive/audits/`](../archive/audits/)）
+
+在用：
 
 | 文件 / File | 类型 / Type | 状态 / Status |
 | --- | --- | --- |
-| [`DEEP_AUDIT_2026-12-11.md`](audits/DEEP_AUDIT_2026-12-11.md) | v18 全面审计（架构 / UX / UI / 门禁盲区） / v18 deep audit | ✅ 2026-12-11 |
-| [`FUNC_AUDIT_BRIEF.md`](audits/FUNC_AUDIT_BRIEF.md) · [`FUNC_AUDIT_REPORT.md`](audits/FUNC_AUDIT_REPORT.md) · [`FUNC_AUDIT/`](audits/FUNC_AUDIT/) | 功能交叉审计 / Functional cross-audit | 🕒 |
-| [`UI_AUDIT_V2_BRIEF.md`](audits/UI_AUDIT_V2_BRIEF.md) · [`UI_AUDIT_V2_REPORT.md`](audits/UI_AUDIT_V2_REPORT.md) · [`UI_AUDIT_V2/`](audits/UI_AUDIT_V2/) | UI 深度复审 / UI deep review | 🕒 |
-| [`TEN_BATCH_AUDIT_REPORT.md`](audits/TEN_BATCH_AUDIT_REPORT.md) · [`TEN_BATCH_FIX_REPORT.md`](audits/TEN_BATCH_FIX_REPORT.md) | 十批审计与修复报告 / Ten-batch audit and fix | 🕒 |
-| [`UX_WRITING_AUDIT.md`](audits/UX_WRITING_AUDIT.md) · [`DOCS_CONTENT_AUDIT.md`](audits/DOCS_CONTENT_AUDIT.md) | UX 文案与文档内容审计 / Writing and docs audits | 🕒 |
-| [`MD3_AUDIT.md`](audits/MD3_AUDIT.md) · [`MD3_AUDIT_V2.md`](audits/MD3_AUDIT_V2.md) | MD3 合规审计 / MD3 compliance audits | 🕒 |
-| [`UI_AUDIT_B1_A_DENSITY.md`](audits/UI_AUDIT_B1_A_DENSITY.md) · [`UI_AUDIT_B1_C_CONSISTENCY.md`](audits/UI_AUDIT_B1_C_CONSISTENCY.md) · [`UX_CROSS_AUDIT/`](audits/UX_CROSS_AUDIT/) | 批 1 与 UX 交叉审计 / Batch 1 and UX cross-audit | 🕒 |
-| [`audit15/`](audits/audit15/README.md) | audit15 强化工作流全仓审计（7 批 × 3 视角，批 1–5 已收口，批 6/7 未执行） / audit15 hardened-workflow audit | 🕒 2026-12-27 – 28 |
+| [`audit16/`](audits/audit16/README.md) | audit16 层级功能拟合审计（6 个自动判定，已结案） / Layer-fit audit | ✅ 结案 |
 
-## 审计档案 / Audit archive（`archive/`，历史记录，按契约不改写）
+历史（已迁至 [`archive/audits/`](../archive/audits/)）：
+
+| 文件 / File | 类型 / Type | 状态 / Status |
+| --- | --- | --- |
+| [`DEEP_AUDIT_2026-12-11.md`](../archive/audits/DEEP_AUDIT_2026-12-11.md) | v18 全面审计（架构 / UX / UI / 门禁盲区） / v18 deep audit | ✅ 2026-12-11 |
+| [`FUNC_AUDIT_BRIEF.md`](../archive/audits/FUNC_AUDIT_BRIEF.md) · [`FUNC_AUDIT_REPORT.md`](../archive/audits/FUNC_AUDIT_REPORT.md) · [`FUNC_AUDIT/`](../archive/audits/FUNC_AUDIT/) | 功能交叉审计 / Functional cross-audit | 🕒 |
+| [`UI_AUDIT_V2_BRIEF.md`](../archive/audits/UI_AUDIT_V2_BRIEF.md) · [`UI_AUDIT_V2_REPORT.md`](../archive/audits/UI_AUDIT_V2_REPORT.md) · [`UI_AUDIT_V2/`](../archive/audits/UI_AUDIT_V2/) | UI 深度复审 / UI deep review | 🕒 |
+| [`TEN_BATCH_AUDIT_REPORT.md`](../archive/audits/TEN_BATCH_AUDIT_REPORT.md) · [`TEN_BATCH_FIX_REPORT.md`](../archive/audits/TEN_BATCH_FIX_REPORT.md) | 十批审计与修复报告 / Ten-batch audit and fix | 🕒 |
+| [`UX_WRITING_AUDIT.md`](../archive/audits/UX_WRITING_AUDIT.md) · [`DOCS_CONTENT_AUDIT.md`](../archive/audits/DOCS_CONTENT_AUDIT.md) | UX 文案与文档内容审计 / Writing and docs audits | 🕒 |
+| [`MD3_AUDIT.md`](../archive/audits/MD3_AUDIT.md) · [`MD3_AUDIT_V2.md`](../archive/audits/MD3_AUDIT_V2.md) | MD3 合规审计 / MD3 compliance audits | 🕒 |
+| [`UI_AUDIT_B1_A_DENSITY.md`](../archive/audits/UI_AUDIT_B1_A_DENSITY.md) · [`UI_AUDIT_B1_C_CONSISTENCY.md`](../archive/audits/UI_AUDIT_B1_C_CONSISTENCY.md) · [`UX_CROSS_AUDIT/`](../archive/audits/UX_CROSS_AUDIT/) | 批 1 与 UX 交叉审计 / Batch 1 and UX cross-audit | 🕒 |
+| [`audit15/`](../archive/audits/audit15/README.md) | audit15 强化工作流全仓审计（7 批 × 3 视角，批 1–5 已收口，批 6/7 未执行） / audit15 hardened-workflow audit | 🕒 2026-12-27 – 28 |
+
+## 审计档案 / Audit archive（[`archive/`](../archive/README.md)，历史记录，按契约不改写）
 
 九批 + 规范专项 + 批外专项：见 [`AUDIT_INDEX.md`](AUDIT_INDEX.md)（`audit_b1_*` … `audit_b8_*`、`audit_spec_*`、`postrelease_*`、`audit_ui_full.md`、`audit_206.md` 等）；
-批外修复笔记：[`discover_polish_notes.md`](archive/discover_polish_notes.md)、[`download_fix_notes.md`](archive/download_fix_notes.md)；遗留待办：[`5layer-audit-todo.md`](archive/5layer-audit-todo.md)；
-i18n 一次性报告：[`i18n_delta_report.md`](archive/i18n_delta_report.md)、[`i18n_polish_report.md`](archive/i18n_polish_report.md)、[`i18n_shard_report.md`](archive/i18n_shard_report.md)。
+批外修复笔记：[`discover_polish_notes.md`](../archive/legacy/discover_polish_notes.md)、[`download_fix_notes.md`](../archive/legacy/download_fix_notes.md)；遗留待办：[`5layer-audit-todo.md`](../archive/legacy/5layer-audit-todo.md)；
+i18n 一次性报告：[`i18n_delta_report.md`](../archive/legacy/i18n_delta_report.md)、[`i18n_polish_report.md`](../archive/legacy/i18n_polish_report.md)、[`i18n_shard_report.md`](../archive/legacy/i18n_shard_report.md)。
 
 ## 相关文档（仓库根目录）
 
@@ -110,6 +128,7 @@ i18n 一次性报告：[`i18n_delta_report.md`](archive/i18n_delta_report.md)、
 ## 约定
 
 - **发布说明**放在根目录 [`release_notes/`](../release_notes)，每版本一个文件；完整版本历史在根目录 [`CHANGELOG.md`](../CHANGELOG.md)；
-- 历史审计记录**不删除、不追溯改写**，统一置于 `archive/` / `audits/` 并由 [`AUDIT_INDEX.md`](AUDIT_INDEX.md) 索引；**新增审计报告必须同时更新该总账**；
+- 历史审计记录**不删除、不追溯改写**，统一置于仓库根 [`archive/`](../archive/README.md)（索引见 [`archive/README.md`](../archive/README.md)）并由 [`AUDIT_INDEX.md`](AUDIT_INDEX.md) 索引；**新增审计报告必须同时更新该总账**；
+- 一次性规划落地即迁出 `docs/`（[`QUALITY_STANDARD.md`](QUALITY_STANDARD.md) §56）：本域 `archive/` / `audits/` / `plans/` 只留仍在用的文档，计数上限 60 项由 `tool/docs_audit.py` 把关；
 - 文档所引用的符号必须**真实存在**（改名时一并更新），路径写成可点击链接；不写死版本 / 计数等量值，以工具实测为准（见 [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md)）；
 - 新增文档先判定上表目录职责（含类型标注），再落盘。

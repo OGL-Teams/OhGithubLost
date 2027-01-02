@@ -48,7 +48,7 @@
 
 强化工作流首轮：7 批 × 3 视角设计，实际执行批 1–5（13 份报告），批 6、7 未执行。
 执行规范见 [`guides/AUDIT_WORKFLOW.md`](guides/AUDIT_WORKFLOW.md)；报告、统计与 backlog 见
-[`audits/audit15/README.md`](audits/audit15/README.md)。
+[`archive/audits/audit15/README.md`](../archive/audits/audit15/README.md)。
 
 | 批 | 范围 | 报告 | 结论（口径见各报告正文） |
 |---|---|---|---|
@@ -57,7 +57,7 @@
 | 3 | `surface/controller`；`surface/view` + settings / profile / about / drafts / license；导航 · 跨层数据流 · 错误传播 | 3 | P0 0；P1 约 6 条。重点：通知队列连续横幅前条只显示约一帧、`ActionRunner` 超时后放开重入可重复触发写操作；settings reset 落盘失败仍报成功、about 账户行无 `hasError` 分支把读取异常判成未登录；`modTrustWarning` / `modStateChanged` / `cacheInvalidated` 事件零订阅者、版本信息与错误文案误报 |
 | 4 | 并发与竞态；生命周期与资源泄漏；状态机与边界 | 3 | P0 0；P1 约 3 条。重点：取消令牌只置标志位不打断在途 I/O、收尾校验窗口内取消/暂停被完成态覆盖；`PagedController` 快照表无上限无淘汰、`DownloadEngine.close()` 无调用点、字体下载读体无超时；`_applyStatus` 无转移白名单导致完成态被改写、`expired` 态 `activeAccountId()` 语义自相矛盾 |
 | 5 | 发布 · 构建 · CI（`tool/*.py`、`.github/workflows/*`、文档事实一致性） | 1 | P0 0；P1 4 条；另列 25 条 P2 与 15 组「已核实无缺陷」。重点：3 支 fatal 门禁登记在 manifest 但 CI 未跑、`gate_runner --only` 拼错 id 静默 PASS、`pin_min_sdk.py` 两条分支都返回 0、文档/台账版本戳落后 pubspec |
-| 6 | 测试质量 | 未执行 | 记入 [`audits/audit15/backlog.md`](audits/audit15/backlog.md) |
+| 6 | 测试质量 | 未执行 | 记入 [`archive/audits/audit15/backlog.md`](../archive/audits/audit15/backlog.md) |
 | 7 | 工具链 · 发布 · 文档事实 · i18n 工程化 | 未执行 | 其「发布 · 构建 · CI」部分已由批 5 覆盖，i18n 工程化部分记入 backlog |
 
 汇总：原始发现 ≈ 350 条（逐表机械计数 326 条），P0 确证 0 条，P1 ≈ 40–50 条（逐表计数 49 条）；P1 与关键 P2 已落地修复并 CI 绿

@@ -24,6 +24,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/async/skeleton.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
@@ -1050,7 +1051,11 @@ class _UserPageState extends State<UserPage> {
             );
           }
           return const SliverToBoxAdapter(
-            child: OgLAsyncSkeleton(rows: 3, showLeading: true),
+            child: OgLSkeletonCards(
+              cards: 3,
+              lines: 2,
+              cardPadding: EdgeInsets.all(OgLSpace.lg),
+            ),
           );
         }
         if (controller.isEmptyResult) {
@@ -1087,9 +1092,14 @@ class _UserPageState extends State<UserPage> {
               padding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
               sliver: SliverList.builder(
                 itemCount: list.length,
-                itemBuilder: (BuildContext context, int index) => Padding(
-                  padding: const EdgeInsets.only(bottom: OgLSpace.sm),
-                  child: _repoCard(context, list[index]),
+                // ★ 批2-B P1-7：仓库卡错峰入场（`staggerOf` 自带档位限项；模糊限前 6 张）。
+                itemBuilder: (BuildContext context, int index) => OgLReveal(
+                  delay: OgLAnim.staggerOf(context, index),
+                  allowBlur: index < 6,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: OgLSpace.sm),
+                    child: _repoCard(context, list[index]),
+                  ),
                 ),
               ),
             ),

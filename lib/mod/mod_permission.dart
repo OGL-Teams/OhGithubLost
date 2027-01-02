@@ -1,6 +1,6 @@
 /// L2 领域级 · Mod 能力目录与权限网关（`ModPermGateway`）。
 ///
-/// ## 安全语义（`docs/plans/PERMISSION_GATEWAY_SPEC.md` 最小落地）
+/// ## 安全语义（`archive/plans/PERMISSION_GATEWAY_SPEC.md` 最小落地）
 /// - **默认拒绝**：未登记 Mod、未登记能力、未声明能力、未授予能力 → 一律拒绝；
 /// - **单一裁决点**：[ModPermGateway.check] 是纯函数裁决（绝不抛出），
 ///   [ModPermGateway.run] 在允许后才执行动作并记录审计；拒绝时抛
