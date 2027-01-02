@@ -1304,7 +1304,7 @@ class _IssuePageState extends State<IssuePage> {
                 SizeTransition(
               sizeFactor: animation,
               axis: Axis.horizontal,
-              axisAlignment: 1,
+              alignment: Alignment.centerRight,
               child: FadeTransition(opacity: animation, child: child),
             ),
             layoutBuilder: (Widget? current, List<Widget> previous) => Stack(

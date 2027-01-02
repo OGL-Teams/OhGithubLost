@@ -313,7 +313,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           SizeTransition(
                     sizeFactor: animation,
                     axis: Axis.horizontal,
-                    axisAlignment: 1,
+                    alignment: Alignment.centerRight,
                     child: FadeTransition(opacity: animation, child: child),
                   ),
                   layoutBuilder: (Widget? current, List<Widget> previous) =>
@@ -807,7 +807,7 @@ class _NotificationTile extends StatelessWidget {
                           SizeTransition(
                     sizeFactor: animation,
                     axis: Axis.horizontal,
-                    axisAlignment: 1,
+                    alignment: Alignment.centerRight,
                     child: FadeTransition(opacity: animation, child: child),
                   ),
                   layoutBuilder: (Widget? current, List<Widget> previous) =>
