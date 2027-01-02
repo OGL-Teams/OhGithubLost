@@ -569,6 +569,11 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
       if (_release.isDraft) _t('draft'),
       if (_release.isPrerelease) _t('prerelease'),
     ];
+    // ★ v30 批3-B（P1-1）：共享标题文案与仓库发布行同源
+    //   （`ogLSharedReleaseTitle` = `tagName` + 可选 ` · name`）。
+    //   原来这里只有 `tagName`，源侧多一个后缀 → Hero 起飞瞬间换字。
+    final String relTitle =
+        ogLSharedReleaseTitle(_release.tagName, _release.name);
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -589,7 +594,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           title: OgLSharedTitle(
             tag: ogLSharedTagReleaseTitle(widget.fullName, _release.tagName),
             child: Text(
-              _release.tagName,
+              relTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

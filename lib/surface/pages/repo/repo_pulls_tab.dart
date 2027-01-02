@@ -120,12 +120,20 @@ class _RepoPullsTabState extends State<RepoPullsTab> {
                               repoPushUserPage(context, widget.surface, login),
                             ),
                   ),
-                  title: '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                  title: ogLSharedNumberedTitle(
+                    ghInt(item, 'number'),
+                    ghStr(item, 'title'),
+                  ),
+                  // ★ v30 批3-B（P1-1）：标题文案走 ogLSharedNumberedTitle，
+                  //   PR 详情页应用栏调用同一函数 → 飞行中不换字。
                   titleWidget: OgLSharedTitle(
                     tag: ogLSharedTagPullTitle(
                         widget.fullName, ghInt(item, 'number')),
                     child: Text(
-                      '#${ghInt(item, 'number')} ${ghStr(item, 'title')}',
+                      ogLSharedNumberedTitle(
+                        ghInt(item, 'number'),
+                        ghStr(item, 'title'),
+                      ),
                       style: Theme.of(context).textTheme.bodyLarge,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

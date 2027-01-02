@@ -581,7 +581,12 @@ class _DiscoverPageState extends State<DiscoverPage>
               builder: (BuildContext context) => RepoPage(
                 surface: widget.surface,
                 repo: repo,
-                sharedScope: 'search',
+                // ★ v30 3批A（P0-1b）：动态流卡片（`_FeedCard`）**没有**共享元素
+                //   ——卡片标题是事件摘要，与仓库名不同，按 gist 先例
+                //   （`gist_detail_page.dart`）不硬凑标题 Hero。传空串关闭目标侧
+                //   Hero：两端都没有，不留单向死代码（也不能落默认 scope `home`，
+                //   否则会误接首页的仓库卡）。
+                sharedScope: '',
               ),
             ),
           );

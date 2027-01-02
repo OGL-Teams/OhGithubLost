@@ -552,10 +552,17 @@ class _ActionRunPageState extends State<ActionRunPage> {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: OgLAppBar(
+        // ★ v30 批3-B（P1-1）：共享标题文案与仓库运行行同源
+        //   （`ogLSharedRunTitle` = display_title，缺失回落 name）——原来这里
+        //   只显示 `#N`，两侧完全不同 → Hero 起飞瞬间换字。
+        //   运行编号挪到正文首行（非共享元素），信息不丢。
         title: OgLSharedTitle(
           tag: ogLSharedTagRunTitle(widget.fullName, widget.runId),
           child: Text(
-            _t('runNumber', {'number': '${ghInt(widget.run, 'run_number')}'}),
+            ogLSharedRunTitle(
+              ghStr(widget.run, 'display_title'),
+              ghStr(widget.run, 'name'),
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -634,8 +641,14 @@ class _ActionRunPageState extends State<ActionRunPage> {
                           ],
                         ),
                         const SizedBox(height: OgLSpace.sm),
+                        // ★ v30 批3-B（P1-1）：运行编号原本只在应用栏标题里
+                        //   （与应用栏共享标题冲突：两侧文案必须一致）。挪到这里
+                        //   ——正文是**非共享**元素，编号信息不丢。
                         Text(
-                          '${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
+                          '${_t('runNumber', {
+                                'number': '${ghInt(run, 'run_number')}'
+                              })}'
+                          ' · ${ghStr(run, 'name')} · ${ghStr(run, 'event')} · '
                           '${ghStr(run, 'head_branch')} · ${ghShortSha(ghStr(run, 'head_sha'))}',
                           style: theme.textTheme.bodySmall,
                         ),

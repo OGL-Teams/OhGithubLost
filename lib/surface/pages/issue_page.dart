@@ -1220,10 +1220,11 @@ class _IssuePageState extends State<IssuePage> {
       // actions（进度 / 更多操作），不再用 body Column + Builder hack。
       appBar: OgLAppBar(
         title: widget.sharedTitleKey == null
-            ? Text('#$_number', maxLines: 1, overflow: TextOverflow.ellipsis)
+            ? Text(ogLSharedNumberedTitle(_number, _title),
+                maxLines: 1, overflow: TextOverflow.ellipsis)
             : OgLSharedTitle(
                 tag: ogLSharedTagIssueTitle(widget.fullName, _number),
-                child: Text('#$_number',
+                child: Text(ogLSharedNumberedTitle(_number, _title),
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
         actions: <Widget>[

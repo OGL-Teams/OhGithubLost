@@ -241,12 +241,15 @@ class _RepoIssuesTabState extends State<RepoIssuesTab> {
                                   login,
                                 )),
                       ),
-                      title: '#$number ${ghStr(item, 'title')}',
+                      title:
+                          ogLSharedNumberedTitle(number, ghStr(item, 'title')),
                       // ★ 标题 → 议题详情应用栏共享元素（跨页组件变形）。
+                      //   v30 批3-B（P1-1）：标题文案改走 ogLSharedNumberedTitle，
+                      //   详情页应用栏调用同一函数 → 飞行中不换字。
                       titleWidget: OgLSharedTitle(
                         tag: ogLSharedTagIssueTitle(widget.fullName, number),
                         child: Text(
-                          '#$number ${ghStr(item, 'title')}',
+                          ogLSharedNumberedTitle(number, ghStr(item, 'title')),
                           style: Theme.of(context).textTheme.bodyLarge,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

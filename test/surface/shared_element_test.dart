@@ -11,6 +11,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohgithublost/surface/view/motion/animations.dart';
 
 String _src(String relative) =>
     File('lib/surface/pages/$relative').readAsStringSync();
@@ -160,6 +161,223 @@ void main() {
           reason: 'gist 详情页共享图标尺寸必须是 OgLIconSize.md');
       expect(detailAround.contains('onSurfaceVariant'), isTrue,
           reason: 'gist 详情页共享图标取 onSurfaceVariant（两端同色）');
+    });
+  });
+
+  group('v30 批3-A：单侧共享元素补齐（P0-1a / b / c）', () {
+    test('搜索结果页的仓库命中行与仓库页成对（P0-1a）', () {
+      // 此前只 push 了 `sharedScope: 'search'`，结果行却没包 Hero →
+      // 目标侧 Hero 是单向死代码（永不飞行）。
+      final String results = _src('search/search_results.dart');
+      expect(results.contains('ogLSharedTagRepoIcon'), isTrue,
+          reason: '仓库命中行必须包图标共享元素（来源侧）');
+      expect(results.contains('ogLSharedTagRepoTitle'), isTrue,
+          reason: '仓库命中行必须包标题共享元素（来源侧）');
+      expect(results.contains("scope: 'search'"), isTrue,
+          reason: 'scope 必须与发现页仓库卡同族（search）');
+      expect(results.contains("_isRepoRow(hit) ? 'search' : ''"), isTrue,
+          reason: '推进仓库页的 scope 必须随「行内是否挂 Hero」变化：'
+              '文件命中行没有源侧 Hero → 传空串关掉目标侧 Hero');
+    });
+
+    test('发现页只有仓库卡那条边走共享元素，动态流边明确不做（P0-1b）', () {
+      // 动态流卡片（`_FeedCard`）没有任何 Hero，且标题是事件摘要 ≠ 仓库名；
+      // 按 gist 先例不硬凑 → 该边传空 scope（两端都不挂），不能落默认 `home`。
+      final String discover = _src('search/search_discover.dart');
+      expect("sharedScope: 'search'".allMatches(discover).length, 1,
+          reason: '只允许仓库卡边（_openRepo）用 search scope');
+      expect(discover.contains("sharedScope: ''"), isTrue,
+          reason: '动态流边必须显式关闭共享元素，而不是留目标侧单向 Hero');
+    });
+
+    test('用户主页仓库卡与仓库页成对（scope: user，P0-1c）', () {
+      final String user = _src('user_page.dart');
+      expect(user.contains('ogLSharedTagRepoIcon'), isTrue,
+          reason: '仓库卡必须包图标共享元素（来源侧）');
+      expect(user.contains('ogLSharedTagRepoTitle'), isTrue,
+          reason: '仓库卡必须包标题共享元素（来源侧）');
+      expect(user.contains("scope: 'user'"), isTrue,
+          reason: '来源侧 tag 必须用 user scope');
+      expect(user.contains("sharedScope: 'user'"), isTrue,
+          reason: '自身递归 / 推仓库页时必须传同一 scope');
+    });
+
+    test('非首页来源推仓库页时必须显式交代 scope（不落默认 home）', () {
+      // 落默认 `home` 会误接首页仓库卡的 Hero（首页与本页的仓库无关）。
+      for (final String f in <String>[
+        'user_page.dart',
+        'search/search_results.dart',
+        'search/search_discover.dart',
+      ]) {
+        final String s = _src(f);
+        expect(s.contains('RepoPage('), isTrue, reason: '$f 应包含仓库页跳转');
+        expect(s.contains('sharedScope:'), isTrue,
+            reason: '$f 推仓库页必须显式传 sharedScope');
+      }
+    });
+
+    test('新增两处仓库共享图标形态与仓库页一致（裸 Icon · md · onSurfaceVariant）', () {
+      for (final String f in <String>[
+        'search/search_results.dart',
+        'user_page.dart',
+      ]) {
+        final String s = _src(f);
+        final int at = s.indexOf('ogLSharedTagRepoIcon');
+        expect(at, greaterThan(0), reason: '$f 缺少仓库图标共享元素');
+        final String around = s.substring(at, at + 900);
+        expect(around.contains('OgLTonalIcon'), isFalse,
+            reason: '$f 共享图标不得用带方形底的 OgLTonalIcon');
+        expect(around.contains('OgLIconSize.md'), isTrue,
+            reason: '$f 共享图标尺寸必须与仓库页一致（OgLIconSize.md）');
+        expect(around.contains('onSurfaceVariant'), isTrue,
+            reason: '$f 共享图标颜色必须与仓库页一致（onSurfaceVariant）');
+      }
+    });
+
+    test('空 scope = 该边不做共享：仓库页目标侧也不挂 Hero', () {
+      final String repo = _src('repo_page.dart');
+      expect(repo.contains('sharedScope.isNotEmpty'), isTrue,
+          reason: '仓库页必须按 scope 是否为空决定挂不挂 Hero，'
+              '否则「不做共享」的边又会留下单向死代码');
+    });
+
+    test('用户实体仍无共享元素（`ogLSharedTagUser*` 尚未建立）', () {
+      // 用户头像 / 登录名的 tag 工厂还没建（在 `animations.dart`，本批不可改）。
+      // 既然没有工厂，任何页面都不得自己拼裸 tag —— 明确不做，而非半成品。
+      final String repo = _src('repo/repo_shared.dart');
+      final String insights = _src('repo_insights_page.dart');
+      expect(repo.contains("'ogl-user-"), isFalse);
+      expect(insights.contains("'ogl-user-"), isFalse);
+    });
+  });
+
+  group('v30 批3-B：共享标题文案两侧一致（P1-1）', () {
+    // ★ 飞行外壳只淡入 `toHero.child`（`animations.dart` 的 `_ogLSharedFlight`）。
+    //   两侧文案只要差一个字符，起飞瞬间文字就被换掉 —— 是"看得见的跳变"。
+    //   做法：文案收敛成 `animations.dart` 里的纯函数，两侧调用**同一个函数**，
+    //   编号 / 状态等挪到非共享的独立元素里（不为了对齐栽掉标题）。
+    const List<List<String>> pairs = <List<String>>[
+      <String>[
+        'repo/repo_issues_tab.dart',
+        'issue_page.dart',
+        'ogLSharedNumberedTitle',
+      ],
+      <String>[
+        'repo/repo_pulls_tab.dart',
+        'pull_page.dart',
+        'ogLSharedNumberedTitle',
+      ],
+      <String>[
+        'repo/repo_releases_tab.dart',
+        'release_detail_page.dart',
+        'ogLSharedReleaseTitle',
+      ],
+      <String>[
+        'repo/repo_commits_tab.dart',
+        'commit_page.dart',
+        'ogLSharedCommitTitle',
+      ],
+      <String>[
+        'repo/repo_actions_tab.dart',
+        'action_run_page.dart',
+        'ogLSharedRunTitle',
+      ],
+    ];
+
+    test('5 对共享标题：源侧与目标侧调用同一个文案函数', () {
+      for (final List<String> pair in pairs) {
+        final String source = _src(pair[0]);
+        final String target = _src(pair[1]);
+        expect(source.contains(pair[2]), isTrue,
+            reason: '${pair[0]}（来源侧共享标题）必须调用 ${pair[2]}');
+        expect(target.contains(pair[2]), isTrue,
+            reason: '${pair[1]}（目标侧应用栏）必须调用同一个 ${pair[2]}，'
+                '否则飞行中换字');
+      }
+    });
+
+    test('文案函数输出（两侧逐字符一致，语义不丢）', () {
+      expect(ogLSharedNumberedTitle(7, '标题'), '#7 标题');
+      expect(ogLSharedReleaseTitle('v1.0.0', '夏日版'), 'v1.0.0 · 夏日版');
+      expect(ogLSharedReleaseTitle('v1.0.0', null), 'v1.0.0');
+      expect(ogLSharedReleaseTitle('v1.0.0', ''), 'v1.0.0');
+      expect(ogLSharedCommitTitle('fix: 崩溃', 'a1b2c3d'), 'fix: 崩溃');
+      expect(ogLSharedCommitTitle('', 'a1b2c3d'), 'a1b2c3d');
+      expect(ogLSharedRunTitle('CI', 'build.yml'), 'CI');
+      expect(ogLSharedRunTitle('', 'build.yml'), 'build.yml');
+    });
+
+    test('议题 / PR：目标侧不再只显示 `#N`', () {
+      final String issue = _src('issue_page.dart');
+      final String pull = _src('pull_page.dart');
+      expect(issue.contains("Text('#\$_number'"), isFalse,
+          reason: '议题应用栏此前只渲染 `#N`，与列表行 `#N 标题` 不一致');
+      expect(pull.contains("'#\${widget.number}'"), isFalse,
+          reason: 'PR 应用栏此前只渲染 `#N`，与列表行 `#N 标题` 不一致');
+    });
+
+    test('提交：目标侧不再只显示短 SHA（完整 SHA 仍在正文卡片里）', () {
+      final String page = _src('commit_page.dart');
+      expect(page.contains('commit.sha'), isTrue,
+          reason: '完整 SHA 仍应在正文卡片里（标题共享的是 commit message 首行）');
+      expect(page.contains('commit.message'), isTrue, reason: '完整提交信息仍在正文里');
+      expect('ghShortSha'.allMatches(page).length, 1,
+          reason: '短 SHA 只作为标题为空时的兜底出现，不再独占应用栏');
+    });
+
+    test('运行：`#N` 编号挪到正文（非共享元素），信息不丢', () {
+      final String page = _src('action_run_page.dart');
+      final int appBar = page.indexOf('ogLSharedTagRunTitle');
+      final int numberAt = page.indexOf("_t('runNumber'");
+      expect(appBar, greaterThan(0));
+      expect(numberAt, greaterThan(appBar),
+          reason: '编号必须在应用栏之后（正文里）出现，不应再占共享标题');
+    });
+  });
+
+  group('v30 批3-B：共享 tag 工厂（P1-9）', () {
+    test('文件 / 草稿 / 工作流 的 tag 工厂落在 animations.dart 且格式固定', () {
+      final String anim =
+          File('lib/surface/view/motion/animations.dart').readAsStringSync();
+      for (final String fn in <String>[
+        'ogLSharedTagFilePath',
+        'ogLSharedTagDraft',
+        'ogLSharedTagWorkflow',
+      ]) {
+        expect(anim.contains('String $fn('), isTrue,
+            reason: '$fn 应由 animations.dart 单点产出（tag 工厂唯一出产地）');
+      }
+      expect(ogLSharedTagFilePath('o/r', 'lib/main.dart'),
+          'ogl-file-title:o/r:lib/main.dart');
+      expect(ogLSharedTagDraft('d1'), 'ogl-draft-title:d1');
+      expect(ogLSharedTagWorkflow('o/r', 'ci.yml'),
+          'ogl-workflow-title:o/r:ci.yml');
+    });
+
+    test('pages 层不写裸 `ogl-` tag 字面量（预加载组 `ogl-tab-` 除外）', () {
+      // 裸字符串 tag 是"单向死代码"的常见成因：两侧各写各的（拼错了也不会报错）。
+      // 这里扫全部页面文件，只放行 `AnimPreloadBoundary` 的 `ogl-tab-<tab>` 组名
+      // （它不是 Hero tag，且由 `client_shell.dart` / `dashboard_page.dart` 自带）。
+      final List<String> offenders = <String>[];
+      for (final FileSystemEntity e
+          in Directory('lib/surface/pages').listSync(recursive: true)) {
+        if (e is! File || !e.path.endsWith('.dart')) {
+          continue;
+        }
+        final String src = e.readAsStringSync();
+        for (final int at in "'ogl-".allMatches(src).map(
+              (Match m) => m.start,
+            )) {
+          final String rest = src.substring(at);
+          if (rest.startsWith("'ogl-tab-")) {
+            continue;
+          }
+          offenders.add('${e.path}:${rest.split('\n').first}');
+        }
+      }
+      expect(offenders, isEmpty,
+          reason: '共享元素 tag 一律走 animations.dart 的 ogLSharedTag* 工厂：'
+              '$offenders');
     });
   });
 }

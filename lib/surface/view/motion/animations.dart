@@ -491,7 +491,8 @@ abstract final class OgLRevealList {
 /// `Hero` 只有在**当前路由**与**目标路由**上同时存在同 tag 的实例时才会飞。
 /// 只在单侧包一层是**死代码**——不报错、也永远不动。本项目曾只在首页包了、
 /// 仓库页没包，于是"共享元素"看起来"没实现"。新增用法时务必两边一起加，
-/// `tool/motion_coverage_audit.py` 会校验已知 tag 前缀的成对出现。
+/// 成对性守卫是 `test/surface/shared_element_test.dart`（源码断言两侧都有调用方）——
+/// `tool/motion_coverage_audit.py` **没有**这项检查（v29 B8 已更正旧说法）。
 ///
 /// ## 降档语义
 /// 低档位直接返回原控件（无 Hero）——"降档 = 降质量"，导航本身不受影响。
@@ -600,6 +601,52 @@ String ogLSharedTagRunTitle(String repoFullName, int runId) =>
 /// 设置根页入口行 → 设置子页应用栏：图标接力用 tag。
 String ogLSharedTagSettingsIcon(String sectionId) =>
     'ogl-settings-icon:$sectionId';
+
+/// 仓库代码页文件行 → 文件预览 / 代码编辑器应用栏：标题接力用 tag。
+///
+/// ★ v30 批3-B（P1-9）：本批**只落工厂**，不要在单侧先挂 [OgLSharedElement]
+///   ——`Hero` 只在当前路由与目标路由同时存在同 tag 实例时才飞，单侧包一层是
+///   死代码（见上方"为什么必须成对"）。配对落点：源侧
+///   `repo/code/repo_code_tab.dart` 的文件行，目标侧 `file_preview_page.dart`
+///   / `code_editor_page.dart` 的 `OgLAppBar.title`；两侧的共享子控件都写
+///   `tag: ogLSharedTagFilePath(...)`，文案统一用文件路径本身。
+String ogLSharedTagFilePath(String repoFullName, String path) =>
+    'ogl-file-title:$repoFullName:$path';
+
+/// 草稿列表行 → 代码编辑器应用栏：标题接力用 tag。
+///
+/// 配对落点：`drafts_page.dart` 行标题 ↔ `code_editor_page.dart` 应用栏
+/// （两侧同批落地、文案取草稿标题）。
+String ogLSharedTagDraft(String draftId) => 'ogl-draft-title:$draftId';
+
+/// 工作流入口 → 手动触发页应用栏：标题接力用 tag。
+///
+/// 配对落点：actions tab 的工作流入口 ↔ `workflow_dispatch_page.dart` 应用栏
+/// （该页当前 AppBar 是静态「手动触发」，正式挂载前需先补源侧行标题）。
+String ogLSharedTagWorkflow(String repoFullName, String workflowName) =>
+    'ogl-workflow-title:$repoFullName:$workflowName';
+
+// ─────────────────── 共享标题**文案**（两侧必须同一表达式） ──────────────────
+//
+// ★ v30 批3-B（P1-1）：飞行外壳只淡入 `toHero.child`（[_ogLSharedFlight]），
+//   所以两侧文案必须**逐字符相同**，否则起飞瞬间文字就被换成目标侧内容。
+//   这里把文案收敛成函数：两侧调用同一个函数 = 结构上不可能再写歪。
+//   语义优先：不为了对齐裁掉标题——编号 / 状态等挪到**非共享**的独立元素里。
+
+/// 议题 / PR 共享标题文案：`#N 标题`（列表行与详情页应用栏共用）。
+String ogLSharedNumberedTitle(int number, String title) => '#$number $title';
+
+/// 发布共享标题文案：`tagName`，带 name 时补 ` · name`（两侧共用）。
+String ogLSharedReleaseTitle(String tagName, String? name) =>
+    name == null || name.isEmpty ? tagName : '$tagName · $name';
+
+/// 提交共享标题文案：提交信息首行；首行为空时回落短 SHA（两侧共用）。
+String ogLSharedCommitTitle(String subject, String shortSha) =>
+    subject.isEmpty ? shortSha : subject;
+
+/// 运行共享标题文案：优先 `display_title`，缺失回落工作流 `name`（两侧共用）。
+String ogLSharedRunTitle(String displayTitle, String name) =>
+    displayTitle.isEmpty ? name : displayTitle;
 
 /// 兼容旧名（仅文字接力）。新代码请直接用 [OgLSharedElement]。
 class OgLSharedTitle extends StatelessWidget {

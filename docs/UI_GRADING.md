@@ -170,7 +170,18 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 - 共享元素的**两侧文案与形态必须一致**（v29 B10 批2-A）：飞行外壳只淡入目标侧子控件
   （`_ogLSharedFlight`），一端 `OgLTonalIcon(40dp 方形底)` / 另一端裸 `Icon(md)` 会让方形底
   在起飞瞬间消失、尺寸跳变；一端 `#N 标题` / 另一端 `#N` 会让文字在起飞瞬间被换掉。
-  成对断言见 `test/surface/shared_element_test.dart`（repo 图标、gist 图标）；
+  **文案收敛成 `animations.dart` 的纯函数**（v30 批3-B：`ogLSharedNumberedTitle` /
+  `ogLSharedReleaseTitle` / `ogLSharedCommitTitle` / `ogLSharedRunTitle`），两侧调用同一个
+  函数 ⇒ 结构上不可能再写歪；语义优先，编号 / 状态等挪到**非共享**的独立元素里（如运行编号
+  移到 `action_run_page` 正文首行），不为对齐截断标题。共享 tag 一律由 `ogLSharedTag*`
+  工厂产出（v30 批3-B 补 `ogLSharedTagFilePath` / `ogLSharedTagDraft` / `ogLSharedTagWorkflow`，
+  **只落工厂、不单侧先挂 Hero**；页面层禁止裸 `'ogl-` 字面量，`ogl-tab-` 预加载组除外）。
+  成对断言见 `test/surface/shared_element_test.dart`（repo 图标、gist 图标、5 对共享标题文案、
+  tag 工厂 + 裸字面量扫描）；
+- 共享元素的 **scope 随「来源页」变**（`home` 首页 / `search` 搜索·发现 / `user` 用户主页），
+  仓库页按传入的 scope 生成 tag；**来源侧没有 Hero 的跳转边传 `sharedScope: ''`**（v30 批3-A）：
+  目标侧也就不挂 Hero，不留单向死代码。例：发现页动态流卡片（标题是事件摘要 ≠ 仓库名）、
+  搜索结果里的文件命中行；
 - **切 tab 的观感预算只有位移 2% + 指示器**（v29 B10 批2-A 登记为设计决定）：`OgLShellSlide`
   的位移由 `OgLAnim.shellOffset` 封顶在屏宽 2%，切回已访问 tab 不重播页面入场
   （`OgLReveal._shown` 保留）。这是刻意的"克制"，不要当 bug 反复加码；
@@ -385,6 +396,10 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 消费点计数；`animations.dart` 旧注释说"会校验成对出现"是**失实**，v29 B8 已在源码更正）。
 当前守卫 = 评审 + `test/surface/shared_element_test.dart`（源码断言各 `ogLSharedTag*` 两侧
 都有调用方；0 调用方的 `ogLSharedTagGistTitle` 已删）。要静态化为门禁需改 `tool/`。
+v30 批3-B 补的 `ogLSharedTagFilePath` / `ogLSharedTagDraft` / `ogLSharedTagWorkflow`
+目前**有意 0 调用方**（文件 / 草稿 / 工作流三对 Hero 的**目标侧**在 `file_preview_page` /
+`code_editor_page` / `workflow_dispatch_page`，需与源侧同批落地）：只落工厂是为了让后续
+落地时两侧都用同一字符串源，避免又写出裸 `'ogl-` 字面量。
 
 ### 9.3 拒绝进门的候选（本轮基线未归零）
 

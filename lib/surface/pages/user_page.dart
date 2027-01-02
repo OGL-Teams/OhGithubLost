@@ -362,6 +362,10 @@ class _UserPageState extends State<UserPage> {
         builder: (BuildContext context) => RepoPage(
           surface: widget.surface,
           repo: repo,
+          // ★ v30 3批A（P0-1c）：与 `_repoCard` 的共享元素成对（scope: 'user'）。
+          //   此前不传 → 落默认 `home`，与本页卡片（无 Hero）单向错配，还会误接
+          //   首页的仓库卡。
+          sharedScope: 'user',
         ),
       ),
     );
@@ -1129,12 +1133,44 @@ class _UserPageState extends State<UserPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      repo.name,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: <Widget>[
+                        // ★ v30 3批A（P0-1c）：与仓库页应用栏**成对**共享图标 /
+                        //   标题（scope: 'user'）。形态与 `repo_page` 应用栏一致
+                        //   （裸 `Icon(size: md, onSurfaceVariant)`），标题必须是
+                        //   完整 `fullName`——飞行外壳只淡入目标侧子控件，两侧
+                        //   文案不同会在起飞瞬间"换字"。
+                        OgLSharedElement(
+                          tag: ogLSharedTagRepoIcon(
+                            repo.fullName,
+                            scope: 'user',
+                          ),
+                          material: false,
+                          child: Icon(
+                            repo.isPrivate
+                                ? OgLIcons.lockOutline
+                                : OgLIcons.folderOutlined,
+                            size: OgLIconSize.md,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: OgLSpace.sm),
+                        Expanded(
+                          child: OgLSharedTitle(
+                            tag: ogLSharedTagRepoTitle(
+                              repo.fullName,
+                              scope: 'user',
+                            ),
+                            child: Text(
+                              repo.fullName,
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: OgLSpace.sm),
@@ -1169,14 +1205,7 @@ class _UserPageState extends State<UserPage> {
               const SizedBox(height: OgLSpace.sm),
               Row(
                 children: <Widget>[
-                  if (repo.isPrivate) ...<Widget>[
-                    Icon(
-                      OgLIcons.lockOutline,
-                      size: OgLIconSize.xs,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: OgLSpace.xxs),
-                  ],
+                  // 私有锁已经在标题行左侧的共享图标上（见上），这里不再重复。
                   if (language != null && language.isNotEmpty) ...<Widget>[
                     Container(
                       width: OgLSpace.sm,

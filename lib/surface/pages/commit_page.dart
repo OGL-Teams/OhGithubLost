@@ -96,10 +96,13 @@ class _CommitPageState extends State<CommitPage> {
     final GhCommit commit = widget.commit;
     return Scaffold(
       appBar: OgLAppBar(
+        // ★ v30 批3-B（P1-1）：共享标题文案与仓库提交行同源
+        //   （`ogLSharedCommitTitle` = 提交信息首行）——原来这里只显示短 SHA，
+        //   两侧文案完全不同 → Hero 起飞瞬间被换字。完整 SHA 在正文卡片里。
         title: OgLSharedTitle(
           tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
           child: Text(
-            ghShortSha(commit.sha),
+            ogLSharedCommitTitle(commit.subject, ghShortSha(commit.sha)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

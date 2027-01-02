@@ -193,10 +193,10 @@ class _RepoReleasesTabState extends State<RepoReleasesTab> {
                       if (release.isDraft) repoT('draft'),
                       if (release.isPrerelease) repoT('prerelease'),
                     ];
-                    final String relTitle = release.tagName +
-                        (release.name == null || release.name!.isEmpty
-                            ? ''
-                            : ' · ${release.name}');
+                    // ★ v30 批3-B（P1-1）：共享标题文案走 ogLSharedReleaseTitle，
+                    //   发布详情页应用栏调用同一函数 → 飞行中不换字。
+                    final String relTitle =
+                        ogLSharedReleaseTitle(release.tagName, release.name);
                     return OgLMd3Row(
                       leading: const Icon(OgLIcons.newReleasesOutlined),
                       title: relTitle,

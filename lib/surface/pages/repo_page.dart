@@ -85,9 +85,11 @@ class RepoPage extends StatefulWidget {
     super.key,
   });
 
-  /// 共享元素来源域（`home` / `search`）。
+  /// 共享元素来源域（`home` / `search` / `user`；空串 = 本边不做共享）。
   ///
   /// 必须与**打开本页的那个列表**一致，否则 tag 不匹配、Hero 静默不飞。
+  /// 来源页若没有对应的共享元素（动态流卡片、搜索里的文件命中…），必须传
+  /// 空串：目标侧也就不挂 Hero，不留单向死代码。
   final String sharedScope;
 
   /// 表面桥。
@@ -160,6 +162,30 @@ class _RepoPageState extends State<RepoPage> {
   int _metaGeneration = 0;
 
   String get _full => _repo.fullName;
+
+  /// 本页是否参与共享元素（`sharedScope` 为空 = 这条跳转边"不做共享"）。
+  ///
+  /// Hero 必须**两侧成对**：调用方（来源页）若没有对应的 Hero（例如发现页的
+  /// 动态流卡片、搜索结果里的文件命中），必须传空串让目标侧也不挂，否则又会
+  /// 留下"单向死代码"。
+  bool get _sharedEnabled => widget.sharedScope.isNotEmpty;
+
+  /// 应用栏图标（有来源 Hero 时才包共享元素）。
+  Widget _sharedIcon(Widget child) => _sharedEnabled
+      ? OgLSharedElement(
+          tag: ogLSharedTagRepoIcon(_full, scope: widget.sharedScope),
+          material: false,
+          child: child,
+        )
+      : child;
+
+  /// 应用栏标题（有来源 Hero 时才包共享元素）。
+  Widget _sharedTitle(Widget child) => _sharedEnabled
+      ? OgLSharedTitle(
+          tag: ogLSharedTagRepoTitle(_full, scope: widget.sharedScope),
+          child: child,
+        )
+      : child;
 
   /// 代码标签当前目录（**由页面持有**：`TabBarView` 会销毁不可见标签页，
   /// 目录若跟着标签 State 一起消失，切走再切回就回到根目录）。
@@ -750,14 +776,13 @@ class _RepoPageState extends State<RepoPage> {
         appBar: OgLAppBar(
           // ★ 与首页 / 搜索页的仓库行**共享同一组 tag**：图标与标题从列表行
           //   生长到应用栏（跨页组件变形）。低档位 OgLSharedElement 直接透传，
-          //   不影响导航。
+          //   不影响导航。`sharedScope` 为空串时源侧没有 Hero → 这里也不挂
+          //   （否则就是"单向死代码"，见 [_sharedScope]）。
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              OgLSharedElement(
-                tag: ogLSharedTagRepoIcon(_full, scope: widget.sharedScope),
-                material: false,
-                child: Icon(
+              _sharedIcon(
+                Icon(
                   _repo.isPrivate
                       ? OgLIcons.lockOutline
                       : OgLIcons.folderOutlined,
@@ -767,9 +792,8 @@ class _RepoPageState extends State<RepoPage> {
               ),
               const SizedBox(width: OgLSpace.sm),
               Flexible(
-                child: OgLSharedTitle(
-                  tag: ogLSharedTagRepoTitle(_full, scope: widget.sharedScope),
-                  child: Text(
+                child: _sharedTitle(
+                  Text(
                     _repo.fullName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

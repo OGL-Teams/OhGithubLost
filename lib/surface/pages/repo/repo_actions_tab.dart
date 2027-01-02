@@ -206,16 +206,21 @@ class _RepoActionsTabState extends State<RepoActionsTab> {
                                         .colorScheme
                                         .onSurfaceVariant,
                           ),
-                          title: ghStr(run, 'display_title').isEmpty
-                              ? ghStr(run, 'name')
-                              : ghStr(run, 'display_title'),
+                          title: ogLSharedRunTitle(
+                            ghStr(run, 'display_title'),
+                            ghStr(run, 'name'),
+                          ),
+                          // ★ v30 批3-B（P1-1）：共享标题文案走 ogLSharedRunTitle，
+                          //   运行详情页应用栏调用同一函数 → 飞行中不换字
+                          //   （原来目标侧只显示 `#N`，运行编号改到页面正文里）。
                           titleWidget: OgLSharedTitle(
                             tag: ogLSharedTagRunTitle(
                                 widget.fullName, ghInt(run, 'id')),
                             child: Text(
-                              ghStr(run, 'display_title').isEmpty
-                                  ? ghStr(run, 'name')
-                                  : ghStr(run, 'display_title'),
+                              ogLSharedRunTitle(
+                                ghStr(run, 'display_title'),
+                                ghStr(run, 'name'),
+                              ),
                               style: Theme.of(context).textTheme.bodyLarge,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

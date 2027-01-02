@@ -169,10 +169,12 @@ class _PullPageState extends State<PullPage> {
     final String body = ghStrOrNull(_pull, 'body') ?? '';
     return Scaffold(
       appBar: OgLAppBar(
+        // ★ v30 批3-B（P1-1）：与仓库 PR 行同一文案函数（`#N 标题`）——
+        //   原来这里只有 `#N`，Hero 起飞瞬间文字被换掉。
         title: OgLSharedTitle(
           tag: ogLSharedTagPullTitle(widget.fullName, widget.number),
           child: Text(
-            '#${widget.number}',
+            ogLSharedNumberedTitle(widget.number, title),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

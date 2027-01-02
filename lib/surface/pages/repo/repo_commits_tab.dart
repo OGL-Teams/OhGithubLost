@@ -86,10 +86,12 @@ class _RepoCommitsTabState extends State<RepoCommitsTab> {
                       ),
             ),
             title: commit.subject,
+            // ★ v30 批3-B（P1-1）：共享标题文案走 ogLSharedCommitTitle，
+            //   提交详情页应用栏调用同一函数 → 飞行中不换字（原来目标侧是短 SHA）。
             titleWidget: OgLSharedTitle(
               tag: ogLSharedTagCommitTitle(widget.fullName, commit.sha),
               child: Text(
-                commit.subject,
+                ogLSharedCommitTitle(commit.subject, ghShortSha(commit.sha)),
                 style: Theme.of(context).textTheme.bodyLarge,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

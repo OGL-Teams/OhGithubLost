@@ -216,6 +216,18 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         : '${meta.join(' · ')} — $desc';
   }
 
+  /// 该命中是否是「仓库命中行」——即行内挂了与仓库页应用栏成对的共享元素。
+  ///
+  /// 只有仓库命中行（标题就是 `fullName`、无 `initialPath`）才成对；代码命中
+  /// 的标题是文件路径，按 gist 先例（`gist_detail_page.dart`）不硬凑标题 Hero。
+  bool _isRepoRow(OgLSearchHit hit) {
+    final GhRepo? repo = hit.repo;
+    return repo != null &&
+        hit.user == null &&
+        hit.initialPath == null &&
+        hit.title == repo.fullName;
+  }
+
   Future<void> _open(OgLSearchHit hit) async {
     final String? user = hit.user;
     if (user != null && user.isNotEmpty) {
@@ -237,8 +249,9 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
           surface: widget.surface,
           repo: repo,
           initialPath: hit.initialPath,
-          // 与搜索结果的共享元素 scope 一致（否则 Hero tag 不匹配、静默不飞）。
-          sharedScope: 'search',
+          // 与结果行的共享元素 scope 一致（否则 Hero tag 不匹配、静默不飞）；
+          // 非仓库命中行没有源侧 Hero → 传空串关闭目标侧 Hero（不留单向死代码）。
+          sharedScope: _isRepoRow(hit) ? 'search' : '',
         ),
       ),
     );
@@ -319,6 +332,12 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                           const Divider(height: 1),
                       itemBuilder: (BuildContext context, int index) {
                         final OgLSearchHit hit = hits[index];
+                        // ★ v30 3批A（P0-1a）：仓库命中行与仓库页应用栏**成对**
+                        //   共享图标 / 标题——形态与 scope 跟 `search_shared.dart`
+                        //   的仓库卡一致（裸 `Icon(size: md, onSurfaceVariant)` +
+                        //   `fullName`）。文件 / 用户命中没有对应 Hero，不共享。
+                        final bool repoRow = _isRepoRow(hit);
+                        final GhRepo? repo = repoRow ? hit.repo : null;
                         return OgLReveal(
                           delay: OgLAnim.staggerOf(context, index),
                           // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
@@ -344,18 +363,47 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                                       ),
                                     ),
                                   )
-                                : Icon(
-                                    hit.user != null
-                                        ? OgLIcons.personOutline
-                                        : hit.initialPath == null
-                                            ? OgLIcons.folderOutlined
-                                            : OgLIcons.descriptionOutlined,
+                                : repo != null
+                                    ? OgLSharedElement(
+                                        tag: ogLSharedTagRepoIcon(
+                                          repo.fullName,
+                                          scope: 'search',
+                                        ),
+                                        material: false,
+                                        child: Icon(
+                                          repo.isPrivate
+                                              ? OgLIcons.lockOutline
+                                              : OgLIcons.folderOutlined,
+                                          size: OgLIconSize.md,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      )
+                                    : Icon(
+                                        hit.user != null
+                                            ? OgLIcons.personOutline
+                                            : hit.initialPath == null
+                                                ? OgLIcons.folderOutlined
+                                                : OgLIcons.descriptionOutlined,
+                                      ),
+                            title: repo != null
+                                ? OgLSharedTitle(
+                                    tag: ogLSharedTagRepoTitle(
+                                      repo.fullName,
+                                      scope: 'search',
+                                    ),
+                                    child: Text(
+                                      hit.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  )
+                                : Text(
+                                    hit.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                            title: Text(
-                              hit.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
                             subtitle: Text(
                               hit.subtitle,
                               maxLines: 2,
