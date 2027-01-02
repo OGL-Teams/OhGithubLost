@@ -26,7 +26,10 @@ extension on _SettingsPageState {
         return font.name;
       }
     }
-    return value.uiFontId;
+    // ★ 审计 v30 ST-08：悬空 id（手改配置 / 已被删掉的字体）不再把内部
+    //   字符串（如 `custom:9f3a…`）显示出来，而是按「已回落系统字体」呈现
+    //   —— fromJson / setUiFont 的白名单已把它清成 `system`，这里是最后一道兜底。
+    return _t('uiFontSystem');
   }
 
   /// 应用界面字体：思源宋体需先下载注册；私有字体需已在清单中注册。
@@ -41,11 +44,9 @@ extension on _SettingsPageState {
         //   此前什么都没下载就写入 uiFontId → 主题编译器发现未加载只写
         //   WARN 并回落系统字体（选了没反应）。必须先加载，失败不写入。
         _notifier.info(_t('uiFontLoading'));
-        await OgLFontLoader.instance.ensureLoaded(OgLCustomFont(
-          id: id,
-          name: id,
-          source: OgLBuiltinFonts.urlsOf(id).first,
-        ));
+        // ★ 审计 v30 FT-11：走多镜像顺序尝试（与「下载」入口同一失败率口径；
+        //   此前只取第一个地址，单源超时即失败）。
+        await OgLFontLoader.instance.ensureBuiltinFont(id);
       } else {
         for (final OgLCustomFont font in value.customFonts) {
           if (font.id == id) {
@@ -130,7 +131,12 @@ extension on _SettingsPageState {
     } else if (action.startsWith('del:')) {
       final String id = action.substring(4);
       try {
+        final String? filePath = _customFontPathOf(value, id);
         await _settings.removeCustomFont(id);
+        // ★ 审计 v30 FT-06/FT-07：删除字体要真卸载（`_loaded` 只增不减会让
+        //   同名重新导入不生效）并尽力删掉磁盘副本（CJK 字库单个 10–30MB）。
+        OgLFontLoader.instance.forget(id);
+        await _deleteFontFile(filePath);
         if (mounted) {
           _notifier.success(_t('uiFontRemoved'));
         }
@@ -236,6 +242,10 @@ extension on _SettingsPageState {
     Uint8List bytes, {
     required String source,
   }) async {
+    // ★ 审计 v30 FT-04：非字体内容（HTML / 截断 / woff2）不写盘、不进清单。
+    if (!OgLFontLoader.looksLikeFont(bytes)) {
+      throw StateError('不是有效的 TTF / OTF 字体文件（不支持 woff / woff2）');
+    }
     final String id =
         sha1.convert(utf8.encode(source)).toString().substring(0, 16);
     final Directory dir = await OgLFontLoader.instance.privateFontsDirectory();
@@ -249,10 +259,38 @@ extension on _SettingsPageState {
       source: source,
       filePath: file.path,
     );
+    // ★ 审计 v30 FT-06：同一路径重新导入（修好的新版本）此前命中 `_loaded`
+    //   直接返回旧 family → 界面仍是旧字形。落盘后先卸载再注册。
+    OgLFontLoader.instance.forget(id);
     await OgLFontLoader.instance.ensureLoaded(font);
     await _settings.upsertCustomFont(font);
     if (mounted) {
       _notifier.success(_t('uiFontDone'));
+    }
+  }
+
+  /// 取一条私有字体的落盘路径（没有记录 / 无 filePath 返回 null）。
+  String? _customFontPathOf(OgLSettings value, String id) {
+    for (final OgLCustomFont font in value.customFonts) {
+      if (font.id == id && font.filePath.isNotEmpty) {
+        return font.filePath;
+      }
+    }
+    return null;
+  }
+
+  /// 尽力删除字体落盘文件（失败只记一行日志，不抛：删设置项已成功）。
+  Future<void> _deleteFontFile(String? path) async {
+    if (path == null || path.isEmpty) {
+      return;
+    }
+    try {
+      final File file = File(path);
+      if (file.existsSync()) {
+        await file.delete();
+      }
+    } catch (error) {
+      OgLLogFile.line('UI', '字体文件删除失败（已从清单移除）：$path · $error', level: 'WARN');
     }
   }
 

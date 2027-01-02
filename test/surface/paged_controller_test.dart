@@ -153,6 +153,45 @@ void main() {
       expect(second.loading, isFalse);
     });
 
+    // ★ v30 批8-C（RP-1）：静默回源**不得**调用 `onManualRefresh` —— 那条回调
+    //   是「用户显式刷新 → 全局失效只读缓存」（各标签页注入的都是
+    //   `api.invalidateReadCache()`）。此前静默回源也走 `force: true` 分支，
+    //   一次普通切标签（命中 6s 快照 → 后台回源）就把 30s/60s 只读缓存与
+    //   L1 HTTP 缓存全部清空（缓存自伤）。
+    test('命中快照的静默回源不触发 onManualRefresh；显式刷新才触发', () async {
+      PagedController.clearCaches();
+      addTearDown(PagedController.clearCaches);
+      int manualRefreshes = 0;
+      final PagedController<_Item> first = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:rp1',
+        onManualRefresh: () async => manualRefreshes++,
+        loader: (int page) async => <_Item>[const _Item('a'), const _Item('b')],
+      );
+      await first.refresh();
+      expect(manualRefreshes, 1, reason: '显式刷新必须调用 onManualRefresh');
+      first.dispose();
+
+      // 重建（切标签）：命中快照 → 静默回源。
+      final PagedController<_Item> second = PagedController<_Item>(
+        pageSize: 2,
+        cacheKey: 'snap:rp1',
+        onManualRefresh: () async => manualRefreshes++,
+        loader: (int page) async => <_Item>[const _Item('fresh')],
+      );
+      await second.refresh();
+      for (int i = 0; i < 6; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(manualRefreshes, 1, reason: '快照静默回源不得失效全站只读缓存（RP-1）');
+      expect(second.items.map((_Item e) => e.id).toList(), <String>['fresh'],
+          reason: '静默回源本身仍要跑（只是不做全局清缓存）');
+      // 用户显式刷新仍要真的回源（失效缓存）。
+      await second.refresh();
+      expect(manualRefreshes, 2, reason: '用户下拉刷新必须仍然失效只读缓存');
+      second.dispose();
+    });
+
     test('clearCaches 之后新实例既不读也不写旧快照（账号世代）', () async {
       PagedController.clearCaches();
       addTearDown(PagedController.clearCaches);

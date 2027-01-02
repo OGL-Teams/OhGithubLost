@@ -1,19 +1,10 @@
 /// L3 展示级 · 设置（外观 / 代码与文件 / 网络 → 真实行为）。
 ///
-/// ## 只留"真选项"
-/// 每个字段都必须接到真实行为上，否则就是"假选项"（比没有选项更糟）：
-/// - 外观：`mode` / `seedColorId` / `fontScale` / `density` / `reduceMotion`
-///   / `motionLevel` → 直接决定 `ThemeData`、文字缩放与动效；
-/// - 代码与文件：`codeHighlight` / `codeFontSize` / `codeWrap` / `foldersFirst`
-///   → 直接作用于仓库代码查看器与目录排序；
-/// - 网络：`dnsMode` / `dnsServerId` / `dnsPreferDoh` → 即时作用到底座网络；
-/// - 引导：`onboardingDone` → 是否展示首次权限引导。
-///
-/// ## 两条纪律
-/// - 反序列化**永不抛异常**：坏字段回落默认值，数值越界一律夹紧
-///   （用户手改配置文件不会炸应用）；
-/// - 存储键沿用 `ogl.settings`：老配置文件可平滑读取（多余字段被忽略，
-///   缺失的新字段回落**等于旧行为**的保守默认值）。
+/// ## 纪律
+/// - **只留"真选项"**：每个字段都接到真实行为（主题 / 文字缩放 / 动效 / 代码
+///   查看器 / 底座网络 / 引导标记），不放假选项；
+/// - 反序列化**永不抛异常**：坏字段回落默认值，数值越界一律夹紧；
+/// - 存储键沿用 `ogl.settings`：老配置可平滑读取，缺失的新字段回落保守默认。
 library;
 
 import 'dart:convert';
@@ -24,15 +15,13 @@ import '../kernel/contract/event_bus.dart';
 import './controller/guard/accel.dart';
 import './core/i18n/og_l_i18n.dart';
 import 'controller/feedback/error_presenter.dart';
+import 'controller/font_loader.dart';
 
 /// 解析历史 / 手改配置里的下载并发（非法值 → 默认）。
 int _asDownloadConnections(Object? raw) {
   final int? value = raw is int ? raw : int.tryParse('${raw ?? ''}');
-  if (value == null) {
-    return OgLSettings.kOgLDefaultDownloadConnections;
-  }
   return OgLSettings.downloadConnectionChoices.contains(value)
-      ? value
+      ? value!
       : OgLSettings.kOgLDefaultDownloadConnections;
 }
 
@@ -155,6 +144,7 @@ class OgLSettings {
     this.onboardingDone = false,
     this.motionLevel = 1,
     this.startupSoundEnabled = true,
+    this.startupSoundVolume = 1.0,
     this.uiFontId = 'system',
     this.customFonts = const <OgLCustomFont>[],
     this.languageCode = 'zh',
@@ -171,8 +161,8 @@ class OgLSettings {
   /// 小水管拖成"每片都在排队"）。
   static const int kOgLDefaultDownloadConnections = 4;
 
-  /// 字号缩放上下限（与 `og_l_app` 的文字缩放夹紧一致）。
-  static const double minFontScale = 0.8;
+  /// 字号缩放滑杆上下限（★ v30 ST-01：下限 0.85 = 最终夹紧下限，同一口径）。
+  static const double minFontScale = 0.85;
   static const double maxFontScale = 1.6;
 
   /// 代码字号上下限。
@@ -189,6 +179,7 @@ class OgLSettings {
     }
     final Object? serverId = raw['dnsServerId'];
     final Object? seed = raw['seedColorId'];
+    final List<OgLCustomFont> customFonts = _customFontsOf(raw['customFonts']);
     return OgLSettings(
       mode: OgLThemeMode.parse(raw['mode']),
       seedColorId: seed is String && seed.isNotEmpty ? seed : 'github',
@@ -252,12 +243,10 @@ class OgLSettings {
       onboardingDone: _asBool(raw['onboardingDone'], fallback: false),
       motionLevel: _motionLevelOf(raw),
       startupSoundEnabled: _asBool(raw['startupSoundEnabled'], fallback: true),
+      startupSoundVolume: _asVolume(raw['startupSoundVolume']), // ★ BN-02
       languageCode: _asLocale(raw['languageCode']),
-      uiFontId:
-          raw['uiFontId'] is String && (raw['uiFontId'] as String).isNotEmpty
-              ? raw['uiFontId'] as String
-              : 'system',
-      customFonts: _customFontsOf(raw['customFonts']),
+      uiFontId: ogLAllowedUiFontId('${raw['uiFontId'] ?? ''}', customFonts),
+      customFonts: customFonts,
       // ★ v13：坏值一律回落保守默认，fromJson 永不抛。
       // ★ 5B P2-5：`updated`（实为按名称倒序）改名 `nameDesc`，旧值迁移。
       tagSort: raw['tagSort'] == 'nameDesc' || raw['tagSort'] == 'updated'
@@ -300,6 +289,9 @@ class OgLSettings {
   static int _asInt(Object? value, {required int fallback}) => value is int
       ? value
       : (value is num && value.isFinite ? value.toInt() : fallback);
+
+  static double _asVolume(Object? value) =>
+      _clampDouble(value, fallback: 1.0, min: 0, max: 1);
 
   /// 解析自定义通道列表（坏条目直接丢弃，绝不抛异常）。
   static List<OgLAccelChannel> _asAccelChannels(Object? value) {
@@ -609,6 +601,9 @@ class OgLSettings {
 
   final bool startupSoundEnabled;
 
+  /// 启动音量（0–1；1.0 = 满音量，0 = 静音；★ v30 BN-02）。
+  final double startupSoundVolume;
+
   /// 界面字体（`system` = 平台默认；内置：ubuntu-mono / 思源宋体；
   /// 其余为用户私有字体的 id）。B2 后新增：外观字体管理。
   final String uiFontId;
@@ -665,6 +660,7 @@ class OgLSettings {
     String? languageCode,
     int? motionLevel,
     bool? startupSoundEnabled,
+    double? startupSoundVolume,
     String? uiFontId,
     List<OgLCustomFont>? customFonts,
     bool? dynamicColor,
@@ -714,6 +710,7 @@ class OgLSettings {
             .clamp(motionLevelIds.first, motionLevelIds.last)
             .toInt(),
         startupSoundEnabled: startupSoundEnabled ?? this.startupSoundEnabled,
+        startupSoundVolume: startupSoundVolume ?? this.startupSoundVolume,
         tagSort: tagSort ?? this.tagSort,
         tagsPerPage: tagsPerPage ?? this.tagsPerPage,
         tagDeleteConfirm: tagDeleteConfirm ?? this.tagDeleteConfirm,
@@ -762,6 +759,7 @@ class OgLSettings {
         'onboardingDone': onboardingDone,
         'motionLevel': motionLevel,
         'startupSoundEnabled': startupSoundEnabled,
+        'startupSoundVolume': startupSoundVolume,
         'languageCode': languageCode,
         'uiFontId': uiFontId,
         'customFonts': <Object?>[
@@ -1123,10 +1121,15 @@ class OgLSettingsController extends ChangeNotifier {
   Future<void> setReduceMotion(bool enabled) =>
       apply(_settings.copyWith(reduceMotion: enabled));
 
+  /// 便捷：设置启动音量（0–1，越界夹紧；★ v30 BN-02）。
+  Future<void> setStartupSoundVolume(double volume) => apply(
+      _settings.copyWith(startupSoundVolume: OgLSettings._asVolume(volume)));
+
   /// 便捷：设置全局动效档位（越界夹紧到 0–6）。
-  /// 切换界面字体（外观字体管理）。
-  Future<void> setUiFont(String fontId) =>
-      apply(_settings.copyWith(uiFontId: fontId));
+  /// 切换界面字体（★ v30 ST-08：白名单校验，悬空 id 回落 `system`）。
+  Future<void> setUiFont(String fontId) => apply(_settings.copyWith(
+        uiFontId: ogLAllowedUiFontId(fontId, _settings.customFonts),
+      ));
 
   /// 保存 / 更新一条私有字体。
   Future<void> upsertCustomFont(OgLCustomFont font) {
@@ -1278,12 +1281,13 @@ List<OgLCustomFont> _customFontsOf(Object? raw) {
     return const <OgLCustomFont>[];
   }
   final List<OgLCustomFont> out = <OgLCustomFont>[];
+  final Set<String> seen = <String>{}; // ★ ST-09：同 id 只保留先出现的那条
   for (final Object? item in raw) {
     if (item is Map) {
       try {
         final OgLCustomFont? font =
             OgLCustomFont.fromJson(Map<String, dynamic>.from(item));
-        if (font != null) {
+        if (font != null && seen.add(font.id)) {
           out.add(font);
         }
       } catch (_) {

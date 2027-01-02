@@ -24,6 +24,7 @@ import '../controller/shortcuts.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
+import '../view/boot_splash.dart';
 import '../view/motion/motion.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_space.dart';
@@ -166,11 +167,13 @@ class _OgLAppState extends State<OgLApp> {
                   final MediaQueryData query = MediaQuery.of(context);
                   // 系统字号 × 用户系数，再夹紧到 [0.85, 3.2]：
                   // 既尊重系统无障碍设置，又允许用户再微调。
+                  // ★ 审计 v30 ST-01：下限引用 `OgLSettings.minFontScale`
+                  //   （0.85，与设置滑杆同一常量/同一口径），不再各写一份魔数。
                   final double systemScale = query.textScaler.scale(1.0);
                   final double scale = (systemScale * current.fontScale)
-                      .clamp(0.85, 3.2)
+                      .clamp(OgLSettings.minFontScale, 3.2)
                       .toDouble();
-                  return OgLMotionScope(
+                  final Widget shell = OgLMotionScope(
                     level: effectiveLevel,
                     child: MediaQuery(
                       data: query.copyWith(
@@ -196,6 +199,11 @@ class _OgLAppState extends State<OgLApp> {
                       ),
                     ),
                   );
+                  return _OgLBootFade(
+                    level: effectiveLevel,
+                    systemAnimationsOff: query.disableAnimations,
+                    child: shell,
+                  );
                 },
                 // 桌面端：自绘标题栏（不用系统默认装饰）。
                 // 非桌面平台 / 用户选择系统装饰时，本组件原样返回子组件。
@@ -219,6 +227,82 @@ class _OgLAppState extends State<OgLApp> {
       _cachedSig = null;
       _cachedApp = null;
     }
+  }
+}
+
+/// 启动页 → 应用的首帧遮罩淡出（★ 审计 v30 BA-03 / BA-08）。
+///
+/// ## 为什么
+/// `main()` 的第二次 `runApp(OgLApp)` 是**硬替换**根树：启动页深底
+/// `#12151C` 一帧内换成主题底色 —— 浅色主题下是**闪白**，已缓存着色器的
+/// 快路径下是「闪一下启动页」。这里在根层铺一层启动底色的不透明遮罩，
+/// `medium` 档时长淡出（时长/曲线取 `OgLOAnimQuality` 档位表），把硬替换
+/// 变成一次有交代的过渡；**不动** splash、不动导航。
+///
+/// ## 两条纪律
+/// - **M0**：系统「关闭动画」或有效档位 0 → `Duration.zero`（同一帧消失，
+///   等于没有动画）；
+/// - **树形恒定**：始终 `TweenAnimationBuilder → Stack → [child, 遮罩?]`，
+///   淡出完成只摘掉 Stack 的第二个孩子 —— 否则 `Stack → child` 的形状变化会
+///   重建根 Navigator（整棵路由树重置）。
+class _OgLBootFade extends StatefulWidget {
+  const _OgLBootFade({
+    required this.level,
+    required this.systemAnimationsOff,
+    required this.child,
+  });
+
+  /// 有效动效档位（已合并 reduceMotion / 系统关闭动画）。
+  final int level;
+
+  /// 系统「关闭动画」。
+  final bool systemAnimationsOff;
+
+  /// 被遮罩的应用根。
+  final Widget child;
+
+  @override
+  State<_OgLBootFade> createState() => _OgLBootFadeState();
+}
+
+class _OgLBootFadeState extends State<_OgLBootFade> {
+  /// 淡出已完成：此后（含主题 / 设置引起的重建）不再重播。
+  bool _done = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool instant =
+        _done || widget.systemAnimationsOff || widget.level <= 0;
+    final OgLOAnimQuality quality = OgLOAnimQuality.of(widget.level);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: _done ? 0 : 1, end: 0),
+      duration: instant ? Duration.zero : quality.medium,
+      curve: quality.curve,
+      onEnd: () {
+        if (mounted && !_done) {
+          setState(() => _done = true);
+        }
+      },
+      child: widget.child,
+      builder: (BuildContext context, double value, Widget? inner) {
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            inner ?? const SizedBox.shrink(),
+            if (value > 0.001)
+              // 不拦交互：遮罩只是颜色层，第一下点击照样穿透到底下界面。
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color:
+                        OgLBootSplash.kBootBackground.withValues(alpha: value),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 }
 

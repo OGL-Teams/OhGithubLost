@@ -126,13 +126,15 @@ class IxDownloadEvent {
   const IxDownloadEvent.state(this.id, this.status,
       {this.error, this.round = 0})
       : received = 0,
-        total = 0;
+        total = 0,
+        fraction = null;
 
   /// 进度事件。
   const IxDownloadEvent.progress(
     this.id, {
     required this.received,
     required this.total,
+    this.fraction,
     this.round = 0,
   })  : status = null,
         error = null;
@@ -151,6 +153,12 @@ class IxDownloadEvent {
 
   /// 失败原因（状态事件）。
   final String? error;
+
+  /// 进度比例（0..1）；**仅当服务端没给 Content-Length（[total] == 0）时**由后端
+  /// 用库的 `progress` 补上（D-5：否则 `received` 恒 0，进度条与百分比全丢）。
+  ///
+  /// 已知总长时为 `null`（此时以 `received / total` 为准，不重复表达）。
+  final double? fraction;
 
   /// 入队代次（后端 `enqueue` 时 +1；0 = 未标记，不参与代次判断）。
   final int round;
@@ -270,7 +278,19 @@ const Set<String> _kReservedDeviceNames = <String>{
 /// 文件名净化用正则：**静态常量**（每条下载都会调用本函数，
 /// 写在函数体里等于每个文件名重新编译 4 次）。
 final RegExp _rePathSep = RegExp(r'[/\\]');
-final RegExp _reIllegal = RegExp(r'[\x00-\x1F\x7F<>:"/\\|?*]');
+
+/// 控制字符 / 非法字符类（D-14 扩充）。
+///
+/// 除 ASCII 控制区与 Shell/Windows 非法字符外，还剔除：
+/// - `\u0080-\u009F`：C1 控制区（终端/部分文件管理器会解释）；
+/// - `\u200B-\u200F`：零宽空格与方向标记（视觉同名的两个文件名可指向不同文件）；
+/// - `\u202A-\u202E` / `\u2066-\u2069`：BiDi 嵌入/覆写/隔离符 —— `RLO` 能把
+///   `invoice\u202Efdp.exe` 显示成 `invoice exe.pdf`（扩展名伪装 / 钓鱼）；
+/// - `\uFEFF`：BOM。
+final RegExp _reIllegal = RegExp(
+  '[\x00-\x1F\x7F\u0080-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF'
+  '<>:"/\\\\|?*]',
+);
 final RegExp _reSpaces = RegExp(r'\s+');
 final RegExp _reLeadDots = RegExp(r'^[.]+');
 final RegExp _reTrailDotsSpaces = RegExp(r'[. ]+$');

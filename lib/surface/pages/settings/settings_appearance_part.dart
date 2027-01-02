@@ -114,7 +114,9 @@ extension on _SettingsPageState {
           value: value.fontScale,
           min: OgLSettings.minFontScale,
           max: OgLSettings.maxFontScale,
-          divisions: 16,
+          // ★ 审计 v30 ST-01：下限 0.85（原 0.80 与最终夹紧 0.85 等效），
+          //   步长仍 0.05 → 0.85–1.60 共 15 档。
+          divisions: 15,
           display: (double v) => '${(100 * v).round()}%',
           onCommit: _settings.setFontScale,
         ),
@@ -150,6 +152,22 @@ extension on _SettingsPageState {
           onChanged: (bool on) => unawaited(
               _settings.apply(value.copyWith(startupSoundEnabled: on))),
         ),
+        // ★ 审计 v30 BN-01/BN-02：启动音量（0–1）—— 契约 `playAsset(volume:)`
+        //   早就有这个参数，此前唯一调用点没传 → 只能"全开或全关"。关闭时
+        //   不显示子项；文案复用既有键 `startupSound`（本批不新增 i18n 键）。
+        if (value.startupSoundEnabled) ...<Widget>[
+          OgLSettingsSliderRow(
+            indent: OgLSettingsIndent.step,
+            title: _t('startupSound'),
+            value: value.startupSoundVolume,
+            min: 0,
+            max: 1,
+            divisions: 10,
+            display: (double v) => '${(v * 100).round()}%',
+            onCommit: (double v) =>
+                unawaited(_settings.setStartupSoundVolume(v)),
+          ),
+        ],
         const OgLDivider.inset(),
         // ★ MD3 dynamic color：跟随系统动态配色（Android 12+ Material You）。
         //   仅在支持的平台生效；不支持时开关保留但无视觉变化（回落种子色）。

@@ -14,7 +14,9 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../kernel/contract/download_engine.dart';
@@ -23,72 +25,19 @@ import '../../kernel/contract/storage_export.dart';
 import '../../kernel/diagnostics.dart';
 import 'download/ix_download_backend_io.dart';
 import 'download/ix_download_error.dart';
+import 'download/ix_download_store.dart';
 import 'download/ix_download_types.dart';
 import 'ix_notify.dart';
 
+export 'download/ix_download_store.dart';
 export 'download/ix_download_types.dart';
 
 part 'download/ix_download_integrity.dart';
+part 'download/ix_download_rules.dart';
 part 'ix/ix_download_export_part.dart';
+part 'ix/ix_download_persist_part.dart';
 part 'ix/ix_download_finish_part.dart';
 part 'ix/ix_download_ranged_part.dart';
-
-IxDownloadErrorKind _kindOfFailure(Object error) {
-  if (error is DownloadUnsupported) {
-    return IxDownloadErrorKind.unsupported;
-  }
-  if (error is DownloadHttpException) {
-    // 401/403 = 权限/令牌问题，不是网络抖动；404 = 资源不存在。
-    // 此前一律归 network，下一步提示会误导用户「换网络/重试」。
-    return switch (error.statusCode) {
-      401 || 403 => IxDownloadErrorKind.needsAuth,
-      404 => IxDownloadErrorKind.unknown,
-      _ => IxDownloadErrorKind.network,
-    };
-  }
-  return _kindOfText('$error');
-}
-
-/// 按描述文本粗判分类（判不出 → [IxDownloadErrorKind.unknown]，**不编造**）。
-IxDownloadErrorKind _kindOfText(String text) {
-  final String lower = text.toLowerCase();
-  const List<String> diskHints = <String>[
-    'filesystem',
-    'file system',
-    'no space',
-    'enospc',
-    'read-only',
-    'permission denied',
-    'write failed',
-    'write error',
-    'disk',
-  ];
-  const List<String> networkHints = <String>[
-    'socket', 'connect', 'timeout', 'timed out', 'host', 'dns', //
-    'network', 'unreachable', 'handshake', 'http', 'tls',
-  ];
-  for (final String hint in diskHints) {
-    if (lower.contains(hint)) {
-      return IxDownloadErrorKind.disk;
-    }
-  }
-  for (final String hint in networkHints) {
-    if (lower.contains(hint)) {
-      return IxDownloadErrorKind.network;
-    }
-  }
-  return IxDownloadErrorKind.unknown;
-}
-
-/// 由后端给的**描述文本**构造结构化错误；没有描述 = 没有错误（`null`）。
-///
-/// 库只给一句话、不给诊断码，所以这里不带 `code`（不编造码位）。
-IxDownloadError? _errorOfDescription(String? description) {
-  if (description == null || description.isEmpty) {
-    return null;
-  }
-  return IxDownloadError(_kindOfText(description), description);
-}
 
 /// [IxDownloadTask.copyWith] 里「**未传** `error`」的哨兵。
 ///
@@ -118,6 +67,8 @@ class IxDownloadTask {
     required this.createdAt,
     this.error,
     this.verified,
+    this.accountId,
+    this.fraction,
   });
 
   /// 任务 id。
@@ -167,6 +118,17 @@ class IxDownloadTask {
   ///   界面须如实呈现为「未校验」。
   final bool? verified;
 
+  /// 发起该任务的账号 id（`null` = 游客 / 未登录）。
+  ///
+  /// ★ D-2：此前任务没有账号归属 —— A 账号下载的私有仓库附件，切到 B 账号后
+  ///   仍原样留在列表里（B 看到 A 的私有仓库名与文件名），点「重试」还会拿 B
+  ///   的令牌去请求 A 的地址（必然 401/404，界面只说"失败"）。列表按账号过滤
+  ///   即修复：文件不动，只决定"谁能看见这条记录"。
+  final String? accountId;
+
+  /// 进度比例（0..1）；**仅当总长未知**（[total] == 0）时由后端补上（D-5）。
+  final double? fraction;
+
   /// 面向用户的错误文本（没有错误时为空串）。
   ///
   /// ★ 给"只认字符串"的既有调用点留的兼容出口：字段从 `String?` 换成
@@ -179,7 +141,10 @@ class IxDownloadTask {
   /// ★ C-12：不再把超量字节静默裁成 1（100%）——服务端给了比声明总量
   ///   更多的数据是**异常**，裁掉就等于掩盖。保留真实比例，UI 层显示
   ///   >100% 时能如实提示「收到字节超出声明总量」。
-  double get progress => total <= 0 ? 0 : received / total;
+  ///
+  /// ★ D-5：总长未知（`total <= 0`）时改用后端给的 [fraction]（库的
+  ///   `progress` 0..1）。此前恒返回 0 → 界面永远显示 0 B、无进度条。
+  double get progress => total <= 0 ? (fraction ?? 0) : received / total;
 
   /// 百分比（0–100）。
   int get percent => (progress * 100).round();
@@ -206,6 +171,7 @@ class IxDownloadTask {
     String? savePath,
     String? fileName,
     Object? verified = _kUnset,
+    Object? fraction = _kUnset,
   }) =>
       IxDownloadTask(
         id: id,
@@ -218,46 +184,16 @@ class IxDownloadTask {
         total: total ?? this.total,
         bytesPerSecond: bytesPerSecond ?? this.bytesPerSecond,
         createdAt: createdAt,
+        accountId: accountId,
         error:
             identical(error, _kUnset) ? this.error : error as IxDownloadError?,
         // ★ 同样用哨兵：重试时要能把上一轮的 verified 清成 null
         //   （否则新下载在完成前会顶着旧结论）。
         verified:
             identical(verified, _kUnset) ? this.verified : verified as bool?,
+        fraction:
+            identical(fraction, _kUnset) ? this.fraction : fraction as double?,
       );
-}
-
-/// 下载状态的合法迁移白名单（审计 b4c #1）。
-///
-/// 此前 `_applyStatus` 不做任何校验：`pause()`/`resume()`/`cancel()` 在
-/// 按钮快照与异步落地之间竞态时，能把 `completed`/`failed`/`canceled`
-/// 改写成任意状态（完成记录被抹掉、失败被打回"下载中"）。这里把它收敛成
-/// 一条可单测的纯规则：终态只能经 `retry` 回到 `queued`。
-bool _canDownloadTransition(IxDownloadStatus from, IxDownloadStatus to) {
-  if (from == to) {
-    return true; // 同值重发（幂等通知）合法。
-  }
-  return switch (from) {
-    // ★ queued → completed 合法：小文件可能来不及发 running 就直接完成。
-    IxDownloadStatus.queued => to == IxDownloadStatus.running ||
-        to == IxDownloadStatus.paused ||
-        to == IxDownloadStatus.canceled ||
-        to == IxDownloadStatus.failed ||
-        to == IxDownloadStatus.completed,
-    IxDownloadStatus.running => to == IxDownloadStatus.paused ||
-        to == IxDownloadStatus.canceled ||
-        to == IxDownloadStatus.failed ||
-        to == IxDownloadStatus.completed,
-    IxDownloadStatus.paused => to == IxDownloadStatus.queued ||
-        to == IxDownloadStatus.running ||
-        to == IxDownloadStatus.canceled ||
-        to == IxDownloadStatus.failed,
-    // 终态：只有「重新入队」（retry）能离开。
-    IxDownloadStatus.completed ||
-    IxDownloadStatus.failed ||
-    IxDownloadStatus.canceled =>
-      to == IxDownloadStatus.queued,
-  };
 }
 
 /// 下载管理器（展示层唯一入口；内部委托平台后端）。
@@ -273,17 +209,42 @@ class IxDownloadManager extends ChangeNotifier {
     StorageExporter? storageExporter,
     Future<String?> Function()? downloadDirProvider,
     IxDownloadBackend? backend,
+    IxDownloadTaskStore? taskStore,
     this.notifications,
   })  : _diagnostics = diagnostics,
         _engine = engine,
         _exporter = storageExporter,
+        _store = taskStore ?? createDownloadTaskStore(),
         _backend = backend ?? createDownloadBackend() {
     _subscription = _backend.events.listen(_onEvent);
     _backend.downloadDirProvider = downloadDirProvider;
+    // ★ D-2：切号事件由管理器**自己**订阅（装配根不增接线；领域事件总线是
+    //   kernel 契约，domain 可以直接听）。切号后列表按账号过滤。
+    _accountSub = OgLDomainBus.instance
+        .on(OgLDomainEvents.accountSwitched, _onAccountSwitched);
+    // ★ D-1：启动即恢复上次落盘的任务表（异步，不阻塞构造）。
+    unawaited(_restorePersisted());
   }
 
   final IxDownloadBackend _backend;
   final KernelDiagnostics? _diagnostics;
+
+  /// 任务快照存储（`null` = 不持久化；单测环境没有 path_provider 通道）。
+  final IxDownloadTaskStore? _store;
+
+  /// 切号事件订阅。
+  OgLEventSubscription? _accountSub;
+
+  /// 当前账号 id（`null` = 游客 / 未知）：只显示归属它的任务（D-2）。
+  String? _activeAccountId;
+
+  /// 是否**已知**当前账号（收到过 `accountSwitched` 事件）。
+  ///
+  /// 启动时没人告诉我们当前是谁（账号恢复不发事件）→ 此时不做过滤，任务
+  /// 一条不藏（否则重启后下载列表又变成空的，正是 D-1 要修的毛病）。
+  /// 一旦收到切号事件就按账号隔离；`_activeAccountId` 会先用上次落盘的
+  /// 值播一次种，所以「重启后仍是同一个账号」时不会误藏任何任务。
+  bool _accountKnown = false;
 
   /// 成品导出能力（**契约层类型**，由装配根注入；为 `null` 时不导出）。
   final StorageExporter? _exporter;
@@ -359,8 +320,15 @@ class IxDownloadManager extends ChangeNotifier {
     String url,
     String fileName,
     IxDownloadCategory category,
-  ) =>
-      '${category.folder}:$fileName#$url';
+  ) {
+    // ★ D-12：旧 id 是 `分类:文件名#完整URL` —— 用户自填的加速通道地址可能是
+    //   **预签名 URL / SAS 令牌**，于是签名参数原样进了通知中心与日志（id 被写进
+    //   `KernelLogEntry.data['task']`）。改成稳定摘要：同 (分类, 文件名, 地址)
+    //   仍得到同一个 id（幂等入队的语义不变），但 id 里看不见地址。
+    final String digest =
+        sha1.convert(utf8.encode('$category.name\n$fileName\n$url')).toString();
+    return '${category.folder}:$fileName#${digest.substring(0, 16)}';
+  }
 
   /// 取路径的最后一段（`/` 与 `\` 都算分隔符；空串安全）。
   ///
@@ -389,6 +357,14 @@ class IxDownloadManager extends ChangeNotifier {
 
   final Map<String, IxDownloadTask> _snapshots = <String, IxDownloadTask>{};
 
+  /// ★ D-1：落盘节流定时器 / 恢复完成标记 / 是否有未落盘改动。
+  ///
+  /// 字段必须留在类里（extension 不能加字段）；读写在
+  /// `ix/ix_download_persist_part.dart` 的私有方法里。
+  Timer? _persistTimer;
+  bool _restored = false;
+  bool _persistDirty = false;
+
   /// 上次进度采样（用于估算速率；库本身只给进度、不给速度）。
   final Map<String, ({DateTime at, int received})> _lastSample =
       <String, ({DateTime at, int received})>{};
@@ -398,14 +374,19 @@ class IxDownloadManager extends ChangeNotifier {
   /// 是否已 dispose（分片任务是 fire-and-forget，回收后可能仍有回调进来）。
   bool _disposed = false;
 
-  /// 任务列表（新的在前）。
+  /// 任务列表（新的在前；**只含当前账号的** —— 见 [IxDownloadTask.accountId]）。
   List<IxDownloadTask> get tasks {
     // 快照未变时复用上次排序：下载进行中每 200ms 一次通知，
     // 每次重建都重排全表（O(n log n) + 全量分配）纯属浪费。
     if (_tasksCacheVersion == _tasksCacheUsed) {
       return _tasksCache!;
     }
-    final List<IxDownloadTask> list = _snapshots.values.toList();
+    final List<IxDownloadTask> list = _snapshots.values
+        .where(
+          (IxDownloadTask t) =>
+              !_accountKnown || t.accountId == _activeAccountId,
+        )
+        .toList();
     list.sort(
       (IxDownloadTask a, IxDownloadTask b) =>
           b.createdAt.compareTo(a.createdAt),
@@ -423,10 +404,12 @@ class IxDownloadManager extends ChangeNotifier {
   /// 使 [tasks] 的排序缓存失效（快照内容或集合已变）。
   void _touchTasksCache() {
     _tasksCacheVersion++;
+    // ★ D-1：任何快照写点都会走到这里（含进度事件）→ 统一在这里排一次落盘。
+    _schedulePersist();
   }
 
-  /// 是否有任务。
-  bool get isEmpty => _snapshots.isEmpty;
+  /// 是否有任务（只看当前账号可见的那些）。
+  bool get isEmpty => tasks.isEmpty;
 
   /// 本平台后端是否支持**暂停 / 继续**（Web = `false`）。
   ///
@@ -434,8 +417,8 @@ class IxDownloadManager extends ChangeNotifier {
   /// 能力判定属于后端事实，UI 只做呈现（见 `SurfaceBridge.supportsPauseResume`）。
   bool get supportsPauseResume => _backend.supportsPauseResume;
 
-  /// 进行中的任务数。
-  int get runningCount => _snapshots.values
+  /// 进行中的任务数（只数当前账号可见的任务）。
+  int get runningCount => tasks
       .where(
         (IxDownloadTask t) =>
             t.status == IxDownloadStatus.running ||
@@ -519,6 +502,8 @@ class IxDownloadManager extends ChangeNotifier {
       total: 0,
       bytesPerSecond: 0,
       createdAt: DateTime.now(),
+      // ★ D-2：任务归属 = 发起它的账号（切号后列表按它隔离）。
+      accountId: _activeAccountId,
     );
     _snapshots[id] = queued;
     _bumpAttempt(id);
@@ -942,6 +927,8 @@ class IxDownloadManager extends ChangeNotifier {
         received: 0,
         total: 0,
         bytesPerSecond: 0,
+        // ★ D-5：新一轮从 0 开始，上一轮「总长未知时的比例」必须清掉。
+        fraction: null,
         // ★ 显式清空上一次的失败原因（哨兵语义：只有显式 null 才清）。
         error: null,
         // ★ 审计 b4b #6（v28.14）：重试时也要清上一轮的完整性结论
@@ -1169,6 +1156,8 @@ class IxDownloadManager extends ChangeNotifier {
       received: received,
       total: total,
       bytesPerSecond: speed,
+      // ★ D-5：总长未知时用后端补的比例（已知时清掉，避免两套口径混用）。
+      fraction: total > 0 ? null : event.fraction,
       status: statusLive ? IxDownloadStatus.running : snap.status,
     );
     _touchTasksCache();
@@ -1208,6 +1197,15 @@ class IxDownloadManager extends ChangeNotifier {
     //   （`unawaited(_runRanged(...))`），管理器回收与它们的回调是赛跑关系；
     //   不先立旗，回调就可能触碰已回收的 `ChangeNotifier`（debug 直接断言失败）。
     _disposed = true;
+    // ★ D-1：把还没落盘的最后一次改动写下去（尽力而为，fire-and-forget）。
+    if (_persistDirty && _restored) {
+      _persistDirty = false;
+      unawaited(_persistNow());
+    }
+    _persistTimer?.cancel();
+    _persistTimer = null;
+    _accountSub?.cancel();
+    _accountSub = null;
     for (final DownloadCancelToken token in _rangeTokens.values) {
       token.cancel();
     }

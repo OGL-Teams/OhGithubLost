@@ -13,53 +13,59 @@ extension on _RepoPageState {
   ///   词义改由 [Semantics.label] 承载 —— 读屏不退化，反而把此前只念裸数字的
   ///   fork / 关注者也念全了；
   /// - release **只显示版本号**（去掉 `· 日期`，并剥掉前导 `v` 省宽度）；
-  /// - 整条统计行包 `FittedBox(scaleDown)`：320dp × 3.2× 字号下等比缩小，
-  ///   绝不产生 RenderFlex overflow（此前三段裸 `Text` 无 Flexible，必然溢出）；
+  /// - 统计行用 `LayoutBuilder` + `Wrap`（**不再** `FittedBox(scaleDown)` —
+  ///   v30 批8-C RP-14：等比缩放会把 3.2× 字号缩回 0.3×，等于把用户的放大
+  ///   设置抵消掉）。放得下就是单行；放不下换行（永不 RenderFlex overflow）；
+  ///   可用宽过窄时先省掉「最新发布」槽；
   /// - 不再「没有提交 / 没有 release 就整条消失」：三个计数来自已到手的
-  ///   `_repo`，任何仓库都显示（新仓库也能看到 star / fork / 关注者）。
+  ///   `_repo`（+ 星标 / fork 的本地增量），任何仓库都显示。
   Widget _repoMetaBar(ThemeData theme) {
     final ColorScheme scheme = theme.colorScheme;
     final Color accent = scheme.onSurfaceVariant;
     final String starsText =
         OgLI18n.instance.t('search_page', 'starsCount', args: <String, String>{
-      'count': '${_repo.stars}',
+      'count': '$_starsCount',
     });
-    final List<Widget> stats = <Widget>[
-      // ★ v30 批5-C（AC-14）：切分支时 `_clearRepoMeta()` 会先清掉这两个值 →
-      //   此前统计项「整块消失 → 数据回来再整块插入」，横幅宽度硬跳两次。
-      //   现在两个槽位常驻，内容按值换 key 淡入淡出（无值时 `SizedBox.shrink()`）；
-      //   档位 0 / 系统「减少动效」时仍是瞬时插拔（功能不变）。
-      _metaSlot(
-        state: _lastCommitAt == null
-            ? 'commit-none'
-            : 'commit-${_lastCommitAt!.millisecondsSinceEpoch}',
-        child: _lastCommitAt == null
-            ? null
-            : _metaStat(
-                theme,
-                icon: OgLIcons.commit,
-                text: _shortMetaDate(_lastCommitAt!),
-                semanticLabel: repoT('commits'),
-              ),
-      ),
-      _metaSlot(
-        state:
-            _latestReleaseTag.isEmpty ? 'rel-none' : 'rel-$_latestReleaseTag',
-        child: _latestReleaseTag.isEmpty
-            ? null
-            : _metaStat(
-                theme,
-                icon: OgLIcons.localOfferOutlined,
-                text: _shortReleaseTag(_latestReleaseTag),
-                semanticLabel: repoT('releases'),
-              ),
-      ),
+    // ★ v30 批8-C（RP-14）：单行统计条不再整体 `FittedBox(scaleDown)` —
+    //   320dp × 3.2× 下它把 5 组「图标 + 数值」等比缩到 ≈0.3×（实测字高
+    //   约 11dp，肉眼不可读），等于「用户放大字号我把它缩回去」。现在：
+    //   ① 放不下就 `Wrap` 到第二行（绝不溢出，也不缩字号）；
+    //   ② 可用宽过窄时省掉「最新发布」槽（信息密度最低的一项）；
+    //   ③ 每个语义标签都带上**具体数值**（此前 `Semantics(label:)` 取代了
+    //      子 Text 的语义，只念「Commits」不念 `03-14`）。
+    final Widget commitSlot = _metaSlot(
+      state: _lastCommitAt == null
+          ? 'commit-none'
+          : 'commit-${_lastCommitAt!.millisecondsSinceEpoch}',
+      child: _lastCommitAt == null
+          ? null
+          : _metaStat(
+              theme,
+              icon: OgLIcons.commit,
+              text: _shortMetaDate(_lastCommitAt!),
+              semanticLabel:
+                  '${repoT('commits')} ${_shortMetaDate(_lastCommitAt!)}',
+            ),
+    );
+    final Widget releaseSlot = _metaSlot(
+      state: _latestReleaseTag.isEmpty ? 'rel-none' : 'rel-$_latestReleaseTag',
+      child: _latestReleaseTag.isEmpty
+          ? null
+          : _metaStat(
+              theme,
+              icon: OgLIcons.localOfferOutlined,
+              text: _shortReleaseTag(_latestReleaseTag),
+              semanticLabel:
+                  '${repoT('releases')} ${_shortReleaseTag(_latestReleaseTag)}',
+            ),
+    );
+    final List<Widget> counts = <Widget>[
       // 星标统计：点开「谁 star 了这个仓库」详情弹层（既有行为，保持不变）。
       _metaStat(
         theme,
         icon: _starred ? OgLIcons.star : OgLIcons.starBorder,
         iconColor: _starred ? scheme.primary : accent,
-        text: _compactMetaCount(_repo.stars),
+        text: _compactMetaCount(_starsCount),
         semanticLabel: starsText,
         onTap: () => unawaited(_showStargazers()),
       ),
@@ -67,8 +73,8 @@ extension on _RepoPageState {
       _metaStat(
         theme,
         icon: OgLIcons.callSplit,
-        text: _compactMetaCount(_repo.forks),
-        semanticLabel: repoT('forkTitle'),
+        text: _compactMetaCount(_forksCount),
+        semanticLabel: '${repoT('forkTitle')} $_forksCount',
         onTap: () => unawaited(
           openLinkOrCopy(context, 'https://github.com/$_full/forks', tag: '仓库'),
         ),
@@ -80,7 +86,7 @@ extension on _RepoPageState {
         theme,
         icon: OgLIcons.visibilityOutlined,
         text: _compactMetaCount(_repo.subscribersCount),
-        semanticLabel: repoT('detailInfo'),
+        semanticLabel: '${repoT('detailInfo')} ${_repo.subscribersCount}',
       ),
     ];
     return Padding(
@@ -92,7 +98,8 @@ extension on _RepoPageState {
       ),
       child: Material(
         color: scheme.surfaceContainerLow,
-        borderRadius: OgLRadius.cXl,
+        // ★ RP-13：横幅是卡片（不是对话框）→ 圆角与同族卡片同档 `cMd`。
+        borderRadius: OgLRadius.cMd,
         clipBehavior: Clip.antiAlias,
         // ★ v29 B6（无障碍）：整条 stats 卡可点进 insights，但缺 `button`
         //   语义 → 读屏只念内容不听出「可点」。补一行 Semantics 即可（内容
@@ -100,7 +107,7 @@ extension on _RepoPageState {
         child: Semantics(
           button: true,
           child: InkWell(
-            borderRadius: OgLRadius.cXl,
+            borderRadius: OgLRadius.cMd,
             onTap: () => unawaited(_openInsights()),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -119,20 +126,25 @@ extension on _RepoPageState {
                   ),
                   const SizedBox(width: OgLSpace.sm),
                   Expanded(
-                    // 单行策略：内部按固有宽度排版，放不下就整体等比缩小
-                    //（320dp + 3.2× 字号下永不溢出，也不换行）。
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          for (int i = 0; i < stats.length; i++) ...<Widget>[
-                            if (i > 0) const SizedBox(width: OgLSpace.sm),
-                            stats[i],
+                    child: LayoutBuilder(
+                      builder: (
+                        BuildContext context,
+                        BoxConstraints constraints,
+                      ) {
+                        // 窄屏（320dp 等）先省掉「最新发布」槽，其余按需换行。
+                        final bool compact = constraints.maxWidth < 220;
+                        return Wrap(
+                          spacing: OgLSpace.sm,
+                          runSpacing: OgLSpace.xxs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            if (!compact) releaseSlot,
+                            // 提交日期槽：无值时是 `SizedBox.shrink()`，不占位。
+                            commitSlot,
+                            ...counts,
                           ],
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: OgLSpace.xxs),
@@ -197,6 +209,8 @@ extension on _RepoPageState {
           style: theme.textTheme.labelMedium?.copyWith(color: accent),
           maxLines: 1,
           softWrap: false,
+          // Wrap 下万一单项就比可用宽更宽 → 省略号兜底（不画溢出条纹）。
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
@@ -301,11 +315,15 @@ extension on _RepoPageState {
                     ],
                   ),
                 ),
-                Icon(
-                  OgLIcons.unfoldMore,
-                  size: OgLIconSize.md,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                // ★ RP-15：分支列表在途时给 spinner（此前点完毫无反馈）。
+                if (_branchBusy)
+                  const OgLInlineSpinner(size: OgLSpace.lg, strokeWidth: 2)
+                else
+                  Icon(
+                    OgLIcons.unfoldMore,
+                    size: OgLIconSize.md,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
               ],
             ),
           ),

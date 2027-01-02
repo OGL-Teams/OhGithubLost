@@ -20,6 +20,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/rows/og_l_list.dart';
+import './repo/repo_shared.dart';
 
 String _t(String shard, String key, [Map<String, Object?>? args]) =>
     OgLI18n.instance.t(
@@ -182,7 +183,15 @@ class _StargazersSheetState extends State<_StargazersSheet> {
     if (raw.isEmpty) {
       return '';
     }
-    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    // ★ v30 批8-C（RP-19）：`starred_at` 是 UTC（`…Z`），此前直接截前 10 位
+    //   → 东八区会差一天。这里解析后转本地时区再格式化。
+    final DateTime? parsed = DateTime.tryParse(raw);
+    if (parsed == null) {
+      return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    }
+    final DateTime local = parsed.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -244,20 +253,20 @@ class _StargazersSheetState extends State<_StargazersSheet> {
                 ],
               ),
             ),
-            const Divider(height: 1),
-            Expanded(child: _body(theme)),
+            const OgLDivider(animate: false),
+            Expanded(child: _body()),
           ],
         ),
       ),
     );
   }
 
-  Widget _body(ThemeData theme) {
+  Widget _body() {
     if (_users.isEmpty && _loading) {
       return const OgLAsyncSkeleton(
         rows: 6,
         showLeading: true,
-        // 真实行 = ListTile + CircleAvatar(radius 20)：圆形 leading、行高 72。
+        // 真实行 = OgLListRow + OgLRepoGitAvatar（圆形 leading）、行高 72。
         leadingRadius: OgLRadius.cPill,
       );
     }
@@ -282,11 +291,8 @@ class _StargazersSheetState extends State<_StargazersSheet> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: OgLSpace.xl),
         itemCount: _users.length + 1,
-        separatorBuilder: (BuildContext context, int index) => const Divider(
-          height: 1,
-          indent: OgLSpace.lg,
-          endIndent: OgLSpace.lg,
-        ),
+        separatorBuilder: (BuildContext context, int index) =>
+            const OgLDivider.inset(animate: false),
         itemBuilder: (BuildContext context, int index) {
           if (index >= _users.length) {
             if (_loading) {
@@ -301,7 +307,11 @@ class _StargazersSheetState extends State<_StargazersSheet> {
                 child: Center(
                   child: OutlinedButton(
                     onPressed: () => unawaited(_load(reset: false)),
-                    child: Text(_t('common', 'emptyActionRetry')),
+                    // ★ v30 批8-C（RP-17）：行为是**追加下一页**，此前误用
+                    //   `common.emptyActionRetry`（"Reload"）→ 语义反了。
+                    //   改用仓库页其它标签同款的 `repo.loadMore`。
+                    child: Text(_t('repo', 'loadMore',
+                        <String, Object?>{'count': '${_users.length}'})),
                   ),
                 ),
               );
@@ -317,32 +327,17 @@ class _StargazersSheetState extends State<_StargazersSheet> {
           return OgLReveal(
             delay: OgLAnim.staggerOf(context, index),
             allowBlur: index < 6,
-            child: ListTile(
-              leading: CircleAvatar(
-                radius: 20,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                backgroundImage: avatar.isEmpty ? null : NetworkImage(avatar),
-                child: avatar.isEmpty
-                    ? Text(
-                        login.isEmpty ? '?' : login[0].toUpperCase(),
-                        style: theme.textTheme.titleSmall,
-                      )
-                    : null,
-              ),
-              title: Text(
-                login,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            // ★ v30 批8-C（RP-18）：裸 `ListTile` + 裸 `NetworkImage`（无
+            //   `cacheWidth` / 无 `errorBuilder`）与全站不同族 → 改 `OgLListRow`
+            //   + `OgLRepoGitAvatar`（按显示直径 × 3 解码 + 失败兜底人形图标）。
+            child: OgLListRow(
+              title: login,
               subtitle: date.isEmpty
                   ? null
-                  : Text(
-                      _t('repo', 'releasePublishedAt', <String, Object?>{
-                        'date': date,
-                      }),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  : _t('repo', 'releasePublishedAt', <String, Object?>{
+                      'date': date,
+                    }),
+              leading: OgLRepoGitAvatar(login: login, avatarUrl: avatar),
               trailing: const Icon(OgLIcons.chevronRight),
               onTap: login.isEmpty ? null : () => widget.onOpenUser(login),
             ),

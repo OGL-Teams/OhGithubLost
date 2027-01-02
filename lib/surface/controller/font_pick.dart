@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 import 'feedback/overlays.dart';
+import 'font_loader.dart';
 
 /// 选中的字体：字节 + 来源路径（id 用路径哈希，避免多个本地字体同 id 相互覆盖）。
 class OgLPickedFont {
@@ -21,6 +22,9 @@ class OgLPickedFont {
   final Uint8List bytes;
   final String path;
 }
+
+/// 本地字体导入的体积上限（16MB；见 [OgLFontPickers.pickFont]）。
+const int kOgLMaxLocalFontBytes = 16 * 1024 * 1024;
 
 /// 字体文件取件辅助（设置页私有字体）。
 abstract final class OgLFontPickers {
@@ -80,7 +84,26 @@ abstract final class OgLFontPickers {
     if (!file.existsSync()) {
       throw StateError('文件不存在：$path');
     }
+    // ★ 审计 v30 FT-04：先看大小再读字节 —— 此前 `readAsBytes()` 无上限，
+    //   误选一个几 GB 的「.ttf」（视频 / 归档）会直接把内存吃光（Android 上
+    //   大概率被系统 OOM 杀掉）。上限与下载通道同量级（16MB，覆盖常见
+    //   单字重 CJK 字库；更大的请用链接下载通道的 64MB 上限）。
+    final int length = await file.length();
+    if (length <= 0) {
+      throw StateError('字体文件为空：$path');
+    }
+    if (length > kOgLMaxLocalFontBytes) {
+      throw StateError(
+        '字体文件过大（${(length / 1024 / 1024).toStringAsFixed(1)}MB，'
+        '上限 ${kOgLMaxLocalFontBytes ~/ (1024 * 1024)}MB）',
+      );
+    }
     final Uint8List bytes = await file.readAsBytes();
+    // ★ 扩展名对但内容不是字体（HTML / 截断 / woff2）→ 拒收，不写盘、
+    //   不进清单（否则 FontLoader 静默失败，之后选它永远没变化）。
+    if (!OgLFontLoader.looksLikeFont(bytes)) {
+      throw StateError('不是有效的 TTF / OTF 字体文件（不支持 woff / woff2）');
+    }
     return OgLPickedFont(bytes: bytes, path: path);
   }
 

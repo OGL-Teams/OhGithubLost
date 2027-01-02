@@ -20,6 +20,7 @@ import '../controller/feedback/link_opener.dart';
 import '../controller/state/async_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
+import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
@@ -105,6 +106,15 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
   AsyncController<Map<String, dynamic>?>? _license;
   AsyncController<List<Map<String, dynamic>>>? _contributors;
 
+  /// ★ v30 批8-C（RI-2）：四格大数字此前直接读 `widget.stars/...`（构造参数
+  /// 快照）→ 下拉刷新后「语言 / 主题 / 许可证 / 贡献者」变了、最显眼的四格
+  /// 纹丝不动（用户以为刷新无效）。现在提升为 State 字段，`_refresh` 里补一次
+  /// `GET /repos/o/r` 刷新它们。
+  late int _stars = widget.stars;
+  late int _forks = widget.forks;
+  late int _watchers = widget.watchers;
+  late int _openIssues = widget.openIssues;
+
   @override
   void initState() {
     super.initState();
@@ -177,7 +187,10 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
         AsyncController<List<Map<String, dynamic>>>(
       label: _t('contributors'),
       isEmpty: (List<Map<String, dynamic>> value) => value.isEmpty,
-      loader: () => widget.surface.domain.api.repoContributors(widget.fullName),
+      // ★ RI-5：默认 perPage=30 会把几百贡献者的仓库无提示截到 30 行
+      //   （`_contributorRow` 只渲染前 30）。GitHub 上限 100，先拉满一页。
+      loader: () => widget.surface.domain.api
+          .repoContributors(widget.fullName, perPage: 100),
     );
     _contributors = controller;
     return controller;
@@ -191,7 +204,27 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       _topicC().load(),
       _licenseC().load(),
       _contributorC().load(),
+      _reloadCounts(),
     ]);
+  }
+
+  /// 刷新四格大数字（仓库详情）；失败保持旧值（不打断刷新）。
+  Future<void> _reloadCounts() async {
+    try {
+      final GhRepo fresh =
+          await widget.surface.domain.api.repo(widget.fullName);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _stars = fresh.stars;
+        _forks = fresh.forks;
+        _watchers = fresh.subscribersCount;
+        _openIssues = fresh.openIssues;
+      });
+    } on Object {
+      // 取不到详情：保持旧值（其余 4 个 section 照常刷新）。
+    }
   }
 
   Future<void> _openUser(String login) async {
@@ -305,9 +338,11 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
         OgLSpace.lg,
         0,
       ),
-      padding: const EdgeInsets.all(OgLSpace.xl),
+      // ★ RI-7：卡片档位与 `docs/UI_GRADING.md` §2/§3 对齐（`cXl` 只给对话框 /
+      //   大圆角面板，卡片内边距上界 `md`，`lg` 只给 hero 卡）。
+      padding: const EdgeInsets.all(OgLSpace.lg),
       decoration: BoxDecoration(
-        borderRadius: OgLRadius.cXl,
+        borderRadius: OgLRadius.cLg,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -433,13 +468,13 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       (
         icon: OgLIcons.starOutline,
         label: _t('stars'),
-        value: widget.stars,
+        value: _stars,
         onTap: () => unawaited(
               showRepoStargazersSheet(
                 context,
                 surface: widget.surface,
                 fullName: widget.fullName,
-                totalStars: widget.stars,
+                totalStars: _stars,
                 onOpenUser: (String login) => unawaited(_openUser(login)),
               ),
             ),
@@ -447,19 +482,19 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
       (
         icon: OgLIcons.callSplit,
         label: _t('forks'),
-        value: widget.forks,
+        value: _forks,
         onTap: () => unawaited(_openExternal(_gh('/forks'))),
       ),
       (
         icon: OgLIcons.visibilityOutlined,
         label: _t('watchers'),
-        value: widget.watchers,
+        value: _watchers,
         onTap: () => unawaited(_openExternal(_gh('/watchers'))),
       ),
       (
         icon: OgLIcons.errorOutline,
         label: _t('openIssues'),
-        value: widget.openIssues,
+        value: _openIssues,
         onTap: () => unawaited(_openExternal(_gh('/issues'))),
       ),
     ];
@@ -605,7 +640,8 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                   _dateOf(widget.lastCommitAt),
                   onTap: () => unawaited(_openExternal(_gh('/commits'))),
                 ),
-              if (hasPush && hasRelease) const Divider(height: OgLSpace.lg),
+              if (hasPush && hasRelease)
+                const OgLDivider(height: OgLSpace.lg, animate: false),
               if (hasRelease)
                 _activityRow(
                   context,
@@ -711,7 +747,10 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
             ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       );
     }
-    final List<MapEntry<String, int>> sorted = value.entries.toList()
+    // ★ RI-10：0 字节的语言不进 legend（此前会显示 `Makefile 0.0%`）。
+    final List<MapEntry<String, int>> sorted = value.entries
+        .where((MapEntry<String, int> e) => e.value > 0)
+        .toList()
       ..sort((MapEntry<String, int> a, MapEntry<String, int> b) =>
           b.value.compareTo(a.value));
     final List<MapEntry<String, int>> top = sorted.take(6).toList();
@@ -891,10 +930,22 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
     BuildContext context,
     List<Map<String, dynamic>> list,
   ) {
-    final int count = list.length < 30 ? list.length : 30;
+    // ★ RI-5：一页已达 100 条（= GitHub 上限）时给一个「查看全部」入口，
+    //   而不是静默截断（用户以为仓库只有 100 个贡献者）。
+    const int cap = 100;
+    final bool truncated = list.length >= cap;
+    final int count = list.length < cap ? list.length : cap;
     return Column(
       children: <Widget>[
         for (int i = 0; i < count; i++) _contributorRow(context, list[i]),
+        if (truncated)
+          OgLListRow(
+            title: _t('contributors'),
+            trailing: const Icon(OgLIcons.chevronRight),
+            onTap: () => unawaited(
+              _openExternal(_gh('/graphs/contributors')),
+            ),
+          ),
       ],
     );
   }

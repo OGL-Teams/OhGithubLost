@@ -70,13 +70,43 @@ mixin GhApiUsersMixin on GhApiBase {
         label: '${following ? 'PUT' : 'DELETE'} user/following/$username',
       ));
 
+  /// 贡献数近似值的进程内短缓存（★ v30 批8-C UP-9）。
+  ///
+  /// `/search/` 明确**不走只读缓存**（`ttlForPath` 直接返回 null），而
+  /// `userContribution` 每次要打 2 个 `/search/issues` —— 浏览 15 个用户就吃掉
+  /// GitHub 的 30 次/分钟 search 配额，之后搜索页全部 403。
+  /// 这里按「账号 + 登录名」记忆 10 分钟（切号后账号不同 → 天然不串号）。
+  final Map<String, ({int issues, int prs, DateTime at})> _contributionMemo =
+      <String, ({int issues, int prs, DateTime at})>{};
+
+  /// 贡献数缓存的 TTL（近似值，10 分钟内看不出差别）。
+  static const Duration _contributionMemoTtl = Duration(minutes: 10);
+
+  /// 贡献数缓存的条目上限（超出即清空，避免长会话无限增长）。
+  static const int _kContributionMemoLimit = 64;
+
   /// 用户贡献统计（`GET /users/{username}` 里的 `public_repos`/`followers`/
   /// `following` 不够；用 `/search/issues?q=author:{u}` 拿「参与度」的近似）。
   ///
   /// 返回 `{issues: 数, prs: 数}`——近似展示「名下仓库贡献度」。
   /// ★ 失败不再吞成 0：搜索配额耗尽 / 网络错误要如实上抛，让页面显示错误态
   ///   （否则用户看到「0 个 issue」会以为这人没贡献，其实是请求失败）。
+  /// ★ v30 批8-C（UP-9）：命中 10 分钟 memo 直接返回（不发请求）；两个 query
+  ///   并行发出（此前串行，往返时延翻倍）。
   Future<({int issues, int prs})> userContribution(String username) async {
+    String account = '';
+    try {
+      account = await _accountIdProvider?.call() ?? '';
+    } on Object {
+      account = '';
+    }
+    final String memoKey = '$account|$username';
+    final ({int issues, int prs, DateTime at})? hit =
+        _contributionMemo[memoKey];
+    if (hit != null &&
+        DateTime.now().difference(hit.at) < _contributionMemoTtl) {
+      return (issues: hit.issues, prs: hit.prs);
+    }
     Future<int> count(String q) async {
       final Map<String, dynamic>? object = await client.getObject(
         '/search/issues',
@@ -88,9 +118,17 @@ mixin GhApiUsersMixin on GhApiBase {
       return v;
     }
 
-    final int issues = await count('author:$username is:issue');
-    final int prs = await count('author:$username is:pr');
-    return (issues: issues, prs: prs);
+    final List<int> counts = await Future.wait<int>(<Future<int>>[
+      count('author:$username is:issue'),
+      count('author:$username is:pr'),
+    ]);
+    final ({int issues, int prs}) result = (issues: counts[0], prs: counts[1]);
+    if (_contributionMemo.length >= _kContributionMemoLimit) {
+      _contributionMemo.clear();
+    }
+    _contributionMemo[memoKey] =
+        (issues: result.issues, prs: result.prs, at: DateTime.now());
+    return result;
   }
 
   /// 组织详情（`GET /orgs/{org}`）。

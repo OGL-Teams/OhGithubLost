@@ -11,6 +11,21 @@ mixin GhApiSearchMixin on GhApiBase {
     String query, {
     int perPage = 30,
     int page = 1,
+  }) async =>
+      (await searchReposPaged(query, perPage: perPage, page: page)).items;
+
+  /// 搜仓库（**带分页元信息**）——S-3。
+  ///
+  /// 返回 `items` + `totalCount`（GitHub 的 `total_count`，**上限 1000**：
+  /// 服务端自身只允许取到前 1000 条）+ `incomplete`（`incomplete_results`：
+  /// 搜索超时、只返回了部分结果）。`totalCount < 0` = 服务端没给（不编造）。
+  ///
+  /// 既有 `searchRepos` 保持原签名（调用点零改动），只是转调本方法。
+  Future<({List<GhRepo> items, int totalCount, bool incomplete})>
+      searchReposPaged(
+    String query, {
+    int perPage = 30,
+    int page = 1,
   }) async {
     final object = await client.getObject(
       '/search/repositories',
@@ -22,15 +37,34 @@ mixin GhApiSearchMixin on GhApiBase {
       label: 'GET /search/repositories',
     );
     final items = object?['items'];
+    final int total = _searchTotalOf(object);
+    final bool incomplete = object?['incomplete_results'] == true;
     if (items is! List) {
-      return const <GhRepo>[];
+      return (
+        items: const <GhRepo>[],
+        totalCount: total,
+        incomplete: incomplete
+      );
     }
-    return items
-        .whereType<Map<Object?, Object?>>()
-        .map((Map<Object?, Object?> item) => GhRepo.fromJson(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList();
+    return (
+      items: items
+          .whereType<Map<Object?, Object?>>()
+          .map((Map<Object?, Object?> item) => GhRepo.fromJson(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList(),
+      totalCount: total,
+      incomplete: incomplete,
+    );
+  }
+
+  /// 搜索响应的 `total_count`（缺失 / 非法 → `-1`，即"服务端没给"）。
+  static int _searchTotalOf(Map<String, dynamic>? object) {
+    final Object? raw = object?['total_count'];
+    if (raw is num && raw >= 0) {
+      return raw.toInt();
+    }
+    return -1;
   }
 
   /// 搜议题（服务端，Search 配额）。
@@ -160,6 +194,18 @@ mixin GhApiSearchMixin on GhApiBase {
     String query, {
     int perPage = 30,
     int page = 1,
+  }) async =>
+      (await searchCodePaged(query, perPage: perPage, page: page)).items;
+
+  /// 搜代码（**带分页元信息**）——S-3。
+  ///
+  /// 与 `searchReposPaged` 同一契约：`totalCount`（`total_count`，`-1` = 未给）
+  /// 与 `incomplete`（`incomplete_results`）。
+  Future<({List<Map<String, dynamic>> items, int totalCount, bool incomplete})>
+      searchCodePaged(
+    String query, {
+    int perPage = 30,
+    int page = 1,
   }) async {
     final response = await client.send(GhRequest(
       path: '/search/code',
@@ -174,13 +220,23 @@ mixin GhApiSearchMixin on GhApiBase {
       label: 'GET /search/code',
     ));
     final object = response.jsonObject;
+    final int total = _searchTotalOf(object);
+    final bool incomplete = object?['incomplete_results'] == true;
     final items = object?['items'];
     if (items is! List) {
-      return const <Map<String, dynamic>>[];
+      return (
+        items: const <Map<String, dynamic>>[],
+        totalCount: total,
+        incomplete: incomplete,
+      );
     }
-    return items
-        .whereType<Map<Object?, Object?>>()
-        .map(Map<String, dynamic>.from)
-        .toList();
+    return (
+      items: items
+          .whereType<Map<Object?, Object?>>()
+          .map(Map<String, dynamic>.from)
+          .toList(),
+      totalCount: total,
+      incomplete: incomplete,
+    );
   }
 }

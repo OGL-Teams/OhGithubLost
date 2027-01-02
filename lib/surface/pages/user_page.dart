@@ -16,6 +16,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../kernel/contract/event_bus.dart';
 import '../controller/feedback/error_presenter.dart';
 import '../controller/feedback/link_opener.dart';
 import '../controller/feedback/notifier.dart';
@@ -71,10 +72,15 @@ String _compactCount(int n) {
   return '${(n / 1000000).toStringAsFixed(1)}M';
 }
 
-String _dateOf(DateTime? value) => value == null
-    ? '—'
-    : '${value.year}-${value.month.toString().padLeft(2, '0')}-'
-        '${value.day.toString().padLeft(2, '0')}';
+/// `YYYY-MM-DD`（★ UP-6：转本地时区 —— `created_at` 是 UTC，此前东八区会差一天）。
+String _dateOf(DateTime? value) {
+  if (value == null) {
+    return '—';
+  }
+  final DateTime local = value.toLocal();
+  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+      '${local.day.toString().padLeft(2, '0')}';
+}
 
 /// 用户主页（别人的主页）。
 class UserPage extends StatefulWidget {
@@ -118,6 +124,23 @@ class _UserPageState extends State<UserPage> {
   /// 读取关注态失败：按钮不会出现 —— 资料区给可重试入口，不永久沉默。
   bool _followError = false;
 
+  /// ★ v30 批8-C（FL-1 / UP-1）：本页是**未登录（游客）**态。
+  ///
+  /// 此前「未登录」与「首次加载中」渲染成同一件事（什么都没有）→ 游客不知道
+  /// 这页可以关注人，登录用户则看到按钮凭空冒出把下面内容推下去。现在三态分开：
+  /// 游客 → 同高的「登录」占位按钮；加载中 → 同高的 spinner 占位；已知 → 真按钮。
+  bool _followGuest = false;
+
+  /// ★ FL-2 / UP-2：关注成功后本页「关注者」计数的本地增量（±1）。
+  ///
+  /// `profile` 来自 `AsyncController`（`/users/{u}` 还有 60s 读缓存），关注成功
+  /// 不会让它变 → 此前按钮变「已关注」而上面的「关注者 N」纹丝不动，用户以为
+  /// 没生效又反复点（每次一个 PUT/DELETE）。下拉刷新重新拉到资料时清零。
+  int _followersDelta = 0;
+
+  /// ★ FL-4：账号切换订阅句柄（切号后重读关注态，避免用 B 的令牌操作 A 的状态）。
+  OgLEventSubscription? _accountSub;
+
   /// 「仓库」段标题的锚点：点统计格的「仓库」直接滚到这里（页内跳转，
   /// 不新开页面 —— 仓库表就在本页下面）。
   final GlobalKey _reposHeaderKey = GlobalKey();
@@ -132,10 +155,35 @@ class _UserPageState extends State<UserPage> {
     _reposC().loadIfNeeded();
     _contributionC().loadIfNeeded();
     unawaited(_loadFollowState());
+    // ★ FL-4：本页是 push 出来的路由（在根 Navigator 之上，不随 `_accountId`
+    //   重建）→ 切号 / 令牌过期重登后页面仍显示上一账号的关注态。订阅切号事件，
+    //   重置并重读（订阅只在 initState 一次、dispose 取消）。
+    _accountSub = OgLDomainBus.instance.on(
+      OgLDomainEvents.accountSwitched,
+      (DomainEvent _) => _onAccountSwitched(),
+    );
+  }
+
+  /// 切号（含进出游客态）：关注态整体作废并重读（FL-4）。
+  void _onAccountSwitched() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _followKnown = false;
+      _followError = false;
+      _following = false;
+      // 回到「加载中」态（由 _loadFollowState 决定是游客还是新账号的结果）。
+      _followGuest = false;
+      _followersDelta = 0;
+    });
+    unawaited(_loadFollowState());
   }
 
   @override
   void dispose() {
+    _accountSub?.cancel();
+    _accountSub = null;
     _scroll.dispose();
     _profile?.dispose();
     _repos?.dispose();
@@ -212,6 +260,17 @@ class _UserPageState extends State<UserPage> {
       final GhAccount? account =
           await widget.surface.domain.auth.activeAccount();
       if (account == null) {
+        // ★ FL-1：游客态**显式落一个标志**（此前静默 return → 与「加载中」
+        //   完全同视觉：整块空白）。
+        if (!mounted || rev != _followRev) {
+          return;
+        }
+        setState(() {
+          _followGuest = true;
+          _followKnown = false;
+          _followError = false;
+          _following = false;
+        });
         return;
       }
       final bool following =
@@ -219,17 +278,37 @@ class _UserPageState extends State<UserPage> {
       if (!mounted || rev != _followRev) {
         return;
       }
+      // ★ FL-4：结果回来后再校验「还是不是同一个账号」——期间切了号就丢弃
+      //   （与 `gh_client` 的读缓存同口径；新账号由 accountSwitched 触发重读）。
+      bool sameAccount = true;
+      try {
+        final GhAccount? now = await widget.surface.domain.auth.activeAccount();
+        sameAccount = now != null && now.id == account.id;
+      } on Object {
+        sameAccount = false;
+      }
+      if (!mounted || rev != _followRev) {
+        return;
+      }
+      if (!sameAccount) {
+        return;
+      }
       setState(() {
         _following = following;
         _followKnown = true;
         _followError = false;
+        _followGuest = false;
       });
     } on Object {
       // 失败不能全吞：否则按钮永远不出现，用户不知道为什么。
       if (!mounted || rev != _followRev) {
         return;
       }
-      setState(() => _followError = true);
+      setState(() {
+        _followError = true;
+        // 读失败（含读盘异常）不再算「未登录」：错误行 + 重试优先。
+        _followGuest = false;
+      });
     }
   }
 
@@ -246,7 +325,19 @@ class _UserPageState extends State<UserPage> {
     try {
       await widget.surface.domain.api.setFollowingUser(widget.username, target);
       if (mounted && rev == _followRev) {
-        setState(() => _following = target);
+        setState(() {
+          _following = target;
+          // ★ FL-2 / UP-2：本页「关注者」计数同步 ±1（失败不动 → 无需回滚）。
+          _followersDelta += target ? 1 : -1;
+        });
+        // ★ FL-3：成功也给反馈（此前只有失败有 toast，与仓库页 star 不一致）。
+        //   文案复用既有键：关注 → `following`；取关 → `common.changeRemoved`
+        //   （本次不新增 i18n 键）。
+        OgLNotifier.of(context).success(
+          target
+              ? _t('following')
+              : OgLI18n.instance.t('common', 'changeRemoved'),
+        );
       }
     } on Object catch (error) {
       if (mounted) {
@@ -352,6 +443,8 @@ class _UserPageState extends State<UserPage> {
   Future<void> _refresh() async {
     // /users/{u} 有 60s 只读缓存，下拉刷新必须先失效。
     await widget.surface.domain.api.invalidateReadCache();
+    // 重新拉到的资料已包含本次关注变更 → 本地增量清零。
+    _followersDelta = 0;
     await Future.wait<void>(<Future<void>>[
       _profileC().load(),
       _reposC().load(),
@@ -361,8 +454,12 @@ class _UserPageState extends State<UserPage> {
   }
 
   Future<void> _openRepo(GhRepo repo) async {
-    final bool? changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+    // ★ v30 批8-C（UP-12）：`RepoPage` 全文**没有** `pop(true)`（只有删仓库
+    //   那条路径经由设置页 pop）→ 此前 `push<bool>` 的返回值几乎恒为 null，
+    //   「在仓库里 star/fork 后回来自动刷新」是死代码。改为走完即轻量刷新：
+    //   命中 60s 只读缓存时零成本，未命中才回源。
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
         builder: (BuildContext context) => RepoPage(
           surface: widget.surface,
           repo: repo,
@@ -373,25 +470,33 @@ class _UserPageState extends State<UserPage> {
         ),
       ),
     );
-    if (changed == true && mounted) {
-      // ★ 批2C #16：仓库里做了写操作（star/fork）返回时，用户主页的统计数
-      //   （star 数 / 仓库数）也会变，且 `/users/{u}` 有 60s 只读缓存——
-      //   先失效缓存，再同时刷新仓库列表与资料卡（与 `_refresh` 同口径）。
-      await widget.surface.domain.api.invalidateReadCache();
-      if (!mounted) {
-        return;
-      }
-      await Future.wait<void>(<Future<void>>[
-        _reposC().load(),
-        _profileC().load(),
-      ]);
+    if (!mounted) {
+      return;
     }
+    await Future.wait<void>(<Future<void>>[
+      _reposC().load(),
+      _profileC().load(),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: OgLAppBar(title: Text(widget.username)),
+      appBar: OgLAppBar(
+        title: Text(widget.username),
+        actions: <Widget>[
+          // ★ UP-16：`htmlUrl` 此前解析了但没用 → 没有「打开 GitHub 主页」入口。
+          IconButton(
+            icon: const Icon(OgLIcons.openExternal),
+            tooltip: OgLI18n.instance.t('common', 'openInBrowser'),
+            onPressed: () => unawaited(
+              _openExternal(
+                'https://github.com/${Uri.encodeComponent(widget.username)}',
+              ),
+            ),
+          ),
+        ],
+      ),
       body: AsyncView<GhUserProfile?>(
         controller: _profileC(),
         emptyIcon: OgLIcons.personOffOutlined,
@@ -595,7 +700,10 @@ class _UserPageState extends State<UserPage> {
               _statCell(
                 context,
                 _t('followers'),
-                profile.followers,
+                // ★ FL-2 / UP-2：关注成功 +1 / 取关 -1（本地增量，不为负）。
+                (profile.followers + _followersDelta) < 0
+                    ? 0
+                    : profile.followers + _followersDelta,
                 onTap: () => unawaited(
                   _openExternal(
                     'https://github.com/${profile.login}?tab=followers',
@@ -659,7 +767,9 @@ class _UserPageState extends State<UserPage> {
               button: true,
               label: label,
               child: InkWell(
-                borderRadius: OgLRadius.cLg,
+                // ★ UP-14：容器是 `cMd` → 水波纹圆角必须同档（此前 `cLg` 会
+                //   溢出卡片圆角被裁）。
+                borderRadius: OgLRadius.cMd,
                 onTap: onTap,
                 child: body,
               ),
@@ -675,8 +785,14 @@ class _UserPageState extends State<UserPage> {
   ///   高度收拢、内层 `OgLSurfaceSwitch` 按状态 key 淡入切换；M0 档两侧
   ///   时长均为 0 → 瞬时静默换态（功能不变）。
   Widget _followArea(BuildContext context) {
+    // ★ FL-1 / UP-1：三态各自一个 key（此前「未登录」与「加载中」同 key
+    //   'unknown'、同视觉 —— 整块空白）。
     final String key = !_followKnown
-        ? (_followError ? 'error' : 'unknown')
+        ? (_followError
+            ? 'error'
+            : _followGuest
+                ? 'guest'
+                : 'loading')
         : 'known-${_following ? 'on' : 'off'}-${_followBusy ? 'busy' : 'idle'}';
     return AnimatedSize(
       duration: OgLAnim.medium(context),
@@ -699,7 +815,9 @@ class _UserPageState extends State<UserPage> {
           ? OgLInlineSpinner(
               size: OgLSpace.xl,
               strokeWidth: 2,
-              semanticLabel: _t('follow'),
+              // ★ FL-8：在途语义随当前方向（此前恒为「Follow」，读屏听不出
+              //   是在关注还是取关）。
+              semanticLabel: _following ? _t('following') : _t('follow'),
             )
           : Row(
               mainAxisSize: MainAxisSize.min,
@@ -740,6 +858,39 @@ class _UserPageState extends State<UserPage> {
         child: SizedBox(width: double.infinity, child: button),
       );
     }
+    // ★ FL-1：未登录 → 同高的「登录」占位（点不了，但明确告诉游客这里可以
+    //   关注人），不再整块空白；同时保持与按钮同高 → 登录后不会跳动。
+    if (_followGuest) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OgLSpace.lg,
+          OgLSpace.md,
+          OgLSpace.lg,
+          0,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(OgLIcons.accountCircleOutlined,
+                    size: OgLIconSize.md),
+                const SizedBox(width: OgLSpace.sm),
+                Flexible(
+                  child: Text(
+                    OgLI18n.instance.t('shell', 'login'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (_followError) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -771,7 +922,28 @@ class _UserPageState extends State<UserPage> {
         ),
       );
     }
-    return const SizedBox.shrink();
+    // ★ UP-1：首次加载中 → 与按钮**同高**的占位（此前是 SizedBox.shrink()，
+    //   按钮到达时下方整块内容被推下去）。禁用态 OutlinedButton 复用主题的
+    //   `minButton` 高度，视觉上是"正在读关注态"。
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OgLSpace.lg,
+        OgLSpace.md,
+        OgLSpace.lg,
+        0,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: null,
+          child: OgLInlineSpinner(
+            size: OgLSpace.lg,
+            strokeWidth: 2,
+            semanticLabel: OgLI18n.instance.t('common', 'loading'),
+          ),
+        ),
+      ),
+    );
   }
 
   /// 资料胶囊：公司 / 位置 / 博客（可点）/ 无内容整段不占位。
@@ -952,8 +1124,10 @@ class _UserPageState extends State<UserPage> {
                     _t('issuesLabel'),
                     onTap: () => unawaited(
                       _openExternal(
+                        // ★ UP-10：路由参数可能含 `&` / `+` / 空格 → 必须编码
+                        //   （否则搜索条件会被拆成两个限定词）。
                         'https://github.com/search?q=author%3A'
-                        '$login+type%3Aissue',
+                        '${Uri.encodeQueryComponent(login)}+type%3Aissue',
                       ),
                     ),
                   ),
@@ -964,7 +1138,7 @@ class _UserPageState extends State<UserPage> {
                     onTap: () => unawaited(
                       _openExternal(
                         'https://github.com/search?q=author%3A'
-                        '$login+type%3Apr',
+                        '${Uri.encodeQueryComponent(login)}+type%3Apr',
                       ),
                     ),
                   ),
@@ -1019,7 +1193,9 @@ class _UserPageState extends State<UserPage> {
               button: true,
               label: label,
               child: InkWell(
-                borderRadius: OgLRadius.cLg,
+                // ★ UP-14：容器是 `cMd` → 水波纹圆角必须同档（此前 `cLg` 会
+                //   溢出卡片圆角被裁）。
+                borderRadius: OgLRadius.cMd,
                 onTap: onTap,
                 child: body,
               ),

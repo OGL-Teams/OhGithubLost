@@ -529,7 +529,10 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
             // ★ C-11：`begin` 锚定**当前进度**而非 0 —— 库的进度事件
             //   每 200ms 一跳，旧写法每次 build 都从 0 重新插值，
             //   看到的是"进度条反复从头涨"，不是连续推进。
-            if (task.total > 0)
+            // ★ D-5：总长未知但后端给了比例（`fraction`）也要画进度条 ——
+            //   否则不响应 Content-Length 的资源永远只有一行「总大小未知」，
+            //   用户分不清是在下还是卡住。
+            if (task.total > 0 || task.fraction != null)
               TweenAnimationBuilder<double>(
                 key: ValueKey<String>('progress-${task.id}'),
                 // TweenAnimationBuilder 会自动从**上一次的 value** 插值到

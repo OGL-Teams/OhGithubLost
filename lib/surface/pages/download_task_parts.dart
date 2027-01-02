@@ -88,7 +88,17 @@ int downloadQuantizeBps(double bytesPerSecond) {
   if (bytesPerSecond <= 0) {
     return 0;
   }
-  final int step = bytesPerSecond < 1024 * 1024 ? 10 * 1024 : 100 * 1024;
+  // ★ D-7：低速档加一档 1 KB/s。旧实现 <1 MB/s 一律按 10 KB/s 取整 →
+  //   1–5 KB/s（国内直连 GitHub 很常见）被量化成 0 → 界面**完全不显示速率**，
+  //   用户以为下载挂了。0 仍然表示「不显示速率」（< 0.5 KB/s）。
+  final int step;
+  if (bytesPerSecond < 100 * 1024) {
+    step = 1024;
+  } else if (bytesPerSecond < 1024 * 1024) {
+    step = 10 * 1024;
+  } else {
+    step = 100 * 1024;
+  }
   return (bytesPerSecond / step).round() * step;
 }
 
@@ -96,10 +106,21 @@ int downloadQuantizeBps(double bytesPerSecond) {
 ///
 /// 速率段取 [downloadQuantizeBps] 的量化值（与 key 同源）。
 String downloadSubtitleOf(IxDownloadTask task, {required int connections}) {
-  final String size = task.total > 0
+  // ★ D-5：服务端没给 Content-Length 时 `total == 0`、`received` 恒 0 ——
+  //   旧实现在这里打出「0 B」，看起来像卡死。现在三态：
+  //   ① 总长已知 → `已收 / 总长 · x%`；
+  //   ② 总长未知但有后端给的比例（`fraction`）→ `x%`（在动，且在跑）；
+  //   ③ 两样都没有 → 已收 > 0 时给字节数，否则如实说「总大小未知」。
+  final bool known = task.total > 0;
+  final bool hasFraction = !known && task.fraction != null;
+  final String size = known
       ? '${ghSizeText(task.received)} / ${ghSizeText(task.total)}'
-      : ghSizeText(task.received);
-  final String percent = task.total > 0 ? ' · ${task.percent}%' : '';
+      : hasFraction
+          ? '${task.percent}%'
+          : task.received > 0
+              ? ghSizeText(task.received)
+              : _t('sizeUnknown');
+  final String percent = known ? ' · ${task.percent}%' : '';
   final int qps = downloadQuantizeBps(task.bytesPerSecond);
   final String speed = task.status == IxDownloadStatus.running && qps > 0
       ? ' · ${ghSizeText(qps)}/s'

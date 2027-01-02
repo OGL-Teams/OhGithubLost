@@ -542,9 +542,16 @@ Future<void> _ogLMainBody() async {
     // ★ 启动音效：冷启动时播放（三端统一，接近 Ubuntu 启动音）。
     //   走 platform 层的音频能力契约，展示层不直接依赖音频引擎。
     //   不阻塞首帧——排在 runApp 之后、fire-and-forget；失败只写日志。
-    if (surfaceModule.bridge.settings.settings.startupSoundEnabled) {
+    final bool bootSoundOn =
+        surfaceModule.bridge.settings.settings.startupSoundEnabled;
+    final double bootSoundVolume =
+        surfaceModule.bridge.settings.settings.startupSoundVolume;
+    if (bootSoundOn) {
+      // ★ 审计 v30 BN-02：契约的 `volume` 此前没传（永远满音量）。音量来自
+      //   设置里的「启动音量」滑杆（0–1，默认 1.0）；0 = 静音不发声。
       unawaited(ogLAudio.playAsset(
         'assets/audio/startup.ogg',
+        volume: bootSoundVolume,
         onError: (Object error) => OgLAppLog.instance.add(
           '启动',
           '启动音效播放失败（不影响使用）：$error',

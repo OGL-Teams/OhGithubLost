@@ -98,6 +98,22 @@ abstract final class OgLBuiltinFonts {
 /// 私有字体的运行时 family 名（与内置 id 区分）。
 String ogLCustomFontFamily(String id) => 'custom:$id';
 
+/// 界面字体 id 白名单校验（★ 审计 v30 ST-08）：内置 id ∪ 用户私有字体清单。
+///
+/// 悬空 id（字体已删 / 手改配置）一律回落 [OgLBuiltinFonts.system]，
+/// 不让内部字符串留在设置里、也不让界面把它当字体名显示出来。
+String ogLAllowedUiFontId(String id, List<OgLCustomFont> customFonts) {
+  if (OgLBuiltinFonts.isBuiltin(id)) {
+    return id;
+  }
+  for (final OgLCustomFont font in customFonts) {
+    if (font.id == id) {
+      return id;
+    }
+  }
+  return OgLBuiltinFonts.system;
+}
+
 /// 运行时字体加载器。
 class OgLFontLoader {
   OgLFontLoader._();
@@ -109,6 +125,31 @@ class OgLFontLoader {
 
   /// 是否已加载过（避免重复注册抛错）。
   bool isLoaded(String id) => _loaded.contains(id);
+
+  /// 注销一个已注册字体（**删除 / 重新导入** 前必须调用）。
+  ///
+  /// ★ 审计 v30 FT-06：`_loaded` 此前只增不减 —— 删除字体后那一族常驻内存，
+  ///   重新导入同一路径（修好的新版本）时 `ensureLoaded` 命中 `_loaded` 直接
+  ///   返回旧 family → 界面仍是旧字形。这里提供唯一的卸载入口。
+  void forget(String id) {
+    _loaded.remove(id);
+    _inFlight.remove(id);
+  }
+
+  /// 私有字体目录的装配根注入（见 [_resolvePrivateFontsDir]）。
+  ///
+  /// ★ 审计 v30 FT-05：此前靠猜路径（HOME → `/data/local/tmp` → 当前目录），
+  ///   Android 沙箱里三者都不可写 → 本地导入 / 链接下载 / 内置链接字体整条
+  ///   链路 `FileSystemException`。改由装配根（`SurfaceLayerModule`，经
+  ///   `SurfaceBridge.storageRoot`）注入 app 可写的存储根目录字符串。
+  Future<String> Function()? _storageRootProvider;
+
+  /// 由装配根注入存储根目录（`OgLStorage.plan().root`）。下面的目录解析在
+  /// 注入值为空 / 不可写时回落到候选链，绝不因此抛异常。
+  void configureStorageRoot(Future<String> Function() provider) {
+    _storageRootProvider = provider;
+    _fontsDirCache = null;
+  }
 
   /// 落盘缓存键：内置字体按 id（候选 URL 固定），自定义链接按 source 哈希。
   static String _cacheKeyOf(OgLCustomFont font) {
@@ -140,7 +181,7 @@ class OgLFontLoader {
       );
       if (cached.existsSync()) {
         final Uint8List bytes = await cached.readAsBytes();
-        if (_looksLikeFont(bytes)) {
+        if (looksLikeFont(bytes)) {
           return bytes;
         }
         OgLLogFile.line('UI', '字体缓存损坏，已丢弃：${cached.path}', level: 'ERR');
@@ -184,7 +225,7 @@ class OgLFontLoader {
             builder.add(chunk);
           }
           final Uint8List bytes = builder.takeBytes();
-          if (!_looksLikeFont(bytes)) {
+          if (!looksLikeFont(bytes)) {
             throw StateError('下载内容不是有效字体文件（HTML / 截断？）');
           }
           try {
@@ -265,8 +306,13 @@ class OgLFontLoader {
     throw StateError('全部镜像不可用：$lastError');
   }
 
-  /// OTF/TTF 魔数粗校验：拦下 HTML 错误页 / 空文件 / 截断文件。
-  static bool _looksLikeFont(Uint8List bytes) {
+  /// OTF/TTF 魔数校验：拦下 HTML 错误页 / 空文件 / 截断文件 / 非字体。
+  ///
+  /// ★ 审计 v30 FT-03/FT-04：**不再接受 wOFF / wOF2** —— Flutter 的
+  ///   `FontLoader.load()` 只支持 TTF/OTF，woff 通过校验后被写进缓存 →
+  ///   每次 `bytesOf` 都命中这份坏缓存 → 永久失败且用户无从清理。
+  ///   同时提为公共静态，供本地导入（`font_pick.dart` / 设置页）复用同一口径。
+  static bool looksLikeFont(Uint8List bytes) {
     if (bytes.length < 4) {
       return false;
     }
@@ -275,9 +321,7 @@ class OgLFontLoader {
     return tag == 0x00010000 || // TTF
         tag == 0x4F54544F || // OTTO
         tag == 0x74727565 || // true
-        tag == 0x74746366 || // ttcf
-        tag == 0x774F4646 || // wOFF
-        tag == 0x774F4632; // wOF2
+        tag == 0x74746366; // ttcf
   }
 
   /// 从 URL 推断字体扩展名（缺省 .ttf；.otf/.ttf 之外如实取尾段）。
@@ -314,22 +358,34 @@ class OgLFontLoader {
   }
 
   Future<Directory> _resolvePrivateFontsDir() async {
-    // ★ 审计 b4b #15（v28.14）：此前只取 HOME/USERPROFILE/当前目录 ——
-    //   Android 上 HOME 通常未设置、当前目录为 `/`（只读）→ 建目录抛
-    //   FileSystemException，私有字体（本地导入 / 链接字体 / 内置宋体）全部
-    //   失败。改为候选链：HOME → /data/local/tmp → 应用私有目录 → 当前目录，
-    //   取**第一个能真实建目录并写入探针**的。
+    // ★ 审计 v30 FT-05（P0）：此前只猜路径（HOME/`/data/local/tmp`/当前目录）
+    //   —— Android 应用沙箱里 HOME 为空、`/data/local/tmp` 属 shell 用户不可写、
+    //   当前目录是 `/`（只读）→ 三个候选全失败，`FileSystemException`。
+    //   现在**优先取装配根注入的存储根**（`OgLFontLoader.configureStorageRoot`，
+    //   由 `SurfaceLayerModule` 经 `SurfaceBridge.storageRoot` 注入，与日志 /
+    //   缓存 / 下载同源），只有它不可用时才退回旧的候选链（桌面 / 测试环境），
+    //   最后兜底系统临时目录（至少让下载缓存可写，不整条链路死掉）。
     //   （surface 不得 import base/disk，故这里自带路径解析；读写双方共用。）
     final List<String> candidates = <String>[];
+    final Future<String> Function()? provider = _storageRootProvider;
+    if (provider != null) {
+      try {
+        final String root = await provider();
+        if (root.isNotEmpty) {
+          candidates.add(root);
+        }
+      } catch (error) {
+        OgLLogFile.line('UI', '私有字体目录注入不可用，回落候选链：$error', level: 'WARN');
+      }
+    }
     final String? home =
         Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
     if (home != null && home.isNotEmpty) {
       candidates.add(home);
     }
-    // Android 上应用可写的私有位置（不需要额外权限；字体缓存不应放
-    // 临时目录）。不判平台：路径不存在/不可写时探针会直接跳过它。
     candidates.add('/data/local/tmp');
     candidates.add(Directory.current.path);
+    candidates.add(Directory.systemTemp.path);
     for (final String base in candidates) {
       final Directory dir = Directory(
         '$base${Platform.pathSeparator}.ohgithublost'

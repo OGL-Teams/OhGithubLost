@@ -35,6 +35,7 @@ import '../kernel/contract/module.dart';
 import '../kernel/di.dart';
 import '../mod/mod_slot.dart';
 import './controller/feedback/download_proxy.dart';
+import './controller/font_loader.dart';
 import './controller/guard/accel.dart';
 import './controller/notice_center.dart';
 import './controller/state/paged_controller.dart';
@@ -680,6 +681,11 @@ class SurfaceLayerModule extends OgLModule {
     // i18n：按持久化语言加载 JSON 分片（英文基线 + 当前语言）。
     // **失败不阻断启动**：i18n 内部兜底英文/键名。
     await OgLI18n.instance.load(persisted.languageCode);
+
+    // ★ 审计 v30 FT-05（P0）：私有字体目录（本地导入 / 链接字体 / 下载缓存）
+    //   改由装配根注入 app 可写的存储根，不再由 `font_loader` 自己猜路径
+    //   （Android 上 HOME 为空、`/data/local/tmp` 不可写、当前目录是 `/`）。
+    OgLFontLoader.instance.configureStorageRoot(_storageRoot);
 
     bridge = SurfaceBridge(
       settings: settings,

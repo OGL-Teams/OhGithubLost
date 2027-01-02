@@ -27,6 +27,21 @@ String ogLSearchT(String key, [Map<String, Object?>? args]) =>
           args?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')),
     );
 
+/// 紧凑计数（`12345` → `12.3k`、`1234567` → `1.2M`）。
+///
+/// 发现卡、结果页星标、搜索结果总数共用这一处口径（S-9 / S-3）。
+String ogLCompactCount(int n) {
+  if (n >= 1000000) {
+    final double v = n / 1000000;
+    return '${v.toStringAsFixed(v < 10 ? 1 : 0)}M';
+  }
+  if (n >= 10000) {
+    final double v = n / 1000;
+    return '${v.toStringAsFixed(v < 100 ? 1 : 0)}k';
+  }
+  return '$n';
+}
+
 /// ISO 8601 时间 → 相对时间（人眼扫信息流时「3 小时前」比「2026-07-14」省力）。
 ///
 /// 现有 `gh_format` 只有绝对日期（[ghDate]），没有相对时间，这里就地补一个
@@ -224,22 +239,11 @@ class OgLSearchRepoCard extends StatefulWidget {
 class _OgLSearchRepoCardState extends State<OgLSearchRepoCard> {
   bool _readmeExpanded = false;
 
-  /// 紧凑计数的换算基数。
-  static const double _compactThousands = 1000;
-
   /// ★ 数紧凑记法：12345 → 12.3k；1234567 → 1.2M。不足 1 万原样。
   /// 星标数是推荐卡最重的信号，裸数字在双列网格里会把 meta 行挤满。
-  static String _compactCount(int n) {
-    if (n >= 1000000) {
-      final double v = n / 1000000;
-      return '${v.toStringAsFixed(v < 10 ? 1 : 0)}M';
-    }
-    if (n >= 10000) {
-      final double v = n / _compactThousands;
-      return '${v.toStringAsFixed(v < 100 ? 1 : 0)}k';
-    }
-    return '$n';
-  }
+  // ★ S-9：紧凑计数提为全页共用口径（[ogLCompactCount]）—— 结果页的星标
+  //   此前用裸整数（`123456`），与发现卡的 `12.3k` 不是一套口径。
+  static String _compactCount(int n) => ogLCompactCount(n);
 
   /// 语言 → GitHub 品牌色（经 token 层取色，不在页面里裸写色值）。
   /// 借 `ogLFileVisualFor` 的扩展名映射：把语言名映射成典型扩展名后取色；

@@ -32,6 +32,7 @@ import '../settings.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
@@ -149,6 +150,34 @@ class _RepoPageState extends State<RepoPage> {
   bool _starBusy = false;
   bool _forkBusy = false;
 
+  /// ★ v30 批8-C（RP-15）：分支选择在途闸门。
+  ///
+  /// 此前点分支条要等最多 5 页串行请求、期间零反馈，连点两次还会拉两轮 +
+  /// 弹两个 sheet。现在入口置位（分支条显示 spinner）、`finally` 复位。
+  bool _branchBusy = false;
+
+  /// ★ v30 批8-C（RP-6 / RP-20）：星标 / fork 的**本地增量**。
+  ///
+  /// 写成功只改 `_starred`、不动 `_repo.stars`，横幅就会出现「图标亮了、
+  /// 数字没加」的自相矛盾（fork 同理：fork 后本页 fork 数偏小）。`_repo` 是
+  /// 不可变 DTO，用增量叠加最省：成功 ±1，失败不动（非乐观更新 → 无需回滚）。
+  /// `_repo` 被新详情（`_loadRepoPermissions`）/ 本地编辑（`onRepoChanged`）
+  /// 整体替换时清零 —— 那份数据已经包含本次变更。
+  int _starsDelta = 0;
+  int _forksDelta = 0;
+
+  /// 横幅 / 星标弹层共享的星标数（`_repo.stars` + 本地增量，不为负）。
+  int get _starsCount {
+    final int sum = _repo.stars + _starsDelta;
+    return sum < 0 ? 0 : sum;
+  }
+
+  /// fork 数（同 [_starsCount]）。
+  int get _forksCount {
+    final int sum = _repo.forks + _forksDelta;
+    return sum < 0 ? 0 : sum;
+  }
+
   /// 仓库数据修订号：本地编辑（onRepoChanged）自增，让在途的
   /// `_loadRepoPermissions` 旧响应作废——否则旧的详情请求晚返回时会覆盖
   /// 用户刚在设置页保存的改名/改描述（界面与服务端不一致）。
@@ -245,6 +274,14 @@ class _RepoPageState extends State<RepoPage> {
       }
       setState(() {
         _repo = fresh;
+        // 新详情已包含本次变更 → 本地增量清零（在途写不予清零，避免把
+        // 尚未反映到服务端的那一次 ±1 抹掉）。
+        if (!_starBusy) {
+          _starsDelta = 0;
+        }
+        if (!_forkBusy) {
+          _forksDelta = 0;
+        }
         if (_branch.isEmpty) {
           _branch = fresh.defaultBranch;
         }
@@ -287,7 +324,7 @@ class _RepoPageState extends State<RepoPage> {
   /// ★ 审计 b4c #16：游客态 / 无激活账号时直接发请求只会吃 401，再被翻译成
   ///   「令牌失效/未授权」——用户以为应用坏了。这里前置拦下并如实说"先登录"。
   ///   读取账号本身也可能失败（安全存储异常），同样要兜住并留痕。
-  Future<bool> _ensureSignedIn(String message) async {
+  Future<GhAccount?> _ensureSignedIn(String message) async {
     GhAccount? account;
     try {
       account = await widget.surface.domain.auth.activeAccount();
@@ -296,24 +333,27 @@ class _RepoPageState extends State<RepoPage> {
         _notifier
             .warning(repoT('actionFailed', {'error': ogLUserError(error)}));
       }
-      return false;
+      return null;
     }
     if (!mounted) {
-      return false;
+      return null;
     }
     if (widget.surface.domain.auth.isGuest || account == null) {
       _notifier.warning(message);
-      return false;
+      return null;
     }
-    return true;
+    // ★ RP-21：把账号带回去 —— `_fork` 的「不能 fork 自己的仓库」校验直接用
+    //   这里的 `login`，不再额外发一次不缓存的 `GET /user`。
+    return account;
   }
 
   Future<void> _toggleStar() async {
     if (_starBusy) {
       return;
     }
-    if (!await _ensureSignedIn(
-        OgLI18n.instance.t('settings', 'starLoginFirst'))) {
+    if (await _ensureSignedIn(
+            OgLI18n.instance.t('settings', 'starLoginFirst')) ==
+        null) {
       return;
     }
     if (!mounted) {
@@ -328,7 +368,11 @@ class _RepoPageState extends State<RepoPage> {
           .result('仓库', target ? repoT('starred') : repoT('unstarred'), _full);
       ogLStarChanged();
       if (mounted) {
-        setState(() => _starred = target);
+        setState(() {
+          _starred = target;
+          // ★ RP-6：星标数同步 ±1（横幅 / 星标弹层同口径），避免图标与数字打架。
+          _starsDelta += target ? 1 : -1;
+        });
         _notifier.success(target ? repoT('starred') : repoT('unstarred'));
       }
     } catch (error) {
@@ -438,7 +482,9 @@ class _RepoPageState extends State<RepoPage> {
       return;
     }
     // ★ 审计 b4c #16：fork 是写操作，游客态先拦下（否则只能吃 401）。
-    if (!await _ensureSignedIn(OgLI18n.instance.t('settings', 'notLoggedIn'))) {
+    final GhAccount? account =
+        await _ensureSignedIn(OgLI18n.instance.t('settings', 'notLoggedIn'));
+    if (account == null) {
       return;
     }
     if (!mounted) {
@@ -446,19 +492,10 @@ class _RepoPageState extends State<RepoPage> {
     }
     // ★ 前置校验：GitHub 不允许 fork 自己的仓库（返回 422，且此前错误被
     //   静默吞掉，用户看到"没反应"）。这里先判断 owner 是否当前账号。
+    // ★ RP-21：登录名取自 `_ensureSignedIn` 已经拿到的账号（此前又发了一个
+    //   不缓存的 `GET /user`，限流/离线时还会先报「forkFailed」）。
     final String owner = _full.split('/').first;
-    final String me;
-    try {
-      me = (await widget.surface.domain.api.currentUser()).login;
-    } catch (error) {
-      if (mounted) {
-        _notifier.warning(repoT('forkFailed', {'error': ogLUserError(error)}));
-      }
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
+    final String me = account.login;
     if (me.toLowerCase() == owner.toLowerCase()) {
       _notifier.warning(repoT('forkSelfNotAllowed'));
       return;
@@ -528,6 +565,8 @@ class _RepoPageState extends State<RepoPage> {
       OgLAppLog.instance
           .result(repoT('repo'), repoT('forked'), forked.fullName);
       if (mounted) {
+        // ★ RP-20：fork 成功后本页 fork 数 +1（与 star 的增量同机制）。
+        setState(() => _forksDelta += 1);
         _notifier.success(repoT('forkedAs', {'name': forked.fullName}));
       }
     } catch (error) {
@@ -574,16 +613,25 @@ class _RepoPageState extends State<RepoPage> {
 
   /// 选择分支（Material 底部弹层 + 搜索）。
   Future<void> _pickBranch() async {
+    if (_branchBusy) {
+      return; // ★ RP-15：在途闸门（连点不再拉两轮 / 弹两个 sheet）。
+    }
+    setState(() => _branchBusy = true);
     List<GhBranch> branches;
     try {
       branches = await _fetchBranchesForPicker();
     } catch (error) {
       // await 之后弹通知：页面可能已退出（UI 审计 U4）。
       if (mounted) {
+        setState(() => _branchBusy = false);
         _notifier
             .warning(repoT('branchesFailed', {'error': ogLUserError(error)}));
       }
       return;
+    }
+    if (mounted) {
+      // 分支列表到手：收起 spinner，再弹选择器。
+      setState(() => _branchBusy = false);
     }
     if (!mounted) {
       return;
@@ -757,14 +805,14 @@ class _RepoPageState extends State<RepoPage> {
         onBranchDeleted: _onBranchDeleted,
         canWrite: canWrite,
       ),
-      _branchSwitch(
-        'tags-$_repoEpoch-$branchKey',
-        _TagsTab(
-          key: ValueKey<String>('tags-$_repoEpoch-$branchKey'),
-          surface: widget.surface,
-          fullName: _full,
-          canWrite: canWrite,
-        ),
+      // ★ v30 批8-C（RP-3b）：标签与分支无关 —— key 不再含 `$branchKey`，
+      //   否则「切分支 → 销毁重建 → 重拉全部标签页（`/tags` 不在读缓存
+      //   白名单里）」。改名仍靠 `$_repoEpoch` 重建。
+      _TagsTab(
+        key: ValueKey<String>('tags-$_repoEpoch'),
+        surface: widget.surface,
+        fullName: _full,
+        canWrite: canWrite,
       ),
       _branchSwitch(
         'cmt-$_repoEpoch-$branchKey',
@@ -799,7 +847,12 @@ class _RepoPageState extends State<RepoPage> {
               _codeInitialPath = null;
               _repoEpoch++;
             }
-            setState(() => _repo = fresh);
+            setState(() {
+              _repo = fresh;
+              // 本地编辑返回的是最新详情：本地增量作废（同 _loadRepoPermissions）。
+              _starsDelta = 0;
+              _forksDelta = 0;
+            });
           },
         ),
     ];
@@ -840,12 +893,12 @@ class _RepoPageState extends State<RepoPage> {
           // 9 个标签在窄屏放不下：MD3 用 isScrollable + 每页最小宽度，
           // 让标签横向滚动而不是把文字挤成竖排/裁切（截图实证）。
           bottom: _RepoTabBar(tabs: tabs),
+          // ★ v30 批8-C（RP-12）：顶栏动作数 ≤ 3（`docs/UI_GRADING.md` §13
+          //   V-34）。此前是 4 个（search / star / fork / more）→ 320dp 下
+          //   动作区占 192dp，标题只剩约 80dp（`owner/repo` 被截成 `o…`）。
+          //   收敛：**star 与 fork 保持外露**（用户点名：fork 就在 star 旁边，
+          //   不动这两个的可见性），把低频的「仓库内搜索」收进 `…` 菜单。
           actions: <Widget>[
-            IconButton(
-              icon: const Icon(OgLIcons.search),
-              tooltip: repoT('searchInRepo'),
-              onPressed: () => unawaited(_openSearch()),
-            ),
             // 星标态用角标提示当前仓库已收藏；0 = 不显示。
             Badge(
               isLabelVisible: _starred,
@@ -871,6 +924,8 @@ class _RepoPageState extends State<RepoPage> {
               tooltip: repoT('more'),
               onSelected: (String key) {
                 switch (key) {
+                  case 'search':
+                    unawaited(_openSearch());
                   case 'zip':
                     unawaited(_downloadZip());
                   case 'clone':
@@ -883,6 +938,10 @@ class _RepoPageState extends State<RepoPage> {
               },
               itemBuilder: (BuildContext menuContext) =>
                   <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'search',
+                  child: Text(repoT('searchInRepo')),
+                ),
                 PopupMenuItem<String>(
                   value: 'zip',
                   child: Text(repoT('downloadZip')),
@@ -993,8 +1052,8 @@ class _RepoPageState extends State<RepoPage> {
           surface: widget.surface,
           fullName: _full,
           description: _repo.description,
-          stars: _repo.stars,
-          forks: _repo.forks,
+          stars: _starsCount,
+          forks: _forksCount,
           watchers: _repo.subscribersCount,
           openIssues: _repo.openIssues,
           lastCommitAt: _lastCommitAt,
@@ -1005,6 +1064,12 @@ class _RepoPageState extends State<RepoPage> {
         ),
       ),
     );
+    // ★ RP-5：本页详情只在 initState 取一次（`/repos/o/r` 还有 60s 缓存）→
+    //   页内没有刷新路径。从洞察页返回时补一次详情（命中缓存则零成本），
+    //   star / fork / issue 等变化才能自愈。
+    if (mounted) {
+      unawaited(_loadRepoPermissions());
+    }
   }
 
   /// 星标详情：谁点过星（分页 + 下拉刷新 + 点进用户主页）。
@@ -1013,7 +1078,7 @@ class _RepoPageState extends State<RepoPage> {
       context,
       surface: widget.surface,
       fullName: _full,
-      totalStars: _repo.stars,
+      totalStars: _starsCount,
       onOpenUser: (String login) => unawaited(_openUser(login)),
     );
   }

@@ -224,9 +224,22 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 | `TabBar` 点击后的手势竞技场残留 | 框架 `TabBar` | 各页 `onTap` 已改为档位时长 / 零时长直切（`TabBarView` 的拖拽物理在 M0 已关） |
 | 平台水波纹（InkWell / Switch / Checkbox） | 框架 Material | 属系统交互反馈，关掉会让控件"点了没反应" |
 | **桌面 `NavigationRail` 指示器位移**（v29 B10 批2-A 登记） | 框架 `NavigationRail`（`client_shell.dart`） | 与 `NavigationBar` 不同，`NavigationRail` **没有** `animationDuration` 参数（主题 `NavigationRailThemeData` 也没有动画字段），无法像底栏那样接 `OgLAnim.medium(context)`。M0 桌面端因此只剩这一处指示器位移动画；切 tab 的其它预算（`OgLShellSlide` 的 2% 位移）仍随档位静止 |
-| 启动屏（`boot_splash.dart`） | 主题编译前 | `OgLMotionScope` 尚未注入，读不到档位 |
+| 启动屏（`boot_splash.dart`） | 主题编译前 | `OgLMotionScope` 尚未注入，读不到档位（**现状无动画**：只有静态图标 + 可选确定性进度条，M0 天然满足；v30 批8-B 改的只是布局与文字缩放夹紧 1.3×） |
 | **`PopupMenuButton` 菜单进出场**（v30 批5-C 登记，AC-31） | 框架 `PopupMenuRoute`（仓库页 `…` 菜单、`OgLRepoMenuAction`、各卡片「更多操作」面板） | 走框架 `PopupMenuRoute`：时长写死在框架、`PopupMenuTheme` 没有动画字段，`showMenu` 同样无时长参数；M0 下菜单仍淡入 + 缩放。不引第三方、不自建第二套菜单 |
 | **Android 14+ 预测性返回的手势预览**（v29 B8 登记） | `OgLMotion.pageTransitions`（`motion.dart`） | 该预览需要框架 `PredictiveBackPageTransitionsBuilder`，而本仓给 `TargetPlatform.values` 全平台装了自定义滑入淡入 builder（两者不能并存）。**系统返回语义不变**（返回仍触发、路由仍 pop），缺的只是手势过程中的"退后一屏"实时预览。此前 `motion.dart` 注释只说"不破坏返回手势语义"容易被读成预览也在，已在 v29 B8 更正注释 |
+
+### 5.1 启动过渡（v30 批8-B 落地）
+
+| 项 | 口径 |
+| --- | --- |
+| splash → 应用的首帧遮罩（`og_l_app.dart` 的 `_wrapBootFade`） | 一次性铺一层 `kBootBackground` 遮罩淡出；时长/曲线取 `OgLOAnimQuality.of(effectiveLevel)`（`medium` / `curve`），**档位 0 / 系统关闭动画 → 不铺遮罩（瞬时）**；淡出完成后置 `_bootFadeDone`，此后主题/设置变化不重播（`_bootFadeDone` 同时是抗重播闸门） |
+| 启动屏布局（`boot_splash.dart`） | 顶部留白 = `(视口高 − 图标边长) / 2`（图标中心恒等于屏心，**不再有 `21.0` 硬编码**）；外层 `SingleChildScrollView` + `minHeight: 视口高`，横屏 320 高不溢出；品牌名与进度文本同夹 1.3× |
+| 启动音量（`settings.dart` `startupSoundVolume`） | 0–1（10 档，=10%），`playAsset(volume:)` 唯一消费点；滑杆复用既有 i18n 键 `startupSound`（本批不新增键）；关闭开关时子项不显示 |
+| 字号缩放下限（`OgLSettings.minFontScale`） | **唯一口径 0.85**：设置滑杆 min 0.85 / `divisions: 15`，`og_l_app` 的最终夹紧 `.clamp(OgLSettings.minFontScale, 3.2)` 引用同一常量（此前 0.80 与 0.85 两档等效） |
+| 界面字体 id 白名单（`ogLAllowedUiFontId`） | 内置 id ∪ `customFonts` 清单；悬空 id 在 `fromJson` 与 `setUiFont` 都回落 `system`，设置行不再显示内部 id |
+| 私有字体目录（`OgLFontLoader.configureStorageRoot`） | 由 `SurfaceLayerModule` 注入 `OgLStorage.plan().root`，落盘在 `<root>/.ohgithublost/fonts/`；注入不可用时才回落旧候选链 + 系统临时目录 |
+| 本地字体导入校验 | 大小上限 16MB（`kOgLMaxLocalFontBytes`）+ 魔数 `looksLikeFont`（TTF / OTTO / true / ttcf；**拒收 wOFF / wOF2**）；不合格不写盘、不进清单 |
+| 字体删除 / 重新导入 | 删除时 `OgLFontLoader.forget(id)` 并尽力删磁盘文件；导入落盘后先 `forget` 再 `ensureLoaded`（`_loaded` 不再是只增不减） |
 
 ---
 

@@ -577,6 +577,100 @@ void main() {
       expect(c2.settings.mode, OgLThemeMode.dark);
     });
   });
+
+  group('v30 批8-B · 启动音量 / 字体白名单 / 字号下限', () {
+    test('启动音量：默认 1.0，往返一致，越界与 NaN 夹紧/回落', () {
+      expect(OgLSettings.defaults.startupSoundVolume, 1.0);
+      final OgLSettings back = OgLSettings.fromJson(
+          const OgLSettings(startupSoundVolume: 0.4).toJson());
+      expect(back.startupSoundVolume, 0.4);
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'startupSoundVolume': -3})
+            .startupSoundVolume,
+        0.0,
+      );
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'startupSoundVolume': 9})
+            .startupSoundVolume,
+        1.0,
+      );
+      expect(
+        OgLSettings.fromJson(
+                <String, Object?>{'startupSoundVolume': double.nan})
+            .startupSoundVolume,
+        1.0,
+      );
+    });
+
+    test('uiFontId：悬空 id 回落 system，内置 / 私有字体保留', () {
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'uiFontId': 'custom:ghost'})
+            .uiFontId,
+        'system',
+      );
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'uiFontId': 'mixed'}).uiFontId,
+        'mixed',
+      );
+      final OgLSettings withCustom = OgLSettings.fromJson(<String, Object?>{
+        'uiFontId': 'f1',
+        'customFonts': <Object?>[
+          <String, Object?>{
+            'id': 'f1',
+            'name': 'MyFont',
+            'source': '/sdcard/MyFont.ttf',
+            'filePath': '/sdcard/MyFont.ttf',
+          },
+        ],
+      });
+      expect(withCustom.uiFontId, 'f1');
+    });
+
+    test('customFonts：同 id 只保留先出现的那条', () {
+      final OgLSettings s = OgLSettings.fromJson(<String, Object?>{
+        'customFonts': <Object?>[
+          <String, Object?>{
+            'id': 'f1',
+            'name': 'A',
+            'source': 'a',
+            'filePath': 'a',
+          },
+          <String, Object?>{
+            'id': 'f1',
+            'name': 'B',
+            'source': 'b',
+            'filePath': 'b',
+          },
+        ],
+      });
+      expect(s.customFonts.length, 1);
+      expect(s.customFonts.first.name, 'A');
+    });
+
+    test('setUiFont / setStartupSoundVolume：白名单与夹紧', () async {
+      final OgLSettingsController c = OgLSettingsController(
+        persistence: OgLInMemorySettingsPersistence(),
+      );
+      addTearDown(c.dispose);
+      await c.load();
+      await c.setUiFont('custom:nope');
+      expect(c.settings.uiFontId, 'system');
+      await c.setUiFont('ubuntu-mono');
+      expect(c.settings.uiFontId, 'ubuntu-mono');
+      await c.setStartupSoundVolume(0.3);
+      expect(c.settings.startupSoundVolume, 0.3);
+      await c.setStartupSoundVolume(5);
+      expect(c.settings.startupSoundVolume, 1.0);
+    });
+
+    test('字号缩放下限统一为 0.85（滑杆最底档不再被抬升）', () {
+      expect(OgLSettings.minFontScale, 0.85);
+      expect(
+        OgLSettings.fromJson(<String, Object?>{'fontScale': 0.1}).fontScale,
+        0.85,
+      );
+    });
+  });
 }
 
 /// 记录写盘次数的持久化包装（测"未成功加载前禁止整量写盘"）。

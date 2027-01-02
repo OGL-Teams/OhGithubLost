@@ -144,8 +144,14 @@ class OGThemeCompiler {
   }
 
   /// 混合字体的中文回退：思源宋体已注册则用它，否则交给平台默认中文字体。
+  ///
+  /// ★ 审计 v30 FT-01：`ubuntu-mono` 与 `mixed` 解析出的 family 是同一个
+  ///   （`kOglMonoFamily`，纯拉丁等宽、无 CJK 字形）。此前只给 `mixed` 挂
+  ///   回退链 → 两个选项观感不同（`ubuntu-mono` 少声明中文回落）。统一成
+  ///   同一口径：两者都挂这条回退链，不再暗示它们有区别。
   List<String>? _uiFontFallbackOf(String uiFontId) {
-    if (uiFontId != OgLBuiltinFonts.mixed) {
+    if (uiFontId != OgLBuiltinFonts.mixed &&
+        uiFontId != OgLBuiltinFonts.ubuntuMono) {
       return null;
     }
     final bool notoReady =

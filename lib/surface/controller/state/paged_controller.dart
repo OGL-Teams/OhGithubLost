@@ -335,7 +335,15 @@ class PagedController<T> extends ChangeNotifier {
       }
       // 用户显式刷新 → 让只读端点缓存失效，保证真的回源（R4）。
       // 回调失败不得让 loading 永久为 true（后续 refresh/loadMore 全被挡）。
-      if (force && onManualRefresh != null) {
+      //
+      // ★ v30 批8-C（RP-1）：**静默回源不得触发 `onManualRefresh`**。
+      //   该回调的语义是「用户显式刷新 → 全局失效只读缓存」（各标签页注入的
+      //   都是 `api.invalidateReadCache()`）。此前静默回源也走这条
+      //   `force: true` 分支 → 一次普通的切标签重建（命中 6 秒快照 → 后台
+      //   回源）就把 30s/60s 只读缓存连同 L1 HTTP 缓存一起清空 —— 这就是
+      //   「设了 TTL 却还在反复请求」的根因（缓存自伤）。
+      //   静默回源只取自己那一份（命中 TTL 就用缓存，过期才真回源）。
+      if (force && !silent && onManualRefresh != null) {
         try {
           await onManualRefresh!();
         } catch (e) {

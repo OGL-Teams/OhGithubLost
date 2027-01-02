@@ -377,7 +377,14 @@ class IoDownloadBackend implements IxDownloadBackend {
       final int received = total > 0 ? (clamped * total).round() : 0;
       _events.add(
         IxDownloadEvent.progress(id,
-            received: received, total: total, round: _rounds[id] ?? 0),
+            received: received,
+            total: total,
+            // ★ D-5：服务端没给 Content-Length（chunked / 部分 CDN）时
+            //   `total` 恒 0、`received` 也算不出来 → 此前进度恒 0 B、
+            //   无进度条无速率，界面看起来完全卡死。把库已经给的
+            //   `progress`（0..1）原样带上去，界面据此画「进行中 x%」。
+            fraction: total > 0 ? null : clamped.clamp(0.0, 1.0),
+            round: _rounds[id] ?? 0),
       );
     }
   }

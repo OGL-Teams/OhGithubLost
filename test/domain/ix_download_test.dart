@@ -36,6 +36,19 @@ void main() {
       expect(ogLSafeDownloadFileName('file<>:"?*.txt'), 'file.txt');
     });
 
+    test('零宽 / RLO 覆写 / C1 控制符被剔除（D-14 扩展名伪装）', () {
+      // RLO（`\u202E`）能把 `invoice\u202Efdp.exe` 显示成 `invoice exe.pdf`
+      // —— 经典的扩展名伪装（钓鱼）。净化后必须只剩真实字符。
+      expect(ogLSafeDownloadFileName('invoice\u202Efdp.exe'), 'invoicefdp.exe');
+      expect(ogLSafeDownloadFileName('a\u200Bb.txt'), 'ab.txt');
+      expect(ogLSafeDownloadFileName('x\u0085y.txt'), 'xy.txt');
+      expect(ogLSafeDownloadFileName('a\u2066b.txt'), 'ab.txt');
+      expect(ogLSafeDownloadFileName('\uFEFFbom.txt'), 'bom.txt');
+      // 幂等：净化两次结果不变（重试 / 恢复路径会再次过一遍净化）。
+      final String once = ogLSafeDownloadFileName('invoice\u202Efdp.exe');
+      expect(ogLSafeDownloadFileName(once), once);
+    });
+
     test('空白收敛、前导点与尾随点被去掉', () {
       expect(ogLSafeDownloadFileName('  spaced name.zip  '), 'spaced name.zip');
       expect(ogLSafeDownloadFileName('.gitignore'), 'gitignore');
