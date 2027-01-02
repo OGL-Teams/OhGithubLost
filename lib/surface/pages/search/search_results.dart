@@ -202,7 +202,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   void dispose() {
     _debounce?.cancel();
     _input.dispose();
-    for (final AsyncController<List<OgLSearchHit>> c in _controllers.values) {
+    for (final AsyncController<_Results> c in _controllers.values) {
       c.dispose();
     }
     super.dispose();
