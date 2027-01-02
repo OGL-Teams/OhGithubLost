@@ -25,6 +25,7 @@ import '../controller/feedback/clipboard_x.dart';
 import '../controller/feedback/notifier.dart';
 import '../controller/format/project_info.dart';
 import '../core/i18n/og_l_i18n.dart';
+import '../view/async/progress_ring.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
@@ -133,7 +134,7 @@ class _LicensePageState extends State<OgLLicensePage> {
       body: SafeArea(
         top: false,
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: OgLProgressRing())
             : _error != null
                 ? Center(
                     child: Padding(

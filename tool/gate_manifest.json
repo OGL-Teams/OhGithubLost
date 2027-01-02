@@ -403,13 +403,13 @@
     {
       "id": "content.doc_sync",
       "category": "content",
-      "level": "warn",
+      "level": "fatal",
       "cmd": [
         "python3",
         "tool/doc_sync_gate.py",
         "--fatal"
       ],
-      "desc": "文档同步门禁：代码/门禁/i18n/架构边界有变更必须同步对应文档（[docs-skip] 理由豁免）；warn 级登记（本地不按 fatal 计数）——CI 里由 ci.yml quality job 的 「Doc sync gate」步直接 --fatal 执行（失败即阻断合并），build.yml release job 的「Doc sync gate (release)」步拦截发布三件套"
+      "desc": "文档同步门禁：代码/门禁/i18n/架构边界有变更必须同步对应文档（[docs-skip] 理由≥10字豁免）；fatal 级（第三轮升级）——本地 gate_runner --fatal 按 fatal 计数，gate_of_gates.py 有反例（只改 lib 不改文档必须打红）；CI 落点：ci.yml quality job 的「Doc sync gate」步（失败写 FAIL: doc_sync_gate 阻断合并）、build.yml release job 的「Doc sync gate (release)」步（拦截发布三件套）"
     }
   ]
 }

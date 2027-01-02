@@ -22,6 +22,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../settings.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
+import '../view/async/progress_ring.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
@@ -320,7 +321,7 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
                     ? const SizedBox(
                         width: OgLIconSize.sm,
                         height: OgLIconSize.sm,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: OgLProgressRing(strokeWidth: 2),
                       )
                     : const Icon(OgLIcons.refresh, size: OgLIconSize.sm),
                 label: Text(_t('netDiagRun')),

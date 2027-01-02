@@ -84,6 +84,10 @@ GATES: list[tuple[str, list[str], str]] = [
     ('sort_imports', ['--dry-run', '--fatal'], '（dry-run）'),
     ('domain_result_coverage', ['--fatal'], 'DomainResult 覆盖：'),
     ('gate_coverage_audit', ['--fatal'], '门禁覆盖审计'),
+    # ★ 文档同步门禁（v29 第三轮升级为 fatal）：`--base HEAD` 表示「HEAD 与 HEAD 之间」
+    #   零文件变更 —— 只验证「门禁能在任意 CWD 下跑起来且自报变更范围」，反例见
+    #   negative_special() 里合成的真 git 仓（元门禁的仓库副本不带 .git）。
+    ('doc_sync_gate', ['--base', 'HEAD', '--fatal'], '变更范围：'),
 ]
 
 # 做不到「在元门禁里做反例自测」的门禁：键 = gate_manifest.json 的 id，
@@ -220,6 +224,12 @@ NEGATIVES: list[tuple[str, str, list[tuple] | None]] = [
     # 元校验的反例不在仓库副本上做（要合成一个假仓），见 negative_special()。
     ('gate_coverage_audit',
      '合成的假仓：manifest 有 fatal 门禁，但 ci.yml 与 gate_of_gates 都没有 → 必须报缺失',
+     None),
+    # ★ 第三轮：文档同步门禁（fatal）的反例也要在**带 git 历史**的合成仓里做 ——
+    #   元门禁的仓库副本不含 .git（copytree 忽略），变更门禁在无 git 时只会 ⚠ SKIP
+    #   并返回 0，那样测不出「能不能拦」。故见 negative_special()。
+    ('doc_sync_gate',
+     '合成真 git 仓：只改 lib/ 不改任何文档 → code 规则必须打红',
      None),
 ]
 
@@ -362,7 +372,7 @@ def negative_tests(problems: list[str]) -> tuple[int, int]:
 def negative_special(problems: list[str]) -> tuple[int, int]:
     """需要合成假仓的反例（不在仓库副本上做）。返回 (通过数, 应测数)。"""
     passed = 0
-    total = 2
+    total = 3
     with tempfile.TemporaryDirectory() as tmp:
         # 1) gate_coverage_audit：manifest 有 fatal 门禁，但 ci.yml / gate_of_gates 都没有。
         fake = Path(tmp) / 'fake-root'
@@ -403,6 +413,52 @@ def negative_special(problems: list[str]) -> tuple[int, int]:
         else:
             passed += 1
             print(' %-22s ✅ 空扫即失败（--lib 空目录）' % 'layer_audit')
+
+        # 3) doc_sync_gate（v29 第三轮升 fatal）：「只改 lib 不改文档」必须失败。
+        #    变更门禁要 `git diff <base>...HEAD`，而元门禁的仓库副本不带 `.git`
+        #    （无 git 时脚本只会 ⚠ SKIP 并返回 0，测不出能力）—— 故合成一个真 git 仓：
+        #    提交① 放基线（lib/ + docs/），提交② 只改 lib/ 一行、文档一份都不动。
+        why = '合成真 git 仓：只改 lib/ 不改任何文档 → code 规则必须打红'
+        ds = Path(tmp) / 'docsync-root'
+        (ds / 'tool').mkdir(parents=True)
+        shutil.copy2(TOOLS / 'doc_sync_gate.py', ds / 'tool' / 'doc_sync_gate.py')
+        (ds / 'lib').mkdir()
+        (ds / 'lib' / 'a.dart').write_text('int a() => 1;\n', encoding='utf-8')
+        (ds / 'docs').mkdir()
+        (ds / 'docs' / 'X.md').write_text('# X\n', encoding='utf-8')
+        g = ['git', '-C', str(ds), '-c', 'user.email=gate@example.invalid',
+             '-c', 'user.name=gate-probe']
+        ok_git = True
+        try:
+            subprocess.run(g + ['init', '-q'], cwd=tmp, capture_output=True,
+                           text=True, timeout=60, check=True)
+            subprocess.run(g + ['add', '-A'], cwd=tmp, capture_output=True,
+                           text=True, timeout=60, check=True)
+            subprocess.run(g + ['commit', '-q', '-m', 'base'], cwd=tmp,
+                           capture_output=True, text=True, timeout=60, check=True)
+            (ds / 'lib' / 'a.dart').write_text('int a() => 2;\n', encoding='utf-8')
+            subprocess.run(g + ['add', '-A'], cwd=tmp, capture_output=True,
+                           text=True, timeout=60, check=True)
+            subprocess.run(g + ['commit', '-q', '-m', 'lib only'], cwd=tmp,
+                           capture_output=True, text=True, timeout=60, check=True)
+        except (OSError, subprocess.SubprocessError) as exc:  # pragma: no cover
+            ok_git = False
+            problems.append('反例 doc_sync_gate 注入失败（%s）：%s' % (why, exc))
+            print(' %-22s ❌ %s（合成 git 仓失败）' % ('doc_sync_gate', why))
+        proc = None
+        if ok_git:
+            proc = subprocess.run(
+                [sys.executable, str(ds / 'tool' / 'doc_sync_gate.py'),
+                 '--base', 'HEAD~1', '--fatal'],
+                cwd=tmp, capture_output=True, text=True, timeout=120,
+            )
+        if proc is not None and proc.returncode == 0:
+            problems.append('反例未拦下：doc_sync_gate（%s）——门禁返回 0；输出：%s'
+                            % (why, (proc.stdout + proc.stderr).strip()[:160]))
+            print(' %-22s ❌ %s' % ('doc_sync_gate', why))
+        elif proc is not None:
+            passed += 1
+            print(' %-22s ✅ %s' % ('doc_sync_gate', why))
     return passed, total
 
 

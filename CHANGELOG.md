@@ -10,6 +10,17 @@
 > - 断言纪律见 `docs/audits/CHANGELOG_AUDIT.md` §五（先登记证据，后发布）。
 >   Claim discipline: see the audit register — evidence first, publish second.
 
+## 29.0.1（2027-01-02）
+
+- 动画：列表错峰入场超过上限后保持单调（不再倒序）；软错误条出现时数据区不重播入场；减少动效下循环进度改为静态弧；整页转场淡入窗口收窄到前 40%
+  Motion: stagger delays stay monotonic beyond the cap; soft errors no longer replay the entrance; indeterminate rings become static arcs under reduced motion; full-page fade window narrowed to the first 40%
+- 界面细节：按钮/分段/图标按钮恢复 48dp 触控目标；小头像链接 48×48 命中区与读屏标签；RTL 方向图标与方向内边距；个人页按钮只缩文字不缩命中区
+  UI details: 48dp touch targets restored; avatar links get 48×48 hit area and labels; RTL-aware icons and insets; profile buttons scale text only
+- 工程：文档同步门禁升为强制；预发布版本号占用正式版之前号段并递增；发布校验对 macOS/iOS 用候选版本集
+  Engineering: documentation-sync gate made mandatory; prerelease version codes occupy the range before the stable code; macOS/iOS release checks accept candidate version sets
+- 文档：英文 README 与中文版逐节对齐；界面规范补充触控目标与 RTL；版本制度补预发布规则
+  Docs: English README mirrors the Chinese one section by section; UI grading gains touch-target and RTL rules; versioning gains prerelease rules
+
 ## 29.0.0（2027-01-01）
 
 - 仓库页：横幅改单行「图标 + 紧凑数字」统计条；发布只显示版本号；Fork 按钮移到星标旁；仓库详情与个人资料信息条目全部可点跳转（语言占比条除外）

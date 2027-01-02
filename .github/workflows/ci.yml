@@ -102,8 +102,9 @@ jobs:
       #   manifest 共 37 支的 CI 落点：shard0 7 + shard1 5 + shard2 7 + shard3 9
       #   + 本 job 3（gate_runner 2 支 = build.dart_syntax / build.format，
       #   加上紧随其后的 sort_imports = build.sort_imports）
-      #   + content.doc_sync 1（warn 级登记，由本 job 的「Doc sync gate」步直接
-      #   以 --fatal 执行，失败即写 FAIL: doc_sync_gate，见该步注释）
+      #   + content.doc_sync 1（第三轮已升为 **fatal** 级登记；由本 job 的
+      #   「Doc sync gate」步以 --fatal 执行，失败即写 FAIL: doc_sync_gate；元门禁
+      #   gate_of_gates.py 另有「只改 lib 不改文档 → 必须打红」的反例）
       #   + gate_of_gates 间接 5（event_codes / contrast / warn / state / i18n_dead）。
       #   build.gate_coverage（门禁覆盖元校验）在 shard1 执行；它反查「manifest 的
       #   fatal 门禁是否真的在 ci.yml / gate_of_gates 里被执行」，防止再出现

@@ -18,6 +18,7 @@ import '../../../controller/notice_center.dart';
 import '../../../surface_bridge.dart';
 import '../../../types.dart';
 import '../../../view/async/async_view.dart';
+import '../../../view/async/progress_ring.dart';
 import '../../../view/theme.dart';
 import '../../../view/tokens/og_l_font.dart';
 import '../../../view/tokens/og_l_icons.dart';
@@ -348,7 +349,7 @@ Widget repoCodeFileViewer({
                       ? child
                       : const Padding(
                           padding: EdgeInsets.all(OgLSpace.xl),
-                          child: CircularProgressIndicator(),
+                          child: OgLProgressRing(),
                         ),
           errorBuilder:
               (BuildContext context, Object error, StackTrace? stack) =>

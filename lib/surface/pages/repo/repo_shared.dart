@@ -153,6 +153,8 @@ class OgLRepoGitAvatar extends StatelessWidget {
               width: size,
               height: size,
               fit: BoxFit.cover,
+              // 按显示直径 × 3 倍屏解码（`OgLAvatarDecode.of`）。
+              cacheWidth: OgLAvatarDecode.of(size),
               semanticLabel: login,
               errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
                   Icon(

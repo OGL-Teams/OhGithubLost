@@ -399,8 +399,10 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
 
   /// 后台回调可用性：页面 State 已 dispose 后不再弹 UI（日志仍会记录）。
   /// 公开仓库发现疑似密钥时的二次确认（取消则不上传）。
+  /// ★ v29 B7（M0-5）：改走 `ogLShowDialog`（档位统一，档位 0 / 减少动效
+  /// 时无过渡帧），不再用裸 `showDialog` 吃 Material 默认 150ms 淡入。
   Future<bool?> _confirmTokenUpload(int count, String where) =>
-      showDialog<bool>(
+      ogLShowDialog<bool>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
           icon: const Icon(

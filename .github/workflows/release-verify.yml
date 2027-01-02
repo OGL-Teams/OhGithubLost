@@ -378,21 +378,52 @@ jobs:
             echo "### macOS 核验：跳过（无产物）⏭️" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          expect_version="${TAG#v}"
+          # ★ v29 版本制度（第三轮）：与 android / linux / windows 同款「候选集」思路 ——
+          #   主候选 = tag 去 `v` 的**完整版本名**（含 `-beta.N` / `-rc.N` / `-alpha.N`），
+          #   回退候选 = 剥掉旧式裸通道后缀（`v29.0.0-beta`）后的版本名；正式版只有一项。
+          #   旧写法 `case "$ver" in "$expect_version"*)` 是前缀匹配：正式版 tag（`29.0.0`）
+          #   会放行 `29.0.0-beta.1` 这类预发布产物；现在改为精确命中候选，或候选后接
+          #   `.` / `+` 尾巴（允许 `29.0.0.1`、`29.0.0+build` 这类附属段）。
+          body="${TAG#v}"
+          expect_versions=("$body")
+          legacy_body="$(printf '%s' "$body" | sed -E 's/-(alpha|beta|rc)$//')"
+          [ "$legacy_body" = "$body" ] || expect_versions+=("$legacy_body")
+          asset_vers=("$TAG")
+          [ "$legacy_body" = "$body" ] || asset_vers+=("v$legacy_body")
+          version_match() {
+            local ver="$1" ev
+            for ev in "${expect_versions[@]}"; do
+              [ "$ver" = "$ev" ] && return 0
+              case "$ver" in
+                "$ev".*|"$ev"+*) return 0 ;;
+              esac
+            done
+            return 1
+          }
           check_one() {
-            local zf="$1" want_arch="$2"
+            local label="$1" want_arch="$2"
+            local av zf="" path=""
+            for av in "${asset_vers[@]}"; do
+              if [ -f "dist/OGL-${av}-${label}.zip" ]; then
+                zf="OGL-${av}-${label}.zip"
+                path="dist/$zf"
+                break
+              fi
+            done
+            [ -n "$zf" ] || { echo "::error::缺少 macOS 产物: OGL-${asset_vers[0]}-${label}.zip"; exit 1; }
             local out="mac_$(echo "$zf" | tr ' .' '__')"
-            unzip -q "dist/$zf" -d "$out"
+            unzip -q "$path" -d "$out"
             local app
             app="$(find "$out" -maxdepth 3 -name '*.app' -type d | head -1)"
             [ -n "$app" ] || { echo "::error::$zf 未见 .app"; exit 1; }
             local exe ver
             exe="$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
             ver="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-            case "$ver" in
-              "$expect_version"*) echo "版本 OK: $ver" ;;
-              *) echo "::error::$zf 版本不符: $ver != $expect_version"; exit 1 ;;
-            esac
+            if version_match "$ver"; then
+              echo "版本 OK: $ver（候选：${expect_versions[*]}）"
+            else
+              echo "::error::$zf 版本不符: $ver ∉ {${expect_versions[*]}}"; exit 1
+            fi
             local archs
             archs="$(lipo -archs "$app/Contents/MacOS/$exe")"
             echo "archs: ${archs} (want: ${want_arch})"
@@ -410,8 +441,8 @@ jobs:
             fi
             echo "OK: $zf"
           }
-          check_one "OGL-${TAG}-macOS.x64.zip"  'x86_64'
-          check_one "OGL-${TAG}-macOS.arm64.zip" 'arm64'
+          check_one 'macOS.x64'  'x86_64'
+          check_one 'macOS.arm64' 'arm64'
           echo "### macOS 核验：通过 ✅" >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
@@ -448,15 +479,40 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expect_version="${TAG#v}"
-          for zf in OGL-*-iOS.*.zip; do
+          # ★ v29 版本制度（第三轮）：与 macOS 同款候选集 —— 完整版本名（含 `-beta.N`）
+          #   为主候选，旧式裸通道 tag（`v29.0.0-beta`）回退到剥离后的版本名；正式版唯一。
+          #   产物在 `dist/` 下（上一步 `cd dist` 只作用于该步的子 shell）。
+          body="${TAG#v}"
+          expect_versions=("$body")
+          legacy_body="$(printf '%s' "$body" | sed -E 's/-(alpha|beta|rc)$//')"
+          [ "$legacy_body" = "$body" ] || expect_versions+=("$legacy_body")
+          version_match() {
+            local ver="$1" ev
+            for ev in "${expect_versions[@]}"; do
+              [ "$ver" = "$ev" ] && return 0
+              case "$ver" in
+                "$ev".*|"$ev"+*) return 0 ;;
+              esac
+            done
+            return 1
+          }
+          shopt -s nullglob
+          zips=(dist/OGL-*-iOS.*.zip)
+          [ "${#zips[@]}" -gt 0 ] || { echo "::error::未找到 iOS 压缩包（dist/OGL-*-iOS.*.zip）"; exit 1; }
+          for path in "${zips[@]}"; do
+            zf="$(basename "$path")"
             out="ios_$(echo "$zf" | tr ' .' '__')"
-            unzip -q "$zf" -d "$out"
+            unzip -q "$path" -d "$out"
             app="$(find "$out" -maxdepth 3 -name '*.app' -type d | head -1)"
             [ -n "$app" ] || { echo "::error::$zf 未见 .app"; exit 1; }
             exe="$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")"
             ver="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
             echo "$zf: exe=$exe version=$ver"
+            if version_match "$ver"; then
+              echo "版本 OK: $ver（候选：${expect_versions[*]}）"
+            else
+              echo "::error::$zf 版本不符: $ver ∉ {${expect_versions[*]}}"; exit 1
+            fi
             lipo -archs "$app/Contents/MacOS/$exe" || true
             sig="$(codesign -dv --verbose=2 "$app" 2>&1 || true)"
             if echo "$sig" | grep -qiE 'Signature|Authority'; then

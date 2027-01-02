@@ -1,6 +1,6 @@
 # CI 命名规范 / CI Naming Conventions
 
-> **更新时间 / Last Updated**：2027-01-02　**对应版本 / Version**：v29.0.0
+> **更新时间 / Last Updated**：2027-01-02　**对应版本 / Version**：v29.0.1
 
 参照主流开源仓库（`vuejs/core`、`vercel/next.js`、`flutter/flutter`、`denoland/deno`）的
 GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时照此执行。
@@ -51,6 +51,16 @@ GitHub Actions 命名风格，本仓库统一如下。新增/改动 workflow 时
 `FAIL: doc_sync_gate` 进严格模式汇总）；`build.yml` release job 的 step
 `Doc sync gate (release)`（`tool/doc_sync_gate.py --release-check --fatal`，紧跟 Checkout，
 不通过即不创建 GitHub Release）。
+
+`build.yml` dispatch 校验的第三轮修订：`version_number`（Android `versionCode`）不再要求等于
+`pubspec.yaml` 的 `+B`，改由 `python3 tool/version_format_audit.py --version "$VN" --number "$VNUM"
+--fatal` 判定（正式版 `= MAJOR*10000+MINOR*100+PATCH`；预发布 `= base − 100 + 序号`，永远小于同版
+正式版，见 `docs/VERSIONING.md` §3.1）；`Validate inputs` 步只保留「正整数」兜底。
+
+`release-verify.yml` 的 macOS / iOS 版本校验（第三轮）：由前缀匹配 `case "$ver" in
+"$expect_version"*)` 改为与 Android / Linux / Windows 同款**候选集**（完整版本名 + 旧式裸通道剥离串），
+精确命中候选或候选后接 `.` / `+` 尾巴；iOS 段改为在 `dist/` 下 glob 取包并校验
+`CFBundleShortVersionString`（无包即失败）。
 
 ## Android 版本护栏（v29 修订）
 

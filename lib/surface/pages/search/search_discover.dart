@@ -32,6 +32,7 @@ import '../../core/i18n/og_l_i18n.dart';
 import '../../surface_bridge.dart';
 import '../../types.dart';
 import '../../view/async/async_view.dart';
+import '../../view/async/progress_ring.dart';
 import '../../view/motion/animations.dart';
 import '../../view/og_l_app_bar.dart';
 import '../../view/refresh_indicator.dart';
@@ -590,7 +591,7 @@ class _DiscoverPageState extends State<DiscoverPage>
         //   OgLAnim 档位时长 / 曲线驱动，替换框架硬编码的 200ms/ease。
         //   档位 0 / 系统减少动效时禁用拖拽物理、点击直接切 index 即时切换。
         physics: OgLAnim.enabled(context)
-            ? const AlwaysScrollableScrollPhysics()
+            ? null
             : const NeverScrollableScrollPhysics(),
         children: <Widget>[
           _buildFeedTab(),
@@ -782,7 +783,7 @@ class _DiscoverPageState extends State<DiscoverPage>
                     ? const SizedBox(
                         width: OgLSpace.sm,
                         height: OgLSpace.sm,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: OgLProgressRing(strokeWidth: 2),
                       )
                     : Text(
                         OgLI18n.instance.t('notifications_page', 'markAllRead'),

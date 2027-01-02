@@ -21,6 +21,7 @@ import '../../../core/i18n/og_l_i18n.dart';
 import '../../../surface_bridge.dart';
 import '../../../types.dart';
 import '../../../view/async/async_view.dart';
+import '../../../view/async/progress_ring.dart';
 import '../../../view/motion/animations.dart';
 import '../../../view/refresh_indicator.dart';
 import '../../../view/theme.dart';
@@ -809,7 +810,7 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
     if (_busy && _operationStatus.isEmpty) {
       // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
       // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: OgLProgressRing());
     }
     if (file != null) {
       return Column(

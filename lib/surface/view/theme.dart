@@ -498,6 +498,9 @@ ThemeData buildOgLTheme(
     // ── Tab（仓库页 9 个标签）：短下划线 + 无整条分隔线 ───────────────
     tabBarTheme: TabBarThemeData(
       indicatorSize: TabBarIndicatorSize.label,
+      // ★ v29 B7：标签内边距走令牌（此前只有 `repo_page` 一处显式写了同值，
+      //   其余 TabBar 吃框架默认 16 —— 数值相同但来源不一致，属令牌漂移）。
+      labelPadding: const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
       dividerColor: Colors.transparent,
       labelStyle: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
       unselectedLabelStyle: tt.titleSmall,

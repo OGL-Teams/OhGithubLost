@@ -24,6 +24,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/async/progress_ring.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/refresh_indicator.dart';
@@ -477,6 +478,8 @@ class _UserPageState extends State<UserPage> {
                       ? Image.network(
                           avatar,
                           fit: BoxFit.cover,
+                          // 96dp 头像按 3 倍屏解码（288px），别整张原图解码。
+                          cacheWidth: OgLAvatarDecode.of(_kAvatarSize),
                           semanticLabel: profile.login,
                           errorBuilder:
                               (BuildContext _, Object __, StackTrace? ___) =>
@@ -661,13 +664,10 @@ class _UserPageState extends State<UserPage> {
     final ThemeData theme = Theme.of(context);
     if (_followKnown) {
       final Widget content = _followBusy
-          ? SizedBox(
-              width: OgLSpace.xl,
-              height: OgLSpace.xl,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: _t('follow'),
-              ),
+          ? OgLInlineSpinner(
+              size: OgLSpace.xl,
+              strokeWidth: 2,
+              semanticLabel: _t('follow'),
             )
           : Row(
               mainAxisSize: MainAxisSize.min,

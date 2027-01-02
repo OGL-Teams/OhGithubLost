@@ -774,7 +774,7 @@ class _ProfilePageState extends State<ProfilePage> {
         height: OgLIconSize.avatar,
         fit: BoxFit.cover,
         // 头像按 3 倍显示尺寸解码即可（40dp × 3 = 120px），别整张原图解码。
-        cacheWidth: 120,
+        cacheWidth: OgLAvatarDecode.avatar,
         loadingBuilder:
             (BuildContext context, Widget child, ImageChunkEvent? progress) =>
                 progress == null ? child : fallback,

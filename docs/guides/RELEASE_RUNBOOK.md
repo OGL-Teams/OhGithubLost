@@ -3,7 +3,7 @@
 > 状态 / Status：操作型（How-to） · 面向技术人员 / For engineers
 > 适用 / Applies to：`.github/workflows/build.yml`、`.github/workflows/release-verify.yml`、`tool/version_sync.py`、`changed/`
 
-> **更新时间 / Last Updated**：2027-01-02 03:25:00　**对应版本 / Version**：v29.0.0
+> **更新时间 / Last Updated**：2027-01-02 03:25:00　**对应版本 / Version**：v29.0.1
 
 本手册按真实 workflow 步骤编写；命令均在仓库根执行（`cd /root/OhGithubLost`）。
 Commands below are copied from the repository's workflows and tooling; run them from the repository root.
@@ -17,7 +17,9 @@ Commands below are copied from the repository's workflows and tooling; run them 
 - 目标版本号已定：`version_name`（形如 `29.0.0`，预发布形如 `29.0.0-beta.1`；权威口径由
   `python3 tool/version_format_audit.py --version "$VN" --fatal` 判定，`build.yml` 的
   `Validate inputs` 步另留一条兜底正则 `^[0-9]+\.[0-9]+(\.[0-9]+)?(-(alpha|beta|rc)\.[1-9][0-9]*)?$`，
-  `-beta.0` 与裸 `-beta` 均非法）与 `version_number`（正整数，正则 `^[1-9][0-9]*$`）。
+  `-beta.0` 与裸 `-beta` 均非法）与 `version_number`（正整数，正则 `^[1-9][0-9]*$`；
+  取值公式见 [`../VERSIONING.md`](../VERSIONING.md) §3.1 —— 正式版 `= MAJOR*10000+MINOR*100+PATCH`，
+  预发布 `= base − 100 + 序号`，例：`29.0.0` → `290000`、`29.0.0-beta.1` → `289901`）。
 - 权限：触发 `workflow_dispatch` 的写权限；Release 创建需 `contents: write`。
 
 ## 2. 版本号四处同步 / Four version sites
@@ -87,7 +89,7 @@ python3 tool/gen_release_inventory.py
 GitHub UI：Actions → **Build** → Run workflow，参数：
 
 - `channel`：`stable` / `beta` / `alpha`（默认 `stable`）；
-- `version_number`：正整数（如 `140000`）；
+- `version_number`：正整数（正式版 `290000`；预发布 `289901`、`289902` …，公式与约束见 §8.1）；
 - `version_name`：如 `29.0.0`；预发布写完整版本名 `29.0.0-beta.1`（见 §8），须与 `channel` 一致；
 - `release_notes`：可留空（留空走 §3 的 ② / ③ / ④ 优先级）。
 
@@ -208,7 +210,7 @@ Naming rules live in [`../VERSIONING.md`](../VERSIONING.md); this section lists 
 | tag | `v29.0.0` | `v29.0.0-beta.1` |
 | 发布说明 / notes file | `release_notes/v29.0.0.md` | `release_notes/v29.0.0-beta.1.md` |
 | `prerelease` | `false` | `true`（由版本名后缀判定：`-beta.N` / `-rc.N` / `-alpha.N` → `true`，并与 `channel` 交叉校验） |
-| `version_number` | `base`（`MAJOR*10000 + MINOR*100 + PATCH`） | `base + 序号`（`290001`、`290002` …），序号只增不复用 / ordinal strictly increasing, never reused |
+| `version_number` | `base`（`MAJOR*10000 + MINOR*100 + PATCH`，`29.0.0` → `290000`） | `base − 100 + 序号`（`29.0.0-beta.1` → `289901`、`beta.2` → `289902` …），**严格小于**同版正式版的 `base`，序号只增不复用 / strictly below the stable `base` and never reused |
 
 `CHANGELOG.md` 的预发布标题同样不带 `v` 前缀，并标注通道与序号：
 `## 29.0.0-beta.1（2027-01-05 · 预发布）`。
@@ -216,8 +218,9 @@ Pre-release headings in `CHANGELOG.md` carry no `v` prefix and mark channel and 
 
 ### 8.2 步骤 / Steps
 
-1. 在 `main` 上以 PR 完成版本位更新：`pubspec.yaml` 的 `version:` 写 `29.0.0-beta.1+290000`，
-   跑 `python3 tool/version_sync.py --fix` 与 `python3 tool/version_format_audit.py --fatal`。
+1. 在 `main` 上以 PR 完成版本位更新：`pubspec.yaml` 的 `version:` 写 `29.0.0-beta.1+290000`
+   （`+B` 始终是目标正式版的公式值），跑 `python3 tool/version_sync.py --fix` 与
+   `python3 tool/version_format_audit.py --fatal`。
    Update the version site on `main` by pull request; then run the two tools above.
 2. 备齐发布说明（`release_notes/v29.0.0-beta.1.md`，体例同正式版）、`CHANGELOG.md` 条目、
    `changed/_content/v29.0.0-beta.1.md`；跑 `python3 changed/check_content.py --check`。
@@ -228,13 +231,19 @@ Pre-release headings in `CHANGELOG.md` carry no `v` prefix and mark channel and 
 
 ```bash
 gh workflow run build.yml --repo <OWNER>/<REPO> \
-  -f channel=beta -f version_name=29.0.0-beta.1 -f version_number=290001
+  -f channel=beta -f version_name=29.0.0-beta.1 -f version_number=289901
 ```
+
+> `version_number` 由 `build.yml` 的「Validate version against pubspec」步用
+> `python3 tool/version_format_audit.py --version "$VN" --number "$VNUM" --fatal` 判定
+> （VERSIONING §3.1）：填错（例如照抄正式版的 `290000`、或沿用旧口径的 `290001`）即失败。
 
 5. 构建完成后核对 Release：tag 为 `v29.0.0-beta.1`，页面标记 Pre-release，
    正文与 `release_notes/v29.0.0-beta.1.md` 一致。
    After the build, verify the tag, the Pre-release mark and the body.
-6. 同序列后续预发布只递增序号（`beta.2`，`version_number=290002`）；不重发同号、不删除旧预发布。
+6. 同序列后续预发布只递增序号（`beta.2`，`version_number=289902`）；不重发同号、不删除旧预发布；
+   跨 MINOR 时序号要接续上一 MINOR 已发布的补丁号（`29.0.3` 已发 → `29.1.0-beta.4` = `290004`），
+   发布前可用 `python3 tool/version_format_audit.py --check-sequence 29.0.0-beta.1,29.0.0-beta.2,29.0.0` 自查。
    Subsequent betas of the same series only advance the ordinal; no re-publication or deletion.
 7. 停止 beta：确认无阻塞缺陷后，按 §2–§4 发布正式版 `29.0.0`（`channel=stable`、
    `version_number=290000`、tag `v29.0.0`）；beta 序列就此终止。
@@ -246,15 +255,18 @@ gh workflow run build.yml --repo <OWNER>/<REPO> \
   No new features during a beta series; only fixes and wrap-up, with the core version unchanged.
 - 版本位改动必须经 PR 合入 `main`；发布由具备写权限的维护者执行（见 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)）。
   Version bumps land through a pull request; publication is executed by a maintainer with write access.
-- **已知限制**：预发布 `version_number` 为 `base + 序号`，高于其目标正式版的 `base`，
-  因此从 beta 覆盖安装同号正式版会被系统拒绝，需先卸载；该限制与收敛计划见
-  [`../VERSIONING.md`](../VERSIONING.md) §七。
-  **Known limitation**: a pre-release `version_number` exceeds the stable `base`, so installing the
-  stable build over a beta requires an uninstall; see §七 of the versioning policy for the fix plan.
-- 工具接线（第二轮已落地）：`build.yml` 的 `version_name` 校验改由 `tool/version_format_audit.py
+- **预发布 `version_number` 必须小于同版正式版**（第三轮已收敛，旧口径 `base + 序号` 作废）：
+  预发布取 `base − 100 + 序号`，从 beta 覆盖安装正式版 `base` 是**升级**，无需卸载；
+  只对 `PATCH = 0` 的版本发预发布（`X.Y.0-beta.N`），`PATCH ≥ 1` 没有可用号段。
+  详见 [`../VERSIONING.md`](../VERSIONING.md) §3.1。
+  A pre-release `version_number` is `base - 100 + ordinal`, always below the stable `base`, so
+  installing the stable build over a beta is an upgrade; only `PATCH = 0` versions may pre-release.
+- 工具接线（第二轮 + 第三轮已落地）：`build.yml` 的 `version_name` 校验改由 `tool/version_format_audit.py
   --version "$VN" --fatal` 权威判定（与本地门禁同一实现），并校验「通道 ↔ 后缀」一致；
-  `tool/version_sync.py` 与 `release-verify.yml` 均已接受 `-beta.N` / `-rc.N`；
-  `content.version_format` 已登记为 fatal 门禁（`ci.yml` audits shard 3 执行）。
+  `version_number` 改由 `--version "$VN" --number "$VNUM" --fatal` 判定（第三轮，§3.1 号段公式）；
+  `tool/version_sync.py` 与 `release-verify.yml`（Android / Linux / Windows / macOS / iOS）均已接受
+  `-beta.N` / `-rc.N`；`content.version_format` 为 fatal 门禁（`ci.yml` audits shard 3 执行）。
   Tooling is wired: `build.yml` delegates version-name validation to `tool/version_format_audit.py`,
-  channel and suffix are cross-checked, `version_sync.py` and `release-verify.yml` accept
-  `-beta.N` / `-rc.N`, and `content.version_format` is a fatal gate run by `ci.yml` shard 3.
+  `version_number` is checked by `--number` against the reserved-band formula, channel and suffix are
+  cross-checked, `version_sync.py` and `release-verify.yml` accept `-beta.N` / `-rc.N`, and
+  `content.version_format` is a fatal gate run by `ci.yml` shard 3.

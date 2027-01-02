@@ -333,6 +333,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                                       width: OgLIconSize.avatar,
                                       height: OgLIconSize.avatar,
                                       fit: BoxFit.cover,
+                                      // 40dp 头像按 3 倍屏解码（120px）。
+                                      cacheWidth: OgLAvatarDecode.avatar,
                                       semanticLabel: hit.title,
                                       errorBuilder: (BuildContext _, Object __,
                                               StackTrace? ___) =>

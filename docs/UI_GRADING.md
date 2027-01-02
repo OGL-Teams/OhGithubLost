@@ -1,6 +1,6 @@
 # OGL · UI 分级规范（UI Grading）
 
-> 更新时间 / Last Updated：2027-01-02　**对应版本 / Version**：v29.0.0
+> 更新时间 / Last Updated：2027-01-02　**对应版本 / Version**：v29.0.1
 > 权威关系：本文件是 [`DESIGN_CONSTITUTION.md`](DESIGN_CONSTITUTION.md) 的**配套细则**（宪法 §五）。
 > 冲突时：宪法（MD3 单一权威）> 本文件 > 页面局部实现。本文件只描述**持续有效**的规则，
 > 不放一次性考古结论（QUALITY_STANDARD §56）。
@@ -150,6 +150,25 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 - 入场**不叠加**：外层 `OgLRevealList` 已统一驱动时，子件不再自带 `OgLReveal`（双重动画 + 两层 RepaintBoundary）；
 - **覆盖率是评审项不是门禁**：是否「需要入场」是体验判断，长列表滥用 `OgLRevealList` 反而违反性能纪律（M0 档下全部跳过）。
 
+### 5.2 M0（档位 0 / 系统「减少动效」）例外清单
+
+M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出、`OgLReveal` / `OgLRevealList`、
+`OgLSurfaceSwitch`、shell 滑动、按压缩放、共享元素、展开收起（`expansionAnimationStyle`）、
+**不定量进度环**（一律 `OgLProgressRing` / `OgLInlineSpinner`：M0 退化为固定 3/4 弧，
+不再 `repeat()` —— 页面里禁止裸写 `CircularProgressIndicator`）。
+
+以下动画由 **Flutter 框架内部驱动且没有公开时长/开关**，M0 下仍会动（v29 B7 结论，
+`SnackBar.createAnimationController` 为内部静态方法、`SnackBarThemeData` 无动画字段，
+`RefreshIndicator` 无公开控制器参数；不引第三方 / 不自建第二套提示）：
+
+| 例外 | 位置 | 为何不可关 |
+| --- | --- | --- |
+| SnackBar 出入场（~250ms） | 框架 `ScaffoldMessenger` | 时长写死在框架；仓库唯一的提示入口 `OgLNotifier` 只统一样式与停留时长 |
+| `RefreshIndicator` 下拉自转 | 框架 `RefreshIndicator` | 无公开时长参数；`OgLRefreshIndicator` 只调 `displacement` / `strokeWidth` |
+| `TabBar` 点击后的手势竞技场残留 | 框架 `TabBar` | 各页 `onTap` 已改为档位时长 / 零时长直切（`TabBarView` 的拖拽物理在 M0 已关） |
+| 平台水波纹（InkWell / Switch / Checkbox） | 框架 Material | 属系统交互反馈，关掉会让控件"点了没反应" |
+| 启动屏（`boot_splash.dart`） | 主题编译前 | `OgLMotionScope` 尚未注入，读不到档位 |
+
 ---
 
 ## 6. 按钮层级与主 CTA 上限
@@ -216,9 +235,11 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 | **裸 `Icon(..., size: 数字)`** | 图标尺寸必须取 `OgLIconSize.*` |
 | **令牌派生值 `OgLSpace.x / 数字`** | 刻度外算术派生 |
 | **裸 `Hero(`** | 共享元素只走 `OgLSharedElement`（`animations.dart` 已按标签登记 `ALLOW`） |
+| **`VisualDensity.compact`** | 触控目标 ≥48dp：密度只由主题层 `ogLDensityOf()` 决定（`theme.dart` 登记 `ALLOW`） |
 
-> 三条新规则是 **v29 新增**：落地前实测全仓 **0 命中**（防回归型）。本轮**未**改
-> `tool/gate_manifest.json` 的 fatal 列表，也**未**改 `gate_of_gates` 断言。
+> 前三条新规则是 **v29 新增**，第四条是 **v29 B7 新增**：落地前实测全仓 **0 命中**
+> （防回归型）。两轮均**未**改 `tool/gate_manifest.json` 的 fatal 列表，也**未**改
+> `gate_of_gates` 断言。
 
 ### 9.2 只靠评审（门禁会误报）
 
@@ -256,4 +277,5 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 - **触控目标 ≥48dp**：禁止用 `VisualDensity.compact` 把按钮 / 分段 / IconButton 削到 40dp；主题里分段按钮显式 `minimumSize: Size(0, 48)`。头像等小对象若可点，视觉尺寸可保持 24/40dp，但命中区以 `SizedBox(width/height: OgLSpace.huge)` 包到 48×48，并配 `Semantics(button: true, label: …)`。
 - **文字缩放不得挤小按钮**：`FittedBox(scaleDown)` 只能包文字（label），不得包整颗按钮。
 - **RTL**：方向性图标用 `OgLIcons.chevronRight`（已带 `matchTextDirection: true`，RTL 自动镜像）；左右内边距用 `EdgeInsetsDirectional`，对齐用 `AlignmentDirectional`，禁止裸 `EdgeInsets.only(left/right:)` 与 `Alignment.centerLeft/Right`。
-- **可静态化检查**（建议后续进 `ui_audit`）：`rg 'VisualDensity\.compact' lib/surface` 应为 0；`rg 'EdgeInsets\.only\((left|right):' lib/surface` 应为 0。
+- **已进门禁**（v29 B7）：`ui_audit` 规则「禁 VisualDensity.compact」——`lib/surface/**` 内一律禁止，例外只有 `view/theme.dart` 的密度档位实现自身（`ALLOW` 登记）；`rg 'VisualDensity\.compact' lib` 现为 0 处（仅注释里的历史叙述）。
+- **可静态化检查**（建议后续进 `ui_audit`）：`rg 'EdgeInsets\.only\((left|right):' lib/surface` 应为 0。

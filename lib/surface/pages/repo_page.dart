@@ -847,7 +847,16 @@ class _RepoPageState extends State<RepoPage> {
             // 分支条（保持 56dp）+ 仓库横幅（v29：单行「图标 + 紧凑数值」统计条）。
             _branchBar(theme),
             _repoMetaBar(theme),
-            Expanded(child: TabBarView(children: tabViews)),
+            // ★ v29 B7：档位 0 / 减少动效时禁用 TabBarView 的拖拽/吸附动画
+            //   （框架自带动画无公开时长，与 `search_discover` 同口径）。
+            Expanded(
+              child: TabBarView(
+                physics: OgLAnim.enabled(context)
+                    ? null
+                    : const NeverScrollableScrollPhysics(),
+                children: tabViews,
+              ),
+            ),
           ],
         ),
       ),

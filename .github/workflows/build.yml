@@ -50,7 +50,7 @@ on:
           - rc
           - alpha
       version_number:
-        description: '版本号 versionCode（必填·正整数，如 290000）'
+        description: '版本号 versionCode（必填·正整数；正式版 = MAJOR*10000+MINOR*100+PATCH，如 290000；预发布 = base−100+序号，如 29.0.0-beta.1 → 289901）'
         required: true
         type: string
       version_name:
@@ -113,6 +113,9 @@ jobs:
           #   「Validate version against pubspec」里的 version_format_audit.py
           #   （与本地门禁同一份实现，见 docs/VERSIONING.md §二）。
           echo "$VN" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?(-(alpha|beta|rc)\.[1-9][0-9]*)?$' || { echo "::error::version_name 需形如 29.0.0 或 29.0.0-beta.1（序号 ≥ 1，-beta.0 非法），当前：$VN"; exit 1; }
+          # versionCode 只做「正整数」兜底；**取值公式**（正式版 = base；预发布 = base − 100 + 序号，
+          # 因而 beta 号永远小于同版正式版、不会被系统当降级）由 checkout 后的
+          # `version_format_audit.py --version "$VN" --number "$VNUM"` 权威判定（VERSIONING §三.2）。
           echo "$VNUM" | grep -Eq '^[1-9][0-9]*$' || { echo "::error::version_number 需为正整数，当前：$VNUM"; exit 1; }
           echo "发布参数校验通过：version_name=$VN version_number=$VNUM"
 
@@ -133,10 +136,14 @@ jobs:
           #    （tool/version_format_audit.py），CI 不再维护第二套正则。
           python3 tool/version_format_audit.py --version "$VN" --fatal
           # ② 与 pubspec 对账：预发布带后缀（29.0.0-beta.1+290000）时剥掉 `+BUILD`
-          #    后仍须逐字相等；构建号也须一致（VERSIONING §三：预发布复用目标正式版构建号）。
+          #    后仍须逐字相等（pubspec 的 +B 始终 = 目标正式版的公式值，VERSIONING §三）；
+          #    Android versionCode（`version_number`）则是**另一套号**：
+          #    正式版 = base；预发布 = base − 100 + 序号（`29.0.0-beta.1` → `289901`），
+          #    所以预发布期 `version_number ≠ pubspec 的 +B` 属正常，不再要求两者相等；
+          #    单调性与「beta 号 < 同版正式版号」由同一份实现判定（第三轮落地）。
           PUB=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           [ "${PUB%%+*}" = "$VN" ] || { echo "::error::version_name=$VN 与 pubspec（${PUB%%+*}）不一致"; exit 1; }
-          [ "${PUB##*+}" = "$VNUM" ] || { echo "::error::version_number=$VNUM 与 pubspec（${PUB##*+}）不一致"; exit 1; }
+          python3 tool/version_format_audit.py --version "$VN" --number "$VNUM" --fatal
           # ③ 通道与后缀一致性（VERSIONING §二 / §四）：stable ⇔ 版本名无预发布后缀；
           #    beta / rc / alpha ⇔ 版本名后缀就是该通道。否则 Release 的 Pre-release
           #    标记会与版本名互相矛盾。

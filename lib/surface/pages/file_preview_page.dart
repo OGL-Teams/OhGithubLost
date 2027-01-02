@@ -32,6 +32,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
+import '../view/async/progress_ring.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -520,9 +521,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             Widget child,
             ImageChunkEvent? progress,
           ) =>
-              progress == null
-                  ? child
-                  : const Center(child: CircularProgressIndicator()),
+              progress == null ? child : const Center(child: OgLProgressRing()),
           errorBuilder: (
             BuildContext context,
             Object error,
@@ -584,7 +583,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const CircularProgressIndicator(),
+                    const OgLProgressRing(),
                     const SizedBox(height: OgLSpace.md),
                     Text(_t('loading'), style: theme.textTheme.bodySmall),
                   ],

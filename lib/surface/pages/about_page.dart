@@ -25,6 +25,7 @@ import '../controller/permissions.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../core/quote.dart';
 import '../surface_bridge.dart';
+import '../view/async/progress_ring.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/theme.dart';
@@ -236,6 +237,12 @@ class AboutPage extends StatelessWidget {
           bottom: const _AboutTabBar(),
         ),
         body: TabBarView(
+          // ★ v29 B7：档位 0 / 减少动效时禁用拖拽物理（框架拖拽/吸附动画
+          //   没有公开时长，无法按档位定速）；点击标签仍可在 `_onAboutTabTap`
+          //   里零时长直切。
+          physics: OgLAnim.enabled(context)
+              ? null
+              : const NeverScrollableScrollPhysics(),
           children: <Widget>[
             // 关于：根级子项逐个挂入场动画（[OgLRevealList] 自动错峰）。
             ListView(
@@ -986,7 +993,7 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
     final ThemeData theme = Theme.of(context);
     final OgLQuote? quote = _quote;
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: OgLProgressRing());
     }
     if (quote == null) {
       return Center(

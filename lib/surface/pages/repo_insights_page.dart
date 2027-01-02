@@ -347,6 +347,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                                   width: OgLIconSize.xl,
                                   height: OgLIconSize.xl,
                                   fit: BoxFit.cover,
+                                  cacheWidth: OgLAvatarDecode.sm,
                                   semanticLabel: widget.ownerLogin,
                                   errorBuilder: (BuildContext _, Object __,
                                           StackTrace? ___) =>
@@ -913,6 +914,7 @@ class _RepoInsightsPageState extends State<RepoInsightsPage> {
                 width: OgLIconSize.avatar,
                 height: OgLIconSize.avatar,
                 fit: BoxFit.cover,
+                cacheWidth: OgLAvatarDecode.avatar,
                 semanticLabel: login,
                 errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
                     const Icon(OgLIcons.personOutline,

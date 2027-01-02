@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
+import 'feedback/overlays.dart';
 
 /// 选中的字体：字节 + 来源路径（id 用路径哈希，避免多个本地字体同 id 相互覆盖）。
 class OgLPickedFont {
@@ -35,7 +36,9 @@ abstract final class OgLFontPickers {
     final String? ok;
     final String path;
     try {
-      ok = await showDialog<String>(
+      // ★ v29 B7（M0-5）：走 `ogLShowDialog`（档位统一，档位 0 / 减少动效
+      //   时无过渡帧），不再用裸 `showDialog` 吃 Material 默认 150ms 淡入。
+      ok = await ogLShowDialog<String>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
           title: Text(OgLI18n.instance.t('settings', 'uiFontPickTitle')),

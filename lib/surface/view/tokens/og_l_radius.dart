@@ -110,3 +110,21 @@ abstract final class OgLIconSize {
   /// 页头主图标（56）。
   static const double hero = 56;
 }
+
+/// 头像解码尺寸（`Image.network(cacheWidth:)` 的唯一取值来源）。
+///
+/// 头像地址来自第三方（GitHub 头像常是 460px 原图），不设 `cacheWidth`
+/// 会按原图全尺寸解码：一屏 20 行头像 ≈ 数十 MB 位图。按**显示尺寸 × 3 倍屏**
+/// 取整解码即可（`docs/UI_GRADING.md` §7 性能纪律）。
+/// 此前只有 `profile_page.dart` 一处手写 `120`，其余 5 处头像页各写各的
+/// （v29 B7 · 报告 §3 P2）。
+abstract final class OgLAvatarDecode {
+  /// 40dp 头像（`OgLIconSize.avatar` × 3 倍屏 = 120px）。
+  static const int avatar = 120;
+
+  /// 24dp 小头像（`OgLIconSize.xl` × 3 倍屏 = 72px）。
+  static const int sm = 72;
+
+  /// 按显示直径换算解码宽度（倍率 3，向上取整）。
+  static int of(double logicalSize) => (logicalSize * 3).ceil();
+}

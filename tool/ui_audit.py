@@ -21,6 +21,7 @@
 | 裸 `Icon(..., size: 数字)` | 图标尺寸必须取 `OgLIconSize.*` 档位（v29 P1-8：`code_editor_page` 曾裸写 32） |
 | 令牌派生值 `OgLSpace.x / 数字` | 刻度外派生值（v29 P1-2：`OgLSpace.xxs / 2` 曾产出 2dp，静态查不到） |
 | 裸 `Hero(` | 共享元素必须经 `OgLSharedElement`（唯一实现，带 `OgLAnim.sharedElement` 门控） |
+| `VisualDensity.compact` | 触控目标 ≥48dp：密度只由主题层 `ogLDensityOf()` 决定（§11） |
 
 例外一律登记在 [ALLOW]，并写明**为什么它是数据而不是设计漂移**。
 
@@ -47,7 +48,7 @@ ALLOW = {
     'lib/surface/view/tokens/og_l_space.dart': ('间距令牌定义自身', {'裸 EdgeInsets'}),
     'lib/surface/view/tokens/og_l_radius.dart': ('圆角 / 图标令牌定义自身', {'裸 BorderRadius'}),
     'lib/surface/view/tokens/og_l_icons.dart': ('图标语义层定义自身', {'裸动作图标'}),
-    'lib/surface/view/theme.dart': ('组件级主题 —— 设计令牌的唯一来源', {'字面色', '裸 BorderRadius', '裸曲线', '裸动画时长', '裸 fontSize', '裸 EdgeInsets'}),
+    'lib/surface/view/theme.dart': ('组件级主题 —— 设计令牌的唯一来源（含密度档位 ogLDensityOf 的唯一实现）', {'字面色', '裸 BorderRadius', '裸曲线', '裸动画时长', '裸 fontSize', '裸 EdgeInsets', '禁 VisualDensity.compact'}),
     'lib/surface/view/tokens/file_icons.dart': ('文件类型图标色（GitHub 语言色，属数据）', {'字面色'}),
     'lib/surface/view/tokens/og_l_code_palette.dart': ('代码配色色板（用户可选外观，属数据）', {'字面色'}),
     'lib/surface/view/widgets/editor/code_editor_field.dart': ('代码高亮配色（语法着色，属数据）', {'字面色'}),
@@ -104,6 +105,12 @@ RULES = [
     ('裸 Icon size', re.compile(r'\bIcon\([^)]*size:\s*\d')),
     ('令牌派生值', re.compile(r'OgL(?:Space|Radius|IconSize|Font)\.[a-zA-Z]+\s*/\s*\d')),
     ('裸 Hero', re.compile(r'\bHero\s*\(')),
+    # ★ v29 B7（`docs/UI_GRADING.md` §11）：`VisualDensity.compact` 会把按钮 /
+    #   分段控件 / IconButton 的命中区从 48dp 削到 40dp，破坏触控目标下限。
+    #   密度只由主题层 `ogLDensityOf()` 决定（`view/theme.dart` 已登记 ALLOW，
+    #   属"密度档位实现自身"）。落地前全仓 0 命中（注释里的历史叙述本扫描
+    #   跳过注释行，不算命中）。
+    ('禁 VisualDensity.compact', re.compile(r'VisualDensity\.compact')),
 ]
 
 # 动作图标语义层本身允许用裸 Icons.* 定义常量（唯一事实源）。
@@ -240,6 +247,10 @@ def scan() -> list[tuple[str, str, int, str]]:
             # 13) 裸 Hero（共享元素唯一实现是 OgLSharedElement）
             if RULES[13][1].search(line):
                 hits.append(('裸 Hero', r, i, stripped[:110]))
+
+            # 14) 禁 VisualDensity.compact（触控目标 ≥48dp；密度只由主题层定）
+            if RULES[14][1].search(line):
+                hits.append(('禁 VisualDensity.compact', r, i, stripped[:110]))
     # ★ v2：按（文件, 规则）过滤豁免——只免登记过的规则，其余照常拦截。
     return [h for h in hits if not rule_allowed(h[1], h[0])]
 

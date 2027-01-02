@@ -4,7 +4,7 @@
 > **生效 / Effective**：自 v29.0.0 起 / Since v29.0.0
 > **适用 / Scope**：版本号（`MAJOR.MINOR.PATCH`）、预发布命名、构建号、git tag、发布说明文件、升版流程 / Version numbers, pre-release naming, build numbers, git tags, release-note files, and the version-bump procedure
 
-> **更新时间 / Last Updated**：2027-01-02 03:25:00　**对应版本 / Version**：v29.0.0
+> **更新时间 / Last Updated**：2027-01-02 03:25:00　**对应版本 / Version**：v29.0.1
 
 本文件确立唯一的版本命名制度，从属于 [`DOCUMENT_STYLE.md`](DOCUMENT_STYLE.md)。
 既有文件（`docs/guides/RELEASE_RUNBOOK.md`、`AGENTS.md`、`release_notes/README.md`）
@@ -118,12 +118,49 @@ B = MAJOR × 10000 + MINOR × 100 + PATCH
 A pre-release reuses the build number of its target stable version (`29.0.0-beta.1+290000`);
 the beta ordinal does not enter `B`.
 
-Android `versionCode` 取自 `workflow_dispatch` 的 `version_number` 输入，与 `+B` 独立；
-预发布期间按 `base + 序号` 递增分配（`290001`、`290002` …），正式版回到 `base`。
-该取值的已知后果见 §七。
-The Android `versionCode` comes from the `version_number` dispatch input, independent of `+B`;
-during a beta series it is allocated as `base + ordinal` and returns to `base` for the stable
-release. Consequences are recorded in §七.
+### 3.1 Android `versionCode`（第三轮定稿 / final in round 3）
+
+`versionCode` 取自 `workflow_dispatch` 的 `version_number` 输入，与 `+B` 是**两套号**。
+`versionCode` comes from the `version_number` dispatch input and is **independent** of `+B`.
+
+```
+base = MAJOR × 10000 + MINOR × 100 + PATCH
+正式版 / stable        : versionCode = base
+预发布 / pre-release   : versionCode = base − 100 + 序号   （序号 ∈ [1, 99]）
+```
+
+- **预留号段 / reserved band**：相邻 MINOR 的 `base` 相差 100，预发布占用
+  `(base − 100, base)` 这 99 个整数，正式版占 `base` 本身。
+- **只对 `PATCH = 0` 的版本发预发布**（`X.Y.0-beta.N`）：`PATCH ≥ 1` 的版本 `base` 与前一个
+  `base` 只差 1，中间没有号段，`tool/version_format_audit.py` 直接判失败。
+  A pre-release is only for `PATCH = 0` versions; `PATCH ≥ 1` has no room and is rejected.
+- **单调且不冲突 / monotone and collision-free**：
+
+  | 版本 | `versionCode` |
+  | --- | --- |
+  | `28.14.0` | `281400` |
+  | `29.0.0-beta.1` | `289901` |
+  | `29.0.0-beta.2` | `289902` |
+  | `29.0.0-beta.99` | `289999` |
+  | `29.0.0` | `290000` |
+  | `29.0.1` | `290001` |
+  | `29.1.0-beta.1` | `290001` ⚠ 仅当 `29.0.1` 未发布时可用 → 见下条 |
+
+  三条硬约束：
+  1. `beta.1 < beta.2 < … < 同版正式版`：预发布号**永远小于**其目标正式版的 `base`，
+     于是从 beta 覆盖安装正式版是**升级**（旧方案的 `base + 序号` 会被系统当成降级拒绝，
+     已作废）。
+  2. 预发布号必须 **> 已发布的最后一个正式版号**：上一 MINOR 的补丁位恰好占据
+     `(base − 100, base)`（例：`29.1.0` 的预留带 = `29.0.1 … 29.0.99` 的编号）。
+     若上一 MINOR 已发过补丁版 `X.(Y−1).k`，序号从 `k + 1` 起（`29.0.3` 已发 →
+     `29.1.0-beta.4`），不得撞号。
+  3. 同号不重发、序号只增不倒退（§二.3）。
+- **校验 / Enforcement**：`tool/version_format_audit.py`
+  - `--version X.Y.Z[-beta.N] --number N`：单个版本与 `versionCode` 对账（正式版 = `base`，
+    预发布 = `base − 100 + 序号`）；`build.yml` 的「Validate version against pubspec」步即此判定。
+  - `--check-sequence a,b,c,…`：发布顺序的 `versionCode` 必须**严格递增**——
+    拦「beta 号 ≥ 正式版号」「序号倒退」「同号重发」「撞号」（约束 2）。
+  - 示例：`python3 tool/version_format_audit.py --check-sequence 29.0.0-beta.1,29.0.0-beta.2,29.0.0`。
 
 ---
 
@@ -159,7 +196,7 @@ Applies to any commit that changes the `pubspec.yaml` version field, stable or p
 | 1 | 按 §一判定升位（正式版）或按 §二确定通道与序号（预发布） / decide the bump or the channel ordinal | 本文件 §一、§二 |
 | 2 | 改 `pubspec.yaml` 的 `version:` 为 `X.Y.Z+B` / set the version field | `pubspec.yaml` |
 | 3 | 同步设备端版本常量 / sync the in-app version constant | `python3 tool/version_sync.py --fix` |
-| 4 | 校验版本号、构建号、tag 与发布说明命名 / validate naming | `python3 tool/version_format_audit.py --fatal` |
+| 4 | 校验版本号、构建号、`versionCode`、tag 与发布说明命名 / validate naming | `python3 tool/version_format_audit.py --fatal`；预发布再跑 `--version <版本> --number <versionCode> --fatal` 与 `--check-sequence <上一版>,<本版>` |
 | 5 | 备齐发布说明三件套 / prepare the three release documents | `release_notes/v<版本>.md`、`CHANGELOG.md`、`changed/_content/v<版本>.md` |
 | 6 | 内容门禁 / content gate | `python3 changed/check_content.py --check` |
 | 7 | 文档同步门禁 / documentation sync gate | `python3 tool/doc_sync_gate.py --fatal` |
@@ -181,31 +218,43 @@ pass the gates in steps 7–8.
 
 ## 六、「不更文档不准发 release」的落点 / Documentation-sync gate
 
-「文档未同步即禁止发布」由 `tool/doc_sync_gate.py` 执行，接入点为上表步骤 7 与 CI 的 `audits` 分组。
-该门禁随本轮同批交付；在其接入 CI 之前，由 `tool/docs_audit.py --fatal`（文档版本戳与死链）与
-`tool/readme_fact_audit.py --fatal`（README 事实一致性）代行。
-The rule "no release without documentation sync" is enforced by `tool/doc_sync_gate.py`, invoked at
-step 7 and wired into the CI `audits` shard. Until it is wired into CI, `tool/docs_audit.py --fatal`
-and `tool/readme_fact_audit.py --fatal` stand in.
+「文档未同步即禁止发布」由 `tool/doc_sync_gate.py` 执行，**已全链接线（第三轮升 fatal）**：
+The rule "no release without documentation sync" is enforced by `tool/doc_sync_gate.py`, now fully
+wired and fatal (round 3):
 
-**豁免 / Waiver**：确无文档影响的改动，在 PR 描述中写明 `[docs-skip] <理由>`，
-由审阅者核对该理由后放行。A change with no documentation impact declares `[docs-skip] <reason>` in
-the pull-request description; the reviewer validates the reason.
+| 落点 / Where | 现状 / Current state |
+| --- | --- |
+| `tool/gate_manifest.json` | `content.doc_sync` 已由 `warn` 升为 **`fatal`**（第三轮）：`gate_runner.py --fatal` / `gates.sh` 本地即按 fatal 计数 |
+| `tool/gate_of_gates.py` | `GATES` 登记 `doc_sync_gate`（任意 CWD 下可跑、自报「变更范围：」）；`NEGATIVES` + 合成真 git 仓反例「只改 `lib/` 不改文档 → 必须打红」 |
+| `ci.yml`（quality job） | 步骤 `Doc sync gate`：`--base "$DOC_SYNC_BASE" --fatal`，失败写 `FAIL: doc_sync_gate` 进严格模式汇总并阻断合并 |
+| `build.yml`（release job） | 步骤 `Doc sync gate (release)`：`--release-check --fatal`，发布三件套缺失即不创建 GitHub Release |
+| 本文件 §五 步骤 7 | 升版清单里的本地入口 `python3 tool/doc_sync_gate.py --fatal` |
+
+**豁免 / Waiver**：确无文档影响的改动，在 commit message 或 PR 描述中写明 `[docs-skip] <理由>`，
+理由去空白后须 ≥ 10 字，由审阅者核对该理由后放行；只写标记不给理由不放行。
+A change with no documentation impact declares `[docs-skip] <reason>` in the commit message or
+pull-request description; the reason must be at least 10 non-space characters and the reviewer
+validates it.
 
 ---
 
 ## 七、现状差距与已知限制 / Current gaps and known limitations
 
-以下各项按轮次收敛；本文件先立规则，工具与流水线随后对齐。
-The items below are closed in later rounds; this document sets the rule first.
+三轮收敛后的台账（已完成的划掉并写明落点；未完成的写明由谁做或本阶段不做）。
+Ledger after three rounds: closed items are struck through with their landing point; open items
+name the owner round or are explicitly out of scope.
 
-| 项 / Item | 现状 / Current state | 收敛轮次 / Round |
+| 项 / Item | 现状 / Current state | 轮次 / Round |
 | --- | --- | --- |
 | ~~`build.yml` 的 `version_name` 校验正则只接受 `X.Y` 或 `X.Y.Z`，不接受 `-beta.N` 后缀~~ ✅ **已落地（第二轮）** | 校验改为由 `tool/version_format_audit.py --version "$VN" --fatal` 权威判定（保留放宽到 `-(alpha\|beta\|rc)\.[1-9][0-9]*` 的 grep 兜底），并新增「通道 ↔ 后缀」一致性校验；Release 的 Pre-release 标记改由**版本名后缀**判定（`-beta.N`/`-rc.N` → 必勾，正式版必不勾） | 第二轮 ✅ |
 | ~~`tool/version_sync.py` 的 `pubspec` 正则只接受 `X.Y.Z(+B)`，不接受预发布后缀~~ ✅ **已落地（第二轮）** | 正则已接受 `-(alpha\|beta\|rc).N`，与 `kOgLAppVersion` 按**完整版本串**比对（预发布期即 `29.0.0-beta.1`） | 第二轮 ✅ |
 | ~~`release-verify.yml` 剥离 `-(beta\|alpha\|rc)$`，不剥离带序号的 `-beta.N`~~ ✅ **已落地（第二轮）** | Android 的 `expect_version` 与 Linux/Windows 的 `asset_ver` 改为候选集：`{tag 去 v 的完整串}` + `{剥掉旧式裸通道后缀的串}`；带序号的预发布按完整串比对，正式版候选唯一、行为不变 | 第二轮 ✅ |
 | ~~`tool/version_format_audit.py` 尚未登记进 `tool/gate_manifest.json`~~ ✅ **已落地（第二轮）** | 已登记为 `content.version_format`（fatal）：`ci.yml` audits shard 3 执行、`gate_of_gates.py` 的 `GATES` 与 `NEGATIVES` 均有反例（注入 `29.0.0-beta.0`） | 第二轮 ✅ |
-| 预发布 `versionCode` 高于其目标正式版（`base + N` 对 `base`） | 从 beta 覆盖安装同号正式版被系统拒绝，需先卸载；或改为发布 `base` 之后的补丁版 | 第三轮（引入单调 versionCode 方案） |
+| ~~预发布 `versionCode` 高于其目标正式版（`base + N` 对 `base`），从 beta 覆盖安装同号正式版被系统拒绝~~ ✅ **已落地（第三轮）** | 改为 §3.1 的预留号段：正式版 `= base`，预发布 `= base − 100 + 序号`（`29.0.0-beta.1 = 289901 < … < 29.0.0 = 290000`，覆盖安装是升级）；`build.yml` 的 `version_number` 校验改由 `--version "$VN" --number "$VNUM" --fatal` 判定（不再要求 `version_number == pubspec 的 +B`）；新增 `--check-sequence` 拦非单调组合；`--selftest` 覆盖 54 例 | 第三轮 ✅ |
+| ~~`release-verify.yml` 的 macOS / iOS 版本校验仍是前缀匹配（`case "$ver" in "$expect_version"*)`），正式版 tag 会放行 `-beta.N` 产物，且 iOS 段根本没有版本校验~~ ✅ **已落地（第三轮）** | macOS / iOS 均改为与 Android 同款**候选集**：`{tag 去 v 的完整串}` + `{旧式裸通道剥离串}`；精确命中候选或候选后接 `.` / `+` 尾巴（`29.0.0.1`、`29.0.0+build`）；正式版不再放行预发布产物；iOS 段改为在 `dist/` 下按 glob 取包并校验 `CFBundleShortVersionString`（无包即失败） | 第三轮 ✅ |
+| ~~`content.doc_sync` 在 `gate_manifest.json` 里登记为 `warn`（本地 `gate_runner --fatal` 不计数）~~ ✅ **已落地（第三轮）** | 升为 `fatal`：`gate_runner --fatal` 本地即阻断；`gate_of_gates.py` 增加 `GATES` 条目与「只改 `lib/` 不改文档 → 必须打红」的合成 git 仓反例；`gate_coverage_audit --fatal` 的 fatal 门禁数 32 → 33 | 第三轮 ✅ |
+| `release_notes/` 与 `CHANGELOG.md` 的**归档台账**（`changed/releases.json`、站点文章）落后多个版本 | 与本制度无关的历史欠账（audit15 批5 #24）；`docs_audit.py` 只校验「releases.json 里的 tag 都有 `release_notes` 文件」，不校验台账是否落后 pubspec | 本阶段不做（另立任务） |
+| `docs/audits/audit15/*` 等审计报告里的旧口径（`base + 序号`）未回改 | 审计报告是历史快照，按「不追溯」保留；活文档（本文件、`RELEASE_RUNBOOK.md`、`GATES_REFERENCE.md`、`CI_NAMING.md`）已同步 | 本阶段不做（历史快照） |
 
 **历史分界 / Boundary**：本制度自 v29.0.0 起生效。生效前的 tag（如 `v5.0.0-beta`、`v9.5.0`）
 与构建号按当时口径保留，不追溯改写；`version_format_audit.py --git-tags` 将其列为遗留告警而非失败。
@@ -218,13 +267,16 @@ reported as legacy warnings by `version_format_audit.py --git-tags`.
 
 | 工具 / Tool | 作用 / Purpose |
 | --- | --- |
-| `tool/version_format_audit.py` | 校验版本号、预发布命名、构建号公式、tag 与发布说明文件名 / validates version strings, pre-release naming, the build-number formula, tags and note file names |
+| `tool/version_format_audit.py` | 校验版本号、预发布命名、构建号公式、`versionCode`（`--number` / `--check-sequence`）、tag 与发布说明文件名 / validates version strings, pre-release naming, the build-number formula, `versionCode`, tags and note file names |
 | `tool/version_sync.py` | `pubspec.yaml` 与 `lib/main.dart` 版本一致 / keeps pubspec and in-app version equal |
 | `tool/docs_audit.py` | 文档版本戳、死链、发布说明存在性 / doc stamps, dead links, note existence |
-| `tool/doc_sync_gate.py` | 文档同步门禁（§六）/ documentation sync gate |
+| `tool/doc_sync_gate.py` | 文档同步门禁（§六，`fatal`）/ documentation sync gate (fatal) |
 
 ```bash
 python3 tool/version_format_audit.py --fatal
 python3 tool/version_format_audit.py --version 29.0.0-beta.1 --fatal
+python3 tool/version_format_audit.py --version 29.0.0-beta.1 --number 289901 --fatal
+python3 tool/version_format_audit.py --check-sequence 29.0.0-beta.1,29.0.0-beta.2,29.0.0
 python3 tool/version_format_audit.py --tag v29.0.0-beta.1 --fatal
+python3 tool/version_format_audit.py --selftest
 ```
