@@ -613,6 +613,26 @@ class _RepoPageState extends State<RepoPage> {
     unawaited(_onBranchPicked(next));
   }
 
+  /// 分支切换（AC-15）：依赖分支的五个 tab 换 key 时做一次淡入切换
+  /// （旧内容淡出 → 新内容淡入），而不是硬切到骨架。
+  ///
+  /// `tag` 仍含 `_repoEpoch`（改名后旧缓存键作废的语义不能丢）。
+  /// 档位 0 / 系统「减少动效」时直接返回（零时长、不建额外 `Stack`）。
+  Widget _branchSwitch(String tag, Widget child) {
+    final Widget keyed = KeyedSubtree(key: ValueKey<String>(tag), child: child);
+    return OgLAnim.enabled(context) ? OgLSurfaceSwitch(child: keyed) : keyed;
+  }
+
+  /// 星标图标状态切换（AC-13）：`star ↔ starBorder` 淡入切换，不再硬跳。
+  Widget _starSwitch(Widget icon) {
+    if (!OgLAnim.enabled(context)) {
+      return icon;
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(key: ValueKey<bool>(_starred), child: icon),
+    );
+  }
+
   /// 分支改名/新建成功：若改的是当前浏览分支，同步 `_branch` 并清代码路径。
   void _onBranchRenamed(String oldName, String newName) {
     if (!mounted) {
@@ -686,23 +706,26 @@ class _RepoPageState extends State<RepoPage> {
         Tab(text: OgLI18n.instance.t('repo', 'repoSettings')),
     ];
     final List<Widget> tabViews = <Widget>[
-      RepoCodeTab(
-        // ★ key 只含分支：路径**不再**参与 key。
-        //   带路径时，「搜索直达子目录文件」流（_openPath 设 _file 后回写父目录）
-        //   会让 key 变化 → State 被销毁重建 → 刚设的文件丢了、落到父目录列表。
-        //   路径变化改由 `didUpdateWidget` 统一处理（刷新目录）。
-        key: ValueKey<String>('code-$_repoEpoch-$_branch'),
-        surface: widget.surface,
-        fullName: _full,
-        branch: _branch,
-        canWrite: canWrite,
-        // P6：用**当前**的 _repo（详情返回后 isPrivate 可能与入口对象不同，
-        // star/搜索入口的对象常缺省）——下载加速据此决定是否带认证头。
-        repoPrivate: _repo.isPrivate,
-        initialPath: _codeInitialPath,
-        path: _codePath,
-        onPathChanged: (String path) => setState(() => _codePath = path),
-        onInitialPathConsumed: () => setState(() => _codeInitialPath = null),
+      _branchSwitch(
+        'code-$_repoEpoch-$_branch',
+        RepoCodeTab(
+          // ★ key 只含分支：路径**不再**参与 key。
+          //   带路径时，「搜索直达子目录文件」流（_openPath 设 _file 后回写父目录）
+          //   会让 key 变化 → State 被销毁重建 → 刚设的文件丢了、落到父目录列表。
+          //   路径变化改由 `didUpdateWidget` 统一处理（刷新目录）。
+          key: ValueKey<String>('code-$_repoEpoch-$_branch'),
+          surface: widget.surface,
+          fullName: _full,
+          branch: _branch,
+          canWrite: canWrite,
+          // P6：用**当前**的 _repo（详情返回后 isPrivate 可能与入口对象不同，
+          // star/搜索入口的对象常缺省）——下载加速据此决定是否带认证头。
+          repoPrivate: _repo.isPrivate,
+          initialPath: _codeInitialPath,
+          path: _codePath,
+          onPathChanged: (String path) => setState(() => _codePath = path),
+          onInitialPathConsumed: () => setState(() => _codeInitialPath = null),
+        ),
       ),
       RepoIssuesTab(
         key: ValueKey<String>('issues-$_repoEpoch'),
@@ -715,12 +738,15 @@ class _RepoPageState extends State<RepoPage> {
         surface: widget.surface,
         fullName: _full,
       ),
-      RepoReleasesTab(
-        key: ValueKey<String>('rel-$_repoEpoch-$branchKey'),
-        surface: widget.surface,
-        fullName: _full,
-        branch: _branch,
-        canWrite: canWrite,
+      _branchSwitch(
+        'rel-$_repoEpoch-$branchKey',
+        RepoReleasesTab(
+          key: ValueKey<String>('rel-$_repoEpoch-$branchKey'),
+          surface: widget.surface,
+          fullName: _full,
+          branch: _branch,
+          canWrite: canWrite,
+        ),
       ),
       RepoBranchesTab(
         key: ValueKey<String>('branches-$_repoEpoch'),
@@ -731,24 +757,33 @@ class _RepoPageState extends State<RepoPage> {
         onBranchDeleted: _onBranchDeleted,
         canWrite: canWrite,
       ),
-      _TagsTab(
-        key: ValueKey<String>('tags-$_repoEpoch-$branchKey'),
-        surface: widget.surface,
-        fullName: _full,
-        canWrite: canWrite,
+      _branchSwitch(
+        'tags-$_repoEpoch-$branchKey',
+        _TagsTab(
+          key: ValueKey<String>('tags-$_repoEpoch-$branchKey'),
+          surface: widget.surface,
+          fullName: _full,
+          canWrite: canWrite,
+        ),
       ),
-      RepoCommitsTab(
-        key: ValueKey<String>('cmt-$_repoEpoch-$branchKey'),
-        surface: widget.surface,
-        fullName: _full,
-        branch: _branch,
+      _branchSwitch(
+        'cmt-$_repoEpoch-$branchKey',
+        RepoCommitsTab(
+          key: ValueKey<String>('cmt-$_repoEpoch-$branchKey'),
+          surface: widget.surface,
+          fullName: _full,
+          branch: _branch,
+        ),
       ),
-      RepoActionsTab(
-        key: ValueKey<String>('act-$_repoEpoch-$branchKey'),
-        surface: widget.surface,
-        fullName: _full,
-        branch: _branch,
-        canWrite: canWrite,
+      _branchSwitch(
+        'act-$_repoEpoch-$branchKey',
+        RepoActionsTab(
+          key: ValueKey<String>('act-$_repoEpoch-$branchKey'),
+          surface: widget.surface,
+          fullName: _full,
+          branch: _branch,
+          canWrite: canWrite,
+        ),
       ),
       if (showSettingsTab)
         RepoSettingsTab(
@@ -815,7 +850,10 @@ class _RepoPageState extends State<RepoPage> {
             Badge(
               isLabelVisible: _starred,
               child: IconButton(
-                icon: Icon(_starred ? OgLIcons.star : OgLIcons.starBorder),
+                // ★ v30 批5-C（AC-13）：星标图标淡入切换，不再硬跳。
+                icon: _starSwitch(
+                  Icon(_starred ? OgLIcons.star : OgLIcons.starBorder),
+                ),
                 tooltip: _starred ? repoT('unstar') : repoT('star'),
                 onPressed: _starBusy ? null : _toggleStar,
               ),

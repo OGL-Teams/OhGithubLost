@@ -46,6 +46,9 @@ class RepoTagsPage extends StatefulWidget {
   State<RepoTagsPage> createState() => _RepoTagsPageState();
 }
 
+/// 行入场错峰只给首屏前几行：其后（含翻页追加）`delay: null` = 静态上屏。
+const int _kStaggerRows = 8;
+
 class _RepoTagsPageState extends State<RepoTagsPage> {
   final List<GhTag> _items = <GhTag>[];
   bool _loading = false;
@@ -268,36 +271,62 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
     return null;
   }
 
+  /// 骨架 / 错误 / 空态三态走统一的淡入切换（与 `AsyncView` 同口径）；
+  /// 数据态不经过它（避开 `Stack` 与无界高度打架）。档位 0 直接返回。
+  ///
+  /// ★ v30 批5-C（AC-20）：此前注释宣称「同状态切换淡入」但实现是三条 `if`
+  ///   直返硬切（文件内 `OgLSurfaceSwitch` 计数为 0）。
+  Widget _stateSwitch(BuildContext context, String state, Widget child) {
+    if (!OgLAnim.enabled(context)) {
+      return child;
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(key: ValueKey<String>(state), child: child),
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     // ★ 三态统一：错误 / 空态用标准组件（与其它列表页同结构、同按钮类型、
     //   同状态切换淡入），不再自造 Center+Column（见动效审查 C2）。
     if (_error != null && _items.isEmpty) {
-      return OgLAsyncErrorPane(
-        message: _t('loadFailed'),
-        onRetry: () => _load(reset: true),
+      return _stateSwitch(
+        context,
+        'error',
+        OgLAsyncErrorPane(
+          message: _t('loadFailed'),
+          onRetry: () => _load(reset: true),
+        ),
       );
     }
     if (_items.isEmpty && _loading) {
-      return const Align(
-        alignment: Alignment.topCenter,
-        // 真实行 = OgLListRow（音调方块 40 + 等宽标题 + SHA 副标题 + 删除按钮）。
-        child: OgLAsyncSkeleton(
-          rows: 4,
-          showLeading: true,
-          showTrailing: true,
+      return _stateSwitch(
+        context,
+        'loading',
+        const Align(
+          alignment: Alignment.topCenter,
+          // 真实行 = OgLListRow（音调方块 40 + 等宽标题 + SHA 副标题 + 删除按钮）。
+          child: OgLAsyncSkeleton(
+            rows: 4,
+            showLeading: true,
+            showTrailing: true,
+          ),
         ),
       );
     }
     if (_items.isEmpty) {
-      return OgLAsyncEmptyPane(
-        icon: OgLIcons.localOfferOutlined,
-        text: _t('empty'),
-        action: widget.canWrite
-            ? FilledButton.tonal(
-                onPressed: _busy ? null : _create,
-                child: Text(_t('create')),
-              )
-            : null,
+      return _stateSwitch(
+        context,
+        'empty',
+        OgLAsyncEmptyPane(
+          icon: OgLIcons.localOfferOutlined,
+          text: _t('empty'),
+          action: widget.canWrite
+              ? FilledButton.tonal(
+                  onPressed: _busy ? null : _create,
+                  child: Text(_t('create')),
+                )
+              : null,
+        ),
       );
     }
     final Widget? footer = _footer(context);
@@ -323,7 +352,10 @@ class _RepoTagsPageState extends State<RepoTagsPage> {
             }
             final GhTag tag = _items[index];
             return OgLReveal(
-              delay: OgLAnim.staggerOf(context, index),
+              // ★ AC-19：只有首屏前几行错峰；其后（含翻页追加）静态上屏。
+              delay: index < _kStaggerRows
+                  ? OgLAnim.staggerOf(context, index)
+                  : null,
               allowBlur: index < 6,
               child: _tagTile(context, tag),
             );

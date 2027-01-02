@@ -16,6 +16,7 @@ import '../controller/notice_center.dart';
 import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
@@ -175,81 +176,124 @@ class _NewGistPageState extends State<NewGistPage> {
             body: ListView(
               padding: ogLFormPadding(context),
               children: OgLRevealList.of(context, <Widget>[
-                OgLFormSection(
-                  controller: _form,
-                  showSubmit: false,
-                  children: <Widget>[
-                    TextField(
-                      controller: _description,
-                      enabled: !busy,
-                      decoration: InputDecoration(
-                        labelText: _t('description'),
-                        prefixIcon: const Icon(OgLIcons.notes),
+                // ★ v30 批5-B（AB-19）：`OgLFormSection` 的提交错误卡是
+                //   `if (submitError != null)` 裸条件插在分组末尾（共享件，不改）；
+                //   外层套 `AnimatedSize` 让「错误出现 → 分组长高」有过渡
+                //   （档位 0 瞬时）。
+                AnimatedSize(
+                  duration: OgLAnim.medium(context),
+                  curve: OgLAnim.curve(context),
+                  alignment: Alignment.topCenter,
+                  child: OgLFormSection(
+                    controller: _form,
+                    showSubmit: false,
+                    children: <Widget>[
+                      TextField(
+                        controller: _description,
+                        enabled: !busy,
+                        decoration: InputDecoration(
+                          labelText: _t('description'),
+                          prefixIcon: const Icon(OgLIcons.notes),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    TextField(
-                      controller: _filename,
-                      enabled: !busy,
-                      decoration: InputDecoration(
-                        // ★ v29 P1（V2-01/V2-02）：原来把整句
-                        //   "Filename (include extension to determine highlight language)"
-                        //   塞进 labelText —— 浮起后一行放不下，屏幕上是
-                        //   "Filename (include extension to determine highligh…"，
-                        //   关键校验信息被省略号吃掉，而同一句话在页尾还重复了一遍。
-                        //   现在：标签用现成的短词（`repo.file` = "File"，不新增键），
-                        //   完整提示下沉到 helperText（可达多行，不再被截断），
-                        //   页尾那条重复的 Note 一并删掉。
-                        labelText: OgLI18n.instance.t('repo', 'file'),
-                        helperText: _t('fileNameHint'),
-                        errorText: _form.fieldErrors['filename'],
-                        prefixIcon:
-                            const Icon(OgLIcons.insertDriveFileOutlined),
+                      const SizedBox(height: OgLSpace.md),
+                      TextField(
+                        controller: _filename,
+                        enabled: !busy,
+                        decoration: InputDecoration(
+                          // ★ v29 P1（V2-01/V2-02）：原来把整句
+                          //   "Filename (include extension to determine highlight language)"
+                          //   塞进 labelText —— 浮起后一行放不下，屏幕上是
+                          //   "Filename (include extension to determine highligh…"，
+                          //   关键校验信息被省略号吃掉，而同一句话在页尾还重复了一遍。
+                          //   现在：标签用现成的短词（`repo.file` = "File"，不新增键），
+                          //   完整提示下沉到 helperText（可达多行，不再被截断），
+                          //   页尾那条重复的 Note 一并删掉。
+                          labelText: OgLI18n.instance.t('repo', 'file'),
+                          helperText: _t('fileNameHint'),
+                          errorText: _form.fieldErrors['filename'],
+                          prefixIcon:
+                              const Icon(OgLIcons.insertDriveFileOutlined),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                    Text(_t('content'), style: theme.textTheme.labelLarge),
-                    const SizedBox(height: OgLSpace.sm),
-                    TextField(
-                      controller: _content,
-                      enabled: !busy,
-                      // ★ v29 P2（V2-03）：8 行空框把版面重心顶到上半屏，
-                      //   收到 6 行（大窗仍可长到 20 行），页面留白更匀。
-                      minLines: 6,
-                      maxLines:
-                          MediaQuery.sizeOf(context).height < 500 ? 6 : 20,
-                      style: const TextStyle(
-                        fontFamily: kOglMonoFamily,
-                        fontSize: OgLFont.monoMd,
+                      const SizedBox(height: OgLSpace.md),
+                      Text(_t('content'), style: theme.textTheme.labelLarge),
+                      const SizedBox(height: OgLSpace.sm),
+                      TextField(
+                        controller: _content,
+                        enabled: !busy,
+                        // ★ v29 P2（V2-03）：8 行空框把版面重心顶到上半屏，
+                        //   收到 6 行（大窗仍可长到 20 行），页面留白更匀。
+                        minLines: 6,
+                        maxLines:
+                            MediaQuery.sizeOf(context).height < 500 ? 6 : 20,
+                        style: const TextStyle(
+                          fontFamily: kOglMonoFamily,
+                          fontSize: OgLFont.monoMd,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: _t('contentHint'),
+                          errorText: _form.fieldErrors['content'],
+                        ),
                       ),
-                      decoration: InputDecoration(
-                        hintText: _t('contentHint'),
-                        errorText: _form.fieldErrors['content'],
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(_t('isPublic')),
+                        subtitle: Text(_t('isPublicDesc')),
+                        value: _form.value.public,
+                        onChanged: busy
+                            ? null
+                            : (bool on) => _form.update((
+                                  description: _form.value.description,
+                                  filename: _form.value.filename,
+                                  content: _form.value.content,
+                                  public: on,
+                                )),
                       ),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(_t('isPublic')),
-                      subtitle: Text(_t('isPublicDesc')),
-                      value: _form.value.public,
-                      onChanged: busy
-                          ? null
-                          : (bool on) => _form.update((
-                                description: _form.value.description,
-                                filename: _form.value.filename,
-                                content: _form.value.content,
-                                public: on,
-                              )),
-                    ),
-                    const SizedBox(height: OgLSpace.md),
-                  ],
+                      const SizedBox(height: OgLSpace.md),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: OgLSpace.lg),
                 SizedBox(
                   width: double.infinity,
+                  // ★ v30 批5-B（AB-21）：提交中此前只有文案变化（无进度
+                  //   指示、无过渡）；现在补行内转圈 + 两态淡入。
                   child: FilledButton(
                     onPressed: busy ? null : _submit,
-                    child: Text(busy ? _t('creating') : _t('create')),
+                    child: AnimatedSwitcher(
+                      duration: OgLAnim.fast(context),
+                      switchInCurve: OgLAnim.curve(context),
+                      switchOutCurve: OgLAnim.curve(context),
+                      layoutBuilder: (Widget? current, List<Widget> previous) =>
+                          Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          ...previous,
+                          if (current != null) current,
+                        ],
+                      ),
+                      child: busy
+                          ? Row(
+                              key: const ValueKey<String>('busy'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const SizedBox(
+                                  width: OgLIconSize.sm,
+                                  height: OgLIconSize.sm,
+                                  child: OgLInlineSpinner(
+                                    size: OgLIconSize.sm,
+                                  ),
+                                ),
+                                const SizedBox(width: OgLSpace.sm),
+                                Text(_t('creating')),
+                              ],
+                            )
+                          : Text(
+                              _t('create'),
+                              key: const ValueKey<String>('idle'),
+                            ),
+                    ),
                   ),
                 ),
               ]),

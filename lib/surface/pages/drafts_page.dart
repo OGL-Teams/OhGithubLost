@@ -373,7 +373,26 @@ class _DraftsPageState extends State<DraftsPage> {
           child: Scaffold(
             appBar: OgLAppBar(
               title: Text(_t('title')),
-              actions: selecting ? _selectActions() : null,
+              // ★ 批5-A（AA-19）：选择态整体形态变化 —— 此前右侧动作组
+              //   「凭空出现 / 凭空消失」（AppBar 宽度瞬跳）。两态包进
+              //   `OgLSurfaceSwitch`，各带一个 key；非选择态保留零宽占位，
+              //   保证切换时是淡入淡出而非硬切。
+              actions: <Widget>[
+                OgLSurfaceSwitch(
+                  child: selecting
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('draft-sel-on'),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: _selectActions(),
+                          ),
+                        )
+                      : const KeyedSubtree(
+                          key: ValueKey<String>('draft-sel-off'),
+                          child: SizedBox.shrink(),
+                        ),
+                ),
+              ],
             ),
             body: AsyncView<List<GhDraft>>(
               controller: _controller(),
@@ -398,31 +417,54 @@ class _DraftsPageState extends State<DraftsPage> {
                     final String key = _keyOf(draft);
                     final bool picked = _selection.isSelected(key);
                     return OgLReveal(
+                      // ★ 批5-A（AA-20 的最小一步）：稳定 Key = 草稿身份。
+                      //   此前按位置复用 Element → 删除后上面一行的
+                      //   `_shown/_settled` 落到下一行，行身份错位。
+                      key: ValueKey<String>('draft-$key'),
                       delay: OgLAnim.staggerOf(context, index),
                       allowBlur: index < 6,
                       child: OgLListRow(
-                        leading: selecting
-                            ? OgLTonalIcon(
-                                picked
-                                    ? OgLIcons.checkCircle
-                                    : OgLIcons.radioButtonUnchecked,
-                                tone:
-                                    picked ? OgLTone.primary : OgLTone.neutral,
-                              )
-                            : const OgLTonalIcon(OgLIcons.editNote),
+                        // ★ 批5-A（AA-19）：行首图标在 勾选/未选/非选择态
+                        //   三形之间硬换。三形同为 40dp 方底 → 包
+                        //   `OgLSurfaceSwitch` 不产生布局跳动。
+                        leading: OgLSurfaceSwitch(
+                          child: KeyedSubtree(
+                            key: ValueKey<String>(
+                              'draft-lead-$selecting-$picked',
+                            ),
+                            child: selecting
+                                ? OgLTonalIcon(
+                                    picked
+                                        ? OgLIcons.checkCircle
+                                        : OgLIcons.radioButtonUnchecked,
+                                    tone: picked
+                                        ? OgLTone.primary
+                                        : OgLTone.neutral,
+                                  )
+                                : const OgLTonalIcon(OgLIcons.editNote),
+                          ),
+                        ),
                         title: draft.path,
                         titleMono: true,
                         subtitle:
                             '${draft.repo}${draft.branch.isEmpty ? '' : '@${draft.branch}'} · '
                             'rev ${draft.revision} · ${_fmt(draft.updatedAt)}',
-                        trailing: selecting
-                            ? null
-                            : IconButton(
-                                tooltip: _t('delete'),
-                                icon: const Icon(OgLIcons.delete),
-                                onPressed: () =>
-                                    unawaited(_confirmDelete(draft)),
-                              ),
+                        // ★ 批5-A（AA-19）：删除钮整块消失会把标题行宽瞬推一段；
+                        //   用 `AnimatedSize` 做高度/宽度收拢（时长走档位表，
+                        //   档位 0 为 Duration.zero → 与今天等价）。
+                        trailing: AnimatedSize(
+                          duration: OgLAnim.fast(context),
+                          curve: OgLAnim.curve(context),
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: selecting
+                              ? const SizedBox.shrink()
+                              : IconButton(
+                                  tooltip: _t('delete'),
+                                  icon: const Icon(OgLIcons.delete),
+                                  onPressed: () =>
+                                      unawaited(_confirmDelete(draft)),
+                                ),
+                        ),
                         // 选择态下点击切换选中；否则打开预览。
                         onTap: selecting
                             ? () => _selection.toggle(key)

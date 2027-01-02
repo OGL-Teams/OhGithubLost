@@ -695,47 +695,67 @@ class _DashboardPageState extends State<DashboardPage> {
           listenable: _active,
           builder: (BuildContext context, Widget? _) {
             final PagedController<GhRepo> p = _active;
+            // ★ 批5-A（AA-01）：非数据三态（载 / 错 / 空）此前是裸 `return`，
+            //   状态之间与「空 → 有数据」全是硬切。sliver 不能塞进
+            //   `OgLSurfaceSwitch`（其内部是 `Stack`，sliver 无 box 约束 →
+            //   直接报无界高度），因此用 `OgLReveal`（单子层，布局零改动）
+            //   按状态键入场：状态一变就换 key → 新状态淡入一次；同一状态
+            //   反复 rebuild（下拉刷新 / 分页）键不变 → 不重播。
             if (p.items.isEmpty && p.loading) {
-              return const SliverToBoxAdapter(
+              return SliverToBoxAdapter(
                 // 真实行 = `_RepoRow`（ListTile 76、左侧裸图标、标题 + 副标题）。
-                child: OgLAsyncTopSkeleton(
-                  rows: 4,
-                  rowHeight: 76,
-                  showLeading: true,
-                  leadingSize: OgLIconSize.xl,
-                  leadingRadius: OgLRadius.cXs,
+                child: OgLReveal(
+                  key: const ValueKey<String>('dash-state-loading'),
+                  delay: Duration.zero,
+                  child: const OgLAsyncTopSkeleton(
+                    rows: 4,
+                    rowHeight: 76,
+                    showLeading: true,
+                    leadingSize: OgLIconSize.xl,
+                    leadingRadius: OgLRadius.cXs,
+                  ),
                 ),
               );
             }
             if (p.items.isEmpty && p.error != null) {
               return SliverFillRemaining(
                 hasScrollBody: false,
-                child: OgLAsyncErrorPane(
-                  message: p.error!,
-                  onRetry: p.refresh,
+                child: OgLReveal(
+                  key: const ValueKey<String>('dash-state-error'),
+                  delay: Duration.zero,
+                  child: OgLAsyncErrorPane(
+                    message: p.error!,
+                    onRetry: p.refresh,
+                  ),
                 ),
               );
             }
             if (p.items.isEmpty) {
               return SliverFillRemaining(
                 hasScrollBody: false,
-                child: OgLAsyncEmptyPane(
-                  topAligned: true,
-                  icon: OgLIcons.folderOutlined,
-                  text: _segment == 0 ? _t('emptyMine') : _t('emptyStarred'),
-                  action: _segment == 0
-                      ? FilledButton.icon(
-                          onPressed: _createRepoOrLogin,
-                          icon: const Icon(OgLIcons.add),
-                          label: Text(_guestNoAccount
-                              ? OgLI18n.instance.t('login', 'signIn')
-                              : _t('newRepo')),
-                        )
-                      : FilledButton.tonalIcon(
-                          onPressed: _goDiscover,
-                          icon: const Icon(OgLIcons.search),
-                          label: Text(OgLI18n.instance.t('shell', 'goSearch')),
-                        ),
+                // 键含分段：切分段时空态文案换了一条，也要走同一段入场。
+                child: OgLReveal(
+                  key: ValueKey<String>('dash-state-empty-$_segment'),
+                  delay: Duration.zero,
+                  child: OgLAsyncEmptyPane(
+                    topAligned: true,
+                    icon: OgLIcons.folderOutlined,
+                    text: _segment == 0 ? _t('emptyMine') : _t('emptyStarred'),
+                    action: _segment == 0
+                        ? FilledButton.icon(
+                            onPressed: _createRepoOrLogin,
+                            icon: const Icon(OgLIcons.add),
+                            label: Text(_guestNoAccount
+                                ? OgLI18n.instance.t('login', 'signIn')
+                                : _t('newRepo')),
+                          )
+                        : FilledButton.tonalIcon(
+                            onPressed: _goDiscover,
+                            icon: const Icon(OgLIcons.search),
+                            label:
+                                Text(OgLI18n.instance.t('shell', 'goSearch')),
+                          ),
+                  ),
                 ),
               );
             }
@@ -764,6 +784,13 @@ class _DashboardPageState extends State<DashboardPage> {
                 }
                 final GhRepo repo = p.items[index];
                 return OgLReveal(
+                  // ★ 批5-A（AA-02）：稳定 Key —— 行身份 = 分段 + 仓库全名。
+                  //   没有 Key 时切分段 / 刷新换了仓库，按位置复用的 Element 会
+                  //   让上一段的 `_shown` 落到新行上 → 列表整块硬换字。
+                  //   同一分段内刷新（仓库集合不变）键不变 → 不重播入场。
+                  key: ValueKey<String>(
+                    'dash-row-${_segment == 0 ? 'mine' : 'star'}-${repo.fullName}',
+                  ),
                   delay: OgLAnim.staggerOf(context, index),
                   // 模糊只给前几项：每层 ImageFiltered 都是一次 saveLayer。
                   allowBlur: index < 6,

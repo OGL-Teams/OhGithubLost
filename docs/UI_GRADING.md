@@ -219,6 +219,7 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 | 平台水波纹（InkWell / Switch / Checkbox） | 框架 Material | 属系统交互反馈，关掉会让控件"点了没反应" |
 | **桌面 `NavigationRail` 指示器位移**（v29 B10 批2-A 登记） | 框架 `NavigationRail`（`client_shell.dart`） | 与 `NavigationBar` 不同，`NavigationRail` **没有** `animationDuration` 参数（主题 `NavigationRailThemeData` 也没有动画字段），无法像底栏那样接 `OgLAnim.medium(context)`。M0 桌面端因此只剩这一处指示器位移动画；切 tab 的其它预算（`OgLShellSlide` 的 2% 位移）仍随档位静止 |
 | 启动屏（`boot_splash.dart`） | 主题编译前 | `OgLMotionScope` 尚未注入，读不到档位 |
+| **`PopupMenuButton` 菜单进出场**（v30 批5-C 登记，AC-31） | 框架 `PopupMenuRoute`（仓库页 `…` 菜单、`OgLRepoMenuAction`、各卡片「更多操作」面板） | 走框架 `PopupMenuRoute`：时长写死在框架、`PopupMenuTheme` 没有动画字段，`showMenu` 同样无时长参数；M0 下菜单仍淡入 + 缩放。不引第三方、不自建第二套菜单 |
 | **Android 14+ 预测性返回的手势预览**（v29 B8 登记） | `OgLMotion.pageTransitions`（`motion.dart`） | 该预览需要框架 `PredictiveBackPageTransitionsBuilder`，而本仓给 `TargetPlatform.values` 全平台装了自定义滑入淡入 builder（两者不能并存）。**系统返回语义不变**（返回仍触发、路由仍 pop），缺的只是手势过程中的"退后一屏"实时预览。此前 `motion.dart` 注释只说"不破坏返回手势语义"容易被读成预览也在，已在 v29 B8 更正注释 |
 
 ---

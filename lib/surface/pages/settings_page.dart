@@ -96,9 +96,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  /// 根页入场动画只在首帧播放；设置变化触发的重建不再重播（防卡顿）。
-  bool _animateIn = true;
-
   /// 分组展开偏好：`group.<id>`（无记录时默认「界面」一组）。
   String _openGroup = 'interface';
 
@@ -135,11 +132,6 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _animateIn) {
-        setState(() => _animateIn = false);
-      }
-    });
     _startAccountLoad();
     // 账号增删（登录页 / 用户页）会通知：重建 Future，账户行跟上变化。
     widget.surface.domain.auth.addListener(_refreshAccount);
@@ -322,95 +314,92 @@ class _SettingsPageState extends State<SettingsPage> {
             OgLSpace.lg,
             OgLSpace.xl,
           ),
-          children: OgLRevealList.of(
-              context,
-              <Widget>[
-                OgLSettingsInsetGroup(
-                  children: <Widget>[
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.personOutline,
-                      title: _t('account'),
-                      sharedTag: 'sect:account',
-                      subtitle: _accountSummary(),
-                      buildSections: (BuildContext c) =>
-                          <Widget>[_accountCard(Theme.of(c))],
-                    ),
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.tune,
-                      title: _t('groupInterface'),
-                      sharedTag: 'sect:interface',
-                      subtitle: _interfaceSummary(value),
-                      buildSections: (BuildContext c) => <Widget>[
-                        _interfaceGroup(Theme.of(c), _settings.settings),
-                      ],
-                    ),
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.code,
-                      title: _t('codeAndFiles'),
-                      sharedTag: 'sect:code',
-                      subtitle: _codeSummary(value),
-                      buildSections: (BuildContext c) => <Widget>[
-                        _codeGroup(c, Theme.of(c), _settings.settings),
-                      ],
-                    ),
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.storage,
-                      title: _t('groupStorageNetwork'),
-                      sharedTag: 'sect:storage',
-                      subtitle: _storageSummary(value),
-                      buildSections: (BuildContext c) =>
-                          <Widget>[_storageGroup(_settings.settings)],
-                    ),
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.helpOutline,
-                      title: _t('groupAboutHelp'),
-                      sharedTag: 'sect:about',
-                      subtitle: _aboutSummary(),
-                      buildSections: (BuildContext c) => <Widget>[
-                        _aboutGroup(),
-                        OgLModSlotSection(surface: widget.surface),
-                      ],
-                    ),
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.descriptionOutlined,
-                      title: _t('logs'),
-                      sharedTag: 'sect:logs',
-                      subtitle: _logsSummary(),
-                      buildSections: (BuildContext c) =>
-                          <Widget>[_logsGroup(Theme.of(c))],
-                    ),
+          children: OgLRevealList.of(context, <Widget>[
+            OgLSettingsInsetGroup(
+              children: <Widget>[
+                _entryRow(
+                  context,
+                  icon: OgLIcons.personOutline,
+                  title: _t('account'),
+                  sharedTag: 'sect:account',
+                  subtitle: _accountSummary(),
+                  buildSections: (BuildContext c) =>
+                      <Widget>[_accountCard(Theme.of(c))],
+                ),
+                _entryRow(
+                  context,
+                  icon: OgLIcons.tune,
+                  title: _t('groupInterface'),
+                  sharedTag: 'sect:interface',
+                  subtitle: _interfaceSummary(value),
+                  buildSections: (BuildContext c) => <Widget>[
+                    _interfaceGroup(Theme.of(c), _settings.settings),
                   ],
                 ),
-                const SizedBox(height: OgLSpace.lg),
-                OgLSettingsInsetGroup(
+                _entryRow(
+                  context,
+                  icon: OgLIcons.code,
+                  title: _t('codeAndFiles'),
+                  sharedTag: 'sect:code',
+                  subtitle: _codeSummary(value),
+                  buildSections: (BuildContext c) => <Widget>[
+                    _codeGroup(c, Theme.of(c), _settings.settings),
+                  ],
+                ),
+                _entryRow(
+                  context,
+                  icon: OgLIcons.storage,
+                  title: _t('groupStorageNetwork'),
+                  sharedTag: 'sect:storage',
+                  subtitle: _storageSummary(value),
+                  buildSections: (BuildContext c) =>
+                      <Widget>[_storageGroup(_settings.settings)],
+                ),
+                _entryRow(
+                  context,
+                  icon: OgLIcons.helpOutline,
+                  title: _t('groupAboutHelp'),
+                  sharedTag: 'sect:about',
+                  subtitle: _aboutSummary(),
+                  buildSections: (BuildContext c) => <Widget>[
+                    _aboutGroup(),
+                    OgLModSlotSection(surface: widget.surface),
+                  ],
+                ),
+                _entryRow(
+                  context,
+                  icon: OgLIcons.descriptionOutlined,
+                  title: _t('logs'),
+                  sharedTag: 'sect:logs',
+                  subtitle: _logsSummary(),
+                  buildSections: (BuildContext c) =>
+                      <Widget>[_logsGroup(Theme.of(c))],
+                ),
+              ],
+            ),
+            const SizedBox(height: OgLSpace.lg),
+            OgLSettingsInsetGroup(
+              danger: true,
+              children: <Widget>[
+                _entryRow(
+                  context,
+                  icon: OgLIcons.warningAmberOutlined,
+                  title: _t('dangerZone'),
+                  sharedTag: 'sect:danger',
+                  subtitle: _t('resetSettings'),
                   danger: true,
-                  children: <Widget>[
-                    _entryRow(
-                      context,
-                      icon: OgLIcons.warningAmberOutlined,
+                  buildSections: (BuildContext c) => <Widget>[
+                    _SettingsDangerCard(
                       title: _t('dangerZone'),
-                      sharedTag: 'sect:danger',
-                      subtitle: _t('resetSettings'),
-                      danger: true,
-                      buildSections: (BuildContext c) => <Widget>[
-                        _SettingsDangerCard(
-                          title: _t('dangerZone'),
-                          actionTitle: _t('resetSettings'),
-                          actionSubtitle: _t('restoreDefaults'),
-                          onTap: _reset,
-                        ),
-                      ],
+                      actionTitle: _t('resetSettings'),
+                      actionSubtitle: _t('restoreDefaults'),
+                      onTap: _reset,
                     ),
                   ],
                 ),
               ],
-              animate: _animateIn),
+            ),
+          ]),
         );
 
         return Scaffold(
@@ -424,32 +413,44 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: Text(_t('title')),
                 leading: _backLeading(context),
               ),
-              if (saveError != null)
-                _SettingsRow(
-                  title: saveError,
-                  titleColor: theme.colorScheme.error,
-                  leading: Icon(
-                    OgLIcons.errorOutline,
-                    color: theme.colorScheme.error,
-                  ),
-                  // ★ v29 2批A A3：加载失败给「重试」入口（此时显示的是回落
-                  //   默认值，不能只让用户关掉错误条）。
-                  trailing: _settings.loadFailed
-                      ? TextButton(
-                          onPressed: () => unawaited(_settings.load()),
-                          child: Text(_tc('retry')),
-                        )
-                      : IconButton(
-                          tooltip: _t('close'),
-                          icon: const Icon(OgLIcons.close),
-                          onPressed: () => _settings.clearLastError(),
-                        ),
-                ),
+              // ★ v30 批5-C（AC-03）：错误条此前硬插在 AppBar 下（整块下移）；
+              //   现在槽位常驻、由 `AnimatedSize` 收拢高度（档位 0 瞬时）。
+              AnimatedSize(
+                duration: OgLAnim.medium(context),
+                curve: OgLAnim.curve(context),
+                alignment: Alignment.topCenter,
+                child: saveError == null
+                    ? const SizedBox.shrink()
+                    : _SettingsRow(
+                        title: saveError,
+                        titleColor: theme.colorScheme.error,
+                        leading: Icon(OgLIcons.errorOutline,
+                            color: theme.colorScheme.error),
+                        // ★ v29 2批A A3：加载失败给「重试」入口（此时显示的是回落
+                        //   默认值，不能只让用户关掉错误条）。
+                        trailing: _settings.loadFailed
+                            ? TextButton(
+                                onPressed: () => unawaited(_settings.load()),
+                                child: Text(_tc('retry')),
+                              )
+                            : IconButton(
+                                tooltip: _t('close'),
+                                icon: const Icon(OgLIcons.close),
+                                onPressed: () => _settings.clearLastError(),
+                              ),
+                      ),
+              ),
               Expanded(
-                child: settingsLoading
+                // ★ v30 批5-C（AC-02）：骨架 ↔ 入口列表走统一淡入切换（此前硬切）。
+                child: OgLSurfaceSwitch(
+                  child: KeyedSubtree(
+                    key: ValueKey<bool>(settingsLoading),
                     // 设置入口行 = 72 高 + 音调方块 leading + 摘要副标题。
-                    ? const OgLAsyncSkeleton(rows: 6, showLeading: true)
-                    : settingsList,
+                    child: settingsLoading
+                        ? const OgLAsyncSkeleton(rows: 6, showLeading: true)
+                        : settingsList,
+                  ),
+                ),
               ),
             ],
           ),

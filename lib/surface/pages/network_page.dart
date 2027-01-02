@@ -80,10 +80,10 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
     if (_testing) {
       return;
     }
-    setState(() {
-      _testing = true;
-      _report = null;
-    });
+    // ★ v30 批5-B（AB-24）：自检开始**不再清空旧报告** —— 此前
+    //   `_report = null` 让报告区先消失、新报告再出现（数据 → 空 → 数据
+    //   的闪回，§5.1 明令禁止）。旧报告留着，等新报告回来再替换（有过渡）。
+    setState(() => _testing = true);
     try {
       final String report =
           await widget.surface.netSettings.runNetworkSelfTest();
@@ -279,7 +279,11 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerEnd,
-                  child: Container(
+                  // ★ v30 批5-B（AB-25）：体检徽标底色与文案此前随降级状态
+                  //   硬换；底色走 `AnimatedContainer`、文案淡入（档位 0 瞬时）。
+                  child: AnimatedContainer(
+                    duration: OgLAnim.fast(context),
+                    curve: OgLAnim.curve(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: OgLSpace.sm,
                       vertical: OgLSpace.xxs,
@@ -290,12 +294,18 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
                           : theme.colorScheme.secondaryContainer,
                       borderRadius: OgLRadius.cXs,
                     ),
-                    child: Text(
-                      degraded ? _t('netDiagDegraded') : _t('netDiagNormal'),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: degraded
-                            ? theme.colorScheme.onErrorContainer
-                            : theme.colorScheme.onSecondaryContainer,
+                    child: AnimatedSwitcher(
+                      duration: OgLAnim.fast(context),
+                      switchInCurve: OgLAnim.curve(context),
+                      switchOutCurve: OgLAnim.curve(context),
+                      child: Text(
+                        degraded ? _t('netDiagDegraded') : _t('netDiagNormal'),
+                        key: ValueKey<bool>(degraded),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: degraded
+                              ? theme.colorScheme.onErrorContainer
+                              : theme.colorScheme.onSecondaryContainer,
+                        ),
                       ),
                     ),
                   ),
@@ -325,37 +335,82 @@ class _NetworkSettingsPageState extends State<NetworkSettingsPage> {
               ),
               FilledButton.tonalIcon(
                 onPressed: _testing ? null : () => unawaited(_runSelfTest()),
-                icon: _testing
-                    ? const SizedBox(
-                        width: OgLIconSize.sm,
-                        height: OgLIconSize.sm,
-                        child: OgLProgressRing(strokeWidth: 2),
-                      )
-                    : const Icon(OgLIcons.refresh, size: OgLIconSize.sm),
+                // ★ v30 批5-B（AB-24）：图标此前在「进度环 ↔ 刷新图标」之间硬换。
+                icon: AnimatedSwitcher(
+                  duration: OgLAnim.fast(context),
+                  switchInCurve: OgLAnim.curve(context),
+                  switchOutCurve: OgLAnim.curve(context),
+                  child: _testing
+                      ? const SizedBox(
+                          key: ValueKey<String>('diag-testing'),
+                          width: OgLIconSize.sm,
+                          height: OgLIconSize.sm,
+                          child: OgLProgressRing(strokeWidth: 2),
+                        )
+                      : const Icon(
+                          OgLIcons.refresh,
+                          key: ValueKey<String>('diag-idle'),
+                          size: OgLIconSize.sm,
+                        ),
+                ),
                 label: Text(_t('netDiagRun')),
               ),
             ],
           ),
-          if (_report != null) ...<Widget>[
-            const SizedBox(height: OgLSpace.md),
-            Text(_t('netDiagReport'), style: theme.textTheme.labelLarge),
-            const SizedBox(height: OgLSpace.xxs),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(OgLSpace.md),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: OgLRadius.cSm,
+          // ★ v30 批5-B（AB-24）：报告块此前是 `if (_report != null)` 硬插
+          //   （出现 / 消失时下方内容硬跳）。改为**固定槽位 + 过渡**：
+          //   槽外 `AnimatedSize` 平滑长高，槽内按报告内容 key 淡入淡出
+          //   （档位 0 瞬时）。
+          AnimatedSize(
+            duration: OgLAnim.medium(context),
+            curve: OgLAnim.curve(context),
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: OgLAnim.fast(context),
+              switchInCurve: OgLAnim.curve(context),
+              switchOutCurve: OgLAnim.curve(context),
+              layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+                alignment: Alignment.topCenter,
+                children: <Widget>[
+                  ...previous,
+                  if (current != null) current,
+                ],
               ),
-              child: SelectableText(
-                _report!,
-                style: const TextStyle(
-                  fontFamily: kOglMonoFamily,
-                  fontSize: OgLFont.monoSm,
-                ),
-              ),
+              child: _report == null
+                  ? const SizedBox(
+                      key: ValueKey<String>('report-none'),
+                      width: double.infinity,
+                    )
+                  : Column(
+                      key: ValueKey<String>('report-$_report'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const SizedBox(height: OgLSpace.md),
+                        Text(
+                          _t('netDiagReport'),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: OgLSpace.xxs),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(OgLSpace.md),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            borderRadius: OgLRadius.cSm,
+                          ),
+                          child: SelectableText(
+                            _report!,
+                            style: const TextStyle(
+                              fontFamily: kOglMonoFamily,
+                              fontSize: OgLFont.monoSm,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
-          ],
+          ),
         ],
       ),
     );

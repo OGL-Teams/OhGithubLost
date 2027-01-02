@@ -571,13 +571,20 @@ class _ActionRunPageState extends State<ActionRunPage> {
           // 下载日志到本地（actions/<repo>-run<id>.log）：与「查看日志」并存，
           // 详情页就能落盘，不必先开日志页。
           IconButton(
-            icon: _busyLogs
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: OgLInlineSpinner(),
-                  )
-                : const Icon(OgLIcons.downloadOutlined),
+            // ★ 批5-A（AA-08）：下载日志的 spinner 此前与图标硬换；包一层
+            //   `OgLSurfaceSwitch`（两子项尺寸相近，不会撑动应用栏）。
+            icon: OgLSurfaceSwitch(
+              child: KeyedSubtree(
+                key: ValueKey<String>(_busyLogs ? 'arun-dl-busy' : 'arun-dl'),
+                child: _busyLogs
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: OgLInlineSpinner(),
+                      )
+                    : const Icon(OgLIcons.downloadOutlined),
+              ),
+            ),
             tooltip: _t('downloadLog'),
             onPressed: _busyLogs ? null : () => unawaited(_downloadLogs()),
           ),
@@ -660,43 +667,60 @@ class _ActionRunPageState extends State<ActionRunPage> {
                           style: theme.textTheme.bodySmall,
                         ),
                         const SizedBox(height: OgLSpace.md),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: <Widget>[
-                            if (!running) ...<Widget>[
-                              TextButton(
-                                onPressed: _busy ? null : _rerun,
-                                child: Text(_t('rerun')),
-                              ),
-                              // 只重跑失败的 job：有失败 job 才显示（有权限判定
-                              // 见下——无 `actions: write` 时 GitHub 会 403，
-                              // 与整跑重跑同一暴露面，不本地猜权限）。
-                              if (_hasFailedJobs(detail))
-                                TextButton(
-                                  onPressed: _busy ? null : _rerunFailed,
-                                  child: Text(_t('rerunFailedJobs')),
-                                ),
-                            ],
-                            if (running)
-                              TextButton(
-                                onPressed: _busy ? null : _cancel,
-                                child: Text(_t('cancelRun')),
-                              ),
-                            if (htmlUrl.isNotEmpty)
-                              TextButton(
-                                onPressed: () {
-                                  unawaited(
-                                    openLinkOrCopy(
-                                      context,
-                                      htmlUrl,
-                                      tag: 'Actions',
+                        // ★ 批5-A（AA-07）：操作区随状态整组换形（running →
+                        //   completed 时「取消」消失、「重跑」出现，失败 job
+                        //   还会多一颗）—— 此前 `Wrap` 内按钮数变化是整组瞬移。
+                        //   键 = 状态 + 是否有失败 job + 是否有链接（**不含 _busy**：
+                        //   忙碌只置灰按钮，不该让整组重播）。`SizedBox` 撑满宽度，
+                        //   Stack 下仍保持左对齐（Wrap 否则会被居中）。
+                        OgLSurfaceSwitch(
+                          child: KeyedSubtree(
+                            key: ValueKey<String>(
+                              'arun-actions-$running-'
+                              '${_hasFailedJobs(detail)}-${htmlUrl.isNotEmpty}',
+                            ),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: <Widget>[
+                                  if (!running) ...<Widget>[
+                                    TextButton(
+                                      onPressed: _busy ? null : _rerun,
+                                      child: Text(_t('rerun')),
                                     ),
-                                  );
-                                },
-                                child: Text(_t('openInBrowser')),
+                                    // 只重跑失败的 job：有失败 job 才显示（有权限判定
+                                    // 见下——无 `actions: write` 时 GitHub 会 403，
+                                    // 与整跑重跑同一暴露面，不本地猜权限）。
+                                    if (_hasFailedJobs(detail))
+                                      TextButton(
+                                        onPressed: _busy ? null : _rerunFailed,
+                                        child: Text(_t('rerunFailedJobs')),
+                                      ),
+                                  ],
+                                  if (running)
+                                    TextButton(
+                                      onPressed: _busy ? null : _cancel,
+                                      child: Text(_t('cancelRun')),
+                                    ),
+                                  if (htmlUrl.isNotEmpty)
+                                    TextButton(
+                                      onPressed: () {
+                                        unawaited(
+                                          openLinkOrCopy(
+                                            context,
+                                            htmlUrl,
+                                            tag: 'Actions',
+                                          ),
+                                        );
+                                      },
+                                      child: Text(_t('openInBrowser')),
+                                    ),
+                                ],
                               ),
-                          ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: OgLSpace.lg),
                         const Divider(height: 1),

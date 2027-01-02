@@ -411,20 +411,36 @@ class _OgLSearchRepoCardState extends State<OgLSearchRepoCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    widget.excerpt,
-                    maxLines: _readmeExpanded ? null : 2,
-                    overflow: _readmeExpanded ? null : TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  // ★ v30 批5-C（AC-24）：展开/收起此前靠 `maxLines` 硬切 →
+                  //   高度瞬跳、牵动整条瀑布流列重排。常驻 `AnimatedSize`
+                  //   （与设置页 parts 同款：`OgLAnim.medium/curve`，档位 0 瞬时）。
+                  child: AnimatedSize(
+                    duration: OgLAnim.medium(context),
+                    curve: OgLAnim.curve(context),
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      widget.excerpt,
+                      maxLines: _readmeExpanded ? null : 2,
+                      overflow: _readmeExpanded ? null : TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: OgLSpace.xxs),
-                Icon(
-                  _readmeExpanded ? OgLIcons.expandLess : OgLIcons.expandMore,
-                  size: OgLIconSize.sm,
-                  color: theme.colorScheme.onSurfaceVariant,
+                // ★ 展开指示图标同批（AC-24）：换图标淡入，不再硬跳。
+                OgLSurfaceSwitch(
+                  child: KeyedSubtree(
+                    key: ValueKey<bool>(_readmeExpanded),
+                    child: Icon(
+                      _readmeExpanded
+                          ? OgLIcons.expandLess
+                          : OgLIcons.expandMore,
+                      size: OgLIconSize.sm,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ],
             ),

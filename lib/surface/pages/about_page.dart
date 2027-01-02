@@ -992,24 +992,38 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
     super.build(context);
     final ThemeData theme = Theme.of(context);
     final OgLQuote? quote = _quote;
+    // ★ 批5-A（AA-09）：语录 tab 的三态（载 / 不可用 / 有内容）此前各自
+    //   `return`，状态之间是硬切。三态统一由同一个 `OgLSurfaceSwitch` 承接
+    //   （它位于 TabBarView 的同一槽位，仅 child 的 key 随状态变 → 才触发
+    //   一次切换动画）；档位 0 下组件自身退化为瞬时切换。
     if (_loading) {
-      return const Center(child: OgLProgressRing());
+      return const OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>('quote-loading'),
+          child: Center(child: OgLProgressRing()),
+        ),
+      );
     }
     if (quote == null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(_t('quoteUnavailable')),
-            const SizedBox(height: OgLSpace.md),
-            FilledButton.tonal(
-              onPressed: () {
-                setState(() => _loading = true);
-                unawaited(_load());
-              },
-              child: Text(_t('quoteHint')),
+      return OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: const ValueKey<String>('quote-unavailable'),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(_t('quoteUnavailable')),
+                const SizedBox(height: OgLSpace.md),
+                FilledButton.tonal(
+                  onPressed: () {
+                    setState(() => _loading = true);
+                    unawaited(_load());
+                  },
+                  child: Text(_t('quoteHint')),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -1017,71 +1031,100 @@ class _OgLQuoteTabState extends State<_OgLQuoteTab>
     final String primary = quote.displayFor(locale);
     final String secondary = locale.startsWith('zh') ? quote.en : quote.zh;
     // 可滚动（长语录 / 大字号 / 横屏不溢出），内容不足时仍居中。
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints c) =>
-          SingleChildScrollView(
-        padding: const EdgeInsets.all(OgLSpace.lg),
-        child: ConstrainedBox(
-          // 矮屏 / 横屏下 `maxHeight - 2*lg` 可能为负（BoxConstraints 会断言），
-          // 夹到 0 等价于「内容不足时不额外撑高」。
-          constraints: BoxConstraints(
-            minHeight: math.max(0.0, c.maxHeight - OgLSpace.lg * 2),
-          ),
-          child: Center(
-            child: Material(
-              color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: OgLRadius.cMd,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                borderRadius: OgLRadius.cMd,
-                onTap: _next,
-                child: Padding(
-                  padding: const EdgeInsets.all(OgLSpace.xl),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(
-                        OgLIcons.formatQuote,
-                        size: OgLIconSize.avatar,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: OgLSpace.md),
-                      // 用 Text 而非 SelectableText：后者自带的点击识别器会吃掉
-                      // 点击，导致「点正文换一条」失效（列表页同一教训）。
-                      Text(
-                        primary,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      if (secondary.isNotEmpty &&
-                          secondary != primary) ...<Widget>[
-                        const SizedBox(height: OgLSpace.md),
-                        Text(
-                          secondary,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: OgLSpace.lg),
-                      Row(
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(
+        // 键只区分「有内容」这一态：换语录由卡片内的文本 switcher 承接
+        // （整卡换键会让提示行/刷新钮跟着重播，没必要）。
+        key: const ValueKey<String>('quote-content'),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) =>
+              SingleChildScrollView(
+            padding: const EdgeInsets.all(OgLSpace.lg),
+            child: ConstrainedBox(
+              // 矮屏 / 横屏下 `maxHeight - 2*lg` 可能为负（BoxConstraints 会断言），
+              // 夹到 0 等价于「内容不足时不额外撑高」。
+              constraints: BoxConstraints(
+                minHeight: math.max(0.0, c.maxHeight - OgLSpace.lg * 2),
+              ),
+              child: Center(
+                child: Material(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  borderRadius: OgLRadius.cMd,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    borderRadius: OgLRadius.cMd,
+                    onTap: _next,
+                    child: Padding(
+                      padding: const EdgeInsets.all(OgLSpace.xl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              _t('quoteHint'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                          Icon(
+                            OgLIcons.formatQuote,
+                            size: OgLIconSize.avatar,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(height: OgLSpace.md),
+                          // 用 Text 而非 SelectableText：后者自带的点击识别器会吃掉
+                          // 点击，导致「点正文换一条」失效（列表页同一教训）。
+                          //
+                          // ★ 批5-A（AA-09）：「点一下换一条」此前直接换字。两段
+                          //   文本合为一个键（= 本条语录的正文），换条才切换 ——
+                          //   其余状态（提示行、刷新钮）不动，卡片不抖。
+                          OgLSurfaceSwitch(
+                            child: KeyedSubtree(
+                              key: ValueKey<String>('quote-text-$primary'),
+                              // 撑满可用宽度：AnimatedSwitcher 的 Stack 默认居中，
+                              // 不撑满会把左对齐的正文挤到中间。
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      primary,
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    if (secondary.isNotEmpty &&
+                                        secondary != primary) ...<Widget>[
+                                      const SizedBox(height: OgLSpace.md),
+                                      Text(
+                                        secondary,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(OgLIcons.refresh),
-                            tooltip: _t('quoteHint'),
-                            onPressed: _next,
+                          const SizedBox(height: OgLSpace.lg),
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  _t('quoteHint'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(OgLIcons.refresh),
+                                tooltip: _t('quoteHint'),
+                                onPressed: _next,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

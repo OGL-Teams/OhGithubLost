@@ -251,71 +251,93 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
           ),
         ],
       ),
-      body: _loading
-          // 批 1b：内容区加载骨架化（非行内小 spinner）。
-          ? const Align(
-              alignment: Alignment.topCenter,
-              child: OgLSkeletonParagraph(lines: 9),
-            )
-          : Column(
-              children: OgLRevealList.of(context, <Widget>[
-                // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: OgLSpace.lg,
-                    vertical: OgLSpace.sm,
-                  ),
-                  color: theme.colorScheme.surfaceContainerLow,
-                  child: Row(
-                    children: <Widget>[
-                      OgLStatusPill(
-                        widget.branch.isEmpty ? '—' : widget.branch,
+      // ★ 批5-A（AA-21）：此前 `_loading ? 骨架 : 内容` 是硬切（重试路径
+      //   还会连着切两次）。两态包进 `OgLSurfaceSwitch`：同一槽位、只换键，
+      //   Scaffold body 的有界约束下 `Column` 里的 `Expanded` 仍成立。
+      body: OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>(_loading ? 'fprev-loading' : 'fprev-content'),
+          child: _loading
+              // 批 1b：内容区加载骨架化（非行内小 spinner）。
+              ? const Align(
+                  alignment: Alignment.topCenter,
+                  child: OgLSkeletonParagraph(lines: 9),
+                )
+              : Column(
+                  children: OgLRevealList.of(context, <Widget>[
+                    // 元信息条：分支 + 大小，给"我在看哪个版本、多大"一个即时答案。
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: OgLSpace.lg,
+                        vertical: OgLSpace.sm,
                       ),
-                      const Spacer(),
-                      if (_bytes != null)
-                        Text(
-                          ghSizeText(_bytes!.length),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontFamily: kOglMonoFamily,
-                            color: theme.colorScheme.onSurfaceVariant,
+                      color: theme.colorScheme.surfaceContainerLow,
+                      child: Row(
+                        children: <Widget>[
+                          OgLStatusPill(
+                            widget.branch.isEmpty ? '—' : widget.branch,
                           ),
-                        ),
-                    ],
-                  ),
+                          const Spacer(),
+                          if (_bytes != null)
+                            Text(
+                              ghSizeText(_bytes!.length),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontFamily: kOglMonoFamily,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Expanded(child: _buildBody(theme)),
+                  ]),
                 ),
-                Expanded(child: _buildBody(theme)),
-              ]),
-            ),
+        ),
+      ),
     );
   }
 
   Widget _buildBody(ThemeData theme) {
     final String? error = _error;
     if (error != null) {
-      return OgLAsyncErrorPane(message: error, onRetry: _load);
+      return _bodyState(
+          'error', OgLAsyncErrorPane(message: error, onRetry: _load));
     }
     if (_tooLarge) {
       // 大文件（Contents API 对 > 1 MB 不回内容）：按类型给出**可用的动作**，
       // 而不是丢一句「太大」就完了。取法见 [_tooLargePane]。
-      return _tooLargePane(theme);
+      // 面板内「改用 raw」是同一分支里的形态切换：键随之变为 raw，也会淡入。
+      return _bodyState(_useRaw ? 'raw' : 'too-large', _tooLargePane(theme));
     }
     final Uint8List? bytes = _bytes;
     if (bytes == null) {
-      return _notice(theme, OgLIcons.infoOutline, _t('previewLoadFailed'));
+      return _bodyState(
+        'unavailable',
+        _notice(theme, OgLIcons.infoOutline, _t('previewLoadFailed')),
+      );
     }
-    switch (widget.kind) {
-      case OgLPreviewKind.image:
-        return _image(bytes);
-      case OgLPreviewKind.audio:
-        return _audioCard(theme);
-      case OgLPreviewKind.svg:
-        // SVG 优先按矢量渲染；渲染失败时**如实退化为源码**（见 [_svg]）。
-        return _svg(bytes);
-      case OgLPreviewKind.xml:
-      case OgLPreviewKind.unknown:
-        return _text(bytes);
-    }
+    return switch (widget.kind) {
+      OgLPreviewKind.image => _bodyState('image', _image(bytes)),
+      OgLPreviewKind.audio => _bodyState('audio', _audioCard(theme)),
+      // SVG 优先按矢量渲染；渲染失败时**如实退化为源码**（见 [_svg]）。
+      OgLPreviewKind.svg => _bodyState('svg', _svg(bytes)),
+      OgLPreviewKind.xml ||
+      OgLPreviewKind.unknown =>
+        _bodyState('text', _text(bytes)),
+    };
   }
+
+  /// 预览分支切换：**同一槽位**的 `OgLSurfaceSwitch`，键 = 分支名。
+  ///
+  /// ★ 批5-A（AA-22）：六个分支（错误 / 过大 / 不可用 / 图片 / 音频 / SVG /
+  ///   文本）此前各自 `return` → 「点改用 raw」「加载失败」都是硬切。
+  ///   键在同分支内重建时不变（滚动、图片解码、重排都**不重播**）。
+  Widget _bodyState(String state, Widget child) => OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>('fprev-$state'),
+          child: child,
+        ),
+      );
 
   /// 图片：可缩放查看（Material 自带 `InteractiveViewer`，不引额外依赖）。
   ///

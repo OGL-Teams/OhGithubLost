@@ -301,13 +301,45 @@ class _NotificationsPageState extends State<NotificationsPage> {
               decoration: InputDecoration(
                 hintText: _t('searchHint'),
                 prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.md),
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: OgLI18n.instance.t('common', 'close'),
-                        icon: const Icon(OgLIcons.close, size: OgLIconSize.md),
-                        onPressed: _search.clear,
-                      ),
+                // ★ v30 批5-B（AB-07）：清空按钮此前随输入首字符硬出现 /
+                //   末字符硬消失（输入框右侧控件凭空长出来）。固定槽位 +
+                //   档位化淡入 / 收拢（档位 0 瞬时）。
+                suffixIcon: AnimatedSwitcher(
+                  duration: OgLAnim.fast(context),
+                  switchInCurve: OgLAnim.curve(context),
+                  switchOutCurve: OgLAnim.curve(context),
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) =>
+                          SizeTransition(
+                    sizeFactor: animation,
+                    axis: Axis.horizontal,
+                    axisAlignment: 1,
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  layoutBuilder: (Widget? current, List<Widget> previous) =>
+                      Stack(
+                    alignment: Alignment.centerRight,
+                    children: <Widget>[
+                      ...previous,
+                      if (current != null) current,
+                    ],
+                  ),
+                  child: _search.text.isEmpty
+                      ? const SizedBox(
+                          key: ValueKey<String>('search-clear-none'),
+                          width: OgLSpace.huge,
+                          height: OgLSpace.huge,
+                        )
+                      : IconButton(
+                          key: const ValueKey<String>('search-clear'),
+                          tooltip: OgLI18n.instance.t('common', 'close'),
+                          icon: const Icon(
+                            OgLIcons.close,
+                            size: OgLIconSize.md,
+                          ),
+                          onPressed: _search.clear,
+                        ),
+                ),
               ),
             ),
           ),
@@ -350,7 +382,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 final bool animateEntry = _entranceActive(entries);
                 if (entries.isEmpty) {
                   return _filterPane(
-                    '$_filter',
+                    '$_filter|${_areaFilter ?? ''}|empty',
                     OgLAsyncEmptyPane(
                       icon: _filter == 1
                           ? OgLIcons.markEmailReadOutlined
@@ -370,7 +402,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   );
                 }
                 return _filterPane(
-                  '$_filter',
+                  '$_filter|${_areaFilter ?? ''}|list',
                   ListView.separated(
                     itemCount: entries.length,
                     separatorBuilder: (BuildContext context, int index) =>
@@ -417,6 +449,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
       );
 
   /// 筛选结果区（空态 / 列表）的内容切换包装（档位化，P0-4）。
+  ///
+  /// ★ v30 批5-B（AB-01）：key 此前只有 `filter` 一个维度，空态与列表**共用**
+  ///   同一个 key ⇒ 「筛选后变空 / 清除筛选回到列表」这次最常触发的切换根本没有
+  ///   过渡（`AnimatedSwitcher` 认为 key 未变）。现在 key = 筛选 × 区域 × 空/列表
+  ///   三段拼接，三条维度里任一变化都会触发档位化的状态互换。
+  ///   搜索词**不进** key：每敲一键都换 key 会让整表重建 + 丢滚动位 + 新旧两份
+  ///   行同时在树里，长日志下明显掉帧（审计 AB-01 风险栏）；搜索导致的
+  ///   「有结果 ↔ 空结果」仍由 `empty` / `list` 维度覆盖。
   Widget _filterPane(String filterKey, Widget child) => OgLSurfaceSwitch(
         child: KeyedSubtree(
           key: ValueKey<String>('filter-$filterKey'),
@@ -458,34 +498,68 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final bool showInbox = _tab == 1 && widget.surface != null;
     return Scaffold(
       appBar: OgLAppBar(
-        title: showInbox
-            ? Text(OgLI18n.instance.t('github_notifications_page', 'title'))
-            : ListenableBuilder(
-                listenable: OgLAppLog.instance,
-                builder: (BuildContext context, Widget? _) {
-                  final int n = OgLAppLog.instance.unreadCount;
-                  return Text(n > 0 ? '${_t('title')} ($n)' : _t('title'));
-                },
-              ),
-        actions: showInbox
-            ? null
-            : <Widget>[
-                IconButton(
-                  tooltip: _t('copyAllVisible'),
-                  icon: const Icon(OgLIcons.copyAll),
-                  onPressed: () => unawaited(_copyVisible()),
-                ),
-                IconButton(
-                  tooltip: _t('markAllRead'),
-                  icon: const Icon(OgLIcons.doneAll),
-                  onPressed: OgLAppLog.instance.markAllRead,
-                ),
-                IconButton(
-                  tooltip: _t('resetTitle'),
-                  icon: const Icon(OgLIcons.deleteSweepOutlined),
-                  onPressed: () => unawaited(_confirmReset()),
-                ),
-              ],
+        // ★ v30 批5-B（AB-06）：换段时标题以前是「换 Widget 类型」硬切（
+        //   `Text` ↔ `ListenableBuilder`），右侧三个动作也在 `null` ↔ 3 键之间
+        //   凭空长出来/消失。两处都套档位化淡入（`OgLAnim.fast`，档位 0 瞬时）。
+        title: AnimatedSwitcher(
+          duration: OgLAnim.fast(context),
+          switchInCurve: OgLAnim.curve(context),
+          switchOutCurve: OgLAnim.curve(context),
+          layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+            alignment: Alignment.centerLeft,
+            children: <Widget>[
+              ...previous,
+              if (current != null) current,
+            ],
+          ),
+          child: KeyedSubtree(
+            key: ValueKey<bool>(showInbox),
+            child: showInbox
+                ? Text(OgLI18n.instance.t(
+                    'github_notifications_page',
+                    'title',
+                  ))
+                : ListenableBuilder(
+                    listenable: OgLAppLog.instance,
+                    builder: (BuildContext context, Widget? _) {
+                      final int n = OgLAppLog.instance.unreadCount;
+                      return Text(n > 0 ? '${_t('title')} ($n)' : _t('title'));
+                    },
+                  ),
+          ),
+        ),
+        // 换段时动作区整组淡入淡出（放进 `actions` 里作为**一个**动作项 →
+        // `Stack` 取最大子尺寸，不会让标题栏右侧控件左右跳）。
+        actions: <Widget>[
+          AnimatedSwitcher(
+            duration: OgLAnim.fast(context),
+            switchInCurve: OgLAnim.curve(context),
+            switchOutCurve: OgLAnim.curve(context),
+            child: showInbox
+                ? const SizedBox.shrink(key: ValueKey<String>('no-actions'))
+                : Row(
+                    key: const ValueKey<String>('log-actions'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      IconButton(
+                        tooltip: _t('copyAllVisible'),
+                        icon: const Icon(OgLIcons.copyAll),
+                        onPressed: () => unawaited(_copyVisible()),
+                      ),
+                      IconButton(
+                        tooltip: _t('markAllRead'),
+                        icon: const Icon(OgLIcons.doneAll),
+                        onPressed: OgLAppLog.instance.markAllRead,
+                      ),
+                      IconButton(
+                        tooltip: _t('resetTitle'),
+                        icon: const Icon(OgLIcons.deleteSweepOutlined),
+                        onPressed: () => unawaited(_confirmReset()),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
       ),
       body: Column(
         children: <Widget>[
@@ -598,7 +672,11 @@ class _NotificationTile extends StatelessWidget {
       child: InkWell(
         onTap: onToggle,
         // 未读行给一层极淡的主色底：不靠加粗字重也能一眼扫出未读。
-        child: ColoredBox(
+        // ★ v30 批5-B（AB-05）：底色 / 副标题 / 行尾按钮此前在「标记已读」
+        //   那一刻同时瞬变（整行三处硬切）；现在各自走档位化过渡（档位 0 瞬时）。
+        child: AnimatedContainer(
+          duration: OgLAnim.fast(context),
+          curve: OgLAnim.curve(context),
           color: read
               ? Colors.transparent
               : theme.colorScheme.primaryContainer.withAlpha(16),
@@ -633,20 +711,34 @@ class _NotificationTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: OgLSpace.xxs),
-                      Text(
-                        meta,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: read
-                              ? theme.colorScheme.onSurfaceVariant
-                              : theme.colorScheme.primary,
+                      // ★ v30 批5-B（AB-05）：副标题（`… · 未读`）此前随已读态
+                      //   整串硬换；现在两态淡入淡出（档位 0 瞬时）。
+                      AnimatedSwitcher(
+                        duration: OgLAnim.fast(context),
+                        switchInCurve: OgLAnim.curve(context),
+                        switchOutCurve: OgLAnim.curve(context),
+                        layoutBuilder:
+                            (Widget? current, List<Widget> previous) => Stack(
+                          alignment: Alignment.centerLeft,
+                          children: <Widget>[
+                            ...previous,
+                            if (current != null) current,
+                          ],
+                        ),
+                        child: Text(
+                          meta,
+                          key: ValueKey<bool>(read),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: read
+                                ? theme.colorScheme.onSurfaceVariant
+                                : theme.colorScheme.primary,
+                          ),
                         ),
                       ),
                       // 5.0：详情展开带动画（此前是「啪」地出现）。
                       // 用 AnimatedSize 让高度平滑变化；关闭动画时直接跳变。
                       AnimatedSize(
-                        duration: OgLAnim.enabled(context)
-                            ? OgLAnim.fast(context)
-                            : Duration.zero,
+                        duration: OgLAnim.fast(context),
                         curve: OgLAnim.curve(context),
                         alignment: Alignment.topCenter,
                         child: expanded
@@ -704,18 +796,45 @@ class _NotificationTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!read)
-                  IconButton(
-                    tooltip: _t('markRead'),
-                    icon: const Icon(OgLIcons.done, size: OgLIconSize.md),
-                    onPressed: onMarkRead,
+                // ★ v30 批5-B（AB-05）：标记已读后行尾按钮此前凭空消失；
+                //   现在随行宽收拢 + 淡出（档位 0 瞬时）。
+                AnimatedSwitcher(
+                  duration: OgLAnim.fast(context),
+                  switchInCurve: OgLAnim.curve(context),
+                  switchOutCurve: OgLAnim.curve(context),
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) =>
+                          SizeTransition(
+                    sizeFactor: animation,
+                    axis: Axis.horizontal,
+                    axisAlignment: 1,
+                    child: FadeTransition(opacity: animation, child: child),
                   ),
+                  layoutBuilder: (Widget? current, List<Widget> previous) =>
+                      Stack(
+                    alignment: Alignment.centerRight,
+                    children: <Widget>[
+                      ...previous,
+                      if (current != null) current,
+                    ],
+                  ),
+                  child: read
+                      ? const SizedBox.shrink(
+                          key: ValueKey<String>('read-none'))
+                      : IconButton(
+                          key: const ValueKey<String>('read-mark'),
+                          tooltip: _t('markRead'),
+                          icon: const Icon(
+                            OgLIcons.done,
+                            size: OgLIconSize.md,
+                          ),
+                          onPressed: onMarkRead,
+                        ),
+                ),
                 // 展开指示：图标旋转（不用任何 emoji / 符号字形）。
                 IgnorePointer(
                   child: AnimatedRotation(
-                    duration: OgLAnim.enabled(context)
-                        ? OgLAnim.fast(context)
-                        : Duration.zero,
+                    duration: OgLAnim.fast(context),
                     turns: expanded ? 0.5 : 0,
                     child: Icon(
                       OgLIcons.expandMore,
@@ -755,58 +874,66 @@ class _NoticeHistoryBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: OgLNoticeCenter.instance,
-      builder: (BuildContext context, Widget? _) {
-        final List<OgLNotice> history = OgLNoticeCenter.instance.history;
-        if (history.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        final ThemeData theme = Theme.of(context);
-        final List<OgLNotice> shown =
-            history.take(maxItems).toList(growable: false);
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 176),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  OgLSpace.lg,
-                  OgLSpace.sm,
-                  OgLSpace.lg,
-                  OgLSpace.xxs,
-                ),
-                child: ExcludeSemantics(
-                  child: Icon(
-                    OgLIcons.history,
-                    size: OgLIconSize.sm,
-                    color: theme.colorScheme.onSurfaceVariant,
+    // ★ v30 批5-B（AB-04）：历史块此前在「空 ↔ 非空」之间用 `SizedBox.shrink`
+    //   硬切（第一条通知到达时列表下方整块凭空出现）。外层套档位化
+    //   `AnimatedSize`（档位 0 瞬时）；空态用定宽占位保住宽度。
+    return AnimatedSize(
+      duration: OgLAnim.medium(context),
+      curve: OgLAnim.curve(context),
+      alignment: Alignment.topCenter,
+      child: ListenableBuilder(
+        listenable: OgLNoticeCenter.instance,
+        builder: (BuildContext context, Widget? _) {
+          final List<OgLNotice> history = OgLNoticeCenter.instance.history;
+          if (history.isEmpty) {
+            return const SizedBox(width: double.infinity);
+          }
+          final ThemeData theme = Theme.of(context);
+          final List<OgLNotice> shown =
+              history.take(maxItems).toList(growable: false);
+          return ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 176),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    OgLSpace.lg,
+                    OgLSpace.sm,
+                    OgLSpace.lg,
+                    OgLSpace.xxs,
+                  ),
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      OgLIcons.history,
+                      size: OgLIconSize.sm,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-              Flexible(
-                // ★ 条数有界（[maxItems] = 20），不用 `shrinkWrap` 的 ListView
-                //   （在可滚动父级里会被测量两遍）；Column 一次建完即可。
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (int i = 0; i < shown.length; i++) ...<Widget>[
-                        if (i > 0) const OgLDivider(height: 1),
-                        _tile(context, theme, shown[i]),
+                Flexible(
+                  // ★ 条数有界（[maxItems] = 20），不用 `shrinkWrap` 的 ListView
+                  //   （在可滚动父级里会被测量两遍）；Column 一次建完即可。
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (int i = 0; i < shown.length; i++) ...<Widget>[
+                          if (i > 0) const OgLDivider(height: 1),
+                          _tile(context, theme, shown[i]),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

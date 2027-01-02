@@ -52,6 +52,9 @@ const int _kReadmeImageBytes = 512 * 1024;
 /// 一篇 README 动辄几十张图：整篇登记会瞬间打满数量 / 内存额度，所以只取头两张。
 const int _kReadmeImageLeads = 2;
 
+/// 行入场错峰只给首屏前几行：其后（含长目录）`delay: null` = 静态上屏。
+const int _kStaggerRows = 8;
+
 /// README 图片地址的提取正则（形状与渲染层解析 `![alt](url "title")` 一致）。
 final RegExp _kReadmeImageSource =
     RegExp(r'!\[[^\]]*\]\(([^)\s]*)(?:\s+"[^"]*")?\)');
@@ -807,13 +810,29 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final GhContent? file = _file;
-    if (_busy && _operationStatus.isEmpty) {
-      // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
-      // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
-      return const Center(child: OgLProgressRing());
+    // ★ v30 批5-C（AC-16）：忙态 / 文件查看 / 目录列表三态走统一淡入切换。
+    //   此前 `_busy` 直接把整区（含筛选框 / FAB）换成环形指示器再整片重建。
+    final bool busy = _busy && _operationStatus.isEmpty;
+    final Widget content = busy
+        // 其余忙态（打开文件 / 新建）没有可读进度：维持转圈；
+        // 带进度状态的写操作在下方列表顶部显示状态行，不遮住内容。
+        ? const Center(child: OgLProgressRing())
+        : file != null
+            ? _fileBody(file, theme)
+            : _browserBody(context, theme);
+    if (!OgLAnim.enabled(context)) {
+      return content;
     }
-    if (file != null) {
-      return Column(
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(
+        key: ValueKey<String>(busy ? 'busy' : (file != null ? 'file' : 'dir')),
+        child: content,
+      ),
+    );
+  }
+
+  /// 文件内联查看（文件头 + 查看器）。
+  Widget _fileBody(GhContent file, ThemeData theme) => Column(
         children: <Widget>[
           _buildFileHeader(file),
           Expanded(
@@ -826,7 +845,9 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
           ),
         ],
       );
-    }
+
+  /// 目录浏览（面包屑 + 筛选 + 列表 + 新建 FAB）。
+  Widget _browserBody(BuildContext context, ThemeData theme) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       // 「新建文件 / 目录」悬浮按钮：下滑收边（只露 1/4，点击弹出）、上滑弹回、近底部收起。
@@ -971,7 +992,10 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
                             isDirectory: entry.isDirectory,
                           );
                           return OgLReveal(
-                            delay: OgLAnim.staggerOf(context, index),
+                            // ★ AC-19：只有首屏前几行错峰（目录长列表其余静态上屏）。
+                            delay: index < _kStaggerRows
+                                ? OgLAnim.staggerOf(context, index)
+                                : null,
                             allowBlur: index < 6,
                             child: OgLListRow(
                               leading: OgLTonalIcon(

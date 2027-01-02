@@ -193,6 +193,25 @@ class OgLRepoGitAvatar extends StatelessWidget {
   }
 }
 
+/// 行入场错峰只给**首屏**前几行：其后（含分页追加）`delay: null` = 静态上屏。
+///
+/// 档位 ≥2 时 `OgLAnim.staggerOf` 会把超出上限的序号**钳到最大错峰**，
+/// 追加行因此整批"迟到"（v30 批5-C AC-19）。
+const int kRepoStaggerRows = 8;
+
+/// 骨架 / 错误 / 空态三态走统一的淡入切换（与 `AsyncView._animatedState`
+/// 同口径）；数据态**不**经过它（避免 `Stack` 与无界高度打架）。
+///
+/// 档位 0 / 系统「减少动效」时直接返回子控件（零时长）。
+Widget _pagedStateSwitch(BuildContext context, String state, Widget child) {
+  if (!OgLAnim.enabled(context)) {
+    return child;
+  }
+  return OgLSurfaceSwitch(
+    child: KeyedSubtree(key: ValueKey<String>(state), child: child),
+  );
+}
+
 /// 分页列表体：骨架 / 错误 / 空态 / 加载更多 / 下拉刷新 / 自动翻页。
 Widget repoPagedBody<T>(
   BuildContext context,
@@ -208,12 +227,16 @@ Widget repoPagedBody<T>(
   if (paged.items.isEmpty && paged.loading) {
     // 批 1b：列表首屏加载骨架化（与最终行同形）。
     // 真实行 = OgLMd3Row（头像 40 圆 + 标题 + 副标题 + 箭头），行高 72。
-    return const Align(
-      alignment: Alignment.topCenter,
-      child: OgLAsyncSkeleton(
-        rows: 4,
-        showLeading: true,
-        leadingRadius: OgLRadius.cPill,
+    return _pagedStateSwitch(
+      context,
+      'loading',
+      const Align(
+        alignment: Alignment.topCenter,
+        child: OgLAsyncSkeleton(
+          rows: 4,
+          showLeading: true,
+          leadingRadius: OgLRadius.cPill,
+        ),
       ),
     );
   }
@@ -227,13 +250,21 @@ Widget repoPagedBody<T>(
   //   仍是整页错误面板。
   final bool hasRows = paged.items.isNotEmpty;
   if (paged.error != null && !hasRows) {
-    return OgLAsyncErrorPane(message: paged.error!, onRetry: paged.refresh);
+    return _pagedStateSwitch(
+      context,
+      'error',
+      OgLAsyncErrorPane(message: paged.error!, onRetry: paged.refresh),
+    );
   }
   if (!hasRows) {
-    return OgLAsyncEmptyPane(
-      icon: emptyIcon,
-      text: emptyText,
-      action: emptyAction,
+    return _pagedStateSwitch(
+      context,
+      'empty',
+      OgLAsyncEmptyPane(
+        icon: emptyIcon,
+        text: emptyText,
+        action: emptyAction,
+      ),
     );
   }
   final Widget listView = ListView.separated(
@@ -260,7 +291,8 @@ Widget repoPagedBody<T>(
         );
       }
       return OgLReveal(
-        delay: OgLAnim.staggerOf(context, index),
+        delay:
+            index < kRepoStaggerRows ? OgLAnim.staggerOf(context, index) : null,
         allowBlur: index < 6,
         child: itemBuilder(context, list[index], index),
       );

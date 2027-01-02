@@ -248,10 +248,22 @@ class _GistDetailPageState extends State<GistDetailPage> {
                         border: OutlineInputBorder(),
                       ),
                     ),
-                    if (err != null) ...<Widget>[
-                      const SizedBox(height: OgLSpace.sm),
-                      OgLFormErrorCard(err!),
-                    ],
+                    // ★ 批5-A（AA-26）：校验错误条此前凭空插入 → 弹层高度
+                    //   瞬跳。`AnimatedSize` 让错误槽高度走档位表（档位 0 即
+                    //   今天的瞬时表现）。
+                    AnimatedSize(
+                      duration: OgLAnim.fast(context),
+                      curve: OgLAnim.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: err == null
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.only(
+                                top: OgLSpace.sm,
+                              ),
+                              child: OgLFormErrorCard(err!),
+                            ),
+                    ),
                   ],
                 ),
               ),
@@ -475,7 +487,23 @@ class _GistDetailPageState extends State<GistDetailPage> {
               ),
               actions: <Widget>[
                 IconButton(
-                  icon: const Icon(OgLIcons.delete),
+                  // ★ 批5-A（AA-25）：删除要两跳网络请求，此前 `_busy` 只把
+                  //   按钮置灰、零反馈；忙碌时图标位换成行内 spinner
+                  //   （两子项同尺寸，应用栏不会跳）。
+                  icon: OgLSurfaceSwitch(
+                    child: KeyedSubtree(
+                      key: ValueKey<String>(
+                        _busy ? 'gist-del-busy' : 'gist-del-idle',
+                      ),
+                      child: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: OgLInlineSpinner(),
+                            )
+                          : const Icon(OgLIcons.delete),
+                    ),
+                  ),
                   tooltip: _t('deleteTitle'),
                   onPressed: _busy ? null : _deleteGist,
                 ),

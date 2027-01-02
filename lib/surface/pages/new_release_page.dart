@@ -19,6 +19,7 @@ import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
@@ -275,13 +276,28 @@ class _NewReleasePageState extends State<NewReleasePage> {
                 // ★ 固定槽位（不是 `if ...`）：提交错误出现时后续子项下标必须
                 //   保持不变，否则包在 `OgLRevealList` 里的主按钮会被当成新项
                 //   重播一次入场。
-                if (_form.submitError == null)
-                  const SizedBox.shrink()
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: OgLSpace.md),
-                    child: OgLFormErrorCard(_form.submitError!),
+                // ★ v30 批5-B（AB-19）：槽位此前硬换（`SizedBox.shrink` ↔ 卡片）；
+                //   现在槽外 `AnimatedSize` 平滑长高、槽内淡入（档位 0 瞬时）。
+                AnimatedSize(
+                  duration: OgLAnim.medium(context),
+                  curve: OgLAnim.curve(context),
+                  alignment: Alignment.topCenter,
+                  child: AnimatedSwitcher(
+                    duration: OgLAnim.fast(context),
+                    switchInCurve: OgLAnim.curve(context),
+                    switchOutCurve: OgLAnim.curve(context),
+                    child: _form.submitError == null
+                        ? const SizedBox(
+                            key: ValueKey<String>('submit-error-none'),
+                            width: double.infinity,
+                          )
+                        : Padding(
+                            key: const ValueKey<String>('submit-error-on'),
+                            padding: const EdgeInsets.only(top: OgLSpace.md),
+                            child: OgLFormErrorCard(_form.submitError!),
+                          ),
                   ),
+                ),
                 const SizedBox(height: OgLSpace.lg),
                 // 「发布」按钮跟着滚动"让路"：下滑时向屏外收起（只露约 1/4，点击即弹回），
                 // 上滑自动完全弹回。
@@ -295,9 +311,43 @@ class _NewReleasePageState extends State<NewReleasePage> {
                   bottomReserve: 0,
                   child: SizedBox(
                     width: double.infinity,
+                    // ★ v30 批5-B（AB-21）：提交中此前只有文案变化（无进度
+                    //   指示、无过渡）；现在补行内转圈 + 两态淡入。
                     child: FilledButton(
                       onPressed: busy ? null : _submit,
-                      child: Text(busy ? _t('publishing') : _t('publish')),
+                      child: AnimatedSwitcher(
+                        duration: OgLAnim.fast(context),
+                        switchInCurve: OgLAnim.curve(context),
+                        switchOutCurve: OgLAnim.curve(context),
+                        layoutBuilder:
+                            (Widget? current, List<Widget> previous) => Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            ...previous,
+                            if (current != null) current,
+                          ],
+                        ),
+                        child: busy
+                            ? Row(
+                                key: const ValueKey<String>('busy'),
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const SizedBox(
+                                    width: OgLIconSize.sm,
+                                    height: OgLIconSize.sm,
+                                    child: OgLInlineSpinner(
+                                      size: OgLIconSize.sm,
+                                    ),
+                                  ),
+                                  const SizedBox(width: OgLSpace.sm),
+                                  Text(_t('publishing')),
+                                ],
+                              )
+                            : Text(
+                                _t('publish'),
+                                key: const ValueKey<String>('idle'),
+                              ),
+                      ),
                     ),
                   ),
                 ),

@@ -470,10 +470,18 @@ class _LoginPageState extends State<LoginPage> {
                     color: cs.onSurfaceVariant.withValues(alpha: 0.75),
                   ),
                   prefixIcon: const Icon(OgLIcons.key),
+                  // ★ v30 批5-B（AB-23）：明文/密文图标此前硬换（`obscureText`
+                  //   本身按「不该加动画」保持硬切，只给图标加档位化淡入）。
                   suffixIcon: IconButton(
-                    icon: Icon(_obscure
-                        ? OgLIcons.visibility
-                        : OgLIcons.visibilityOff),
+                    icon: AnimatedSwitcher(
+                      duration: OgLAnim.fast(context),
+                      switchInCurve: OgLAnim.curve(context),
+                      switchOutCurve: OgLAnim.curve(context),
+                      child: Icon(
+                        _obscure ? OgLIcons.visibility : OgLIcons.visibilityOff,
+                        key: ValueKey<bool>(_obscure),
+                      ),
+                    ),
                     tooltip: _obscure
                         ? OgLI18n.instance.t('login', 'showToken')
                         : OgLI18n.instance.t('login', 'hideToken'),
@@ -495,47 +503,123 @@ class _LoginPageState extends State<LoginPage> {
                 },
               ),
               const SizedBox(height: OgLSpace.md),
+              // ★ v30 批5-B（AB-22）：提交中此前是「spinner 行 ↔ 文案」整块硬换；
+              //   现在两态淡入淡出（档位 0 瞬时）。按钮占满整行宽（ListView 的
+              //   紧约束），宽度不会因两态文案长度不同而跳。
               FilledButton(
                 onPressed: _busy || !_canSubmit ? null : _login,
-                child: _busy
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: OgLInlineSpinner(),
-                          ),
-                          SizedBox(width: OgLSpace.sm),
-                          Text(OgLI18n.instance.t('login', 'verifying')),
-                        ],
-                      )
-                    : Text(OgLI18n.instance.t('login', 'signIn')),
+                child: AnimatedSwitcher(
+                  duration: OgLAnim.fast(context),
+                  switchInCurve: OgLAnim.curve(context),
+                  switchOutCurve: OgLAnim.curve(context),
+                  layoutBuilder: (Widget? current, List<Widget> previous) =>
+                      Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      ...previous,
+                      if (current != null) current,
+                    ],
+                  ),
+                  child: _busy
+                      ? Row(
+                          key: const ValueKey<String>('login-busy'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: OgLInlineSpinner(),
+                            ),
+                            SizedBox(width: OgLSpace.sm),
+                            Text(OgLI18n.instance.t('login', 'verifying')),
+                          ],
+                        )
+                      : Text(
+                          OgLI18n.instance.t('login', 'signIn'),
+                          key: const ValueKey<String>('login-idle'),
+                        ),
+                ),
               ),
-              if (_phase.isNotEmpty) ...<Widget>[
-                const SizedBox(height: OgLSpace.sm),
-                Text(_phase, style: Theme.of(context).textTheme.bodySmall),
-              ],
+              // ★ v30 批5-B（AB-22）：以下四处（阶段文案 / 取消按钮 / 错误卡 /
+              //   OAuth 错误）此前都是裸条件直接插进 `ListView.children` ——
+              //   出现/消失时列表下方整体下移。现在各自占**固定槽位**（空态用
+              //   `SizedBox(width: double.infinity)` 保住宽度，高度收拢），
+              //   槽内走档位化过渡。`_phase` 是高频文案刷新，只做淡入（不
+              //   AnimatedSize，避免"呼吸"感）。
+              AnimatedSwitcher(
+                duration: OgLAnim.fast(context),
+                switchInCurve: OgLAnim.curve(context),
+                switchOutCurve: OgLAnim.curve(context),
+                layoutBuilder: (Widget? current, List<Widget> previous) =>
+                    Stack(
+                  alignment: Alignment.topCenter,
+                  children: <Widget>[
+                    ...previous,
+                    if (current != null) current,
+                  ],
+                ),
+                child: _phase.isEmpty
+                    ? const SizedBox.shrink(key: ValueKey<String>('phase-none'))
+                    : Padding(
+                        key: const ValueKey<String>('phase-on'),
+                        padding: const EdgeInsets.only(top: OgLSpace.sm),
+                        child: Text(
+                          _phase,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+              ),
               // ★ 1批B P1-1：浏览器授权等待期间允许取消（否则关掉标签页会
               //   把登录页锁到超时）。
-              if (_activeOAuthFlow != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.sm),
-                TextButton(
-                  onPressed: () => _activeOAuthFlow?.cancel(),
-                  child: Text(OgLI18n.instance.t('common', 'cancel')),
-                ),
-              ],
-              if (_error != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.md),
-                OgLFormErrorCard(
-                  // 错误详情：保留原始异常 + 引导去「关于」页复制。
-                  OgLI18n.instance.t(
-                    'login',
-                    'errorDetail',
-                    args: <String, String>{'error': _error ?? ''},
+              AnimatedSize(
+                duration: OgLAnim.fast(context),
+                curve: OgLAnim.curve(context),
+                alignment: Alignment.topCenter,
+                child: _activeOAuthFlow == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(top: OgLSpace.sm),
+                        child: TextButton(
+                          onPressed: () => _activeOAuthFlow?.cancel(),
+                          child: Text(OgLI18n.instance.t('common', 'cancel')),
+                        ),
+                      ),
+              ),
+              AnimatedSize(
+                duration: OgLAnim.medium(context),
+                curve: OgLAnim.curve(context),
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: OgLAnim.fast(context),
+                  switchInCurve: OgLAnim.curve(context),
+                  switchOutCurve: OgLAnim.curve(context),
+                  layoutBuilder: (Widget? current, List<Widget> previous) =>
+                      Stack(
+                    alignment: Alignment.topCenter,
+                    children: <Widget>[
+                      ...previous,
+                      if (current != null) current,
+                    ],
                   ),
+                  child: _error == null
+                      ? const SizedBox(
+                          key: ValueKey<String>('error-none'),
+                          width: double.infinity,
+                        )
+                      : Padding(
+                          key: const ValueKey<String>('error-on'),
+                          padding: const EdgeInsets.only(top: OgLSpace.md),
+                          child: OgLFormErrorCard(
+                            // 错误详情：保留原始异常 + 引导去「关于」页复制。
+                            OgLI18n.instance.t(
+                              'login',
+                              'errorDetail',
+                              args: <String, String>{'error': _error ?? ''},
+                            ),
+                          ),
+                        ),
                 ),
-              ],
+              ),
               // ── OAuth App 标准 Web Flow（Client ID/Secret 未注入时整块隐藏）──
               if (kOgLGitHubClientId.isNotEmpty &&
                   kOgLGitHubClientSecret.isNotEmpty) ...<Widget>[
@@ -560,16 +644,40 @@ class _LoginPageState extends State<LoginPage> {
                   icon: const Icon(OgLIcons.openExternal),
                   label: Text(OgLI18n.instance.t('login', 'oauthButton')),
                 ),
-                if (_oauthError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: OgLSpace.md),
-                    child: Text(
-                      _oauthError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                // ★ v30 批5-B（AB-22）：OAuth 错误同样占固定槽位 + 档位化过渡。
+                AnimatedSize(
+                  duration: OgLAnim.medium(context),
+                  curve: OgLAnim.curve(context),
+                  alignment: Alignment.topCenter,
+                  child: AnimatedSwitcher(
+                    duration: OgLAnim.fast(context),
+                    switchInCurve: OgLAnim.curve(context),
+                    switchOutCurve: OgLAnim.curve(context),
+                    layoutBuilder: (Widget? current, List<Widget> previous) =>
+                        Stack(
+                      alignment: Alignment.topCenter,
+                      children: <Widget>[
+                        ...previous,
+                        if (current != null) current,
+                      ],
                     ),
+                    child: _oauthError == null
+                        ? const SizedBox(
+                            key: ValueKey<String>('oauth-error-none'),
+                            width: double.infinity,
+                          )
+                        : Padding(
+                            key: const ValueKey<String>('oauth-error-on'),
+                            padding: const EdgeInsets.only(top: OgLSpace.md),
+                            child: Text(
+                              _oauthError!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
                   ),
+                ),
               ],
             ],
           )),

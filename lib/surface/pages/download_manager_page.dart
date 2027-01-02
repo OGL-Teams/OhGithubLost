@@ -297,30 +297,39 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
           // 下载失败 / 校验未完成 / 完成都经它落地；空时零高度。
           IxNoticeStrip.of(surface),
           // 撤销条：移除后立刻出现，点一下把任务放回列表。
+          // ★ 批5-A（AA-15）：出现时此前是凭空插入（零过渡）。用 `OgLReveal`
+          //   按「被移除的任务 id」为键淡入一次；同一任务的条重建不重播。
+          //   注意：本文件被 `test/surface/download_page_enhancements_test.dart`
+          //   明禁隐式尺寸动效组件（与 motion_audit 同源纪律），因此**不做高度
+          //   收拢** —— 收拢需尺寸过渡组件，留待下一批裁决。
           if (_lastRemoved != null)
-            Material(
-              color: theme.colorScheme.secondaryContainer,
-              child: ListTile(
-                dense: true,
-                leading: Icon(
-                  OgLIcons.undo,
-                  size: OgLIconSize.md,
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-                title: Text(
-                  _t('removedItem', {'name': _lastRemoved!.fileName}),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
+            OgLReveal(
+              key: ValueKey<String>('dl-undo-${_lastRemoved!.id}'),
+              delay: Duration.zero,
+              child: Material(
+                color: theme.colorScheme.secondaryContainer,
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(
+                    OgLIcons.undo,
+                    size: OgLIconSize.md,
                     color: theme.colorScheme.onSecondaryContainer,
                   ),
-                ),
-                trailing: TextButton(
-                  onPressed: _undoRemove,
-                  child: Text(
-                    _t('undoRemove'),
+                  title: Text(
+                    _t('removedItem', {'name': _lastRemoved!.fileName}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                  trailing: TextButton(
+                    onPressed: _undoRemove,
+                    child: Text(
+                      _t('undoRemove'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
@@ -333,42 +342,56 @@ class _DownloadManagerPageState extends State<DownloadManagerPage> {
                 //   （子节点槽位），**不是** listenable 的当前值 —— 后者是
                 //   `ValueListenableBuilder` 的行为。这里必须自己从桥读快照。
                 final List<IxDownloadTask> tasks = surface.downloadTasks;
+                // ★ 批5-A（AA-16）：注释一直写着「带切换淡入」，但代码是
+                //   裸 return —— 空态 ↔ 列表之间是硬切。两态包进
+                //   `OgLSurfaceSwitch`（键只区分两态；本页 5Hz 重建时键
+                //   不变 → 不重播、不丢滚动位置）。
                 if (tasks.isEmpty) {
                   // 统一空态组件（与其它页面同结构/同字阶/带切换淡入）。
-                  return OgLAsyncEmptyPane(
-                    icon: OgLIcons.downloadOutlined,
-                    text: _t('empty'),
-                    subtitle: _t('emptyHint'),
-                    // 列表类页面：空态置顶（下方留白不再"悬空居中"）。
-                    // 不挂 CTA：本页没有可用的「去发现」现成文案键（本轮不新增 i18n 键）。
-                    topAligned: true,
+                  return OgLSurfaceSwitch(
+                    child: KeyedSubtree(
+                      key: const ValueKey<String>('dl-empty'),
+                      child: OgLAsyncEmptyPane(
+                        icon: OgLIcons.downloadOutlined,
+                        text: _t('empty'),
+                        subtitle: _t('emptyHint'),
+                        // 列表类页面：空态置顶（下方留白不再"悬空居中"）。
+                        // 不挂 CTA：本页没有可用的「去发现」现成文案键（本轮不新增 i18n 键）。
+                        topAligned: true,
+                      ),
+                    ),
                   );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(OgLSpace.lg),
-                  itemCount: tasks.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const SizedBox(height: OgLSpace.sm),
-                  itemBuilder: (BuildContext context, int index) {
-                    // 重建期间 tasks 可能已变短，越界兜底。
-                    if (index < 0 || index >= tasks.length) {
-                      return const SizedBox.shrink();
-                    }
-                    final IxDownloadTask task = tasks[index];
-                    // ★ B1：稳定 Key —— 新任务永远插在索引 0、旧行整体后移；
-                    //   没有 Key 时 Flutter 按位置复用 Element，行的
-                    //   `_shown/_settled` 与进度条 Tween 会挂到别人的任务上
-                    //   （新下载一出来就"80%"）。Key 绑任务 id 即可根治。
-                    return OgLReveal(
-                      key: ValueKey<String>('dl-${task.id}'),
-                      delay: OgLAnim.staggerOf(context, index),
-                      allowBlur: index < 6,
-                      // ★ B13：每 200ms 全列表重建，单卡重绘隔离在自有图层内。
-                      child: RepaintBoundary(
-                        child: _taskCard(context, theme, task),
-                      ),
-                    );
-                  },
+                return OgLSurfaceSwitch(
+                  child: KeyedSubtree(
+                    key: const ValueKey<String>('dl-list'),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.all(OgLSpace.lg),
+                      itemCount: tasks.length,
+                      separatorBuilder: (BuildContext context, int index) =>
+                          const SizedBox(height: OgLSpace.sm),
+                      itemBuilder: (BuildContext context, int index) {
+                        // 重建期间 tasks 可能已变短，越界兜底。
+                        if (index < 0 || index >= tasks.length) {
+                          return const SizedBox.shrink();
+                        }
+                        final IxDownloadTask task = tasks[index];
+                        // ★ B1：稳定 Key —— 新任务永远插在索引 0、旧行整体后移；
+                        //   没有 Key 时 Flutter 按位置复用 Element，行的
+                        //   `_shown/_settled` 与进度条 Tween 会挂到别人的任务上
+                        //   （新下载一出来就"80%"）。Key 绑任务 id 即可根治。
+                        return OgLReveal(
+                          key: ValueKey<String>('dl-${task.id}'),
+                          delay: OgLAnim.staggerOf(context, index),
+                          allowBlur: index < 6,
+                          // ★ B13：每 200ms 全列表重建，单卡重绘隔离在自有图层内。
+                          child: RepaintBoundary(
+                            child: _taskCard(context, theme, task),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 );
               },
             ),

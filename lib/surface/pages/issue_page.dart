@@ -154,6 +154,29 @@ class _IssuePageState extends State<IssuePage> {
   final ScrollController _scroll = ScrollController();
   bool _posting = false;
 
+  /// 评论增删改的过渡账本（★ v30 批5-B · AB-12）：删除先收拢再 `load()`；
+  /// 新增 / 被编辑的 id 播一次入场淡入，播完即撤（滚动回收不重播）。
+  final Set<int> _collapsingComments = <int>{};
+  final Set<int> _freshComments = <int>{};
+
+  /// 把 [ids] 记入 [_freshComments]，播完一次入场后清掉。
+  void _markFresh(Set<int> ids) {
+    if (ids.isEmpty || !mounted) {
+      return;
+    }
+    final Duration reveal = OgLAnim.medium(context);
+    _freshComments
+      ..clear()
+      ..addAll(ids);
+    unawaited(
+      Future<void>.delayed(reveal, () {
+        if (mounted) {
+          setState(_freshComments.clear);
+        }
+      }),
+    );
+  }
+
   /// 当前登录名（从登录态懒取；取不到视为游客，按空串处理）。
   String _viewerLogin = '';
 
@@ -282,6 +305,18 @@ class _IssuePageState extends State<IssuePage> {
     );
     _comments = controller;
     return controller;
+  }
+
+  /// 当前已加载评论的 id 集合（★ v30 批5-B · AB-12：刷新前后做 id 差集，
+  /// 找出新增 / 被编辑的那条来做入场过渡）。
+  Set<int> _commentIds() {
+    final List<Map<String, dynamic>>? data = _commentsC().data;
+    if (data == null) {
+      return <int>{};
+    }
+    return <int>{
+      for (final Map<String, dynamic> c in data) ghInt(c, 'id'),
+    };
   }
 
   Future<List<Map<String, dynamic>>> _allComments() async {
@@ -992,6 +1027,16 @@ class _IssuePageState extends State<IssuePage> {
           Navigator.of(dialogContext).pop(true);
         }
         await _commentsC().load();
+        // ★ v30 批5-B（AB-12）：被编辑的那条刷新后淡入一次（正文换字有过渡）。
+        if (mounted) {
+          final Set<int> edited = <int>{commentId};
+          setState(() {
+            _freshComments
+              ..clear()
+              ..addAll(edited);
+          });
+          _markFresh(edited);
+        }
       }
     }
 
@@ -1034,8 +1079,15 @@ class _IssuePageState extends State<IssuePage> {
       if (!mounted) return;
       setState(() {
         _commentCount = _commentCount > 0 ? _commentCount - 1 : 0;
+        // ★ v30 批5-B（AB-12）：被删的那条先收拢（档位时长，档位 0 为 0），
+        //   收拢完再整表刷新 —— 此前是"啪"地消失。
+        _collapsingComments.add(commentId);
       });
       OgLNotifier.of(context).info(_t('commentDeleted'));
+      await Future<void>.delayed(OgLAnim.medium(context));
+      if (!mounted) return;
+      // 不 setState：紧接着的 load() 会把这一行从数据里去掉。
+      _collapsingComments.remove(commentId);
       await _commentsC().load();
     }
   }
@@ -1130,9 +1182,21 @@ class _IssuePageState extends State<IssuePage> {
         return;
       }
       _comment.clear();
+      // ★ v30 批5-B（AB-12）：发表前先记下已有评论 id，刷新后按 id 差集找出
+      //   新增的那条，给它一次入场淡入（此前是整表重建、新评论"啪"地出现）。
+      final Set<int> before = _commentIds();
       await _commentsC().load();
       if (!mounted) return;
-      setState(() => _commentCount++);
+      final Set<int> fresh = _commentIds().difference(before);
+      setState(() {
+        _commentCount++;
+        _freshComments
+          ..clear()
+          ..addAll(fresh);
+      });
+      if (fresh.isNotEmpty) {
+        _markFresh(fresh);
+      }
       OgLNotifier.of(context).info(_t('commentPosted'));
     } catch (error) {
       OgLAppLog.instance.add(
@@ -1230,15 +1294,38 @@ class _IssuePageState extends State<IssuePage> {
         actions: <Widget>[
           // 写操作异步期的页面级进度（锁/删评/开关等确认型写用；
           // 编辑/标签/指派/编评四类还在对话框内原地显示 spinner，F-01）。
-          if (_busy)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: OgLSpace.sm),
-              child: SizedBox(
-                width: OgLIconSize.sm,
-                height: OgLIconSize.sm,
-                child: OgLInlineSpinner(),
-              ),
+          // ★ v30 批5-B（AB-14）：此前 `if (_busy)` 硬插 / 硬删（标题栏右侧
+          //   控件会左右跳）；现在档位化淡入淡出 + 宽度收拢（档位 0 瞬时）。
+          AnimatedSwitcher(
+            duration: OgLAnim.fast(context),
+            switchInCurve: OgLAnim.curve(context),
+            switchOutCurve: OgLAnim.curve(context),
+            transitionBuilder: (Widget child, Animation<double> animation) =>
+                SizeTransition(
+              sizeFactor: animation,
+              axis: Axis.horizontal,
+              axisAlignment: 1,
+              child: FadeTransition(opacity: animation, child: child),
             ),
+            layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                ...previous,
+                if (current != null) current,
+              ],
+            ),
+            child: _busy
+                ? const Padding(
+                    key: ValueKey<String>('busy-spinner'),
+                    padding: EdgeInsets.symmetric(horizontal: OgLSpace.sm),
+                    child: SizedBox(
+                      width: OgLIconSize.sm,
+                      height: OgLIconSize.sm,
+                      child: OgLInlineSpinner(),
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey<String>('busy-none')),
+          ),
           if (canWrite)
             IconButton(
               icon: const Icon(OgLIcons.moreVert),
@@ -1279,9 +1366,25 @@ class _IssuePageState extends State<IssuePage> {
                     const SizedBox(height: OgLSpace.sm),
                     Row(
                       children: <Widget>[
-                        OgLStatusPill(
-                          open ? _t('openNow') : _t('closed'),
-                          tone: open ? OgLTone.primary : OgLTone.neutral,
+                        // ★ v30 批5-B（AB-15）：关闭 / 重开后状态药丸此前文案与
+                        //   色调同时硬换；现在两态淡入淡出（档位 0 瞬时）。
+                        AnimatedSwitcher(
+                          duration: OgLAnim.fast(context),
+                          switchInCurve: OgLAnim.curve(context),
+                          switchOutCurve: OgLAnim.curve(context),
+                          layoutBuilder:
+                              (Widget? current, List<Widget> previous) => Stack(
+                            alignment: Alignment.centerLeft,
+                            children: <Widget>[
+                              ...previous,
+                              if (current != null) current,
+                            ],
+                          ),
+                          child: OgLStatusPill(
+                            open ? _t('openNow') : _t('closed'),
+                            key: ValueKey<bool>(open),
+                            tone: open ? OgLTone.primary : OgLTone.neutral,
+                          ),
                         ),
                         const SizedBox(width: OgLSpace.sm),
                         Expanded(
@@ -1303,49 +1406,94 @@ class _IssuePageState extends State<IssuePage> {
                     const SizedBox(height: OgLSpace.sm),
                     // 批 1 · A 席 P1-5：标签 / 指派 / 开关都已在 AppBar
                     // 更多操作里，头部只留一行摘要，评论更早进入首屏。
-                    _metaSummaryRow(theme, open),
-                    // 里程碑：仅在数据里带 milestone 时展示，缺口不占位。
-                    if (_issue['milestone']
-                        case final Map<Object?, Object?> milestone)
-                      ..._milestoneRows(theme, milestone),
-                    const SizedBox(height: OgLSpace.md),
-                    if (body.trim().isNotEmpty)
-                      Card(
-                        elevation: 0,
-                        color: theme.colorScheme.surfaceContainerLow,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: OgLRadius.cMd,
+                    // ★ v30 批5-B（AB-15）：摘要行（标签 N · 指派 N · 已锁定）
+                    //   此前是整串硬换；按内容 key 做档位化淡入。
+                    AnimatedSwitcher(
+                      duration: OgLAnim.fast(context),
+                      switchInCurve: OgLAnim.curve(context),
+                      switchOutCurve: OgLAnim.curve(context),
+                      layoutBuilder: (Widget? current, List<Widget> previous) =>
+                          Stack(
+                        alignment: Alignment.centerLeft,
+                        children: <Widget>[
+                          ...previous,
+                          if (current != null) current,
+                        ],
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey<String>(
+                          'meta-$open-${_labels.length}-${_assignees.length}-'
+                          '$_locked',
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(OgLSpace.md),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 160),
-                            child: SingleChildScrollView(
-                              child: ReadmeView(
-                                markdown: body,
-                                // 无分支信息：用 HEAD（GitHub 解析成默认分支），
-                                // 至少相对链接 / 锚点能打开而不是弹"链接无效"。
-                                linkBase: githubBlobBase(widget.fullName),
-                                // 正文里的相对图（`![](docs/a.png)`）按仓库 raw 取，
-                                // 否则一律退化成一串「（图：a.png）」文案。
-                                imageBase: githubRawBase(widget.fullName),
-                                onInvalidLink: (String m) =>
-                                    OgLNotifier.of(context).warning(m),
-                                onOpenLink: (Uri uri) {
-                                  // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
-                                  unawaited(openExternalLink(uri, tag: '议题'));
-                                },
-                                onOpenImage: (BuildContext ctx,
-                                        ReadmeImageSource source,
-                                        String alt,
-                                        String? tag) =>
-                                    showReadmeImageViewer(ctx,
-                                        source: source, alt: alt, heroTag: tag),
+                        child: _metaSummaryRow(theme, open),
+                      ),
+                    ),
+                    // 里程碑：仅在数据里带 milestone 时展示，缺口不占位。
+                    // ★ v30 批5-B（AB-17）：改为**固定槽位 + AnimatedSize**
+                    //   （此前条件插入：里程碑出现 / 消失时头部硬跳）。
+                    AnimatedSize(
+                      duration: OgLAnim.medium(context),
+                      curve: OgLAnim.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: switch (_issue['milestone']) {
+                        final Map<Object?, Object?> milestone => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: _milestoneRows(theme, milestone),
+                          ),
+                        _ => const SizedBox(width: double.infinity),
+                      },
+                    ),
+                    const SizedBox(height: OgLSpace.md),
+                    // ★ v30 批5-B（AB-17）：正文卡同样改为固定槽位 + 过渡
+                    //   （编辑成功把正文清空 / 首次回填时不再硬出现 / 硬消失）。
+                    AnimatedSize(
+                      duration: OgLAnim.medium(context),
+                      curve: OgLAnim.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: body.trim().isEmpty
+                          ? const SizedBox(width: double.infinity)
+                          : Card(
+                              elevation: 0,
+                              color: theme.colorScheme.surfaceContainerLow,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: OgLRadius.cMd,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(OgLSpace.md),
+                                child: ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxHeight: 160),
+                                  child: SingleChildScrollView(
+                                    child: ReadmeView(
+                                      markdown: body,
+                                      // 无分支信息：用 HEAD（GitHub 解析成默认分支），
+                                      // 至少相对链接 / 锚点能打开而不是弹"链接无效"。
+                                      linkBase: githubBlobBase(widget.fullName),
+                                      // 正文里的相对图（`![](docs/a.png)`）按仓库 raw 取，
+                                      // 否则一律退化成一串「（图：a.png）」文案。
+                                      imageBase: githubRawBase(widget.fullName),
+                                      onInvalidLink: (String m) =>
+                                          OgLNotifier.of(context).warning(m),
+                                      onOpenLink: (Uri uri) {
+                                        // i18n-allow: 日志领域标签（开发者上下文，非界面文案）
+                                        unawaited(
+                                            openExternalLink(uri, tag: '议题'));
+                                      },
+                                      onOpenImage: (BuildContext ctx,
+                                              ReadmeImageSource source,
+                                              String alt,
+                                              String? tag) =>
+                                          showReadmeImageViewer(ctx,
+                                              source: source,
+                                              alt: alt,
+                                              heroTag: tag),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
+                    ),
                     const SizedBox(height: OgLSpace.sm),
                     const Divider(height: 1),
                     const SizedBox(height: OgLSpace.md),
@@ -1384,18 +1532,38 @@ class _IssuePageState extends State<IssuePage> {
                 int index,
               ) {
                 final Map<String, dynamic> comment = comments[index];
+                final int commentId = ghInt(comment, 'id');
+                final bool collapsing = _collapsingComments.contains(commentId);
+                Widget card = OgLIssueCommentCard(
+                  comment: comment,
+                  // 评论正文同样按仓库 raw 解析相对图（分支未知 → HEAD）。
+                  imageBase: githubRawBase(widget.fullName),
+                  isMine: ghLogin(comment) == _viewerLogin &&
+                      _viewerLogin.isNotEmpty,
+                  canManage: canWrite ||
+                      (_viewerLogin.isNotEmpty &&
+                          ghLogin(comment) == _viewerLogin),
+                  onMenu: () => unawaited(_showCommentActions(comment)),
+                );
+                // ★ v30 批5-B（AB-12）：新增 / 被编辑的评论淡入一次
+                //   （`_freshComments` 播完即撤，滚动回收不会重播）。
+                if (_freshComments.contains(commentId)) {
+                  card = OgLReveal(
+                    delay: OgLAnim.staggerOf(context, 0),
+                    child: card,
+                  );
+                }
                 return KeyedSubtree(
-                  key: ValueKey<String>('comment-${ghInt(comment, 'id')}'),
-                  child: OgLIssueCommentCard(
-                    comment: comment,
-                    // 评论正文同样按仓库 raw 解析相对图（分支未知 → HEAD）。
-                    imageBase: githubRawBase(widget.fullName),
-                    isMine: ghLogin(comment) == _viewerLogin &&
-                        _viewerLogin.isNotEmpty,
-                    canManage: canWrite ||
-                        (_viewerLogin.isNotEmpty &&
-                            ghLogin(comment) == _viewerLogin),
-                    onMenu: () => unawaited(_showCommentActions(comment)),
+                  key: ValueKey<String>('comment-$commentId'),
+                  // ★ v30 批5-B（AB-12）：删除中的那一行收拢到 0 高（收拢完
+                  //   页面再 `load()` 把它从数据里去掉）；档位 0 瞬时。
+                  child: AnimatedSize(
+                    duration: OgLAnim.medium(context),
+                    curve: OgLAnim.curve(context),
+                    alignment: Alignment.topCenter,
+                    child: collapsing
+                        ? const SizedBox(width: double.infinity)
+                        : card,
                   ),
                 );
               },
@@ -1425,12 +1593,44 @@ class _IssuePageState extends State<IssuePage> {
                     const SizedBox(height: OgLSpace.sm),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
+                      // ★ v30 批5-B（AB-13）：提交中此前只有文案变化（无 spinner、
+                      //   无过渡）；与 `new_issue` 对齐补行内转圈 + 两态淡入。
                       child: FilledButton(
                         onPressed: (_posting || _viewerLogin.isEmpty || _locked)
                             ? null
                             : _postComment,
-                        child: Text(
-                          _posting ? _t('posting') : _t('postComment'),
+                        child: AnimatedSwitcher(
+                          duration: OgLAnim.fast(context),
+                          switchInCurve: OgLAnim.curve(context),
+                          switchOutCurve: OgLAnim.curve(context),
+                          layoutBuilder:
+                              (Widget? current, List<Widget> previous) => Stack(
+                            alignment: Alignment.center,
+                            children: <Widget>[
+                              ...previous,
+                              if (current != null) current,
+                            ],
+                          ),
+                          child: _posting
+                              ? Row(
+                                  key: const ValueKey<String>('posting'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const SizedBox(
+                                      width: OgLIconSize.sm,
+                                      height: OgLIconSize.sm,
+                                      child: OgLInlineSpinner(
+                                        size: OgLIconSize.sm,
+                                      ),
+                                    ),
+                                    const SizedBox(width: OgLSpace.sm),
+                                    Text(_t('posting')),
+                                  ],
+                                )
+                              : Text(
+                                  _t('postComment'),
+                                  key: const ValueKey<String>('idle'),
+                                ),
                         ),
                       ),
                     ),

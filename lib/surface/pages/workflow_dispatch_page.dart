@@ -605,7 +605,15 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
           actions: <Widget>[
             TextButton(
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? _t('triggering') : _t('trigger')),
+              // ★ v30 批5-C（AC-26）：「触发 / 触发中」文案淡入切换（不硬换）。
+              child: OgLAnim.enabled(context)
+                  ? OgLSurfaceSwitch(
+                      child: KeyedSubtree(
+                        key: ValueKey<bool>(_busy),
+                        child: Text(_busy ? _t('triggering') : _t('trigger')),
+                      ),
+                    )
+                  : Text(_busy ? _t('triggering') : _t('trigger')),
             ),
           ],
         ),
@@ -692,7 +700,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                   ],
                 ),
                 const SizedBox(height: OgLSpace.sm),
-                ..._formSection(theme),
+                // ★ v30 批5-C（AC-25）：动态表单字段块作为**一个固定子项**整体
+                //   淡入切换（此前 `..._formSection(theme)` 摊进子项列表 →
+                //   字段硬出硬入，且后续子项下标漂移、被当成新项重播入场）。
+                _formSlot(theme),
                 const SizedBox(height: OgLSpace.lg),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
@@ -727,6 +738,27 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// 表单字段块的**固定槽位**：错误卡 / 加载中 / 无参数 / 字段列表作为一个
+  /// 子项整体淡入切换（AC-25）；档位 0 / 减少动效时直接返回内容。
+  Widget _formSlot(ThemeData theme) {
+    final Widget content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: _formSection(theme),
+    );
+    if (!OgLAnim.enabled(context)) {
+      return content;
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(
+        key: ValueKey<String>(
+          '${_selectedPath ?? ''}|${_loadingForm ? -1 : _formRequestId}'
+          '|${_formError != null}',
+        ),
+        child: content,
       ),
     );
   }

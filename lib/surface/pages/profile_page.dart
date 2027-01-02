@@ -658,10 +658,16 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Badge(
-                isLabelVisible: badge != null,
-                label: Text(badge ?? ''),
-                child: OgLTonalIcon(icon),
+              // ★ AC-11：草稿角标显隐淡入切换（不再硬显隐）。
+              OgLSurfaceSwitch(
+                child: KeyedSubtree(
+                  key: ValueKey<String?>(badge),
+                  child: Badge(
+                    isLabelVisible: badge != null,
+                    label: Text(badge ?? ''),
+                    child: OgLTonalIcon(icon),
+                  ),
+                ),
               ),
               const SizedBox(height: OgLSpace.sm),
               Text(
@@ -683,7 +689,11 @@ class _ProfilePageState extends State<ProfilePage> {
     final bool active = account.id == _activeId;
     return Padding(
       padding: const EdgeInsets.only(bottom: OgLSpace.sm),
-      child: Container(
+      // ★ v30 批5-C（AC-11）：当前账号的描边色 / 宽度不再硬跳 —— 走
+      //   `AnimatedContainer`（`OgLAnim.fast`，档位 0 瞬时到位）。
+      child: AnimatedContainer(
+        duration: OgLAnim.fast(context),
+        curve: OgLAnim.curve(context),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
           borderRadius: OgLRadius.cMd,
@@ -734,26 +744,36 @@ class _ProfilePageState extends State<ProfilePage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: active
-                ? IconButton(
-                    tooltip: _t('remove'),
-                    icon: Icon(OgLIcons.delete, color: scheme.onSurfaceVariant),
-                    onPressed: () => _remove(account),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      FilledButton.tonal(
-                        onPressed: () => _switchTo(account),
-                        child: Text(_t('switch')),
-                      ),
-                      IconButton(
+            // ★ v30 批5-C（AC-11）：`IconButton ↔ Row(切换 + 删除)` 不再整颗
+            //   替换 —— 按当前态 key 淡入切换（档位 0 瞬时）。
+            trailing: OgLSurfaceSwitch(
+              child: KeyedSubtree(
+                key: ValueKey<bool>(active),
+                child: active
+                    ? IconButton(
                         tooltip: _t('remove'),
-                        icon: const Icon(OgLIcons.delete),
+                        icon: Icon(
+                          OgLIcons.delete,
+                          color: scheme.onSurfaceVariant,
+                        ),
                         onPressed: () => _remove(account),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          FilledButton.tonal(
+                            onPressed: () => _switchTo(account),
+                            child: Text(_t('switch')),
+                          ),
+                          IconButton(
+                            tooltip: _t('remove'),
+                            icon: const Icon(OgLIcons.delete),
+                            onPressed: () => _remove(account),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+              ),
+            ),
             onTap: active ? null : () => _switchTo(account),
           ),
         ),

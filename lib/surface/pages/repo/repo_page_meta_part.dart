@@ -25,20 +25,35 @@ extension on _RepoPageState {
       'count': '${_repo.stars}',
     });
     final List<Widget> stats = <Widget>[
-      if (_lastCommitAt != null)
-        _metaStat(
-          theme,
-          icon: OgLIcons.commit,
-          text: _shortMetaDate(_lastCommitAt!),
-          semanticLabel: repoT('commits'),
-        ),
-      if (_latestReleaseTag.isNotEmpty)
-        _metaStat(
-          theme,
-          icon: OgLIcons.localOfferOutlined,
-          text: _shortReleaseTag(_latestReleaseTag),
-          semanticLabel: repoT('releases'),
-        ),
+      // ★ v30 批5-C（AC-14）：切分支时 `_clearRepoMeta()` 会先清掉这两个值 →
+      //   此前统计项「整块消失 → 数据回来再整块插入」，横幅宽度硬跳两次。
+      //   现在两个槽位常驻，内容按值换 key 淡入淡出（无值时 `SizedBox.shrink()`）；
+      //   档位 0 / 系统「减少动效」时仍是瞬时插拔（功能不变）。
+      _metaSlot(
+        state: _lastCommitAt == null
+            ? 'commit-none'
+            : 'commit-${_lastCommitAt!.millisecondsSinceEpoch}',
+        child: _lastCommitAt == null
+            ? null
+            : _metaStat(
+                theme,
+                icon: OgLIcons.commit,
+                text: _shortMetaDate(_lastCommitAt!),
+                semanticLabel: repoT('commits'),
+              ),
+      ),
+      _metaSlot(
+        state:
+            _latestReleaseTag.isEmpty ? 'rel-none' : 'rel-$_latestReleaseTag',
+        child: _latestReleaseTag.isEmpty
+            ? null
+            : _metaStat(
+                theme,
+                icon: OgLIcons.localOfferOutlined,
+                text: _shortReleaseTag(_latestReleaseTag),
+                semanticLabel: repoT('releases'),
+              ),
+      ),
       // 星标统计：点开「谁 star 了这个仓库」详情弹层（既有行为，保持不变）。
       _metaStat(
         theme,
@@ -132,6 +147,32 @@ extension on _RepoPageState {
     );
   }
 
+  /// 元信息条的条件槽：内容为空时渲染 `SizedBox.shrink()`；内容变化经
+  /// `OgLSurfaceSwitch` 淡入淡出（不再硬插 / 硬拔，见 AC-14）。
+  Widget _metaSlot({required String state, Widget? child}) {
+    final Widget content = child ?? const SizedBox.shrink();
+    if (!OgLAnim.enabled(context)) {
+      return content;
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(key: ValueKey<String>(state), child: content),
+    );
+  }
+
+  /// 统计图标：图标或颜色变化时经 `OgLSurfaceSwitch` 淡入（档位 0 直接返回）。
+  Widget _metaIcon(IconData icon, Color color) {
+    final Widget glyph = Icon(icon, size: OgLIconSize.xs, color: color);
+    if (!OgLAnim.enabled(context)) {
+      return glyph;
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(
+        key: ValueKey<int>(Object.hash(icon.codePoint, color)),
+        child: glyph,
+      ),
+    );
+  }
+
   /// 单个统计单元：图标 + 短值（无文字标签，词义走 [Semantics.label]）。
   ///
   /// [onTap] 非空时包 `InkWell` + `Semantics(button: true)`，可点区用胶囊圆角；
@@ -148,7 +189,8 @@ extension on _RepoPageState {
     final Widget body = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: OgLIconSize.xs, color: iconColor ?? accent),
+        // ★ v30 批5-C（AC-13）：星标态换图标 / 颜色时淡入切换（不硬跳）。
+        _metaIcon(icon, iconColor ?? accent),
         const SizedBox(width: OgLSpace.xxs),
         Text(
           text,

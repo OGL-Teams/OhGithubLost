@@ -53,6 +53,9 @@ const double _kAvatarBorder = 3;
 /// 封面装饰字形尺寸（巨大淡色图标）。
 const double _kCoverGlyph = 144;
 
+/// 行入场错峰只给首屏前几行：其后（含懒加载滚动进视口）静态上屏。
+const int _kStaggerRows = 8;
+
 /// 紧凑数字：星标 / 粉丝数在窄屏大字下不撑破统计格。
 String _compactCount(int n) {
   if (n < 0) {
@@ -664,7 +667,31 @@ class _UserPageState extends State<UserPage> {
   }
 
   /// 关注按钮区：主操作通栏胶囊；加载中禁用并转圈；失败给重试入口。
+  ///
+  /// ★ v30 批5-C（AC-06 / AC-07）：「未关注 / 已关注 / 进行中 / 失败 / 未知」
+  ///   五态此前是整颗 `FilledButton ↔ OutlinedButton` 互换 + 错误行硬插
+  ///   （按钮高度与整块高度都硬跳）。现在外层**常驻** `AnimatedSize` 负责
+  ///   高度收拢、内层 `OgLSurfaceSwitch` 按状态 key 淡入切换；M0 档两侧
+  ///   时长均为 0 → 瞬时静默换态（功能不变）。
   Widget _followArea(BuildContext context) {
+    final String key = !_followKnown
+        ? (_followError ? 'error' : 'unknown')
+        : 'known-${_following ? 'on' : 'off'}-${_followBusy ? 'busy' : 'idle'}';
+    return AnimatedSize(
+      duration: OgLAnim.medium(context),
+      curve: OgLAnim.curve(context),
+      alignment: Alignment.topCenter,
+      child: OgLSurfaceSwitch(
+        child: KeyedSubtree(
+          key: ValueKey<String>(key),
+          child: _followAreaBody(context),
+        ),
+      ),
+    );
+  }
+
+  /// [_followArea] 的状态体（按当前状态渲染按钮 / 错误行 / 空）。
+  Widget _followAreaBody(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     if (_followKnown) {
       final Widget content = _followBusy
@@ -1097,8 +1124,12 @@ class _UserPageState extends State<UserPage> {
               sliver: SliverList.builder(
                 itemCount: list.length,
                 // ★ 批2-B P1-7：仓库卡错峰入场（`staggerOf` 自带档位限项；模糊限前 6 张）。
+                // ★ v30 批5-C（AC-19）：只有首屏前几行错峰；滚动懒建的后继行
+                //   `delay: null` = 静态上屏（不再每次滚进视口都"迟到"重播）。
                 itemBuilder: (BuildContext context, int index) => OgLReveal(
-                  delay: OgLAnim.staggerOf(context, index),
+                  delay: index < _kStaggerRows
+                      ? OgLAnim.staggerOf(context, index)
+                      : null,
                   allowBlur: index < 6,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: OgLSpace.sm),

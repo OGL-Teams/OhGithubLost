@@ -42,7 +42,7 @@ BASELINE = {
     'lib/surface/pages/search_page.dart': (1987, 600),
     # v28.4：审计 B1 功能接线（里程碑选择器 + 指派人候选弹窗 +189 行）。
     # v28.5：里程碑 CRUD 弹窗接线（+47 行）。
-    'lib/surface/pages/issue_page.dart': (1627, 600),
+    'lib/surface/pages/issue_page.dart': (1647, 600),
     # audit15 批2A #2/#13：策略代次（在途旧策略解析不回写缓存）+ 明文 UDP /
     # IPv6 字面量地址过滤（与 DoH 同口径，+13 行）。
     'lib/base/net/net_dns.dart': (1298, 600),

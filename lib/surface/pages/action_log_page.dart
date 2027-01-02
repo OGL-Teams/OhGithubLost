@@ -414,26 +414,42 @@ class _ActionLogPageState extends State<ActionLogPage> {
               onChanged: (String value) => setState(() => _filter = value),
             ),
           ),
-          if (_searchOpen)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.md),
-              child: OgLLogSearchBar(
-                hintText: _t('searchLogHint'),
-                total: _search.total,
-                current: _search.total > 0 ? _searchIndex : 0,
-                onSubmit: _onSearchChanged,
-                onJump: _jumpTo,
-              ),
+          // ★ 批5-A（AA-04）：查找条 / 无命中提示此前直接插进 `Column`，
+          //   下方 `Expanded` 的列表被瞬时顶下去。两者合成一个条件子树，
+          //   外层 `AnimatedSize` 做高度让位（档位 0 即瞬时）。
+          AnimatedSize(
+            // 区块级展开/收起 → `medium`（docs/UI_GRADING.md §5.1）。
+            duration: OgLAnim.medium(context),
+            curve: OgLAnim.curve(context),
+            alignment: Alignment.topCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (_searchOpen)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: OgLSpace.md),
+                    child: OgLLogSearchBar(
+                      hintText: _t('searchLogHint'),
+                      total: _search.total,
+                      current: _search.total > 0 ? _searchIndex : 0,
+                      onSubmit: _onSearchChanged,
+                      onJump: _jumpTo,
+                    ),
+                  ),
+                if (_search.noHit)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: OgLSpace.md),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(_t('noLogMatch'),
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  ),
+              ],
             ),
-          if (_search.noHit)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: OgLSpace.md),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(_t('noLogMatch'),
-                    style: Theme.of(context).textTheme.bodySmall),
-              ),
-            ),
+          ),
           Expanded(
             child: AsyncView<Map<String, String>>(
               controller: _logsC(),
@@ -445,8 +461,15 @@ class _ActionLogPageState extends State<ActionLogPage> {
                         _filter.isEmpty ||
                         k.toLowerCase().contains(_filter.toLowerCase()))
                     .toList();
+                // ★ 批5-A（AA-03）：此前「无匹配空态 ↔ 结果列表」是硬切。
+                //   两态包进 `OgLSurfaceSwitch`（文中唯一的状态枚举 =
+                //   no-match / list），键只区分两态 —— 同一态内过滤词变化时
+                //   键不变 → 不重播、列表元素与滚动位置照常复用。
+                final String state;
+                final Widget data;
                 if (keys.isEmpty) {
-                  return OgLAsyncEmptyPane(
+                  state = 'no-match';
+                  data = OgLAsyncEmptyPane(
                     icon: OgLIcons.filterAltOffOutlined,
                     text: _t('noMatchingJob'),
                     action: TextButton(
@@ -456,22 +479,31 @@ class _ActionLogPageState extends State<ActionLogPage> {
                           .t('common', 'emptyActionClearFilter')),
                     ),
                   );
-                }
-                // 结论表：jobs 数据可用则对齐运行详情页；不可用则全按"未知"。
-                final Map<String, String> conclusions = <String, String>{};
-                final List<Map<String, dynamic>>? jobs = _jobsC().data;
-                if (jobs != null) {
-                  for (final Map<String, dynamic> job in jobs) {
-                    conclusions[ghStr(job, 'name')] = ghStr(job, 'conclusion');
+                } else {
+                  state = 'list';
+                  // 结论表：jobs 数据可用则对齐运行详情页；不可用则全按"未知"。
+                  final Map<String, String> conclusions = <String, String>{};
+                  final List<Map<String, dynamic>>? jobs = _jobsC().data;
+                  if (jobs != null) {
+                    for (final Map<String, dynamic> job in jobs) {
+                      conclusions[ghStr(job, 'name')] =
+                          ghStr(job, 'conclusion');
+                    }
                   }
+                  data = _JobGroupList(
+                    logs: logs,
+                    keys: keys,
+                    conclusions: conclusions,
+                    search: _search,
+                    searchIndex: _searchIndex,
+                    jumpToken: _jumpToken,
+                  );
                 }
-                return _JobGroupList(
-                  logs: logs,
-                  keys: keys,
-                  conclusions: conclusions,
-                  search: _search,
-                  searchIndex: _searchIndex,
-                  jumpToken: _jumpToken,
+                return OgLSurfaceSwitch(
+                  child: KeyedSubtree(
+                    key: ValueKey<String>(state),
+                    child: data,
+                  ),
                 );
               },
             ),
@@ -601,6 +633,10 @@ class _JobGroupListState extends State<_JobGroupList> {
       children: <Widget>[
         for (int i = 0; i < ordered.length; i++)
           OgLReveal(
+            // ★ 批5-A（AA-03）：稳定 Key = job 名。缺 Key 时过滤后同一位置换成
+            //   另一个 job，按位置复用的 `_shown/_settled` 会落到新卡上 →
+            //   瞬间换字；有了 Key，新命中的卡获得新 State，自动淡入一次。
+            key: ValueKey<String>('log-job-${ordered[i]}'),
             delay: OgLAnim.staggerOf(context, i),
             allowBlur: i < 6,
             child: _JobCard(

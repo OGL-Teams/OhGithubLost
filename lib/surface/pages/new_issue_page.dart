@@ -22,6 +22,7 @@ import '../view/page_kit.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/forms/og_l_form_error.dart';
 import '../view/widgets/forms/og_l_form_padding.dart';
 
 /// 取 `new_issue_page` 分片文案。
@@ -226,34 +227,85 @@ class _NewIssuePageState extends State<NewIssuePage> {
                     // ★ 固定槽位（不是 `if ...`）：提交错误出现时后续子项下标
                     //   必须保持不变，否则包在 `OgLRevealList` 里的提交按钮会
                     //   被当成新项重播一次入场。
-                    if (_form.submitError == null)
-                      const SizedBox.shrink()
-                    else
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton.icon(
-                          onPressed: busy ? null : _submit,
-                          icon: const Icon(OgLIcons.refresh),
-                          label: Text(_t('retry')),
-                        ),
+                    // ★ v30 批5-B（AB-20）：槽里此前**只显示「重试」按钮、不显示
+                    //   失败原因**（其它三页都是 `OgLFormErrorCard`）—— 失败原因
+                    //   看不到。现在与其它三页对齐：错误卡 + 重试（次按钮）。
+                    //   （AB-19）槽外 `AnimatedSize` 平滑长高、槽内淡入。
+                    AnimatedSize(
+                      duration: OgLAnim.medium(context),
+                      curve: OgLAnim.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: AnimatedSwitcher(
+                        duration: OgLAnim.fast(context),
+                        switchInCurve: OgLAnim.curve(context),
+                        switchOutCurve: OgLAnim.curve(context),
+                        child: _form.submitError == null
+                            ? const SizedBox(
+                                key: ValueKey<String>('submit-error-none'),
+                                width: double.infinity,
+                              )
+                            : Column(
+                                key: const ValueKey<String>('submit-error-on'),
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(top: OgLSpace.md),
+                                    child: OgLFormErrorCard(
+                                      _form.submitError!,
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: TextButton.icon(
+                                      onPressed: busy ? null : _submit,
+                                      icon: const Icon(OgLIcons.refresh),
+                                      label: Text(_t('retry')),
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ),
+                    ),
                     const SizedBox(height: OgLSpace.lg),
+                    // ★ v30 批5-B（AB-21）：提交中两态此前是整块硬换；
+                    //   现在淡入淡出（档位 0 瞬时）。
                     FilledButton(
                       onPressed: busy ? null : _submit,
-                      child: busy
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                SizedBox(
-                                  width: OgLIconSize.sm,
-                                  height: OgLIconSize.sm,
-                                  child: OgLInlineSpinner(),
-                                ),
-                                const SizedBox(width: OgLSpace.xxs),
-                                Text(_t('submitting')),
-                              ],
-                            )
-                          : Text(_t('submit')),
+                      child: AnimatedSwitcher(
+                        duration: OgLAnim.fast(context),
+                        switchInCurve: OgLAnim.curve(context),
+                        switchOutCurve: OgLAnim.curve(context),
+                        layoutBuilder:
+                            (Widget? current, List<Widget> previous) => Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            ...previous,
+                            if (current != null) current,
+                          ],
+                        ),
+                        child: busy
+                            ? Row(
+                                key: const ValueKey<String>('busy'),
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const SizedBox(
+                                    width: OgLIconSize.sm,
+                                    height: OgLIconSize.sm,
+                                    child: OgLInlineSpinner(
+                                      size: OgLIconSize.sm,
+                                    ),
+                                  ),
+                                  const SizedBox(width: OgLSpace.xxs),
+                                  Text(_t('submitting')),
+                                ],
+                              )
+                            : Text(
+                                _t('submit'),
+                                key: const ValueKey<String>('idle'),
+                              ),
+                      ),
                     ),
                   ]),
                 );

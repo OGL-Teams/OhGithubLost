@@ -207,35 +207,59 @@ class _LegalTextPageState extends State<LegalTextPage> {
           ),
           const Divider(height: 1),
           // ★ 窄屏 + 3.2× 大字号：正文块不再用 Expanded（整页 ListView 可滚）。
-          if (_error != null && !_loading)
-            OgLAsyncErrorPane(
-              message: _error!,
-              onRetry: () => _load(_locale),
-            )
-          else if (_loading)
-            // 批 1b：正文加载骨架化。
-            const Align(
-              alignment: Alignment.topCenter,
-              child: OgLSkeletonParagraph(lines: 7),
-            )
-          else if (_body == null || _body!.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(OgLSpace.xl),
-              child: Text(
-                _t('legalTextEmpty'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium,
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.all(OgLSpace.lg),
-              child: SelectableText(
-                _body!,
-                style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
-              ),
-            ),
+          // ★ v30 批5-B（AB-26）：四态此前是裸 if 串联（骨架「啪」地变正文，
+          //   换语言时整个正文区硬切）；改走档位化的 `OgLSurfaceSwitch`。
+          _bodyPane(theme),
         ]),
+      ),
+    );
+  }
+
+  /// 正文区四态（错 / 骨架 / 空 / 正文）的状态切换（★ v30 批5-B · AB-26）。
+  ///
+  /// 「切换语言」= 本页的筛选/搜索词：key 含**语言 + 状态**两个维度 ⇒ 换语言
+  /// 与换状态都会触发档位化的状态互换（`stateSwapDuration` + `settleCurve`，
+  /// 档位 0 瞬时）。正文是"大体积内容"，正合 `OgLSurfaceSwitch` 的定位。
+  Widget _bodyPane(ThemeData theme) {
+    final String state;
+    final Widget child;
+    if (_error != null && !_loading) {
+      state = 'error';
+      child = OgLAsyncErrorPane(
+        message: _error!,
+        onRetry: () => _load(_locale),
+      );
+    } else if (_loading) {
+      state = 'loading';
+      // 批 1b：正文加载骨架化。
+      child = const Align(
+        alignment: Alignment.topCenter,
+        child: OgLSkeletonParagraph(lines: 7),
+      );
+    } else if (_body == null || _body!.isEmpty) {
+      state = 'empty';
+      child = Padding(
+        padding: const EdgeInsets.all(OgLSpace.xl),
+        child: Text(
+          _t('legalTextEmpty'),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium,
+        ),
+      );
+    } else {
+      state = 'data';
+      child = Padding(
+        padding: const EdgeInsets.all(OgLSpace.lg),
+        child: SelectableText(
+          _body!,
+          style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
+        ),
+      );
+    }
+    return OgLSurfaceSwitch(
+      child: KeyedSubtree(
+        key: ValueKey<String>('legal-$_locale-$state'),
+        child: child,
       ),
     );
   }
