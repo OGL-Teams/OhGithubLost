@@ -76,7 +76,7 @@ extension on _SettingsPageState {
                         onChanged: (bool on) =>
                             unawaited(widget.surface.setAccelScope(scope, on)),
                       ),
-                  const _SettingsInsetDivider(height: 24),
+                  const OgLDivider.inset(height: OgLSpace.xl),
                   _subTitle(theme, _t('accelChannels')),
                   // 说明一行：通道由用户自备，本应用不预置任何通道。
                   _SettingsRow(title: _tc('accelSelfProvided')),
@@ -150,7 +150,8 @@ extension on _SettingsPageState {
                               }))
                         : _t('notConsented'),
                     leading: const Icon(OgLIcons.gavelOutlined),
-                    trailing: const Icon(OgLIcons.chevronRight),
+                    trailing:
+                        const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
                     onTap: () =>
                         unawaited(_showAccelAgreement(requireConsent: true)),
                   ),
@@ -330,13 +331,13 @@ extension on _SettingsPageState {
                         .bodySmall
                         ?.copyWith(color: Theme.of(context).colorScheme.error),
                   ),
-                  const _SettingsInsetDivider(height: 24),
+                  const OgLDivider.inset(height: OgLSpace.xl),
                   MarkdownBody(
                     data: ogLAccelAgreement(),
                     selectable: true,
                     shrinkWrap: true,
                   ),
-                  const _SettingsInsetDivider(height: 28),
+                  const OgLDivider.inset(height: OgLSpace.xl),
                   // 语言效力：以中文文本为准。放在正文最后、勾选之前。
                   MarkdownBody(
                     data: _tc('accelLangNote'),
@@ -417,7 +418,7 @@ extension on _SettingsPageState {
               selectable: true,
               shrinkWrap: true,
             ),
-            const _SettingsInsetDivider(height: 20),
+            const OgLDivider.inset(height: OgLSpace.xl),
             TextField(
               controller: name,
               decoration: InputDecoration(

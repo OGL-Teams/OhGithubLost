@@ -30,6 +30,7 @@ import '../view/theme.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/actions/og_l_run_status.dart';
 import '../view/widgets/rows/flat_list.dart';
 import '../view/widgets/rows/og_l_list.dart';
 import './action_log_page.dart';
@@ -491,41 +492,14 @@ class _ActionRunPageState extends State<ActionRunPage> {
     ];
   }
 
-  IconData _statusIcon(String status, String conclusion) {
-    if (status != 'completed') {
-      return OgLIcons.sync;
-    }
-    switch (conclusion) {
-      case 'success':
-        return OgLIcons.checkCircle;
-      case 'failure':
-      case 'timed_out':
-      case 'startup_failure':
-        return OgLIcons.error;
-      case 'cancelled':
-      case 'skipped':
-        return OgLIcons.cancel;
-      default:
-        return OgLIcons.helpOutline;
-    }
-  }
+  // ★ v30 批6-C（V-47）：状态 → 图标 / 颜色 / tone 的映射统一到
+  //   `view/widgets/actions/og_l_run_status.dart`（唯一事实来源）——
+  //   此前 4 个文件各写一份，加一个枚举必漏一处。
+  IconData _statusIcon(String status, String conclusion) =>
+      ogLRunIcon(status, conclusion);
 
-  Color _statusColor(ThemeData theme, String status, String conclusion) {
-    if (status != 'completed') {
-      return theme.colorScheme.primary;
-    }
-    switch (conclusion) {
-      case 'success':
-        return theme.extension<OgLSemanticColors>()?.success ??
-            theme.colorScheme.primary;
-      case 'failure':
-      case 'timed_out':
-      case 'startup_failure':
-        return theme.colorScheme.error;
-      default:
-        return theme.colorScheme.onSurfaceVariant;
-    }
-  }
+  Color _statusColor(ThemeData theme, String status, String conclusion) =>
+      ogLRunColor(theme, status, conclusion);
 
   /// 把步骤/作业的 `started_at` → `completed_at` 折成"耗时"（缺失返回空串）。
   static String _durationText(Map<String, dynamic> node) {
@@ -661,8 +635,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
                         ),
                         const SizedBox(height: OgLSpace.xxs),
                         Text(
-                          '${_t('status', {'status': status})}'
-                          '${conclusion.isEmpty ? '' : ' / $conclusion'} · '
+                          // ★ v30 批6-C（V-44）：状态行也不再透出 GitHub 原始
+                          //   小写枚举（`in_progress` / `success` / `—`）。
+                          '${_t('status', {
+                                'status': ogLRunStatusLabel(status, '')
+                              })}'
+                          '${conclusion.isEmpty ? '' : ' / ${ogLRunStatusLabel(status, conclusion)}'} · '
                           '${ghDate(run, 'created_at')}',
                           style: theme.textTheme.bodySmall,
                         ),
@@ -682,8 +660,9 @@ class _ActionRunPageState extends State<ActionRunPage> {
                             child: SizedBox(
                               width: double.infinity,
                               child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                                // ★ v30 批6-C（V-50）：裸数字 8 → 令牌。
+                                spacing: OgLSpace.sm,
+                                runSpacing: OgLSpace.sm,
                                 children: <Widget>[
                                   if (!running) ...<Widget>[
                                     TextButton(
@@ -735,11 +714,12 @@ class _ActionRunPageState extends State<ActionRunPage> {
                         ],
                         OgLSectionHeader(_t('jobs'), inset: true),
                         if (detail.jobs.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: OgLSpace.lg,
-                            ),
-                            child: Text(_t('noJobs')),
+                          // ★ v30 批6-C（V-41）：内嵌空态走 `compact` 变体
+                          //   （图标 + T2 文案），不再是一句灰字。
+                          OgLAsyncEmptyPane(
+                            icon: OgLIcons.schedule,
+                            text: _t('noJobs'),
+                            compact: true,
                           ),
                       ],
                     ),
@@ -760,11 +740,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
                           itemBuilder: (BuildContext context, int index) {
                             final Map<String, dynamic> job = ordered[index];
                             final String conclusion = ghStr(job, 'conclusion');
-                            final OgLTone tone = conclusion == 'success'
-                                ? OgLTone.primary
-                                : ogLIsFailedConclusion(conclusion)
-                                    ? OgLTone.error
-                                    : OgLTone.neutral;
+                            final OgLTone tone = ogLRunTone(
+                              ghStr(job, 'status'),
+                              conclusion,
+                            );
                             return Card(
                               elevation: 0,
                               color: theme.colorScheme.surfaceContainerLow,
@@ -795,14 +774,25 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                 ),
                                 subtitle: Row(
                                   children: <Widget>[
+                                    // ★ v30 批6-C（V-44）：胶囊文案走本地化
+                                    //   标签（此前裸显示 GitHub 原始小写枚举，
+                                    //   空结论还兜底成 `—`）。
                                     OgLStatusPill(
-                                      conclusion.isEmpty ? '—' : conclusion,
+                                      ogLRunStatusLabel(
+                                        ghStr(job, 'status'),
+                                        conclusion,
+                                      ),
                                       tone: tone,
                                     ),
                                     const SizedBox(width: OgLSpace.sm),
                                     Expanded(
                                       child: Text(
-                                        ghStr(job, 'status'),
+                                        // ★ v30 批6-C（V-44）：状态同样走本地化
+                                        //   标签（此前裸 `in_progress`/`completed`）。
+                                        ogLRunStatusLabel(
+                                          ghStr(job, 'status'),
+                                          '',
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -846,8 +836,10 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                                 ghStr(step, 'status'),
                                                 stepConclusion,
                                               ),
-                                              size: 28,
-                                              iconSize: 14,
+                                              // ★ v30 批6-C（V-52）：裸 28/14
+                                              //   → 档位 xl(24)/xs(14)。
+                                              size: OgLIconSize.xl,
+                                              iconSize: OgLIconSize.xs,
                                             ),
                                             trailing: stepDuration.isEmpty
                                                 ? null
@@ -869,12 +861,18 @@ class _ActionRunPageState extends State<ActionRunPage> {
                                             ),
                                             subtitle: Text(
                                               <String>[
-                                                ghStr(step, 'status'),
+                                                ogLRunStatusLabel(
+                                                  ghStr(step, 'status'),
+                                                  '',
+                                                ),
                                                 if (ghStr(
                                                   step,
                                                   'conclusion',
                                                 ).isNotEmpty)
-                                                  ghStr(step, 'conclusion'),
+                                                  ogLRunStatusLabel(
+                                                    ghStr(step, 'status'),
+                                                    ghStr(step, 'conclusion'),
+                                                  ),
                                               ].join(' · '),
                                             ),
                                           );

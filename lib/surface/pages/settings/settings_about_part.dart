@@ -203,7 +203,8 @@ extension on _SettingsPageState {
                     subtitle: _t('notLoggedInHint'),
                     leading: const Icon(OgLIcons.key),
                     // 未登录也保留进「我的」页的入口（那里能接入令牌）。
-                    trailing: const Icon(OgLIcons.chevronRight),
+                    trailing:
+                        const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
                     onTap: _openProfile,
                   );
                 }
@@ -214,7 +215,8 @@ extension on _SettingsPageState {
                   leading: const Icon(OgLIcons.key),
                   // 账户管理（切换 / 移除 / 退出）在「个人」页——
                   // 此前这条不可点、也无跳转，用户找不到退出登录入口。
-                  trailing: const Icon(OgLIcons.chevronRight),
+                  trailing:
+                      const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
                   onTap: _openProfile,
                 );
               },
@@ -237,13 +239,13 @@ extension on _SettingsPageState {
             title: _t('permissionsGuide'),
             onTap: _openOnboarding,
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _navTile(
             icon: OgLIcons.infoOutline,
             title: OgLI18n.instance.t('shell', 'about'),
             onTap: _openAbout,
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _navTile(
             icon: OgLIcons.favoriteOutline,
             title: _t('donateHeart'),
@@ -253,13 +255,13 @@ extension on _SettingsPageState {
             subtitle: _t('donateTileDesc'),
             onTap: () => unawaited(_donateStar()),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _navTile(
             icon: OgLIcons.gavelOutlined,
             title: _t('licenses'),
             onTap: () => unawaited(_showLicenses()),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           // 法律文本：**逐语言对照查看**。引导页那份面向首次阅读（重点 +
           // 折叠全文），这里面向查阅 —— 可以把全部可用语言逐个调出来。
           // 效力以中文为准的声明在该页顶部常驻。
@@ -313,13 +315,14 @@ extension on _SettingsPageState {
                   subtitle:
                       '${OgLProjectInfo.licenseId} · ${OgLProjectInfo.licenseName}',
                   leading: const Icon(OgLIcons.gavelOutlined),
-                  trailing: const Icon(OgLIcons.chevronRight),
+                  trailing:
+                      const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
                   // ★ 提供**全文**，而不是只给标识：Apache-2.0 第 4 条要求
                   //   向接收者提供许可副本。此时 `LICENSE` 已打进资源，
                   //   随构建产物一起分发。
                   onTap: () => unawaited(_showFullLicense()),
                 ),
-                const _SettingsInsetDivider(),
+                const OgLDivider.inset(),
                 _SettingsRow(
                   title: _t('thirdPartyDeps'),
                   subtitle: _t('depsCount', {

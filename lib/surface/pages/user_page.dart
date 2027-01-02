@@ -31,6 +31,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/rows/flat_list.dart';
 import './repo_page.dart';
 
 /// 取 `user_page` 分片文案。
@@ -717,21 +718,16 @@ class _UserPageState extends State<UserPage> {
                 ),
               ],
             );
+      // ★ v30 批6-A（V-05）：删掉手写 `styleFrom(minimumSize: Size(0,48),
+      //   shape: StadiumBorder())` —— 尺寸/胶囊形状主题已给（`minButton`
+      //   64×48 + `shapePill`）；`Size(0, …)` 还会抹掉最小宽度下限。
       final Widget button = _following
           ? OutlinedButton(
               onPressed: _followBusy ? null : () => unawaited(_toggleFollow()),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, OgLSpace.huge),
-                shape: const StadiumBorder(),
-              ),
               child: content,
             )
           : FilledButton(
               onPressed: _followBusy ? null : () => unawaited(_toggleFollow()),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, OgLSpace.huge),
-                shape: const StadiumBorder(),
-              ),
               child: content,
             );
       return Padding(
@@ -1032,34 +1028,12 @@ class _UserPageState extends State<UserPage> {
   }
 
   Widget _reposHeader(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    return Padding(
+    // ★ v30 批6-A（V-29）：区块标题走唯一实现 [OgLSectionHeader]（T2
+    //   `titleMedium` + 上 xl / 下 sm 节奏）；此前手写 `titleMedium?.copyWith`
+    //   + 装饰圆点，是与组件并存的第二套实现（样式改不动）。
+    return KeyedSubtree(
       key: _reposHeaderKey,
-      padding: const EdgeInsets.fromLTRB(
-        OgLSpace.lg,
-        OgLSpace.xl,
-        OgLSpace.lg,
-        OgLSpace.sm,
-      ),
-      child: Row(
-        children: <Widget>[
-          Text(
-            _t('repos'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: OgLSpace.sm),
-          Container(
-            width: OgLSpace.sm,
-            height: OgLSpace.sm,
-            decoration: BoxDecoration(
-              color: scheme.primary,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ],
-      ),
+      child: OgLSectionHeader(_t('repos')),
     );
   }
 

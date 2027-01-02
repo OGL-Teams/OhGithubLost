@@ -226,7 +226,7 @@ Widget repoPagedBody<T>(
   final List<T> list = items ?? paged.items;
   if (paged.items.isEmpty && paged.loading) {
     // 批 1b：列表首屏加载骨架化（与最终行同形）。
-    // 真实行 = OgLMd3Row（头像 40 圆 + 标题 + 副标题 + 箭头），行高 72。
+    // 真实行 = OgLListRow（头像 40 圆 + 标题 + 副标题 + 箭头），行高 72。
     return _pagedStateSwitch(
       context,
       'loading',
@@ -271,10 +271,9 @@ Widget repoPagedBody<T>(
     controller: controller,
     physics: const AlwaysScrollableScrollPhysics(),
     itemCount: list.length + (paged.done ? 0 : 1),
-    separatorBuilder: (BuildContext context, int index) => const Divider(
-      height: 1,
-      thickness: 1,
-    ),
+    separatorBuilder: (BuildContext context, int index) =>
+        // 分隔线被回收：必须 animate: false（v30 批6-B V-57）。
+        const OgLDivider(animate: false),
     itemBuilder: (BuildContext context, int index) {
       if (index == list.length) {
         return Padding(

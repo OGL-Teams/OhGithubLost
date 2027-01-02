@@ -25,6 +25,7 @@ import '../controller/notice_center.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
+import '../view/async/async_view.dart';
 // TOKEN-EXIT-01: 下载令牌出设备警告弹窗（不可关闭）。
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
@@ -624,7 +625,9 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(OgLSpace.lg),
-            children: <Widget>[
+            // ★ v30 批6-C（V-56）：详情页首屏补错峰入场（与首页 / 用户页 /
+            //   发现页同一动效语言）；档位 0 / 减少动效时自动直接渲染。
+            children: OgLRevealList.of(context, <Widget>[
               Text(
                 _release.name == null || _release.name!.isEmpty
                     ? _release.tagName
@@ -636,12 +639,10 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                 children: <Widget>[
                   if (marks.isNotEmpty) ...<Widget>[
                     for (final String mark in marks) ...<Widget>[
-                      OgLStatusPill(
-                        mark,
-                        tone: mark == _t('prerelease')
-                            ? OgLTone.primary
-                            : OgLTone.neutral,
-                      ),
+                      // ★ v30 批6-C（V-46）：预发布不再占用 `primary`
+                      //   （primary 只表示 进行中 / 成功 / 公开）；草稿与预发布
+                      //   同归 `neutral`（结束 / 非正式）。
+                      OgLStatusPill(mark, tone: OgLTone.neutral),
                       const SizedBox(width: OgLSpace.sm),
                     ],
                   ],
@@ -698,9 +699,12 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
               const OgLDivider(height: 1),
               OgLSectionHeader(_t('assets'), inset: true),
               if (_release.assets.isEmpty)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: OgLSpace.md),
-                  child: Text(_t('noAssets')),
+                // ★ v30 批6-C（V-41）：内嵌空态走 `compact` 变体（图标 + T2
+                //   文案），不再是一句灰字。
+                OgLAsyncEmptyPane(
+                  icon: OgLIcons.inventory2Outlined,
+                  text: _t('noAssets'),
+                  compact: true,
                 )
               else
                 for (final GhAsset asset in _release.assets)
@@ -740,7 +744,7 @@ class _ReleaseDetailPageState extends State<ReleaseDetailPage> {
                     ),
                   ),
               const SizedBox(height: OgLSpace.xl),
-            ],
+            ]),
           ),
         ),
       ),

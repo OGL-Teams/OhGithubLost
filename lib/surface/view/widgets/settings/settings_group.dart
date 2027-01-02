@@ -208,14 +208,16 @@ class OgLSettingsInsetGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     // MD3 填充卡片：靠色阶表达层级，不画整圈描边（outlineVariantStrong 是
-    // 对比度校准的强描边，用在这里会变成一圈黑框）。分隔线用装饰性的
-    // outlineVariant。
-    final Color divider = theme.colorScheme.outlineVariant;
+    // 对比度校准的强描边，用在这里会变成一圈黑框）。
+    // 组内分隔线走 `OgLDivider.inset()` 的默认色（`dividerTheme` 的
+    // outlineStrong）—— 与全站其它分隔线同一个外观（v30 批6-B V-23：
+    // 分隔线只允许一种长相，不再逐处挑 outlineVariant / outlineStrong）。
     final List<Widget> stacked = <Widget>[];
     for (int i = 0; i < children.length; i++) {
       stacked.add(children[i]);
       if (i != children.length - 1) {
-        stacked.add(_GroupDivider(outline: divider));
+        // inset 分隔线全站唯一实现（v30 批6-B V-23）。
+        stacked.add(const OgLDivider.inset());
       }
     }
     return Material(
@@ -230,22 +232,6 @@ class OgLSettingsInsetGroup extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 组内分隔线：缩进到文字起点（HIG inset separator —— 16pt 页边距 +
-/// leading 图标位），不再全宽。
-class _GroupDivider extends StatelessWidget {
-  const _GroupDivider({required this.outline});
-
-  final Color outline;
-
-  @override
-  Widget build(BuildContext context) => OgLDivider(
-        height: 1,
-        color: outline,
-        indent: OgLSpace.lg,
-        endIndent: OgLSpace.lg,
-      );
 }
 
 ///

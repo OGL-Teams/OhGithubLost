@@ -12,7 +12,7 @@ extension on _SettingsPageState {
             subtitle: OgLI18n.instance.t('shell', 'storageGrantDesc1'),
             onTap: _showStorage,
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _navTile(
             icon: OgLIcons.dnsOutlined,
             title: _t('network'),

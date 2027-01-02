@@ -884,31 +884,13 @@ class _RepoCodeTabState extends State<RepoCodeTab> {
               controller: _filter,
               onChanged: (String value) => setState(() {}),
               style: theme.textTheme.bodyMedium,
+              // ★ v30 批6-A（V-11）：删掉手写的 `isDense + filled + fillColor +
+              //   4 条 OutlineInputBorder(cLg)` —— 那是 `inputDecorationTheme`
+              //   的第四份拷贝，还把圆角换档到 cLg(16)（搜索框看着像卡片）。
+              //   只留 `hintText` + `prefixIcon`，其余继承主题（cSm(8) 填充框）。
               decoration: InputDecoration(
                 hintText: repoT('filterCurrentDir'),
                 prefixIcon: const Icon(OgLIcons.search, size: OgLIconSize.sm),
-                isDense: true,
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHigh,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: OgLSpace.md,
-                  vertical: OgLSpace.md,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: OgLRadius.cLg,
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: OgLRadius.cLg,
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: OgLRadius.cLg,
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.primary,
-                    width: 1.5,
-                  ),
-                ),
               ),
             ),
           ),

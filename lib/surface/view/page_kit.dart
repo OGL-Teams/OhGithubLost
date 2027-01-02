@@ -13,10 +13,10 @@ import 'package:flutter/material.dart';
 
 import '../core/i18n/og_l_i18n.dart';
 import './widgets/forms/og_l_form_error.dart';
+import './widgets/forms/og_l_form_submit_button.dart';
 import './widgets/rows/flat_list.dart';
 import 'async/async_source.dart';
 import 'async/async_view.dart';
-import 'async/progress_ring.dart';
 import 'forms/form_source.dart';
 import 'og_l_app_bar.dart';
 import 'refresh_indicator.dart';
@@ -305,24 +305,21 @@ class OgLFormSection extends StatelessWidget {
             ],
             if (showSubmit) ...<Widget>[
               const SizedBox(height: OgLSpace.lg),
-              FilledButton.icon(
-                onPressed: controller.busy
-                    ? null
-                    : () async {
-                        if (onSubmit != null) {
-                          await onSubmit!();
-                        } else {
-                          await controller.submit();
-                        }
-                      },
-                icon: controller.busy
-                    ? const OgLProgressRing(size: 16, strokeWidth: 2)
-                    : Icon(submitIcon ?? OgLIcons.check),
-                label: Text(
-                  controller.busy
-                      ? (submittingLabel ?? _tc('loading'))
-                      : (submitLabel ?? _tc('save')),
-                ),
+              // ★ v30 批6-A（V-01/V-02）：表单主 CTA 的唯一实现在
+              //   [OgLFormSubmitButton]（通栏 + 统一行内转圈 + 两态淡入）；
+              //   `new_*` 四个表单页与本组件共用，不再各写一套。
+              OgLFormSubmitButton(
+                busy: controller.busy,
+                icon: submitIcon,
+                label: submitLabel ?? _tc('save'),
+                submittingLabel: submittingLabel ?? _tc('loading'),
+                onPressed: () async {
+                  if (onSubmit != null) {
+                    await onSubmit!();
+                  } else {
+                    await controller.submit();
+                  }
+                },
               ),
             ],
           ],

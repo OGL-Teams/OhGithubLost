@@ -17,16 +17,15 @@ import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../types.dart';
-import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
 import '../view/tokens/og_l_icons.dart';
-import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/actions/scroll_aware_action.dart';
 import '../view/widgets/forms/og_l_form_error.dart';
 import '../view/widgets/forms/og_l_form_padding.dart';
+import '../view/widgets/forms/og_l_form_submit_button.dart';
 
 /// 取 `new_repo_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -182,7 +181,8 @@ class _NewRepoPageState extends State<NewRepoPage> {
                   maxLines: 3,
                   decoration: InputDecoration(
                     labelText: _t('description'),
-                    prefixIcon: const Icon(OgLIcons.notes),
+                    // ★ v30 批6-A（V-15）：表单字段默认不配 `prefixIcon`
+                    //   —— 例外只给「唯一识别字段」（本页 = 仓库名）。
                   ),
                 ),
                 const SizedBox(height: OgLSpace.md),
@@ -235,46 +235,13 @@ class _NewRepoPageState extends State<NewRepoPage> {
                   controller: _scroll,
                   edge: AxisDirection.down,
                   bottomReserve: 0,
-                  child: SizedBox(
-                    width: double.infinity,
-                    // ★ v30 批5-B（AB-21）：提交中此前只有文案变化（无进度
-                    //   指示、无过渡）；现在补行内转圈 + 两态淡入。
-                    child: FilledButton(
-                      onPressed: busy ? null : _submit,
-                      child: AnimatedSwitcher(
-                        duration: OgLAnim.fast(context),
-                        switchInCurve: OgLAnim.curve(context),
-                        switchOutCurve: OgLAnim.curve(context),
-                        layoutBuilder:
-                            (Widget? current, List<Widget> previous) => Stack(
-                          alignment: Alignment.center,
-                          children: <Widget>[
-                            ...previous,
-                            if (current != null) current,
-                          ],
-                        ),
-                        child: busy
-                            ? Row(
-                                key: const ValueKey<String>('busy'),
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const SizedBox(
-                                    width: OgLIconSize.sm,
-                                    height: OgLIconSize.sm,
-                                    child: OgLInlineSpinner(
-                                      size: OgLIconSize.sm,
-                                    ),
-                                  ),
-                                  const SizedBox(width: OgLSpace.sm),
-                                  Text(_t('creating')),
-                                ],
-                              )
-                            : Text(
-                                _t('create'),
-                                key: const ValueKey<String>('idle'),
-                              ),
-                      ),
-                    ),
+                  // ★ v30 批6-A（V-01/V-03）：表单主 CTA 走唯一实现
+                  //   [OgLFormSubmitButton]（通栏 + 行内转圈 + 两态淡入）。
+                  child: OgLFormSubmitButton(
+                    label: _t('create'),
+                    submittingLabel: _t('creating'),
+                    busy: busy,
+                    onPressed: _submit,
                   ),
                 ),
               ]),

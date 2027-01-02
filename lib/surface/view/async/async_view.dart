@@ -332,79 +332,95 @@ class OgLAsyncErrorPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
     final bool short = MediaQuery.sizeOf(context).height < 400;
     // 矮窗（横屏）下图标+文案+按钮竖排会溢出：外包可滚（与骨架同手法），
-    // 并压缩图标与间距，让「重试」在首屏内完整可见。
+    // 只压缩间距（图标档位不随窗口高度变化，见 V-37）。
     return Center(
       child: SingleChildScrollView(
-        child: Padding(
-          // 矮窗（横屏）压缩留白，保证 64px 图标 + 文案 + 重试按钮同屏可见。
-          padding: EdgeInsets.fromLTRB(
-            OgLSpace.xl,
-            MediaQuery.sizeOf(context).height < 500 ? OgLSpace.md : OgLSpace.xl,
-            OgLSpace.xl,
-            MediaQuery.sizeOf(context).height < 500
-                ? OgLSpace.xl
-                : OgLSpace.huge,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            // 读屏播报（v28 · U5）：错误面板出现即整块朗读一次原因；
-            // label 承载 `message`，内部同文案 Text 走 ExcludeSemantics
-            // 避免「原因念两遍」；重试按钮不排除，仍可单独聚焦触发。
-            child: Semantics(
-              container: true,
-              liveRegion: true,
-              label: message,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  ExcludeSemantics(
-                    child: OgLTonalIcon(
-                      OgLIcons.errorOutline,
-                      tone: OgLTone.error,
-                      size: short ? 48 : 64,
-                      iconSize: short ? 24 : 30,
-                    ),
+        child: _OgLPaneFrame(
+          short: short,
+          // 读屏播报（v28 · U5）：错误面板出现即整块朗读一次原因；
+          // label 承载 `message`，内部同文案 Text 走 ExcludeSemantics
+          // 避免「原因念两遍」；重试按钮不排除，仍可单独聚焦触发。
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            label: message,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  // ★ v30 批6-C（V-37）：错误态图标档位与空态同档
+                  //   （`OgLIconSize.empty` 48 / `OgLIconSize.lg` 20）；
+                  //   此前的 `64 / 30` 是规范外裸值。
+                  child: OgLTonalIcon(
+                    OgLIcons.errorOutline,
+                    tone: OgLTone.error,
+                    size: OgLIconSize.empty,
+                    iconSize: OgLIconSize.lg,
                   ),
-                  SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
-                  ExcludeSemantics(
-                    child: Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurface,
-                          ),
-                    ),
+                ),
+                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
+                ExcludeSemantics(
+                  // ★ v30 批6-C（V-38）：错误主文案与空态同档 T2
+                  //   （`titleMedium`）—— 此前用 `bodyMedium` 让错误「不重要」。
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
                   ),
-                  SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
-                  // 48dp 命中下限（U5）：按钮自身约 40dp 高，外包最小尺寸约束，
-                  // 视觉不变、命中区达到 48dp 无障碍要求。
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: OgLSpace.huge,
-                      minHeight: OgLSpace.huge,
-                    ),
-                    child: short
-                        ? FilledButton.tonal(
-                            onPressed: onRetry,
-                            child: Text(_t('retry')),
-                          )
-                        : FilledButton.tonalIcon(
-                            onPressed: onRetry,
-                            icon: const Icon(OgLIcons.refresh),
-                            label: Text(_t('retry')),
-                          ),
+                ),
+                SizedBox(height: short ? OgLSpace.sm : OgLSpace.lg),
+                // 48dp 命中下限（U5）：按钮自身约 40dp 高，外包最小尺寸约束，
+                // 视觉不变、命中区达到 48dp 无障碍要求。
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: OgLSpace.huge,
+                    minHeight: OgLSpace.huge,
                   ),
-                ],
-              ),
+                  // ★ v30 批6-C（V-07 落点）：矮窗只压缩间距，不换按钮形态 ——
+                  //   此前 `short` 会在 `tonal` / `tonalIcon` 之间切换控件类型。
+                  child: FilledButton.tonal(
+                    onPressed: onRetry,
+                    child: Text(_t('retry')),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// 空 / 错面板的**共用几何**（★ v30 批6-C · V-40）。
+///
+/// 此前错误态（`maxWidth: 360` + `fromLTRB(xl, md|xl, xl, huge)`）与空态
+/// （`maxWidth: 320` + `all(xl)`）各写一套：两者常同页切换（加载 → 错 → 空），
+/// 留白与行宽会跳一下。现在唯一几何：最大宽 320 + 四周 `xl`；
+/// 矮窗（横屏）只收紧留白，不缩图标、不换控件。差异只允许「有没有重试钮」。
+class _OgLPaneFrame extends StatelessWidget {
+  const _OgLPaneFrame({required this.short, required this.child});
+
+  /// 矮窗（横屏）——只压缩留白。
+  final bool short;
+
+  /// 面板内容。
+  final Widget child;
+
+  /// 面板最大行宽（宽屏下长句难读）。
+  static const double _maxWidth = 320;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Padding(
+          padding: EdgeInsets.all(short ? OgLSpace.md : OgLSpace.xl),
+          child: child,
+        ),
+      );
 }
 
 /// 空态面板：图标 + 一句话（可选副标题）+ 可选动作。
@@ -416,6 +432,7 @@ class OgLAsyncEmptyPane extends StatelessWidget {
     this.subtitle,
     this.action,
     this.topAligned = false,
+    this.compact = false,
     super.key,
   });
 
@@ -431,59 +448,85 @@ class OgLAsyncEmptyPane extends StatelessWidget {
   final Widget? action;
 
   /// 列表类页面置顶（默认居中，兼容既有页面；详见 P1-3）。
+  ///
+  /// ★ v30 批6-C（V-43）：**滚动列表页的空态一律 `true`**（首屏上方锚定，
+  /// 居中会把空态推到下方让人以为「没内容」）；只有「整页只有空态」才居中。
   final bool topAligned;
+
+  /// 内嵌空态变体（★ v30 批6-C · V-41）：区块内（附件区 / jobs 区…）的
+  /// 「一句灰字空态」统一升级为本变体 —— 图标 `OgLIconSize.xl`(24) 底块 +
+  /// `OgLIconSize.xs`(14) 图标、主文案仍 `titleMedium`、留白 `md`、无 CTA；
+  /// 纯 `Text` 空态一律不留（`bodySmall` 不许当标题）。
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final bool short = MediaQuery.sizeOf(context).height < 400;
     // 读屏播报（v28 · U5）：空态出现即把「一句话 + 可选副标题」读成一条；
     // 内部同文案 Text 走 ExcludeSemantics 防重复朗读，动作按钮保留可聚焦。
     final String semanticLabel = subtitle == null ? text : '$text\n$subtitle';
-    final Widget pane = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Padding(
-        padding: const EdgeInsets.all(OgLSpace.xl),
-        child: Semantics(
-          container: true,
-          liveRegion: true,
-          label: semanticLabel,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ExcludeSemantics(
-                // ★ 空态图标档唯一：`OgLIconSize.empty`(48) 底块 +
-                //   `OgLIconSize.lg`(20) 图标（`docs/UI_GRADING.md` §空态）。
-                child: OgLTonalIcon(
-                  icon,
-                  size: OgLIconSize.empty,
-                  iconSize: OgLIconSize.lg,
-                ),
-              ),
-              const SizedBox(height: OgLSpace.lg),
-              ExcludeSemantics(
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              if (subtitle != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.sm),
-                ExcludeSemantics(
-                  child: Text(
-                    subtitle!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: scheme.onSurfaceVariant),
-                  ),
-                ),
-              ],
-              if (action != null) ...<Widget>[
-                const SizedBox(height: OgLSpace.lg),
-                action!,
-              ],
-            ],
+    final double iconBlock = compact ? OgLIconSize.xl : OgLIconSize.empty;
+    final double iconGlyph = compact ? OgLIconSize.xs : OgLIconSize.lg;
+    final Widget column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ExcludeSemantics(
+          // ★ 空态图标档唯一：整页 `empty`(48) 底块 + `lg`(20) 图标；
+          //   内嵌 `compact` 用 `xl`(24) + `xs`(14)。
+          child: OgLTonalIcon(icon, size: iconBlock, iconSize: iconGlyph),
+        ),
+        SizedBox(height: compact ? OgLSpace.sm : OgLSpace.lg),
+        ExcludeSemantics(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
           ),
         ),
+        if (subtitle != null) ...<Widget>[
+          const SizedBox(height: OgLSpace.sm),
+          ExcludeSemantics(
+            child: Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              // ★ v30 批6-C（V-39）：走 `textTheme`（此前裸 `TextStyle`，
+              //   主题字族/字号改动时不跟随）。
+              style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ) ??
+                  TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+        if (!compact && action != null) ...<Widget>[
+          const SizedBox(height: OgLSpace.lg),
+          action!,
+        ],
+      ],
+    );
+    if (compact) {
+      // 内嵌变体：不占整屏、不滚动、不居中（父级区块自己决定位置）。
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: OgLSpace.md),
+        child: Center(
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            label: semanticLabel,
+            child: column,
+          ),
+        ),
+      );
+    }
+    final Widget pane = _OgLPaneFrame(
+      short: short,
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: semanticLabel,
+        child: column,
       ),
     );
     // 矮窗/横屏 + 长文案 + 动作按钮可能超出视口：统一加滚动兜底，
@@ -646,18 +689,34 @@ class OgLAsyncSliver<T> extends StatelessWidget {
             //   （无软错时放一条零高占位），避免软错出现/消失时把 `SliverList`
             //   从"顶层"挪到 `SliverMainAxisGroup` 的子节点里 —— 那会让可见行的
             //   Element 重建，行内的 `OgLReveal` 状态丢失、整屏重播入场。
-            return SliverMainAxisGroup(
-              slivers: <Widget>[
-                SliverToBoxAdapter(
-                  child: soft == null
-                      ? const SizedBox.shrink()
-                      : OgLAsyncSoftErrorBar(
-                          message: soft,
-                          onDismiss: controller.dismissError,
-                        ),
-                ),
-                list,
-              ],
+            // ★ v30 批6-C（AB-16）：数据态此前是**裸 return** —— 骨架 → 数据
+            //   是硬切（与 AsyncView 的 `OgLReveal`/`OgLSurfaceSwitch` 不同权）。
+            //   sliver 上不能放 `AnimatedSwitcher`（`Stack` 会撑爆无界高），
+            //   改用单子层的 [OgLSliverReveal]（整块淡入，档位 0 直接返回）。
+            //   外层结构恒定（`OgLSliverReveal` 的 State 不换）→ 软错出现/消失
+            //   不会重播入场。
+            return OgLSliverReveal(
+              sliver: SliverMainAxisGroup(
+                slivers: <Widget>[
+                  SliverToBoxAdapter(
+                    // ★ AB-16：软错条槽位恒在（无软错时零高），出现/消失靠
+                    //   `AnimatedSize` 让位（时长/曲线取档位表，档位 0 瞬时）——
+                    //   此前 `SizedBox.shrink ↔ bar` 是硬跳，列表整体瞬移。
+                    child: AnimatedSize(
+                      duration: OgLAnim.medium(context),
+                      curve: OgLAnim.curve(context),
+                      alignment: Alignment.topCenter,
+                      child: soft == null
+                          ? const SizedBox.shrink()
+                          : OgLAsyncSoftErrorBar(
+                              message: soft,
+                              onDismiss: controller.dismissError,
+                            ),
+                    ),
+                  ),
+                  list,
+                ],
+              ),
             );
           }
           // ★ 批 9 · B1：空 / 错误 / 加载三态此前是裸 return，

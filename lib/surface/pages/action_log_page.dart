@@ -34,6 +34,7 @@ import '../view/og_l_app_bar.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/actions/og_l_run_status.dart';
 import '../view/widgets/content/log_body.dart';
 import '../view/widgets/content/log_search.dart';
 import '../view/widgets/rows/og_l_list.dart';
@@ -427,8 +428,10 @@ class _ActionLogPageState extends State<ActionLogPage> {
               children: <Widget>[
                 if (_searchOpen)
                   Padding(
+                    // ★ v30 批6-C（V-48）：页面级横向边距唯一 = `lg`(16)
+                    //   （与上方搜索框 / 下方日志条目同一条竖线）。
                     padding:
-                        const EdgeInsets.symmetric(horizontal: OgLSpace.md),
+                        const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
                     child: OgLLogSearchBar(
                       hintText: _t('searchLogHint'),
                       total: _search.total,
@@ -440,7 +443,7 @@ class _ActionLogPageState extends State<ActionLogPage> {
                 if (_search.noHit)
                   Padding(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: OgLSpace.md),
+                        const EdgeInsets.symmetric(horizontal: OgLSpace.lg),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(_t('noLogMatch'),
@@ -685,6 +688,7 @@ class _JobCard extends StatelessWidget {
         search.query.isEmpty ? null : (search.matches[name] ?? const <int>[]);
     final bool failed = ogLIsFailedConclusion(conclusion);
     final bool ok = conclusion == 'success';
+    final String conclusionLabel = ogLRunStatusLabel('', conclusion);
     return Card(
       elevation: 0,
       color: theme.colorScheme.surfaceContainerLow,
@@ -700,11 +704,8 @@ class _JobCard extends StatelessWidget {
               : failed
                   ? OgLIcons.errorOutline
                   : OgLIcons.schedule,
-          tone: failed
-              ? OgLTone.error
-              : ok
-                  ? OgLTone.primary
-                  : OgLTone.neutral,
+          // ★ v30 批6-C（V-47）：tone 走唯一映射表（含「跳过/取消 → neutral」）。
+          tone: ogLRunTone('', conclusion),
           size: OgLIconSize.avatar,
           iconSize: OgLIconSize.lg,
         ),
@@ -729,21 +730,21 @@ class _JobCard extends StatelessWidget {
           ],
         ),
         // ★ 3.2× 大字号：状态徽标可缩放（Row 单子项在窄宽下会横向溢出）。
-        subtitle: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: OgLStatusPill(
-              conclusion.isEmpty ? '—' : conclusion,
-              tone: failed
-                  ? OgLTone.error
-                  : ok
-                      ? OgLTone.primary
-                      : OgLTone.neutral,
-            ),
-          ),
-        ),
+        // ★ v30 批6-C（V-44）：文案走本地化标签（此前裸显示 GitHub 原始小写
+        //   枚举，空结论兜底成 `—`）；无状态可显示时不占位。
+        subtitle: conclusionLabel.isEmpty
+            ? null
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OgLStatusPill(
+                    conclusionLabel,
+                    tone: ogLRunTone('', conclusion),
+                  ),
+                ),
+              ),
         trailing: null,
         childrenPadding:
             const EdgeInsets.fromLTRB(OgLSpace.md, 0, OgLSpace.md, OgLSpace.md),

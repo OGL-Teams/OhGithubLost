@@ -117,6 +117,12 @@ OgLTonalIcon(icon, size: OgLIconSize.empty, iconSize: OgLIconSize.lg) // 48 / 20
 
 空态一律经 `OgLAsyncEmptyPane`（`async_view.dart`）走这一档；页面不得自建第二套空态尺寸。
 
+- **错误态（`OgLAsyncErrorPane`）与空态同档**：`empty`(48) + `lg`(20)、主文案 `titleMedium`(T2)、
+  共用 `_OgLPaneFrame`（`maxWidth 320` + 四周 `xl`）。**V-37/V-38/V-40 之前是 64/30 + `bodyMedium` + 360 + `huge`**；
+- **矮窗（高 < 400）只压缩留白，不缩图标、不换控件类型**（V-37 / V-07）；
+- **内嵌空态变体 `compact: true`**：`xl`(24) 底块 + `xs`(14) 图标、主文案仍 `titleMedium`、留白 `md`、无 CTA ——
+  用于区块内（Release 附件 / Action jobs / 议题标签 / 工作流输入）；区块里**不许**只放一句 `bodySmall` 灰字（V-41）。
+
 ---
 
 ## 5. 动效分级（实现 7 档 0–6 / 语义 4 级 M0–M3）
@@ -307,7 +313,7 @@ M0 下**必须静止**且已接入的：页面转场、弹层 / 对话框进出�
 | `OgLSkeletonList`（`OgLAsyncSkeleton`） | 列表页；行型按真实行给 `showLeading` / `leadingRadius` / `showTrailing` / `rowHeight` |
 | `OgLSkeletonCards` / `OgLSkeletonCard` | 卡片列表（仓库卡、账号卡、权限卡）；`headerHeight > 0` 表示页头大块 |
 | `OgLSkeletonParagraph` | 正文页（协议 / 许可证 / 文件预览）：标题 + 多行长短不一的条 |
-| `OgLSkeletonWaterfall` | 双列瀑布 / 发现页（待接入） |
+| `OgLSkeletonWaterfall` | 双列瀑布 / 发现页（**v30 批6-C 已接入**：`search/discover_skeleton.dart`，左右 `lg`） |
 
 ### 7.1.5 动效档位（呼吸）
 
@@ -437,13 +443,20 @@ v30 批3-B 补的 `ogLSharedTagFilePath` / `ogLSharedTagDraft` / `ogLSharedTagWo
 
 ## 十二、v29 B8 收尾登记（UI/动画 P2 批）
 
-- **暗色层级分离**：`cardTheme` 仍 `surfaceContainerHighest`（MD3 filled card）；`dialogTheme`
-  与暗色 `snackBarTheme` 退一档到 `surfaceContainerHigh`（elevation 3 + 色阶双分离），
-  解决"卡片里的对话框/提示条与卡片同色"。浅色档 `snackBar` 仍 `inverseSurface`。
+- **暗色层级分离**：`dialogTheme` 与暗色 `snackBarTheme` 用 `surfaceContainerHigh`
+  （elevation 3 + 色阶双分离），解决"卡片里的对话框/提示条与卡片同色"。
+  浅色档 `snackBar` 仍 `inverseSurface`。
+  > ★ v30 批6-B（V-18）更正：`cardTheme.color` 已由 `surfaceContainerHighest`
+  > **改为 `surfaceContainerLow`** —— 卡片是"容器"，`Highest` 留给卡片**内的语义块**
+  > （`OgLTonalIcon` 中性底 / `primaryContainer` / `errorContainer`），见 §14.1。
+  > `cardTheme.margin` 同时归零（V-19）。
 - **模糊入场上限的唯一事实源**：`ogLAllowBlurAt(index)`（`animations.dart`，`index < 6`）。
   长列表 `itemBuilder` 的 `allowBlur:` 一律调它，不再手抄 `index < 6`。
-- **`OgLDivider.animate`**：`ListView.separated` 的 `separatorBuilder` 与被回收的列表行里必须
+- **`OgLDivider.animate`**（v30 批6-B V-57 已补上形参，默认 `true`）：
+  `ListView.separated` 的 `separatorBuilder` 与被回收的列表行里**必须**传
   `animate: false`（`TweenAnimationBuilder(begin: 0)` 会随 Element 回收重播）。
+  分隔线一律走 `OgLDivider`（裸 `Divider(` 只允许出现在 `OgLDivider` 自身与
+  `VerticalDivider`）；内缩分隔线只允许 `OgLDivider.inset()`，见 §14.2。
 - **四态矩阵豁免（登记）**：
   - `download_manager`：任务列表来自本地快照（无远端加载态），失败信息走 `IxNoticeStrip` +
     行内失败态 + 行内重试按钮；
@@ -454,3 +467,203 @@ v30 批3-B 补的 `ogLSharedTagFilePath` / `ogLSharedTagDraft` / `ogLSharedTagWo
   高档位 `fast` 240ms 会"永远追不上"→ 补间时长取半个 fast（恒 < 200ms）。
 - **`AppBar` 标题长按 tooltip**：`OgLAppBar` / `OgLSliverAppBar` 在 `title` 是 `Text` 时自动包
   `Tooltip(message: 纯文本, excludeFromSemantics: true)`（长语言 / 3.2× 被截断后可回看）。
+
+---
+
+## 十三、控件族 A：按钮与输入（v30 批6-A · V-01…V-17）
+
+> 角色 → 组件 → 变体 的**唯一选择表**（本批只覆盖「按下去的东西」；行/卡片/标题见后续批次）。
+> 判据一律是「角色 + 判据」，不是「像不像某一页」。
+
+### 13.1 按钮族
+
+| 角色 | 组件 | 变体 / 参数 | 不许 |
+| --- | --- | --- | --- |
+| 表单主 CTA（每表单 ≤1） | `OgLFormSubmitButton`（`view/widgets/forms/og_l_form_submit_button.dart`） | 内部 = 通栏 `SizedBox(width: double.infinity)` + `FilledButton.icon` + busy `OgLInlineSpinner()`（`OgLIconSize.sm`）+ 两态淡入 | 各页自己拼 `SizedBox + FilledButton + AnimatedSwitcher`；**非通栏**（`new_issue` 曾是）；手写 `styleFrom` |
+| busy 指示 | `OgLInlineSpinner(size: OgLIconSize.sm)` | 行内转圈唯一实现；`SizedBox.square(OgLIconSize.sm)` 包一层对齐 | 直呼 `OgLProgressRing(size: 16, strokeWidth: 2)`（16/2 是档位与线宽的重复字面值） |
+| 顶栏「编辑态动词」（保存） | `FilledButton.tonalIcon` | **不写 `style:`**；脏态由页面自己的状态条（如编辑器「● 未保存」）表达 | 手写 `backgroundColor: primaryContainer / surfaceContainerHighest` 覆色（= 自造第三档 tonal） |
+| 次级动作 | `FilledButton.tonal` | 与 `OutlinedButton` 二选一时：并列次级用 tonal | 与主 CTA 同权 |
+| 轻动作（取消 / 行内文字） | `TextButton` | 对话框左侧位 | 用作空态 CTA |
+| 危险确认 | `FilledButton` + `backgroundColor: error` | 只写 `backgroundColor`（M3 自动取 `onError`） | 多写 `foregroundColor: onError`（改色时漏改） |
+| 空态 / 错误态 CTA | `FilledButton.tonal`（不带 icon） | 至多 1 个；矮窗只压间距，**不换控件** | `short ? tonalIcon : tonal` 按窗口高度切控件 |
+| 对话框动作 | `[TextButton 取消] [FilledButton 确认]` | 危险确认走红底 | `FilledButton.tonal` 当 confirm（比别处低一级） |
+| 页面内「关注 / 已关注」等状态切换 | 主题 `FilledButton` / `OutlinedButton` | 直接吃主题（`minButton` 64×48 + `shapePill`） | 手写 `minimumSize: Size(0, 48)`（抹掉最小宽度下限）+ `StadiumBorder()`（与 `shapePill` 重复） |
+
+### 13.2 输入族
+
+| 角色 | 组件 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 表单单行 / 多行 | `TextField` | 只写 `labelText` / `helperText` / `errorText` / `minLines` / `maxLines` / `keyboardType`；**继承主题**（filled + isDense + `cSm` 无描边） | 写 `border:` / `isDense:` / `filled:` / `fillColor:` / `contentPadding:`（= 第四份主题拷贝） |
+| 多行字段的框外标签（`minLines ≥ 3`） | `OgLFieldLabel`（`view/widgets/forms/og_l_field_label.dart`） | 封 `Text(labelLarge)` + 下间距 `OgLSpace.sm` | 各页手写 `Text(style: labelLarge) + SizedBox(sm)` |
+| 代码 / 长文可编辑框 | `TextField + mono style` | 不写 `border:`（继承主题） | **裸 `OutlineInputBorder()`**（MD3 默认 4dp 直角，与 `cSm` 填充框正面冲突） |
+| 搜索 / 筛选框（列表页顶部） | `TextField` + `prefixIcon: Icon(OgLIcons.search, size: OgLIconSize.sm)` | 只写 `hintText` + `prefixIcon`，其余继承主题 | `cLg` 圆角、自写 4 条 `OutlineInputBorder` |
+| 表单字段 `prefixIcon` | 默认**不配** | 唯一例外：表单的**唯一识别字段**（议题 `title`、Release `title`、仓库 `name`、Gist `filename`） | description / tag / body 等附庸字段配图标 |
+| 表单字段标签（单行） | `InputDecoration.labelText` | 与 `OgLFieldLabel` 二选一，见上 | 用 `titleSmall`（T3）当字段标签 |
+| 表单内嵌开关 | `SwitchListTile(contentPadding: EdgeInsets.zero)` | 与 `labelText` 左对齐 | 套 `OgLSettingsSwitchRow`（那是设置列表行） |
+| 下拉（表单字段） | `DropdownButtonFormField` + `labelText` | — | 表单内用裸 `DropdownButton` |
+| 下拉（页头 / 工具条密集选择器） | `MenuAnchor` + `MenuItemButton`（迁移目标） | 紧凑、无 48dp 外壳 | 用它当表单字段 |
+| 分段筛选（≤4 档） | `SegmentedButton` | **列表顶部筛选** → `expandedInsets: EdgeInsets.zero`（满宽，像 tab 条）；**页面内视图切换** → 不传（内容宽居中） | 同角色一处满宽一处缩半；≥5 档仍用分段 |
+| 多档 / 变长筛选（≥5 档） | `OgLIssuesFilterChips`（`FilterChip` 横滑行） | — | 用 `SegmentedButton` 塞 5 档 |
+
+### 13.3 明确不统一（反例表 · 勿"顺手统一"）
+
+| 编号 | 保留的差异 | 判据 |
+| --- | --- | --- |
+| I-03 | `SegmentedButton`（≤4 档）vs `FilterChip` 横滑行（≥5 档） | **档数**决定控件；同档数必须同控件（13.2 的 `expandedInsets` 规则） |
+| I-05 | 顶栏允许文字按钮 | 仅「保存（编辑器）」一类；其余顶栏动作一律 `IconButton`（必须 `tooltip:`） |
+| I-06 | 危险确认 = 红底实心，可与主 CTA 同屏 | 破坏性、不可撤销；普通确认走实心 primary |
+| I-08 | 页头密集选择器可用裸 Dropdown | 「页头 / 工具条」→ 不占表单行；「表单字段」→ `DropdownButtonFormField` |
+| I-09 | 表单内 `SwitchListTile` 零内距 | 「表单字段里的开关」→ 零内距；「设置页里的开关」→ `OgLSettingsSwitchRow` |
+| — | 对话框内右对齐按钮组（`AlertDialog.actions`）vs 表单通栏 CTA | **角色**决定：对话框是「确认/取消」二选一（右对齐、低位）；表单是「提交」的唯一落点（通栏、末尾） |
+
+## 十四、控件族 B：行 / 卡片 / 分隔线 / 标题（v30 批6-B · V-18…V-31、V-57）
+
+> 「一列东西怎么排」的唯一选择表。与 §13 同一体例：只写**无意漂移**的统一口径，
+> 「有意差异」在 14.5 的反例表里登记，**不许"顺手统一"**。
+
+### 14.1 卡片容器（`Card` / 手写卡片等价物）
+
+| 角色 | 实现 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 任意卡片（基线唯一） | `Card()` 吃主题 | 主题已给 `color: surfaceContainerLow` + `shape: cMd` + `elevation: 0` + `margin: zero` | 页面里再写 `color: surfaceContainerLow` / `shape: RoundedRectangleBorder(cMd)` / `margin: EdgeInsets.zero`（冗余覆写，改主题不跟随） |
+| 卡片之间的间距 | 父 `Column` 的 `SizedBox` / `separatorBuilder` | `OgLSpace.lg`（同屏分节）/ `OgLSpace.sm`（同组多卡） | 靠 `Card.margin` 给间距（`margin` 是零：页面已有 lg 页边距时它叠成 32dp 双缩进，且卡左缘与分隔线对不齐） |
+| 卡片内语义块 | `OgLTonalIcon`（中性底 `surfaceContainerHighest`）/ `primaryContainer` / `errorContainer` | 比卡片高一档 | 卡片底用 `surfaceContainerHighest`（块融进底，层级塌了 —— V-18 的事故现场） |
+| 卡片内距 | `OgLSpace.cardInner`(12) | 长文卡变体：`fromLTRB(lg, md, lg, lg)` 并登记 | `EdgeInsets.all(lg)`（`lg` 只留给 hero 卡） |
+| 手写卡片（无 `Card` 的 `Material` / `Container`） | `Material(color: surfaceContainerLow, shape: cMd, clipBehavior: antiAlias)` | 与 `Card` 同底同圆角 | 另一种底色 / 另一种半径 |
+
+### 14.2 分隔线
+
+| 角色 | 组件 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 分隔线（唯一入口） | `OgLDivider`（`view/motion/animations.dart`） | `height` 只有两档：`1`（行内 / 组内细线）与 `OgLSpace.xl`(24)（段间）；线宽独立 `thickness`（默认 1） | 裸 `Divider(`（不做入场、缩进各写各的；只允许出现在 `OgLDivider` 自身与 `VerticalDivider`）；`height: 32` 这类来路不明的高度 |
+| 内缩分隔线（左右对齐内容起点） | `OgLDivider.inset()` | `indent = endIndent = OgLSpace.lg`；可带 `color:`（危险区 / 分组内装饰线） | 复制私有 `_XxxInsetDivider` 类；`Padding(start: lg) + OgLDivider()` 的单边缩进（右缘露到屏幕边） |
+| 列表 / `separatorBuilder` 里的分隔线 | `OgLDivider(animate: false)` | **必须 `animate: false`**（Element 回收重播） | 省略 `animate:`（会每行重播一次展开动画） |
+
+### 14.3 行尾巴（chevron）与行内距
+
+| 角色 | 实现 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 行尾「进入」箭头 | `Icon(OgLIcons.chevronRight, …)` | **唯一档位 `OgLIconSize.lg`(20)**；颜色默认 `onSurfaceVariant`，当前打开态可 `primary` | `size: sm(16)` / `md(18)` / 省略（= 24）三档并存（V-24） |
+| 自定义行（`_NotificationTile` 这类可展开行，I-02） | 自建 `InkWell + Padding + Row` | 内边距横向必须 `lg`/`lg`（与 `OgLListRow` 左右 16 一致） | 右内边距 `sm`（与另一个通知页并排像歪的 —— V-22） |
+| 裸 `ListTile` | **只约束新增**：新代码一律 `OgLListRow`（`view/widgets/rows/og_l_list.dart`） | 存量不动；确实要用零内距必须显式写 `contentPadding: EdgeInsets.zero` 并注明"外层已有留白" | 以"行情需要"为由新增第二个行型；把 `OgLMd3Row`（legacy）当模板抄 |
+
+### 14.4 区块标题
+
+| 角色 | 组件 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 页内区块标题（T2） | `OgLSectionHeader(text)` | 组件自带"上 `xl` / 下 `sm`"节奏；外层已有左右 `lg` 留白时传 `inset: true`；危险区传 `color: error` | 手写 `Text(style: titleMedium)` 当区块标题；用 `titleSmall`(T3) 顶替区块标题；同页两套实现 |
+| 表单区块 | `OgLFormSection` | 见 §13 | — |
+
+### 14.5 明确不统一（反例表 · 勿"顺手统一"）
+
+| 编号 | 保留的差异 | 判据 |
+| --- | --- | --- |
+| I-01 | 设置页紧凑行（56/72）vs 详情页正文行（`Card` + `bodyMedium`，行高 1.5） | **容器**决定行高，不决定行型：可扫读的一列 → 行组件；要读的正文 → 容器，别把正文塞进 `ListTile` |
+| I-02 | 通知中心 `_NotificationTile` 不是 `OgLListRow` | 「行内可展开详情 + 未读底色」→ 自建行；「只跳转」→ `OgLListRow`。**但内边距横向必须 lg/lg**（14.3） |
+| I-04 | 发现页瀑布卡片 vs 单列全宽行 | 「浏览」→ 瀑布；「逐条处理」→ 单列。圆角 / 底色 / 内距仍服从 14.1 |
+| I-07 | 卡片 `Low` < 卡片内块 `Highest` | 层级必须是两步：容器低一档、语义块高一档 |
+| I-14 | 详情页 hero 标题 T1 vs 列表行标题 `bodyLarge` | 详情主角 → 每屏仅 1 处 T1；列表行不升档 |
+| I-17 | 菜单 / 弹层里的 `leading` 用裸 `Icon`(24) | 宿主是菜单 → 裸 `Icon`；宿主是列表页的行 → `OgLTonalIcon`(40/20) |
+
+---
+
+## 十五、控件族 C：页面壳 / 四态 / 状态 / 间距 / 图标 / 动效（v30 批6-C · V-32…V-56、V-58）
+
+> 「一屏的外框与空隙」的唯一选择表。体例同 §13 / §14：只收**无意漂移**的统一口径，
+> 有意差异在 15.7 反例表里登记，**不许"顺手统一"**。
+
+### 15.1 页面壳（`OgLPageScaffold`）
+
+| 角色 | 实现 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 普通页面（唯一壳） | `OgLPageScaffold`（`view/page_kit.dart`） | `title:` 或 `appBar:` + `onRefresh:` + `floatingActionButton:` + `body:`；壳统一给 **限宽 720**、`SafeArea`、下拉刷新、底部留白 | 手写 `Scaffold + OgLAppBar + SafeArea + OgLRefreshIndicator`（限宽 / 安全区 / 刷新 / 底栏四件事各页自行决定 —— V-32） |
+| 首页 | `OgLSliverAppBar` + `CustomScrollView`（I-12） | 折叠头 | 其它页为了「有个性」改用 SliverAppBar |
+| 顶栏动作数 | `actions:` | **≤ 3**；更多进 `PopupMenuButton`（V-34） | 4 个 `IconButton` 挤标题（320dp × 3.2× 截断） |
+| 无 AppBar 的页（启动 / 引导） | `title: null, appBar: null` | 壳自动 `SafeArea(top: true)` | 自己再包一层 `SafeArea` |
+
+**V-32 下沉进度（v30 批6-C）**：本轮已迁 `commit_page` / `gists_page` / `drafts_page`
+（+ 既有 5 个 `new_*` / `workflow_dispatch`）。**待迁清单**（下一批）：
+`about_page`、`action_log_page`、`action_run_page`、`code_editor_page`、`download_manager_page`、
+`file_preview_page`、`gist_detail_page`、`github_notifications_page`、`issue_page`、
+`legal_text_page`、`license_page`、`login_page`、`network_page`、`notifications_page`、
+`onboarding_page`、`profile_page`、`pull_page`、`release_detail_page`、`repo_insights_page`、
+`repo_page`、`search/search_discover`、`search/search_results`、`settings_page`、
+`settings_section_page`、`user_page`。（`dashboard_page` 为 I-12，不迁。）
+
+### 15.2 四态（加载 / 空 / 错 / 数据）
+
+| 角色 | 组件 | 参数 | 不许 |
+| --- | --- | --- | --- |
+| 整页 / 区块四态 | `AsyncView` / `OgLAsyncSection` | 骨架 → 数据是单子层 `OgLReveal`；空 / 错 / 加载走 `OgLSurfaceSwitch` | 自己 `if (loading) … else …` 硬切 |
+| Sliver 四态 | `OgLAsyncSliver` | 数据分支 `OgLSliverReveal`（单子层淡入）；软错条槽位恒在 + `AnimatedSize`（`OgLAnim.medium`） | 在 sliver 上放 `AnimatedSwitcher`（`Stack` 撑爆无界高）；软错用 `SizedBox.shrink ↔ bar` 硬跳 |
+| 空态 | `OgLAsyncEmptyPane` | 图标 `empty`(48)/`lg`(20)、主文案 `titleMedium`、副标题 `bodyMedium + onSurfaceVariant`（走 `textTheme`） | 自建第二套空态尺寸 / 裸 `TextStyle` 副标题 |
+| 内嵌空态 | `OgLAsyncEmptyPane(compact: true)` | 图标 `xl`(24)/`xs`(14)、主文案 `titleMedium`、无 CTA | 一句 `bodySmall` 灰字当空态（V-41） |
+| 错误态 | `OgLAsyncErrorPane` | 与空态**同一几何**（`_OgLPaneFrame`：maxWidth 320 + 四周 `xl`）+ `titleMedium` + 重试 `FilledButton.tonal` | 第二套几何 / 用窗口高度切按钮类型（V-07/V-40） |
+| 骨架 | `OgLAsyncSkeleton` / `OgLSkeleton*`（§7.1） | 发现页走 `OgLSkeletonWaterfall`，左右 **`lg`** | 页面私建骨架块（V-42） |
+
+**空态垂直策略（V-43）**：**滚动列表页的空态一律 `topAligned: true`**（首屏上方锚定）；
+只有「整页就只有这一个空态、无滚动」才居中（默认 `false`）。
+
+### 15.3 状态胶囊与 tone 映射（`view/widgets/actions/og_l_run_status.dart`）
+
+| GitHub 状态 / 结论 | tone | 胶囊文案 |
+| --- | --- | --- |
+| `status != completed`（进行中 / 排队） | `primary` | `ogLRunStatusLabel(status, '')` → 「进行中 / 排队中」 |
+| `success` | `primary` | 「成功」(`repo.runSuccess`) |
+| `failure` / `timed_out` / `startup_failure` | `error` | 「失败」(`repo.runFailed`) |
+| `cancelled` | `neutral` | 「已取消」(`download_manager_page.statusCanceled`) |
+| `skipped` / `neutral` / `stale` / 其它 | `neutral` | 去下划线 + 首字母大写（`timed_out` → `Timed out`） |
+| 议题 / PR：`open` / `merged` | `primary` | 页内既有本地化文案 |
+| 议题 / PR：`closed` / `draft` | `neutral` | 同上 |
+| 预发布 / 草稿（Release） | `neutral` | 同上（**`primary` 不再兼任"预发布"**，V-46） |
+
+- **唯一映射**：`ogLRunTone(status, conclusion)` / `ogLRunIcon` / `ogLRunColor` / `ogLStateTone(state, merged:)`；
+  页面不许再写 `conclusion == 'success' ? primary : …` 分支（V-47 之前 4 份分头实现）。
+- **胶囊文案必须本地化**（Title Case）：**禁止**把 GitHub 原始小写枚举直接上屏，**禁止**用 `—` 兜底（V-44）。
+- `OgLTone` 目前只有 `neutral / primary / error` 三档；**v30 不加 `warning`**（需改 `theme.dart` 语义色，
+  属另一批）；「预发布 / 进行中」这类"提醒但非成功"的语义一律 `neutral`，`primary` 只表示进行中 / 成功 / 公开。
+
+### 15.4 间距与对齐（`OgLSpace`）
+
+| 角色 | 令牌 | 不许 |
+| --- | --- | --- |
+| 页级横向留白 | **`OgLSpace.lg`(16)**（`OgLSpace.pageHorizontal`） | 页面横向 `md`(12) 与 `lg`(16) 混用（V-48：同页搜索框与条目两条竖线） |
+| 卡片内距 | `OgLSpace.cardInner`(12)（见 §14.1） | 与页级留白混为一谈 |
+| 纵向节奏 | 块内 `sm`(8) / 卡间 `md`–`lg` / 区块间 `lg` / 页尾 `xl`–`huge` | 区块底部留白随口给（V-51：`0/sm/md/lg/xl/xxl` 六种无角色） |
+| `Wrap` 的 `spacing` / `runSpacing` | `OgLSpace.sm` / `md` | 裸数字 `8`（V-50） |
+
+### 15.5 图标规则
+
+| 角色 | 档位 / 着色 | 不许 |
+| --- | --- | --- |
+| `OgLTonalIcon` 的行内大图块（列表行 leading） | `avatar`(40) + `iconSize: lg`(20) | 裸 `52/26`、`56/28`、`28/14`（V-52：只取档位；`hero`(56) 仅用于页头主图标） |
+| 内嵌空态底块 | `xl`(24) + `xs`(14) | — |
+| 空态 / 错误态底块 | `empty`(48) + `lg`(20) | `64/30`（规范外裸值） |
+| 顶栏 `IconButton` | 图标 **24**（主题给，不传 `iconSize`） | 页面里 `iconSize: lg`(20) 把顶栏图标改小（V-53） |
+| 装饰 / 中性图标 | `onSurfaceVariant` | 随手用 `primary`（V-54） |
+| 可点动作图标 | 继承（`IconButton` 主题给） | 手写 `color:` |
+| 强调 / 成功 / 当前 | `primary`（或 `OgLSemanticColors.success`） | — |
+| 危险 | `error` | — |
+| outline vs filled（V-55） | **行内 leading（`OgLTonalIcon`）一律 Outlined**（`*Outlined`）；**状态 / 语义指示（成功 / 失败 / 取消）用 Filled**；**导航 / 动作（`chevronRight` / `arrowBack` / `search`…）用线性** | 同一列方块里 outline 与 filled 混排 |
+
+### 15.6 动效判据（覆盖率与按压）
+
+- **必须有入场**：首屏 ≥4 个子项的列表 / 详情 / 表单页首屏走 `OgLRevealList.of(context, children)`；
+  列表项走逐项 `OgLReveal`（`OgLAnim.staggerOf(context, i)` + 前 6 项 `allowBlur`）。
+  设置子页由 `settings_section_page.dart` 统一驱动，`_part` **不得自带**入场。
+  v30 批6-C 已补：`pull_page` / `release_detail_page` / `commit_page`（`issue_page` 待下一批）。
+- **按压反馈（V-58）**：**卡片级可点块**用 `OgLPressScale`（发现页卡片）；
+  **列表行只用 `InkWell` 水波**（行内缩放会让文字抖动）。两者不是"统一对象"，别互相抹平。
+- 不为入场牺牲懒加载：sliver 列表的数据态用 `OgLSliverReveal`（单子层），
+  不把 `SliverList.builder` 包进会一次性构建的容器。
+
+### 15.7 明确不统一（反例表 · 勿"顺手统一"）
+
+| 编号 | 保留的差异 | 判据 |
+| --- | --- | --- |
+| I-12 | 首页 `OgLSliverAppBar`（唯一） | 折叠头需要 → Sliver；普通页 → `OgLAppBar` |
+| I-13 | 四态豁免页（`download_manager` / `release_detail` 附件区 / `about` 检查更新 / `notifications` 内存日志） | **数据来源**决定要不要四态：本地快照 → 行内失败提示；远端 → 四态齐全 |
+| I-14 | 详情页 hero 标题 T1 vs 列表行标题 `bodyLarge` | 详情主角 → 每屏 1 处；列表行不升档 |
+| I-16 | 动效「克制预算」：切 tab 只位移 2%，不重播入场 | 入场是**首屏的身份**，不是每次出现的义务 |
+| — | `OgLPressScale`（卡片）vs `InkWell`（列表行） | 卡片有"被拿起来"的语义；行内缩放=文字抖动 |
+| — | 错误态有重试钮、空态可选 CTA | 面板几何相同（15.2），**差异只在"有没有按钮"** |

@@ -88,7 +88,7 @@ const String _kNotificationsRouteGroup = 'route:notifications';
 /// 首页仓库行（MD3 `ListTile` + Hero 共享标题）。
 ///
 /// 内容层保持不透明：底色用 `colorScheme.surface`，与玻璃顶栏 / 底栏严格分层。
-/// 分隔线走 `Divider(indent:)`，缩进到文字起点（HIG inset 分隔）。
+/// 分隔线走 `OgLDivider(indent:)`，缩进到文字起点（HIG inset 分隔）。
 class _RepoRow extends StatelessWidget {
   const _RepoRow({
     required this.repo,
@@ -156,7 +156,8 @@ class _RepoRow extends StatelessWidget {
       ),
       trailing: Icon(
         OgLIcons.chevronRight,
-        size: OgLIconSize.sm,
+        // v30 批6-B V-24：行尾 chevron 统一 lg(20)。
+        size: OgLIconSize.lg,
         color: scheme.onSurfaceVariant,
       ),
       onTap: onTap,
@@ -761,10 +762,12 @@ class _DashboardPageState extends State<DashboardPage> {
             }
             return SliverList.separated(
               itemCount: p.items.length + (p.done ? 0 : 1),
-              separatorBuilder: (BuildContext context, int index) =>
-                  const Divider(
-                      indent: OgLSpace.lg + 40 + OgLSpace.md,
-                      endIndent: OgLSpace.lg),
+              separatorBuilder: (BuildContext context, int index) => OgLDivider(
+                indent: OgLSpace.lg + 40 + OgLSpace.md,
+                endIndent: OgLSpace.lg,
+                // 分隔线被回收：必须 animate: false（v30 批6-B V-57）。
+                animate: false,
+              ),
               itemBuilder: (BuildContext context, int index) {
                 if (index == p.items.length) {
                   return const Padding(

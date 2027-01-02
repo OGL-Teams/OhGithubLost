@@ -123,17 +123,6 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
   bool get _dirty =>
       _controller.text != widget.initialText && widget.initialTextIsRemote;
 
-  /// 保存按钮高亮：**有未提交的改动就亮**（含草稿箱入口——那里的内容
-  /// 本身就是待提交的草稿正文）。
-  bool get _saveHighlighted {
-    if (_saving) {
-      return false;
-    }
-    return widget.initialTextIsRemote
-        ? _controller.text != widget.initialText
-        : true;
-  }
-
   @override
   void initState() {
     super.initState();
@@ -684,8 +673,13 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
             ),
             actions: <Widget>[
               // 其余全部动作收进可横向滑动的工具栏：窄屏不挤压、不重叠。
-              // 保存：FilledButton.tonalIcon —— 有未提交改动时用 primaryContainer
-              // 高亮（tonal 底色在 AppBar 上明显区别于 IconButton），干净时淡显。
+              // 保存：`FilledButton.tonalIcon`（I-05：顶栏唯一允许的文字按钮）。
+              // ★ v30 批6-A（V-04）：删掉手写的 `styleFrom` 覆色 —— 它把 tonal 的
+              //   底色硬换成 `primaryContainer`（等于自造第三档 tonal，且与对话框 /
+              //   状态胶囊的 primaryContainer 语义撞车）。「有未保存改动」已由下方
+              //   状态栏的 `● 未保存` 明确表达，按钮只保留主题给的 tonal 形态。
+              // ★ v29 B6：去掉 `VisualDensity.compact`（会把 48dp 按钮削到
+              //   40dp 命中区）；高度由 filledButtonTheme 的 minButton(64×48) 兜底。
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: OgLSpace.sm,
@@ -694,23 +688,12 @@ class _CodeEditorPageState extends State<CodeEditorPage> {
                 child: FilledButton.tonalIcon(
                   onPressed: _saving ? null : _save,
                   icon: _saving
-                      ? const SizedBox(
-                          width: OgLIconSize.sm,
-                          height: OgLIconSize.sm,
-                          child: OgLInlineSpinner(),
+                      ? const SizedBox.square(
+                          dimension: OgLIconSize.sm,
+                          child: OgLInlineSpinner(size: OgLIconSize.sm),
                         )
                       : const Icon(OgLIcons.saveOutlined, size: OgLIconSize.md),
                   label: Text(_t('save')),
-                  // ★ v29 B6：去掉 `VisualDensity.compact`（会把 48dp 按钮削到
-                  //   40dp 命中区）；高度由 filledButtonTheme 的 minButton(64×48) 兜底。
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _saveHighlighted
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.surfaceContainerHighest,
-                    foregroundColor: _saveHighlighted
-                        ? theme.colorScheme.onPrimaryContainer
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
                 ),
               ),
             ],

@@ -22,6 +22,7 @@ import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
+import '../view/widgets/actions/og_l_run_status.dart';
 import '../view/widgets/content/diff_file_tile.dart';
 import '../view/widgets/content/readme_view.dart';
 import '../view/widgets/rows/flat_list.dart';
@@ -155,12 +156,10 @@ class _PullPageState extends State<PullPage> {
   bool get _isMerged =>
       _pull['merged'] == true || ghStr(_pull, 'merged_at').isNotEmpty;
 
-  OgLTone _stateTone() {
-    if (_isMerged) {
-      return OgLTone.primary;
-    }
-    return ghStr(_pull, 'state') == 'open' ? OgLTone.primary : OgLTone.neutral;
-  }
+  // ★ v30 批6-C（V-47）：状态 → tone 走唯一映射表（open / merged → primary，
+  //   其余 → neutral）。
+  OgLTone _stateTone() =>
+      ogLStateTone(ghStr(_pull, 'state'), merged: _isMerged);
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +192,8 @@ class _PullPageState extends State<PullPage> {
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
+                  // ★ v30 批6-C（V-56）：详情页首屏补错峰入场（档位 0 直接渲染）。
+                  children: OgLRevealList.of(context, <Widget>[
                     Text(title, style: theme.textTheme.titleLarge),
                     const SizedBox(height: OgLSpace.sm),
                     Row(
@@ -246,7 +246,7 @@ class _PullPageState extends State<PullPage> {
                     const SizedBox(height: OgLSpace.lg),
                     const OgLDivider(height: 1),
                     OgLSectionHeader(_t('changedFiles'), inset: true),
-                  ],
+                  ]),
                 ),
               ),
             ),

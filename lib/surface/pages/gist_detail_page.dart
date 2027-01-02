@@ -244,9 +244,11 @@ class _GistDetailPageState extends State<GistDetailPage> {
                         fontFamily: kOglMonoFamily,
                         fontSize: OgLFont.monoMd,
                       ),
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                      ),
+                      // ★ v30 批6-A（V-10）：此前是**裸 `OutlineInputBorder()`**
+                      //   = MD3 默认 4dp 直角描边，与主题的「cSm(8) 无描边填充」
+                      //   正面冲突（全站唯一方框带边的输入框）。现在不写 `border`
+                      //   —— 继承 `inputDecorationTheme`（填充 + cSm + 聚焦描边）。
+                      decoration: const InputDecoration(),
                     ),
                     // ★ 批5-A（AA-26）：校验错误条此前凭空插入 → 弹层高度
                     //   瞬跳。`AnimatedSize` 让错误槽高度走档位表（档位 0 即

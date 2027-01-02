@@ -22,7 +22,7 @@ import '../surface_bridge.dart';
 import '../types.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
-import '../view/og_l_app_bar.dart';
+import '../view/page_kit.dart';
 import '../view/refresh_indicator.dart';
 import '../view/theme.dart';
 import '../view/tokens/og_l_font.dart';
@@ -370,30 +370,30 @@ class _DraftsPageState extends State<DraftsPage> {
               _selection.exitMode();
             }
           },
-          child: Scaffold(
-            appBar: OgLAppBar(
-              title: Text(_t('title')),
-              // ★ 批5-A（AA-19）：选择态整体形态变化 —— 此前右侧动作组
-              //   「凭空出现 / 凭空消失」（AppBar 宽度瞬跳）。两态包进
-              //   `OgLSurfaceSwitch`，各带一个 key；非选择态保留零宽占位，
-              //   保证切换时是淡入淡出而非硬切。
-              actions: <Widget>[
-                OgLSurfaceSwitch(
-                  child: selecting
-                      ? KeyedSubtree(
-                          key: const ValueKey<String>('draft-sel-on'),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: _selectActions(),
-                          ),
-                        )
-                      : const KeyedSubtree(
-                          key: ValueKey<String>('draft-sel-off'),
-                          child: SizedBox.shrink(),
+          // ★ v30 批6-C（V-32）：页面壳走 `OgLPageScaffold`（限宽 720 / 安全区 /
+          //   底部留白一处实现）。`PopScope` 仍在壳外：选择态返回键优先退出选择态。
+          child: OgLPageScaffold(
+            title: Text(_t('title')),
+            // ★ 批5-A（AA-19）：选择态整体形态变化 —— 此前右侧动作组
+            //   「凭空出现 / 凭空消失」（AppBar 宽度瞬跳）。两态包进
+            //   `OgLSurfaceSwitch`，各带一个 key；非选择态保留零宽占位，
+            //   保证切换时是淡入淡出而非硬切。
+            actions: <Widget>[
+              OgLSurfaceSwitch(
+                child: selecting
+                    ? KeyedSubtree(
+                        key: const ValueKey<String>('draft-sel-on'),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: _selectActions(),
                         ),
-                ),
-              ],
-            ),
+                      )
+                    : const KeyedSubtree(
+                        key: ValueKey<String>('draft-sel-off'),
+                        child: SizedBox.shrink(),
+                      ),
+              ),
+            ],
             body: AsyncView<List<GhDraft>>(
               controller: _controller(),
               emptyIcon: OgLIcons.editNote,

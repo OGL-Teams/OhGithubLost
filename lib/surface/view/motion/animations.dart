@@ -23,6 +23,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../tokens/og_l_space.dart';
 import './motion.dart';
 
 /// 动效时长 / 位移 / 开关（全部来自档位质量表）。
@@ -675,8 +676,25 @@ class OgLDivider extends StatelessWidget {
     this.indent = 0,
     this.endIndent = 0,
     this.color,
+    this.thickness = 1,
+    this.animate = true,
     super.key,
   });
+
+  /// inset 分隔线：左右都缩进到内容起点（HIG inset separator）。
+  ///
+  /// ★ v30 批6-B（V-23）：这是全站**唯一**的"内缩分隔线"实现 —— 设置页
+  /// 分组（原 `_SettingsInsetDivider`）、关于页行组（原 `_GroupDivider`）
+  /// 与任何"行内容左右留白 = `OgLSpace.lg`"的列表都直接用它，
+  /// 不再另写私有 `_XxxInsetDivider` 类。
+  const OgLDivider.inset({
+    this.height = 1,
+    this.color,
+    this.thickness = 1,
+    this.animate = true,
+    super.key,
+  })  : indent = OgLSpace.lg,
+        endIndent = OgLSpace.lg;
 
   /// 高度。
   final double height;
@@ -690,16 +708,31 @@ class OgLDivider extends StatelessWidget {
   /// 颜色（默认主题 outlineVariant）。
   final Color? color;
 
+  /// 线宽（默认 1；`height` 只管占位高度，不再兼任线宽）。
+  ///
+  /// ★ v30 批6-B（V-23）：此前 `thickness: height` 把"占位高度"当线宽用 ——
+  ///   `height: 24` 的段间分隔线会画成 24px 的实心色块（设置页加速段）。
+  final double thickness;
+
+  /// 是否播展开动画（默认 `true`）。
+  ///
+  /// ★ v30 批6-B（V-57）：`docs/UI_GRADING.md` §12 早已要求
+  /// `ListView.separated` 的 `separatorBuilder` 与被回收的列表行传
+  /// `animate: false`，但本组件此前**没有这个形参**（规范不可执行）。
+  /// 现在补上：这些位置必须显式传 `false`，否则
+  /// `TweenAnimationBuilder(begin: 0)` 会随 Element 回收重播。
+  final bool animate;
+
   @override
   Widget build(BuildContext context) {
     final Widget line = Divider(
       height: height,
-      thickness: height,
+      thickness: thickness,
       indent: indent,
       endIndent: endIndent,
       color: color,
     );
-    if (!OgLAnim.enabled(context)) {
+    if (!animate || !OgLAnim.enabled(context)) {
       return line;
     }
     return TweenAnimationBuilder<double>(

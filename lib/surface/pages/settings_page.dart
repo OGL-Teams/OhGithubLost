@@ -519,7 +519,8 @@ class _SettingsPageState extends State<SettingsPage> {
       trailing: Icon(
         // v29 P1(V2-48)：一律「进入」箭头（上箭头=收起，onTap 却是导航）。
         OgLIcons.chevronRight,
-        size: OgLIconSize.sm,
+        // v30 批6-B V-24：行尾 chevron 统一 lg(20)。
+        size: OgLIconSize.lg,
         color: id.isNotEmpty && id == _openGroup
             ? theme.colorScheme.primary
             : theme.colorScheme.onSurfaceVariant,
@@ -570,7 +571,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: title,
         subtitle: subtitle,
         leading: Icon(icon),
-        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
+        trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
       );
 
@@ -764,7 +765,7 @@ class _SettingsChoiceRow<T> extends StatelessWidget {
               ),
             ),
           const SizedBox(width: OgLSpace.xxs),
-          const Icon(OgLIcons.chevronRight, size: OgLIconSize.md),
+          const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         ],
       ),
       onTap: onTap ??
@@ -857,24 +858,6 @@ class _SettingsActionRow extends StatelessWidget {
         indent: indent,
         trailing: const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
         onTap: onTap,
-      );
-}
-
-/// inset grouped 列表内缩分割线：左缘对齐行内容（与 iOS 分组列表一致），
-/// 颜色走语义强描边，不自绘阴影。
-class _SettingsInsetDivider extends StatelessWidget {
-  const _SettingsInsetDivider({this.height = 1});
-
-  /// 含上下留白的总高度（>1 时承担段间分隔职责）。
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: OgLSpace.lg),
-        child: OgLDivider(
-          height: height,
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
       );
 }
 

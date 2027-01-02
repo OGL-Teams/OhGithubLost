@@ -304,16 +304,20 @@ ThemeData buildOgLTheme(
     // Material 3 靠 tonal elevation 而非投影：色阶 + 描边 + 轻投影。
     // 卡片底色 surfaceContainer（对 scaffold surface 明确深一档）+ 强描边
     // + elevation 1，使卡片真正"接地"而非与页面同色漂浮。
-    // ★ MD3 Card 变体：采用 **filled**（surface-container-highest 底色、
-    //   无边框、elevation 0）。层级由色调表达而非阴影——这是 MD3 的核心。
+    // ★ MD3 Card 变体：采用 **filled**（无边框、elevation 0）。层级由色调
+    //   表达而非阴影——这是 MD3 的核心。
+    // ★ v30 批6-B（V-18/V-19）：
+    //   底色改用 surfaceContainerLow —— 卡片的**内块**（OgLTonalIcon 中性底
+    //   / primaryContainer / errorContainer）才是 surfaceContainerHighest；
+    //   层级必须是「卡片 < 块」两步，卡片用 Highest 会让图标方块融进卡片底。
+    //   margin 归零 —— 间距由父 Column / separatorBuilder 给；主题自带
+    //   水平 lg 会在已有 16 页边距的页面里叠成 32dp 双缩进，且卡左缘与
+    //   同页分隔线左缘对不齐（V-19）。
     cardTheme: CardThemeData(
-      color: scheme.surfaceContainerHighest,
+      color: scheme.surfaceContainerLow,
       shape: shapeMd,
       elevation: 0,
-      margin: const EdgeInsets.symmetric(
-        horizontal: OgLSpace.lg,
-        vertical: OgLSpace.sm,
-      ),
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
     ),
 

@@ -1453,12 +1453,9 @@ class _IssuePageState extends State<IssuePage> {
                       alignment: Alignment.topCenter,
                       child: body.trim().isEmpty
                           ? const SizedBox(width: double.infinity)
+                          // 底色 / 圆角走 `cardTheme`（surfaceContainerLow +
+                          // cMd），此处不再逐个覆写（v30 批6-B V-18）。
                           : Card(
-                              elevation: 0,
-                              color: theme.colorScheme.surfaceContainerLow,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: OgLRadius.cMd,
-                              ),
                               child: Padding(
                                 padding: const EdgeInsets.all(OgLSpace.md),
                                 child: ConstrainedBox(
@@ -1495,17 +1492,14 @@ class _IssuePageState extends State<IssuePage> {
                             ),
                     ),
                     const SizedBox(height: OgLSpace.sm),
-                    const Divider(height: 1),
-                    const SizedBox(height: OgLSpace.md),
-                    Row(
-                      children: <Widget>[
-                        Text(
-                          _t('commentCount', {'count': _commentCount}),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ],
+                    const OgLDivider(height: 1),
+                    // v30 批6-B V-31：评论区区块标题走 OgLSectionHeader
+                    // （同页「发表评论」早已是组件；此前这里是手写 T2）。
+                    // inset: true —— 外层 SliverPadding 已给左右 lg。
+                    OgLSectionHeader(
+                      _t('commentCount', {'count': _commentCount}),
+                      inset: true,
                     ),
-                    const SizedBox(height: OgLSpace.sm),
                   ],
                 ),
               ),
@@ -1576,7 +1570,7 @@ class _IssuePageState extends State<IssuePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     const SizedBox(height: OgLSpace.lg),
-                    const Divider(height: 1),
+                    const OgLDivider(height: 1),
                     OgLSectionHeader(_t('postComment'), inset: true),
                     TextField(
                       controller: _comment,

@@ -574,8 +574,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 controller.isFirstLoading
                     ? OgLIcons.hourglassEmpty
                     : OgLIcons.personOutline,
-                size: 52,
-                iconSize: 26,
+                // ★ v30 批6-C（V-52）：裸 52/26 → 与其右侧账号头像同档
+                //   （`avatar` 40 / `lg` 20；`OgLIconSize` 无 52/26 档）。
+                size: OgLIconSize.avatar,
+                iconSize: OgLIconSize.lg,
               ),
             const SizedBox(width: OgLSpace.md),
             Expanded(

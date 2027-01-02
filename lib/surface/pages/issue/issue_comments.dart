@@ -95,8 +95,9 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
               String? tag) =>
           showReadmeImageViewer(ctx, source: source, alt: alt, heroTag: tag),
     );
+    // 圆角走 `cardTheme`；底色仅"我的评论"给 primaryContainer 淡染
+    // （语义覆盖，非冗余覆写 —— v30 批6-B V-18）。
     return Card(
-      shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
       color: widget.isMine
           ? theme.colorScheme.primaryContainer.withAlpha(40)
           : null,
@@ -142,7 +143,7 @@ class _OgLIssueCommentCardState extends State<OgLIssueCommentCard> {
               ],
             ),
           ),
-          const Divider(height: 1),
+          const OgLDivider(height: 1),
           Padding(
             padding: const EdgeInsets.all(OgLSpace.md),
             child: AnimatedSize(

@@ -16,6 +16,7 @@ import '../../core/i18n/og_l_i18n.dart';
 import '../../surface_bridge.dart';
 import '../../types.dart';
 import '../../view/async/async_view.dart';
+import '../../view/motion/animations.dart';
 import '../../view/tokens/og_l_icons.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
@@ -907,7 +908,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
                 child: Text(repoT('saveBasicInfo')),
               ),
             ),
-            const Divider(height: 32),
+            const OgLDivider(height: OgLSpace.xl),
             // ── 可见性：即时生效（带确认），不随「保存基本信息」提交 ──
             OgLSectionHeader(repoT('visibility'), inset: true),
             // 写操作在途：可见性开关进禁用态（AbsorbPointer 吞事件 + 降透明度，
@@ -928,7 +929,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
               ),
             ),
             const SizedBox(height: OgLSpace.md),
-            const Divider(height: 32),
+            const OgLDivider(height: OgLSpace.xl),
             // ── 其他仓库设置（此前只有改名/描述、Pages、CNAME、删除）──
             // GitHub 网页端还有两项最常用的：默认分支、归档。
             OgLSectionHeader(repoT('otherSettings'), inset: true),
@@ -1009,7 +1010,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
                 ),
               ],
             ),
-            const Divider(height: 32),
+            const OgLDivider(height: OgLSpace.xl),
             OgLSectionHeader(repoT('pagesSection'), inset: true),
             FutureBuilder<Map<String, dynamic>?>(
               future: _pagesFuture,
@@ -1067,7 +1068,7 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
                 ),
               ],
             ),
-            const Divider(height: 32),
+            const OgLDivider(height: OgLSpace.xl),
             OgLSectionHeader(repoT('cnameSection'), inset: true),
             TextField(
               controller: _cname,
@@ -1084,16 +1085,18 @@ class RepoSettingsTabState extends State<RepoSettingsTab>
                 child: Text(repoT('saveCname')),
               ),
             ),
-            const Divider(height: 32),
+            const OgLDivider(height: OgLSpace.xl),
             OgLSectionHeader(
               repoT('dangerZone'),
               color: theme.colorScheme.error,
               inset: true,
             ),
+            // 底色/圆角走 `cardTheme`（v30 批6-B V-18）。
             Card(
-              shape: const RoundedRectangleBorder(borderRadius: OgLRadius.cMd),
               child: Padding(
-                padding: const EdgeInsets.all(OgLSpace.lg),
+                // v30 批6-B V-20：卡片内距一律 OgLSpace.cardInner(12)
+                // （lg 只留给 hero 卡）。
+                padding: OgLSpace.cardInner,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[

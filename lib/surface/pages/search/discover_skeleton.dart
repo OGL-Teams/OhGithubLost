@@ -1,21 +1,30 @@
 /// L3 展示级 · 发现页瀑布流的骨架（`lib/surface/pages/search/`）。
 ///
-/// 骨架沿用「主题色圆角块代替转圈」的统一做法，块高按瀑布流的两列错落节奏
-/// 摆放（左右列高低不同），加载完成时的跳变小；骨架**只含块、不含文字**，
-/// 因此 3.2× 字号下不会溢出。
+/// ★ v30 批6-C（V-42）：接入共享骨架体系 [OgLSkeletonWaterfall] /
+/// [OgLSkeletonBox]（`view/async/skeleton.dart`，`UI_GRADING §7.1.4` 登记
+/// 过的「待接入」）——
+/// - 此前本页**自建** `_SkeletonChunk` + 自绘容器（裸 `surfaceContainerHighest`），
+///   与列表骨架不共享填充/呼吸/圆角；
+/// - 页面级横向留白从 `md`(12) 对齐到 `lg`(16)：发现页加载完成后的内容边距
+///   是 16，骨架 12 会在切换瞬间「跳一下」。
+///
+/// 骨架**只含块、不含文字**，因此 3.2× 字号下不会溢出。
 library;
 
 import 'package:flutter/material.dart';
 
+import '../../view/async/skeleton.dart';
 import '../../view/tokens/og_l_radius.dart';
 import '../../view/tokens/og_l_space.dart';
 import 'discover_layout.dart';
-import 'search_shared.dart';
 
 /// 瀑布流骨架（整页加载态）。
 class OgLDiscoverSkeleton extends StatelessWidget {
   /// 创建骨架。
   const OgLDiscoverSkeleton({super.key});
+
+  /// 首屏骨架块数（两列错落 = 4 张/块 × 2 块）。
+  static const int _cards = 8;
 
   @override
   Widget build(BuildContext context) {
@@ -24,67 +33,25 @@ class OgLDiscoverSkeleton extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final int columns =
             discoverColumnsForWidth(constraints.maxWidth, textScale);
+        // 整页加载态：不可滚动（滚动由页面外层的滚动视图负责，避免双滚动）。
         return ListView(
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            OgLSpace.md,
-            OgLSpace.sm,
-            OgLSpace.md,
-            OgLSpace.lg,
-          ),
+          padding: EdgeInsets.zero,
           children: <Widget>[
-            for (int i = 0; i < 3; i++)
-              _SkeletonChunk(
-                  key: ValueKey<String>('discover-skeleton-$i'),
-                  columns: columns,
-                  seed: i),
+            OgLSkeletonWaterfall(
+              columns: columns,
+              cards: _cards,
+              // 页面级横向留白 = `OgLSpace.pageHorizontal`（lg）。
+              padding: const EdgeInsets.fromLTRB(
+                OgLSpace.lg,
+                OgLSpace.md,
+                OgLSpace.lg,
+                OgLSpace.lg,
+              ),
+            ),
           ],
         );
       },
-    );
-  }
-}
-
-/// 骨架块：一「块」= 两列各 2 张错落卡片（单列时 3 张）。
-class _SkeletonChunk extends StatelessWidget {
-  const _SkeletonChunk({required this.columns, required this.seed, super.key});
-
-  final int columns;
-  final int seed;
-
-  Widget _box(double height) => Padding(
-        padding: const EdgeInsets.only(bottom: OgLSpace.sm),
-        child: OgLSearchSkeletonBox(height: height, radius: OgLRadius.cMd),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    // 按块序号错开左右列高度，视觉上就是「不等高」的瀑布流。
-    final double tall = seed.isEven ? 148 : 124;
-    final double short = seed.isEven ? 116 : 140;
-    if (columns <= 1) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[_box(tall), _box(short), _box(tall)],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[_box(tall), _box(short)],
-          ),
-        ),
-        const SizedBox(width: OgLSpace.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[_box(short), _box(tall)],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -99,24 +66,25 @@ class OgLDiscoverTail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
+        // 页面级横向留白唯一 = `OgLSpace.lg`（见 V-42 / V-48）。
         padding: const EdgeInsets.fromLTRB(
-          OgLSpace.md,
+          OgLSpace.lg,
           0,
-          OgLSpace.md,
+          OgLSpace.lg,
           OgLSpace.lg,
         ),
         child: Row(
           children: <Widget>[
-            Expanded(
-              child: OgLSearchSkeletonBox(
+            const Expanded(
+              child: OgLSkeletonBox(
                 height: OgLSpace.huge,
                 radius: OgLRadius.cMd,
               ),
             ),
             if (columns > 1) ...<Widget>[
               const SizedBox(width: OgLSpace.sm),
-              Expanded(
-                child: OgLSearchSkeletonBox(
+              const Expanded(
+                child: OgLSkeletonBox(
                   height: OgLSpace.huge,
                   radius: OgLRadius.cMd,
                 ),

@@ -31,6 +31,7 @@ import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/forms/og_l_form_padding.dart';
+import '../view/widgets/rows/flat_list.dart';
 
 /// 取 `workflow_dispatch_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -639,8 +640,9 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
             return ListView(
               padding: ogLFormPadding(context),
               children: OgLRevealList.of(context, <Widget>[
-                Text(_t('title'), style: theme.textTheme.titleSmall),
-                const SizedBox(height: OgLSpace.sm),
+                // ★ v30 批6-A（V-14）：区块标题走 [OgLSectionHeader]（T2 + 自带下间距，
+                //   故不补 `SizedBox(sm)`）；本页 `titleSmall` 归零。
+                OgLSectionHeader(_t('title'), inset: true),
                 Card(
                   elevation: 0,
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -674,32 +676,27 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                   ),
                 ),
                 const SizedBox(height: OgLSpace.lg),
-                Text(_t('refLabel'), style: theme.textTheme.titleSmall),
-                const SizedBox(height: OgLSpace.sm),
+                // ★ v30 批6-A（V-14）：字段标签走 `labelText`（单行字段唯一形态）。
                 TextField(
                   controller: _ref,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
+                    labelText: _t('refLabel'),
                     hintText: 'main',
                   ),
                 ),
                 const SizedBox(height: OgLSpace.lg),
                 Row(
                   children: <Widget>[
+                    // ★ v30 批6-A（V-14）：区块标题 → [OgLSectionHeader]。
                     Expanded(
-                      child: Text(
-                        _t('inputs'),
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
+                        child: OgLSectionHeader(_t('inputs'), inset: true)),
                     if (_loadingForm)
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: OgLInlineSpinner(),
+                      const SizedBox.square(
+                        dimension: OgLIconSize.sm,
+                        child: OgLInlineSpinner(size: OgLIconSize.sm),
                       ),
                   ],
                 ),
-                const SizedBox(height: OgLSpace.sm),
                 // ★ v30 批5-C（AC-25）：动态表单字段块作为**一个固定子项**整体
                 //   淡入切换（此前 `..._formSection(theme)` 摊进子项列表 →
                 //   字段硬出硬入，且后续子项下标漂移、被当成新项重播入场）。
@@ -707,9 +704,10 @@ class _WorkflowDispatchPageState extends State<WorkflowDispatchPage> {
                 const SizedBox(height: OgLSpace.lg),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
+                  // ★ v30 批6-A（V-14）：折叠头用 T2，不再用 T3 `titleSmall`。
                   title: Text(
                     _t('advanced'),
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.titleMedium,
                   ),
                   childrenPadding: const EdgeInsets.only(
                     bottom: OgLSpace.sm,

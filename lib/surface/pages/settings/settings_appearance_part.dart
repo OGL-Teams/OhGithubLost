@@ -76,7 +76,7 @@ extension on _SettingsPageState {
           ],
           onSelected: (OgLThemeMode mode) => unawaited(_settings.setMode(mode)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsChoiceRow<String>(
           title: _t('themeColor'),
           // 色点本身就是最强的选中线索（沿用原色板的取舍：不用勾号）。
@@ -93,7 +93,7 @@ extension on _SettingsPageState {
           ],
           onSelected: (String id) => unawaited(_settings.setSeedColor(id)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsChoiceRow<String>(
           title: _t('density'),
           valueLabel:
@@ -108,7 +108,7 @@ extension on _SettingsPageState {
           ],
           onSelected: (String id) => unawaited(_settings.setDensity(id)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         OgLSettingsSliderRow(
           title: _t('fontScale'),
           value: value.fontScale,
@@ -118,7 +118,7 @@ extension on _SettingsPageState {
           display: (double v) => '${(100 * v).round()}%',
           onCommit: _settings.setFontScale,
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsChoiceRow<int>(
           title: _t('motionLevel'),
           valueLabel: _motionShort[motion],
@@ -136,21 +136,21 @@ extension on _SettingsPageState {
           ],
           onSelected: (int level) => unawaited(_settings.setMotionLevel(level)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         // 预览：切档后立即重放一次"列表入场 + 抽屉"演示，避免用户"改了看不出差别"。
         _SettingsActionRow(
           title: _t('motionPreview'),
           icon: OgLIcons.playCircleOutline,
           onTap: () => unawaited(_previewMotion()),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsSwitchRow(
           title: _t('startupSound'),
           value: value.startupSoundEnabled,
           onChanged: (bool on) => unawaited(
               _settings.apply(value.copyWith(startupSoundEnabled: on))),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         // ★ MD3 dynamic color：跟随系统动态配色（Android 12+ Material You）。
         //   仅在支持的平台生效；不支持时开关保留但无视觉变化（回落种子色）。
         _SettingsSwitchRow(
@@ -158,13 +158,13 @@ extension on _SettingsPageState {
           value: value.dynamicColor,
           onChanged: (bool on) => unawaited(_settings.setDynamicColor(on)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsSwitchRow(
           title: _t('reduceMotionA11y'),
           value: value.reduceMotion,
           onChanged: (bool on) => unawaited(_settings.setReduceMotion(on)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsChoiceRow<String>(
           title: _t('language'),
           leading: const Icon(OgLIcons.translate),
@@ -183,7 +183,7 @@ extension on _SettingsPageState {
           ],
           onSelected: (String code) => unawaited(_setLanguage(code)),
         ),
-        const _SettingsInsetDivider(),
+        const OgLDivider.inset(),
         _SettingsChoiceRow<String>(
           title: _t('uiFont'),
           valueLabel: _uiFontLabel(value),
@@ -226,7 +226,7 @@ extension on _SettingsPageState {
         //   展开——层级跟随父项（OgLSettingsIndent.step），归属一眼可见。
         if (OgLBuiltinFonts.urlsOf(value.uiFontId).isNotEmpty &&
             !OgLFontLoader.instance.isLoaded(value.uiFontId)) ...<Widget>[
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontDownload'),
@@ -237,7 +237,7 @@ extension on _SettingsPageState {
         // ★ 6C P1-2：字体管理是添加私有字体的唯一入口，不能按「已有字体」
         //   条件隐藏——否则新用户永远加不了第一个字体。
         ...<Widget>[
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsActionRow(
             indent: OgLSettingsIndent.step,
             title: _t('uiFontManage'),

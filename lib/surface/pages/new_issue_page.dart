@@ -15,15 +15,14 @@ import '../controller/notice_center.dart';
 import '../controller/state/form_controller.dart';
 import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
-import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
 import '../view/og_l_app_bar.dart';
 import '../view/page_kit.dart';
 import '../view/tokens/og_l_icons.dart';
-import '../view/tokens/og_l_radius.dart';
 import '../view/tokens/og_l_space.dart';
 import '../view/widgets/forms/og_l_form_error.dart';
 import '../view/widgets/forms/og_l_form_padding.dart';
+import '../view/widgets/forms/og_l_form_submit_button.dart';
 
 /// 取 `new_issue_page` 分片文案。
 String _t(String key, [Map<String, Object?>? args]) => OgLI18n.instance.t(
@@ -269,43 +268,14 @@ class _NewIssuePageState extends State<NewIssuePage> {
                       ),
                     ),
                     const SizedBox(height: OgLSpace.lg),
-                    // ★ v30 批5-B（AB-21）：提交中两态此前是整块硬换；
-                    //   现在淡入淡出（档位 0 瞬时）。
-                    FilledButton(
-                      onPressed: busy ? null : _submit,
-                      child: AnimatedSwitcher(
-                        duration: OgLAnim.fast(context),
-                        switchInCurve: OgLAnim.curve(context),
-                        switchOutCurve: OgLAnim.curve(context),
-                        layoutBuilder:
-                            (Widget? current, List<Widget> previous) => Stack(
-                          alignment: Alignment.center,
-                          children: <Widget>[
-                            ...previous,
-                            if (current != null) current,
-                          ],
-                        ),
-                        child: busy
-                            ? Row(
-                                key: const ValueKey<String>('busy'),
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const SizedBox(
-                                    width: OgLIconSize.sm,
-                                    height: OgLIconSize.sm,
-                                    child: OgLInlineSpinner(
-                                      size: OgLIconSize.sm,
-                                    ),
-                                  ),
-                                  const SizedBox(width: OgLSpace.xxs),
-                                  Text(_t('submitting')),
-                                ],
-                              )
-                            : Text(
-                                _t('submit'),
-                                key: const ValueKey<String>('idle'),
-                              ),
-                      ),
+                    // ★ v30 批6-A（V-01/V-03）：本页此前是**非通栏** + 手写
+                    //   `Row(转圈 + 文案)`，与其它三页不一致；现统一走
+                    //   [OgLFormSubmitButton]（通栏 + 行内转圈 + 两态淡入）。
+                    OgLFormSubmitButton(
+                      label: _t('submit'),
+                      submittingLabel: _t('submitting'),
+                      busy: busy,
+                      onPressed: _submit,
                     ),
                   ]),
                 );

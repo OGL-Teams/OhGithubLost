@@ -17,7 +17,7 @@ import '../core/i18n/og_l_i18n.dart';
 import '../surface_bridge.dart';
 import '../view/async/async_view.dart';
 import '../view/motion/animations.dart';
-import '../view/og_l_app_bar.dart';
+import '../view/page_kit.dart';
 import '../view/refresh_indicator.dart';
 import '../view/tokens/og_l_icons.dart';
 import '../view/tokens/og_l_radius.dart';
@@ -305,6 +305,8 @@ class _GistsPageState extends State<GistsPage> {
         OgLAsyncEmptyPane(
           icon: OgLIcons.articleOutlined,
           text: _t('empty'),
+          // ★ v30 批6-C（V-43）：滚动列表页的空态置顶（首屏上方锚定）。
+          topAligned: true,
           action: FilledButton.tonal(
             onPressed: _create,
             child: Text(OgLI18n.instance.t('common', 'emptyActionGoCreate')),
@@ -394,8 +396,10 @@ class _GistsPageState extends State<GistsPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Scaffold(
-      appBar: OgLAppBar(title: Text(_t('title'))),
+    // ★ v30 批6-C（V-32）：页面壳走 `OgLPageScaffold`（限宽 720 / 安全区 /
+    //   底部留白一处实现）；此前每页各写一遍 `Scaffold + OgLAppBar`。
+    return OgLPageScaffold(
+      title: Text(_t('title')),
       floatingActionButton: ScrollAwareAction(
         controller: _scroll,
         child: FloatingActionButton.extended(

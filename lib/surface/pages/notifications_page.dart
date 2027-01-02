@@ -681,10 +681,12 @@ class _NotificationTile extends StatelessWidget {
               ? Colors.transparent
               : theme.colorScheme.primaryContainer.withAlpha(16),
           child: Padding(
+            // v30 批6-B V-22：左右内边距一致（lg / lg）—— 此前右 8 与
+            // 另一个通知页（OgLListRow 左右 16）并排看像歪的。
             padding: const EdgeInsets.fromLTRB(
               OgLSpace.lg,
               OgLSpace.md,
-              OgLSpace.sm,
+              OgLSpace.lg,
               OgLSpace.md,
             ),
             child: Row(

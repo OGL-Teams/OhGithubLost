@@ -99,7 +99,7 @@ extension on _SettingsPageState {
             ],
             onSelected: (String v) => unawaited(_settings.setTagSort(v)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsChoiceRow<int>(
             title: _t('tagsPerPage'),
             valueLabel: '${value.tagsPerPage}',
@@ -110,7 +110,7 @@ extension on _SettingsPageState {
             ],
             onSelected: (int v) => unawaited(_settings.setTagsPerPage(v)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsSwitchRow(
             title: _t('tagDeleteConfirm'),
             subtitle: _t('tagDeleteConfirmDesc'),
@@ -118,13 +118,13 @@ extension on _SettingsPageState {
             onChanged: (bool on) =>
                 unawaited(_settings.setTagDeleteConfirm(on)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsSwitchRow(
             title: _t('syntaxHighlight'),
             value: value.codeHighlight,
             onChanged: (bool on) => unawaited(_settings.setCodeHighlight(on)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsSwitchRow(
             title: _t('tokenScan'),
             subtitle: _t('tokenScanDesc'),
@@ -132,7 +132,7 @@ extension on _SettingsPageState {
             onChanged: (bool on) =>
                 unawaited(_settings.setTokenScanEnabled(on)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsChoiceRow<String>(
             title: _t('highlightTheme'),
             valueLabel: ogLCodePresetLabel(value.codeThemePreset),
@@ -203,13 +203,13 @@ extension on _SettingsPageState {
                   )
                 : const SizedBox(width: double.infinity),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsSwitchRow(
             title: _t('codeWrap'),
             value: value.codeWrap,
             onChanged: (bool on) => unawaited(_settings.setCodeWrap(on)),
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           OgLSettingsSliderRow(
             title: _t('codeFontSize'),
             value: value.codeFontSize,
@@ -219,7 +219,7 @@ extension on _SettingsPageState {
             display: (double v) => '${v.round()}',
             onCommit: _settings.setCodeFontSize,
           ),
-          const _SettingsInsetDivider(),
+          const OgLDivider.inset(),
           _SettingsSwitchRow(
             title: _t('foldersFirst'),
             value: value.foldersFirst,
@@ -270,7 +270,7 @@ extension on _SettingsPageState {
               ),
             ),
             const SizedBox(width: OgLSpace.sm),
-            const Icon(OgLIcons.chevronRight),
+            const Icon(OgLIcons.chevronRight, size: OgLIconSize.lg),
           ],
         ),
         onTap: () =>
